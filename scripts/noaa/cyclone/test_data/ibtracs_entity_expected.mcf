@@ -1,0 +1,21 @@
+Node: dcid:cyclone/ibtracs_2019196N09280
+name: "Dalila"
+startDate: "2019-07-14T12:00:00"
+endDate: "2019-07-25T12:00:00"
+typeOf: dcs:CycloneEvent
+maxWindSpeed: [Knot 40]
+minPressure: [Millibar 1005]
+maxClassification: dcs:TropicalStorm
+affectedPlace: dcid:country/PAN
+location: [LatLong 9.14992 -82.5001], dcid:oceanicBasin/EasternNorthPacific
+
+Node: dcid:cyclone/ibtracs_2019196N09200
+name: "Dalxxx"
+startDate: "2019-07-24T15:00:00"
+endDate: "2019-07-25T09:00:00"
+typeOf: dcs:CycloneEvent
+maxWindSpeed: [Knot 27]
+minPressure: [Millibar 1007]
+maxClassification: dcs:SubtropicalStorm
+location: [LatLong 20.4436 -119.229], dcid:oceanicBasin/EasternNorthPacific
+
