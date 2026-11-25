@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_min_date_and_observations",
+      "description": "Verifies every StatVar in the 2022+ auto-refresh output has MaxDate >= 2022 and at least 1 observation.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MaxDate, NumObservations, COUNT(*) OVER () AS total_svs FROM stats",
+        "condition": "COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= 2022 AND NumObservations >= 1 AND total_svs > 0"
+      }
+    },
+    {
+      "rule_id": "check_quinquennial_release_freshness",
+      "description": "Verifies the latest Economic Census cycle in the output is within the allowable P5Y cadence plus publication lag (at least 2022 today, advancing automatically for 2027+).",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT MAX(COALESCE(TRY_CAST(MaxDate AS INTEGER), 0)) AS latest_year, COUNT(*) AS total_svs FROM stats",
+        "condition": "latest_year >= GREATEST(2022, YEAR(CURRENT_DATE) - 8) AND total_svs > 0"
+      }
+    }
+  ]
+}

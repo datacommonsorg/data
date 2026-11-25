@@ -1,0 +1,40 @@
+{
+  "import_specifications": [
+    {
+      "import_name": "USEconomicCensus",
+      "curator_emails": [
+        "support@datacommons.org"
+      ],
+      "provenance_url": "https://www.census.gov/programs-surveys/economic-census.html",
+      "provenance_description": "United States Economic Census Economy-Wide Key Statistics (EWKS)",
+      "scripts": [
+        "download.py --mode=auto_refresh --start_year=2022",
+        "process.py --input_glob=input_files/shards/*.csv --pv_map=us_economic_census_pvmap.csv --config_file=us_economic_census_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_economic_census --output_counters=counters/us_economic_census_counters.csv"
+      ],
+      "import_inputs": [
+        {
+          "template_mcf": "output/us_economic_census.tmcf",
+          "cleaned_csv": "output/us_economic_census.csv",
+          "node_mcf": "output/*.mcf"
+        }
+      ],
+      "source_files": [
+        "input_files/raw/*/*.zip",
+        "input_files/raw/*/*.txt",
+        "us_economic_census_pvmap.csv",
+        "us_economic_census_metadata.csv",
+        "places.txt",
+        "counters/*.csv",
+        "validation_config.json",
+        "manifest.json"
+      ],
+      "cron_schedule": "0 06 15 * *",
+      "resource_limits": {
+        "cpu": 16,
+        "memory": 64,
+        "disk": 100
+      },
+      "validation_config_file": "validation_config.json"
+    }
+  ]
+}
