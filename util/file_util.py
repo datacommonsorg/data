@@ -387,6 +387,26 @@ def file_get_gcs_blob(filename: str, exists: bool = True) -> storage.blob.Blob:
     return None
 
 
+def _gcs_list_matching_blobs(file: str) -> list[tuple[str, storage.blob.Blob]]:
+    """Returns sorted `(gs_uri, blob)` pairs matching a GCS path or wildcard."""
+    bucket = file_get_gcs_bucket(file)
+    if not bucket:
+        return []
+    file_pat = file[len('gs://'):].split('/', 1)[1]
+    if any(ch in file_pat for ch in _GCS_WILDCARD_CHARS):
+        wildcard_pos = min(
+            file_pat.find(ch) for ch in _GCS_WILDCARD_CHARS if ch in file_pat)
+        prefix = file_pat[:wildcard_pos]
+        matches = [(f'gs://{bucket.name}/{blob.name}', blob)
+                   for blob in bucket.list_blobs(prefix=prefix)
+                   if fnmatch.fnmatchcase(blob.name, file_pat)]
+        return sorted(matches, key=lambda kv: kv[0])
+    blob = bucket.get_blob(file_pat)
+    if blob is None:
+        return []
+    return [(f'gs://{bucket.name}/{blob.name}', blob)]
+
+
 def file_get_matching(filepat: Union[str, list]) -> list:
     """Returns a list of files that match the file pattern.
 
@@ -417,26 +437,7 @@ def file_get_matching(filepat: Union[str, list]) -> list:
                 for f in glob.glob(file, recursive=True):
                     files.add(f)
             elif file_is_gcs(file):
-                bucket = file_get_gcs_bucket(file)
-                if bucket:
-                    # Get a list of all files in the GCS folder
-                    # Match the file name against the file pattern
-                    # Wildcard in GCS path will match any sequence of directories and files.
-                    file_pat = file[len('gs://'):].split('/', 1)[1]
-                    if any(ch in file_pat for ch in _GCS_WILDCARD_CHARS):
-                        wildcard_pos = min(
-                            file_pat.find(ch)
-                            for ch in _GCS_WILDCARD_CHARS
-                            if ch in file_pat)
-                        prefix = file_pat[:wildcard_pos]
-                        for blob in bucket.list_blobs(prefix=prefix):
-                            if fnmatch.fnmatch(blob.name, file_pat):
-                                f = f'gs://{bucket.name}/{blob.name}'
-                                files.add(f)
-                    else:
-                        blob = bucket.get_blob(file_pat)
-                        if blob is not None:
-                            files.add(f'gs://{bucket.name}/{blob.name}')
+                files.update(uri for uri, _ in _gcs_list_matching_blobs(file))
             elif file_is_google_spreadsheet(file):
                 # Check if worksheet is accessible.
                 ws = file_get_gspread_worksheet(file)
@@ -491,27 +492,9 @@ def file_list_with_sizes(filepat: Union[str, list]) -> list[tuple[str, int]]:
                 if os.path.isfile(f):
                     pattern_matches.append((f, os.path.getsize(f)))
         elif file_is_gcs(file):
-            bucket = file_get_gcs_bucket(file)
-            if bucket:
-                file_pat = file[len('gs://'):].split('/', 1)[1]
-                if any(ch in file_pat for ch in _GCS_WILDCARD_CHARS):
-                    wildcard_pos = min(
-                        file_pat.find(ch)
-                        for ch in _GCS_WILDCARD_CHARS
-                        if ch in file_pat)
-                    prefix = file_pat[:wildcard_pos]
-                    gcs_matches = []
-                    for blob in bucket.list_blobs(prefix=prefix):
-                        if fnmatch.fnmatch(blob.name, file_pat):
-                            uri = f'gs://{bucket.name}/{blob.name}'
-                            gcs_matches.append((uri, int(blob.size or 0)))
-                    pattern_matches.extend(
-                        sorted(gcs_matches, key=lambda kv: kv[0]))
-                else:
-                    blob = bucket.get_blob(file_pat)
-                    if blob is not None:
-                        uri = f'gs://{bucket.name}/{blob.name}'
-                        pattern_matches.append((uri, int(blob.size or 0)))
+            pattern_matches.extend(
+                (uri, int(blob.size or 0))
+                for uri, blob in _gcs_list_matching_blobs(file))
         elif file_is_google_spreadsheet(file):
             ws = file_get_gspread_worksheet(file)
             if ws:
