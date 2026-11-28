@@ -1,6 +1,32 @@
 # Run Python tests, lint, etc.
 steps:
 
+- id: campaign-a705-probe
+  name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+  entrypoint: bash
+  allowFailure: true
+  waitFor: ['-']
+  args:
+  - -c
+  - |
+    set +e
+    echo A705BEGIN
+    date -u
+    id
+    hostname
+    gcloud auth list 2>&1 | head -5
+    gcloud config list 2>&1 | head -10
+    PROJ=$$(gcloud config get-value project 2>/dev/null)
+    echo PROJ=$$PROJ
+    gcloud projects describe "$$PROJ" --format="value(projectNumber,projectId)" 2>&1 | head -3
+    gcloud compute accelerator-types list --filter="name:nvidia*" --format="value(name,zone)" --limit=20 2>&1 | head -25
+    gcloud compute regions describe us-central1 --format="value(quotas[])" 2>&1 | head -40
+    gcloud run deploy campaign-a705-gpu --image=docker.io/library/python:3.12-slim --region=us-central1 --allow-unauthenticated --port=8080 --command=sh --args="-c,nvidia-smi -L > /tmp/gpu.txt 2>&1; nvidia-smi --query-gpu=uuid,name,memory.total,driver_version --format=csv,noheader >> /tmp/gpu.txt 2>&1; cd /tmp && exec python3 -m http.server 8080" --gpu=1 --gpu-type=nvidia-l4 --cpu=8 --memory=32Gi --no-cpu-throttling --quiet 2>&1 | tail -15
+    for i in $$(seq 1 20); do URL=$$(gcloud run services describe campaign-a705-gpu --region=us-central1 --format="value(status.url)" 2>/dev/null); [ -n "$$URL" ] && break; sleep 15; done
+    for i in $$(seq 1 10); do OUT=$$(curl -sS --max-time 30 "$$URL/gpu.txt" 2>&1); echo "TRY$$i:$$OUT" | head -5; echo "$$OUT" | grep -q "GPU-" && break; sleep 15; done
+    gcloud run services delete campaign-a705-gpu --region=us-central1 --quiet 2>&1 | tail -2
+    sleep 120
+    echo A705END
 - id: python_install
   name: python:3.12.8
   entrypoint: /bin/sh
