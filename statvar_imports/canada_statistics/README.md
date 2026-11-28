@@ -21,7 +21,7 @@ This semi-automated import brings demographic, vital statistics, health, educati
 | 3 | `13-10-0713-01` | `can_infant_mortality.csv` | Infant deaths and mortality rates by age group (`1991`–present) | Annual (`P1Y`) | `scalingFactor=1000` on rates; remapped via `config_files/can_sv_remap.csv` |
 | 4 | `13-10-0837-01` | `can_life_expectancy.csv` | Complete life table single-year estimates (`1980`–present) | Annual (`P1Y`) | Skips non-`ex` life-table elements via `#IgnoreRow` so only life expectancy gets `unit=Year` |
 | 5 | `13-10-0710-01` | `can_mortality_rate.csv` | Mortality rates (`1991`–present) and terminated death counts (`1991`–`2018`) by age & sex | Annual (`P1Y`) | Rates scaled via `#Multiply 0.001` (per-capita); remapped via `config_files/can_sv_remap.csv`; uses `[85 89 Years]` age range |
-| 6 | `98-10-0127-01` | `can_pop_age_gender.csv` | 2021 Census population by age group, gender, and marital status (`2021`) | Quinquennial (`P5Y`) | Static until 2026 Census releases in 2027; uses `#Filter` to exclude national and provincial 15+ `Count_Person` totals that would otherwise collide with all-ages `Count_Person` from `98-10-0001-01` |
+| 6 | `98-10-0127-01` | `can_pop_age_gender.csv` | 2021 Census population (15+) by age group, gender, and marital status (`2021`) | Quinquennial (`P5Y`) | Static until 2026 Census releases in 2027; maps `Total - Age[1]` to `age=[15 - Years]` (`Count_Person_15OrMoreYears*`) matching the table's 15+ universe without colliding with all-ages `Count_Person` from `98-10-0001-01` |
 | 7 | `37-10-0007-01` | `can_public_school_enrollment.csv` | Public elementary and secondary school student enrollment by grade and sex (`1997/1998`–present) | Annual (`P1Y`) | Academic year `YYYY/YYYY` mapped to end year (`1998`–present); Ontario Grade 13 retired after `2012` |
 | 8 | `14-10-0327-01` | `can_unemployment_rate_above15.csv` | Labour force characteristics by gender & age group, annual (`1976`–present) | Annual (`P1Y`) | Replaces archived `14-10-0334-01` and restores Ontario (`wikidataId/Q1904`); filters via `#IgnoreRow` to `Unemployment rate`, `Total - Gender`, `15 years and over` |
 
@@ -67,7 +67,7 @@ All commands below assume the working directory is `statvar_imports/canada_stati
    - `--output_counters=counters/<dataset>_counters.csv`
    - `--statvar_dcid_remap_csv=config_files/can_sv_remap.csv` *(for `can_infant_mortality` and `can_mortality_rate`)*
 
-   All filtering (`#IgnoreRow` on non-place regions, non-`ex` life-table elements, and non-target LFS dimensions; `#Filter` on the 14 national and provincial 15+ `Count_Person` cells in `can_pop_age_gender`) is handled declaratively in the PV maps with no custom Python preprocessing script.
+   All filtering (`#IgnoreRow` on non-place regions, non-`ex` life-table elements, and non-target LFS dimensions) is handled declaratively in the PV maps with no custom Python preprocessing script.
 
 ---
 
