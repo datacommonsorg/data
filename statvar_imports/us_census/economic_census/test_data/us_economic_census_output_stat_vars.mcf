@@ -1,4 +1,4 @@
-# Auto generated using command: "tools/statvar_importer/stat_var_processor.py --input_data=statvar_imports/us_census/economic_census/test_data/us_economic_census_input.csv --pv_map=statvar_imports/us_census/economic_census/us_economic_census_pvmap.csv --config_file=statvar_imports/us_census/economic_census/us_economic_census_metadata.csv --output_path=statvar_imports/us_census/economic_census/test_data/us_economic_census_output --output_counters=/usr/local/google/home/shouryasingh/.gemini/jetski/brain/7630d6df-49e4-4e5e-b2db-e9cce7070ede/scratch/test_data_counters.csv" on 2026-11-23 10:17:41.009815
+# Auto generated using command: "tools/statvar_importer/stat_var_processor.py --input_data=statvar_imports/us_census/economic_census/test_data/us_economic_census_input.csv --pv_map=statvar_imports/us_census/economic_census/us_economic_census_pvmap.csv --config_file=statvar_imports/us_census/economic_census/us_economic_census_metadata.csv --output_path=statvar_imports/us_census/economic_census/test_data/us_economic_census_output" on 2026-11-25 08:02:47.683843
 
 Node: dcid:Count_Establishment_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable
@@ -61,6 +61,16 @@ businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
 naics: dcid:NAICS/55
 payrollStatus: dcid:WithPayroll
 taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Firm_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/423120
+payrollStatus: dcid:WithPayroll
 
 Node: dcid:Count_Firm_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
 typeOf: dcid:StatisticalVariable
@@ -204,16 +214,6 @@ populationType: dcid:USCEstablishment
 measuredProperty: dcid:count
 statType: dcid:measurementResult
 naics: dcid:NAICS/22
-payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_Count_Firm_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Count Uscfirm: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
-populationType: dcid:USCFirm
-measuredProperty: dcid:count
-statType: dcid:measurementResult
-businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
-naics: dcid:NAICS/423120
 payrollStatus: dcid:WithPayroll
 
 Node: dcid:MeasurementResult_Count_Firm_NAICSUtilities_WithPayroll

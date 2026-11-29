@@ -361,7 +361,7 @@ class EndToEndNormalizationTest(unittest.TestCase):
             counts = download.normalize_dat_file_to_shards(
                 dat_2002, 2002, allowed, staging)
             self.assertEqual(counts['rows_written'], 1)
-            with open(os.path.join(staging, '2002_34.csv'),
+            with open(os.path.join(staging, 'div2_mid_atlantic__34.csv'),
                       'r',
                       encoding='utf-8') as fp:
                 rows = list(csv.DictReader(fp))
@@ -385,7 +385,7 @@ class EndToEndNormalizationTest(unittest.TestCase):
             counts_2007 = download.normalize_dat_file_to_shards(
                 dat_2007, 2007, allowed, staging)
             self.assertEqual(counts_2007['rows_written'], 1)
-            with open(os.path.join(staging, '2007_US.csv'),
+            with open(os.path.join(staging, 'div9_pacific_and_us__US.csv'),
                       'r',
                       encoding='utf-8') as fp:
                 rows_2007 = list(csv.DictReader(fp))
@@ -393,6 +393,49 @@ class EndToEndNormalizationTest(unittest.TestCase):
                              '1089656')
             self.assertEqual(rows_2007[0]['PAYANN'], '189170')
             self.assertEqual(rows_2007[0]['EMP'], '4332')
+
+    def test_census_division_mapping_and_multi_year_co_location(self):
+        self.assertEqual(len(download.CENSUS_DIVISIONS), 9)
+        self.assertEqual(set(download.GEO_TO_DIVISION.values()),
+                         set(download.CENSUS_DIVISIONS))
+        # All 50 states + DC + US + 5 territories (AS, GU, MP, PR, VI) = 57.
+        self.assertEqual(len(download.GEO_TO_DIVISION), 57)
+        self.assertEqual(download.get_division_for_geo('06'),
+                         'div9_pacific_and_us')
+        self.assertEqual(download.get_division_for_geo('US'),
+                         'div9_pacific_and_us')
+        self.assertEqual(download.get_division_for_geo('72'),
+                         'div9_pacific_and_us')
+        self.assertEqual(download.get_division_for_geo('36'),
+                         'div2_mid_atlantic')
+        self.assertEqual(download.get_division_for_geo('74'),
+                         'div9_pacific_and_us')
+        with self.assertRaises(ValueError):
+            download.get_division_for_geo('99_bad')
+
+        # Multi-year rows for the same state append into one geographic shard.
+        allowed = frozenset({'0600001'})
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            staging = os.path.join(tmp_dir, 'staging')
+            os.makedirs(staging)
+            for yr, estab in ((2022, '10'), (2027, '15')):
+                dat_path = os.path.join(tmp_dir, f'EC{yr % 100:02d}00BASIC.dat')
+                with open(dat_path, 'w', encoding='utf-8') as fp:
+                    fp.write(
+                        f'GEOTYPE|ST|COUNTY|PLACE|CSA|GEOCOMP|NAICS{yr}|TYPOP|'
+                        'TAXSTAT|YEAR|FIRM|FIRM_F|ESTAB|ESTAB_F|RCPTOT|'
+                        'RCPTOT_F|PAYANN|PAYANN_F|EMP|EMP_F\n'
+                        f'02|06|000|00000|000|00|23|00|00|{yr}|8||{estab}||'
+                        '500||90||45|\n')
+                download.normalize_dat_file_to_shards(dat_path, yr, allowed,
+                                                      staging)
+            shard_path = os.path.join(staging, 'div9_pacific_and_us__06.csv')
+            self.assertEqual(os.listdir(staging),
+                             ['div9_pacific_and_us__06.csv'])
+            with open(shard_path, 'r', encoding='utf-8') as fp:
+                rows = list(csv.DictReader(fp))
+            self.assertEqual([(r['YEAR'], r['ESTAB']) for r in rows],
+                             [('2022', '10'), ('2027', '15')])
 
     @mock.patch.object(download, 'download_file')
     def test_download_and_normalize_nested_zip_and_stale_cleanup(
@@ -437,7 +480,8 @@ class EndToEndNormalizationTest(unittest.TestCase):
                 explicit_years=[2022],
             )
             self.assertEqual(len(published), 1)
-            self.assertTrue(published[0].endswith('2022_06.csv'))
+            self.assertTrue(
+                published[0].endswith('div9_pacific_and_us__06.csv'))
             self.assertFalse(os.path.exists(stale_path))
             with open(published[0], 'r', encoding='utf-8') as fp:
                 rows = list(csv.DictReader(fp))

@@ -39,20 +39,36 @@ Processor.
   `util/download_util_script.py:download_file()`, preserves raw files unchanged
   under `input_files/raw/<year>/`, applies exact legacy geography/contamination
   filters (`places.txt`), decodes `2007` as `latin-1` (`utf-8` for all other
-  years), normalizes cross-year schemas, and atomically writes state/year UTF-8
-  CSV shards to `input_files/shards/`.
-- `process.py`: Stages remote `--existing_statvar_mcf` once locally, runs
-  `tools/statvar_importer/stat_var_processor.py` concurrently across shards,
-  merges `.csv`, `.tmcf`, `_stat_vars.mcf`, `_stat_vars_schema.mcf`, and
-  counters atomically, and fails fast on fatal error/drop counters.
+  years), normalizes cross-year schemas, and atomically writes deterministic
+  year-independent UTF-8 CSV shards (`<division>__<state_fips>.csv`) to
+  `input_files/shards/` so multi-year `(place, StatVar)` time series remain
+  co-located in a single shard.
+- `process.py`: Two-pass parallel StatVar Processor wrapper: stages and
+  pre-filters `--existing_statvar_mcf` to PV-map `populationType`s once,
+  balances oversized state shards by `LOCATION_DCID` hash, runs
+  `tools/statvar_importer/stat_var_processor.py` concurrently across isolated
+  worker directories without per-shard DC API calls (clearing `dc_api_key` so
+  `resolve_places` stays `False`), then deduplicates StatVars and runs
+  existing-node filtering and provisional schema generation once in Pass 2.
+  Emits 9 deterministic US Census Division `.csv`/`.tmcf` shards
+  (`--shard_output_by_division=True`, default) plus shared `_stat_vars.mcf`,
+  `_stat_vars_schema.mcf`, and merged counters atomically, and fails fast on
+  fatal error/drop counters.
 - `us_economic_census_pvmap.csv`: Declarative PV map for all metrics,
   suppression states, `TYPOP`, and `TAXSTAT`.
-- `us_economic_census_metadata.csv`: StatVar Processor config.
+- `us_economic_census_metadata.csv`: StatVar Processor config (`header_rows=1`,
+  `mapped_columns="4,5"`, `word_delimiter=""`).
 - `places.txt`: Compact allowlist of 29,574 valid 7-digit US Census place FIPS
   codes for `GEOTYPE=05` filtering.
-- `manifest.json`: Cloud Batch auto-refresh specification (`2022+`).
-- `validation_config.json`: Import-specific freshness and completeness rules
-  merged with `tools/import_validation/validation_config.json`.
+- `manifest.json`: Cloud Batch auto-refresh specification (`2022+`) with 9
+  deterministic US Census Division `import_inputs` shards so `genmcf`, `differ`,
+  and `validation` run per division shard.
+- `validation_config.json`: Import-specific freshness and key-metric
+  completeness rules merged with
+  `tools/import_validation/validation_config.json`, plus the
+  `check_lint_error_count` override required because `ImportExecutor` runs
+  `dc-import genmcf` without `--allow-non-numeric-obs-values` while suppressed
+  observations store `dcs:DataSuppressed` in `value`.
 - `download_test.py`, `process_test.py`: Hermetic unit tests.
 - `test_data/`: Compact representative sample input and expected SVP outputs.
 
@@ -120,4 +136,18 @@ for ext in .csv .tmcf; do
   diff <(sort /tmp/econ_census_check/us_economic_census_output$ext) \
        <(sort test_data/us_economic_census_output$ext)
 done
+```
+
+Verify a generated division shard with `dc-import genmcf` (pass
+`--allow-non-numeric-obs-values` to validate `dcs:DataSuppressed` rows with
+zero lint errors):
+
+```bash
+cd statvar_imports/us_census/economic_census
+DC_IMPORT_JAVA_OPTS="-Xmx32g" ../../../import-automation/executor/scripts/run_import_tool.sh \
+  genmcf --allow-non-numeric-obs-values -n=8 -o=output/dc_generated \
+  output/us_economic_census_div1_new_england.tmcf \
+  output/us_economic_census_div1_new_england.csv \
+  output/us_economic_census_stat_vars.mcf \
+  output/us_economic_census_stat_vars_schema.mcf
 ```

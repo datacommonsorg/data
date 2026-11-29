@@ -18,6 +18,7 @@ processor config are tested via fixtures in test_data/.
 """
 
 import csv
+import json
 import os
 import tempfile
 import unittest
@@ -138,6 +139,232 @@ class ProcessHelpersTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 process._validate_merged_counters(
                     {'1:process_input_error-statvar-with-dup-svobs': 2})
+
+    def test_extract_and_filter_existing_mcf_by_population_type(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            pv_map = os.path.join(tmp_dir, 'pvmap.csv')
+            with open(pv_map, 'w', encoding='utf-8') as fp:
+                fp.write(
+                    '#key,prop,value,p1,v1\n'
+                    'ESTAB,populationType,dcs:USCEstablishment,measuredProperty,dcs:count\n'
+                    'EMP,populationType,dcid:USCWorker,measuredProperty,dcs:count\n'
+                )
+            pops = process._extract_pvmap_population_types(pv_map)
+            self.assertEqual(pops, {'USCEstablishment', 'USCWorker'})
+
+            src_mcf = os.path.join(tmp_dir, 'all_stat_vars.mcf')
+            dst_mcf = os.path.join(tmp_dir, 'filtered.mcf')
+            with open(src_mcf, 'w', encoding='utf-8') as fp:
+                fp.write('Node: dc/keep_est\n'
+                         'typeOf: dcs:StatisticalVariable\n'
+                         'populationType: USCEstablishment\n\n'
+                         'Node: dc/drop_person\n'
+                         'typeOf: dcs:StatisticalVariable\n'
+                         'populationType: dcid:Person\n\n'
+                         'Node: dcid:someProp\n'
+                         'typeOf: dcs:Property\n')
+            kept, total = process._filter_mcf_by_population_types(
+                src_mcf, dst_mcf, pops)
+            self.assertEqual((kept, total), (2, 3))
+            with open(dst_mcf, 'r', encoding='utf-8') as fp:
+                filtered_text = fp.read()
+            self.assertIn('dc/keep_est', filtered_text)
+            self.assertIn('dcid:someProp', filtered_text)
+            self.assertNotIn('dc/drop_person', filtered_text)
+
+    def test_balance_shards_preserves_location_grouping(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            big_shard = os.path.join(tmp_dir, '2022_06.csv')
+            small_shard = os.path.join(tmp_dir, '2022_11.csv')
+            header = 'YEAR,LOCATION_DCID,NAICS\n'
+            with open(big_shard, 'w', encoding='utf-8') as fp:
+                fp.write(header)
+                for idx in range(10):
+                    loc = f'dcid:geoId/0600{idx % 4}'
+                    fp.write(f'2022,{loc},{10 + idx}\n')
+            with open(small_shard, 'w', encoding='utf-8') as fp:
+                fp.write(header)
+                fp.write('2022,dcid:geoId/11,21\n')
+
+            work_dir = os.path.join(tmp_dir, 'work')
+            os.makedirs(work_dir)
+            balanced = process._balance_shards(
+                [big_shard, small_shard],
+                work_dir,
+                max_rows_per_shard=4,
+            )
+            self.assertGreater(len(balanced), 2)
+            # Every LOCATION_DCID appears in at most one balanced shard.
+            loc_to_shard = {}
+            total_rows = 0
+            for path in balanced:
+                with open(path, 'r', encoding='utf-8', newline='') as fp:
+                    rows = list(csv.DictReader(fp))
+                total_rows += len(rows)
+                for row in rows:
+                    loc = row['LOCATION_DCID']
+                    if loc in loc_to_shard:
+                        self.assertEqual(loc_to_shard[loc], path)
+                    else:
+                        loc_to_shard[loc] = path
+            self.assertEqual(total_rows, 11)
+
+    def test_create_worker_config_and_format_error(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            base_cfg = os.path.join(tmp_dir, 'meta.csv')
+            with open(base_cfg, 'w', encoding='utf-8') as fp:
+                fp.write('parameter,value\nheader_rows,1\n')
+            worker_cfg = process._create_worker_config(base_cfg, tmp_dir)
+            with open(worker_cfg, 'r', encoding='utf-8') as fp:
+                text = fp.read()
+            self.assertIn('reconcile_nodes,False', text)
+            self.assertIn('output_only_new_statvars,False', text)
+            self.assertIn('generate_schema_mcf,False', text)
+            self.assertIn('resolve_places,False', text)
+            self.assertIn('dc_api_key,""', text)
+            self.assertIn('maps_api_key,""', text)
+
+            noisy_stderr = (
+                'ERROR: real failure happened here\n'
+                'Exception ignored in: <function Counters.__del__ at 0x1>\n'
+                'Traceback (most recent call last):\n'
+                '  File "counters.py", line 126, in __del__\n'
+                "KeyError: 'psutil'\n")
+            cleaned = process._format_worker_error(noisy_stderr, '')
+            self.assertIn('ERROR: real failure happened here', cleaned)
+            self.assertNotIn("KeyError: 'psutil'", cleaned)
+
+            existing_mcf = os.path.join(tmp_dir, 'existing.mcf')
+            with open(existing_mcf, 'w', encoding='utf-8') as fp:
+                fp.write('Node: dc/abc123\ntypeOf: StatisticalVariable\n\n'
+                         'Node: dcid:Count_Establishment\n')
+            self.assertEqual(
+                process._load_existing_dcids(existing_mcf),
+                {'dc/abc123', 'Count_Establishment'},
+            )
+
+    def test_extract_division_from_shard_path(self):
+        self.assertEqual(
+            process._extract_division_from_shard_path(
+                '/tmp/div9_pacific_and_us__06.csv'),
+            'div9_pacific_and_us',
+        )
+        self.assertEqual(
+            process._extract_division_from_shard_path(
+                '/tmp/div9_pacific_and_us__06_p03.csv'),
+            'div9_pacific_and_us',
+        )
+        self.assertEqual(
+            process._extract_division_from_shard_path('/tmp/2022_36.csv'),
+            'div2_mid_atlantic',
+        )
+        self.assertEqual(
+            process._extract_division_from_shard_path('/tmp/2022_06_p01.csv'),
+            'div9_pacific_and_us',
+        )
+        self.assertEqual(
+            process._extract_division_from_shard_path('/tmp/2022_US.csv'),
+            'div9_pacific_and_us',
+        )
+        with self.assertRaises(ValueError):
+            process._extract_division_from_shard_path(
+                '/tmp/bad_division__06.csv')
+        with self.assertRaises(ValueError):
+            process._extract_division_from_shard_path('/tmp/unrecognized.csv')
+
+    def test_merge_outputs_by_division(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            work_dir = os.path.join(tmp_dir, 'work')
+            out_dir = os.path.join(tmp_dir, 'out')
+            os.makedirs(work_dir)
+            os.makedirs(out_dir)
+
+            shards = [
+                ('div1_new_england__09', 'dcid:geoId/09,dcid:sv1,2022,10,\n'),
+                ('div1_new_england__25', 'dcid:geoId/25,dcid:sv1,2022,20,\n'),
+                ('div9_pacific_and_us__06_p00',
+                 'dcid:geoId/06,dcid:sv2,2022,30,\n'),
+                ('div9_pacific_and_us__US',
+                 'dcid:country/USA,dcid:sv2,2022,40,\n'),
+            ]
+            completed = []
+            for stem, row_line in shards:
+                prefix = os.path.join(work_dir, stem)
+                with open(f'{prefix}.csv', 'w', encoding='utf-8') as fp:
+                    fp.write(
+                        'observationAbout,variableMeasured,observationDate,'
+                        'value,unit\n' + row_line)
+                with open(f'{prefix}.tmcf', 'w', encoding='utf-8') as fp:
+                    fp.write(f'Node: E:{stem}->E0\n'
+                             f'observationAbout: C:{stem}->observationAbout\n'
+                             'typeOf: dcs:StatVarObservation\n')
+                completed.append((f'/in/{stem}.csv', prefix, f'{prefix}_c.csv'))
+
+            out_prefix = os.path.join(out_dir, 'us_economic_census')
+            div_rows = process.merge_outputs_by_division(completed, out_prefix)
+            self.assertEqual(
+                list(div_rows.items()),
+                [('div1_new_england', 2), ('div9_pacific_and_us', 2)],
+            )
+
+            for div_id, expected_places in (
+                ('div1_new_england', ('dcid:geoId/09', 'dcid:geoId/25')),
+                ('div9_pacific_and_us', ('dcid:geoId/06', 'dcid:country/USA')),
+            ):
+                csv_path = f'{out_prefix}_{div_id}.csv'
+                tmcf_path = f'{out_prefix}_{div_id}.tmcf'
+                self.assertTrue(os.path.exists(csv_path))
+                self.assertTrue(os.path.exists(tmcf_path))
+                with open(csv_path, 'r', encoding='utf-8') as fp:
+                    csv_text = fp.read()
+                for place in expected_places:
+                    self.assertIn(place, csv_text)
+                with open(tmcf_path, 'r', encoding='utf-8') as fp:
+                    tmcf_text = fp.read()
+                expected_stem = f'us_economic_census_{div_id}'
+                self.assertIn(f'Node: E:{expected_stem}->E0', tmcf_text)
+                self.assertIn(f'C:{expected_stem}->observationAbout', tmcf_text)
+
+    def test_manifest_division_inputs_match_census_divisions(self):
+        manifest_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                     'manifest.json')
+        with open(manifest_path, 'r', encoding='utf-8') as fp:
+            manifest = json.load(fp)
+        spec = manifest['import_specifications'][0]
+        inputs = spec['import_inputs']
+        self.assertEqual(len(inputs), len(process.CENSUS_DIVISIONS))
+        for entry, div_id in zip(inputs, process.CENSUS_DIVISIONS):
+            self.assertEqual(entry['template_mcf'],
+                             f'output/us_economic_census_{div_id}.tmcf')
+            self.assertEqual(entry['cleaned_csv'],
+                             f'output/us_economic_census_{div_id}.csv')
+            self.assertEqual(entry['node_mcf'],
+                             'output/us_economic_census_stat_vars*.mcf')
+
+    def test_dedup_mcf_blocks_to_file(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            m1 = os.path.join(tmp_dir, 's1.mcf')
+            m2 = os.path.join(tmp_dir, 's2.mcf')
+            dst = os.path.join(tmp_dir, 'dedup.mcf')
+            with open(m1, 'w', encoding='utf-8') as fp:
+                fp.write('# comment\n\n'
+                         'Node: dcid:sv_existing\n'
+                         'typeOf: StatisticalVariable\n\n'
+                         'Node: dcid:sv_new_1\n'
+                         'typeOf: StatisticalVariable\n')
+            with open(m2, 'w', encoding='utf-8') as fp:
+                fp.write('Node: dcid:sv_new_1\n'
+                         'typeOf: StatisticalVariable\n\n'
+                         'Node: dcid:sv_new_2\n'
+                         'typeOf: StatisticalVariable\n')
+            total_unique, written = process._dedup_mcf_blocks_to_file(
+                [m1, m2], dst, exclude_dcids={'sv_existing'})
+            self.assertEqual((total_unique, written), (3, 2))
+            with open(dst, 'r', encoding='utf-8') as fp:
+                out = fp.read()
+            self.assertIn('sv_new_1', out)
+            self.assertIn('sv_new_2', out)
+            self.assertNotIn('sv_existing', out)
 
 
 if __name__ == '__main__':

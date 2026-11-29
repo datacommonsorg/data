@@ -23,8 +23,10 @@ Supports two execution modes:
 Downloads reuse util/download_util_script.py:download_file() for HTTP retries,
 streaming, Last-Modified staleness checks, and zip extraction. Raw archives and
 extracted .dat/.txt files are preserved unchanged under --raw_dir, while
-filtered and normalized UTF-8 CSV shards (grouped by year and state FIPS) are
-published atomically to --shards_dir for parallel StatVar Processor execution.
+filtered and normalized UTF-8 CSV shards (deterministically grouped by US Census
+Division and state FIPS, independent of year so multi-year time series remain in
+a single shard) are published atomically to --shards_dir for parallel StatVar
+Processor execution.
 """
 
 import contextlib
@@ -152,6 +154,104 @@ VALID_TAXSTAT: FrozenSet[str] = frozenset({'00', 'T', 'Y', 'N'})
 
 # Number of leading label columns in OUTPUT_FIELDNAMES (YEAR..TAXSTAT).
 _NUM_LABEL_COLUMNS = 5
+
+# Canonical 9 US Census Divisions used for deterministic, year-independent
+# geographic sharding so every (place, StatVar) time series across all census
+# years remains in the same shard and manifest.json:import_inputs entry.
+CENSUS_DIVISIONS: Tuple[str, ...] = (
+    'div1_new_england',
+    'div2_mid_atlantic',
+    'div3_east_north_central',
+    'div4_west_north_central',
+    'div5_south_atlantic',
+    'div6_east_south_central',
+    'div7_west_south_central',
+    'div8_mountain',
+    'div9_pacific_and_us',
+)
+
+# Maps every 2-digit state/territory FIPS code and 'US' to its US Census
+# Division. National ('US') and US territories (AS/GU/MP/PR/VI) are grouped
+# deterministically into div9_pacific_and_us so manifest.json stays fixed.
+GEO_TO_DIVISION: Dict[str, str] = {
+    # Division 1: New England
+    '09': 'div1_new_england',
+    '23': 'div1_new_england',
+    '25': 'div1_new_england',
+    '33': 'div1_new_england',
+    '44': 'div1_new_england',
+    '50': 'div1_new_england',
+    # Division 2: Middle Atlantic
+    '34': 'div2_mid_atlantic',
+    '36': 'div2_mid_atlantic',
+    '42': 'div2_mid_atlantic',
+    # Division 3: East North Central
+    '17': 'div3_east_north_central',
+    '18': 'div3_east_north_central',
+    '26': 'div3_east_north_central',
+    '39': 'div3_east_north_central',
+    '55': 'div3_east_north_central',
+    # Division 4: West North Central
+    '19': 'div4_west_north_central',
+    '20': 'div4_west_north_central',
+    '27': 'div4_west_north_central',
+    '29': 'div4_west_north_central',
+    '31': 'div4_west_north_central',
+    '38': 'div4_west_north_central',
+    '46': 'div4_west_north_central',
+    # Division 5: South Atlantic
+    '10': 'div5_south_atlantic',
+    '11': 'div5_south_atlantic',
+    '12': 'div5_south_atlantic',
+    '13': 'div5_south_atlantic',
+    '24': 'div5_south_atlantic',
+    '37': 'div5_south_atlantic',
+    '45': 'div5_south_atlantic',
+    '51': 'div5_south_atlantic',
+    '54': 'div5_south_atlantic',
+    # Division 6: East South Central
+    '01': 'div6_east_south_central',
+    '21': 'div6_east_south_central',
+    '28': 'div6_east_south_central',
+    '47': 'div6_east_south_central',
+    # Division 7: West South Central
+    '05': 'div7_west_south_central',
+    '22': 'div7_west_south_central',
+    '40': 'div7_west_south_central',
+    '48': 'div7_west_south_central',
+    # Division 8: Mountain
+    '04': 'div8_mountain',
+    '08': 'div8_mountain',
+    '16': 'div8_mountain',
+    '30': 'div8_mountain',
+    '32': 'div8_mountain',
+    '35': 'div8_mountain',
+    '49': 'div8_mountain',
+    '56': 'div8_mountain',
+    # Division 9: Pacific + US national + US territories (AS, GU, MP, PR, VI)
+    '02': 'div9_pacific_and_us',
+    '06': 'div9_pacific_and_us',
+    '15': 'div9_pacific_and_us',
+    '41': 'div9_pacific_and_us',
+    '53': 'div9_pacific_and_us',
+    'US': 'div9_pacific_and_us',
+    '60': 'div9_pacific_and_us',
+    '66': 'div9_pacific_and_us',
+    '69': 'div9_pacific_and_us',
+    '72': 'div9_pacific_and_us',
+    '78': 'div9_pacific_and_us',
+}
+
+
+def get_division_for_geo(shard_geo: str) -> str:
+    """Returns the canonical US Census Division ID for a state/territory geo."""
+    geo = shard_geo.strip().upper()
+    if geo in GEO_TO_DIVISION:
+        return GEO_TO_DIVISION[geo]
+    if geo.isdigit() and int(geo) >= 60:
+        return 'div9_pacific_and_us'
+    raise ValueError(f'Unknown geography shard key {shard_geo!r}: '
+                     'cannot map to a US Census Division.')
 
 
 def _define_flags() -> None:
@@ -598,7 +698,8 @@ def normalize_dat_file_to_shards(
                 counts['rows_skipped_no_metrics'] += 1
                 continue
 
-            shard_name = f'{row_year}_{shard_geo}.csv'
+            division = get_division_for_geo(shard_geo)
+            shard_name = f'{division}__{shard_geo}.csv'
             writer = shard_writers.get(shard_name)
             if writer is None:
                 shard_path = os.path.join(staging_dir, shard_name)

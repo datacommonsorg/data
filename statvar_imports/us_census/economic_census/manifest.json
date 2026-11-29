@@ -9,13 +9,53 @@
       "provenance_description": "United States Economic Census Economy-Wide Key Statistics (EWKS)",
       "scripts": [
         "download.py --mode=auto_refresh --start_year=2022",
-        "process.py --input_glob=input_files/shards/*.csv --pv_map=us_economic_census_pvmap.csv --config_file=us_economic_census_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_economic_census --output_counters=counters/us_economic_census_counters.csv"
+        "process.py --input_glob=input_files/shards/*.csv --pv_map=us_economic_census_pvmap.csv --config_file=us_economic_census_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_economic_census --output_counters=counters/us_economic_census_counters.csv --shard_output_by_division=True"
       ],
       "import_inputs": [
         {
-          "template_mcf": "output/us_economic_census.tmcf",
-          "cleaned_csv": "output/us_economic_census.csv",
-          "node_mcf": "output/*.mcf"
+          "template_mcf": "output/us_economic_census_div1_new_england.tmcf",
+          "cleaned_csv": "output/us_economic_census_div1_new_england.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div2_mid_atlantic.tmcf",
+          "cleaned_csv": "output/us_economic_census_div2_mid_atlantic.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div3_east_north_central.tmcf",
+          "cleaned_csv": "output/us_economic_census_div3_east_north_central.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div4_west_north_central.tmcf",
+          "cleaned_csv": "output/us_economic_census_div4_west_north_central.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div5_south_atlantic.tmcf",
+          "cleaned_csv": "output/us_economic_census_div5_south_atlantic.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div6_east_south_central.tmcf",
+          "cleaned_csv": "output/us_economic_census_div6_east_south_central.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div7_west_south_central.tmcf",
+          "cleaned_csv": "output/us_economic_census_div7_west_south_central.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div8_mountain.tmcf",
+          "cleaned_csv": "output/us_economic_census_div8_mountain.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+        },
+        {
+          "template_mcf": "output/us_economic_census_div9_pacific_and_us.tmcf",
+          "cleaned_csv": "output/us_economic_census_div9_pacific_and_us.csv",
+          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
         }
       ],
       "source_files": [
