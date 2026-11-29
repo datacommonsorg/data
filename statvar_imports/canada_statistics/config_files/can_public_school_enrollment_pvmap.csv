@@ -1,8 +1,3 @@
-
-
-
-
-
 #Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
 REF_DATE,#Regex,([0-9]+)/(?P<EndYear>[0-9]+),observationDate,{@EndYear},,,,,,
 GEO,observationAbout,{Data},populationType,Student,measuredProperty,count,statType,measuredValue,,

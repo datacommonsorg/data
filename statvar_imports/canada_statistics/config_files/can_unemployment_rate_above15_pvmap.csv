@@ -1,7 +1,7 @@
 #Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
 REF_DATE,observationDate,{Number},,,,,,,,
 GEO,observationAbout,{Data},,,,,,,,
-Labour force characteristics:Unemployment rate,measuredProperty,count,statType,measuredValue,populationType,Person,employment,Unemployed,measurementDenominator,-employment
+Labour force characteristics:Unemployment rate,measuredProperty,unemploymentRate,statType,measuredValue,populationType,Person,employmentStatus,InLaborForce,,
 Labour force characteristics:Employment,#IgnoreRow,True,,,,,,,,
 Labour force characteristics:Employment rate,#IgnoreRow,True,,,,,,,,
 Labour force characteristics:Full-time employment,#IgnoreRow,True,,,,,,,,
