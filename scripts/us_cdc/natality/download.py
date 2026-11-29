@@ -76,6 +76,104 @@ _OPTIONAL_MEASURES = [
     'CM_130',  # Average Interval Since Last Other Pregnancy Outcome (months)
 ]
 
+# Historical GCS baseline covers 1995-2022; live demographic slices start at 2023.
+_MIN_LIVE_DEMOGRAPHIC_YEAR = 2023
+
+# Maximum years per CDC WONDER demographic export query. County demographic slices
+# (notably Mother's Education, D149.V5) exceed CDC WONDER's per-query data limit
+# (HTTP 400: "Your request returned too much data") when 3+ years are combined.
+_MAX_YEARS_PER_QUERY = {
+    'state': 5,
+    'county': 1,
+}
+
+
+def _chunk_years(years: list, chunk_size: int) -> list:
+    """Splits a list of years into consecutive chunks of at most chunk_size."""
+    if chunk_size <= 0:
+        raise ValueError(f'chunk_size must be positive, got {chunk_size}')
+    return [years[i:i + chunk_size] for i in range(0, len(years), chunk_size)]
+
+
+def get_available_live_years(
+        driver, min_year: int = _MIN_LIVE_DEMOGRAPHIC_YEAR) -> list:
+    """Discovers available live years >= min_year from the CDC WONDER form."""
+    driver.get(_CDC_WONDER_NATALITY_URL)
+    time.sleep(2)
+
+    agree_buttons = driver.find_elements(By.NAME, 'action-I Agree')
+    if agree_buttons:
+        agree_buttons[0].click()
+        time.sleep(3)
+
+    year_filter = driver.find_elements(By.NAME, 'V_D149.V20')
+    if not year_filter:
+        raise RuntimeError(
+            'Year selection listbox (V_D149.V20) not found on CDC WONDER form.')
+
+    year_select = Select(year_filter[0])
+    avail_years = sorted(
+        [
+            val for opt in year_select.options
+            for val in [opt.get_attribute('value')]
+            if isinstance(val, str) and val.isdigit() and int(val) >= min_year
+        ],
+        key=int,
+    )
+    if not avail_years:
+        raise RuntimeError(
+            f'No available years >= {min_year} found in CDC WONDER year selector (V_D149.V20).'
+        )
+    logging.info(
+        f'Discovered available CDC WONDER live years (>= {min_year}): {avail_years}'
+    )
+    return avail_years
+
+
+def _check_for_wonder_error(driver, download_tmp_dir: str):
+    """Detects immediate CDC WONDER error pages so failed exports fail fast."""
+    in_progress = [
+        f for f in os.listdir(download_tmp_dir)
+        if f.endswith('.crdownload') or f.endswith('.tmp')
+    ]
+    if in_progress:
+        return None
+
+    try:
+        ready_state = driver.execute_script('return document.readyState')
+        cur_url = driver.current_url
+        title = driver.title
+    except Exception:
+        return None
+
+    if ready_state != 'complete' or not isinstance(
+            cur_url, str) or not isinstance(title, str):
+        return None
+
+    if ('datarequest' not in cur_url and 'chrome-error://' not in cur_url and
+            title != 'WONDER Message'):
+        return None
+
+    try:
+        body_text = driver.find_element(By.TAG_NAME, 'body').text
+    except Exception:
+        body_text = ''
+    if not isinstance(body_text, str):
+        body_text = ''
+
+    if 'ERR_INVALID_RESPONSE' in body_text:
+        return (
+            'CDC WONDER returned an invalid download response '
+            '(ERR_INVALID_RESPONSE; likely HTTP 400 / request returned too much data).'
+        )
+    if title == 'WONDER Message' or 'too much data' in body_text.lower():
+        for line in body_text.splitlines():
+            stripped = line.strip()
+            if 'too much data' in stripped.lower():
+                return f'CDC WONDER error: {stripped}'
+        return 'CDC WONDER returned a WONDER Message error page instead of an export.'
+    return None
+
 
 def create_chrome_driver(download_dir: str, headless: bool = True):
     """Initializes and returns a configured Selenium Chrome WebDriver."""
@@ -115,7 +213,7 @@ def download_natality_dataset(driver,
                               years: list = None):
     """Navigates to CDC WONDER, selects options, and downloads the raw export file."""
     logging.info(
-        f'Navigating to {_CDC_WONDER_NATALITY_URL} for {geo_level} (B_3={group_by_3})...'
+        f'Navigating to {_CDC_WONDER_NATALITY_URL} for {geo_level} (B_3={group_by_3}, years={years})...'
     )
     driver.get(_CDC_WONDER_NATALITY_URL)
     time.sleep(2)
@@ -161,10 +259,11 @@ def download_natality_dataset(driver,
                 avail_years = []
                 for opt in year_select.options:
                     val = opt.get_attribute('value')
-                    if isinstance(val,
-                                  str) and val.isdigit() and int(val) >= 2023:
+                    if isinstance(val, str) and val.isdigit() and int(
+                            val) >= _MIN_LIVE_DEMOGRAPHIC_YEAR:
                         avail_years.append(val)
-                target_years = avail_years[-5:] if avail_years else None
+                max_years = _MAX_YEARS_PER_QUERY.get(geo_level, 1)
+                target_years = avail_years[-max_years:] if avail_years else None
             if target_years:
                 for yr_val in target_years:
                     year_select.select_by_value(str(yr_val))
@@ -197,7 +296,8 @@ def download_natality_dataset(driver,
 
     # Click Send to initiate export download
     logging.info(
-        f'Submitting query for {geo_level} (B_3={group_by_3}) data export...')
+        f'Submitting query for {geo_level} (B_3={group_by_3}, years={years}) data export...'
+    )
     send_btn = driver.find_element(By.NAME, 'action-Send')
     driver.execute_script('arguments[0].click();', send_btn)
 
@@ -216,16 +316,22 @@ def download_natality_dataset(driver,
                     candidate_path) > 0:
                 downloaded_file = candidate_path
                 break
+        if time.time() - start_time > 5:
+            wonder_error = _check_for_wonder_error(driver, download_tmp_dir)
+            if wonder_error:
+                raise RuntimeError(
+                    f'Failed to download {geo_level} (B_3={group_by_3}, years={years}) export: {wonder_error}'
+                )
 
     if not downloaded_file or not os.path.exists(downloaded_file):
         raise TimeoutError(
-            f'Failed to download {geo_level} (B_3={group_by_3}) export within {timeout} seconds.'
+            f'Failed to download {geo_level} (B_3={group_by_3}, years={years}) export within {timeout} seconds.'
         )
 
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     shutil.copyfile(downloaded_file, dest_path)
     logging.info(
-        f'Successfully downloaded {geo_level} (B_3={group_by_3}) export ({os.path.getsize(dest_path)} bytes) -> {dest_path}'
+        f'Successfully downloaded {geo_level} (B_3={group_by_3}, years={years}) export ({os.path.getsize(dest_path)} bytes) -> {dest_path}'
     )
 
 
@@ -293,9 +399,11 @@ def download_all(output_dir: str,
     download_historical_baseline(output_dir)
 
     # 2. Download live state and county data (un-sliced + 6 demographic slices)
+    live_years = None
     for geo_level in ['state', 'county']:
         success = False
         last_error = None
+        chunk_size = _MAX_YEARS_PER_QUERY.get(geo_level, 1)
         for attempt in range(1, max_retries + 1):
             with tempfile.TemporaryDirectory() as tmp_download_dir:
                 driver = None
@@ -305,27 +413,42 @@ def download_all(output_dir: str,
                     )
                     driver = create_chrome_driver(tmp_download_dir,
                                                   headless=headless)
+                    if live_years is None:
+                        live_years = get_available_live_years(driver)
+                    year_chunks = _chunk_years(live_years, chunk_size)
                     for slice_name, b3_val in _DEMOGRAPHIC_SLICES.items():
-                        dest_filename = (f'{geo_level}_raw.tsv'
-                                         if slice_name == 'total' else
-                                         f'{geo_level}_{slice_name}_raw.tsv')
-                        dest_path = os.path.join(output_dir, dest_filename)
-                        if os.path.exists(dest_path) and os.path.getsize(
-                                dest_path) > 0:
-                            continue
                         if slice_name == 'total':
+                            dest_path = os.path.join(output_dir,
+                                                     f'{geo_level}_raw.tsv')
+                            if os.path.exists(dest_path) and os.path.getsize(
+                                    dest_path) > 0:
+                                continue
                             download_natality_dataset(driver,
                                                       geo_level,
                                                       tmp_download_dir,
                                                       dest_path,
                                                       timeout=timeout)
                         else:
-                            download_natality_dataset(driver,
-                                                      geo_level,
-                                                      tmp_download_dir,
-                                                      dest_path,
-                                                      timeout=timeout,
-                                                      group_by_3=b3_val)
+                            for year_chunk in year_chunks:
+                                year_tag = (year_chunk[0]
+                                            if len(year_chunk) == 1 else
+                                            f'{year_chunk[0]}_{year_chunk[-1]}')
+                                dest_filename = (
+                                    f'{geo_level}_{slice_name}_{year_tag}_raw.tsv'
+                                )
+                                dest_path = os.path.join(
+                                    output_dir, dest_filename)
+                                if os.path.exists(
+                                        dest_path) and os.path.getsize(
+                                            dest_path) > 0:
+                                    continue
+                                download_natality_dataset(driver,
+                                                          geo_level,
+                                                          tmp_download_dir,
+                                                          dest_path,
+                                                          timeout=timeout,
+                                                          group_by_3=b3_val,
+                                                          years=year_chunk)
                     success = True
                     break
                 except Exception as e:

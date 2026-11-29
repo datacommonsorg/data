@@ -154,12 +154,15 @@ class DownloadTest(unittest.TestCase):
 
     @patch('download.download_historical_baseline')
     @patch('download.create_chrome_driver')
+    @patch('download.get_available_live_years',
+           return_value=['2023', '2024', '2025'])
     @patch('download.download_natality_dataset')
     @patch('download.logging.fatal')
     @patch('download.time.sleep', return_value=None)
     def test_download_all_retries_and_fatal_failure(self, mock_sleep,
                                                     mock_fatal, mock_download,
-                                                    mock_driver, mock_baseline):
+                                                    mock_years, mock_driver,
+                                                    mock_baseline):
         """Verifies download_all retries up to max_retries without sleeping after final attempt."""
         mock_download.side_effect = RuntimeError('Download connection error')
         with tempfile.TemporaryDirectory() as tmp_out:
@@ -196,14 +199,127 @@ class DownloadTest(unittest.TestCase):
 
     @patch('download.download_historical_baseline')
     @patch('download.create_chrome_driver')
+    @patch('download.get_available_live_years',
+           return_value=['2023', '2024', '2025'])
     @patch('download.download_natality_dataset')
     def test_download_all_queries_all_demographic_slices(
-            self, mock_download, mock_driver, mock_baseline):
-        """Verifies download_all queries total and all 6 demographic B_3 slices for state and county."""
+            self, mock_download, mock_years, mock_driver, mock_baseline):
+        """Verifies download_all queries state in 5-year chunks and county per-year."""
         with tempfile.TemporaryDirectory() as tmp_out:
             download.download_all(tmp_out, max_retries=1, timeout=1)
-            expected_calls = 2 * len(download._DEMOGRAPHIC_SLICES)
+            num_demo_slices = len(download._DEMOGRAPHIC_SLICES) - 1
+            # State: 1 total + 6 slices * 1 chunk (2023-2025) = 7
+            # County: 1 total + 6 slices * 3 per-year chunks = 19
+            expected_calls = (1 + num_demo_slices * 1) + (1 +
+                                                          num_demo_slices * 3)
             self.assertEqual(mock_download.call_count, expected_calls)
+
+            county_edu_calls = [
+                call for call in mock_download.call_args_list
+                if call.args[1] == 'county' and
+                call.kwargs.get('group_by_3') == 'D149.V5'
+            ]
+            self.assertEqual([c.kwargs['years'] for c in county_edu_calls],
+                             [['2023'], ['2024'], ['2025']])
+            self.assertEqual(
+                [os.path.basename(c.args[3]) for c in county_edu_calls], [
+                    'county_education_2023_raw.tsv',
+                    'county_education_2024_raw.tsv',
+                    'county_education_2025_raw.tsv',
+                ])
+
+            state_edu_calls = [
+                call for call in mock_download.call_args_list
+                if call.args[1] == 'state' and
+                call.kwargs.get('group_by_3') == 'D149.V5'
+            ]
+            self.assertEqual(len(state_edu_calls), 1)
+            self.assertEqual(state_edu_calls[0].kwargs['years'],
+                             ['2023', '2024', '2025'])
+            self.assertEqual(os.path.basename(state_edu_calls[0].args[3]),
+                             'state_education_2023_2025_raw.tsv')
+
+    def test_chunk_years(self):
+        """Verifies _chunk_years splits lists into bounded consecutive chunks."""
+        self.assertEqual(download._chunk_years(['2023', '2024', '2025'], 1),
+                         [['2023'], ['2024'], ['2025']])
+        self.assertEqual(
+            download._chunk_years(
+                ['2023', '2024', '2025', '2026', '2027', '2028'], 5),
+            [['2023', '2024', '2025', '2026', '2027'], ['2028']])
+        with self.assertRaises(ValueError):
+            download._chunk_years(['2023'], 0)
+
+    @patch('download.time.sleep', return_value=None)
+    def test_get_available_live_years(self, _):
+        """Verifies get_available_live_years extracts sorted years >= min_year."""
+        mock_driver = MagicMock()
+        mock_select_el = MagicMock()
+        mock_select_el.tag_name = 'select'
+        mock_options = []
+        for val in ['*All*', '2021', '2022', '2025', '2023', '2024']:
+            opt = MagicMock()
+            opt.get_attribute.return_value = val
+            mock_options.append(opt)
+        mock_select_el.find_elements.return_value = mock_options
+        mock_driver.find_elements.side_effect = [
+            [],  # action-I Agree
+            [mock_select_el],  # V_D149.V20
+        ]
+
+        years = download.get_available_live_years(mock_driver, min_year=2023)
+        self.assertEqual(years, ['2023', '2024', '2025'])
+
+    @patch('download.time.sleep', return_value=None)
+    def test_get_available_live_years_empty_raises(self, _):
+        """Verifies RuntimeError when no years >= min_year are available."""
+        mock_driver = MagicMock()
+        mock_select_el = MagicMock()
+        mock_select_el.tag_name = 'select'
+        opt = MagicMock()
+        opt.get_attribute.return_value = '2022'
+        mock_select_el.find_elements.return_value = [opt]
+        mock_driver.find_elements.side_effect = [[], [mock_select_el]]
+
+        with self.assertRaises(RuntimeError):
+            download.get_available_live_years(mock_driver, min_year=2023)
+
+    @patch('download.time.sleep', return_value=None)
+    @patch('download.time.time', side_effect=[0.0, 1.0, 6.0])
+    def test_download_natality_dataset_fails_fast_on_wonder_error(self, _, __):
+        """Verifies RuntimeError is raised immediately on CDC WONDER ERR_INVALID_RESPONSE."""
+        mock_driver = MagicMock()
+        mock_select_el = MagicMock()
+        mock_select_el.tag_name = 'select'
+        mock_option = MagicMock()
+        mock_select_el.find_elements.return_value = [mock_option]
+        mock_body = MagicMock()
+        mock_body.text = 'This site can’t be reached\nERR_INVALID_RESPONSE'
+
+        def fake_find_element(by, value):
+            if by == download.By.TAG_NAME and value == 'body':
+                return mock_body
+            return mock_select_el
+
+        mock_driver.find_element.side_effect = fake_find_element
+        mock_driver.find_elements.return_value = [mock_select_el]
+        mock_driver.execute_script.side_effect = (
+            lambda script, *args: 'complete'
+            if 'document.readyState' in script else None)
+        mock_driver.current_url = 'https://wonder.cdc.gov/controller/datarequest/D149'
+        mock_driver.title = 'wonder.cdc.gov'
+
+        with tempfile.TemporaryDirectory() as tmp_dl_dir:
+            dest_file = os.path.join(tmp_dl_dir, 'out.tsv')
+            with self.assertRaisesRegex(RuntimeError, 'ERR_INVALID_RESPONSE'):
+                download.download_natality_dataset(
+                    mock_driver,
+                    geo_level='county',
+                    download_tmp_dir=tmp_dl_dir,
+                    dest_path=dest_file,
+                    timeout=180,
+                    group_by_3='D149.V5',
+                    years=['2023', '2024', '2025'])
 
 
 if __name__ == '__main__':
