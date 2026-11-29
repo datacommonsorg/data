@@ -12,7 +12,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads Feeding America Food Insecurity data (2022+) and merges with 2019-2021 baseline."""
+"""Downloads Feeding America Food Insecurity data (2022+), saves raw JSONs, and writes cleaned CSV."""
 
 import argparse
 import csv
@@ -41,10 +41,11 @@ MAPDATA_URL = 'https://map.feedingamerica.org/mapdata'
 BASELINE_GCS_PATH = (
     'gs://unresolved_mcf/feeding_america/food_insecurity/'
     'input_files/FeedingAmerica_FoodInsecurity_baseline_2019_2021.csv')
-OUTPUT_INPUT_CSV = os.path.join(
+RAW_DATA_DIR = os.path.join(_SCRIPT_DIR, 'raw_data')
+OUTPUT_CSV = os.path.join(
     _SCRIPT_DIR,
-    'input_files',
-    'feedingamerica_foodinsecurity_input.csv',
+    'output',
+    'feedingamerica_foodinsecurity.csv',
 )
 DEFAULT_YEARS = ['2022', '2023', '2024']
 MIN_API_YEAR = 2022
@@ -95,8 +96,38 @@ def build_session():
     return session
 
 
-def fetch_json(url, params=None, session=None, max_retries=MAX_RETRIES):
-    """Fetches JSON from url with exponential backoff on transient HTTP/network errors."""
+def write_bytes_atomic(output_path, raw_bytes):
+    """Atomically writes unmodified raw bytes to output_path."""
+    out_dir = os.path.dirname(os.path.abspath(output_path))
+    os.makedirs(out_dir, exist_ok=True)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                mode='wb',
+                dir=out_dir,
+                prefix='.tmp_feedingamerica_',
+                suffix='.json',
+                delete=False,
+        ) as tmp_fp:
+            tmp_path = tmp_fp.name
+            tmp_fp.write(raw_bytes)
+        os.replace(tmp_path, output_path)
+    except Exception:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+
+
+def fetch_json(url,
+               params=None,
+               session=None,
+               max_retries=MAX_RETRIES,
+               raw_output_path=None):
+    """Fetches JSON from url with exponential backoff on transient HTTP/network errors.
+
+    When raw_output_path is provided, validates the JSON object payload and
+    atomically writes the exact unmodified HTTP response bytes to disk.
+    """
     http = session or build_session()
     headers = {
         'Accept': 'application/json',
@@ -119,11 +150,18 @@ def fetch_json(url, params=None, session=None, max_retries=MAX_RETRIES):
                     response=resp,
                 )
             resp.raise_for_status()
-            data = resp.json()
+            raw_bytes = resp.content
+            if not isinstance(raw_bytes, (bytes, bytearray)):
+                raise ValueError(
+                    f'Expected raw bytes from {resp.url}, got {type(raw_bytes).__name__}'
+                )
+            data = json.loads(raw_bytes)
             if not isinstance(data, dict):
                 raise ValueError(
                     f'Expected JSON object from {resp.url}, got {type(data).__name__}'
                 )
+            if raw_output_path:
+                write_bytes_atomic(raw_output_path, raw_bytes)
             return data
         except requests.HTTPError as e:
             status = e.response.status_code if e.response is not None else None
@@ -270,7 +308,15 @@ def to_pct(val):
 
 
 def format_dcid(level, fips):
-    """Formats a Feeding America FIPS code into a canonical Data Commons geoId DCID."""
+    """Formats a Feeding America FIPS code into a canonical Data Commons geoId DCID.
+
+    Feeding America's /mapdata endpoint serves three US geography levels:
+      - state: 2-digit US State / DC FIPS (e.g. "1" -> "dcid:geoId/01")
+      - county: 5-digit US County FIPS (e.g. "1001" -> "dcid:geoId/01001")
+      - district: 4-digit US Congressional District FIPS from maptype=district
+        (2-digit state FIPS + 2-digit congressional district code, e.g.
+        "101" -> "dcid:geoId/0101", "1198" -> "dcid:geoId/1198" for DC At-Large)
+    """
     if fips is None or not str(fips).strip().isdigit():
         return None
     code = int(str(fips).strip())
@@ -281,6 +327,14 @@ def format_dcid(level, fips):
     if level == 'district':
         return f'dcid:geoId/{code:04d}'
     return None
+
+
+def _normalize_baseline_value(val):
+    """Normalizes integer-valued '.0' baseline strings (e.g. '0.0' -> '0') to match legacy MCF."""
+    text = str(val).strip() if val is not None else ''
+    if text.endswith('.0') and text[:-2].lstrip('-').isdigit():
+        return text[:-2]
+    return text
 
 
 def load_baseline(baseline_path):
@@ -296,7 +350,9 @@ def load_baseline(baseline_path):
             if not dcid.startswith('dcid:'):
                 dcid = f'dcid:{dcid}'
             year = row['observationDate'].strip()
-            normalized = {k: row.get(k, '') for k in FIELDNAMES}
+            normalized = {
+                k: _normalize_baseline_value(row.get(k, '')) for k in FIELDNAMES
+            }
             normalized['dcid'] = dcid
             normalized['observationDate'] = year
             rows_by_key[(dcid, year)] = normalized
@@ -417,7 +473,7 @@ def write_csv_atomic(output_path, rows_by_key):
 
 
 def parse_args(argv=None):
-    """Parses optional CLI arguments for baseline and output CSV paths."""
+    """Parses optional CLI arguments for baseline, raw JSON archive, and output CSV."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--baseline_path',
@@ -425,9 +481,15 @@ def parse_args(argv=None):
         help='GCS URI or local path to the 2019-2021 historical baseline CSV.',
     )
     parser.add_argument(
+        '--raw_data_dir',
+        default=RAW_DATA_DIR,
+        help=
+        'Directory where unmodified raw /mapdata JSON responses are archived.',
+    )
+    parser.add_argument(
         '--output_csv',
-        default=OUTPUT_INPUT_CSV,
-        help='Destination path for the merged wide input CSV.',
+        default=OUTPUT_CSV,
+        help='Destination path for the final cleaned wide CSV.',
     )
     return parser.parse_args(argv if argv is not None else [])
 
@@ -448,6 +510,10 @@ def main(argv=None):
             payloads = {}
             for mtype in MAPTYPES:
                 for dtype in DEMOGRAPHIC_TYPES:
+                    raw_path = os.path.join(
+                        args.raw_data_dir,
+                        f'mapdata_{year}_{mtype}_{dtype}.json',
+                    )
                     payloads[(mtype, dtype)] = fetch_json(
                         MAPDATA_URL,
                         params={
@@ -456,6 +522,7 @@ def main(argv=None):
                             'type': dtype,
                         },
                         session=session,
+                        raw_output_path=raw_path,
                     )
 
             for level, mtype in (

@@ -12,9 +12,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit tests for FeedingAmerica_FoodInsecurity download.py."""
+"""Unit tests for FeedingAmerica_FoodInsecurity process.py."""
 
 import csv
+import json
 import os
 import tempfile
 import unittest
@@ -22,48 +23,52 @@ from unittest import mock
 
 import requests
 
-from statvar_imports.feeding_america.food_insecurity import download
+from scripts.feeding_america.food_insecurity import process
+
+_TEST_DATA_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    'test_data',
+)
 
 
-class DownloadTest(unittest.TestCase):
+class ProcessTest(unittest.TestCase):
 
     def test_format_dcid(self):
-        self.assertEqual(download.format_dcid('state', '1'), 'dcid:geoId/01')
-        self.assertEqual(download.format_dcid('state', '56'), 'dcid:geoId/56')
-        self.assertEqual(download.format_dcid('county', '1001'),
+        self.assertEqual(process.format_dcid('state', '1'), 'dcid:geoId/01')
+        self.assertEqual(process.format_dcid('state', '56'), 'dcid:geoId/56')
+        self.assertEqual(process.format_dcid('county', '1001'),
                          'dcid:geoId/01001')
-        self.assertEqual(download.format_dcid('county', 56045),
+        self.assertEqual(process.format_dcid('county', 56045),
                          'dcid:geoId/56045')
-        self.assertEqual(download.format_dcid('district', '101'),
+        self.assertEqual(process.format_dcid('district', '101'),
                          'dcid:geoId/0101')
-        self.assertEqual(download.format_dcid('district', '200'),
+        self.assertEqual(process.format_dcid('district', '200'),
                          'dcid:geoId/0200')
-        self.assertEqual(download.format_dcid('district', '1198'),
+        self.assertEqual(process.format_dcid('district', '1198'),
                          'dcid:geoId/1198')
-        self.assertEqual(download.format_dcid('district', '5600'),
+        self.assertEqual(process.format_dcid('district', '5600'),
                          'dcid:geoId/5600')
-        self.assertIsNone(download.format_dcid('county', ''))
-        self.assertIsNone(download.format_dcid('county', None))
-        self.assertIsNone(download.format_dcid('district', 'abc'))
-        self.assertIsNone(download.format_dcid('other', '1001'))
+        self.assertIsNone(process.format_dcid('county', ''))
+        self.assertIsNone(process.format_dcid('county', None))
+        self.assertIsNone(process.format_dcid('district', 'abc'))
+        self.assertIsNone(process.format_dcid('other', '1001'))
 
     def test_resolve_bands_restores_zero(self):
-        self.assertEqual(download.resolve_bands(1.0, None, None),
+        self.assertEqual(process.resolve_bands(1.0, None, None),
                          (1.0, None, 0.0))
-        self.assertEqual(download.resolve_bands(0.8, 0.2, None),
-                         (0.8, 0.2, 0.0))
-        self.assertEqual(download.resolve_bands(None, None, 1.0),
+        self.assertEqual(process.resolve_bands(0.8, 0.2, None), (0.8, 0.2, 0.0))
+        self.assertEqual(process.resolve_bands(None, None, 1.0),
                          (0.0, None, 1.0))
-        self.assertEqual(download.resolve_bands(0.452, None, 0.548),
+        self.assertEqual(process.resolve_bands(0.452, None, 0.548),
                          (0.452, None, 0.548))
-        self.assertEqual(download.resolve_bands(None, None, None),
+        self.assertEqual(process.resolve_bands(None, None, None),
                          (None, None, None))
 
     def test_to_pct(self):
-        self.assertEqual(download.to_pct(None), '')
-        self.assertEqual(download.to_pct(0.0), 0.0)
-        self.assertEqual(download.to_pct(0.148), 14.8)
-        self.assertEqual(download.to_pct(0.123456), 12.3456)
+        self.assertEqual(process.to_pct(None), '')
+        self.assertEqual(process.to_pct(0.0), 0.0)
+        self.assertEqual(process.to_pct(0.148), 14.8)
+        self.assertEqual(process.to_pct(0.123456), 12.3456)
 
     def test_fetch_json_retries_on_transient_and_succeeds(self):
         transient_resp = mock.MagicMock()
@@ -73,13 +78,13 @@ class DownloadTest(unittest.TestCase):
         good_resp = mock.MagicMock()
         good_resp.status_code = 200
         good_resp.url = 'https://example.com/mapdata'
-        good_resp.json.return_value = {'state': []}
+        good_resp.content = b'{"state": []}'
 
         session = mock.MagicMock()
         session.get.side_effect = [transient_resp, good_resp]
 
         with mock.patch('time.sleep') as mock_sleep:
-            data = download.fetch_json(
+            data = process.fetch_json(
                 'https://example.com/mapdata',
                 params={'year': '2024'},
                 session=session,
@@ -100,7 +105,7 @@ class DownloadTest(unittest.TestCase):
 
         with mock.patch('time.sleep') as mock_sleep:
             with self.assertRaises(RuntimeError):
-                download.fetch_json(
+                process.fetch_json(
                     'https://example.com/mapdata',
                     session=session,
                     max_retries=3,
@@ -114,12 +119,74 @@ class DownloadTest(unittest.TestCase):
 
         with mock.patch('time.sleep'):
             with self.assertRaises(RuntimeError):
-                download.fetch_json(
+                process.fetch_json(
                     'https://example.com/mapdata',
                     session=session,
                     max_retries=2,
                 )
         self.assertEqual(session.get.call_count, 2)
+
+    def test_fetch_json_writes_unmodified_raw_bytes_atomically_and_overwrites(
+            self):
+        raw_v1 = b'{\n  "state":  [  ],\n  "county": []\n}\n'
+        raw_v2 = b'{"county": [], "state": [{"fips": "1"}]}\n'
+
+        resp_v1 = mock.MagicMock()
+        resp_v1.status_code = 200
+        resp_v1.url = 'https://example.com/mapdata'
+        resp_v1.content = raw_v1
+
+        resp_v2 = mock.MagicMock()
+        resp_v2.status_code = 200
+        resp_v2.url = 'https://example.com/mapdata'
+        resp_v2.content = raw_v2
+
+        bad_resp = mock.MagicMock()
+        bad_resp.status_code = 200
+        bad_resp.url = 'https://example.com/mapdata'
+        bad_resp.content = b'["not-an-object"]'
+
+        session = mock.MagicMock()
+        session.get.side_effect = [resp_v1, resp_v2, bad_resp]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_path = os.path.join(tmp_dir, 'raw_data',
+                                    'mapdata_2024_county_overall.json')
+            data_v1 = process.fetch_json(
+                'https://example.com/mapdata',
+                session=session,
+                max_retries=1,
+                raw_output_path=raw_path,
+            )
+            self.assertEqual(data_v1, {'state': [], 'county': []})
+            with open(raw_path, 'rb') as f:
+                self.assertEqual(f.read(), raw_v1)
+
+            data_v2 = process.fetch_json(
+                'https://example.com/mapdata',
+                session=session,
+                max_retries=1,
+                raw_output_path=raw_path,
+            )
+            self.assertEqual(data_v2, {'county': [], 'state': [{'fips': '1'}]})
+            with open(raw_path, 'rb') as f:
+                self.assertEqual(f.read(), raw_v2)
+
+            with self.assertRaises(RuntimeError):
+                process.fetch_json(
+                    'https://example.com/mapdata',
+                    session=session,
+                    max_retries=1,
+                    raw_output_path=raw_path,
+                )
+            with open(raw_path, 'rb') as f:
+                self.assertEqual(f.read(), raw_v2)
+
+            tmp_files = [
+                fn for fn in os.listdir(os.path.dirname(raw_path))
+                if fn.startswith('.tmp_feedingamerica_')
+            ]
+            self.assertEqual(tmp_files, [])
 
     def test_discover_years_parses_inertia_script_payload(self):
         resp = mock.MagicMock()
@@ -129,7 +196,7 @@ class DownloadTest(unittest.TestCase):
         session = mock.MagicMock()
         session.get.return_value = resp
 
-        years = download.discover_years(session=session)
+        years = process.discover_years(session=session)
         self.assertEqual(years, ['2022', '2023', '2024', '2025'])
 
     def test_discover_years_parses_escaped_attribute_fallback(self):
@@ -141,12 +208,12 @@ class DownloadTest(unittest.TestCase):
         session = mock.MagicMock()
         session.get.return_value = resp
 
-        years = download.discover_years(session=session)
+        years = process.discover_years(session=session)
         self.assertIn('2026', years)
         self.assertNotIn('2021', years)
 
     def test_build_session_disables_cookies(self):
-        with download.build_session() as session:
+        with process.build_session() as session:
             policy = session.cookies.get_policy()
             self.assertEqual(policy.allowed_domains(), ())
 
@@ -165,7 +232,7 @@ class DownloadTest(unittest.TestCase):
         session.get.side_effect = [transient_resp, good_resp]
 
         with mock.patch('time.sleep') as mock_sleep:
-            years = download.discover_years(session=session, max_retries=3)
+            years = process.discover_years(session=session, max_retries=3)
         self.assertIn('2025', years)
         mock_sleep.assert_called_once_with(1)
 
@@ -179,8 +246,8 @@ class DownloadTest(unittest.TestCase):
         session.get.return_value = bad_resp
 
         with mock.patch('time.sleep') as mock_sleep:
-            years = download.discover_years(session=session, max_retries=3)
-        self.assertEqual(years, download.DEFAULT_YEARS)
+            years = process.discover_years(session=session, max_retries=3)
+        self.assertEqual(years, process.DEFAULT_YEARS)
         mock_sleep.assert_not_called()
         self.assertEqual(session.get.call_count, 1)
 
@@ -189,8 +256,8 @@ class DownloadTest(unittest.TestCase):
         session.get.side_effect = requests.Timeout('timed out')
 
         with mock.patch('time.sleep'):
-            years = download.discover_years(session=session, max_retries=2)
-        self.assertEqual(years, download.DEFAULT_YEARS)
+            years = process.discover_years(session=session, max_retries=2)
+        self.assertEqual(years, process.DEFAULT_YEARS)
 
     def test_discover_years_warns_when_data_page_missing(self):
         resp = mock.MagicMock()
@@ -200,8 +267,8 @@ class DownloadTest(unittest.TestCase):
         session.get.return_value = resp
 
         with self.assertLogs(level='WARNING') as logs:
-            years = download.discover_years(session=session)
-        self.assertEqual(years, download.DEFAULT_YEARS)
+            years = process.discover_years(session=session)
+        self.assertEqual(years, process.DEFAULT_YEARS)
         self.assertTrue(any('data-page' in msg for msg in logs.output))
 
     def test_discover_years_handles_null_and_non_dict_inertia_fields(self):
@@ -222,8 +289,8 @@ class DownloadTest(unittest.TestCase):
                 session = mock.MagicMock()
                 session.get.return_value = resp
                 with self.assertLogs(level='WARNING'):
-                    years = download.discover_years(session=session)
-                self.assertEqual(years, download.DEFAULT_YEARS)
+                    years = process.discover_years(session=session)
+                self.assertEqual(years, process.DEFAULT_YEARS)
 
     def test_discover_years_skips_non_dict_year_entries(self):
         resp = mock.MagicMock()
@@ -235,15 +302,48 @@ class DownloadTest(unittest.TestCase):
         session = mock.MagicMock()
         session.get.return_value = resp
 
-        years = download.discover_years(session=session)
+        years = process.discover_years(session=session)
         self.assertEqual(years, ['2022', '2023', '2024', '2025'])
 
     def test_load_baseline_missing_raises(self):
         with self.assertRaises(FileNotFoundError):
-            download.load_baseline('/nonexistent/path/baseline.csv')
+            process.load_baseline('/nonexistent/path/baseline.csv')
+
+    def test_load_baseline_normalizes_dot_zero(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            baseline_csv = os.path.join(tmp_dir, 'baseline.csv')
+            with open(baseline_csv, 'w', newline='', encoding='utf-8') as f:
+                writer = csv.DictWriter(f, fieldnames=process.FIELDNAMES)
+                writer.writeheader()
+                row = {k: '' for k in process.FIELDNAMES}
+                row.update({
+                    'dcid':
+                        'geoId/13117',
+                    'observationDate':
+                        '2021',
+                    'Count_Child_FoodInsecure_AsAFractionOf_Count_Child':
+                        '0.0',
+                    'Count_Person_FoodInsecure_AsAFractionOf_Count_Person':
+                        '14.5',
+                    'Count_Person_FoodInsecure':
+                        '711370',
+                })
+                writer.writerow(row)
+            rows = process.load_baseline(baseline_csv)
+            loaded = rows[('dcid:geoId/13117', '2021')]
+            self.assertEqual(
+                loaded['Count_Child_FoodInsecure_AsAFractionOf_Count_Child'],
+                '0',
+            )
+            self.assertEqual(
+                loaded['Count_Person_FoodInsecure_AsAFractionOf_Count_Person'],
+                '14.5',
+            )
+            self.assertEqual(loaded['Count_Person_FoodInsecure'], '711370')
+            self.assertEqual(loaded['Mean_CostPerMeal_Person_FoodInSecure'], '')
 
     def test_build_row_with_mid_band_and_zero_restoration(self):
-        row = download.build_row_from_api(
+        row = process.build_row_from_api(
             level='state',
             dcid='dcid:geoId/01',
             year='2024',
@@ -290,7 +390,7 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(row['Annual_WeightedBudgetShortfall_Food'], 461137000)
 
     def test_build_row_returns_none_for_all_empty_record(self):
-        row = download.build_row_from_api(
+        row = process.build_row_from_api(
             level='district',
             dcid='dcid:geoId/7298',
             year='2023',
@@ -308,11 +408,12 @@ class DownloadTest(unittest.TestCase):
     def test_main_merges_baseline_and_live_api(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             baseline_csv = os.path.join(tmp_dir, 'baseline.csv')
+            raw_data_dir = os.path.join(tmp_dir, 'raw_data')
             output_csv = os.path.join(tmp_dir, 'output.csv')
             with open(baseline_csv, 'w', newline='', encoding='utf-8') as f:
-                writer = csv.DictWriter(f, fieldnames=download.FIELDNAMES)
+                writer = csv.DictWriter(f, fieldnames=process.FIELDNAMES)
                 writer.writeheader()
-                baseline_row = {k: '' for k in download.FIELDNAMES}
+                baseline_row = {k: '' for k in process.FIELDNAMES}
                 baseline_row.update({
                     'dcid':
                         'geoId/01',
@@ -329,12 +430,12 @@ class DownloadTest(unittest.TestCase):
                 })
                 writer.writerow(baseline_row)
 
-            def fake_fetch_json(_url, params=None, **_kwargs):
+            def fake_get(url, params=None, **_kwargs):
                 mtype = params['maptype']
                 dtype = params['type']
                 if mtype == 'county':
                     if dtype == 'overall':
-                        return {
+                        payload = {
                             'state': [{
                                 'fips': '1',
                                 'insecurity': 0.178,
@@ -356,8 +457,8 @@ class DownloadTest(unittest.TestCase):
                                 'money_needed': 6528000,
                             }],
                         }
-                    if dtype == 'child':
-                        return {
+                    elif dtype == 'child':
+                        payload = {
                             'state': [{
                                 'fips': '1',
                                 'insecurity': 0.22,
@@ -373,20 +474,19 @@ class DownloadTest(unittest.TestCase):
                                 'high_band': None,
                             }],
                         }
-                    return {
-                        'state': [{
-                            'fips': '1',
-                            'insecurity': 0.15
-                        }],
-                        'county': [{
-                            'fips': '1001',
-                            'insecurity': 0.14
-                        }],
-                    }
-
-                # district
-                if dtype == 'overall':
-                    return {
+                    else:
+                        payload = {
+                            'state': [{
+                                'fips': '1',
+                                'insecurity': 0.15
+                            }],
+                            'county': [{
+                                'fips': '1001',
+                                'insecurity': 0.14
+                            }],
+                        }
+                elif dtype == 'overall':
+                    payload = {
                         'district': [
                             {
                                 'fips': '101',
@@ -405,8 +505,8 @@ class DownloadTest(unittest.TestCase):
                             },
                         ],
                     }
-                if dtype == 'child':
-                    return {
+                elif dtype == 'child':
+                    payload = {
                         'district': [{
                             'fips': '101',
                             'insecurity': 0.21,
@@ -415,20 +515,37 @@ class DownloadTest(unittest.TestCase):
                             'high_band': 0.25,
                         }],
                     }
-                return {'district': [{'fips': '101', 'insecurity': 0.12}]}
+                else:
+                    payload = {
+                        'district': [{
+                            'fips': '101',
+                            'insecurity': 0.12
+                        }]
+                    }
+
+                resp = mock.MagicMock()
+                resp.status_code = 200
+                resp.url = url
+                resp.content = json.dumps(payload).encode('utf-8')
+                return resp
+
+            session = mock.MagicMock()
+            session.__enter__.return_value = session
+            session.get.side_effect = fake_get
 
             with (
-                    mock.patch.object(download, 'BASELINE_GCS_PATH',
+                    mock.patch.object(process, 'BASELINE_GCS_PATH',
                                       baseline_csv),
-                    mock.patch.object(download, 'OUTPUT_INPUT_CSV', output_csv),
-                    mock.patch.object(download,
+                    mock.patch.object(process, 'RAW_DATA_DIR', raw_data_dir),
+                    mock.patch.object(process, 'OUTPUT_CSV', output_csv),
+                    mock.patch.object(process,
+                                      'build_session',
+                                      return_value=session),
+                    mock.patch.object(process,
                                       'discover_years',
                                       return_value=['2024']),
-                    mock.patch.object(download,
-                                      'fetch_json',
-                                      side_effect=fake_fetch_json),
             ):
-                download.main()
+                process.main()
 
             with open(output_csv, 'r', encoding='utf-8') as f:
                 rows = {
@@ -480,12 +597,97 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(dist['Annual_WeightedBudgetShortfall_Food'], '')
             self.assertEqual(dist['Count_Person_FoodInsecure'], '135050')
 
+            # All 10 raw JSON files written cleanly for 2024
+            self.assertEqual(len(os.listdir(raw_data_dir)), 10)
+
             # No leftover temporary files
             tmp_files = [
                 fn for fn in os.listdir(tmp_dir)
                 if fn.startswith('.tmp_feedingamerica_')
+            ] + [
+                fn for fn in os.listdir(raw_data_dir)
+                if fn.startswith('.tmp_feedingamerica_')
             ]
             self.assertEqual(tmp_files, [])
+
+    def test_end_to_end_raw_json_fixtures_match_expected_output(self):
+        raw_fixture_dir = os.path.join(_TEST_DATA_DIR, 'raw_json')
+        baseline_fixture = os.path.join(_TEST_DATA_DIR,
+                                        'sample_baseline_2020.csv')
+        expected_csv = os.path.join(_TEST_DATA_DIR, 'expected_output.csv')
+
+        def fake_get(url, params=None, **_kwargs):
+            filename = (
+                f'mapdata_{params["year"]}_{params["maptype"]}_{params["type"]}.json'
+            )
+            fixture_path = os.path.join(raw_fixture_dir, filename)
+            resp = mock.MagicMock()
+            resp.status_code = 200
+            resp.url = url
+            with open(fixture_path, 'rb') as f:
+                resp.content = f.read()
+            return resp
+
+        session = mock.MagicMock()
+        session.__enter__.return_value = session
+        session.get.side_effect = fake_get
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            archived_raw_dir = os.path.join(tmp_dir, 'raw_data')
+            actual_csv = os.path.join(tmp_dir,
+                                      'feedingamerica_foodinsecurity.csv')
+            with (
+                    mock.patch.object(process,
+                                      'build_session',
+                                      return_value=session),
+                    mock.patch.object(process,
+                                      'discover_years',
+                                      return_value=['2024']),
+            ):
+                process.main([
+                    f'--baseline_path={baseline_fixture}',
+                    f'--raw_data_dir={archived_raw_dir}',
+                    f'--output_csv={actual_csv}',
+                ])
+
+            # Output CSV must match expected_output.csv byte-for-byte
+            with (
+                    open(expected_csv, 'rb') as exp_f,
+                    open(actual_csv, 'rb') as act_f,
+            ):
+                self.assertEqual(act_f.read(), exp_f.read())
+
+            # Verify all 3 place types and all 16 StatVars are covered
+            with open(actual_csv, 'r', encoding='utf-8') as f:
+                rows = list(csv.DictReader(f))
+            dcids = {r['dcid'] for r in rows}
+            self.assertEqual(
+                dcids,
+                {
+                    'dcid:geoId/01',
+                    'dcid:geoId/01001',
+                    'dcid:geoId/01011',
+                    'dcid:geoId/0101',
+                    'dcid:geoId/1198',
+                },
+            )
+            self.assertNotIn('dcid:geoId/7298', dcids)
+            for statvar in process.STATVAR_FIELDS:
+                self.assertTrue(
+                    any(r[statvar] != '' for r in rows),
+                    f'Expected non-empty fixture coverage for {statvar}',
+                )
+
+            # Verify every archived raw JSON matches the source fixture byte-for-byte
+            expected_raw_files = sorted(os.listdir(raw_fixture_dir))
+            actual_raw_files = sorted(os.listdir(archived_raw_dir))
+            self.assertEqual(actual_raw_files, expected_raw_files)
+            for fn in expected_raw_files:
+                with (
+                        open(os.path.join(raw_fixture_dir, fn), 'rb') as src_f,
+                        open(os.path.join(archived_raw_dir, fn), 'rb') as dst_f,
+                ):
+                    self.assertEqual(dst_f.read(), src_f.read())
 
 
 if __name__ == '__main__':
