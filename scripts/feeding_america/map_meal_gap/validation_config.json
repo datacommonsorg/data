@@ -3,6 +3,7 @@
   "rules": [
     {
       "rule_id": "check_min_value",
+      "description": "All FeedingAmerica_MapMealGap StatVars must be non-negative.",
       "validator": "MIN_VALUE_CHECK",
       "params": {
         "minimum": 0
