@@ -1,4 +1,5 @@
 import os
+import posixpath
 import re
 import sys
 
@@ -60,10 +61,18 @@ def _join_path(base_path: str, filename: str) -> str:
     return os.path.join(base_path, filename)
 
 
+def _basename(file_path: str) -> str:
+    """Returns the filename component of a GCS or local path."""
+    if file_util.file_is_gcs(file_path):
+        return posixpath.basename(file_path)
+    return os.path.basename(file_path)
+
+
 def _is_direct_child(file_path: str, base_path: str) -> bool:
     """Returns True if file_path is directly under base_path (not nested)."""
     if file_util.file_is_gcs(base_path):
-        return os.path.dirname(file_path.rstrip('/')) == base_path.rstrip('/')
+        return (posixpath.dirname(
+            file_path.rstrip('/')) == base_path.rstrip('/'))
     return os.path.normpath(
         os.path.dirname(file_path)) == os.path.normpath(base_path)
 
@@ -77,7 +86,7 @@ def _input_file_sort_key(file_path: str):
     (natural sort) so newer releases win even if an older file is re-uploaded
     with a newer GCS timestamp.
     """
-    basename = os.path.basename(file_path)
+    basename = _basename(file_path)
     has_numeric_prefix = bool(re.match(r'^\d+', basename))
     tokens = [(0, int(part)) if part.isdigit() else (1, part.lower())
               for part in re.split(r'(\d+)', basename)
@@ -170,7 +179,7 @@ def get_input_file(gs_path: str,
     """Resolves and copies the input TSV into output_dir and returns its path."""
     source_path = resolve_input_file(gs_path, input_file)
     os.makedirs(output_dir, exist_ok=True)
-    local_path = os.path.join(output_dir, os.path.basename(source_path))
+    local_path = os.path.join(output_dir, _basename(source_path))
     if (file_util.file_is_local(source_path) and
             os.path.abspath(source_path) == os.path.abspath(local_path)):
         return local_path
