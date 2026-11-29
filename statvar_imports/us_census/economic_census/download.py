@@ -526,20 +526,22 @@ def get_location_dcid(
 
     if geo_type == 2:
         csa_raw = (row.get('CSA') or '').strip()
-        csa_int = int(csa_raw) if csa_raw else 0
-        if (geo_component not in ('G0', 'R0') and st_int < 80 and csa_int == 0):
+        if csa_raw and (not csa_raw.isdigit() or int(csa_raw) != 0):
+            return None, None
+        if geo_component not in ('G0', 'R0') and st_int < 80:
             return f'dcid:geoId/{st}', st
         return None, None
 
     if geo_type == 3:
         county = (row.get('COUNTY') or '').strip()
-        if county and geo_component != 'S0' and int(county) != 100:
+        if (county and geo_component != 'S0' and county.isdigit() and
+                int(county) != 100):
             return f'dcid:geoId/{st}{county}', st
         return None, None
 
     if geo_type == 5:
         place = (row.get('PLACE') or '').strip()
-        if place and int(place) != 99999:
+        if place and place.isdigit() and int(place) != 99999:
             place_fips = f'{st}{place}'
             if place_fips in allowed_places:
                 return f'dcid:geoId/{place_fips}', st
@@ -555,7 +557,7 @@ def get_typop_taxstat(row: Dict[str, str], row_year: str) -> Tuple[str, str]:
     """
     if int(row_year) >= 2017:
         raw_typop = (row.get('TYPOP') or '').strip()
-        biz_op_type = int(raw_typop)
+        biz_op_type = int(raw_typop) if raw_typop.isdigit() else -1
         tax_status = (row.get('TAXSTAT') or '').strip()
         if biz_op_type not in VALID_TYPOP:
             raise ValueError(

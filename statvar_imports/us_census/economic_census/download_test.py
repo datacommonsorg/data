@@ -276,16 +276,35 @@ class RowNormalizationRulesTest(unittest.TestCase):
                 }, self.allowed_places),
             (None, None),
         )
-        # Unsupported geotype 06 dropped
-        self.assertEqual(
-            download.get_location_dcid(
-                {
-                    'GEOTYPE': '06',
-                    'ST': '53',
-                    'PLACE': '07380'
-                }, self.allowed_places),
-            (None, None),
-        )
+        # Unsupported geotype 06 and malformed non-numeric CSA/COUNTY/PLACE dropped
+        for malformed in (
+            {
+                'GEOTYPE': '06',
+                'ST': '53',
+                'PLACE': '07380'
+            },
+            {
+                'GEOTYPE': '02',
+                'GEOCOMP': '00',
+                'ST': '06',
+                'CSA': 'M1'
+            },
+            {
+                'GEOTYPE': '03',
+                'GEOCOMP': '00',
+                'ST': '17',
+                'COUNTY': 'ABC'
+            },
+            {
+                'GEOTYPE': '05',
+                'ST': '34',
+                'PLACE': 'XYZ'
+            },
+        ):
+            self.assertEqual(
+                download.get_location_dcid(malformed, self.allowed_places),
+                (None, None),
+            )
 
     def test_typop_taxstat(self):
         self.assertEqual(download.get_typop_taxstat({'OPTAX': 'A'}, '2002'),
@@ -309,6 +328,12 @@ class RowNormalizationRulesTest(unittest.TestCase):
             download.get_typop_taxstat({'OPTAX': 'ZZ'}, '2002')
         with self.assertRaises(ValueError):
             download.get_typop_taxstat({'TYPOP': '99', 'TAXSTAT': '00'}, '2022')
+        with self.assertRaisesRegex(ValueError,
+                                    "Unknown TYPOP value 'ABC' in year 2022"):
+            download.get_typop_taxstat({
+                'TYPOP': 'ABC',
+                'TAXSTAT': '00'
+            }, '2022')
 
     def test_extract_metric(self):
         out = {}

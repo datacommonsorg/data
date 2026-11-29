@@ -81,38 +81,6 @@ class ProcessHelpersTest(unittest.TestCase):
             self.assertIn('C:us_economic_census->observationAbout', content)
             self.assertNotIn('2022_06', content)
 
-    def test_merge_shard_mcfs_dedups_and_strips_comment_only_nodes(self):
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            m1 = os.path.join(tmp_dir, 's1_stat_vars.mcf')
-            m2 = os.path.join(tmp_dir, 's2_stat_vars.mcf')
-            out = os.path.join(tmp_dir, 'us_economic_census_stat_vars.mcf')
-            node_a = ('# Auto generated using command: "test"\n\n'
-                      'Node: dcid:Count_Firm_NAICS21_WithPayroll\n'
-                      'typeOf: dcid:StatisticalVariable\n'
-                      'populationType: dcid:USCFirm\n'
-                      'measuredProperty: dcid:count\n')
-            node_b = ('# Auto generated using command: "test2"\n\n'
-                      'Node: dcid:Count_Firm_NAICS21_WithPayroll\n'
-                      'typeOf: dcid:StatisticalVariable\n'
-                      'populationType: dcid:USCFirm\n'
-                      'measuredProperty: dcid:count\n\n'
-                      'Node: dcid:Count_Worker_NAICS21_WithPayroll\n'
-                      'typeOf: dcid:StatisticalVariable\n'
-                      'populationType: dcid:USCWorker\n'
-                      'measuredProperty: dcid:count\n')
-            with open(m1, 'w', encoding='utf-8') as fp:
-                fp.write(node_a)
-            with open(m2, 'w', encoding='utf-8') as fp:
-                fp.write(node_b)
-
-            count = process.merge_shard_mcfs([m1, m2], out)
-            self.assertEqual(count, 2)
-            with open(out, 'r', encoding='utf-8') as fp:
-                merged = fp.read()
-            self.assertNotIn('.tmp/', merged)
-            self.assertIn('Count_Firm_NAICS21_WithPayroll', merged)
-            self.assertIn('Count_Worker_NAICS21_WithPayroll', merged)
-
     def test_merge_and_validate_counters(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             c1 = os.path.join(tmp_dir, 'c1.csv')

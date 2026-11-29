@@ -22,7 +22,6 @@ staging remote MCFs locally once before fanning out.
 from collections import OrderedDict
 import concurrent.futures
 import csv
-import datetime
 import glob
 import json
 import math
@@ -48,7 +47,6 @@ for _path in (_REPO_ROOT, os.path.join(_REPO_ROOT, 'util'),
         sys.path.insert(0, _path)
 
 import file_util
-from mcf_file_util import load_mcf_nodes
 from mcf_file_util import write_mcf_nodes
 
 from statvar_imports.us_census.economic_census.download import CENSUS_DIVISIONS
@@ -504,48 +502,6 @@ def merge_shard_tmcf(shard_tmcf_path: str, shard_stem: str, output_tmcf: str,
         if os.path.exists(tmp_tmcf):
             os.remove(tmp_tmcf)
         raise
-
-
-def merge_shard_mcfs(mcf_paths: List[str], output_mcf: str) -> int:
-    """Deduplicates and writes MCF nodes across shards into output_mcf."""
-    non_empty = [
-        p for p in sorted(mcf_paths)
-        if os.path.exists(p) and os.path.getsize(p) > 0
-    ]
-    if not non_empty:
-        if os.path.exists(output_mcf):
-            os.remove(output_mcf)
-        return 0
-
-    raw_nodes = load_mcf_nodes(non_empty)
-    nodes = {
-        dcid: pvs
-        for dcid, pvs in raw_nodes.items()
-        if dcid and any(not prop.startswith('#') for prop in pvs)
-    }
-    if not nodes:
-        if os.path.exists(output_mcf):
-            os.remove(output_mcf)
-        return 0
-
-    os.makedirs(os.path.dirname(os.path.abspath(output_mcf)), exist_ok=True)
-    tmp_mcf = f'{output_mcf}.tmp'
-    header = (f'# Merged {len(nodes)} nodes from {len(non_empty)} shard(s) on '
-              f'{datetime.datetime.now(datetime.timezone.utc).isoformat()}\n')
-    try:
-        write_mcf_nodes(
-            node_dicts=[nodes],
-            filename=tmp_mcf,
-            mode='w',
-            sort=True,
-            header=header,
-        )
-        os.replace(tmp_mcf, output_mcf)
-    except Exception:
-        if os.path.exists(tmp_mcf):
-            os.remove(tmp_mcf)
-        raise
-    return len(nodes)
 
 
 def merge_shard_counters(counter_paths: List[str],
