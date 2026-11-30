@@ -489,17 +489,27 @@ class SanitizeCsvTest(unittest.TestCase):
 
             link_to_raw = os.path.join(other_dir, 'raw_link')
             link_to_sub = os.path.join(other_dir, 'sub_link')
-            os.symlink(raw_dir, link_to_raw)
-            os.symlink(raw_sub, link_to_sub)
+            try:
+                os.symlink(raw_dir, link_to_raw)
+                os.symlink(raw_sub, link_to_sub)
+                has_symlinks = True
+            except (OSError, NotImplementedError):
+                has_symlinks = False
+
             symlink_parent_traversal = os.path.join(link_to_sub, '..')
             nonexistent = os.path.join(tmp_dir, 'does_not_exist')
 
-            for dir_a, dir_b in (
+            test_cases = [
                 (raw_dir, raw_dir),
-                (raw_dir, link_to_raw),
-                (raw_dir, symlink_parent_traversal),
                 (nonexistent, nonexistent),
-            ):
+            ]
+            if has_symlinks:
+                test_cases.extend([
+                    (raw_dir, link_to_raw),
+                    (raw_dir, symlink_parent_traversal),
+                ])
+
+            for dir_a, dir_b in test_cases:
                 with self.assertRaisesRegex(ValueError, 'distinct directories'):
                     download.sanitize_rgi_csvs(dir_a, dir_b)
                 with self.assertRaisesRegex(ValueError, 'distinct directories'):
@@ -587,13 +597,13 @@ class ConfigAndFixtureTest(unittest.TestCase):
         ):
             self.assertTrue(spec.get(req_key), f'Missing {req_key} in manifest')
 
-        # Verify 2-step pipeline (download.py -> stat_var_processor.py) and
+        # Verify 2-step pipeline (download.py -> run.sh) and
         # that every script target path exists on disk.
         self.assertEqual(len(spec['scripts']), 2)
         self.assertTrue(spec['scripts'][0].startswith('download.py '))
         self.assertIn('--output_dir=input_files/raw', spec['scripts'][0])
         self.assertIn('--cleaned_dir=input_files/cleaned', spec['scripts'][0])
-        self.assertIn('stat_var_processor.py', spec['scripts'][1])
+        self.assertEqual(spec['scripts'][1], 'run.sh')
         for script_cmd in spec['scripts']:
             script_rel = script_cmd.split()[0]
             script_abs = os.path.normpath(os.path.join(_CODEDIR, script_rel))
@@ -602,12 +612,17 @@ class ConfigAndFixtureTest(unittest.TestCase):
                 f'Manifest script not found: {script_abs}',
             )
 
-        # Verify mandatory SVP flags and wildcard node_mcf.
-        joined_scripts = ' '.join(spec['scripts'])
-        self.assertIn('--existing_statvar_mcf=', joined_scripts)
-        self.assertIn('--statvar_dcid_remap_csv=rgi_area_statvar_remap.csv',
-                      joined_scripts)
-        self.assertIn('--output_counters=', joined_scripts)
+        # Verify mandatory SVP flags in run.sh and wildcard node_mcf.
+        with open(os.path.join(_CODEDIR, 'run.sh'), 'r',
+                  encoding='utf-8') as fp:
+            run_sh = fp.read()
+        self.assertIn('stat_var_processor.py', run_sh)
+        self.assertIn('gs://unresolved_mcf/scripts/statvar/stat_vars.mcf',
+                      run_sh)
+        self.assertIn('--existing_statvar_mcf=', run_sh)
+        self.assertIn('rgi_area_statvar_remap.csv', run_sh)
+        self.assertIn('--statvar_dcid_remap_csv=', run_sh)
+        self.assertIn('--output_counters=', run_sh)
         self.assertEqual(spec['import_inputs'][0]['node_mcf'], 'output/*.mcf')
         self.assertIn('rgi_area_statvar_remap.csv', spec['source_files'])
         self.assertIn('validation_config.json', spec['source_files'])

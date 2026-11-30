@@ -23,8 +23,8 @@
 * `rgi_area_pvmap.csv`: Maps `rgiid` → `observationAbout: dcid:rgiId/{Data}` (explicit `dcid:` prefix required because `is_place_dcid()` rejects unprefixed IDs containing `-` and `.`), `enddate` → `#Eval` (`'2017'` when negative/empty else `Data[:4]`), and `area` → `value: {Number}`, `populationType: Thing`, `measuredProperty: area`, `statType: measuredValue`, `unit: SquareKilometer`, `#Filter: "Allow=float(value) >= 50"`.
 * `rgi_area_metadata.csv`: Minimal non-default `stat_var_processor.py` config (`input_encoding=ISO-8859-1`, `header_rows=1`, `mapped_rows=1`, `word_delimiter=""`, `recon_property="variableMeasured,unit"`, `output_columns="observationAbout,observationDate,value,variableMeasured,unit"`).
 * `rgi_area_statvar_remap.csv`: Maps `Area_Thing` → `SurfaceArea` (`key,dcid`) so offline runs resolve identically to `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`.
-* `manifest.json` & `validation_config.json`: Cloud Batch / Airflow 2-step automation specification (`download.py` → `stat_var_processor.py`) and import-specific validation rules (`MIN_VALUE_CHECK`, `NUM_PLACES_COUNT`, and non-vacuous aggregate `SQL_VALIDATOR`).
-* `run.sh`: Local helper wrapping `stat_var_processor.py` (with `--offline` and `--test-data` verification modes).
+* `manifest.json` & `validation_config.json`: Cloud Batch / Airflow 2-step automation specification (`download.py` → `run.sh`) and import-specific validation rules (`MIN_VALUE_CHECK`, `NUM_PLACES_COUNT`, and non-vacuous aggregate `SQL_VALIDATOR`).
+* `run.sh`: Processing entry point invoked by `manifest.json` (and locally with `--offline` or `--test-data`) to run `stat_var_processor.py` with `--existing_statvar_mcf`, `--statvar_dcid_remap_csv`, and `--output_counters`.
 * `download_test.py` & `test_data/`: Hermetic unit tests for `download.py` (including NUL-byte sanitization), configs, and fixtures (never invoking `stat_var_processor.py`), plus `test_data/rgi_area_{input,output}.csv` and `test_data/rgi_area_output.tmcf`.
 
 ---
