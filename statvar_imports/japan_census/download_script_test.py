@@ -202,9 +202,15 @@ class DownloadScriptTest(unittest.TestCase):
             mock_sleep.call_count,
             download_script._DBVIEW_MAX_ATTEMPTS - 1,
         )
+        backoffs = download_script._DBVIEW_RETRY_BACKOFF_SECS
+        expected_sleeps = [
+            backoffs[min(i,
+                         len(backoffs) - 1)]
+            for i in range(download_script._DBVIEW_MAX_ATTEMPTS - 1)
+        ]
         self.assertEqual(
             [call.args[0] for call in mock_sleep.call_args_list],
-            list(download_script._DBVIEW_RETRY_BACKOFF_SECS),
+            expected_sleeps,
         )
         self.assertEqual(
             mock_session.close.call_count,
