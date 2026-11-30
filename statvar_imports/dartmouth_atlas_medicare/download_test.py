@@ -11,12 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit tests for Dartmouth Atlas Medicare download and preprocessing."""
+"""Unit tests for Dartmouth Atlas Medicare download, staging, and reconciliation."""
 
 import csv
 import gzip
 import io
+import json
 from pathlib import Path
+import shlex
 import struct
 import tempfile
 import unittest
@@ -27,6 +29,7 @@ import requests
 
 from statvar_imports.dartmouth_atlas_medicare import consolidate_historical
 from statvar_imports.dartmouth_atlas_medicare import download
+from statvar_imports.dartmouth_atlas_medicare import reconcile_historical
 
 
 def _build_zip_bytes(entries: dict[str, bytes]) -> bytes:
@@ -69,176 +72,56 @@ def _build_xlsx_bytes(sheets: list[tuple[str, list[list[str]]]]) -> bytes:
 
 
 class DownloadTest(unittest.TestCase):
-    """Tests normalization, filtering, and error handling in download.py."""
+    """Tests raw download, HTTP logging, staging, and config alignment."""
 
-    def test_format_place_dcid(self):
-        self.assertEqual(download.format_place_dcid("1001", False),
-                         "geoId/01001")
-        self.assertEqual(download.format_place_dcid("55091", False),
-                         "geoId/55091")
-        self.assertEqual(download.format_place_dcid("99999", False),
-                         "country/USA")
-        self.assertEqual(download.format_place_dcid("99", False), "country/USA")
-        # CMS/SSA state codes map to US Census FIPS state codes.
-        self.assertEqual(download.format_place_dcid("1", True), "geoId/01")
-        self.assertEqual(download.format_place_dcid("3", True), "geoId/04")
-        self.assertEqual(download.format_place_dcid("5", True), "geoId/06")
-        self.assertEqual(download.format_place_dcid("7", True), "geoId/09")
-        self.assertEqual(download.format_place_dcid("9", True), "geoId/11")
-        self.assertEqual(download.format_place_dcid("14", True), "geoId/17")
-        self.assertEqual(download.format_place_dcid("43", True), "geoId/46")
-        self.assertEqual(download.format_place_dcid("52", True), "geoId/55")
-        self.assertEqual(download.format_place_dcid("53", True), "geoId/56")
-        self.assertEqual(download.format_place_dcid("99", True), "country/USA")
-        # Invalid, residual, and out-of-range codes return None.
-        self.assertIsNone(download.format_place_dcid("", False))
-        self.assertIsNone(download.format_place_dcid("abc", False))
-        self.assertIsNone(download.format_place_dcid("0", True))
-        self.assertIsNone(download.format_place_dcid("-1", True))
-        self.assertIsNone(download.format_place_dcid("40", True))
-        self.assertIsNone(download.format_place_dcid("48", True))
-        self.assertIsNone(download.format_place_dcid("54", True))
-        self.assertIsNone(download.format_place_dcid("100", True))
-        self.assertIsNone(download.format_place_dcid("99999", True))
-        self.assertIsNone(download.format_place_dcid("1", False))
-        self.assertEqual(download.format_place_dcid("24510", False),
-                         "geoId/24510")
-        self.assertEqual(download.format_place_dcid("51840", False),
-                         "geoId/51840")
-        self.assertIsNone(download.format_place_dcid("999", False))
-        self.assertIsNone(download.format_place_dcid("1000", False))
-        self.assertIsNone(download.format_place_dcid("31728", False))
-        self.assertIsNone(download.format_place_dcid("31745", False))
-        self.assertIsNone(download.format_place_dcid("33929", False))
-        self.assertIsNone(download.format_place_dcid("99003", False))
-        self.assertIsNone(download.format_place_dcid("100000", False))
-        self.assertIsNone(download.format_place_dcid("4617620", False))
-        self.assertIsNone(download.format_place_dcid("999999", False))
-        self.assertIsNone(download.format_place_dcid("inf", False))
-        self.assertIsNone(download.format_place_dcid("-inf", True))
+    def test_download_file_logs_status_and_redirect(self):
+        mock_session = mock.MagicMock()
+        mock_resp = mock.MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.url = "https://cdn.dartmouthatlas.org/file.zip"
+        mock_resp.content = b"PK\x03\x04payload"
+        mock_session.get.return_value = mock_resp
 
-    def test_clean_numeric_value(self):
-        self.assertEqual(download.clean_numeric_value(" 7,128 "), "7128")
-        self.assertEqual(download.clean_numeric_value("$9,903.76"), "9903.76")
-        self.assertEqual(download.clean_numeric_value("218.80"), "218.8")
-        for bad in ("", ".", "-", "NaN", "nan", "suppressed", "*", "-5",
-                    "-88888", "-99999"):
-            self.assertIsNone(download.clean_numeric_value(bad))
+        with (
+                tempfile.TemporaryDirectory() as tmpdir,
+                mock.patch.object(download.logging, "info") as mock_log_info,
+        ):
+            dest = Path(tmpdir) / "raw" / "file.zip"
+            download.download_file(mock_session,
+                                   "https://data.dartmouthatlas.org/file.zip",
+                                   dest)
+            self.assertEqual(dest.read_bytes(), b"PK\x03\x04payload")
+            logged = " ".join(
+                call.args[0] %
+                call.args[1:] if len(call.args) > 1 else str(call.args[0])
+                for call in mock_log_info.call_args_list)
+            self.assertIn("HTTP 200", logged)
+            self.assertIn(
+                "redirected to https://cdn.dartmouthatlas.org/file.zip",
+                logged)
 
-    def test_process_stdprices_bom_and_macosx_skip(self):
-        csv_text = (
-            "\ufeffGeo_code,Geo_label,Population,Year,Cohort,Eventname,"
-            "Adjusted_Rate\n"
-            '1001,COUNTY,"4,675",2019,StdPrice,stdprice_total,"11,377.40"\n'
-            "1001,COUNTY,4675,2019,Payment,pmt_dme,218.83\n"
-            "4617620,COUNTY,NaN,2019,StdPrice,stdprice_total,suppressed\n")
-        zip_bytes = _build_zip_bytes({
-            "__MACOSX/._county_stdprices_ffs.csv": b"\x00\x05\x16",
-            "county_stdprices_ffs.csv": csv_text.encode("utf-8"),
-        })
-        with tempfile.TemporaryDirectory() as tmpdir:
-            archive = Path(tmpdir) / "county_stdprices_ffs.csv.zip"
-            archive.write_bytes(zip_bytes)
-            obs: dict[tuple[str, str, str], str] = {}
-            download.process_archive(archive,
-                                     kind="stdprices",
-                                     is_state=False,
-                                     observations=obs)
-        self.assertEqual(
-            obs,
-            {
-                ("2019", "geoId/01001", "MedicareEnrollee_Count"):
-                    "4675",
-                ("2019", "geoId/01001", "MedicareEnrollee_MeanPrice"):
-                    "11377.4",
-            },
-        )
-
-    def test_process_hedis_part_b_and_diabetic(self):
-        csv_text = (
-            "Geo_code,Geo_Label,Population,Year,Race,Cohort,Eventname\n"
-            "6083,COUNTY,3162,2019,Overall,Ambulatory care,ptbjune_amcare2\n"
-            "6083,COUNTY,120,2019,Black,Ambulatory care,ptbjune_amcare2\n"
-            "6083,COUNTY,3042,2019,Non-Black,Ambulatory care,ptbjune_amcare2\n"
-            "6083,COUNTY,450,2019,Black,Diabetic Events,diab_hgb\n"
-            "6083,COUNTY,2700,2019,Non-Black,Diabetic Events,diab_hgb\n"
-            "6083,COUNTY,999,2019,Overall,Diabetic Events,diab_hgb\n")
-        zip_bytes = _build_zip_bytes(
-            {"county_hedis_6575ffs.csv": csv_text.encode("utf-8")})
-        with tempfile.TemporaryDirectory() as tmpdir:
-            archive = Path(tmpdir) / "county_hedis_6575ffs.csv.zip"
-            archive.write_bytes(zip_bytes)
-            obs: dict[tuple[str, str, str], str] = {}
-            download.process_archive(archive,
-                                     kind="hedis",
-                                     is_state=False,
-                                     observations=obs)
-        self.assertEqual(
-            obs,
-            {
-                ("2019", "geoId/06083", "MedicareEnrollee_MedicareB"):
-                    "3162",
-                ("2019", "geoId/06083", "MedicareEnrollee_MedicareB_Black"):
-                    "120",
-                (
-                    "2019",
-                    "geoId/06083",
-                    "MedicareEnrollee_MedicareB_NonBlack",
-                ):
-                    "3042",
-                ("2019", "geoId/06083", "MedicareEnrollee_Diabetic_Black"):
-                    "450",
-                (
-                    "2019",
-                    "geoId/06083",
-                    "MedicareEnrollee_Diabetic_NonBlack",
-                ):
-                    "2700",
-            },
-        )
-
-    def test_process_state_stdprices_ssa_to_fips(self):
-        csv_text = ("Geo_code,Geo_label,Population,Year,Cohort,Eventname,"
-                    "Adjusted_Rate\n"
-                    "05,STATE,2313885,2019,StdPrice,stdprice_total,9500.50\n"
-                    "53,STATE,66500,2019,StdPrice,stdprice_total,8900.25\n"
-                    "99,STATE,26707061,2019,StdPrice,stdprice_total,10100.00\n")
-        zip_bytes = _build_zip_bytes(
-            {"state_stdprices_ffs.csv": csv_text.encode("utf-8")})
-        with tempfile.TemporaryDirectory() as tmpdir:
-            archive = Path(tmpdir) / "state_stdprices_ffs.csv.zip"
-            archive.write_bytes(zip_bytes)
-            obs: dict[tuple[str, str, str], str] = {}
-            download.process_archive(archive,
-                                     kind="stdprices",
-                                     is_state=True,
-                                     observations=obs)
-        self.assertEqual(
-            obs,
-            {
-                ("2019", "geoId/06", "MedicareEnrollee_Count"): "2313885",
-                ("2019", "geoId/06", "MedicareEnrollee_MeanPrice"): "9500.5",
-                ("2019", "geoId/56", "MedicareEnrollee_Count"): "66500",
-                ("2019", "geoId/56", "MedicareEnrollee_MeanPrice"): "8900.25",
-                ("2019", "country/USA", "MedicareEnrollee_Count"): "26707061",
-                ("2019", "country/USA", "MedicareEnrollee_MeanPrice"): "10100",
-            },
-        )
-
-    def test_download_file_raises_on_http_error(self):
+    def test_download_file_raises_and_logs_on_http_error(self):
         mock_session = mock.MagicMock()
         mock_resp = mock.MagicMock()
         mock_resp.status_code = 404
-        mock_resp.raise_for_status.side_effect = requests.HTTPError(
-            "404 Not Found")
+        mock_resp.url = "https://example.com/missing.zip"
+        http_err = requests.HTTPError("404 Not Found", response=mock_resp)
+        mock_resp.raise_for_status.side_effect = http_err
         mock_session.get.return_value = mock_resp
 
-        with tempfile.TemporaryDirectory() as tmpdir:
+        with (
+                tempfile.TemporaryDirectory() as tmpdir,
+                mock.patch.object(download.logging, "error") as mock_log_err,
+        ):
             dest = Path(tmpdir) / "raw" / "missing.zip"
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
                 download.download_file(mock_session,
                                        "https://example.com/missing.zip", dest)
             self.assertFalse(dest.exists())
+            mock_log_err.assert_called_once()
+            err_msg = mock_log_err.call_args.args[
+                0] % mock_log_err.call_args.args[1:]
+            self.assertIn("HTTP 404", err_msg)
 
     def test_download_file_raises_on_request_exception(self):
         mock_session = mock.MagicMock()
@@ -251,195 +134,71 @@ class DownloadTest(unittest.TestCase):
                                        "https://example.com/timeout.zip", dest)
             self.assertFalse(dest.exists())
 
-    def test_write_cleaned_csv(self):
+    def test_download_file_raises_on_empty_body(self):
+        mock_session = mock.MagicMock()
+        mock_resp = mock.MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.url = "https://example.com/empty.zip"
+        mock_resp.content = b""
+        mock_session.get.return_value = mock_resp
+
         with tempfile.TemporaryDirectory() as tmpdir:
-            out_path = Path(tmpdir) / "cleaned" / "out.csv"
-            obs = {
-                ("2019", "geoId/01001", "MedicareEnrollee_Count"): "3774",
-                ("2019", "country/USA", "MedicareEnrollee_Count"): "26707061",
-            }
-            download.write_cleaned_csv(obs, out_path)
-            with out_path.open("r", encoding="utf-8") as handle:
-                rows = list(csv.reader(handle))
+            dest = Path(tmpdir) / "raw" / "empty.zip"
+            with self.assertRaisesRegex(RuntimeError, "empty response"):
+                download.download_file(mock_session,
+                                       "https://example.com/empty.zip", dest)
+            self.assertFalse(dest.exists())
+
+    def test_stage_zip_archive_preserves_raw_rows_and_skips_macosx(self):
+        csv_text = (
+            "\ufeffGeo_code,Geo_label,Population,Year,Cohort,Eventname,"
+            "Adjusted_Rate\n"
+            '1001,COUNTY,"4,675",2019,StdPrice,stdprice_total,"11,377.40"\n'
+            "1001,COUNTY,4675,2019,Payment,pmt_dme,218.83\n"
+            "4617620,COUNTY,NaN,2019,StdPrice,stdprice_total,suppressed\n")
+        zip_bytes = _build_zip_bytes({
+            "__MACOSX/._county_stdprices_ffs.csv":
+            b"\x00\x05\x16",
+            "county_stdprices_ffs.csv":
+            csv_text.encode("utf-8"),
+        })
+        with tempfile.TemporaryDirectory() as tmpdir:
+            archive = Path(tmpdir) / "county_stdprices_ffs.csv.zip"
+            archive.write_bytes(zip_bytes)
+            staged_dir = Path(tmpdir) / "staged"
+            staged = download.stage_archive(
+                archive,
+                kind="stdprices",
+                is_state=False,
+                staged_dir=staged_dir,
+                order_index=2,
+            )
             self.assertEqual(
-                rows,
+                staged,
                 [
-                    ["year", "place", "stat_var_key", "value"],
-                    [
-                        "2019", "country/USA", "MedicareEnrollee_Count",
-                        "26707061"
-                    ],
-                    ["2019", "geoId/01001", "MedicareEnrollee_Count", "3774"],
+                    staged_dir / "county_stdprices" /
+                    "02_county_stdprices_ffs.csv"
                 ],
             )
-            empty_path = Path(tmpdir) / "cleaned" / "empty.csv"
-            with self.assertRaises(RuntimeError):
-                download.write_cleaned_csv({}, empty_path, allow_empty=False)
-            download.write_cleaned_csv({}, empty_path, allow_empty=True)
-            with empty_path.open("r", encoding="utf-8") as handle:
-                self.assertEqual(
-                    list(csv.reader(handle)),
-                    [["year", "place", "stat_var_key", "value"]],
-                )
-
-    def test_copy_historical_files_from_gcs(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            out_dir = Path(tmpdir) / "output_files"
-            with mock.patch.object(download.file_util,
-                                   "file_copy") as mock_copy:
-                # Empty historical_gcs_dir is a no-op.
-                self.assertEqual(
-                    download.copy_historical_files_from_gcs("", out_dir), [])
-                mock_copy.assert_not_called()
-                self.assertFalse((out_dir / "common_tmcf.tmcf").exists())
-
-                gcs_dir = ("gs://unresolved_mcf/dartmouth_atlas_medicare/"
-                           "historical/")
-                copied = download.copy_historical_files_from_gcs(
-                    gcs_dir, out_dir)
-                self.assertEqual(
-                    copied,
-                    [out_dir / fname for fname in download.HISTORICAL_CSVS])
-                self.assertEqual(
-                    (out_dir / "common_tmcf.tmcf").read_text(encoding="utf-8"),
-                    download.COMMON_TMCF_CONTENT,
-                )
-                expected_calls = [
-                    mock.call(
-                        "gs://unresolved_mcf/dartmouth_atlas_medicare/"
-                        f"historical/{fname}",
-                        str(out_dir / fname),
-                    ) for fname in download.HISTORICAL_CSVS
-                ]
-                mock_copy.assert_has_calls(expected_calls)
-
-            # Local self-copy skips file_copy cleanly.
-            local_hist = out_dir / download.HISTORICAL_CSVS[0]
-            local_hist.write_text(
-                "observationDate,observationAbout,variableMeasured,value,"
-                "observationPeriod\n",
-                encoding="utf-8",
-            )
-            with mock.patch.object(download.file_util,
-                                   "file_copy") as mock_copy:
-                copied_self = download.copy_historical_files_from_gcs(
-                    str(out_dir), out_dir)
-                self.assertEqual(copied_self, [local_hist])
-                mock_copy.assert_not_called()
-
-            # GCS copy errors propagate cleanly.
-            with (
-                    mock.patch.object(
-                        download.file_util,
-                        "file_copy",
-                        side_effect=RuntimeError("GCS copy failed"),
-                    ),
-                    self.assertRaisesRegex(RuntimeError, "GCS copy failed"),
-            ):
-                download.copy_historical_files_from_gcs(
-                    "gs://unresolved_mcf/dartmouth_atlas_medicare/historical",
-                    out_dir,
-                )
-
-    def test_load_historical_keys_and_filter_observations(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            hist_csv = Path(tmpdir) / "historical.csv"
-            hist_csv.write_text(
-                "observationDate,observationAbout,variableMeasured,value,"
-                "observationPeriod\n"
-                "2016,dcid:geoId/01001,dcid:Count_MedicareEnrollee,4100,P1Y\n"
-                "2016,dcid:geoId/01001,dcid:dc/rn90czcrqcv06,10200,P1Y\n"
-                "2014,dcid:geoId/06083,dcs:Count_MedicareEnrollee_MedicareB,"
-                "3100,P1Y\n",
-                encoding="utf-8",
-            )
-            keys = download.load_historical_observation_keys([hist_csv])
+            with staged[0].open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.reader(handle))
             self.assertEqual(
-                keys,
-                {
-                    ("2016", "geoId/01001", "Count_MedicareEnrollee"),
-                    ("2016", "geoId/01001", "dc/rn90czcrqcv06"),
-                    ("2014", "geoId/06083", "Count_MedicareEnrollee_MedicareB"),
-                },
+                rows[0],
+                [
+                    "geo_code", "geo_label", "population", "year", "cohort",
+                    "eventname", "adjusted_rate"
+                ],
             )
+            # Raw rows (including non-target pmt_dme, commas, NaN, suppressed,
+            # and invalid county code) remain intact for stat_var_processor.
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(rows[1][2], "4,675")
+            self.assertEqual(rows[1][6], "11,377.40")
+            self.assertEqual(rows[2][5], "pmt_dme")
+            self.assertEqual(rows[3][0], "4617620")
+            self.assertEqual(rows[3][6], "suppressed")
 
-            live_obs = {
-                ("2016", "geoId/01001", "MedicareEnrollee_Count"): "4101",
-                ("2016", "geoId/01001", "MedicareEnrollee_MeanPrice"): "10205",
-                ("2017", "geoId/01001", "MedicareEnrollee_Count"): "4200",
-                ("2017", "geoId/01001", "MedicareEnrollee_MeanPrice"): "10500",
-                ("2014", "geoId/06083", "MedicareEnrollee_MedicareB"): "3105",
-                ("2015", "geoId/06083", "MedicareEnrollee_MedicareB"): "3150",
-                ("2016", "geoId/06", "MedicareEnrollee_Count"): "2200000",
-            }
-            filtered = download.filter_out_historical_observations(
-                live_obs, keys)
-            self.assertEqual(
-                filtered,
-                {
-                    ("2017", "geoId/01001", "MedicareEnrollee_Count"):
-                        "4200",
-                    ("2017", "geoId/01001", "MedicareEnrollee_MeanPrice"):
-                        "10500",
-                    ("2015", "geoId/06083", "MedicareEnrollee_MedicareB"):
-                        "3150",
-                    ("2016", "geoId/06", "MedicareEnrollee_Count"):
-                        "2200000",
-                },
-            )
-
-    def test_prunes_corrupted_reim_and_2003_2009_sample_counties(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            hist_csv = Path(tmpdir) / "historical.csv"
-            hist_csv.write_text(
-                "observationDate,observationAbout,variableMeasured,value,"
-                "observationPeriod\n"
-                # Corrupted < $1,000 CNS TFRecord sub-slice: must be pruned.
-                "2016,dcid:geoId/01001,dcid:dc/rn90czcrqcv06,218.5,P1Y\n"
-                # 2003-2009 20%-sample county overlapped by live: pruned.
-                "2005,dcid:geoId/01001,dcid:Count_MedicareEnrollee,935,P1Y\n"
-                # Retired county absent from live ZIPs: preserved!
-                "2008,dcid:geoId/02201,dcid:Count_MedicareEnrollee,520,P1Y\n"
-                # 7-digit HSA city in 2005: preserved!
-                "2005,dcid:geoId/0100820,dcid:Count_MedicareEnrollee,10385,P1Y\n"
-                # 2010 100%-scale county: preserved and deduplicated!
-                "2010,dcid:geoId/01001,dcid:Count_MedicareEnrollee,4700,P1Y\n",
-                encoding="utf-8",
-            )
-            live_obs = {
-                ("2016", "geoId/01001", "MedicareEnrollee_MeanPrice"): "10450",
-                ("2005", "geoId/01001", "MedicareEnrollee_Count"): "4675",
-                ("2010", "geoId/01001", "MedicareEnrollee_Count"): "4700",
-            }
-            keys = download.load_historical_observation_keys(
-                [hist_csv],
-                live_observations=live_obs,
-                rewrite_staged=True,
-            )
-            self.assertEqual(
-                keys,
-                {
-                    ("2008", "geoId/02201", "Count_MedicareEnrollee"),
-                    ("2005", "geoId/0100820", "Count_MedicareEnrollee"),
-                    ("2010", "geoId/01001", "Count_MedicareEnrollee"),
-                },
-            )
-            with hist_csv.open("r", encoding="utf-8") as handle:
-                staged_rows = list(csv.reader(handle))
-            self.assertEqual(len(staged_rows), 4)
-            net_new = download.filter_out_historical_observations(
-                live_obs, keys)
-            self.assertEqual(
-                net_new,
-                {
-                    ("2016", "geoId/01001", "MedicareEnrollee_MeanPrice"):
-                        "10450",
-                    ("2005", "geoId/01001", "MedicareEnrollee_Count"):
-                        "4675",
-                },
-            )
-
-    def test_process_hsa_mortality_xlsx_and_multi_dcid(self):
+    def test_stage_xlsx_archive_handles_banner_note_sheet_and_float_ints(self):
         xlsx_bytes = _build_xlsx_bytes([
             (
                 "Note about Measures",
@@ -451,45 +210,48 @@ class DownloadTest(unittest.TestCase):
             (
                 "hsa_mortality_dead6599ffs_2016",
                 [
+                    ["Dartmouth Atlas HSA Mortality 2016"],
                     ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
-                    ["2016.0", "1001", "AL- ALABASTER", "15,166"],
+                    ["2016.0", "1001.0", "AL- ALABASTER", "15,166"],
                     ["2016", "10073", "FL- MELBOURNE", "68397"],
                     ["2016", "1099", "AL- TINY", "-88888"],
                     ["2016", "99999", "US- UNITED STATES", "46608380"],
+                    ["Source: Dartmouth Atlas", "", "", ""],
                 ],
             ),
         ])
         with tempfile.TemporaryDirectory() as tmpdir:
             wb_path = Path(tmpdir) / "hsa_mortality_dead6599ffs_2016.xlsx"
             wb_path.write_bytes(xlsx_bytes)
-            hsa_csv = Path(tmpdir) / "dartmouth_hsa_places.csv"
-            hsa_csv.write_text(
-                "hsa_code,hsa_name,dcid\n"
-                "1001,AL- ALABASTER,geoId/0100820\n"
-                "10073,FL- MELBOURNE,geoId/1243975\n"
-                "10073,FL- MELBOURNE,geoId/1244075\n"
-                "1099,AL- TINY,geoId/0199999\n",
-                encoding="utf-8",
-            )
-            hsa_map = download.load_hsa_place_map(hsa_csv)
-            obs: dict[tuple[str, str, str], str] = {}
-            download.process_archive(
+            staged_dir = Path(tmpdir) / "staged"
+            staged = download.stage_archive(
                 wb_path,
                 kind="hsa_mortality",
                 is_state=False,
-                observations=obs,
-                hsa_place_map=hsa_map,
+                staged_dir=staged_dir,
+                order_index=1,
             )
-        self.assertEqual(
-            obs,
-            {
-                ("2016", "geoId/0100820", "MedicareEnrollee_Count"): "15166",
-                ("2016", "geoId/1243975", "MedicareEnrollee_Count"): "68397",
-                ("2016", "geoId/1244075", "MedicareEnrollee_Count"): "68397",
-            },
-        )
+            self.assertEqual(
+                staged,
+                [
+                    staged_dir / "hsa_mortality" /
+                    "01_hsa_mortality_dead6599ffs_2016.csv"
+                ],
+            )
+            with staged[0].open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.reader(handle))
+            self.assertEqual(
+                rows,
+                [
+                    ["year", "hsa #", "hsa name", "medicare enrollees"],
+                    ["2016", "1001", "AL- ALABASTER", "15,166"],
+                    ["2016", "10073", "FL- MELBOURNE", "68397"],
+                    ["2016", "1099", "AL- TINY", "-88888"],
+                    ["2016", "99999", "US- UNITED STATES", "46608380"],
+                ],
+            )
 
-    def test_iter_xlsx_rows_with_banner_rows_above_header(self):
+    def test_stage_xlsx_stdprices_table_with_banner_rows(self):
         xlsx_bytes = _build_xlsx_bytes([
             (
                 "Data_With_Banner",
@@ -503,33 +265,41 @@ class DownloadTest(unittest.TestCase):
                         "Price-adjusted Total Medicare Reimbursements per "
                         "Enrollee (Parts A and B)",
                     ],
-                    ["2020", "01001", "5,120", "$11,240.50"],
+                    ["2020.0", "1001.0", "5,120", "$11,240.50"],
                 ],
             ),
         ])
         with tempfile.TemporaryDirectory() as tmpdir:
             wb_path = Path(tmpdir) / "county_stdprices_ffs_2020.xlsx"
             wb_path.write_bytes(xlsx_bytes)
-            obs: dict[tuple[str, str, str], str] = {}
-            download.process_archive(
+            staged_dir = Path(tmpdir) / "staged"
+            staged = download.stage_archive(
                 wb_path,
                 kind="stdprices_table",
                 is_state=False,
-                observations=obs,
+                staged_dir=staged_dir,
+                order_index=3,
             )
-        self.assertEqual(
-            obs,
-            {
-                ("2020", "geoId/01001", "MedicareEnrollee_Count"):
-                    "5120",
-                ("2020", "geoId/01001", "MedicareEnrollee_MeanPrice"):
-                    "11240.5",
-            },
-        )
+            with staged[0].open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.reader(handle))
+            self.assertEqual(
+                rows,
+                [
+                    [
+                        "year",
+                        "county #",
+                        "medicare enrollees",
+                        download.STDPRICES_TABLE_PRICE_COL,
+                    ],
+                    ["2020", "1001", "5,120", "$11,240.50"],
+                ],
+            )
 
-    def test_discover_source_archives_and_fallback(self):
+    def test_discover_source_archives_logs_status_and_fallback(self):
         mock_session = mock.MagicMock()
         reim_resp = mock.MagicMock()
+        reim_resp.status_code = 200
+        reim_resp.url = download.TOPIC_DISCOVERY_PAGES[0]
         reim_resp.text = (
             '<a href="https://data.dartmouthatlas.org/downloads/tables/'
             'county_stdprices_ffs_2020.csv.zip">County 2020</a>'
@@ -538,15 +308,29 @@ class DownloadTest(unittest.TestCase):
             '<a href="https://data.dartmouthatlas.org/downloads/tables/'
             'hrr_mortality_2019.csv.zip">HRR</a>')
         pc_resp = mock.MagicMock()
+        pc_resp.status_code = 200
+        pc_resp.url = download.TOPIC_DISCOVERY_PAGES[1]
         pc_resp.text = ""
         mort_resp = mock.MagicMock()
+        mort_resp.status_code = 200
+        mort_resp.url = "https://data.dartmouthatlas.org/mortality/index.html"
         mort_resp.text = (
             '<a href="/downloads/tables/hsa_mortality_2020.csv.zip">HSA 2020</a>'
             '<a href="https://data.dartmouthatlas.org/downloads/tables/'
             'state_mortality_2020.csv.zip">State 2020</a>')
         mock_session.get.side_effect = [reim_resp, pc_resp, mort_resp]
 
-        discovered = download.discover_source_archives(mock_session)
+        with mock.patch.object(download.logging, "info") as mock_log_info:
+            discovered = download.discover_source_archives(mock_session)
+            logged = " ".join(
+                call.args[0] %
+                call.args[1:] if len(call.args) > 1 else str(call.args[0])
+                for call in mock_log_info.call_args_list)
+            self.assertIn("HTTP 200", logged)
+            self.assertIn(
+                "redirected to https://data.dartmouthatlas.org/mortality/index.html",
+                logged)
+
         filenames = [str(s["filename"]) for s in discovered]
         self.assertIn("county_stdprices_ffs_2020.csv.zip", filenames)
         self.assertIn("state_stdprices_ffs_2020.xlsx", filenames)
@@ -560,80 +344,68 @@ class DownloadTest(unittest.TestCase):
         fallback = download.discover_source_archives(fail_session)
         self.assertEqual(len(fallback), len(download.SOURCE_ARCHIVES))
 
-    def test_process_archive_raises_on_schema_drift(self):
-        # Partial column drift on stdprices_table (missing reimbursement col).
+    def test_stage_archive_raises_on_schema_drift(self):
         drifted_xlsx = _build_xlsx_bytes([
             (
                 "Sheet1",
                 [
-                    ["Year", "County #", "Medicare Enrollees", "Renamed Price"],
+                    [
+                        "Year", "County #", "Medicare Enrollees",
+                        "Renamed Price"
+                    ],
                     ["2020", "01001", "5120", "11240.50"],
                 ],
             ),
         ])
-        # Partial event drift on hedis (missing diab_hgb rows).
         drifted_hedis = _build_zip_bytes({
-            "county_hedis.csv": (
-                "Geo_code,Geo_Label,Population,Year,Race,Cohort,Eventname\n"
-                "6083,COUNTY,3162,2019,Overall,Ambulatory care,ptbjune_amcare2\n"
-            ).encode("utf-8"),
+            "county_hedis.csv":
+            ("Geo_code,Geo_Label,Population,Year,Race,Cohort,Eventname\n"
+             "6083,COUNTY,3162,2019,Overall,Ambulatory care,ptbjune_amcare2\n"
+             ).encode("utf-8"),
+        })
+        drifted_std = _build_zip_bytes({
+            "county_std.csv":
+            ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+             "1001,4675,2019,pmt_dme,218.83\n").encode("utf-8"),
         })
         with tempfile.TemporaryDirectory() as tmpdir:
+            staged_dir = Path(tmpdir) / "staged"
             wb_path = Path(tmpdir) / "drifted.xlsx"
             wb_path.write_bytes(drifted_xlsx)
-            with self.assertRaisesRegex(RuntimeError, "price_count=0"):
-                download.process_archive(wb_path,
-                                         kind="stdprices_table",
-                                         is_state=False,
-                                         observations={})
+            with self.assertRaisesRegex(RuntimeError,
+                                        "missing required columns"):
+                download.stage_archive(
+                    wb_path,
+                    kind="stdprices_table",
+                    is_state=False,
+                    staged_dir=staged_dir,
+                    order_index=1,
+                )
 
             hedis_path = Path(tmpdir) / "drifted_hedis.csv.zip"
             hedis_path.write_bytes(drifted_hedis)
-            with self.assertRaisesRegex(RuntimeError, "diabetic_count=0"):
-                download.process_archive(hedis_path,
-                                         kind="hedis",
-                                         is_state=False,
-                                         observations={})
+            with self.assertRaisesRegex(RuntimeError, "has_diabetic=False"):
+                download.stage_archive(
+                    hedis_path,
+                    kind="hedis",
+                    is_state=False,
+                    staged_dir=staged_dir,
+                    order_index=1,
+                )
 
-    def test_sample_fixtures_cover_all_statvars_and_pvmap(self):
-        """Verifies test_data/ fixtures align with PVMap/remap without running SVP ([rule-svp-unit-tests])."""
-        pkg_dir = Path(download.__file__).resolve().parent
-        sample_in = pkg_dir / "test_data" / "sample_input.csv"
-        sample_out = pkg_dir / "test_data" / "sample_output.csv"
-        pvmap_csv = pkg_dir / "dartmouth_atlas_medicare_pvmap.csv"
-
-        with pvmap_csv.open("r", encoding="utf-8") as handle:
-            pvmap_keys = {row["key"] for row in csv.DictReader(handle)}
-        self.assertTrue(set(download.SV_KEY_TO_DCID).issubset(pvmap_keys))
-
-        with sample_in.open("r", encoding="utf-8") as handle:
-            in_rows = list(csv.DictReader(handle))
-        with sample_out.open("r", encoding="utf-8") as handle:
-            out_rows = list(csv.DictReader(handle))
-
-        self.assertEqual(len(in_rows), len(out_rows))
-        self.assertEqual(
-            {r["stat_var_key"] for r in in_rows},
-            set(download.SV_KEY_TO_DCID),
-        )
-        expected_pairs = {(
-            r["year"],
-            f"dcid:{r['place']}",
-            f"dcid:{download.SV_KEY_TO_DCID[r['stat_var_key']]}",
-            r["value"],
-            "P1Y",
-        ) for r in in_rows}
-        actual_pairs = {(
-            r["observationDate"],
-            r["observationAbout"],
-            r["variableMeasured"],
-            r["value"],
-            r["observationPeriod"],
-        ) for r in out_rows}
-        self.assertEqual(actual_pairs, expected_pairs)
+            std_path = Path(tmpdir) / "drifted_std.csv.zip"
+            std_path.write_bytes(drifted_std)
+            with self.assertRaisesRegex(RuntimeError,
+                                        "has_stdprice_total_pop=False"):
+                download.stage_archive(
+                    std_path,
+                    kind="stdprices",
+                    is_state=False,
+                    staged_dir=staged_dir,
+                    order_index=1,
+                )
 
     def test_classify_download_url_strict_host_validation(self):
-        # Valid HTTP/HTTPS URLs on exact host normalize to canonical HTTPS URL.
         spec = download.classify_download_url(
             "http://DATA.DARTMOUTHATLAS.ORG/downloads/tables/"
             "hsa_mortality_2020.csv.zip")
@@ -642,14 +414,12 @@ class DownloadTest(unittest.TestCase):
             {
                 "filename": "hsa_mortality_2020.csv.zip",
                 "url": "https://data.dartmouthatlas.org/downloads/tables/"
-                       "hsa_mortality_2020.csv.zip",
+                "hsa_mortality_2020.csv.zip",
                 "kind": "hsa_mortality",
                 "is_state": False,
             },
         )
 
-        # Reject spoofed host suffixes, userinfo, query substrings, ports, and
-        # non-HTTP(S) schemes.
         rejected_urls = (
             "http://data.dartmouthatlas.org.evil.com/downloads/tables/"
             "hsa_mortality_2020.csv.zip",
@@ -667,6 +437,408 @@ class DownloadTest(unittest.TestCase):
         )
         for bad_url in rejected_urls:
             self.assertIsNone(download.classify_download_url(bad_url), bad_url)
+
+    def test_run_download_and_stage_clears_stale_and_orders_chronologically(
+            self):
+        payloads = {
+            "county_stdprices_2003_2010.csv.zip":
+            _build_zip_bytes({
+                "c1.csv":
+                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                 "1001,4000,2010,stdprice_total,9000\n").encode("utf-8"),
+            }),
+            "county_stdprices_ffs.csv.zip":
+            _build_zip_bytes({
+                "c2.csv":
+                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                 "1001,4675,2010,stdprice_total,10123.45\n").encode("utf-8"),
+            }),
+            "state_stdprices_2003_2010.csv.zip":
+            _build_zip_bytes({
+                "s1.csv":
+                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                 "05,2200000,2010,stdprice_total,9000\n").encode("utf-8"),
+            }),
+            "state_stdprices_ffs.csv.zip":
+            _build_zip_bytes({
+                "s2.csv":
+                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                 "05,2313885,2019,stdprice_total,9500.5\n").encode("utf-8"),
+            }),
+            "county_hedis_6575ffs.csv.zip":
+            _build_zip_bytes({
+                "ch.csv": ("Geo_code,Population,Year,Race,Eventname\n"
+                           "6083,3162,2019,Overall,ptbjune_amcare2\n"
+                           "6083,450,2019,Black,diab_hgb\n").encode("utf-8"),
+            }),
+            "state_hedis_6575ffs.csv.zip":
+            _build_zip_bytes({
+                "sh.csv": ("Geo_code,Population,Year,Race,Eventname\n"
+                           "05,1800000,2019,Overall,ptbjune_amcare2\n"
+                           "05,120000,2019,Black,diab_hgb\n").encode("utf-8"),
+            }),
+            "hsa_mortality_dead6599ffs_2016.xlsx":
+            _build_xlsx_bytes([
+                (
+                    "Sheet1",
+                    [
+                        ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
+                        ["2016", "1001", "AL- ALABASTER", "15,166"],
+                    ],
+                ),
+            ]),
+            "hsa_mortality_dead6599ffs_2017.xlsx":
+            _build_xlsx_bytes([
+                (
+                    "Sheet1",
+                    [
+                        ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
+                        ["2017", "1001", "AL- ALABASTER", "15,500"],
+                    ],
+                ),
+            ]),
+        }
+
+        def fake_download(_session, url, dest_path):
+            fname = url.rsplit("/", 1)[-1]
+            download.atomic_write_bytes(dest_path, payloads[fname])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = Path(tmpdir) / "input_files"
+            stale = out_dir / "staged" / "county_stdprices" / "99_stale.csv"
+            stale.parent.mkdir(parents=True, exist_ok=True)
+            stale.write_text("stale\n", encoding="utf-8")
+
+            with (
+                    mock.patch.object(
+                        download,
+                        "discover_source_archives",
+                        return_value=[
+                            dict(s) for s in download.SOURCE_ARCHIVES
+                        ],
+                    ),
+                    mock.patch.object(download,
+                                      "download_file",
+                                      side_effect=fake_download),
+            ):
+                staged = download.run_download_and_stage(out_dir)
+
+            self.assertFalse(stale.exists())
+            self.assertEqual(
+                [p.name for p in staged["county_stdprices"]],
+                [
+                    "01_county_stdprices_2003_2010.csv",
+                    "02_county_stdprices_ffs.csv",
+                ],
+            )
+            self.assertEqual(
+                [p.name for p in staged["hsa_mortality"]],
+                [
+                    "01_hsa_mortality_dead6599ffs_2016.csv",
+                    "02_hsa_mortality_dead6599ffs_2017.csv",
+                ],
+            )
+
+    def test_pvmaps_remap_manifest_and_test_data_fixtures(self):
+        """Verifies PVMap/remap headers, manifest, and test_data fixtures without running SVP ([rule-svp-unit-tests])."""
+        pkg_dir = Path(download.__file__).resolve().parent
+
+        # 1. Every *_pvmap.csv must comment out its header line with '#'.
+        pvmap_files = sorted(pkg_dir.glob("*_pvmap.csv"))
+        self.assertGreaterEqual(len(pvmap_files), 8)
+        for pv_file in pvmap_files:
+            first_line = pv_file.read_text(encoding="utf-8").splitlines()[0]
+            self.assertTrue(
+                first_line.startswith("#"),
+                f"PVMap header must start with '#': {pv_file.name}: {first_line}",
+            )
+
+        # 2. StatVar remap CSV header must be key,dcid ([rule-statvar-remap]).
+        remap_lines = (pkg_dir / "dartmouth_statvar_remap.csv").read_text(
+            encoding="utf-8").splitlines()
+        self.assertEqual(remap_lines[0], "key,dcid")
+
+        # 3. Metadata omits mapped_columns and enables observationAbout fanout + last aggregation.
+        with (pkg_dir / "dartmouth_atlas_medicare_metadata.csv").open(
+                "r", encoding="utf-8", newline="") as handle:
+            meta = {r["parameter"]: r["value"] for r in csv.DictReader(handle)}
+        self.assertNotIn("mapped_columns", meta)
+        self.assertEqual(meta["header_rows"], "1")
+        self.assertEqual(meta["mapped_rows"], "1")
+        self.assertEqual(meta["aggregate_duplicate_svobs"], "last")
+        self.assertIn("observationAbout", meta["multi_value_properties"])
+
+        # 4. HSA place PVMap preserves multi-DCID fanouts and US ignore rows.
+        hsa_pv_text = (pkg_dir / "dartmouth_hsa_places_pvmap.csv").read_text(
+            encoding="utf-8")
+        self.assertIn("dcid:geoId/1243975,dcid:geoId/1244075", hsa_pv_text)
+        self.assertIn("dcid:geoId/4815160,dcid:geoId/4815172", hsa_pv_text)
+        self.assertIn("99999,#IgnoreRow,True", hsa_pv_text)
+
+        # 5. manifest.json uses SVP-generated TMCF (no common_tmcf.tmcf) and valid scripts.
+        manifest = json.loads(
+            (pkg_dir / "manifest.json").read_text(encoding="utf-8"))
+        spec = manifest["import_specifications"][0]
+        self.assertEqual(
+            spec["import_inputs"][0]["template_mcf"],
+            "output_files/dartmouth_county_stdprices.tmcf",
+        )
+        self.assertNotIn("common_tmcf.tmcf", json.dumps(manifest))
+        for script_cmd in spec["scripts"]:
+            tokens = shlex.split(script_cmd)
+            self.assertGreaterEqual(len(tokens), 1)
+        for src_entry in spec["source_files"]:
+            if "*" not in src_entry:
+                self.assertTrue(
+                    (pkg_dir / src_entry).exists(),
+                    f"Missing source_file listed in manifest.json: {src_entry}",
+                )
+
+        # 6. test_data/ raw source fixtures cover all 4 place types & all 7 live StatVars.
+        test_data_dir = pkg_dir / "test_data"
+        fixture_prefixes = (
+            "sample_county_stdprices",
+            "sample_state_stdprices",
+            "sample_county_hedis",
+            "sample_hsa_mortality",
+        )
+        all_places: set[str] = set()
+        all_statvars: set[str] = set()
+        for prefix in fixture_prefixes:
+            in_csv = test_data_dir / f"{prefix}_input.csv"
+            out_csv = test_data_dir / f"{prefix}_output.csv"
+            out_tmcf = test_data_dir / f"{prefix}_output.tmcf"
+            self.assertTrue(in_csv.exists(), in_csv)
+            self.assertTrue(out_csv.exists(), out_csv)
+            self.assertTrue(out_tmcf.exists(), out_tmcf)
+            self.assertLess(in_csv.stat().st_size, 100 * 1024)
+            in_lines = in_csv.read_text(encoding="utf-8").splitlines()
+            self.assertLess(len(in_lines), 100)
+            with out_csv.open("r", encoding="utf-8", newline="") as handle:
+                out_rows = list(csv.DictReader(handle))
+            self.assertGreater(len(out_rows), 0)
+            for row in out_rows:
+                all_places.add(row["observationAbout"])
+                all_statvars.add(row["variableMeasured"])
+                self.assertEqual(row["observationPeriod"], "P1Y")
+
+        # All 4 place types: country/USA, 2-digit states, 5-digit counties, 7-digit HSAs.
+        self.assertIn("dcid:country/USA", all_places)
+        self.assertTrue(
+            any(
+                p.startswith("dcid:geoId/") and len(p) == 13
+                for p in all_places),
+            f"Missing 2-digit state place in fixtures: {all_places}",
+        )
+        self.assertTrue(
+            any(
+                p.startswith("dcid:geoId/") and len(p) == 16
+                for p in all_places),
+            f"Missing 5-digit county place in fixtures: {all_places}",
+        )
+        self.assertTrue(
+            any(
+                p.startswith("dcid:geoId/") and len(p) == 18
+                for p in all_places),
+            f"Missing 7-digit HSA place in fixtures: {all_places}",
+        )
+        # Multi-DCID HSA fanout verified in expected output.
+        self.assertIn("dcid:geoId/1243975", all_places)
+        self.assertIn("dcid:geoId/1244075", all_places)
+
+        expected_live_statvars = {
+            "dcid:Count_MedicareEnrollee",
+            "dcid:dc/rn90czcrqcv06",
+            "dcid:Count_MedicareEnrollee_MedicareB",
+            "dcid:Count_MedicareEnrollee_MedicareB_Black",
+            "dcid:Count_MedicareEnrollee_MedicareB_NonBlack",
+            "dcid:Count_MedicareEnrollee_ConditionDiabetic_Black",
+            "dcid:Count_MedicareEnrollee_ConditionDiabetic_NonBlack",
+        }
+        self.assertEqual(all_statvars, expected_live_statvars)
+
+
+class ReconcileHistoricalTest(unittest.TestCase):
+    """Tests post-SVP historical baseline staging, pruning, and deduplication."""
+
+    def test_copy_historical_files_from_gcs(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = Path(tmpdir) / "output_files"
+            with mock.patch.object(reconcile_historical.file_util,
+                                   "file_copy") as mock_copy:
+                # Empty historical_gcs_dir is a no-op.
+                self.assertEqual(
+                    reconcile_historical.copy_historical_files_from_gcs(
+                        "", out_dir), [])
+                mock_copy.assert_not_called()
+                self.assertFalse((out_dir / "common_tmcf.tmcf").exists())
+
+                gcs_dir = ("gs://unresolved_mcf/dartmouth_atlas_medicare/"
+                           "historical/")
+                copied = reconcile_historical.copy_historical_files_from_gcs(
+                    gcs_dir, out_dir)
+                self.assertEqual(copied, [
+                    out_dir / fname
+                    for fname in reconcile_historical.HISTORICAL_CSVS
+                ])
+                # Never creates a hand-written common_tmcf.tmcf.
+                self.assertFalse((out_dir / "common_tmcf.tmcf").exists())
+                expected_calls = [
+                    mock.call(
+                        "gs://unresolved_mcf/dartmouth_atlas_medicare/"
+                        f"historical/{fname}",
+                        str(out_dir / fname),
+                    ) for fname in reconcile_historical.HISTORICAL_CSVS
+                ]
+                mock_copy.assert_has_calls(expected_calls)
+
+            # Local self-copy skips file_copy cleanly.
+            local_hist = out_dir / reconcile_historical.HISTORICAL_CSVS[0]
+            local_hist.write_text(
+                "observationDate,observationAbout,variableMeasured,value,"
+                "observationPeriod\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(reconcile_historical.file_util,
+                                   "file_copy") as mock_copy:
+                copied_self = reconcile_historical.copy_historical_files_from_gcs(
+                    str(out_dir), out_dir)
+                self.assertEqual(copied_self, [local_hist])
+                mock_copy.assert_not_called()
+
+            # GCS copy errors propagate cleanly.
+            with (
+                    mock.patch.object(
+                        reconcile_historical.file_util,
+                        "file_copy",
+                        side_effect=RuntimeError("GCS copy failed"),
+                    ),
+                    self.assertRaisesRegex(RuntimeError, "GCS copy failed"),
+            ):
+                reconcile_historical.copy_historical_files_from_gcs(
+                    "gs://unresolved_mcf/dartmouth_atlas_medicare/historical",
+                    out_dir,
+                )
+
+    def test_reconcile_prunes_and_deduplicates_across_historical_and_svp_csvs(
+            self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            hist_dir = Path(tmpdir) / "historical_src"
+            hist_dir.mkdir()
+            out_dir = Path(tmpdir) / "output_files"
+            out_dir.mkdir()
+
+            hist_src = hist_dir / reconcile_historical.HISTORICAL_CSVS[0]
+            hist_src.write_text(
+                "observationDate,observationAbout,variableMeasured,value,"
+                "observationPeriod\n"
+                # Corrupted < $1,000 CNS TFRecord sub-slice: must be pruned.
+                "2016,dcid:geoId/01001,dcid:dc/rn90czcrqcv06,218.5,P1Y\n"
+                # 2003-2009 20%-sample county overlapped by live: pruned.
+                "2005,dcid:geoId/01001,dcid:Count_MedicareEnrollee,935,P1Y\n"
+                # Retired county absent from live ZIPs: preserved!
+                "2008,dcid:geoId/02201,dcid:Count_MedicareEnrollee,520,P1Y\n"
+                # 7-digit HSA city in 2005: preserved!
+                "2005,dcid:geoId/0100820,dcid:Count_MedicareEnrollee,10385,P1Y\n"
+                # 2010 100%-scale county: preserved and deduplicated from live!
+                "2010,dcid:geoId/01001,dcid:Count_MedicareEnrollee,4700,P1Y\n",
+                encoding="utf-8",
+            )
+
+            # County SVP CSV has 2005 (supersedes historical), 2010 (dup of
+            # historical), 2016 reim (replaces pruned < $1,000), and 2019 USA
+            # (overlapped by state SVP CSV which must win).
+            (out_dir / "dartmouth_county_stdprices.csv").write_text(
+                "observationDate,observationAbout,variableMeasured,value,"
+                "observationPeriod\n"
+                "2005,dcid:geoId/01001,dcid:Count_MedicareEnrollee,4675,P1Y\n"
+                "2010,dcid:geoId/01001,dcid:Count_MedicareEnrollee,4701,P1Y\n"
+                "2016,dcid:geoId/01001,dcid:dc/rn90czcrqcv06,10450,P1Y\n"
+                "2019,dcid:country/USA,dcid:Count_MedicareEnrollee,26700000,P1Y\n",
+                encoding="utf-8",
+            )
+            (out_dir / "dartmouth_state_stdprices.csv").write_text(
+                "observationDate,observationAbout,variableMeasured,value,"
+                "observationPeriod\n"
+                "2019,dcid:country/USA,dcid:Count_MedicareEnrollee,26707061,P1Y\n"
+                "2019,dcid:geoId/06,dcid:Count_MedicareEnrollee,2313885,P1Y\n",
+                encoding="utf-8",
+            )
+
+            reconcile_historical.reconcile_outputs(
+                output_dir=out_dir,
+                historical_gcs_dir=str(hist_dir),
+            )
+
+            all_rows: dict[tuple[str, str, str], str] = {}
+            total_row_count = 0
+            for fname in (
+                    reconcile_historical.HISTORICAL_CSVS[0],
+                    "dartmouth_state_stdprices.csv",
+                    "dartmouth_county_stdprices.csv",
+            ):
+                with (out_dir / fname).open("r", encoding="utf-8",
+                                            newline="") as handle:
+                    for row in csv.DictReader(handle):
+                        key = (
+                            row["observationDate"],
+                            row["observationAbout"],
+                            row["variableMeasured"],
+                        )
+                        self.assertNotIn(
+                            key, all_rows,
+                            f"Duplicate key across outputs: {key}")
+                        all_rows[key] = row["value"]
+                        total_row_count += 1
+
+            self.assertEqual(total_row_count, 7)
+            # Pruned historical rows replaced by live unified counts & Total reim.
+            self.assertEqual(
+                all_rows[("2005", "dcid:geoId/01001",
+                          "dcid:Count_MedicareEnrollee")],
+                "4675",
+            )
+            self.assertEqual(
+                all_rows[("2016", "dcid:geoId/01001",
+                          "dcid:dc/rn90czcrqcv06")],
+                "10450",
+            )
+            # Retained historical 2010 county, retired county, and 7-digit HSA preserved.
+            self.assertEqual(
+                all_rows[("2010", "dcid:geoId/01001",
+                          "dcid:Count_MedicareEnrollee")],
+                "4700",
+            )
+            self.assertEqual(
+                all_rows[("2008", "dcid:geoId/02201",
+                          "dcid:Count_MedicareEnrollee")],
+                "520",
+            )
+            self.assertEqual(
+                all_rows[("2005", "dcid:geoId/0100820",
+                          "dcid:Count_MedicareEnrollee")],
+                "10385",
+            )
+            # State SVP CSV wins over county SVP CSV for country/USA.
+            self.assertEqual(
+                all_rows[("2019", "dcid:country/USA",
+                          "dcid:Count_MedicareEnrollee")],
+                "26707061",
+            )
+            self.assertEqual(
+                all_rows[("2019", "dcid:geoId/06",
+                          "dcid:Count_MedicareEnrollee")],
+                "2313885",
+            )
+
+    def test_reconcile_raises_when_no_svp_outputs_exist(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.assertRaisesRegex(RuntimeError,
+                                        "No stat_var_processor output CSVs"):
+                reconcile_historical.reconcile_outputs(
+                    output_dir=Path(tmpdir),
+                    historical_gcs_dir="",
+                )
 
 
 class ConsolidateHistoricalTest(unittest.TestCase):
@@ -897,17 +1069,13 @@ class ConsolidateHistoricalTest(unittest.TestCase):
             mcf_text = mcf_path.read_text(encoding="utf-8")
             self.assertIn("variableMeasured: dcid:dc/rn90czcrqcv06", mcf_text)
             self.assertIn("value: 10450.25", mcf_text)
-            # Numeric years must be unquoted to match import-tool genmcf and
-            # import_differ mcf_file_util.normalize_value().
             self.assertIn("observationDate: 2016\n", mcf_text)
             self.assertNotIn('observationDate: "2016"', mcf_text)
-            # Consolidated CSV drops unresolved legacy geoIds (0 lint errors),
-            # while baseline MCF retains all unaltered CNS observations so
-            # import_differ audits against the true previous refresh.
             for bad_place in ("geoId/99999", "geoId/999999", "geoId/99003",
                               "geoId/33929"):
                 self.assertNotIn(f"dcid:{bad_place},", csv_text)
-                self.assertIn(f"observationAbout: dcid:{bad_place}\n", mcf_text)
+                self.assertIn(f"observationAbout: dcid:{bad_place}\n",
+                              mcf_text)
 
     def test_is_valid_historical_place(self):
         for valid in (
@@ -966,8 +1134,6 @@ class ConsolidateHistoricalTest(unittest.TestCase):
                      'observationPeriod: "P1Y"\n'),
                 )
 
-            # Without --reim_csv, < $1,000 non-canonical dc/rn90czcrqcv06 slice
-            # is excluded from CSV while kept in unaltered baseline MCF.
             csv_no_override, _, mcf_no_override = (
                 consolidate_historical.consolidate_baseline(
                     source_dir=str(cns_root),
@@ -982,9 +1148,6 @@ class ConsolidateHistoricalTest(unittest.TestCase):
                 mcf_no_override.read_text(encoding="utf-8"),
             )
 
-            # With --reim_csv, canonical Total priceAgeSexRace overrides apply
-            # to existing county keys, missing county-years, 2-digit states, and
-            # USA while rejecting empty slice tags and keeping MCF unaltered.
             reim_csv = Path(tmpdir) / "dartmouth_reim.csv"
             reim_csv.write_text(
                 "year,geoId,hasMedicareReimbursementFor,adjustmentType,value\n"
@@ -1027,7 +1190,6 @@ class ConsolidateHistoricalTest(unittest.TestCase):
             )
             self.assertNotIn(
                 ("2016", "dcid:geoId/06001", "dcid:dc/rn90czcrqcv06"), by_key)
-            # Baseline MCF still reflects unaltered CNS observations.
             self.assertNotIn("9500.25", mcf_path.read_text(encoding="utf-8"))
 
     def _encode_varint(self, val: int) -> bytes:
@@ -1053,11 +1215,8 @@ class ConsolidateHistoricalTest(unittest.TestCase):
     def _encode_extra_pvs(self, pvs: dict[str, str]) -> bytes:
         entries = bytearray()
         for k, v in pvs.items():
-            # TypedVal: field 2 = string val
             typed_val = self._encode_len_field(2, v.encode("utf-8"))
-            # Vals: field 2 = TypedVal
             vals_msg = self._encode_len_field(2, typed_val)
-            # MapEntry: field 1 = key, field 2 = Vals
             entry = (self._encode_len_field(1, k.encode("utf-8")) +
                      self._encode_len_field(2, vals_msg))
             entries.extend(self._encode_len_field(1, entry))
@@ -1082,7 +1241,6 @@ class ConsolidateHistoricalTest(unittest.TestCase):
             for idx, tbl in enumerate(consolidate_historical.ACTIVE_SUBTABLES):
                 sub_dir = cns_root / tbl
                 sub_dir.mkdir(parents=True, exist_ok=True)
-                # Mimic CNS stat_pop/: nodes.mcf contains only StatVar schema!
                 (sub_dir / "nodes.mcf").write_text(
                     "Node: dcid:Count_MedicareEnrollee\n"
                     "typeOf: dcs:StatisticalVariable\n",
@@ -1092,17 +1250,15 @@ class ConsolidateHistoricalTest(unittest.TestCase):
                     key_msg = (self._encode_len_field(1, b"geoId/01001") +
                                self._encode_len_field(2, b"dc/rn90czcrqcv06") +
                                self._encode_len_field(4, b"P1Y"))
-                    # Slice 1: higher ageSexRace Total (should be ignored
-                    # because slice tags identify Slice 2 as priceAgeSexRace).
                     obs_asr = (self._encode_len_field(1, b"2016") +
                                self._encode_double_field(2, 11500.0) +
                                self._encode_len_field(
                                    4,
                                    self._encode_extra_pvs({
                                        "adjustmentType":
-                                           "ageSexRace",
+                                       "ageSexRace",
                                        "hasMedicareReimbursementFor":
-                                           "TotalMedicareReimbursement",
+                                       "TotalMedicareReimbursement",
                                    }),
                                ))
                     obs_pasr = (self._encode_len_field(1, b"2016") +
@@ -1111,9 +1267,9 @@ class ConsolidateHistoricalTest(unittest.TestCase):
                                     4,
                                     self._encode_extra_pvs({
                                         "adjustmentType":
-                                            "priceAgeSexRace",
+                                        "priceAgeSexRace",
                                         "hasMedicareReimbursementFor":
-                                            "TotalMedicareReimbursement",
+                                        "TotalMedicareReimbursement",
                                     }),
                                 ))
                     series = (self._encode_len_field(1, key_msg) +

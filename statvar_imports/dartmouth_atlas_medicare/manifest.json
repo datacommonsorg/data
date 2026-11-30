@@ -8,26 +8,42 @@
             "provenance_url": "https://data.dartmouthatlas.org/",
             "provenance_description": "Medicare expenditures, utilization, and mortality rates from the Dartmouth Atlas Data.",
             "scripts": [
-                "download.py --output_dir=input_files --historical_output_dir=output_files",
-                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/cleaned/*.csv --pv_map=dartmouth_atlas_medicare_pvmap.csv --config_file=dartmouth_atlas_medicare_metadata.csv --statvar_dcid_remap_csv=dartmouth_statvar_remap.csv --output_path=output_files/dartmouth_atlas_medicare_output --output_counters=counters/dartmouth_atlas_medicare_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+                "download.py --output_dir=input_files",
+                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/staged/county_stdprices/*.csv --pv_map=dartmouth_common_pvmap.csv,dartmouth_stdprices_pvmap.csv,dartmouth_county_places_pvmap.csv --config_file=dartmouth_atlas_medicare_metadata.csv --statvar_dcid_remap_csv=dartmouth_statvar_remap.csv --output_path=output_files/dartmouth_county_stdprices --output_counters=counters/dartmouth_county_stdprices_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/staged/state_stdprices/*.csv --pv_map=\"dartmouth_common_pvmap.csv,dartmouth_stdprices_pvmap.csv,dartmouth_state_header_pvmap.csv,geo_code:dartmouth_state_places_pvmap.csv,state #:dartmouth_state_places_pvmap.csv\" --config_file=dartmouth_atlas_medicare_metadata.csv --statvar_dcid_remap_csv=dartmouth_statvar_remap.csv --output_path=output_files/dartmouth_state_stdprices --output_counters=counters/dartmouth_state_stdprices_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/staged/county_hedis/*.csv --pv_map=dartmouth_common_pvmap.csv,dartmouth_hedis_pvmap.csv,dartmouth_county_places_pvmap.csv,race:dartmouth_race_pvmap.csv --config_file=dartmouth_atlas_medicare_metadata.csv --statvar_dcid_remap_csv=dartmouth_statvar_remap.csv --output_path=output_files/dartmouth_county_hedis --output_counters=counters/dartmouth_county_hedis_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/staged/state_hedis/*.csv --pv_map=dartmouth_common_pvmap.csv,dartmouth_hedis_pvmap.csv,dartmouth_state_header_pvmap.csv,geo_code:dartmouth_state_places_pvmap.csv,race:dartmouth_race_pvmap.csv --config_file=dartmouth_atlas_medicare_metadata.csv --statvar_dcid_remap_csv=dartmouth_statvar_remap.csv --output_path=output_files/dartmouth_state_hedis --output_counters=counters/dartmouth_state_hedis_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/staged/hsa_mortality/*.csv --pv_map=\"dartmouth_common_pvmap.csv,dartmouth_hsa_pvmap.csv,hsa #:dartmouth_hsa_places_pvmap.csv,geo_code:dartmouth_hsa_places_pvmap.csv\" --config_file=dartmouth_atlas_medicare_metadata.csv --statvar_dcid_remap_csv=dartmouth_statvar_remap.csv --output_path=output_files/dartmouth_hsa_mortality --output_counters=counters/dartmouth_hsa_mortality_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "reconcile_historical.py --output_dir=output_files"
             ],
             "import_inputs": [
                 {
-                    "template_mcf": "output_files/common_tmcf.tmcf",
+                    "template_mcf": "output_files/dartmouth_county_stdprices.tmcf",
                     "cleaned_csv": [
                         "output_files/dartmouth_atlas_medicare_historical_1999_2016.csv",
-                        "output_files/dartmouth_atlas_medicare_output.csv"
+                        "output_files/dartmouth_county_stdprices.csv",
+                        "output_files/dartmouth_state_stdprices.csv",
+                        "output_files/dartmouth_county_hedis.csv",
+                        "output_files/dartmouth_state_hedis.csv",
+                        "output_files/dartmouth_hsa_mortality.csv"
                     ],
                     "node_mcf": "output_files/*.mcf"
                 }
             ],
             "source_files": [
                 "input_files/raw/*",
-                "input_files/cleaned/*.csv",
-                "dartmouth_atlas_medicare_pvmap.csv",
+                "input_files/staged/*/*.csv",
+                "dartmouth_common_pvmap.csv",
+                "dartmouth_stdprices_pvmap.csv",
+                "dartmouth_hedis_pvmap.csv",
+                "dartmouth_hsa_pvmap.csv",
+                "dartmouth_race_pvmap.csv",
+                "dartmouth_county_places_pvmap.csv",
+                "dartmouth_state_places_pvmap.csv",
+                "dartmouth_state_header_pvmap.csv",
+                "dartmouth_hsa_places_pvmap.csv",
                 "dartmouth_atlas_medicare_metadata.csv",
                 "dartmouth_statvar_remap.csv",
-                "dartmouth_hsa_places.csv",
                 "counters/*.csv",
                 "validation_config.json"
             ],
