@@ -77,19 +77,34 @@ def _is_direct_child(file_path: str, base_path: str) -> bool:
         os.path.dirname(file_path)) == os.path.normpath(base_path)
 
 
+def _file_exists(file_path: str) -> bool:
+    """Returns True if file_path refers to an exact existing GCS or local file."""
+    if file_util.file_is_gcs(file_path):
+        path_without_scheme = file_path[len('gs://'):]
+        if '/' not in path_without_scheme or file_path.endswith('/'):
+            return False
+        bucket_name, object_path = path_without_scheme.split('/', 1)
+        if not bucket_name or not object_path:
+            return False
+        return file_util.file_get_gcs_blob(file_path, exists=True) is not None
+    return os.path.isfile(file_path)
+
+
 def _input_file_sort_key(file_path: str):
     """Returns a sort key that orders newer ICPSR/NPS TSV files higher.
 
     ICPSR releases use monotonically increasing numeric study IDs
     (e.g., 38871-0001-Data.tsv -> 39657-0001-Data.tsv). Prioritize filenames
     starting with a numeric study ID and compare numeric tokens as integers
-    (natural sort) so newer releases win even if an older file is re-uploaded
-    with a newer GCS timestamp.
+    (natural sort) on the stem (without extension) so newer releases and
+    suffixed revisions (e.g., -v2, 2, (1)) win even if an older file is
+    re-uploaded with a newer GCS timestamp.
     """
     basename = _basename(file_path)
-    has_numeric_prefix = bool(re.match(r'^\d+', basename))
+    stem, _ = posixpath.splitext(basename)
+    has_numeric_prefix = bool(re.match(r'^\d+', stem))
     tokens = [(0, int(part)) if part.isdigit() else (1, part.lower())
-              for part in re.split(r'(\d+)', basename)
+              for part in re.split(r'(\d+)', stem)
               if part]
     return (has_numeric_prefix, tokens, basename)
 
@@ -115,15 +130,16 @@ def resolve_input_file(gs_path: str, input_file: str = '') -> str:
             source_path = explicit_file
         else:
             source_path = _join_path(gs_path, explicit_file)
-        if not file_util.file_get_matching(source_path):
+        if not _file_exists(source_path):
             raise FileNotFoundError(f'Input file not found at {source_path}')
         logging.info('Using explicit input file: %s', source_path)
         return source_path
 
-    pattern = _join_path(gs_path, '*.tsv')
+    pattern = _join_path(gs_path, '*')
     candidates = [
         path for path in file_util.file_get_matching(pattern)
-        if _is_direct_child(path, gs_path) and path.lower().endswith('.tsv')
+        if _is_direct_child(path, gs_path) and path.lower().endswith('.tsv') and
+        (file_util.file_is_gcs(path) or os.path.isfile(path))
     ]
     if not candidates:
         raise FileNotFoundError(
@@ -180,11 +196,24 @@ def get_input_file(gs_path: str,
     source_path = resolve_input_file(gs_path, input_file)
     os.makedirs(output_dir, exist_ok=True)
     local_path = os.path.join(output_dir, _basename(source_path))
-    if (file_util.file_is_local(source_path) and
-            os.path.abspath(source_path) == os.path.abspath(local_path)):
-        return local_path
-    logging.info('Copying input file %s to %s', source_path, local_path)
-    file_util.file_copy(source_path, local_path)
+    abs_local_path = os.path.abspath(local_path)
+    abs_output_dir = os.path.abspath(output_dir)
+    same_dir = (file_util.file_is_local(gs_path) and
+                os.path.abspath(gs_path) == abs_output_dir)
+    source_in_output_dir = (file_util.file_is_local(source_path) and
+                            os.path.dirname(
+                                os.path.abspath(source_path)) == abs_output_dir)
+    if not (file_util.file_is_local(source_path) and
+            os.path.abspath(source_path) == abs_local_path):
+        logging.info('Copying input file %s to %s', source_path, local_path)
+        file_util.file_copy(source_path, local_path)
+    if not same_dir and not source_in_output_dir:
+        for entry in os.listdir(output_dir):
+            entry_path = os.path.join(output_dir, entry)
+            if (entry.lower().endswith('.tsv') and
+                    os.path.isfile(entry_path) and
+                    os.path.abspath(entry_path) != abs_local_path):
+                os.remove(entry_path)
     return local_path
 
 

@@ -102,22 +102,94 @@ class TestInputFileResolution(unittest.TestCase):
 
         self.assertEqual(selected, f'{gs_path}NPS_1978-2023_Data.tsv')
 
+    def test_resolve_orders_revision_suffixes_after_unversioned_file(self):
+        gs_path = 'gs://unresolved_mcf/us_bjs/nps/semiautomation_files/'
+        base = f'{gs_path}39657-0001-Data.tsv'
+        for revision in (
+                f'{gs_path}39657-0001-Data-v2.tsv',
+                f'{gs_path}39657-0001-Data2.tsv',
+                f'{gs_path}39657-0001-Data (1).tsv',
+        ):
+            with self.subTest(revision=revision):
+                with mock.patch.object(
+                        import_data.file_util,
+                        'file_get_matching',
+                        return_value=[base, revision],
+                ):
+                    self.assertEqual(import_data.resolve_input_file(gs_path),
+                                     revision)
+
+        with mock.patch.object(
+                import_data.file_util,
+                'file_get_matching',
+                return_value=[
+                    f'{gs_path}39657-0001-Data-v2.tsv',
+                    f'{gs_path}39657-0001-Data-v10.tsv',
+                ],
+        ):
+            self.assertEqual(import_data.resolve_input_file(gs_path),
+                             f'{gs_path}39657-0001-Data-v10.tsv')
+
+    def test_resolve_handles_uppercase_tsv_and_ignores_local_tsv_dirs(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            # Directory ending with .tsv must be ignored.
+            os.makedirs(os.path.join(tmp_dir, '99999-0001-Data.tsv'))
+            older = os.path.join(tmp_dir, '38871-0001-Data.tsv')
+            newer_upper = os.path.join(tmp_dir, '39657-0001-Data.TSV')
+            with open(older, 'w') as f:
+                f.write('YEAR\n')
+            with open(newer_upper, 'w') as f:
+                f.write('YEAR\n')
+
+            selected = import_data.resolve_input_file(tmp_dir)
+            self.assertEqual(selected, newer_upper)
+
     def test_resolve_explicit_override_and_missing_file(self):
         gs_path = 'gs://unresolved_mcf/us_bjs/nps/semiautomation_files/'
         target = f'{gs_path}38871-0001-Data.tsv'
         with mock.patch.object(import_data.file_util,
-                               'file_get_matching',
-                               return_value=[target]):
+                               'file_get_gcs_blob',
+                               return_value=mock.MagicMock()) as mock_blob:
             selected = import_data.resolve_input_file(gs_path,
                                                       '38871-0001-Data.tsv')
         self.assertEqual(selected, target)
+        mock_blob.assert_called_once_with(target, exists=True)
 
         with mock.patch.object(import_data.file_util,
-                               'file_get_matching',
-                               return_value=[]):
+                               'file_get_gcs_blob',
+                               return_value=None):
             with self.assertRaisesRegex(FileNotFoundError,
                                         'missing-0001-Data.tsv'):
                 import_data.resolve_input_file(gs_path, 'missing-0001-Data.tsv')
+
+            # Wildcards, comma lists, and GCS directory placeholders must fail.
+            for invalid in (
+                    '*.tsv',
+                    '38871-0001-Data.tsv,39657-0001-Data.tsv',
+                    gs_path,
+                    'gs://unresolved_mcf',
+            ):
+                with self.subTest(invalid=invalid):
+                    with self.assertRaises(FileNotFoundError):
+                        import_data.resolve_input_file(gs_path, invalid)
+
+    def test_resolve_explicit_local_brackets_and_rejects_globs_or_dirs(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            bracket_file = os.path.join(tmp_dir, '39657-0001-Data[1].tsv')
+            sub_dir = os.path.join(tmp_dir, 'dir.tsv')
+            os.makedirs(sub_dir)
+            with open(bracket_file, 'w') as f:
+                f.write('YEAR\n')
+
+            self.assertEqual(
+                import_data.resolve_input_file(tmp_dir,
+                                               '39657-0001-Data[1].tsv'),
+                bracket_file)
+            for invalid in ('*.tsv', f'{bracket_file},{bracket_file}',
+                            'dir.tsv'):
+                with self.subTest(invalid=invalid):
+                    with self.assertRaises(FileNotFoundError):
+                        import_data.resolve_input_file(tmp_dir, invalid)
 
     def test_resolve_raises_when_no_tsv_found(self):
         gs_path = 'gs://unresolved_mcf/us_bjs/nps/semiautomation_files/'
@@ -164,6 +236,34 @@ class TestRunEndToEnd(unittest.TestCase):
                     os.path.join(out_dir, 'national_prison_stats.tmcf')), 0)
             self.assertGreater(
                 os.path.getsize(os.path.join(out_dir, 'nps_statvars.mcf')), 0)
+
+    def test_get_input_file_cleans_stale_tsv_unless_same_dir(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            src_dir = os.path.join(tmp_dir, 'source')
+            out_dir = os.path.join(tmp_dir, 'input_files')
+            os.makedirs(src_dir)
+            os.makedirs(out_dir)
+
+            stale_path = os.path.join(out_dir, '38871-0001-Data.tsv')
+            with open(stale_path, 'w') as f:
+                f.write('old\n')
+            new_src = os.path.join(src_dir, '39657-0001-Data.tsv')
+            with open(new_src, 'w') as f:
+                f.write('new\n')
+
+            copied = import_data.get_input_file(src_dir, output_dir=out_dir)
+            self.assertEqual(copied, os.path.join(out_dir,
+                                                  '39657-0001-Data.tsv'))
+            self.assertTrue(os.path.isfile(copied))
+            self.assertFalse(os.path.exists(stale_path))
+
+            # When gs_path == output_dir, other TSVs must not be removed.
+            sibling = os.path.join(out_dir, '38871-0001-Data.tsv')
+            with open(sibling, 'w') as f:
+                f.write('keep\n')
+            in_place = import_data.get_input_file(out_dir, output_dir=out_dir)
+            self.assertEqual(in_place, copied)
+            self.assertTrue(os.path.isfile(sibling))
 
     def test_run_raises_on_missing_or_empty_input(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
