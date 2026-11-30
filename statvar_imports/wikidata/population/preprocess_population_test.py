@@ -13,6 +13,7 @@
 # limitations under the License.
 """Tests for preprocess_population.py."""
 
+import datetime
 import os
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ from .preprocess_population import preprocess_rows
 
 _TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                               'test_data')
+_TODAY = datetime.date(2026, 11, 30)
 
 
 class CleanDateTest(unittest.TestCase):
@@ -42,6 +44,7 @@ class CleanDateTest(unittest.TestCase):
 
     def test_end_of_december_becomes_next_year(self):
         self.assertEqual(clean_date('1999-12-31T00:00:00Z', '11'), '2000')
+        self.assertEqual(clean_date('0999-12-31T00:00:00Z', '11'), '1000')
 
     def test_coarse_precision_is_dropped(self):
         self.assertIsNone(clean_date('1960-01-01T00:00:00Z', '8'))
@@ -49,6 +52,11 @@ class CleanDateTest(unittest.TestCase):
 
     def test_negative_year_is_dropped(self):
         self.assertIsNone(clean_date('-0500-01-01T00:00:00Z', '9'))
+
+    def test_invalid_dates_are_dropped(self):
+        self.assertIsNone(clean_date('2020-02-30T00:00:00Z', '11'))
+        self.assertIsNone(clean_date('2020-13-01T00:00:00Z', '10'))
+        self.assertIsNone(clean_date('12020-01-01T00:00:00Z', '9'))
 
 
 class CleanValueTest(unittest.TestCase):
@@ -67,7 +75,12 @@ class CleanValueTest(unittest.TestCase):
 
 class PreprocessRowsTest(unittest.TestCase):
 
-    def _row(self, statement_id, rank, value, date='2015-01-01T00:00:00Z'):
+    def _row(self,
+             statement_id,
+             rank,
+             value,
+             date='2015-01-01T00:00:00Z',
+             precision='9'):
         return {
             'dcid': 'geoId/01',
             'qid': 'Q1',
@@ -75,14 +88,14 @@ class PreprocessRowsTest(unittest.TestCase):
             'rank': rank,
             'value': value,
             'date': date,
-            'precision': '9',
+            'precision': precision,
         }
 
     def test_preferred_rank_wins(self):
         rows, _ = preprocess_rows([
             self._row('Q1-A', 'NormalRank', '100'),
             self._row('Q1-B', 'PreferredRank', '200'),
-        ])
+        ], _TODAY)
         self.assertEqual([r['population'] for r in rows], ['200'])
 
     def test_tie_is_broken_by_lowest_statement_id(self):
@@ -90,16 +103,16 @@ class PreprocessRowsTest(unittest.TestCase):
             self._row('Q1-B', 'NormalRank', '200'),
             self._row('Q1-A', 'NormalRank', '100'),
         ]
-        rows, counters = preprocess_rows(first)
+        rows, counters = preprocess_rows(first, _TODAY)
         self.assertEqual([r['population'] for r in rows], ['100'])
         self.assertEqual(counters['dates_with_conflicting_values'], 1)
         # Same answer regardless of input order.
-        rows_reversed, _ = preprocess_rows(list(reversed(first)))
+        rows_reversed, _ = preprocess_rows(list(reversed(first)), _TODAY)
         self.assertEqual(rows, rows_reversed)
 
     def test_deprecated_is_ignored_even_if_only_value(self):
         rows, counters = preprocess_rows(
-            [self._row('Q1-A', 'DeprecatedRank', '100')])
+            [self._row('Q1-A', 'DeprecatedRank', '100')], _TODAY)
         self.assertEqual(rows, [])
         self.assertEqual(counters['dropped_deprecated_rank'], 1)
 
@@ -107,9 +120,31 @@ class PreprocessRowsTest(unittest.TestCase):
         rows, counters = preprocess_rows([
             self._row('Q1-A', 'NormalRank', '100'),
             self._row('Q1-B', 'NormalRank', '100'),
-        ])
+        ], _TODAY)
         self.assertEqual(len(rows), 1)
         self.assertEqual(counters['dates_with_conflicting_values'], 0)
+
+    def test_year_before_1000_is_dropped(self):
+        rows, counters = preprocess_rows([
+            self._row('Q1-A', 'NormalRank', '100', date='0950-01-01T00:00:00Z'),
+            self._row('Q1-B', 'NormalRank', '200', date='1350-01-01T00:00:00Z'),
+        ], _TODAY)
+        self.assertEqual([r['date'] for r in rows], ['1350'])
+        self.assertEqual(counters['dropped_year_before_1000'], 1)
+
+    def test_future_date_is_dropped(self):
+        rows, counters = preprocess_rows([
+            self._row('Q1-A', 'NormalRank', '100', date='2026-01-01T00:00:00Z'),
+            self._row('Q1-B',
+                      'NormalRank',
+                      '200',
+                      date='2026-12-31T00:00:00Z',
+                      precision='11'),
+            self._row('Q1-C', 'NormalRank', '300', date='2027-01-01T00:00:00Z'),
+            self._row('Q1-D', 'NormalRank', '400', date='3120-01-01T00:00:00Z'),
+        ], _TODAY)
+        self.assertEqual([r['date'] for r in rows], ['2026'])
+        self.assertEqual(counters['dropped_future_date'], 3)
 
 
 class PreprocessEndToEndTest(unittest.TestCase):
@@ -119,7 +154,7 @@ class PreprocessEndToEndTest(unittest.TestCase):
             output_csv = os.path.join(tmp_dir, 'out', 'output.csv')
             counters = preprocess(
                 os.path.join(_TEST_DATA_DIR, 'preprocess_population_input.csv'),
-                output_csv)
+                output_csv, _TODAY)
             with open(output_csv) as got, open(
                     os.path.join(_TEST_DATA_DIR,
                                  'preprocess_population_expected.csv')) as want:

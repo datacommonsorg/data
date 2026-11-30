@@ -179,12 +179,24 @@ def fetch_batch(qids: Sequence[str],
                 timeout_sec: float = 120.0) -> List[dict]:
     """Returns the SPARQL result bindings for one batch of QIDs.
 
-    Retries are handled by the session. Raises a `requests` exception if the
-    request still fails.
+    Retries are handled by the session. Each request is logged with its status
+    so downloads can be traced from the job logs. Raises a `requests` exception
+    if the request still fails.
     """
-    response = session.post(ENDPOINT,
-                            data={'query': build_query(qids)},
-                            timeout=timeout_sec)
+    start = time.monotonic()
+    try:
+        response = session.post(ENDPOINT,
+                                data={'query': build_query(qids)},
+                                timeout=timeout_sec)
+    except requests.RequestException as e:
+        logging.error('POST %s failed for %d QIDs (%s to %s): %s', ENDPOINT,
+                      len(qids), qids[0], qids[-1], e)
+        raise
+    logging.info(
+        'POST %s returned HTTP %d for %d QIDs (%s to %s): '
+        '%d bytes in %.1fs.', ENDPOINT, response.status_code, len(qids),
+        qids[0], qids[-1], len(response.content),
+        time.monotonic() - start)
     response.raise_for_status()
     return response.json()['results']['bindings']
 
@@ -244,6 +256,7 @@ def fetch_all(qid_to_dcids: Dict[str, List[str]],
 
 def main(_):
     qid_to_dcids = read_places(_FLAGS.places_csv)
+    logging.info('Query template for each batch of QIDs:%s', _QUERY_TEMPLATE)
     with make_session(max_retries=_FLAGS.max_retries) as session:
         fetch_all(qid_to_dcids,
                   _FLAGS.output_csv,

@@ -21,10 +21,15 @@ it into Data Commons format is left to the StatVar Processor, using
 
 Preprocessing rules:
   * Values: only whole, non-negative numbers are kept.
-  * Dates: only day, month or year precision is kept (Wikidata precision 11,
-    10 or 9). Coarser dates such as decades are dropped. A full date on
-    1 January becomes just the year, and a full date on 31 December becomes
-    the following year.
+  * Dates: only valid dates with day, month or year precision are kept
+    (Wikidata precision 11, 10 or 9). Coarser dates such as decades are
+    dropped. A full date on 1 January becomes just the year, and a full date
+    on 31 December becomes the following year.
+  * Years before 1000 are dropped. The StatVar Processor writes them without
+    leading zeros (for example "950"), which the import tool rejects as an
+    invalid date, failing the whole import.
+  * Dates after the run date are dropped. A population count can't come from
+    the future, so these are data entry errors in Wikidata.
   * Duplicates: when a place has more than one value for the same date,
     deprecated statements are ignored, a preferred-rank statement wins, and
     any remaining tie is broken by the lowest statement ID, so the choice is
@@ -39,6 +44,7 @@ Usage:
 
 import collections
 import csv
+import datetime
 import os
 import re
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -52,11 +58,13 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 OUTPUT_COLUMNS = ['dcid', 'date', 'population']
 
-_PRECISION_PATTERNS = {
-    '11': re.compile(r'^(\d{4}-\d{2}-\d{2})'),  # day
-    '10': re.compile(r'^(\d{4}-\d{2})'),  # month
-    '9': re.compile(r'^(\d{4})'),  # year
-}
+# Wikidata time values look like "2011-01-01T00:00:00Z". Negative years and
+# years with more than four digits don't match, so they are dropped.
+_DATE_PATTERN = re.compile(r'^(\d{4})-(\d{2})-(\d{2})(?:T|$)')
+_DAY_PRECISION = '11'
+_MONTH_PRECISION = '10'
+_YEAR_PRECISION = '9'
+_MIN_YEAR = 1000
 _INTEGER_PATTERN = re.compile(r'^\+?(\d+)$')
 _PREFERRED_RANK = 'PreferredRank'
 _DEPRECATED_RANK = 'DeprecatedRank'
@@ -82,22 +90,29 @@ def clean_date(date: str, precision: str) -> Optional[str]:
       precision: Wikidata time precision, for example "9" for a year.
 
     Returns:
-      "YYYY", "YYYY-MM" or "YYYY-MM-DD", or None when the date is too coarse
-      or cannot be parsed.
+      "YYYY", "YYYY-MM" or "YYYY-MM-DD", or None when the date is too coarse,
+      invalid or can't be parsed.
     """
-    pattern = _PRECISION_PATTERNS.get(precision.strip())
-    if not pattern:
-        return None
-    match = pattern.match(date.strip())
+    match = _DATE_PATTERN.match(date.strip())
     if not match:
         return None
-    result = match.group(1)
-    if len(result) == len('YYYY-MM-DD'):
-        if result.endswith('-12-31'):
-            result = str(int(result[:4]) + 1)
-        elif result.endswith('-01-01'):
-            result = result[:4]
-    return result
+    year, month, day = match.groups()
+    precision = precision.strip()
+    if precision == _YEAR_PRECISION:
+        return year
+    if precision == _MONTH_PRECISION:
+        return f'{year}-{month}' if 1 <= int(month) <= 12 else None
+    if precision != _DAY_PRECISION:
+        return None
+    try:
+        datetime.date(int(year), int(month), int(day))
+    except ValueError:
+        return None
+    if (month, day) == ('12', '31'):
+        return f'{int(year) + 1:04d}'
+    if (month, day) == ('01', '01'):
+        return year
+    return f'{year}-{month}-{day}'
 
 
 def clean_value(value: str) -> Optional[str]:
@@ -115,16 +130,25 @@ def _preference(row: Dict[str, str]) -> Tuple[int, str]:
 
 
 def preprocess_rows(
-    rows: Iterable[Dict[str, str]]
+    rows: Iterable[Dict[str, str]],
+    today: Optional[datetime.date] = None,
 ) -> Tuple[List[Dict[str, str]], collections.Counter]:
     """Applies the preprocessing rules and picks one value per place and date.
+
+    Args:
+      rows: Raw rows written by fetch_population.py.
+      today: The run date, used to drop dates in the future. Defaults to the
+        current UTC date.
 
     Returns:
       A tuple of (output rows sorted by place and date, counters).
     """
+    if today is None:
+        today = datetime.datetime.now(datetime.timezone.utc).date()
+    today_iso = today.isoformat()
     counters = collections.Counter()
     candidates: Dict[Tuple[str, str],
-                     List[Dict[str, str]]] = (collections.defaultdict(list))
+                     List[Dict[str, str]]] = collections.defaultdict(list)
     for row in rows:
         counters['rows_read'] += 1
         dcid = (row.get('dcid') or '').strip()
@@ -134,11 +158,20 @@ def preprocess_rows(
         if row.get('rank') == _DEPRECATED_RANK:
             counters['dropped_deprecated_rank'] += 1
             continue
-        date = clean_date(row.get('date', ''), row.get('precision', ''))
+        raw_date = (row.get('date') or '').strip()
+        date = clean_date(raw_date, row.get('precision') or '')
         if date is None:
             counters['dropped_unusable_date'] += 1
             continue
-        value = clean_value(row.get('value', ''))
+        if int(date[:4]) < _MIN_YEAR:
+            counters['dropped_year_before_1000'] += 1
+            continue
+        # A usable raw date starts with "YYYY-MM-DD", so comparing its first
+        # ten characters with today's ISO date compares the two dates.
+        if raw_date[:10] > today_iso:
+            counters['dropped_future_date'] += 1
+            continue
+        value = clean_value(row.get('value') or '')
         if value is None:
             counters['dropped_non_integer_value'] += 1
             continue
@@ -160,10 +193,12 @@ def preprocess_rows(
     return output, counters
 
 
-def preprocess(input_csv: str, output_csv: str) -> collections.Counter:
+def preprocess(input_csv: str,
+               output_csv: str,
+               today: Optional[datetime.date] = None) -> collections.Counter:
     """Reads the raw CSV, preprocesses it, and writes the preprocessed CSV."""
     with open(input_csv, newline='') as f:
-        output, counters = preprocess_rows(csv.DictReader(f))
+        output, counters = preprocess_rows(csv.DictReader(f), today)
     os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
     with open(output_csv, 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=OUTPUT_COLUMNS)

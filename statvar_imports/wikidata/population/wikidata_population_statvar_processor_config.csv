@@ -6,4 +6,15 @@ header_rows,1
 mapped_rows,1
 mapped_columns,0
 output_columns,"observationAbout,observationDate,value"
+# word_delimiter is empty so that only exact column headers are mapped. This
+# also stops PV map keys such as population from matching words in the input
+# file path. With word matching on and an absolute path that contains such a
+# word the processor applies that key to the whole file and drops every row.
+# The value below is two double quote characters. The six double quote form
+# used by some other imports is read as two quote characters instead of empty.
+word_delimiter,""
+# reconcile_nodes is off because there is nothing to reconcile: the places are
+# already Data Commons DCIDs and Count_Person already exists. With it on the
+# processor looks up every distinct value in the Data Commons API. That is
+# about 800000 places and every population number.
 reconcile_nodes,0

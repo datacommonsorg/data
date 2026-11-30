@@ -14,6 +14,7 @@
 """Tests for fetch_population.py."""
 
 import csv
+import json
 import os
 import tempfile
 import unittest
@@ -30,6 +31,13 @@ from .fetch_population import fetch_batch
 from .fetch_population import make_session
 from .fetch_population import parse_bindings
 from .fetch_population import read_places
+
+_TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              'test_data')
+# A response recorded from the Wikidata Query Service for three places.
+_RECORDED_RESPONSE = os.path.join(_TEST_DATA_DIR,
+                                  'fetch_population_response.json')
+_RECORDED_QIDS = ['Q1345256', 'Q1768537', 'Q942172']
 
 
 def _binding(qid, statement, value, date, precision='9', rank='NormalRank'):
@@ -190,6 +198,36 @@ class FetchAllTest(unittest.TestCase):
                           fetch=failing_fetch,
                           sleep=lambda _: None)
             self.assertEqual(os.listdir(tmp_dir), [])
+
+
+class RecordedResponseTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        with open(_RECORDED_RESPONSE) as f:
+            self.response = json.load(f)
+
+    def test_fetch_batch_returns_recorded_bindings(self):
+        session, _ = _mocked_session([{
+            'status_code': 200,
+            'json': self.response
+        }])
+        bindings = fetch_batch(_RECORDED_QIDS, session)
+        self.assertEqual(bindings, self.response['results']['bindings'])
+
+    def test_parse_recorded_bindings(self):
+        rows = parse_bindings(self.response['results']['bindings'])
+        self.assertEqual(len(rows), 52)
+        self.assertEqual(sorted({r['qid'] for r in rows}), _RECORDED_QIDS)
+        self.assertIn(
+            {
+                'qid': 'Q1768537',
+                'statement_id': 'Q1768537-9B54E103-10C6-48A9-819D-E4A34376F08A',
+                'rank': 'PreferredRank',
+                'value': '214',
+                'date': '2025-01-01T00:00:00Z',
+                'precision': '9',
+            }, rows)
 
 
 if __name__ == '__main__':

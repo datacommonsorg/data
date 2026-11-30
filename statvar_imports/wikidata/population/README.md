@@ -17,11 +17,12 @@ Commons already has.
    [Wikidata Query Service](https://query.wikidata.org/) for every population
    (P1082) statement with a point-in-time (P585) qualifier, 1,000 places per
    request, one request at a time. Throttling and server errors are retried with
-   exponential backoff and jitter. Writes
-   `input_files/wikidata_population_raw.csv`.
-3. **Preprocess ([`preprocess_population.py`](preprocess_population.py)).** Applies the rules
-   below and writes `input_files/wikidata_population_preprocessed.csv`, a plain CSV
-   with columns `dcid`, `date` and `population`.
+   exponential backoff and jitter, and every request is logged with its status.
+   Writes `input_files/wikidata_population_raw.csv`.
+3. **Preprocess ([`preprocess_population.py`](preprocess_population.py)).**
+   Applies the rules below and writes
+   `input_files/wikidata_population_preprocessed.csv`, a plain CSV with columns
+   `dcid`, `date` and `population`.
 4. **Convert (StatVar Processor).**
    [`stat_var_processor.py`](../../../tools/statvar_importer/stat_var_processor.py)
    turns the preprocessed CSV into Data Commons format using
@@ -30,6 +31,9 @@ Commons already has.
    Each row becomes a `Count_Person` observation with measurement method
    `WikidataPopulation`. Writes `output/wikidata_population.csv` and
    `output/wikidata_population.tmcf`.
+5. **Check ([`check_output_rows.py`](check_output_rows.py)).** Fails the run if
+   the StatVar Processor wrote fewer rows than it was given. The processor
+   exits successfully even when it drops rows.
 
 Because the place list already pairs each Wikidata ID with its Data Commons ID,
 no place resolution is needed.
@@ -37,9 +41,14 @@ no place resolution is needed.
 ### Preprocessing rules
 
 - **Values:** only whole, non-negative numbers are kept.
-- **Dates:** only day, month or year precision is kept. Coarser dates, such as
-  decades, are dropped. A full date on 1 January becomes just the year, and a
-  full date on 31 December becomes the following year.
+- **Dates:** only valid dates with day, month or year precision are kept.
+  Coarser dates, such as decades, are dropped. A full date on 1 January becomes
+  just the year, and a full date on 31 December becomes the following year.
+- **Years before 1000:** dropped. The StatVar Processor writes them without
+  leading zeros (for example `950`), which the import tool rejects as an
+  invalid date, failing the whole import.
+- **Dates after the run date:** dropped. A population count can't come from the
+  future, so these are data entry errors in Wikidata.
 - **Several values for the same place and date:** deprecated statements are
   ignored, a preferred-rank statement wins, and any remaining tie goes to the
   lowest statement ID. The choice is the same on every run. This has to happen
@@ -73,8 +82,14 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/wikidata_population_preprocessed.csv \
   --pv_map=wikidata_population_pvmap.csv \
   --config_file=wikidata_population_statvar_processor_config.csv \
+  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
   --output_path=output/wikidata_population \
   --output_counters=counters/wikidata_population_counters.csv
+
+# 5. Check that no rows were dropped.
+python3 check_output_rows.py \
+  --input_csv=input_files/wikidata_population_preprocessed.csv \
+  --output_csv=output/wikidata_population.csv
 ```
 
 ## Status: phase 1
@@ -89,10 +104,13 @@ both overrides. The paused workflow then has to be unpaused once in Airflow.
 
 ## Test data
 
-`test_data/` holds a small StatVar Processor input
-(`wikidata_population_input.csv`) and its expected output
-(`wikidata_population_output.csv` and `.tmcf`). Regenerate them whenever the
-PV map or config changes:
+- `fetch_population_response.json`: a response recorded from the Wikidata
+  Query Service for three places, used by the fetch tests.
+- `preprocess_population_input.csv` and `preprocess_population_expected.csv`:
+  input and expected output for the preprocessing tests.
+- `wikidata_population_input.csv` with `wikidata_population_output.csv` and
+  `.tmcf`: a small StatVar Processor input and its expected output. Regenerate
+  them whenever the PV map or config changes:
 
 ```shell
 python3 ../../../tools/statvar_importer/stat_var_processor.py \

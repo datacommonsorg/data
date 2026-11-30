@@ -10,12 +10,14 @@
             "scripts": [
                 "fetch_population.py --places_csv=input_files/places.csv --output_csv=input_files/wikidata_population_raw.csv",
                 "preprocess_population.py --input_csv=input_files/wikidata_population_raw.csv --output_csv=input_files/wikidata_population_preprocessed.csv",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/wikidata_population_preprocessed.csv --pv_map=wikidata_population_pvmap.csv --config_file=wikidata_population_statvar_processor_config.csv --output_path=output/wikidata_population --output_counters=counters/wikidata_population_counters.csv"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/wikidata_population_preprocessed.csv --pv_map=wikidata_population_pvmap.csv --config_file=wikidata_population_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/wikidata_population --output_counters=counters/wikidata_population_counters.csv",
+                "check_output_rows.py --input_csv=input_files/wikidata_population_preprocessed.csv --output_csv=output/wikidata_population.csv"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output/wikidata_population.tmcf",
-                    "cleaned_csv": "output/wikidata_population.csv"
+                    "cleaned_csv": "output/wikidata_population.csv",
+                    "node_mcf": "output/*.mcf"
                 }
             ],
             "source_files": [
