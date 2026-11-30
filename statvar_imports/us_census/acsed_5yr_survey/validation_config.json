@@ -1,0 +1,46 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_consistent",
+            "description": "Ensures all 114 ACS-ED StatVars share the same latest 5-year release end year.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Verifies that all StatVars include the latest published ACS-ED 5-year release (at least 2024).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, CAST(MaxDate AS INTEGER) AS max_year FROM stats",
+                "condition": "max_year >= 2024"
+            }
+        },
+        {
+            "rule_id": "check_min_date_historical_coverage",
+            "description": "Verifies that historical coverage starts no later than 2012 (preserving the 2017 baseline and prior years).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, CAST(MinDate AS INTEGER) AS min_year FROM stats",
+                "condition": "min_year <= 2012"
+            }
+        },
+        {
+            "rule_id": "check_statvar_count",
+            "description": "Verifies that all 114 expected ACS-ED StatVars are present in the output.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS statvar_count FROM stats",
+                "condition": "statvar_count = 114"
+            }
+        },
+        {
+            "rule_id": "check_school_district_coverage",
+            "description": "Verifies that every StatVar covers at least 10,000 US school districts.",
+            "validator": "NUM_PLACES_COUNT",
+            "params": {
+                "minimum": 10000
+            }
+        }
+    ]
+}

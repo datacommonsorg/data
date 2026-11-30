@@ -1,0 +1,41 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "ACSED5YrSurvey",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://nces.ed.gov/programs/edge/Demographic/ACS",
+            "provenance_description": "NCES Education Demographic and Geographic Estimates (EDGE) American Community Survey Education Tabulation (ACS-ED) 5-Year School District Demographic, Economic, and Housing Profiles.",
+            "scripts": [
+                "download.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/acsed_5yr_*.csv --pv_map=acsed_5yr_pvmap.csv --config_file=acsed_5yr_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/acsed_5yr_output --output_counters=counters/acsed_5yr_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/acsed_5yr_output.tmcf",
+                    "cleaned_csv": "output/acsed_5yr_output.csv",
+                    "node_mcf": "output/*.mcf"
+                }
+            ],
+            "source_files": [
+                "raw_input_files/*/*.txt",
+                "raw_input_files/*/*.xlsx",
+                "raw_input_files/*/*.pdf",
+                "input_files/acsed_5yr_*.csv",
+                "counters/*.csv",
+                "acsed_5yr_pvmap.csv",
+                "acsed_5yr_metadata.csv",
+                "validation_config.json",
+                "manifest.json"
+            ],
+            "cron_schedule": "0 6 1 * *",
+            "validation_config_file": "validation_config.json",
+            "resource_limits": {
+                "cpu": 4,
+                "memory": 64,
+                "disk": 100
+            }
+        }
+    ]
+}
