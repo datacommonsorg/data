@@ -8,7 +8,7 @@
 | **Source Agency** | Global Land Ice Measurements from Space (GLIMS) / RGI Consortium |
 | **Provenance URL** | `https://rgidata.org/` (legacy archive: `https://www.glims.org/RGI/rgi60_dl.html`) |
 | **Data Download URL** | `https://cluster.klima.uni-bremen.de/~oggm/rgi/www.glims.org/RGI/rgi60_files/00_rgi60_attribs.zip` (official OGGM mirror of RGI v6.0, `CC-BY-4.0`) |
-| **Category / Refresh Schedule** | `STATS` — biweekly check (`0 05 1,15 * *` UTC) |
+| **Category / Refresh Schedule** | `STATS` — weekly (`0 05 * * 1` UTC, Mondays) |
 | **Coverage** | `1,902` large glaciers (`Area >= 50` km²) across 19 RGI v6.0 O1 regions, `1970–2017` |
 | **StatVar** | `dcid:SurfaceArea` (`unit: SquareKilometer`, `1,902` observations) |
 
@@ -100,7 +100,7 @@ python3 -m tools.import_validation.runner \
 
 ## 5. Refresh & Maintenance
 
-* Automated refreshes run on the 1st and 15th of each month at `05:00 UTC` (`0 05 1,15 * *`) via Cloud Batch, publishing outputs to `gs://datcom-prod-imports/statvar_imports/glims/rgi/RandolphGlacierInventory_Area/`.
+* Automated refreshes run weekly on Mondays at `05:00 UTC` (`0 05 * * 1`) via Cloud Batch, publishing outputs to `gs://datcom-prod-imports/statvar_imports/glims/rgi/RandolphGlacierInventory_Area/`.
 * Every scheduled run fetches `00_rgi60_attribs.zip` fresh from the live OGGM mirror (no stale local cache) and applies no `end_date` cutoff in `rgi_area_pvmap.csv` or `rgi_area_metadata.csv`, so any in-place RGI v6.0 archive update is picked up automatically.
 * Unchanged refreshes are automatically marked `SKIP` by the validator.
 * If the OGGM mirror URL changes or experiences downtime, pass `--gcs_fallback_url=gs://datcom-prod-imports/statvar_imports/glims/rgi/RandolphGlacierInventory_Area/<version>/source_files/input_files/raw/00_rgi60_attribs.zip` (using a previously published version's retained raw archive or another operator-uploaded GCS copy) or update `DEFAULT_RGI_URL` in `download.py`.
