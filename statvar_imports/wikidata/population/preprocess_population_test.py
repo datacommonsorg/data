@@ -66,8 +66,14 @@ class CleanValueTest(unittest.TestCase):
         self.assertEqual(clean_value('+67460'), '67460')
         self.assertEqual(clean_value('007'), '7')
 
+    def test_zero_fraction_is_a_whole_number(self):
+        # The new Wikidata Query Service writes whole numbers this way.
+        self.assertEqual(clean_value('5244.0'), '5244')
+        self.assertEqual(clean_value('8117059282.0'), '8117059282')
+
     def test_non_whole_numbers_are_dropped(self):
         self.assertIsNone(clean_value('958.2'))
+        self.assertIsNone(clean_value('958.20'))
         self.assertIsNone(clean_value('-5'))
         self.assertIsNone(clean_value(''))
         self.assertIsNone(clean_value('_:genid2-16-1638'))
@@ -159,9 +165,9 @@ class PreprocessEndToEndTest(unittest.TestCase):
                     os.path.join(_TEST_DATA_DIR,
                                  'preprocess_population_expected.csv')) as want:
                 self.assertEqual(got.read(), want.read())
-        self.assertEqual(counters['rows_read'], 14)
-        self.assertEqual(counters['rows_written'], 6)
-        self.assertEqual(counters['places_written'], 2)
+        self.assertEqual(counters['rows_read'], 15)
+        self.assertEqual(counters['rows_written'], 7)
+        self.assertEqual(counters['places_written'], 3)
         self.assertEqual(counters['dropped_missing_dcid'], 1)
         self.assertEqual(counters['dropped_deprecated_rank'], 1)
         self.assertEqual(counters['dropped_unusable_date'], 2)

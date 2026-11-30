@@ -18,12 +18,15 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 import urllib.parse
 
 import requests
 import requests_mock
+import tenacity
 
-from .fetch_population import ENDPOINT
+from . import fetch_population
+from .fetch_population import DEFAULT_ENDPOINT
 from .fetch_population import USER_AGENT
 from .fetch_population import build_query
 from .fetch_population import fetch_all
@@ -34,10 +37,11 @@ from .fetch_population import read_places
 
 _TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                               'test_data')
-# A response recorded from the Wikidata Query Service for three places.
+# A response recorded from the new Wikidata Query Service (v2) for four places.
+# Wikidata merged Q828717 into Q31820343, so Q828717 has Q31820343's values.
 _RECORDED_RESPONSE = os.path.join(_TEST_DATA_DIR,
                                   'fetch_population_response.json')
-_RECORDED_QIDS = ['Q1345256', 'Q1768537', 'Q942172']
+_RECORDED_QIDS = ['Q1345256', 'Q1768537', 'Q828717', 'Q942172']
 
 
 def _binding(qid, statement, value, date, precision='9', rank='NormalRank'):
@@ -69,12 +73,21 @@ def _ok(bindings):
 
 
 def _mocked_session(responses):
-    """Returns a session whose requests to ENDPOINT get the given responses."""
+    """Returns a session whose requests to the endpoint get these responses."""
     session = make_session()
     adapter = requests_mock.Adapter()
-    adapter.register_uri('POST', ENDPOINT, responses)
+    adapter.register_uri('POST', DEFAULT_ENDPOINT, responses)
     session.mount('https://', adapter)
     return session, adapter
+
+
+def _read_places_csv(text):
+    """Writes `text` to a places CSV and returns what read_places makes of it."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        path = os.path.join(tmp_dir, 'places.csv')
+        with open(path, 'w') as f:
+            f.write(text)
+        return read_places(path)
 
 
 class ReadPlacesTest(unittest.TestCase):
@@ -96,6 +109,26 @@ class ReadPlacesTest(unittest.TestCase):
                 'Q1384': ['geoId/36'],
             })
 
+    def test_dcid_with_several_qids_keeps_the_qid_in_its_dcid(self):
+        # Q15399 is lower, but the DCID names Q28169759. Q15399 still goes to
+        # the other DCID that has it.
+        qid_to_dcids = _read_places_csv('dcid,qid\n'
+                                        'wikidataId/Q28169759,Q15399\n'
+                                        'wikidataId/Q28169759,Q28169759\n'
+                                        'wikidataId/Q15399,Q15399\n')
+        self.assertEqual(qid_to_dcids, {
+            'Q28169759': ['wikidataId/Q28169759'],
+            'Q15399': ['wikidataId/Q15399'],
+        })
+
+    def test_dcid_with_several_qids_keeps_the_lowest_qid_by_number(self):
+        # Neither QID is in the DCID. Q123 is lower than Q1000 as a number,
+        # though not as text.
+        qid_to_dcids = _read_places_csv('dcid,qid\n'
+                                        'wikidataId/Q5,Q1000\n'
+                                        'wikidataId/Q5,Q123\n')
+        self.assertEqual(qid_to_dcids, {'Q123': ['wikidataId/Q5']})
+
     def test_missing_columns(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             path = os.path.join(tmp_dir, 'places.csv')
@@ -112,6 +145,7 @@ class BuildQueryTest(unittest.TestCase):
         self.assertIn('VALUES ?place { wd:Q1 wd:Q42 }', query)
         self.assertIn('p:P1082', query)
         self.assertIn('pqv:P585', query)
+        self.assertIn('owl:sameAs', query)
 
     def test_rejects_anything_but_qids(self):
         for bad in ['Q1 } DELETE {', 'P31', 'Q0', 'q5', '']:
@@ -136,6 +170,7 @@ class ParseBindingsTest(unittest.TestCase):
             'value': '5244',
             'date': '2015-01-01T00:00:00Z',
             'precision': '9',
+            'merged_into': '',
         }])
 
 
@@ -151,6 +186,15 @@ class FetchBatchTest(unittest.TestCase):
                          'application/sparql-results+json')
         query = urllib.parse.parse_qs(request.text)['query'][0]
         self.assertIn('VALUES ?place { wd:Q1 wd:Q2 }', query)
+
+    def test_sends_a_request_again_when_its_response_breaks(self):
+        bindings = [_binding('Q1', 'Q1-A', '10', '2020-01-01T00:00:00Z')]
+        broken = requests.exceptions.ChunkedEncodingError(
+            'Response ended prematurely')
+        session, _ = _mocked_session([{'exc': broken}, _ok(bindings)])
+        with mock.patch.object(fetch_population, '_RETRY_WAIT',
+                               tenacity.wait_none()):
+            self.assertEqual(fetch_batch(['Q1'], session), bindings)
 
 
 class FetchAllTest(unittest.TestCase):
@@ -217,17 +261,36 @@ class RecordedResponseTest(unittest.TestCase):
 
     def test_parse_recorded_bindings(self):
         rows = parse_bindings(self.response['results']['bindings'])
-        self.assertEqual(len(rows), 52)
+        self.assertEqual(len(rows), 55)
         self.assertEqual(sorted({r['qid'] for r in rows}), _RECORDED_QIDS)
         self.assertIn(
             {
                 'qid': 'Q1768537',
                 'statement_id': 'Q1768537-9B54E103-10C6-48A9-819D-E4A34376F08A',
                 'rank': 'PreferredRank',
-                'value': '214',
+                'value': '214.0',
                 'date': '2025-01-01T00:00:00Z',
                 'precision': '9',
+                'merged_into': '',
             }, rows)
+
+    def test_values_of_a_merged_qid_go_to_its_own_dcid(self):
+        qid_to_dcids = {qid: [f'wikidataId/{qid}'] for qid in _RECORDED_QIDS}
+        qid_to_dcids['Q828717'] = ['geoId/0425300']
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = os.path.join(tmp_dir, 'raw.csv')
+            fetch_all(qid_to_dcids,
+                      out,
+                      fetch=lambda _: self.response['results']['bindings'],
+                      sleep=lambda _: None)
+            with open(out) as f:
+                rows = [r for r in csv.DictReader(f) if r['qid'] == 'Q828717']
+        # The 3 values of Q31820343, the item that Q828717 was merged into.
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            self.assertEqual(row['dcid'], 'geoId/0425300')
+            self.assertEqual(row['merged_into'], 'Q31820343')
+            self.assertTrue(row['statement_id'].startswith('Q31820343-'))
 
 
 if __name__ == '__main__':

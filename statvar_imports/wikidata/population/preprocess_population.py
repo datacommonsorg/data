@@ -20,7 +20,9 @@ it into Data Commons format is left to the StatVar Processor, using
 `wikidata_population_pvmap.csv`.
 
 Preprocessing rules:
-  * Values: only whole, non-negative numbers are kept.
+  * Values: only whole, non-negative numbers are kept. A zero fraction, as in
+    "5244.0", is fine: the new Wikidata Query Service writes whole numbers
+    that way.
   * Dates: only valid dates with day, month or year precision are kept
     (Wikidata precision 11, 10 or 9). Coarser dates such as decades are
     dropped. A full date on 1 January becomes just the year, and a full date
@@ -65,7 +67,9 @@ _DAY_PRECISION = '11'
 _MONTH_PRECISION = '10'
 _YEAR_PRECISION = '9'
 _MIN_YEAR = 1000
-_INTEGER_PATTERN = re.compile(r'^\+?(\d+)$')
+# A whole number, optionally with a zero fraction: "5244", "+5244" and
+# "5244.0" match, "958.20" doesn't.
+_INTEGER_PATTERN = re.compile(r'^\+?(\d+)(?:\.0+)?$')
 _PREFERRED_RANK = 'PreferredRank'
 _DEPRECATED_RANK = 'DeprecatedRank'
 

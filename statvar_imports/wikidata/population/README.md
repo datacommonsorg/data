@@ -12,12 +12,22 @@ Commons already has.
 
 1. **Place list (`input_files/places.csv`).** Every Data Commons place that has
    a `wikidataId`, with columns `dcid` and `qid`. Created with
-   [`export_places.sql`](export_places.sql).
+   [`export_places.sql`](export_places.sql). If a place has more than one
+   Wikidata ID, only one is used: the ID in its own `wikidataId/...` dcid if it
+   has one, otherwise the lowest-numbered ID.
 2. **Fetch ([`fetch_population.py`](fetch_population.py)).** Asks the
-   [Wikidata Query Service](https://query.wikidata.org/) for every population
-   (P1082) statement with a point-in-time (P585) qualifier, 1,000 places per
-   request, one request at a time. Throttling and server errors are retried with
-   exponential backoff and jitter, and every request is logged with its status.
+   [Wikidata Query Service](https://query-next.wikidata.org/) for every
+   population (P1082) statement with a point-in-time (P585) qualifier, 1,000
+   places per request, one request at a time. It uses the new query service
+   (WDQS v2) by default. `--endpoint=https://query.wikidata.org/sparql`
+   switches back to the old one, which shuts down on 30 June 2027, but only
+   while it still answers POST requests directly instead of redirecting them. A
+   Wikidata ID that was merged into another item gets that item's values, still
+   under the original ID, so they go to the same places. If that item is also a
+   Data Commons place, both places get the same values (duplicate places,
+   tracked in b/428570619). Throttling, server errors, dropped connections and
+   broken responses are retried with exponential backoff and jitter, and every
+   request is logged with its status.
    Writes `input_files/wikidata_population_raw.csv`.
 3. **Preprocess ([`preprocess_population.py`](preprocess_population.py)).**
    Applies the rules below and writes
@@ -104,8 +114,9 @@ both overrides. The paused workflow then has to be unpaused once in Airflow.
 
 ## Test data
 
-- `fetch_population_response.json`: a response recorded from the Wikidata
-  Query Service for three places, used by the fetch tests.
+- `fetch_population_response.json`: a response recorded from the new Wikidata
+  Query Service (v2) for four places, used by the fetch tests. Wikidata merged
+  one of them, Q828717, into Q31820343.
 - `preprocess_population_input.csv` and `preprocess_population_expected.csv`:
   input and expected output for the preprocessing tests.
 - `wikidata_population_input.csv` with `wikidata_population_output.csv` and
