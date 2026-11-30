@@ -95,6 +95,19 @@ def _chunk_years(years: list, chunk_size: int) -> list:
     return [years[i:i + chunk_size] for i in range(0, len(years), chunk_size)]
 
 
+def _extract_live_years(year_select,
+                        min_year: int = _MIN_LIVE_DEMOGRAPHIC_YEAR) -> list:
+    """Extracts and numerically sorts available years >= min_year from a Select."""
+    return sorted(
+        [
+            val for opt in year_select.options
+            for val in [opt.get_attribute('value')]
+            if isinstance(val, str) and val.isdigit() and int(val) >= min_year
+        ],
+        key=int,
+    )
+
+
 def get_available_live_years(
         driver, min_year: int = _MIN_LIVE_DEMOGRAPHIC_YEAR) -> list:
     """Discovers available live years >= min_year from the CDC WONDER form."""
@@ -112,14 +125,7 @@ def get_available_live_years(
             'Year selection listbox (V_D149.V20) not found on CDC WONDER form.')
 
     year_select = Select(year_filter[0])
-    avail_years = sorted(
-        [
-            val for opt in year_select.options
-            for val in [opt.get_attribute('value')]
-            if isinstance(val, str) and val.isdigit() and int(val) >= min_year
-        ],
-        key=int,
-    )
+    avail_years = _extract_live_years(year_select, min_year=min_year)
     if not avail_years:
         raise RuntimeError(
             f'No available years >= {min_year} found in CDC WONDER year selector (V_D149.V20).'
@@ -256,12 +262,7 @@ def download_natality_dataset(driver,
         if group_by_3 and group_by_3 != '*None*':
             target_years = years
             if target_years is None:
-                avail_years = []
-                for opt in year_select.options:
-                    val = opt.get_attribute('value')
-                    if isinstance(val, str) and val.isdigit() and int(
-                            val) >= _MIN_LIVE_DEMOGRAPHIC_YEAR:
-                        avail_years.append(val)
+                avail_years = _extract_live_years(year_select)
                 max_years = _MAX_YEARS_PER_QUERY.get(geo_level, 1)
                 target_years = avail_years[-max_years:] if avail_years else None
             if target_years:

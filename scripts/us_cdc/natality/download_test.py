@@ -13,6 +13,7 @@
 # limitations under the License.
 """Tests for download.py of the CDC Natality import automation."""
 
+import itertools
 import os
 import sys
 import tempfile
@@ -20,11 +21,13 @@ import unittest
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
-_SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_PATH not in sys.path:
-    sys.path.append(_SCRIPT_PATH)
-
-import download
+try:
+    from . import download
+except ImportError:
+    _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
+    if _SCRIPT_PATH not in sys.path:
+        sys.path.append(_SCRIPT_PATH)
+    import download
 
 
 class DownloadTest(unittest.TestCase):
@@ -32,7 +35,7 @@ class DownloadTest(unittest.TestCase):
     def test_chrome_options_configuration(self):
         """Verifies Chrome options include headless, sandbox, and download prefs."""
         with tempfile.TemporaryDirectory() as tmp_dir:
-            with patch('download.webdriver.Chrome') as mock_chrome:
+            with patch.object(download.webdriver, 'Chrome') as mock_chrome:
                 mock_driver = MagicMock()
                 mock_chrome.return_value = mock_driver
 
@@ -49,7 +52,7 @@ class DownloadTest(unittest.TestCase):
                         'downloadPath': tmp_dir
                     })
 
-    @patch('download.time.sleep', return_value=None)
+    @patch.object(download.time, 'sleep', return_value=None)
     def test_download_natality_dataset_timeout(self, _):
         """Verifies TimeoutError is raised when file download does not complete."""
         mock_driver = MagicMock()
@@ -69,7 +72,7 @@ class DownloadTest(unittest.TestCase):
                                                    dest_path=dest_file,
                                                    timeout=0.1)
 
-    @patch('download.time.sleep', return_value=None)
+    @patch.object(download.time, 'sleep', return_value=None)
     def test_download_natality_dataset_success(self, _):
         """Verifies successful download copies file to destination path."""
         mock_driver = MagicMock()
@@ -101,8 +104,8 @@ class DownloadTest(unittest.TestCase):
             self.assertTrue(os.path.exists(dest_file))
             self.assertGreater(os.path.getsize(dest_file), 0)
 
-    @patch('download.subprocess.run')
-    @patch('download.shutil.which', return_value='/usr/bin/gcloud')
+    @patch.object(download.subprocess, 'run')
+    @patch.object(download.shutil, 'which', return_value='/usr/bin/gcloud')
     def test_download_historical_baseline(self, mock_which, mock_run):
         """Verifies download_historical_baseline queries snapshots and calls gcloud cp."""
         mock_res_ls = MagicMock()
@@ -116,7 +119,7 @@ class DownloadTest(unittest.TestCase):
             download.download_historical_baseline(tmp_out)
             self.assertEqual(mock_run.call_count, 4)
 
-    @patch('download.shutil.which', return_value='/usr/bin/gcloud')
+    @patch.object(download.shutil, 'which', return_value='/usr/bin/gcloud')
     def test_download_historical_baseline_idempotent_prefix(self, mock_which):
         """Verifies idempotent prefixing in download_historical_baseline."""
         mock_res_ls = MagicMock()
@@ -134,7 +137,7 @@ class DownloadTest(unittest.TestCase):
             return MagicMock()
 
         with tempfile.TemporaryDirectory() as tmp_out:
-            with patch('download.subprocess.run', side_effect=fake_run):
+            with patch.object(download.subprocess, 'run', side_effect=fake_run):
                 download.download_historical_baseline(tmp_out)
             self.assertTrue(
                 os.path.exists(os.path.join(tmp_out, 'state_baseline.csv')))
@@ -142,8 +145,8 @@ class DownloadTest(unittest.TestCase):
                 os.path.exists(os.path.join(tmp_out,
                                             'state_state_baseline.csv')))
 
-    @patch('download.shutil.which', return_value=None)
-    @patch('download.logging.fatal')
+    @patch.object(download.shutil, 'which', return_value=None)
+    @patch.object(download.logging, 'fatal')
     def test_download_historical_baseline_missing_gcloud(
             self, mock_fatal, mock_which):
         """Verifies fatal error when gcloud CLI is missing."""
@@ -152,13 +155,14 @@ class DownloadTest(unittest.TestCase):
             mock_fatal.assert_called_once()
             self.assertIn('gcloud CLI not found', mock_fatal.call_args[0][0])
 
-    @patch('download.download_historical_baseline')
-    @patch('download.create_chrome_driver')
-    @patch('download.get_available_live_years',
-           return_value=['2023', '2024', '2025'])
-    @patch('download.download_natality_dataset')
-    @patch('download.logging.fatal')
-    @patch('download.time.sleep', return_value=None)
+    @patch.object(download, 'download_historical_baseline')
+    @patch.object(download, 'create_chrome_driver')
+    @patch.object(download,
+                  'get_available_live_years',
+                  return_value=['2023', '2024', '2025'])
+    @patch.object(download, 'download_natality_dataset')
+    @patch.object(download.logging, 'fatal')
+    @patch.object(download.time, 'sleep', return_value=None)
     def test_download_all_retries_and_fatal_failure(self, mock_sleep,
                                                     mock_fatal, mock_download,
                                                     mock_years, mock_driver,
@@ -171,7 +175,7 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(mock_sleep.call_count, 2)
             mock_fatal.assert_called_once()
 
-    @patch('download.time.sleep', return_value=None)
+    @patch.object(download.time, 'sleep', return_value=None)
     def test_download_natality_dataset_missing_measure_checkbox_raises(self, _):
         """Verifies RuntimeError is raised when an optional measure checkbox is missing."""
         mock_driver = MagicMock()
@@ -197,11 +201,12 @@ class DownloadTest(unittest.TestCase):
                                                    dest_path=dest_file,
                                                    timeout=1)
 
-    @patch('download.download_historical_baseline')
-    @patch('download.create_chrome_driver')
-    @patch('download.get_available_live_years',
-           return_value=['2023', '2024', '2025'])
-    @patch('download.download_natality_dataset')
+    @patch.object(download, 'download_historical_baseline')
+    @patch.object(download, 'create_chrome_driver')
+    @patch.object(download,
+                  'get_available_live_years',
+                  return_value=['2023', '2024', '2025'])
+    @patch.object(download, 'download_natality_dataset')
     def test_download_all_queries_all_demographic_slices(
             self, mock_download, mock_years, mock_driver, mock_baseline):
         """Verifies download_all queries state in 5-year chunks and county per-year."""
@@ -250,7 +255,7 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             download._chunk_years(['2023'], 0)
 
-    @patch('download.time.sleep', return_value=None)
+    @patch.object(download.time, 'sleep', return_value=None)
     def test_get_available_live_years(self, _):
         """Verifies get_available_live_years extracts sorted years >= min_year."""
         mock_driver = MagicMock()
@@ -270,7 +275,7 @@ class DownloadTest(unittest.TestCase):
         years = download.get_available_live_years(mock_driver, min_year=2023)
         self.assertEqual(years, ['2023', '2024', '2025'])
 
-    @patch('download.time.sleep', return_value=None)
+    @patch.object(download.time, 'sleep', return_value=None)
     def test_get_available_live_years_empty_raises(self, _):
         """Verifies RuntimeError when no years >= min_year are available."""
         mock_driver = MagicMock()
@@ -284,9 +289,61 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             download.get_available_live_years(mock_driver, min_year=2023)
 
-    @patch('download.time.sleep', return_value=None)
-    @patch('download.time.time', side_effect=[0.0, 1.0, 6.0])
-    def test_download_natality_dataset_fails_fast_on_wonder_error(self, _, __):
+    @patch.object(download.time, 'sleep', return_value=None)
+    def test_download_natality_dataset_sorts_fallback_years(self, _):
+        """Verifies years=None fallback sorts DOM options numerically before slicing."""
+        mock_driver = MagicMock()
+        mock_select_el = MagicMock()
+        mock_select_el.tag_name = 'select'
+        mock_option = MagicMock()
+        mock_select_el.find_elements.return_value = [mock_option]
+
+        mock_year_select_el = MagicMock()
+        mock_year_select_el.tag_name = 'select'
+        mock_year_select_el.get_attribute.return_value = 'true'
+        year_options = []
+        for val in ['*All*', '2025', '2023', '2024']:
+            opt = MagicMock()
+            opt.get_attribute.return_value = val
+            year_options.append(opt)
+
+        mock_year_select = MagicMock()
+        mock_year_select.options = year_options
+        real_select = download.Select
+
+        def fake_select(el):
+            if el is mock_year_select_el:
+                return mock_year_select
+            return real_select(el)
+
+        def fake_find_elements(by, value):
+            if value == 'action-I Agree':
+                return []
+            if value == 'V_D149.V20':
+                return [mock_year_select_el]
+            return [mock_select_el]
+
+        mock_driver.find_element.return_value = mock_select_el
+        mock_driver.find_elements.side_effect = fake_find_elements
+
+        with tempfile.TemporaryDirectory() as tmp_dl_dir:
+            dest_file = os.path.join(tmp_dl_dir, 'county_edu.tsv')
+            simulated_file = os.path.join(tmp_dl_dir, 'downloaded.tsv')
+            with open(simulated_file, 'w', encoding='utf-8') as f:
+                f.write('"Notes"\t"County"\t"Year"\tBirths\n')
+            with patch.object(download, 'Select', side_effect=fake_select), \
+                    patch('os.remove', side_effect=lambda p: None):
+                download.download_natality_dataset(mock_driver,
+                                                   geo_level='county',
+                                                   download_tmp_dir=tmp_dl_dir,
+                                                   dest_path=dest_file,
+                                                   timeout=5,
+                                                   group_by_3='D149.V5',
+                                                   years=None)
+            mock_year_select.select_by_value.assert_called_once_with('2025')
+
+    @patch.object(download.time, 'sleep', return_value=None)
+    def test_download_natality_dataset_fails_fast_on_wonder_error(self, _):
         """Verifies RuntimeError is raised immediately on CDC WONDER ERR_INVALID_RESPONSE."""
         mock_driver = MagicMock()
         mock_select_el = MagicMock()
@@ -311,15 +368,83 @@ class DownloadTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp_dl_dir:
             dest_file = os.path.join(tmp_dl_dir, 'out.tsv')
-            with self.assertRaisesRegex(RuntimeError, 'ERR_INVALID_RESPONSE'):
-                download.download_natality_dataset(
-                    mock_driver,
-                    geo_level='county',
-                    download_tmp_dir=tmp_dl_dir,
-                    dest_path=dest_file,
-                    timeout=180,
-                    group_by_3='D149.V5',
-                    years=['2023', '2024', '2025'])
+            with patch.object(download.time,
+                              'time',
+                              side_effect=itertools.count(start=0.0, step=6.0)):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'ERR_INVALID_RESPONSE'):
+                    download.download_natality_dataset(
+                        mock_driver,
+                        geo_level='county',
+                        download_tmp_dir=tmp_dl_dir,
+                        dest_path=dest_file,
+                        timeout=180,
+                        group_by_3='D149.V5',
+                        years=['2023', '2024', '2025'])
+
+    @patch.object(download.time, 'sleep', return_value=None)
+    def test_download_natality_dataset_fails_fast_on_wonder_message_too_much_data(
+            self, _):
+        """Verifies WONDER Message HTML page with 'too much data' raises RuntimeError immediately."""
+        mock_driver = MagicMock()
+        mock_select_el = MagicMock()
+        mock_select_el.tag_name = 'select'
+        mock_option = MagicMock()
+        mock_select_el.find_elements.return_value = [mock_option]
+        mock_body = MagicMock()
+        mock_body.text = (
+            'WONDER Message\n'
+            'Your request returned too much data. Please simplify your filters and try again.\n'
+            'Some problems are intermittent, please try your request again later.'
+        )
+
+        def fake_find_element(by, value):
+            if by == download.By.TAG_NAME and value == 'body':
+                return mock_body
+            return mock_select_el
+
+        mock_driver.find_element.side_effect = fake_find_element
+        mock_driver.find_elements.return_value = [mock_select_el]
+        mock_driver.execute_script.side_effect = (
+            lambda script, *args: 'complete'
+            if 'document.readyState' in script else None)
+        mock_driver.current_url = 'https://wonder.cdc.gov/controller/datarequest/D149'
+        mock_driver.title = 'WONDER Message'
+
+        with tempfile.TemporaryDirectory() as tmp_dl_dir:
+            dest_file = os.path.join(tmp_dl_dir, 'out.tsv')
+            with patch.object(download.time,
+                              'time',
+                              side_effect=itertools.count(start=0.0, step=6.0)):
+                with self.assertRaisesRegex(
+                        RuntimeError,
+                        'CDC WONDER error: Your request returned too much data'
+                ):
+                    download.download_natality_dataset(
+                        mock_driver,
+                        geo_level='county',
+                        download_tmp_dir=tmp_dl_dir,
+                        dest_path=dest_file,
+                        timeout=180,
+                        group_by_3='D149.V5',
+                        years=['2023', '2024', '2025'])
+
+    def test_check_for_wonder_error_generic_wonder_message(self):
+        """Verifies generic WONDER Message HTML page without 'too much data' still fails fast."""
+        mock_driver = MagicMock()
+        mock_body = MagicMock()
+        mock_body.text = 'WONDER Message\nTemporary server error.'
+        mock_driver.find_element.return_value = mock_body
+        mock_driver.execute_script.return_value = 'complete'
+        mock_driver.current_url = 'https://wonder.cdc.gov/controller/datarequest/D149'
+        mock_driver.title = 'WONDER Message'
+
+        with tempfile.TemporaryDirectory() as tmp_dl_dir:
+            err = download._check_for_wonder_error(mock_driver, tmp_dl_dir)
+            self.assertEqual(
+                err,
+                'CDC WONDER returned a WONDER Message error page instead of an export.'
+            )
 
 
 if __name__ == '__main__':
