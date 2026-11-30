@@ -139,23 +139,23 @@ class DownloadTest(unittest.TestCase):
         }
         self.assertEqual(
             records.get(("US RESIDENTS", "Chlamydia trachomatis infection")),
-            ("500", download.RAW_MEASUREMENT_METHOD),
+            ("500", download.MEASUREMENT_METHOD),
         )
         self.assertEqual(
             records.get(("US RESIDENTS", "Gonorrhea")),
-            ("6911", download.RAW_MEASUREMENT_METHOD),
+            ("6911", download.MEASUREMENT_METHOD),
         )
         self.assertEqual(
             records.get(("NEW YORK CITY", "Campylobacteriosis")),
-            ("30", download.RAW_MEASUREMENT_METHOD),
+            ("30", download.MEASUREMENT_METHOD),
         )
         self.assertEqual(
             records.get(("NEW YORK", "Campylobacteriosis")),
-            ("50", download.AGGREGATE_MEASUREMENT_METHOD),
+            ("50", download.MEASUREMENT_METHOD),
         )
         self.assertEqual(
             records.get(("NEW YORK CITY", "Hansen's disease")),
-            ("1", download.RAW_MEASUREMENT_METHOD),
+            ("1", download.MEASUREMENT_METHOD),
         )
         self.assertNotIn(("NEW YORK", "Hansen's disease"), records)
         self.assertNotIn(("NEW YORK", "Anthrax"), records)

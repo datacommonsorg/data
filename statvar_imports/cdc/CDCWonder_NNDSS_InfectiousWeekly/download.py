@@ -59,8 +59,11 @@ SOURCE_URL = (
     "https://data.cdc.gov/api/v3/views/x9gk-5huc/export.csv?accessType=DOWNLOAD"
 )
 SKIP_FLAGS = {"N", "NN", "NP", "NC", "U"}
-RAW_MEASUREMENT_METHOD = "CDC_NNDSS_Diseases_WeeklyTables"
-AGGREGATE_MEASUREMENT_METHOD = "dcAggregate/CDC_NNDSS_Diseases_WeeklyTables"
+# Keep a single uniform measurementMethod across all 50 US states (including
+# derived statewide NEW YORK = NY ex-NYC + NYC) so geoId/36 stays in the same
+# facet/cohort as the other 49 states for US state maps, rankings, and
+# downstream state-level tables that filter on the canonical facet.
+MEASUREMENT_METHOD = "CDC_NNDSS_Diseases_WeeklyTables"
 
 OUTPUT_COLUMNS = [
     "Reporting Area",
@@ -274,7 +277,7 @@ def preprocess_csv(
                 nyc_vals[key] = nyc_vals.get(key, 0.0) + float(rec["val_num"])
 
             kept = chunk[~is_ny_ex_nyc].copy()
-            kept["measurementMethod"] = RAW_MEASUREMENT_METHOD
+            kept["measurementMethod"] = MEASUREMENT_METHOD
             kept["Current week"] = kept["val_num"].map(_format_number)
             chunks.append(kept[OUTPUT_COLUMNS])
     except pd.errors.ParserError as exc:
@@ -289,7 +292,7 @@ def preprocess_csv(
             "MMWR WEEK": k[1],
             "observationDate": k[2],
             "Label": k[3],
-            "measurementMethod": AGGREGATE_MEASUREMENT_METHOD,
+            "measurementMethod": MEASUREMENT_METHOD,
             "Current week": _format_number(ny_ex_nyc_vals[k] + nyc_vals[k]),
         } for k in both_ny_keys]
         chunks.append(pd.DataFrame(ny_rows, columns=OUTPUT_COLUMNS))
