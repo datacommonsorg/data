@@ -13,7 +13,8 @@
             ],
             "source_files": [
                 "input_files/*.csv",
-                "counters/*.csv"
+                "counters/*.csv",
+                "validation_config.json"
             ],
             "import_inputs": [
                 {
@@ -22,6 +23,7 @@
                     "node_mcf": "output/*.mcf"
                 }
             ],
+            "validation_config_file": "validation_config.json",
             "cron_schedule": "0 07 * * 3"
         }
     ]

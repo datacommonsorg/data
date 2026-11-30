@@ -94,7 +94,7 @@ year,sample,yearSampleLabel,Cohort,CohortLabel,stattype,subject,grade,scale,juri
 1996,R3,1996,1,Grade 4,ALD:BA,MAT,4,MRPCM,NT,TOTAL,All students,1,All students,42.5487630195591,1,0
 1996,R3,1996,1,Grade 4,ALD:PR,MAT,4,MRPCM,NT,TOTAL,All students,1,All students,18.5436355844944,1,0
 2000,R3,2000,1,Grade 4,ALD:AD,MAT,4,MRPCM,NP,TOTAL,All students,1,All students,2.37441203990387,1,0
-2000,R3,2000,1,Grade 4,ALD:BA,MAT,4,MRPCM,NP,TOTAL,All students,1,All students,41.1670642288628,1,0
-2000,R3,2000,1,Grade 4,ALD:PR,MAT,4,MRPCM,NP,TOTAL,All students,1,All students,20.1004363753311,1,0
-2000,R3,2000,1,Grade 4,ALD:AD,MAT,4,MRPCM,NR,TOTAL,All students,1,All students,4.1032796429745,1,0
-2000,R3,2000,1,Grade 4,ALD:BA,MAT,4,MRPCM,NR,TOTAL,All students,1,All students,46.3980190221089,1,0
+2024,R3,2024,1,Grade 4,MN:MN,MAT,4,MRPCM,CA,TOTAL,All students,1,All students,233.045256814784,1,0
+2024,R3,2024,1,Grade 4,MN:MN,MAT,4,MRPCM,DC,TOTAL,All students,1,All students,230.63341251517,1,0
+2024,R3,2024,1,Grade 4,MN:MN,MAT,4,MRPCM,PR,TOTAL,All students,1,All students,184.208834282403,1,0
+2024,R3,2024,1,Grade 4,ALD:PR,MAT,4,MRPCM,PR,TOTAL,All students,1,All students,1.82374252206368,1,0

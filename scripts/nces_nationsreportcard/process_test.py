@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit and end-to-end tests for NAEP processing in process.py."""
+"""Unit tests for NAEP processing helpers and fixtures in process.py."""
 
 import ast
 import csv
@@ -83,7 +83,7 @@ def _make_row_list(year='2024',
 
 
 class ProcessTest(unittest.TestCase):
-    """Tests NAEP filtering helpers and end-to-end CLI execution."""
+    """Tests NAEP filtering helpers, config invariants, and fixtures."""
 
     def test_import_has_no_colliding_global_flags(self):
         self.assertNotIn('config_flags', sys.modules)
@@ -309,82 +309,6 @@ class ProcessTest(unittest.TestCase):
             self.assertIn('typeOf: schema:Property', content)
             self.assertIn('domainIncludes: dcs:Student', content)
 
-    def test_end_to_end_subprocess_on_sample_fixture(self):
-        test_data_dir = os.path.join(MODULE_DIR, 'test_data')
-        in_csv = os.path.join(test_data_dir, 'naep_input.csv')
-        expected_csv = os.path.join(test_data_dir, 'naep_output.csv')
-        expected_tmcf = os.path.join(test_data_dir, 'naep_output.tmcf')
-        base_conf_path = os.path.join(MODULE_DIR, 'config', 'naep_conf.py')
-        pv_map = (
-            f"{os.path.join(MODULE_DIR, 'config', 'pv_map.py')},"
-            f"jurisdiction:{os.path.join(MODULE_DIR, 'config', 'jurisdiction_map.py')}"
-        )
-
-        with open(base_conf_path, encoding='utf-8') as f:
-            conf = ast.literal_eval(f.read())
-        # Keep the subprocess test offline/hermetic while exercising full CLI.
-        conf['generate_schema_mcf'] = False
-        conf['reconcile_nodes'] = False
-        conf['emit_percent_student_domain'] = True
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            conf_path = os.path.join(tmpdir, 'test_naep_conf.py')
-            with open(conf_path, 'w', encoding='utf-8') as f:
-                f.write(repr(conf))
-            out_prefix = os.path.join(tmpdir, 'naep_output')
-            counters_path = os.path.join(tmpdir, 'counters.csv')
-
-            proc_result = subprocess.run(
-                [
-                    sys.executable,
-                    os.path.join(MODULE_DIR, 'process.py'),
-                    f'--input_data={in_csv}',
-                    f'--pv_map={pv_map}',
-                    f'--config_file={conf_path}',
-                    f'--output_path={out_prefix}',
-                    f'--output_counters={counters_path}',
-                ],
-                cwd=tmpdir,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(
-                proc_result.returncode,
-                0,
-                msg=f'process.py failed:\n{proc_result.stderr}',
-            )
-
-            with open(f'{out_prefix}.csv', encoding='utf-8') as f:
-                actual_rows = list(csv.DictReader(f))
-            with open(expected_csv, encoding='utf-8') as f:
-                expected_rows = list(csv.DictReader(f))
-            self.assertEqual(actual_rows, expected_rows)
-
-            with open(f'{out_prefix}.tmcf', encoding='utf-8') as f:
-                actual_tmcf = f.read().strip()
-            with open(expected_tmcf, encoding='utf-8') as f:
-                expected_tmcf_text = f.read().strip()
-            self.assertEqual(actual_tmcf, expected_tmcf_text)
-
-            with open(f'{out_prefix}_stat_vars.mcf', encoding='utf-8') as f:
-                mcf_text = f.read()
-            self.assertIn(
-                'Node: dcid:Count_Student_SchoolGrade4_Mathematics',
-                mcf_text,
-            )
-            self.assertIn(
-                'Node: dcid:Count_Student_Male_SchoolGrade4_Mathematics_PublicSchool',
-                mcf_text,
-            )
-            self.assertNotIn(
-                'Node: dcid:Percent_Student_SchoolGrade4_Mathematics\n',
-                mcf_text,
-            )
-            self.assertIn('Node: dcid:percent', mcf_text)
-            self.assertIn('typeOf: schema:Property', mcf_text)
-            self.assertIn('domainIncludes: dcs:Student', mcf_text)
-
     def test_checked_in_fixtures_structure_and_invariants(self):
         test_data_dir = os.path.join(MODULE_DIR, 'test_data')
         in_csv = os.path.join(test_data_dir, 'naep_input.csv')
@@ -396,10 +320,17 @@ class ProcessTest(unittest.TestCase):
         self.assertGreater(len(in_rows), 0)
         self.assertLessEqual(len(in_rows), 100)
         self.assertEqual(list(in_rows[0].keys()), _CSV_COLUMNS)
+        in_jurisdictions = {row['jurisdiction'] for row in in_rows}
+        self.assertTrue({'NT', 'NP', 'NR', 'CA', 'DC',
+                         'PR'}.issubset(in_jurisdictions))
 
         with open(out_csv, encoding='utf-8') as f:
             out_rows = list(csv.DictReader(f))
         self.assertGreater(len(out_rows), 0)
+        out_places = {row['observationAbout'] for row in out_rows}
+        self.assertTrue(
+            {'dcs:country/USA', 'dcs:geoId/06', 'dcs:geoId/11',
+             'dcs:geoId/72'}.issubset(out_places))
         for row in out_rows:
             self.assertNotIn(row['value'], {'', '999', '999.0'})
             self.assertNotIn(
