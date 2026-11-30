@@ -1,0 +1,35 @@
+{
+  "import_specifications": [
+    {
+      "import_name": "RandolphGlacierInventory_Area",
+      "curator_emails": [
+        "support@datacommons.org"
+      ],
+      "provenance_url": "https://rgidata.org/",
+      "provenance_description": "Surface area measurements of large glaciers (>= 50 sq km) from the Randolph Glacier Inventory (RGI v6.0), mirrored via OGGM.",
+      "scripts": [
+        "download.py --output_dir=input_files/raw --cleaned_dir=input_files/cleaned",
+        "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/cleaned/*_rgi60_*.csv --pv_map=rgi_area_pvmap.csv --config_file=rgi_area_metadata.csv --statvar_dcid_remap_csv=rgi_area_statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/rgi6_glaciers_area --output_counters=counters/rgi6_glaciers_area_counters.csv"
+      ],
+      "import_inputs": [
+        {
+          "template_mcf": "output/rgi6_glaciers_area.tmcf",
+          "cleaned_csv": "output/rgi6_glaciers_area.csv",
+          "node_mcf": "output/*.mcf"
+        }
+      ],
+      "source_files": [
+        "input_files/raw/00_rgi60_attribs.zip",
+        "input_files/raw/*_rgi60_*.csv",
+        "input_files/cleaned/*_rgi60_*.csv",
+        "counters/*.csv",
+        "rgi_area_pvmap.csv",
+        "rgi_area_metadata.csv",
+        "rgi_area_statvar_remap.csv",
+        "validation_config.json"
+      ],
+      "validation_config_file": "validation_config.json",
+      "cron_schedule": "0 05 1,15 * *"
+    }
+  ]
+}
