@@ -97,8 +97,7 @@ class DownloadTest(unittest.TestCase):
                 for call in mock_log_info.call_args_list)
             self.assertIn("HTTP 200", logged)
             self.assertIn(
-                "redirected to https://cdn.dartmouthatlas.org/file.zip",
-                logged)
+                "redirected to https://cdn.dartmouthatlas.org/file.zip", logged)
 
     def test_download_file_raises_and_logs_on_http_error(self):
         mock_session = mock.MagicMock()
@@ -157,10 +156,8 @@ class DownloadTest(unittest.TestCase):
             "1001,COUNTY,4675,2019,Payment,pmt_dme,218.83\n"
             "4617620,COUNTY,NaN,2019,StdPrice,stdprice_total,suppressed\n")
         zip_bytes = _build_zip_bytes({
-            "__MACOSX/._county_stdprices_ffs.csv":
-            b"\x00\x05\x16",
-            "county_stdprices_ffs.csv":
-            csv_text.encode("utf-8"),
+            "__MACOSX/._county_stdprices_ffs.csv": b"\x00\x05\x16",
+            "county_stdprices_ffs.csv": csv_text.encode("utf-8"),
         })
         with tempfile.TemporaryDirectory() as tmpdir:
             archive = Path(tmpdir) / "county_stdprices_ffs.csv.zip"
@@ -349,24 +346,21 @@ class DownloadTest(unittest.TestCase):
             (
                 "Sheet1",
                 [
-                    [
-                        "Year", "County #", "Medicare Enrollees",
-                        "Renamed Price"
-                    ],
+                    ["Year", "County #", "Medicare Enrollees", "Renamed Price"],
                     ["2020", "01001", "5120", "11240.50"],
                 ],
             ),
         ])
         drifted_hedis = _build_zip_bytes({
-            "county_hedis.csv":
-            ("Geo_code,Geo_Label,Population,Year,Race,Cohort,Eventname\n"
-             "6083,COUNTY,3162,2019,Overall,Ambulatory care,ptbjune_amcare2\n"
-             ).encode("utf-8"),
+            "county_hedis.csv": (
+                "Geo_code,Geo_Label,Population,Year,Race,Cohort,Eventname\n"
+                "6083,COUNTY,3162,2019,Overall,Ambulatory care,ptbjune_amcare2\n"
+            ).encode("utf-8"),
         })
         drifted_std = _build_zip_bytes({
             "county_std.csv":
-            ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
-             "1001,4675,2019,pmt_dme,218.83\n").encode("utf-8"),
+                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                 "1001,4675,2019,pmt_dme,218.83\n").encode("utf-8"),
         })
         with tempfile.TemporaryDirectory() as tmpdir:
             staged_dir = Path(tmpdir) / "staged"
@@ -414,7 +408,7 @@ class DownloadTest(unittest.TestCase):
             {
                 "filename": "hsa_mortality_2020.csv.zip",
                 "url": "https://data.dartmouthatlas.org/downloads/tables/"
-                "hsa_mortality_2020.csv.zip",
+                       "hsa_mortality_2020.csv.zip",
                 "kind": "hsa_mortality",
                 "is_state": False,
             },
@@ -442,61 +436,66 @@ class DownloadTest(unittest.TestCase):
             self):
         payloads = {
             "county_stdprices_2003_2010.csv.zip":
-            _build_zip_bytes({
-                "c1.csv":
-                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
-                 "1001,4000,2010,stdprice_total,9000\n").encode("utf-8"),
-            }),
+                _build_zip_bytes({
+                    "c1.csv": (
+                        "Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                        "1001,4000,2010,stdprice_total,9000\n").encode("utf-8"),
+                }),
             "county_stdprices_ffs.csv.zip":
-            _build_zip_bytes({
-                "c2.csv":
-                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
-                 "1001,4675,2010,stdprice_total,10123.45\n").encode("utf-8"),
-            }),
+                _build_zip_bytes({
+                    "c2.csv":
+                        ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                         "1001,4675,2010,stdprice_total,10123.45\n"
+                        ).encode("utf-8"),
+                }),
             "state_stdprices_2003_2010.csv.zip":
-            _build_zip_bytes({
-                "s1.csv":
-                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
-                 "05,2200000,2010,stdprice_total,9000\n").encode("utf-8"),
-            }),
+                _build_zip_bytes({
+                    "s1.csv":
+                        ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                         "05,2200000,2010,stdprice_total,9000\n"
+                        ).encode("utf-8"),
+                }),
             "state_stdprices_ffs.csv.zip":
-            _build_zip_bytes({
-                "s2.csv":
-                ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
-                 "05,2313885,2019,stdprice_total,9500.5\n").encode("utf-8"),
-            }),
+                _build_zip_bytes({
+                    "s2.csv":
+                        ("Geo_code,Population,Year,Eventname,Adjusted_Rate\n"
+                         "05,2313885,2019,stdprice_total,9500.5\n"
+                        ).encode("utf-8"),
+                }),
             "county_hedis_6575ffs.csv.zip":
-            _build_zip_bytes({
-                "ch.csv": ("Geo_code,Population,Year,Race,Eventname\n"
-                           "6083,3162,2019,Overall,ptbjune_amcare2\n"
-                           "6083,450,2019,Black,diab_hgb\n").encode("utf-8"),
-            }),
+                _build_zip_bytes({
+                    "ch.csv":
+                        ("Geo_code,Population,Year,Race,Eventname\n"
+                         "6083,3162,2019,Overall,ptbjune_amcare2\n"
+                         "6083,450,2019,Black,diab_hgb\n").encode("utf-8"),
+                }),
             "state_hedis_6575ffs.csv.zip":
-            _build_zip_bytes({
-                "sh.csv": ("Geo_code,Population,Year,Race,Eventname\n"
-                           "05,1800000,2019,Overall,ptbjune_amcare2\n"
-                           "05,120000,2019,Black,diab_hgb\n").encode("utf-8"),
-            }),
+                _build_zip_bytes({
+                    "sh.csv":
+                        ("Geo_code,Population,Year,Race,Eventname\n"
+                         "05,1800000,2019,Overall,ptbjune_amcare2\n"
+                         "05,120000,2019,Black,diab_hgb\n").encode("utf-8"),
+                }),
             "hsa_mortality_dead6599ffs_2016.xlsx":
-            _build_xlsx_bytes([
-                (
-                    "Sheet1",
-                    [
-                        ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
-                        ["2016", "1001", "AL- ALABASTER", "15,166"],
-                    ],
-                ),
-            ]),
+                _build_xlsx_bytes([
+                    (
+                        "Sheet1",
+                        [
+                            ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
+                            ["2016", "1001", "AL- ALABASTER", "15,166"],
+                        ],
+                    ),
+                ]),
             "hsa_mortality_dead6599ffs_2017.xlsx":
-            _build_xlsx_bytes([
-                (
-                    "Sheet1",
-                    [
-                        ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
-                        ["2017", "1001", "AL- ALABASTER", "15,500"],
-                    ],
-                ),
-            ]),
+                _build_xlsx_bytes([
+                    (
+                        "Sheet1",
+                        [
+                            ["Year", "HSA #", "HSA Name", "Medicare Enrollees"],
+                            ["2017", "1001", "AL- ALABASTER", "15,500"],
+                        ],
+                    ),
+                ]),
         }
 
         def fake_download(_session, url, dest_path):
@@ -799,8 +798,7 @@ class ReconcileHistoricalTest(unittest.TestCase):
                 "4675",
             )
             self.assertEqual(
-                all_rows[("2016", "dcid:geoId/01001",
-                          "dcid:dc/rn90czcrqcv06")],
+                all_rows[("2016", "dcid:geoId/01001", "dcid:dc/rn90czcrqcv06")],
                 "10450",
             )
             # Retained historical 2010 county, retired county, and 7-digit HSA preserved.
@@ -1074,8 +1072,7 @@ class ConsolidateHistoricalTest(unittest.TestCase):
             for bad_place in ("geoId/99999", "geoId/999999", "geoId/99003",
                               "geoId/33929"):
                 self.assertNotIn(f"dcid:{bad_place},", csv_text)
-                self.assertIn(f"observationAbout: dcid:{bad_place}\n",
-                              mcf_text)
+                self.assertIn(f"observationAbout: dcid:{bad_place}\n", mcf_text)
 
     def test_is_valid_historical_place(self):
         for valid in (
@@ -1256,9 +1253,9 @@ class ConsolidateHistoricalTest(unittest.TestCase):
                                    4,
                                    self._encode_extra_pvs({
                                        "adjustmentType":
-                                       "ageSexRace",
+                                           "ageSexRace",
                                        "hasMedicareReimbursementFor":
-                                       "TotalMedicareReimbursement",
+                                           "TotalMedicareReimbursement",
                                    }),
                                ))
                     obs_pasr = (self._encode_len_field(1, b"2016") +
@@ -1267,9 +1264,9 @@ class ConsolidateHistoricalTest(unittest.TestCase):
                                     4,
                                     self._encode_extra_pvs({
                                         "adjustmentType":
-                                        "priceAgeSexRace",
+                                            "priceAgeSexRace",
                                         "hasMedicareReimbursementFor":
-                                        "TotalMedicareReimbursement",
+                                            "TotalMedicareReimbursement",
                                     }),
                                 ))
                     series = (self._encode_len_field(1, key_msg) +

@@ -48,7 +48,7 @@ DEFAULT_HISTORICAL_GCS_DIR = (
 DEFAULT_OUTPUT_DIR = os.path.join(_CODEDIR, "output_files")
 
 HISTORICAL_CSVS: tuple[str, ...] = (
-    "dartmouth_atlas_medicare_historical_1999_2016.csv", )
+    "dartmouth_atlas_medicare_historical_1999_2016.csv",)
 
 # Precedence order for cross-SVP deduplication: state-level tables win over
 # county-level tables when both emit country/USA observations.
@@ -121,15 +121,14 @@ def copy_historical_files_from_gcs(
     for fname in HISTORICAL_CSVS:
         src_path = f"{gcs_base}/{fname}"
         dst_path = out_dir / fname
-        if (not src_path.startswith("gs://") and os.path.abspath(src_path)
-                == os.path.abspath(str(dst_path))):
+        if (not src_path.startswith("gs://") and
+                os.path.abspath(src_path) == os.path.abspath(str(dst_path))):
             logging.info(
                 "Historical CSV already present at %s; skipping self-copy",
                 dst_path)
             copied_paths.append(dst_path)
             continue
-        logging.info("Copying historical CSV from %s to %s", src_path,
-                     dst_path)
+        logging.info("Copying historical CSV from %s to %s", src_path, dst_path)
         file_util.file_copy(src_path, str(dst_path))
         copied_paths.append(dst_path)
     return copied_paths
@@ -157,9 +156,9 @@ def should_supersede_historical_row(
         parsed = _parse_positive_float(raw_value)
         if parsed is None or parsed < 1000.0:
             return True
-    if (live_keys is not None and sv == "Count_MedicareEnrollee"
-            and "2003" <= year <= "2009" and place.startswith("geoId/")
-            and len(place) == 11 and (year, place, sv) in live_keys):
+    if (live_keys is not None and sv == "Count_MedicareEnrollee" and
+            "2003" <= year <= "2009" and place.startswith("geoId/") and
+            len(place) == 11 and (year, place, sv) in live_keys):
         return True
     return False
 
@@ -173,8 +172,7 @@ def collect_svp_observation_keys(
             reader = csv.DictReader(handle)
             for row in reader:
                 year = _strip_namespace_prefix(row.get("observationDate", ""))
-                place = _strip_namespace_prefix(row.get(
-                    "observationAbout", ""))
+                place = _strip_namespace_prefix(row.get("observationAbout", ""))
                 sv = _strip_namespace_prefix(row.get("variableMeasured", ""))
                 if year and place and sv:
                     keys.add((year, place, sv))
@@ -195,8 +193,7 @@ def prune_historical_csvs(
             fieldnames = list(reader.fieldnames or OUTPUT_COLUMNS)
             for row in reader:
                 year = _strip_namespace_prefix(row.get("observationDate", ""))
-                place = _strip_namespace_prefix(row.get(
-                    "observationAbout", ""))
+                place = _strip_namespace_prefix(row.get("observationAbout", ""))
                 sv = _strip_namespace_prefix(row.get("variableMeasured", ""))
                 raw_val = row.get("value", "")
                 if should_supersede_historical_row(
@@ -245,8 +242,7 @@ def deduplicate_svp_csvs(
             fieldnames = list(reader.fieldnames or OUTPUT_COLUMNS)
             for row in reader:
                 year = _strip_namespace_prefix(row.get("observationDate", ""))
-                place = _strip_namespace_prefix(row.get(
-                    "observationAbout", ""))
+                place = _strip_namespace_prefix(row.get("observationAbout", ""))
                 sv = _strip_namespace_prefix(row.get("variableMeasured", ""))
                 key = (year, place, sv)
                 if key in seen_keys:
@@ -277,7 +273,8 @@ def reconcile_outputs(
 ) -> dict[str, tuple[int, int]]:
     """Stages/prunes historical baseline and deduplicates SVP CSV outputs."""
     svp_csvs = [
-        output_dir / fname for fname in SVP_OUTPUT_PRIORITY
+        output_dir / fname
+        for fname in SVP_OUTPUT_PRIORITY
         if (output_dir / fname).exists()
     ]
     if not svp_csvs:

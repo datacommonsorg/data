@@ -122,8 +122,7 @@ STAGED_GROUPS: tuple[str, ...] = (
 )
 
 STDPRICES_TABLE_PRICE_COL = (
-    "price-adjusted total medicare reimbursements per enrollee (parts a and b)"
-)
+    "price-adjusted total medicare reimbursements per enrollee (parts a and b)")
 
 _XLSX_INT_ID_COLS = frozenset({
     "year",
@@ -161,9 +160,7 @@ _STDPRICES_ANNUAL_TABLE_RE = re.compile(
     r"^/downloads/tables/(county|state)_stdprices[a-z0-9_]*_(20[2-9]\d)\.(?:csv\.zip|xlsx)$",
     re.IGNORECASE,
 )
-_XLSX_NS = {
-    "main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-}
+_XLSX_NS = {"main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _CELL_COL_RE = re.compile(r"^([A-Z]+)")
 
 
@@ -206,8 +203,7 @@ def _format_redirect_suffix(requested_url: str,
     return ""
 
 
-def download_file(session: requests.Session, url: str,
-                  dest_path: Path) -> None:
+def download_file(session: requests.Session, url: str, dest_path: Path) -> None:
     """Downloads url to dest_path atomically, logging HTTP status and redirects."""
     logging.info("GET %s", url)
     response: requests.Response | None = None
@@ -267,8 +263,8 @@ def classify_download_url(url: str) -> dict[str, object] | None:
         return None
     if not parsed.hostname or parsed.hostname.lower() != PORTAL_HOST:
         return None
-    if (parsed.username is not None or parsed.password is not None
-            or parsed.port is not None or parsed.query or parsed.fragment):
+    if (parsed.username is not None or parsed.password is not None or
+            parsed.port is not None or parsed.query or parsed.fragment):
         return None
 
     rel_path = parsed.path
@@ -314,8 +310,7 @@ def classify_download_url(url: str) -> dict[str, object] | None:
 def discover_source_archives(
         session: requests.Session) -> list[dict[str, object]]:
     """Discovers upstream archives dynamically with fallback to SOURCE_ARCHIVES."""
-    archives: list[dict[str,
-                        object]] = [dict(spec) for spec in SOURCE_ARCHIVES]
+    archives: list[dict[str, object]] = [dict(spec) for spec in SOURCE_ARCHIVES]
     seen_urls: set[str] = {str(spec["url"]).lower() for spec in archives}
     discovered_new = 0
 
@@ -455,9 +450,8 @@ def _extract_xlsx_tables(
                 shared_strings.append("".join(
                     t.text or "" for t in si.findall(".//main:t", _XLSX_NS)))
 
-        sheet_files = sorted(
-            name for name in zf.namelist()
-            if re.match(r"xl/worksheets/sheet\d+\.xml$", name))
+        sheet_files = sorted(name for name in zf.namelist()
+                             if re.match(r"xl/worksheets/sheet\d+\.xml$", name))
         if not sheet_files:
             raise RuntimeError(f"No worksheets found in workbook {xlsx_path}")
 
@@ -507,8 +501,7 @@ def _extract_xlsx_tables(
             clean_header = [header[i] for i in keep_indices]
             year_pos = clean_header.index("year")
             int_id_positions = {
-                pos
-                for pos, col in enumerate(clean_header)
+                pos for pos, col in enumerate(clean_header)
                 if col in _XLSX_INT_ID_COLS
             }
 
@@ -525,8 +518,7 @@ def _extract_xlsx_tables(
                 tables.append((clean_header, data_rows))
 
     if not tables:
-        raise RuntimeError(
-            f"No tabular Year header sheet found in {xlsx_path}")
+        raise RuntimeError(f"No tabular Year header sheet found in {xlsx_path}")
     return tables
 
 
@@ -549,15 +541,14 @@ def _validate_archive_schema(
                     "adjusted_rate")
         missing = [c for c in required if c not in col_idx]
         if missing:
-            raise RuntimeError(
-                f"Schema drift in {archive_path} (kind={kind}): "
-                f"missing required columns {missing}")
+            raise RuntimeError(f"Schema drift in {archive_path} (kind={kind}): "
+                               f"missing required columns {missing}")
         has_pop = any(
-            _cell(r, "eventname").lower() == "stdprice_total"
-            and _cell(r, "population") for r in rows)
+            _cell(r, "eventname").lower() == "stdprice_total" and
+            _cell(r, "population") for r in rows)
         has_price = any(
-            _cell(r, "eventname").lower() == "stdprice_total"
-            and _cell(r, "adjusted_rate") for r in rows)
+            _cell(r, "eventname").lower() == "stdprice_total" and
+            _cell(r, "adjusted_rate") for r in rows)
         if not has_pop or not has_price:
             raise RuntimeError(
                 f"Schema drift or empty data in {archive_path} (kind={kind}): "
@@ -569,9 +560,8 @@ def _validate_archive_schema(
                     STDPRICES_TABLE_PRICE_COL)
         missing = [c for c in required if c not in col_idx]
         if missing:
-            raise RuntimeError(
-                f"Schema drift in {archive_path} (kind={kind}): "
-                f"missing required columns {missing}")
+            raise RuntimeError(f"Schema drift in {archive_path} (kind={kind}): "
+                               f"missing required columns {missing}")
         has_pop = any(_cell(r, "medicare enrollees") for r in rows)
         has_price = any(_cell(r, STDPRICES_TABLE_PRICE_COL) for r in rows)
         if not has_pop or not has_price:
@@ -582,15 +572,14 @@ def _validate_archive_schema(
         required = ("year", "geo_code", "eventname", "race", "population")
         missing = [c for c in required if c not in col_idx]
         if missing:
-            raise RuntimeError(
-                f"Schema drift in {archive_path} (kind={kind}): "
-                f"missing required columns {missing}")
+            raise RuntimeError(f"Schema drift in {archive_path} (kind={kind}): "
+                               f"missing required columns {missing}")
         has_part_b = any(
-            _cell(r, "eventname").lower() == "ptbjune_amcare2"
-            and _cell(r, "population") for r in rows)
+            _cell(r, "eventname").lower() == "ptbjune_amcare2" and
+            _cell(r, "population") for r in rows)
         has_diabetic = any(
-            _cell(r, "eventname").lower() == "diab_hgb"
-            and _cell(r, "population") for r in rows)
+            _cell(r, "eventname").lower() == "diab_hgb" and
+            _cell(r, "population") for r in rows)
         if not has_part_b or not has_diabetic:
             raise RuntimeError(
                 f"Schema drift or empty data in {archive_path} (kind={kind}): "
@@ -601,9 +590,8 @@ def _validate_archive_schema(
         pop_col = ("medicare enrollees" if "medicare enrollees" in col_idx else
                    "population" if "population" in col_idx else None)
         if "year" not in col_idx or not code_col or not pop_col:
-            raise RuntimeError(
-                f"Schema drift in {archive_path} (kind={kind}): "
-                f"header={header}")
+            raise RuntimeError(f"Schema drift in {archive_path} (kind={kind}): "
+                               f"header={header}")
         has_data = any(_cell(r, code_col) and _cell(r, pop_col) for r in rows)
         if not has_data:
             raise RuntimeError(
@@ -722,8 +710,7 @@ def run_download_and_stage(output_dir: Path) -> dict[str, list[Path]]:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parses CLI arguments for Dartmouth Atlas raw download and staging."""
     parser = argparse.ArgumentParser(
-        description="Downloads and stages raw Dartmouth Atlas Medicare tables."
-    )
+        description="Downloads and stages raw Dartmouth Atlas Medicare tables.")
     parser.add_argument(
         "--output_dir",
         default=DEFAULT_OUTPUT_DIR,
