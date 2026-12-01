@@ -26,6 +26,9 @@ for stat_var_processor.py.
 
 from decimal import Decimal
 from decimal import InvalidOperation
+from decimal import ROUND_DOWN
+from decimal import ROUND_HALF_EVEN
+from decimal import ROUND_HALF_UP
 import io
 import json
 import os
@@ -489,17 +492,19 @@ def _require_fields(item: dict[str, Any], required: tuple[str, ...],
 
 
 def normalize_gdp_records(records: list[dict[str, Any]]) -> pd.DataFrame:
-    """Filters and normalizes annual national GDP records (ic=5)."""
+    """Filters and normalizes annual national GDP records (ic=5) to raw INR."""
     required = ('base_year', 'series', 'year', 'indicator', 'frequency',
                 'revision', 'current_price', 'constant_price', 'unit')
     rows: list[dict[str, str]] = []
     for item in records:
         _require_fields(item, required, 'GDP')
+        if _clean_str(item.get('base_year')) != BASE_YEAR_2011_12:
+            continue
         revision = _clean_str(item.get('revision'))
         if revision not in GDP_ALLOWED_REVISIONS:
             continue
-        cur = _clean_numeric_str(item.get('current_price'))
-        const = _clean_numeric_str(item.get('constant_price'))
+        cur = crore_to_inr_str(_clean_numeric_str(item.get('current_price')))
+        const = crore_to_inr_str(_clean_numeric_str(item.get('constant_price')))
         if not cur and not const:
             continue
         rows.append({
@@ -511,14 +516,14 @@ def normalize_gdp_records(records: list[dict[str, Any]]) -> pd.DataFrame:
             'revision': revision,
             'current_price': cur,
             'constant_price': const,
-            'unit': _clean_str(item.get('unit')),
+            'unit': 'INR',
         })
     return pd.DataFrame(rows, columns=GDP_COLUMNS, dtype=str)
 
 
 def normalize_gva_records(
     records: list[dict[str, Any]],) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Filters and splits annual GVA records (ic=1) into standard & ThirdRevised.
+    """Filters and splits annual GVA records (ic=1) into standard & ThirdRevised (raw INR).
 
     Explicitly excludes sub-industry rows (subindustry != null) and
     institutional-sector breakdown rows (institutional_sector != null) to avoid
@@ -532,6 +537,8 @@ def normalize_gva_records(
 
     for item in records:
         _require_fields(item, required, 'GVA')
+        if _clean_str(item.get('base_year')) != BASE_YEAR_2011_12:
+            continue
         industry = _clean_optional_str(item.get('industry'))
         subindustry = _clean_optional_str(item.get('subindustry'))
         institutional_sector = _clean_optional_str(
@@ -540,8 +547,8 @@ def normalize_gva_records(
             continue
 
         revision = _clean_str(item.get('revision'))
-        cur = _clean_numeric_str(item.get('current_price'))
-        const = _clean_numeric_str(item.get('constant_price'))
+        cur = crore_to_inr_str(_clean_numeric_str(item.get('current_price')))
+        const = crore_to_inr_str(_clean_numeric_str(item.get('constant_price')))
         if not cur and not const:
             continue
 
@@ -555,7 +562,7 @@ def normalize_gva_records(
             'industry': industry,
             'current_price': cur,
             'constant_price': const,
-            'unit': _clean_str(item.get('unit')),
+            'unit': 'INR',
         }
         if revision in GVA_STANDARD_REVISIONS:
             standard_rows.append(row)
@@ -572,10 +579,13 @@ def normalize_gsdp_records(
     records: list[dict[str, Any]],
     context: str,
     place_name_map: dict[str, str] | None = None,
+    scale_crore_to_inr: bool | None = None,
 ) -> pd.DataFrame:
-    """Normalizes state-level GSDP (ic=23) or GSDP Growth Rate (ic=26) rows."""
+    """Normalizes state-level GSDP (ic=23, raw INR) or GSDP Growth Rate (ic=26, %)."""
     required = ('base_year', 'series', 'year', 'indicator', 'frequency',
                 'state', 'current_price', 'constant_price', 'unit')
+    if scale_crore_to_inr is None:
+        scale_crore_to_inr = (context == 'GSDP')
     lowercase_map = ({
         k.lower(): v for k, v in place_name_map.items()
     } if place_name_map else {})
@@ -591,18 +601,30 @@ def normalize_gsdp_records(
             state = lowercase_map.get(state.lower(), state)
         cur = _clean_numeric_str(item.get('current_price'))
         const = _clean_numeric_str(item.get('constant_price'))
+        if scale_crore_to_inr:
+            cur = crore_to_inr_str(cur)
+            const = crore_to_inr_str(const)
         if not cur and not const:
             continue
         rows.append({
-            'base_year': _clean_str(item.get('base_year')),
-            'series': _clean_str(item.get('series')),
-            'year': _clean_str(item.get('year')),
-            'indicator': _clean_str(item.get('indicator')),
-            'frequency': _clean_str(item.get('frequency')),
-            'state': state,
-            'current_price': cur,
-            'constant_price': const,
-            'unit': _clean_str(item.get('unit')),
+            'base_year':
+                _clean_str(item.get('base_year')),
+            'series':
+                _clean_str(item.get('series')),
+            'year':
+                _clean_str(item.get('year')),
+            'indicator':
+                _clean_str(item.get('indicator')),
+            'frequency':
+                _clean_str(item.get('frequency')),
+            'state':
+                state,
+            'current_price':
+                cur,
+            'constant_price':
+                const,
+            'unit':
+                'INR' if scale_crore_to_inr else _clean_str(item.get('unit')),
         })
     return pd.DataFrame(rows, columns=GSDP_COLUMNS, dtype=str)
 
@@ -626,16 +648,18 @@ def end_year_to_fiscal_year(obs_date: str) -> str:
     return f'{end_year - 1}-{str(end_year)[-2:]}'
 
 
-def inr_to_crore_str(value_str: str) -> str:
-    """Divides an INR string by 1e7 back to Crore without float drift."""
+def crore_to_inr_str(value_str: str) -> str:
+    """Scales a ₹ Crore string by 1e7 to exact INR without IEEE-754 float drift."""
     text = value_str.strip()
     if not text:
         return ''
     try:
-        crore = Decimal(text) / CRORE_SCALE
+        inr = Decimal(text) * CRORE_SCALE
     except InvalidOperation as exc:
-        raise ValueError(f'Invalid numeric INR value: {value_str!r}') from exc
-    normalized = format(crore.normalize(), 'f')
+        raise ValueError(f'Invalid numeric Crore value: {value_str!r}') from exc
+    if inr == 0:
+        return '0'
+    normalized = format(inr.normalize(), 'f')
     if '.' in normalized:
         normalized = normalized.rstrip('0').rstrip('.')
     return normalized
@@ -774,9 +798,9 @@ def convert_gdp_prod_dfs(dfs: list[pd.DataFrame]) -> pd.DataFrame:
                     'revision': revision,
                     'current_price': '',
                     'constant_price': '',
-                    'unit': '₹ Crore',
+                    'unit': 'INR',
                 })
-            rec[price_col] = inr_to_crore_str(row['value'])
+            rec[price_col] = _clean_numeric_str(row['value'])
 
     rows = [by_key[k] for k in sorted(by_key, reverse=True)]
     return pd.DataFrame(rows, columns=GDP_COLUMNS, dtype=str)
@@ -811,9 +835,9 @@ def convert_gva_prod_dfs(
                     'industry': industry,
                     'current_price': '',
                     'constant_price': '',
-                    'unit': '₹ Crore',
+                    'unit': 'INR',
                 })
-            rec[price_col] = inr_to_crore_str(row['value'])
+            rec[price_col] = _clean_numeric_str(row['value'])
 
     std_rows = [
         standard_by_key[k] for k in sorted(standard_by_key, reverse=True)
@@ -868,19 +892,19 @@ def convert_gsdp_prod_dfs(
 
             if sv == 'Amount_EconomicActivity_GrossDomesticProduction_Nominal':
                 target, price_col, val = (gsdp_by_key, 'current_price',
-                                          inr_to_crore_str(row['value']))
-                indicator, unit = 'Gross State Domestic Product', '₹ Crore'
+                                          _clean_numeric_str(row['value']))
+                indicator, unit = 'Gross State Domestic Product', 'INR'
             elif sv == 'Amount_EconomicActivity_GrossDomesticProduction_RealValue':
                 target, price_col, val = (gsdp_by_key, 'constant_price',
-                                          inr_to_crore_str(row['value']))
-                indicator, unit = 'Gross State Domestic Product', '₹ Crore'
+                                          _clean_numeric_str(row['value']))
+                indicator, unit = 'Gross State Domestic Product', 'INR'
             elif sv == 'Nominal_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction':
                 target, price_col, val = (growth_by_key, 'current_price',
-                                          row['value'].strip())
+                                          _clean_numeric_str(row['value']))
                 indicator, unit = 'GSDP Growth Rate', '%'
             elif sv == 'RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction':
                 target, price_col, val = (growth_by_key, 'constant_price',
-                                          row['value'].strip())
+                                          _clean_numeric_str(row['value']))
                 indicator, unit = 'GSDP Growth Rate', '%'
             else:
                 raise ValueError(f'Unknown GSDP StatVar: {sv!r}')
@@ -958,19 +982,74 @@ def load_legacy_baselines(
     }
 
 
+def _is_coarser_api_representation(
+    baseline_val: str,
+    live_val: str,
+    unit: str,
+) -> bool:
+    """Returns True if live_val is only a truncated/rounded form of baseline_val.
+
+    MoSPI's live REST API truncates monetary amounts to whole Crores (multiples
+    of 1e7 INR) and rounds percentage growth rates to 1 decimal place, whereas
+    the staged 2026-02-02 production baseline holds exact sub-Crore INR and
+    2-decimal percentages. Keeping the baseline value when live_val matches it
+    under API truncation or 1-decimal rounding preserves precision while still
+    accepting genuine upstream revisions.
+    """
+    try:
+        base_dec = Decimal(baseline_val)
+        live_dec = Decimal(live_val)
+    except InvalidOperation:
+        return False
+
+    if base_dec == live_dec:
+        return True
+
+    unit_norm = unit.strip().lower()
+    if unit_norm in ('inr', '₹ crore', 'crore'):
+        scale = CRORE_SCALE if unit_norm == 'inr' else Decimal('1')
+        base_crore = base_dec / scale
+        live_crore = live_dec / scale
+        if (live_crore == live_crore.to_integral_value() and
+                base_crore != base_crore.to_integral_value()):
+            candidates = {
+                base_crore.to_integral_value(rounding=ROUND_DOWN),
+                base_crore.to_integral_value(rounding=ROUND_HALF_UP),
+                base_crore.to_integral_value(rounding=ROUND_HALF_EVEN),
+            }
+            if live_crore in candidates:
+                return True
+        return False
+
+    if unit_norm in ('%', 'percent'):
+        tenth = Decimal('0.1')
+        live_1dp = live_dec.quantize(tenth, rounding=ROUND_HALF_UP)
+        base_1dp = base_dec.quantize(tenth, rounding=ROUND_HALF_UP)
+        if live_dec == live_1dp and base_dec != base_1dp:
+            # Covers ROUND_HALF_UP, ROUND_HALF_EVEN, and IEEE-754 half-tie
+            # rounding (for example 12.85 -> 12.9, 9.15 -> 9.1, -8.15 -> -8.1).
+            if abs(base_dec - live_dec) <= Decimal('0.05'):
+                return True
+        return False
+
+    return False
+
+
 def merge_records(
     baseline_df: pd.DataFrame | None,
     live_df: pd.DataFrame | None,
     columns: list[str],
     key_columns: list[str],
 ) -> pd.DataFrame:
-    """Merges live MoSPI rows over baseline without losing keys or overwriting with blanks.
+    """Merges live MoSPI rows over baseline without losing keys or precision.
 
     For each unique key tuple:
       - Baseline rows absent from live_df (e.g. Assam, Haryana, Ladakh, Nagaland)
         are preserved intact.
       - Live non-empty values in current_price / constant_price update the
-        corresponding baseline cells.
+        corresponding baseline cells unless the live value is merely a coarser
+        integer-Crore truncation/rounding or 1-decimal percentage rounding of
+        the higher-precision baseline value.
       - Empty/null live cells never overwrite populated baseline values.
       - Rows where both current_price and constant_price are empty are omitted.
     """
@@ -994,9 +1073,13 @@ def merge_records(
                 merged_by_key[key] = rec
             else:
                 existing = merged_by_key[key]
+                unit = existing.get('unit') or rec.get('unit', '')
                 for col in columns:
                     if col in VALUE_COLUMNS:
                         if rec[col]:
+                            if existing[col] and _is_coarser_api_representation(
+                                    existing[col], rec[col], unit):
+                                continue
                             existing[col] = rec[col]
                     elif rec[col]:
                         existing[col] = rec[col]
@@ -1180,7 +1263,11 @@ def run_download(
             _save_raw_json(raw_source_dir, 'nas_gsdp_2011_12.json', api_url,
                            gsdp_query, gsdp_pages)
             live_dfs['india_nas_gsdp.csv'] = normalize_gsdp_records(
-                gsdp_records, 'GSDP', place_name_map=place_name_map)
+                gsdp_records,
+                'GSDP',
+                place_name_map=place_name_map,
+                scale_crore_to_inr=True,
+            )
 
             gsdp_growth_query = {
                 'series': SERIES_CURRENT,
@@ -1204,6 +1291,7 @@ def run_download(
                 gsdp_growth_records,
                 'GSDP Growth Rate',
                 place_name_map=place_name_map,
+                scale_crore_to_inr=False,
             )
 
     results: dict[str, pd.DataFrame] = {}

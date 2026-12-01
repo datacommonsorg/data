@@ -25,13 +25,18 @@ import pandas as pd
 import requests
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPT_DIR)
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
+for _path in (_SCRIPT_DIR, _REPO_ROOT):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 try:
     from statvar_imports.india_mospi.india_national_accounts_statistics import download
 except ModuleNotFoundError:
     import download  # type: ignore[no-redef]
+
+from tools.import_validation.validator import ValidationStatus
+from tools.import_validation.validator import Validator
 
 
 def _mock_response(status_code: int,
@@ -55,9 +60,10 @@ def _mock_response(status_code: int,
 def _gdp_record(year: str = '2025-26',
                 revision: str = 'First Advance Estimates',
                 cur: str | None = '35713886',
-                const: str | None = '20189918') -> dict[str, object]:
+                const: str | None = '20189918',
+                base_year: str = '2011-12') -> dict[str, object]:
     return {
-        'base_year': '2011-12',
+        'base_year': base_year,
         'series': 'Current',
         'year': year,
         'indicator': 'Gross Domestic Product',
@@ -78,9 +84,10 @@ def _gva_record(
     institutional_sector: str | None = None,
     cur: str | None = '4554580',
     const: str | None = '3161363',
+    base_year: str = '2011-12',
 ) -> dict[str, object]:
     return {
-        'base_year': '2011-12',
+        'base_year': base_year,
         'series': 'Current',
         'year': year,
         'indicator': 'Gross Value Added',
@@ -250,10 +257,14 @@ class DownloadTest(unittest.TestCase):
                 params={'page': 1},
             )
 
-    def test_normalize_gdp_records_filters_allowed_revisions(self):
+    def test_normalize_gdp_records_filters_allowed_revisions_and_base_year(
+            self):
         records = [
             _gdp_record('2025-26', 'First Advance Estimates'),
             _gdp_record('2021-22', 'Second Revised Estimates'),
+            _gdp_record('2025-26',
+                        'First Advance Estimates',
+                        base_year='2022-23'),
             _gdp_record('2022-23', 'Final Estimates'),
             _gdp_record('2013-14', 'Additional Revision'),
             _gdp_record('2024-25', 'First Advance Estimates', None, None),
@@ -264,11 +275,19 @@ class DownloadTest(unittest.TestCase):
             set(df['revision']),
             {'First Advance Estimates', 'Second Revised Estimates'},
         )
+        self.assertEqual(set(df['base_year']), {'2011-12'})
+        self.assertEqual(set(df['unit']), {'INR'})
+        self.assertEqual(df.iloc[0]['current_price'], '357138860000000')
+        self.assertEqual(df.iloc[0]['constant_price'], '201899180000000')
 
-    def test_normalize_gva_filters_subindustry_institutional_and_splits_third(
+    def test_normalize_gva_filters_subindustry_institutional_base_year_and_splits_third(
             self):
         records = [
             _gva_record('2025-26', 'First Advance Estimates', 'Manufacturing'),
+            _gva_record('2025-26',
+                        'First Advance Estimates',
+                        'Manufacturing',
+                        base_year='2022-23'),
             _gva_record('2021-22',
                         'Second Revised Estimates',
                         'Manufacturing',
@@ -284,9 +303,12 @@ class DownloadTest(unittest.TestCase):
         std_df, third_df = download.normalize_gva_records(records)
         self.assertEqual(len(std_df), 1)
         self.assertEqual(std_df.iloc[0]['revision'], 'First Advance Estimates')
+        self.assertEqual(std_df.iloc[0]['unit'], 'INR')
+        self.assertEqual(std_df.iloc[0]['current_price'], '45545800000000')
         self.assertEqual(len(third_df), 1)
         self.assertEqual(third_df.iloc[0]['revision'],
                          'Third Revised Estimates')
+        self.assertEqual(third_df.iloc[0]['unit'], 'INR')
 
     def test_normalize_gsdp_filters_base_year_and_drops_empty_rows(self):
         records = [
@@ -305,6 +327,9 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(len(df), 1)
         self.assertEqual(df.iloc[0]['state'], 'Andhra Pradesh')
         self.assertEqual(df.iloc[0]['base_year'], '2011-12')
+        self.assertEqual(df.iloc[0]['unit'], 'INR')
+        self.assertEqual(df.iloc[0]['current_price'], '17623570000000')
+        self.assertEqual(df.iloc[0]['constant_price'], '9522610000000')
 
     def test_normalize_gva_treats_placeholder_strings_as_empty(self):
         records = [
@@ -354,9 +379,9 @@ class DownloadTest(unittest.TestCase):
                     'indicator': 'Gross State Domestic Product',
                     'frequency': 'Annual',
                     'state': dcid_to_name['wikidataId/Q77997266'],
-                    'current_price': '1000',
-                    'constant_price': '700',
-                    'unit': '₹ Crore',
+                    'current_price': '10000000000',
+                    'constant_price': '7000000000',
+                    'unit': 'INR',
                 },
                 {
                     'base_year': '2011-12',
@@ -365,9 +390,9 @@ class DownloadTest(unittest.TestCase):
                     'indicator': 'Gross State Domestic Product',
                     'frequency': 'Annual',
                     'state': dcid_to_name['wikidataId/Q66278313'],
-                    'current_price': '2000',
+                    'current_price': '20000000000',
                     'constant_price': '',
-                    'unit': '₹ Crore',
+                    'unit': 'INR',
                 },
             ],
             columns=download.GSDP_COLUMNS,
@@ -391,11 +416,179 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(len(merged), 2)
         by_state = {r['state']: r for _, r in merged.iterrows()}
         self.assertEqual(by_state['Dadra & Nagar Haveli']['current_price'],
-                         '1050')
+                         '10500000000')
         self.assertEqual(by_state['Dadra & Nagar Haveli']['constant_price'],
-                         '700')
-        self.assertEqual(by_state['Jammu & Kashmir']['current_price'], '2000')
-        self.assertEqual(by_state['Jammu & Kashmir']['constant_price'], '1500')
+                         '7000000000')
+        self.assertEqual(by_state['Jammu & Kashmir']['current_price'],
+                         '20000000000')
+        self.assertEqual(by_state['Jammu & Kashmir']['constant_price'],
+                         '15000000000')
+
+    def test_merge_records_preserves_higher_precision_inr_and_accepts_revisions(
+            self):
+        self.assertEqual(download.crore_to_inr_str('643666.69'),
+                         '6436666900000')
+        self.assertEqual(download.crore_to_inr_str('0'), '0')
+
+        baseline_df = pd.DataFrame(
+            [
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2023-24',
+                    'indicator': 'Gross Domestic Product',
+                    'frequency': 'Annual',
+                    'revision': 'First Advance Estimates',
+                    'current_price': '296577447350678',
+                    'constant_price': '232147032278018.25',
+                    'unit': 'INR',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2024-25',
+                    'indicator': 'Gross Domestic Product',
+                    'frequency': 'Annual',
+                    'revision': 'First Advance Estimates',
+                    'current_price': '8650134500000',
+                    'constant_price': '295410000000',
+                    'unit': 'INR',
+                },
+            ],
+            columns=download.GDP_COLUMNS,
+        )
+        live_df = pd.DataFrame(
+            [
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2023-24',
+                    'indicator': 'Gross Domestic Product',
+                    'frequency': 'Annual',
+                    'revision': 'First Advance Estimates',
+                    # Truncated to whole Crores -> must preserve baseline
+                    'current_price': '296577440000000',
+                    'constant_price': '232147030000000',
+                    'unit': 'INR',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2024-25',
+                    'indicator': 'Gross Domestic Product',
+                    'frequency': 'Annual',
+                    'revision': 'First Advance Estimates',
+                    # Genuine upstream revisions -> must update
+                    'current_price': '8666460000000',
+                    'constant_price': '293160000000',
+                    'unit': 'INR',
+                },
+            ],
+            columns=download.GDP_COLUMNS,
+        )
+
+        merged = download.merge_records(baseline_df, live_df,
+                                        download.GDP_COLUMNS,
+                                        download.GDP_KEY_COLUMNS)
+        by_year = {r['year']: r for _, r in merged.iterrows()}
+        self.assertEqual(by_year['2023-24']['current_price'], '296577447350678')
+        self.assertEqual(by_year['2023-24']['constant_price'],
+                         '232147032278018.25')
+        self.assertEqual(by_year['2024-25']['current_price'], '8666460000000')
+        self.assertEqual(by_year['2024-25']['constant_price'], '293160000000')
+
+    def test_merge_records_preserves_higher_precision_percent_and_accepts_revisions(
+            self):
+        baseline_df = pd.DataFrame(
+            [
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2021-22',
+                    'indicator': 'GSDP Growth Rate',
+                    'frequency': 'Annual',
+                    'state': 'Karnataka',
+                    'current_price': '12.85',
+                    'constant_price': '9.15',
+                    'unit': '%',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2020-21',
+                    'indicator': 'GSDP Growth Rate',
+                    'frequency': 'Annual',
+                    'state': 'Mizoram',
+                    'current_price': '15.10',
+                    'constant_price': '-8.15',
+                    'unit': '%',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2024-25',
+                    'indicator': 'GSDP Growth Rate',
+                    'frequency': 'Annual',
+                    'state': 'Puducherry',
+                    'current_price': '8.21',
+                    'constant_price': '7.96',
+                    'unit': '%',
+                },
+            ],
+            columns=download.GSDP_COLUMNS,
+        )
+        live_df = pd.DataFrame(
+            [
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2021-22',
+                    'indicator': 'GSDP Growth Rate',
+                    'frequency': 'Annual',
+                    'state': 'Karnataka',
+                    # 1-decimal rounded matches -> preserve baseline
+                    'current_price': '12.9',
+                    'constant_price': '9.1',
+                    'unit': '%',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2020-21',
+                    'indicator': 'GSDP Growth Rate',
+                    'frequency': 'Annual',
+                    'state': 'Mizoram',
+                    # Numerically equal + negative half-tie -> preserve baseline
+                    'current_price': '15.1',
+                    'constant_price': '-8.1',
+                    'unit': '%',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2024-25',
+                    'indicator': 'GSDP Growth Rate',
+                    'frequency': 'Annual',
+                    'state': 'Puducherry',
+                    # Genuine revisions (> 0.05 difference) -> update
+                    'current_price': '8.4',
+                    'constant_price': '7.9',
+                    'unit': '%',
+                },
+            ],
+            columns=download.GSDP_COLUMNS,
+        )
+
+        merged = download.merge_records(baseline_df, live_df,
+                                        download.GSDP_COLUMNS,
+                                        download.GSDP_KEY_COLUMNS)
+        by_state = {r['state']: r for _, r in merged.iterrows()}
+        self.assertEqual(by_state['Karnataka']['current_price'], '12.85')
+        self.assertEqual(by_state['Karnataka']['constant_price'], '9.15')
+        self.assertEqual(by_state['Mizoram']['current_price'], '15.10')
+        self.assertEqual(by_state['Mizoram']['constant_price'], '-8.15')
+        self.assertEqual(by_state['Puducherry']['current_price'], '8.4')
+        self.assertEqual(by_state['Puducherry']['constant_price'], '7.9')
 
     def test_merge_records_preserves_missing_states_and_avoids_null_clobber(
             self):
@@ -758,9 +951,9 @@ class DownloadTest(unittest.TestCase):
                 for _, r in results['india_nas_gsdp.csv'].iterrows()
             }
             self.assertEqual(gsdp_by_state['Puducherry']['constant_price'],
-                             '29541')
+                             '295410000000')
             self.assertEqual(gsdp_by_state['Puducherry']['current_price'],
-                             '52163')
+                             '521630000000')
             self.assertTrue(
                 os.path.exists(os.path.join(raw_dir, 'nas_gdp_2011_12.json')))
             with open(os.path.join(raw_dir, 'nas_gsdp_2011_12.json'),
@@ -874,9 +1067,11 @@ class LegacyBaselineConversionTest(unittest.TestCase):
             gsdp_constant_df, gsdp_current_df, dcid_to_place)
 
         by_state = {r['state']: r for _, r in gsdp_df.iterrows()}
-        self.assertEqual(by_state['Puducherry']['constant_price'], '29541')
-        self.assertEqual(by_state['Puducherry']['current_price'], '52163')
-        self.assertEqual(by_state['Ladakh']['current_price'], '8500')
+        self.assertEqual(by_state['Puducherry']['constant_price'],
+                         '295410000000')
+        self.assertEqual(by_state['Puducherry']['current_price'],
+                         '521630000000')
+        self.assertEqual(by_state['Ladakh']['current_price'], '85000000000')
         self.assertEqual(by_state['Ladakh']['constant_price'], '')
         self.assertEqual(len(growth_df), 1)
         self.assertEqual(growth_df.iloc[0]['state'], 'Puducherry')
@@ -905,7 +1100,8 @@ class LegacyBaselineConversionTest(unittest.TestCase):
         tidy_gdp = download.convert_gdp_prod_dfs([gdp_df])
         self.assertEqual(len(tidy_gdp), 1)
         self.assertEqual(tidy_gdp.iloc[0]['year'], '2021-22')
-        self.assertEqual(tidy_gdp.iloc[0]['current_price'], '23597398.5282904')
+        self.assertEqual(tidy_gdp.iloc[0]['current_price'], '235973985282904')
+        self.assertEqual(tidy_gdp.iloc[0]['unit'], 'INR')
 
         gva_df = pd.DataFrame([
             {
@@ -946,6 +1142,155 @@ class LegacyBaselineConversionTest(unittest.TestCase):
                          'Financial, Real Estate & Professional Services')
         self.assertEqual(third_gva.iloc[0]['industry'],
                          'Trade, Repair, Hotels and Restaurants')
+
+
+class ValidationConfigTest(unittest.TestCase):
+
+    def _load_rules(self) -> list[dict[str, object]]:
+        config_path = os.path.join(_SCRIPT_DIR, 'validation_config.json')
+        with open(config_path, encoding='utf-8') as f:
+            return json.load(f)['rules']
+
+    def test_sql_rules_pass_on_valid_stats_and_fail_on_missing_statvars(self):
+        rules = self._load_rules()
+        validator = Validator()
+        empty_differ = pd.DataFrame(
+            columns=['StatVar', 'ADDED', 'DELETED', 'MODIFIED'])
+
+        # Valid realistic summary_report.csv (using genmcf's [INR]/[Percent] format)
+        valid_rows = [
+            {
+                'StatVar':
+                    'Amount_EconomicActivity_GrossDomesticProduction_Nominal',
+                'NumPlaces':
+                    35,
+                'NumObservations':
+                    500,
+                'MinValue':
+                    39780000000.0,
+                'MaxDate':
+                    '2026',
+                'Units':
+                    '[INR]',
+            },
+            {
+                'StatVar':
+                    'Amount_EconomicActivity_GrossDomesticProduction_RealValue',
+                'NumPlaces':
+                    34,
+                'NumObservations':
+                    499,
+                'MinValue':
+                    39780000000.0,
+                'MaxDate':
+                    '2026',
+                'Units':
+                    '[INR]',
+            },
+            {
+                'StatVar':
+                    'Nominal_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction',
+                'NumPlaces':
+                    33,
+                'NumObservations':
+                    443,
+                'MinValue':
+                    -10.0,
+                'MaxDate':
+                    '2026',
+                'Units':
+                    '[Percent]',
+            },
+            {
+                'StatVar':
+                    'RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction',
+                'NumPlaces':
+                    33,
+                'NumObservations':
+                    443,
+                'MinValue':
+                    -15.4,
+                'MaxDate':
+                    '2026',
+                'Units':
+                    '[Percent]',
+            },
+            {
+                'StatVar': 'Amount_EconomicActivity_GrossValueAdded_RealValue',
+                'NumPlaces': 1,
+                'NumObservations': 52,
+                'MinValue': 81066560000000.0,
+                'MaxDate': '2026',
+                'Units': '[INR]',
+            },
+        ]
+        for idx in range(29):
+            valid_rows.append({
+                'StatVar': f'GVA_Sector_StatVar_{idx}',
+                'NumPlaces': 1,
+                'NumObservations': 40,
+                'MinValue': 1000000000.0,
+                'MaxDate': '2026',
+                'Units': '[INR]',
+            })
+        valid_df = pd.DataFrame(valid_rows)
+
+        for rule in rules:
+            result = validator.validate_sql(valid_df, empty_differ,
+                                            rule['params'])
+            self.assertEqual(
+                result.status,
+                ValidationStatus.PASSED,
+                msg=f"Expected {rule['rule_id']} to PASS, got {result}",
+            )
+
+        # Empty stats table must fail EVERY rule (zero silent passes).
+        empty_stats = pd.DataFrame(columns=[
+            'StatVar', 'NumPlaces', 'NumObservations', 'MinValue', 'MaxDate',
+            'Units'
+        ])
+        for rule in rules:
+            result = validator.validate_sql(empty_stats, empty_differ,
+                                            rule['params'])
+            self.assertEqual(
+                result.status,
+                ValidationStatus.FAILED,
+                msg=
+                f"Expected {rule['rule_id']} to FAIL on empty stats, got {result}",
+            )
+
+        # Missing/renamed headline StatVars (e.g., missing --existing_statvar_mcf)
+        # must fail all 4 StatVar-filtered rules even if total sv_count >= 34.
+        renamed_df = valid_df.copy()
+        renamed_df.loc[
+            renamed_df['StatVar'] ==
+            'Amount_EconomicActivity_GrossDomesticProduction_Nominal',
+            'StatVar',
+        ] = 'Nominal_Amount_EconomicActivity_GrossDomesticProduction'
+        renamed_df.loc[
+            renamed_df['StatVar'] ==
+            'Amount_EconomicActivity_GrossDomesticProduction_RealValue',
+            'StatVar',
+        ] = 'RealValue_Amount_EconomicActivity_GrossDomesticProduction'
+        renamed_df.loc[
+            renamed_df['StatVar'] ==
+            'Amount_EconomicActivity_GrossValueAdded_RealValue',
+            'StatVar',
+        ] = 'RealValue_Amount_EconomicActivity_GrossValueAdded'
+        by_id = {r['rule_id']: r for r in rules}
+        for rule_id in (
+                'check_headline_max_date_freshness',
+                'check_gdp_nominal_place_coverage',
+                'check_gdp_real_place_coverage',
+        ):
+            result = validator.validate_sql(renamed_df, empty_differ,
+                                            by_id[rule_id]['params'])
+            self.assertEqual(
+                result.status,
+                ValidationStatus.FAILED,
+                msg=
+                f'Expected {rule_id} to FAIL on renamed StatVars, got {result}',
+            )
 
 
 if __name__ == '__main__':
