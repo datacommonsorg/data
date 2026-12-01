@@ -4,4 +4,5 @@ observationDate: C:sample_output_expected->observationDate
 variableMeasured: C:sample_output_expected->variableMeasured
 value: C:sample_output_expected->value
 unit: C:sample_output_expected->unit
+measurementMethod: C:sample_output_expected->measurementMethod
 typeOf: dcs:StatVarObservation

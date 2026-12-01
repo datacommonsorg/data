@@ -195,7 +195,9 @@ def fetch_usaspending_data(start_year,
     all_awards = list(unique_awards.values())
 
     if raw_output_path:
-        os.makedirs(os.path.dirname(raw_output_path), exist_ok=True)
+        parent_dir = os.path.dirname(raw_output_path)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
         tmp_raw_path = raw_output_path + ".tmp"
         with open(tmp_raw_path, "w", encoding="utf-8") as f:
             json.dump(all_awards, f, indent=2)
@@ -335,7 +337,9 @@ def process_data(awards, start_year, end_year, output_path):
         "Place", "State or Territory / EDA Program", "Year", "Value"
     ]]
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    parent_dir = os.path.dirname(output_path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
     tmp_output_path = output_path + ".tmp"
     final_df.to_csv(tmp_output_path, index=False, header=True)
     if (not final_df.empty and os.path.exists(tmp_output_path) and

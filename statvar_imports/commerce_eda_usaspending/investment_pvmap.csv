@@ -1,6 +1,6 @@
-key,prop,value,p1,v1,p2,v2,p3,v3
-Year,observationDate,{Number},,,,,,
-Value,value,{Number},populationType,Investment,measuredProperty,amount,unit,USDollar
+#key,prop,value,p1,v1,p2,v2,p3,v3,p4,v4
+Year,observationDate,{Number},,,,,,,,
+Value,value,{Number},populationType,Investment,measuredProperty,amount,unit,USDollar,measurementMethod,dcs:DataCommonsAggregate
 AL,observationAbout,geoId/01
 AK,observationAbout,geoId/02
 AZ,observationAbout,geoId/04

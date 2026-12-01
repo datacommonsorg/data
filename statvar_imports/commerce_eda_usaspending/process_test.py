@@ -759,6 +759,41 @@ class TestProcessUSASpending(unittest.TestCase):
             main([])
         self.assertIn("API unreachable", str(ctx.exception))
 
+    @patch("time.sleep", return_value=None)
+    @patch("requests.Session.post")
+    def test_bare_filename_output_paths(self, mock_post, mock_sleep):
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "results": [{
+                "Award ID": "BARE_1",
+                "Start Date": "2023-05-10",
+                "Award Amount": 50000.0,
+                "Place of Performance State Code": "AL",
+                "CFDA Number": "11.300",
+            }],
+            "page_metadata": {
+                "hasNext": False
+            },
+        }
+        mock_post.return_value = mock_resp
+
+        prev_cwd = os.getcwd()
+        try:
+            os.chdir(self.temp_dir.name)
+            awards = fetch_usaspending_data(start_year=2023,
+                                            end_year=2023,
+                                            raw_output_path="raw_bare.json")
+            self.assertTrue(os.path.exists("raw_bare.json"))
+
+            process_data(awards,
+                         start_year=2023,
+                         end_year=2023,
+                         output_path="out_bare.csv")
+            self.assertTrue(os.path.exists("out_bare.csv"))
+        finally:
+            os.chdir(prev_cwd)
+
 
 if __name__ == "__main__":
     unittest.main()
