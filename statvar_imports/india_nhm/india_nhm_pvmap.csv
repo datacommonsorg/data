@@ -1,0 +1,53 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+PlaceKey,observationAbout,{Data},,,,,,,,
+Date,observationDate,{Data},,,,,,,,
+Level:State,observationPeriod,P1Y,,,,,,,,
+Level:District,observationPeriod,P1Y,measurementMethod,dcs:NHM_HealthInformationManagementSystem,,,,,,
+number of vasectomies conducted public pvt,populationType,Person,measuredProperty,Count_BirthControlEvent_Vasectomy,statType,measuredValue,value,{Number},,
+number of vasectomies conducted,populationType,Person,measuredProperty,Count_BirthControlEvent_Vasectomy,statType,measuredValue,value,{Number},,
+number of tubectomies conducted public pvt,populationType,Person,measuredProperty,Count_BirthControlEvent_Tubectomy,statType,measuredValue,value,{Number},,
+number of tubectomies conducted,populationType,Person,measuredProperty,Count_BirthControlEvent_Tubectomy,statType,measuredValue,value,{Number},,
+total sterilisation conducted,populationType,Person,measuredProperty,Count_BirthControlEvent_Sterilisation,statType,measuredValue,value,{Number},,
+percent male sterlisation vasectomies to total sterilisation,populationType,Person,measuredProperty,Count_BirthControlEvent_Vasectomy_AsFractionOf_Count_BirthControlEvent_Sterlization,statType,measuredValue,scalingFactor,100,value,{Number}
+percent male sterilisation vasectomies to total sterilisation,populationType,Person,measuredProperty,Count_BirthControlEvent_Vasectomy_AsFractionOf_Count_BirthControlEvent_Sterlization,statType,measuredValue,scalingFactor,100,value,{Number}
+total cases of deaths following sterlisation male female,populationType,Person,measuredProperty,Count_Death_BirthControlSterilisation,statType,measuredValue,value,{Number},,
+total cases of deaths following sterilisation male female,populationType,Person,measuredProperty,Count_Death_BirthControlSterilisation,statType,measuredValue,value,{Number},,
+total iucd insertions done public private,populationType,Person,measuredProperty,Count_BirthControlEvent_IUCDInsertion,statType,measuredValue,value,{Number},,
+total interval iucd insertions done,populationType,Person,measuredProperty,Count_BirthControlEvent_IUCDInsertion,statType,measuredValue,value,{Number},,
+percent iucd insertions in public plus private institutions to all family planning methods iucd plus permanent,populationType,Person,measuredProperty,Count_BirthControlEvent_IUCDInsertion_AsFractionOf_Count_BirthControlEvent,statType,measuredValue,scalingFactor,100,value,{Number}
+percent iucd insertions to all family planning methods iucd plus permanent,populationType,Person,measuredProperty,Count_BirthControlEvent_IUCDInsertion_AsFractionOf_Count_BirthControlEvent,statType,measuredValue,scalingFactor,100,value,{Number}
+oral pills distributed,populationType,Person,measuredProperty,Count_ContraceptiveDistribution_OralPill,statType,measuredValue,value,{Number},,
+combined oral pills distributed,populationType,Person,measuredProperty,Count_ContraceptiveDistribution_OralPill,statType,measuredValue,value,{Number},,
+condom pieces distributed,populationType,Person,measuredProperty,Count_ContraceptiveDistribution_Condom,statType,measuredValue,value,{Number},,
+total number of reported live births,populationType,BirthEvent,measuredProperty,count,medicalStatus,LiveBirth,statType,measuredValue,value,{Number}
+total number of reported still births,populationType,Person,measuredProperty,Count_BirthEvent_StillBirth,statType,measuredValue,value,{Number},,
+percent total reported live births to total deliveries,populationType,Person,measuredProperty,Count_BirthEvent_LiveBirth_AsFractionOf_Count_ChildDeliveryEvent,statType,measuredValue,scalingFactor,100,value,{Number}
+percent live births to total deliveries,populationType,Person,measuredProperty,Count_BirthEvent_LiveBirth_AsFractionOf_Count_ChildDeliveryEvent,statType,measuredValue,scalingFactor,100,value,{Number}
+number of infants given bcg,populationType,Person,measuredProperty,Count_Infant_VaccineAdministered_BCG,statType,measuredValue,value,{Number},,
+number of infants given opv 0 birth dose,populationType,Person,measuredProperty,Count_Infant_VaccineAdministered_OPV,statType,measuredValue,value,{Number},,
+number of infants given dpt1,populationType,Person,measuredProperty,Count_Infant_VaccineAdministered_DPTDose1,statType,measuredValue,value,{Number},,
+number of infants given dpt2,populationType,Person,measuredProperty,Count_Infant_VaccineAdministered_DPTDose2,statType,measuredValue,value,{Number},,
+number of infants given dpt3,populationType,Person,measuredProperty,Count_Infant_VaccineAdministered_DPTDose3,statType,measuredValue,value,{Number},,
+number of infants given measles,populationType,Person,measuredProperty,Count_ChildVaccinationEvent_MMR,statType,measuredValue,value,{Number},,
+adverse events following imunisation deaths,populationType,Person,measuredProperty,Count_Infant_VaccineSideEffect_Adverse_Deaths,statType,measuredValue,value,{Number},,
+adverse events following immunisation deaths,populationType,Person,measuredProperty,Count_Infant_VaccineSideEffect_Adverse_Deaths,statType,measuredValue,value,{Number},,
+adverse events following imunisation others,populationType,Person,measuredProperty,Count_Infant_VaccineSideEffect_Adverse_Others,statType,measuredValue,value,{Number},,
+adverse events following immunisation others,populationType,Person,measuredProperty,Count_Infant_VaccineSideEffect_Adverse_Others,statType,measuredValue,value,{Number},,
+total number of infant deaths reported,populationType,Person,measuredProperty,Count_Death_Infant,statType,measuredValue,value,{Number},,
+ipd number,populationType,Person,measuredProperty,Count_Inpatient,statType,measuredValue,value,{Number},,
+opd number,populationType,Person,measuredProperty,Count_Outpatient,statType,measuredValue,value,{Number},,
+opd allopathic,populationType,Person,measuredProperty,Count_Outpatient,statType,measuredValue,value,{Number},,
+number of major operations,populationType,Person,measuredProperty,Count_SurgicalProcedure_Major,statType,measuredValue,value,{Number},,
+number of minor operations,populationType,Person,measuredProperty,Count_SurgicalProcedure_Minor,statType,measuredValue,value,{Number},,
+percent inpatient deaths to total ipd,populationType,Person,measuredProperty,Count_Inpatient_Deceased_AsFractionOf_Count_Inpatient,statType,measuredValue,scalingFactor,100,value,{Number}
+ayush opd number,populationType,Person,measuredProperty,Count_Outpatient_AYUSH,statType,measuredValue,value,{Number},,
+estimated number of annual pregnancies,populationType,Person,measuredProperty,Count_PregnancyEvent,statType,measuredValue,value,{Number},,
+total number of pregnant women registered for anc,populationType,Person,measuredProperty,Count_PregnantWomen_RegisteredForAntenatalCare,statType,measuredValue,value,{Number},,
+number of pregnant women registered within first trimester,populationType,Person,measuredProperty,Count_PregnantWomen_RegisteredForAntenatalCareWithinFirstTrimester,statType,measuredValue,value,{Number},,
+total reported deliveries,populationType,Person,measuredProperty,Count_ChildDeliveryEvent,statType,measuredValue,value,{Number},,
+institutional deliveries public insts pvt insts,populationType,Person,measuredProperty,Count_ChildDeliveryEvent_InAnInstitution,statType,measuredValue,value,{Number},,
+deliveries conducted at public institutions,populationType,Person,measuredProperty,Count_ChildDeliveryEvent_InPublicInstitution,statType,measuredValue,value,{Number},,
+number of home deliveries,populationType,Person,measuredProperty,Count_ChildDeliveryEvent_AtHome,statType,measuredValue,value,{Number},,
+number of home deliveries attended by sba trained doctor nurse anm,populationType,Person,measuredProperty,Count_ChildDeliveryEvent_AtHome_WithStandbyAssist,statType,measuredValue,value,{Number},,
+number of home deliveries attended by sba trained doctor nurse auxillary nurse midwife,populationType,Person,measuredProperty,Count_ChildDeliveryEvent_AtHome_WithStandbyAssist,statType,measuredValue,value,{Number},,
+percent safe deliveries to total reported deliveries,populationType,Person,measuredProperty,Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent,statType,measuredValue,scalingFactor,100,value,{Number}

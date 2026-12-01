@@ -1,0 +1,6 @@
+raw_files/
+input_files/
+output_files/
+counters/
+*.pyc
+__pycache__/
