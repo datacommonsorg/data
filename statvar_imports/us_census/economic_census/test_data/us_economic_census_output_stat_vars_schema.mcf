@@ -2,7 +2,6 @@ Node: dcid:naics
 typeOf: dcs:Property
 name: "naics"
 domainIncludes: dcid:USCEstablishment,dcid:USCFirm,dcid:USCWorker
-rangeIncludes: dcid:ProvisionalNode
 
 Node: dcid:payrollStatus
 typeOf: dcs:Property

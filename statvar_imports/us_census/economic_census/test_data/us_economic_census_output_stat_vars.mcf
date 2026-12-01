@@ -1,4 +1,4 @@
-# Auto generated using command: "tools/statvar_importer/stat_var_processor.py --input_data=statvar_imports/us_census/economic_census/test_data/us_economic_census_input.csv --pv_map=statvar_imports/us_census/economic_census/us_economic_census_pvmap.csv --config_file=statvar_imports/us_census/economic_census/us_economic_census_metadata.csv --output_path=statvar_imports/us_census/economic_census/test_data/us_economic_census_output" on 2026-11-25 08:02:47.683843
+# Auto generated using command: "tools/statvar_importer/stat_var_processor.py --input_data=statvar_imports/us_census/economic_census/test_data/us_economic_census_input.csv --pv_map=statvar_imports/us_census/economic_census/us_economic_census_pvmap.csv --config_file=statvar_imports/us_census/economic_census/us_economic_census_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=statvar_imports/us_census/economic_census/test_data/us_economic_census_output"
 
 Node: dcid:Count_Establishment_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable
@@ -11,16 +11,6 @@ naics: dcid:NAICS/55
 payrollStatus: dcid:WithPayroll
 taxStatus: dcid:ExemptFromFederalIncomeTax
 
-Node: dcid:Count_Establishment_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Count Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
-naics: dcid:NAICS/423120
-payrollStatus: dcid:WithPayroll
-
 Node: dcid:Count_Establishment_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
 typeOf: dcid:StatisticalVariable
 name: "Count Uscestablishment: Business Operation Type Usc_ Merchant Wholesalers, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
@@ -31,15 +21,6 @@ businessOperationType: dcid:USC_MerchantWholesalers
 naics: dcid:NAICS/55
 payrollStatus: dcid:WithPayroll
 taxStatus: dcid:SubjectToFederalIncomeTax
-
-Node: dcid:Count_Establishment_NAICSDrinkingPlaces_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Count Uscestablishment: Naics Naics/ 72 24, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-naics: dcid:NAICS/7224
-payrollStatus: dcid:WithPayroll
 
 Node: dcid:Count_Establishment_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable
@@ -129,16 +110,6 @@ statType: dcid:measuredValue
 naics: dcid:NAICS/81
 payrollStatus: dcid:WithPayroll
 
-Node: dcid:Count_USCEstablishment_NAICS/8123202_WithPayroll_SubjectToFederalIncomeTax
-typeOf: dcid:StatisticalVariable
-name: "Count Uscestablishment: Naics Naics/ 81 23 20 2, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-naics: dcid:NAICS/8123202
-payrollStatus: dcid:WithPayroll
-taxStatus: dcid:SubjectToFederalIncomeTax
-
 Node: dcid:Count_Worker_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable
 name: "Count Uscworker: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
@@ -207,15 +178,6 @@ statType: dcid:measuredValue
 naics: dcid:NAICS/81
 payrollStatus: dcid:WithPayroll
 
-Node: dcid:MeasurementResult_Count_Establishment_NAICSUtilities_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Count Uscestablishment: Naics Naics/ 22, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:count
-statType: dcid:measurementResult
-naics: dcid:NAICS/22
-payrollStatus: dcid:WithPayroll
-
 Node: dcid:MeasurementResult_Count_Firm_NAICSUtilities_WithPayroll
 typeOf: dcid:StatisticalVariable
 name: "Measurement Result Count Uscfirm: Naics Naics/ 22, Payroll Status With Payroll"
@@ -234,35 +196,6 @@ statType: dcid:measurementResult
 naics: dcid:NAICS/22
 payrollStatus: dcid:WithPayroll
 
-Node: dcid:MeasurementResult_ReceiptsOrRevenue_USCEstablishment_NAICS/8123202_WithPayroll_SubjectToFederalIncomeTax
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Receipts Or Revenue Uscestablishment: Naics Naics/ 81 23 20 2, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:receiptsOrRevenue
-statType: dcid:measurementResult
-naics: dcid:NAICS/8123202
-payrollStatus: dcid:WithPayroll
-taxStatus: dcid:SubjectToFederalIncomeTax
-
-Node: dcid:MeasurementResult_Revenue_Establishment_NAICSUtilities_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Revenue Uscestablishment: Naics Naics/ 22, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:revenue
-statType: dcid:measurementResult
-naics: dcid:NAICS/22
-payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_Sales_Establishment_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Sales Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:sales
-statType: dcid:measurementResult
-businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
-naics: dcid:NAICS/423120
-payrollStatus: dcid:WithPayroll
-
 Node: dcid:MeasurementResult_WagesAnnual_Establishment_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
 typeOf: dcid:StatisticalVariable
 name: "Measurement Result Wages Annual Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
@@ -272,6 +205,16 @@ statType: dcid:measurementResult
 businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
 naics: dcid:NAICS/423120
 payrollStatus: dcid:WithPayroll
+
+Node: dcid:MeasurementResult_WagesAnnual_Establishment_NAICSDrycleaningAndLaundryServicesExceptCoinOperated_NAICS812320_WithPayroll_SubjectToFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Measurement Result Wages Annual Uscestablishment: Naics Naics/ 81 23 20, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measurementResult
+naics: dcid:NAICS/812320
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:SubjectToFederalIncomeTax
 
 Node: dcid:MeasurementResult_WagesAnnual_Establishment_NAICSInformation_WithPayroll
 typeOf: dcid:StatisticalVariable
@@ -290,16 +233,6 @@ measuredProperty: dcid:wagesAnnual
 statType: dcid:measurementResult
 naics: dcid:NAICS/22
 payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_WagesAnnual_USCEstablishment_NAICS/8123202_WithPayroll_SubjectToFederalIncomeTax
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Wages Annual Uscestablishment: Naics Naics/ 81 23 20 2, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:wagesAnnual
-statType: dcid:measurementResult
-naics: dcid:NAICS/8123202
-payrollStatus: dcid:WithPayroll
-taxStatus: dcid:SubjectToFederalIncomeTax
 
 Node: dcid:Receipts_Establishment_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable
@@ -332,15 +265,6 @@ businessOperationType: dcid:USC_MerchantWholesalers
 naics: dcid:NAICS/55
 payrollStatus: dcid:WithPayroll
 taxStatus: dcid:SubjectToFederalIncomeTax
-
-Node: dcid:Sales_Establishment_NAICSDrinkingPlaces_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Sales Uscestablishment: Naics Naics/ 72 24, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:sales
-statType: dcid:measuredValue
-naics: dcid:NAICS/7224
-payrollStatus: dcid:WithPayroll
 
 Node: dcid:WagesAnnual_Establishment_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable

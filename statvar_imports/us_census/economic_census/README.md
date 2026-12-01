@@ -15,8 +15,11 @@ Processor.
   ~2-year publication lag).
 - **Historical vs. Auto-Refresh Split:**
   - **Historical (`2002`–`2017`):** Frozen as the historical layer in the
-    Google3 manifest (`USEconomicCensus.textproto`). Reproducible on demand via
-    `download.py --mode=historical`.
+    Google3 manifest (`USEconomicCensus.textproto`) and pre-staged once as
+    resolved `table_mcf_nodes_*.mcf` files under
+    `gs://datcom-prod-imports/statvar_imports/us_census/economic_census/USEconomicCensus/historic/`
+    (mirroring `FBIGovCrime/historic/`) for automatic Cloud Batch `historic/`
+    ingestion. Reproducible on demand via `download.py --mode=historical`.
   - **Auto-Refresh (`2022+`):** Automated in Cloud Batch via `manifest.json`
     (`download.py --mode=auto_refresh --start_year=2022`), automatically
     discovering `2022`, `2027`, `2032`, ... as new quinquennial archives are
@@ -45,15 +48,17 @@ Processor.
   co-located in a single shard.
 - `process.py`: Two-pass parallel StatVar Processor wrapper: stages and
   pre-filters `--existing_statvar_mcf` to PV-map `populationType`s once,
-  balances oversized state shards by `LOCATION_DCID` hash, runs
+  registers any unmapped 7/8-digit NAICS codes in Pass 1 worker memory so
+  `statvar_dcid_generator` produces clean `NAICS<code>` DCIDs without `/`
+  fallbacks, balances oversized state shards by `LOCATION_DCID` hash, runs
   `tools/statvar_importer/stat_var_processor.py` concurrently across isolated
   worker directories without per-shard DC API calls (clearing `dc_api_key` so
-  `resolve_places` stays `False`), then deduplicates StatVars and runs
-  existing-node filtering and provisional schema generation once in Pass 2.
-  Emits 9 deterministic US Census Division `.csv`/`.tmcf` shards
-  (`--shard_output_by_division=True`, default) plus shared `_stat_vars.mcf`,
-  `_stat_vars_schema.mcf`, and merged counters atomically, and fails fast on
-  fatal error/drop counters.
+  `resolve_places` stays `False`), then deduplicates StatVars, verifies no
+  malformed `/` StatVar DCIDs were emitted, and runs existing-node filtering
+  and provisional schema generation once in Pass 2. Emits 9 deterministic US
+  Census Division `.csv`/`.tmcf` shards (`--shard_output_by_division=True`,
+  default) plus shared `_stat_vars.mcf`, `_stat_vars_schema.mcf`, and merged
+  counters atomically, and fails fast on fatal error/drop counters.
 - `us_economic_census_pvmap.csv`: Declarative PV map for all metrics,
   suppression states, `TYPOP`, and `TAXSTAT`.
 - `us_economic_census_metadata.csv`: StatVar Processor config (`header_rows=1`,
@@ -130,6 +135,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=test_data/us_economic_census_input.csv \
   --pv_map=us_economic_census_pvmap.csv \
   --config_file=us_economic_census_metadata.csv \
+  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
   --output_path=/tmp/econ_census_check/us_economic_census_output \
   --output_counters=/tmp/econ_census_check/counters.csv
 for ext in .csv .tmcf; do

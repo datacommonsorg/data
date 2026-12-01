@@ -380,6 +380,71 @@ def _format_worker_error(stderr: str, stdout: str, max_lines: int = 40) -> str:
     return '\n'.join(cleaned[-max_lines:])
 
 
+_PASS1_SUBPROCESS_SCRIPT = r"""
+import json
+import os
+import runpy
+import sys
+
+repo_root, svp_script, extra_naics_path = sys.argv[1:4]
+svp_args = sys.argv[4:]
+for p in (repo_root, os.path.join(repo_root, 'util'),
+          os.path.join(repo_root, 'tools', 'statvar_importer')):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+if extra_naics_path and os.path.exists(extra_naics_path):
+    with open(extra_naics_path, 'r', encoding='utf-8') as fp:
+        extra_codes = json.load(fp)
+    if extra_codes:
+        import naics_codes
+        for code in extra_codes:
+            naics_codes.NAICS_CODES.setdefault(code, code)
+
+sys.argv = [svp_script, *svp_args]
+runpy.run_path(svp_script, run_name='__main__')
+"""
+
+
+def _collect_unmapped_naics_codes(shard_paths: List[str]) -> List[str]:
+    """Finds NAICS codes in input shards missing from util/naics_codes.py.
+
+    Economic Census publishes 7- and 8-digit sub-industry NAICS codes that are
+    not in util/naics_codes.py (which maps only 2-6 digit codes). Registering
+    those codes in Pass 1 worker memory lets statvar_dcid_generator emit clean
+    NAICS<code> DCIDs instead of raising TypeError and falling back to '/'
+    DCIDs, without modifying shared util/ files.
+    """
+    import naics_codes
+
+    known_codes = naics_codes.NAICS_CODES
+    unmapped: Set[str] = set()
+    for path in shard_paths:
+        with open(path, 'r', encoding='utf-8', newline='') as fp:
+            reader = csv.reader(fp)
+            header = next(reader, None)
+            if not header:
+                continue
+            naics_idx = header.index('NAICS') if 'NAICS' in header else 2
+            for row in reader:
+                if naics_idx >= len(row):
+                    continue
+                code = row[naics_idx].strip()
+                if code and code not in known_codes:
+                    unmapped.add(code)
+    return sorted(unmapped)
+
+
+def _validate_statvar_dcids(dcids: Set[str]) -> None:
+    """Raises RuntimeError if any newly generated StatVar DCID contains '/'."""
+    bad = sorted(
+        dcid for dcid in dcids if '/' in dcid and not dcid.startswith('dc/'))
+    if bad:
+        raise RuntimeError(
+            f'Generated {len(bad)} malformed StatVar DCID(s) containing "/": '
+            f'{bad[:5]}')
+
+
 def _run_svp_for_shard(
     shard_path: str,
     shard_out_prefix: str,
@@ -390,11 +455,10 @@ def _run_svp_for_shard(
     worker_cwd: Optional[str] = None,
     log_level: int = 0,
     log_every_n: int = 10000,
+    extra_naics_path: str = '',
 ) -> Tuple[str, str, str]:
     """Runs stat_var_processor.py on a single CSV shard."""
-    cmd = [
-        sys.executable,
-        _SVP_SCRIPT,
+    svp_args = [
         f'--input_data={shard_path}',
         f'--pv_map={pv_map}',
         f'--config_file={config_file}',
@@ -404,7 +468,20 @@ def _run_svp_for_shard(
         f'--log_every_n={log_every_n}',
     ]
     if existing_statvar_mcf:
-        cmd.append(f'--existing_statvar_mcf={existing_statvar_mcf}')
+        svp_args.append(f'--existing_statvar_mcf={existing_statvar_mcf}')
+
+    if extra_naics_path:
+        cmd = [
+            sys.executable,
+            '-c',
+            _PASS1_SUBPROCESS_SCRIPT,
+            _REPO_ROOT,
+            _SVP_SCRIPT,
+            extra_naics_path,
+            *svp_args,
+        ]
+    else:
+        cmd = [sys.executable, _SVP_SCRIPT, *svp_args]
 
     # Strip DC_API_KEY/MAPS_API_KEY in Pass 1 worker env so config_flags.py
     # never auto-enables resolve_places=True; Pass 2 keeps full env for API use.
@@ -760,6 +837,8 @@ def finalize_statvar_and_schema_mcfs(
         _write_nodes_atomically({}, output_schema_mcf, '')
         return 0, 0
 
+    _validate_statvar_dcids(_load_existing_dcids(candidate_mcf))
+
     pass2_cwd = os.path.join(work_dir, 'cwd_pass2')
     os.makedirs(pass2_cwd, exist_ok=True)
     result = subprocess.run(
@@ -922,6 +1001,18 @@ def run_parallel_svp(
         staged_existing_mcf = _stage_existing_statvar_mcfs(
             existing_statvar_mcf, work_dir, population_types=pop_types)
         worker_config_file = _create_worker_config(config_file, work_dir)
+        unmapped_naics = _collect_unmapped_naics_codes(shards)
+        extra_naics_path = ''
+        if unmapped_naics:
+            extra_naics_path = os.path.join(work_dir, 'extra_naics.json')
+            with open(extra_naics_path, 'w', encoding='utf-8') as fp:
+                json.dump(unmapped_naics, fp)
+            logging.info(
+                'Registered %d unmapped NAICS code(s) for Pass 1 DCID '
+                'generation (sample: %s).',
+                len(unmapped_naics),
+                unmapped_naics[:5],
+            )
         logging.info(
             'Running stat_var_processor.py on %d balanced shard(s) (from %d '
             'input shard(s)) with %d worker(s)...',
@@ -951,6 +1042,7 @@ def run_parallel_svp(
                     worker_cwd=worker_cwd,
                     log_level=log_level,
                     log_every_n=log_every_n,
+                    extra_naics_path=extra_naics_path,
                 )
                 futures[fut] = (shard_path, shard_stem, shard_out_prefix,
                                 shard_counters_path)

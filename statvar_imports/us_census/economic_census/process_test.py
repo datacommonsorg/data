@@ -20,6 +20,8 @@ processor config are tested via fixtures in test_data/.
 import csv
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -333,6 +335,57 @@ class ProcessHelpersTest(unittest.TestCase):
             self.assertIn('sv_new_1', out)
             self.assertIn('sv_new_2', out)
             self.assertNotIn('sv_existing', out)
+
+    def test_collect_unmapped_naics_codes_and_dcid_validation(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            s1 = os.path.join(tmp_dir, 'div1_new_england__25.csv')
+            with open(s1, 'w', encoding='utf-8') as fp:
+                fp.write('YEAR,LOCATION_DCID,NAICS,TYPOP,TAXSTAT,ESTAB\n'
+                         '2022,dcid:geoId/25,21,TYPOP_0,TAXSTAT_00,10\n'
+                         '2022,dcid:geoId/25,423120,TYPOP_0,TAXSTAT_00,20\n'
+                         '2022,dcid:geoId/25,4245906,TYPOP_0,TAXSTAT_00,30\n'
+                         '2022,dcid:geoId/25,5162101,TYPOP_0,TAXSTAT_00,40\n'
+                         '2022,dcid:geoId/25,4245906,TYPOP_0,TAXSTAT_00,50\n')
+            unmapped = process._collect_unmapped_naics_codes([s1])
+            self.assertEqual(unmapped, ['4245906', '5162101'])
+
+            extra_json = os.path.join(tmp_dir, 'extra_naics.json')
+            with open(extra_json, 'w', encoding='utf-8') as fp:
+                json.dump(unmapped, fp)
+            # Run a tiny probe script via _PASS1_SUBPROCESS_SCRIPT (without
+            # invoking stat_var_processor.py) to verify get_statvar_dcid emits
+            # clean slash-free DCIDs for 7-digit NAICS codes.
+            probe = os.path.join(tmp_dir, 'probe_dcid.py')
+            with open(probe, 'w', encoding='utf-8') as fp:
+                fp.write('from statvar_dcid_generator import get_statvar_dcid\n'
+                         'print(get_statvar_dcid({\n'
+                         '  "populationType": "dcs:USCEstablishment",\n'
+                         '  "measuredProperty": "dcs:count",\n'
+                         '  "statType": "dcs:measuredValue",\n'
+                         '  "naics": "dcid:NAICS/4245906",\n'
+                         '  "payrollStatus": "dcs:WithPayroll",\n'
+                         '}))\n')
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    '-c',
+                    process._PASS1_SUBPROCESS_SCRIPT,
+                    process._REPO_ROOT,
+                    probe,
+                    extra_json,
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(res.stdout.strip(),
+                             'Count_Establishment_NAICS4245906_WithPayroll')
+
+        process._validate_statvar_dcids(
+            {'Count_Establishment_NAICS4245906_WithPayroll', 'dc/abc123'})
+        with self.assertRaisesRegex(RuntimeError, 'malformed StatVar DCID'):
+            process._validate_statvar_dcids(
+                {'Count_USCEstablishment_NAICS/4245906_WithPayroll'})
 
 
 if __name__ == '__main__':

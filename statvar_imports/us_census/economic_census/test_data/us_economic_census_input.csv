@@ -7,6 +7,6 @@ YEAR,LOCATION_DCID,NAICS,TYPOP,TAXSTAT,ESTAB,ESTAB_SUPPRESSED,PAYANN,PAYANN_SUPP
 2022,dcid:geoId/17031,561210,TYPOP_0,TAXSTAT_N,45,,12500,,310,,40,,,,,,,,,,,,89000,
 2022,dcid:geoId/0224230,81,TYPOP_0,TAXSTAT_00,110,,20814,,568,,107,,84114,,,,,,,,,,,
 2022,dcid:geoId/56045,7224,TYPOP_0,TAXSTAT_00,3,,94,,11,,3,,,,,,,,,,636,,,
-2002,dcid:geoId/24021,8123202,TYPOP_0,TAXSTAT_T,13,,,dcs:DataSuppressed,,,,,,dcs:DataSuppressed,,,,,,,,,,
+2002,dcid:geoId/24021,812320,TYPOP_0,TAXSTAT_T,13,,,dcs:DataSuppressed,,,,,,dcs:DataSuppressed,,,,,,,,,,
 2002,dcid:geoId/1865520,51,TYPOP_0,TAXSTAT_00,2,,,dcs:DataSuppressed,,,,,,,,,,,,,,,
 2022,dcid:geoId/0224230,22,TYPOP_0,TAXSTAT_00,,dcs:DataSuppressed,,dcs:DataSuppressed,,dcs:DataSuppressed,,dcs:DataSuppressed,,,,,,dcs:DataSuppressed,,,,,,
