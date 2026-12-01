@@ -1,0 +1,7 @@
+Node: E:us_ita_geo_region->E0
+observationAbout: C:us_ita_geo_region->observationAbout
+observationDate: C:us_ita_geo_region->observationDate
+variableMeasured: C:us_ita_geo_region->variableMeasured
+value: C:us_ita_geo_region->value
+unit: C:us_ita_geo_region->unit
+typeOf: dcs:StatVarObservation

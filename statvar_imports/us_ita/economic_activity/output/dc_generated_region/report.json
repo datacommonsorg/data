@@ -1,0 +1,1329 @@
+{
+  "levelSummary": {
+    "LEVEL_INFO": {
+      "counters": {
+        "NumRowSuccesses": "26205",
+        "NumPVSuccesses": "209640",
+        "Existence_NumChecks": "235845",
+        "NumNodeSuccesses": "26205",
+        "Existence_NumDcCalls": "2"
+      }
+    },
+    "LEVEL_WARNING": {
+      "counters": {
+        "StatsCheck_MaxPercentFluctuationGreaterThan100": "231",
+        "StatsCheck_3_Sigma": "58",
+        "StatsCheck_MaxPercentFluctuationGreaterThan500": "129",
+        "StatsCheck_Data_Holes": "23"
+      }
+    }
+  },
+  "statsCheckSummary": [{
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSOtherSpecialClassificationProvisions_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2009",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "10237752809",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "19599"
+          }]
+        }]
+      }, {
+        "date": "2010",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "24274840598",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "19600"
+          }]
+        }]
+      }],
+      "percentDifference": 137.11
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSMachineryManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2013",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "3285866874",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "17751"
+          }]
+        }]
+      }, {
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-8654782536",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "17752"
+          }]
+        }]
+      }],
+      "percentDifference": -363.39
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSAnimalProductionAndAquaculture_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-4321818992",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "13631"
+          }]
+        }]
+      }, {
+        "date": "2021",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-8775247900",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "13632"
+          }]
+        }]
+      }],
+      "percentDifference": -103.05
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSFoodManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2019",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-2214350588",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "14697"
+          }]
+        }]
+      }, {
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-5826483339",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "14698"
+          }]
+        }]
+      }],
+      "percentDifference": -163.12
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSPaperManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2022",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-15294892",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16128"
+          }]
+        }]
+      }, {
+        "date": "2023",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "538376382",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16129"
+          }]
+        }]
+      }],
+      "percentDifference": 3619.98
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSTransportationEquipmentManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2009",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-14837319678",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "18359"
+          }]
+        }]
+      }, {
+        "date": "2010",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-50285536553",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "18360"
+          }]
+        }]
+      }],
+      "percentDifference": -238.91
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSPrimaryMetalManufacturing",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2025",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "154952305337",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "4333"
+          }]
+        }]
+      }]
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2024",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "76177154250",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "4332"
+          }]
+        }]
+      }, {
+        "date": "2025",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "154952305337",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "4333"
+          }]
+        }]
+      }],
+      "percentDifference": 103.41
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSPrintinAndRelatedSupportActivities_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "9315298081",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "22921"
+          }]
+        }]
+      }]
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSChemicalManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2012",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-370655163",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16730"
+          }]
+        }]
+      }, {
+        "date": "2013",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "4076589234",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16731"
+          }]
+        }]
+      }],
+      "percentDifference": 1199.83
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSOilAndGasExtraction_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-25954265",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "14290"
+          }]
+        }]
+      }, {
+        "date": "2021",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-8601908778",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "14291"
+          }]
+        }]
+      }],
+      "percentDifference": -33042.56
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSPrintinAndRelatedSupportActivities_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2016",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-25664098",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16326"
+          }]
+        }]
+      }, {
+        "date": "2017",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-224828715",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16327"
+          }]
+        }]
+      }],
+      "percentDifference": -776.04
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSPrimaryMetalManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2019",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-33588880079.0",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "17349"
+          }]
+        }]
+      }, {
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-71622980042",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "17350"
+          }]
+        }]
+      }],
+      "percentDifference": -113.23
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSNonmetallicMineralProductManufacturing",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2009",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "7927815368",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "4113"
+          }]
+        }]
+      }]
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSUsedOrSecondHandMerchandise",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2011",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "9027936924",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "6037"
+          }]
+        }]
+      }, {
+        "date": "2012",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "19106789258",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "6192"
+          }]
+        }]
+      }],
+      "percentDifference": 111.64
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSPrimaryMetalManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2025",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "366424175052",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "23946"
+          }]
+        }]
+      }]
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSOilAndGasExtraction",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2016",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "22706123947",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "1264"
+          }]
+        }]
+      }, {
+        "date": "2017",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "45439249141",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "1265"
+          }]
+        }]
+      }],
+      "percentDifference": 100.12
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSTextileMills_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2023",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-241753112",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "15109"
+          }]
+        }]
+      }, {
+        "date": "2024",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-1002216808",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "15110"
+          }]
+        }]
+      }],
+      "percentDifference": -314.56
+    }]
+  }, {
+    "placeDcid": "Earth",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSForestryAndLogging_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2017",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "885006",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "13832"
+          }]
+        }]
+      }, {
+        "date": "2018",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "186570602",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "13833"
+          }]
+        }]
+      }],
+      "percentDifference": 20981.28
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSForestryAndLogging",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "33370",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "7163"
+          }]
+        }]
+      }, {
+        "date": "2015",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "257790.0",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "7164"
+          }]
+        }]
+      }],
+      "percentDifference": 672.52
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "40917258",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "25914"
+          }]
+        }]
+      }, {
+        "date": "2015",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "82271369",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "25915"
+          }]
+        }]
+      }],
+      "percentDifference": 101.07
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSElectricalEquipmentAndApplianceManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2023",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "1099872",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "18084"
+          }]
+        }]
+      }, {
+        "date": "2024",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-15063085",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "18085"
+          }]
+        }]
+      }],
+      "percentDifference": -1469.53
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSApparelManufacturing",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "11034688",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "2401"
+          }]
+        }]
+      }]
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSFishingHuntingAndTrapping_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2025",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "39344390",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "20550"
+          }]
+        }]
+      }]
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2024",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "11848421",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "20549"
+          }]
+        }]
+      }, {
+        "date": "2025",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "39344390",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "20550"
+          }]
+        }]
+      }],
+      "percentDifference": 232.06
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSPrimaryMetalManufacturing",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "36914277",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "10662"
+          }]
+        }]
+      }, {
+        "date": "2021",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "431690423",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "10663"
+          }]
+        }]
+      }],
+      "percentDifference": 1069.44
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSPlasticsAndRubberProductsManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2020",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "1217059",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16857"
+          }]
+        }]
+      }, {
+        "date": "2021",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-52211142",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "16858"
+          }]
+        }]
+      }],
+      "percentDifference": -4389.94
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2013",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "550057927",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "13131"
+          }]
+        }]
+      }, {
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "4781343307",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "13132"
+          }]
+        }]
+      }],
+      "percentDifference": 769.24
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSMachineryManufacturing",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "2410543327",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "4645"
+          }]
+        }]
+      }]
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSUsedOrSecondHandMerchandise",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2019",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "134603698",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "12540"
+          }]
+        }]
+      }]
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2018",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "40690858",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "12539"
+          }]
+        }]
+      }, {
+        "date": "2019",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "134603698",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "12540"
+          }]
+        }]
+      }],
+      "percentDifference": 230.8
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan100",
+      "problemPoints": [{
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-40917258",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "19323"
+          }]
+        }]
+      }, {
+        "date": "2015",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "-82271369",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "19324"
+          }]
+        }]
+      }],
+      "percentDifference": -101.07
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSOilAndGasExtraction",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2025",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "4157370999.0",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "1188"
+          }]
+        }]
+      }]
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2011",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "48993",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "1174"
+          }]
+        }]
+      }, {
+        "date": "2012",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "57852529",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "1175"
+          }]
+        }]
+      }],
+      "percentDifference": 117983.25
+    }]
+  }, {
+    "placeDcid": "NorthernAfrica",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSMachineryManufacturing_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_3_Sigma",
+      "problemPoints": [{
+        "date": "2014",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "2466030151",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "24258"
+          }]
+        }]
+      }]
+    }]
+  }, {
+    "placeDcid": "africa",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "africa",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "southamerica",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "southamerica",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "SubSaharanAfrica",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "SubSaharanAfrica",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "oceania",
+    "statVarDcid": "Annual_TwoWayTrade_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2023, 2024, 2025"
+    }]
+  }, {
+    "placeDcid": "oceania",
+    "statVarDcid": "Annual_TradeBalance_EconomicActivity_NAICSOilAndGasExtraction_CountryUSA",
+    "measurementMethod": "",
+    "observationPeriod": "",
+    "scalingFactor": "",
+    "unit": "USDollar",
+    "validationCounters": [{
+      "counterKey": "StatsCheck_Data_Holes",
+      "additionalDetails": "Possible data hole found. Dates in this series: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2022, 2023, 2024, 2025"
+    }, {
+      "counterKey": "StatsCheck_MaxPercentFluctuationGreaterThan500",
+      "problemPoints": [{
+        "date": "2018",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "78940499",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "14238"
+          }]
+        }]
+      }, {
+        "date": "2019",
+        "values": [{
+          "value": {
+            "type": "NUMBER",
+            "value": "961405442",
+            "column": "value"
+          },
+          "locations": [{
+            "file": "us_ita_geo_region.csv",
+            "lineNumber": "14239"
+          }]
+        }]
+      }],
+      "percentDifference": 1117.89
+    }]
+  }],
+  "commandArgs": {
+    "existenceChecks": true,
+    "resolution": "RESOLUTION_MODE_LOCAL",
+    "numThreads": 1,
+    "statChecks": true,
+    "observationAbout": true,
+    "allowNanSvobs": false,
+    "checkMeasurementResult": false,
+    "coordinatesResolution": false,
+    "includeRuntimeMetadata": true,
+    "inputFiles": ["us_ita_geo_region.tmcf", "us_ita_geo_region.csv"],
+    "delimiter": ","
+  },
+  "runtimeMetadata": {
+    "username": "namangupt",
+    "hostname": "namangupt.c.googlers.com",
+    "osName": "Linux",
+    "osVersion": "7.1.6-1rodete1-amd64",
+    "javaVersion": "27.0.1",
+    "toolVersion": "0.1-SNAPSHOT",
+    "toolBuildTimestamp": "2026-11-20T03:14:12+0000",
+    "toolGitCommitHash": "900b12c",
+    "startTime": "2026-11-30T06:36:09Z",
+    "endTime": "2026-11-30T06:36:12Z"
+  }
+}

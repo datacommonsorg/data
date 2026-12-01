@@ -1,0 +1,16 @@
+{
+    "current_version": "/usr/local/google/home/namangupt/USA_ITA/data/statvar_imports/us_ita/economic_activity/output/dc_generated*/*.mcf",
+    "previous_version": "/usr/local/google/home/namangupt/USA_ITA/data/statvar_imports/us_ita/economic_activity/output/legacy_norm/nodes.mcf-*",
+    "current_obs_count": 437319,
+    "previous_obs_count": 363498,
+    "current_schema_count": 0,
+    "previous_schema_count": 0,
+    "added_obs_count": 119838,
+    "deleted_obs_count": 44234,
+    "modified_obs_count": 318995,
+    "added_schema_count": 0,
+    "deleted_schema_count": 0,
+    "modified_schema_count": 0,
+    "obs_diff_count": 483067,
+    "schema_diff_count": 0
+}
