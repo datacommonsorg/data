@@ -10,7 +10,7 @@
   * `https://webapi.bps.go.id/v1/api/list/model/th/domain/0000/var/{var_id}/lang/eng/`
   * `https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/{var_id}/th/{th_ids}/lang/eng/`
   * `https://webapi.bps.go.id/v1/api/view/domain/0000/model/statictable/lang/ind/id/{table_id}/`
-* **Release Frequency / Refresh Schedule:** Weekly check (`0 05 * * 1`, matching `Indonesia_Census_Demographics`, `Indonesia_Census_Crime`, `Indonesia_Census_Labor`, `Indonesia_Census_Education`, and `auto1w`; `P1Y` source release frequency)
+* **Release Frequency / Refresh Schedule:** Weekly check (`0 05 * * 1`, matching `Indonesia_Census_Demographics`, `Indonesia_Census_Crime`, and `auto1w`; `P1Y` source release frequency)
 * **Date Range in KG:** `2000` – `2025`
 * **Total Observations:** `33,757` observations across `61` `StatisticalVariable` nodes (`16` existing KG StatVars + `45` new Health StatVars declared in `indonesia_statvar.mcf`) and `553` unique place DCIDs (`553` place-name rows in `indonesia_health_places_resolved.csv` covering `country/IDN`, `38` Provinces, and `514` Regencies/Cities).
 
