@@ -347,8 +347,9 @@ def fingerprint_mcf_nodes(nodes: dict,
 def _is_statvar_observation_node(pvs: dict) -> bool:
     """Returns True if pvs represents a StatVarObservation node."""
     node_type = pvs.get('typeOf', '')
-    if isinstance(node_type, str) and node_type.removeprefix(
-            'dcs:') == 'StatVarObservation':
+    if isinstance(
+            node_type,
+            str) and node_type.removeprefix('dcs:') == 'StatVarObservation':
         return True
     if (not pvs.get('dcid') and 'variableMeasured' in pvs and
             'observationAbout' in pvs and 'observationDate' in pvs):

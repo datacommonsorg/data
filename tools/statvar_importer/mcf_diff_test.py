@@ -197,10 +197,9 @@ class TestMCFDiff(unittest.TestCase):
 
         # String ignore_property is normalized instead of split into characters.
         counters = Counters()
-        diff_str = mcf_diff.diff_mcf_files(
-            csv_file1, csv_file3, {
-                'fingerprint_dcid': True,
-                'ignore_property': 'value'
-            }, counters)
+        diff_str = mcf_diff.diff_mcf_files(csv_file1, csv_file3, {
+            'fingerprint_dcid': True,
+            'ignore_property': 'value'
+        }, counters)
         self.assertEqual(diff_str, '')
         self.assertEqual(counters.get_counter('nodes-matched'), 3)
