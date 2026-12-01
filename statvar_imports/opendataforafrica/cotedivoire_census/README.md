@@ -23,18 +23,18 @@
 | `convert_sdmx_xml_to_csv_test.py` | Hermetic `unittest` test suite covering `sdmx1` and `ElementTree` XML conversion, French accents/hex-escape decoding, CLI flags, and static config/fixture checks |
 | `*_pvmap.csv` | Per-table Property-Value schema mappings for `stat_var_processor.py` |
 | `rgph_ignored_places_pvmap.csv` | Shared PVMap (`#IgnoreRow,True`) filtering unmapped and duplicate-Wikidata `KN.A*` locality codes in `hxghsjf` and `hznvdtd` before place resolution |
-| `*_metadata.csv` | Per-table processor configuration files (`generate_statvar_mcf` and `generate_schema_mcf` enabled) |
+| `*_metadata.csv` | Per-table processor configuration files (unified 8-column `output_columns`; `generate_statvar_mcf` and `generate_schema_mcf` use `config_flags.py` defaults) |
 | `places_resolved.csv` | Unified place resolver mapping `291` disjoint place keys (`252` RGPH `KN.A*` codes + `26` French region names + `13` `R1..D12` education region/department codes) to `wikidataId/Q*` |
 | `test_data/` | Representative `< 100`-row input, expected CSV, and expected TMCF fixtures (`<table>_input.csv`, `<table>_output.csv`, `<table>_output.tmcf`) for all 16 tables |
 
 ## 3. Dataset Mapping Index (16 Tables)
 
-1. `CIEI2010R`: Economic Indicators (Nominal GDP, Nominal Per-Capita GDP, Real GDP Growth Rate, Exports, Imports, Expenditure Share of GDP, Total & Outstanding Debt; `country/CIV`, 2002+)
-2. `akfhutb`: Detailed Health Sector Indicators — hospitals, clinics, pharmacies, maternity centers, hospital beds, doctors, nurses, midwives, lab technicians, pharmacists, BCG vaccination, malaria incidence, and skilled birth attendance (`country/CIV`, 2001+)
+1. `CIEI2010R`: Economic Indicators (Nominal GDP, Nominal Per-Capita GDP, Real GDP Growth Rate, Exports, Imports, Expenditure Share of GDP, Total & Outstanding Debt; `country/CIV`, 2003+)
+2. `akfhutb`: Detailed Health Sector Indicators — hospitals, clinics, pharmacies, maternity centers, hospital beds, doctors, nurses, midwives, lab technicians, pharmacists, BCG vaccination, malaria incidence, and skilled birth attendance (`country/CIV`, 2000+)
 3. `bdwcmfd`: Demographic & Vital Statistics — mean age at childbearing, life expectancy by sex, infant/under-5/crude mortality rates, and population growth rate (`country/CIV`, 2015+)
 4. `hxghsjf`: General Population and Housing Census (RGPH 2014) — population by sex, sex ratio, households, and household size across `252` localities (`ID_REGION` via `places_resolved.csv` + `rgph_ignored_places_pvmap.csv`, 2014)
 5. `hznvdtd`: General Population and Housing Census (RGPH 2021) — population by sex, sex ratio, households, and household size across `252` localities (`ID_REGION` via `places_resolved.csv` + `rgph_ignored_places_pvmap.csv`, 2021)
-6. `jgwlmgg`: R3 Population & Labor Force Statistics by Gender across 7 departments (`ID_DEPARTEMENT` mapped directly to `dcid:wikidataId/Q*`, 2017+)
+6. `jgwlmgg`: R3 Labor Force Statistics by Gender (`Count_Person_InLaborForce*`) across 7 departments (`ID_DEPARTEMENT` mapped directly to `dcid:wikidataId/Q*`, 2017+)
 7. `jynwpug`: Harmonised Industrial Production Index (IHPI, Base 2015) across 31 industrial sectors (`country/CIV`, monthly `P1M`, 2018-12+)
 8. `kcnetge`: Public General Secondary Teachers by Category (1st Cycle, 2nd Cycle, Contractual) and Gender across 4 departments (`ID_DÉPARTEMENT` via `places_resolved.csv`, 2020+)
 9. `ojtbus`: Population in Labor Force by Gender across 2 departments (`ID_DEPARTEMENT` mapped directly to `dcid:wikidataId/Q*`, 2017+)
@@ -51,10 +51,12 @@
 ### 4.1 Manual Browser SDMX Download & GCS Staging
 Because `cotedivoire.opendataforafrica.org` blocks automated server requests via Cloudflare (`HTTP 403`):
 1. Open each dataset URL (`https://cotedivoire.opendataforafrica.org/<table_id>`) in an authenticated desktop browser, export the full dataset in **SDMX (`.xml`)** format, and name each file `<table_id>.xml` (for all 16 table IDs above).
-2. Upload the 16 `.xml` files (or pre-normalized `<table_id>.csv` files) to the GCS staging prefix (when replacing pre-staged `.csv` files with fresh `.xml` exports, remove superseded `.csv` objects in GCS or sync via `gcloud storage rsync --delete-unmatched-destination-objects` so stale `.csv` files are not redundantly archived under `source_files`):
+2. Upload the 16 `.xml` files (or pre-normalized `<table_id>.csv` files) to the GCS staging prefix and mirror the public cache prefix (when replacing pre-staged `.csv` files with fresh `.xml` exports, remove superseded `.csv` objects in GCS or sync via `gcloud storage rsync --delete-unmatched-destination-objects` so stale `.csv` files are not redundantly archived under `source_files`):
    ```bash
    gcloud storage cp xml/*.xml gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/
+   gcloud storage cp xml/*.xml gs://datacommons_public/unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/
    ```
+3. When staging a newer monthly `jynwpug` (IHPI) export, bump the `IndustrialProductionIndex_EconomicActivity%` `MaxDate` freshness floor in `validation_config.json` accordingly so staleness continues to be caught on future refreshes.
 
 ### 4.2 Automated Pipeline Execution
 On each scheduled run (`30 05 * * 1`), `manifest.json` executes:
@@ -94,8 +96,9 @@ All commands below assume working directory is the repository root (`data/`):
 
 ## 6. Known Pre-Existing KG Issues (Deferred for Phase 1 Baseline Parity)
 
-To preserve 1:1 StatVar parity (`0%` deletions against the existing Knowledge Graph baseline) during this semi-automation migration, the following three pre-existing live-KG mappings are intentionally kept unchanged and annotated with `TODO(b/587181425)` comments for a coordinated follow-up schema/data PR and CL:
+To preserve 1:1 StatVar parity (`0%` deletions against the existing Knowledge Graph baseline) during this semi-automation migration, the following pre-existing live-KG mappings are intentionally kept unchanged and tracked under dedicated Phase 2 follow-up bug `b/592107924` (`TODO(b/592107924)` in the PVMaps) for a coordinated follow-up schema/data PR and CL:
 
 1. **`CIEI2010R_pvmap.csv`**: Monetary indicators (`KN.B1`, `KN.B8`, `KN.B9`, `KN.B25`, `KN.B26`) use `#Multiply,1000000` (`10^6`) instead of `1000000000` (`10^9`), and `KN.B1`, `KN.B2`, `KN.B8`, `KN.B9`, `KN.B25`, `KN.B26` use `unit,XAF` instead of `unit,XOF`.
-2. **`bdwcmfd_pvmap.csv`**: Under-5 mortality (`Taux de Mortalité des populations de moins de 5 ans`) maps to `age,Years5Onwards` (`Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth`).
+2. **`bdwcmfd_pvmap.csv`**: Under-5 mortality (`Taux de Mortalité des populations de moins de 5 ans`) maps to `age,Years5Onwards` (`Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth`); keep `datacommonsorg/website#5130` blocked until this mapping is fixed.
 3. **`kcnetge_pvmap.csv`**: Lower-secondary teachers (`CEN6`, *Professeur de Collège (1er Cycle)*) map to `facultyType,UniversityAndCollegeTeacher`.
+4. **`wwamxhe_pvmap.csv` (optional coverage follow-up)**: 7 regions (`PORO`, `SAN-PEDRO`, `GOH`, `BERE`, `LA ME`, `NAWA`, `MORONOU`) remain `#IgnoreRow`-ed for Phase 1 parity and are tracked in `b/592107924` for Wikidata resolution.

@@ -231,9 +231,9 @@ def _coalesce_duplicate_columns(df: pd.DataFrame) -> pd.DataFrame:
         ordered_idxs = sorted(idxs,
                               key=lambda i: 1
                               if raw_cols[i].strip().startswith('@') else 0)
-        combined = df.iloc[:, ordered_idxs[0]].copy()
+        combined = df.iloc[:, ordered_idxs[0]].astype(object).copy()
         for next_idx in ordered_idxs[1:]:
-            candidate = df.iloc[:, next_idx]
+            candidate = df.iloc[:, next_idx].astype(object)
             mask = combined.map(_is_missing_value)
             if mask.any():
                 combined = combined.where(~mask, candidate)
@@ -403,8 +403,15 @@ def _enrich_dataframe_from_codelists(
     """Enriches a normalized DataFrame with ID_* / NOM_* columns if missing."""
     df = df.copy()
     for col in ('D_PARTEMENT', 'DÉPARTEMENT'):
-        if col in df.columns and 'ID_DÉPARTEMENT' not in df.columns:
-            df['ID_DÉPARTEMENT'] = df[col]
+        if col in df.columns:
+            if 'ID_DÉPARTEMENT' not in df.columns:
+                df['ID_DÉPARTEMENT'] = df[col]
+            else:
+                existing_dep_id = df['ID_DÉPARTEMENT'].astype(object)
+                dep_missing = existing_dep_id.map(_is_missing_value)
+                if dep_missing.any():
+                    df['ID_DÉPARTEMENT'] = existing_dep_id.where(
+                        ~dep_missing, df[col].astype(object))
             break
 
     if not codelists:
@@ -419,17 +426,31 @@ def _enrich_dataframe_from_codelists(
         if not code_map:
             continue
         col_series = df[dim]
-        has_known_code = col_series.map(lambda v, cm=code_map: (
+        col_obj = col_series.astype(object)
+        has_known_code = col_obj.map(lambda v, cm=code_map: (
             not _is_missing_value(v)) and str(v) in cm).any()
         if not has_known_code:
             continue
         id_col, nom_col = _target_id_and_nom_cols(dim)
         if id_col not in df.columns:
             df[id_col] = col_series
+        else:
+            existing_id = df[id_col].astype(object)
+            id_missing = existing_id.map(_is_missing_value)
+            if id_missing.any():
+                df[id_col] = existing_id.where(~id_missing, col_obj)
         lib_col = f'LIBELLE_FRANCAIS_{dim}'
-        if nom_col not in df.columns and lib_col not in df.columns:
-            df[nom_col] = col_series.map(lambda v, cm=code_map: cm.get(
-                str(v), '') if not _is_missing_value(v) else '')
+        if lib_col not in df.columns:
+            mapped_noms = col_obj.map(lambda v, cm=code_map: cm.get(str(v), '')
+                                      if not _is_missing_value(v) else '')
+            if nom_col not in df.columns:
+                df[nom_col] = mapped_noms
+            else:
+                existing_nom = df[nom_col].astype(object)
+                nom_missing = existing_nom.map(_is_missing_value)
+                if nom_missing.any():
+                    df[nom_col] = existing_nom.where(~nom_missing,
+                                                     mapped_noms.astype(object))
 
     ordered = [c for c in df.columns if c != 'OBS_VALUE'] + ['OBS_VALUE']
     return df[ordered]

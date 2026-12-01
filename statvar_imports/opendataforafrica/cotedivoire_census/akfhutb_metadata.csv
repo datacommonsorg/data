@@ -1,7 +1,7 @@
 parameter,value
 url,https://cotedivoire.opendataforafrica.org/akfhutb
 description,DETAILED HEALTH SECTOR INDICATORS
-start_date,2001
+start_date,2000
 release_frequency,P1Y
 output_columns,"observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod"
 header_rows,1

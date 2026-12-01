@@ -282,6 +282,25 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
         self.assertIn('ID_DEPARTEMENT', ascii_df.columns)
         self.assertNotIn('ID_DÉPARTEMENT', ascii_df.columns)
 
+        # Coalescing Categorical (differing categories or vs str) and nullable
+        # Int64 vs str must not raise TypeError in pandas 3.x.
+        typed_df = pd.DataFrame({
+            'ID_D_PARTEMENT':
+                pd.Categorical(['D1', None], categories=['D1']),
+            '@id_d_x00e9_partement':
+                pd.Categorical(['X', 'D2'], categories=['X', 'D2']),
+            'REGION':
+                pd.Categorical(['R1', None], categories=['R1']),
+            '@region': ['R1_ALT', 'R2'],
+            'OBS_VALUE':
+                pd.array([10, pd.NA], dtype='Int64'),
+            '@obs_value': ['99', '2.5E2'],
+        })
+        typed_out = _normalize_obs_column(typed_df)
+        self.assertListEqual(list(typed_out['ID_DÉPARTEMENT']), ['D1', 'D2'])
+        self.assertListEqual(list(typed_out['REGION']), ['R1', 'R2'])
+        self.assertListEqual(list(typed_out['OBS_VALUE']), [10, '250'])
+
     def test_fallback_series_flat_codelists_and_generic_data(self) -> None:
         """Tests ElementTree fallback for Series, flat Obs, and GenericData."""
         sample_fallback_xml = """<?xml version="1.0" encoding="utf-8"?>
@@ -413,6 +432,41 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
         self.assertEqual(generic_df.iloc[0]['UNIT'], 'PERSON')
         self.assertListEqual(list(generic_df['TIME_PERIOD']), ['2020', '2021'])
         self.assertListEqual(list(generic_df['OBS_VALUE']), ['150', '250'])
+
+        # Partial inline Codelist in ElementTree fallback must backfill ID_*
+        # (and '' for NOM_*) on unmapped rows instead of leaving NaN.
+        partial_cl_xml = """<?xml version="1.0" encoding="utf-8"?>
+<StructureSpecificData xmlns:xml="http://www.w3.org/XML/1998/namespace">
+  <Structures>
+    <Codelists>
+      <Codelist id="CL_INDICATOR">
+        <Code id="SANTE1">
+          <Name xml:lang="fr">Nombre de médecins</Name>
+        </Code>
+      </Codelist>
+    </Codelists>
+  </Structures>
+  <DataSet>
+    <Series INDICATOR="SANTE1" FREQ="A">
+      <Obs TIME_PERIOD="2020" OBS_VALUE="10"/>
+    </Series>
+    <Series INDICATOR="SANTE2" FREQ="A">
+      <Obs TIME_PERIOD="2021" OBS_VALUE="20"/>
+    </Series>
+  </DataSet>
+</StructureSpecificData>
+"""
+        partial_file = os.path.join(self.test_dir.name, 'partial_cl.xml')
+        with open(partial_file, 'w', encoding='utf-8') as f:
+            f.write(partial_cl_xml)
+        partial_df = convert_sdmx_xml_to_dataframe(partial_file)
+        self.assertEqual(len(partial_df), 2)
+        self.assertFalse(partial_df['ID_INDICATOR'].isna().any())
+        self.assertFalse(partial_df['NOM_INDICATOR'].isna().any())
+        self.assertListEqual(list(partial_df['ID_INDICATOR']),
+                             ['SANTE1', 'SANTE2'])
+        self.assertListEqual(list(partial_df['NOM_INDICATOR']),
+                             ['Nombre de médecins', ''])
 
     def test_missing_obs_value_and_xml_errors(self) -> None:
         """Tests FileNotFoundError and ValueError on malformed or empty XML."""
@@ -664,6 +718,10 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
             val_cfg = json.loads(val_txt)
         self.assertNotIn('EXISTS (', val_txt)
         self.assertNotIn('NumPlaces = 26', val_txt)
+        self.assertIn("COALESCE(CAST(MinDate AS VARCHAR), '') AS MinDate",
+                      val_txt)
+        self.assertIn("COALESCE(CAST(MaxDate AS VARCHAR), '') AS MaxDate",
+                      val_txt)
         self.assertIn("MaxDate >= '2026-09'", val_txt)
         self.assertNotIn("MaxDate >= '2024-12'", val_txt)
         for base_validator in (
