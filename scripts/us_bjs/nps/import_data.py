@@ -196,15 +196,15 @@ def get_input_file(gs_path: str,
     source_path = resolve_input_file(gs_path, input_file)
     os.makedirs(output_dir, exist_ok=True)
     local_path = os.path.join(output_dir, _basename(source_path))
-    abs_local_path = os.path.abspath(local_path)
-    abs_output_dir = os.path.abspath(output_dir)
+    real_local_path = os.path.realpath(local_path)
+    real_output_dir = os.path.realpath(output_dir)
     same_dir = (file_util.file_is_local(gs_path) and
-                os.path.abspath(gs_path) == abs_output_dir)
+                os.path.realpath(gs_path) == real_output_dir)
     source_in_output_dir = (file_util.file_is_local(source_path) and
-                            os.path.dirname(
-                                os.path.abspath(source_path)) == abs_output_dir)
+                            os.path.dirname(os.path.realpath(source_path))
+                            == real_output_dir)
     if not (file_util.file_is_local(source_path) and
-            os.path.abspath(source_path) == abs_local_path):
+            os.path.realpath(source_path) == real_local_path):
         logging.info('Copying input file %s to %s', source_path, local_path)
         file_util.file_copy(source_path, local_path)
     if not same_dir and not source_in_output_dir:
@@ -212,7 +212,7 @@ def get_input_file(gs_path: str,
             entry_path = os.path.join(output_dir, entry)
             if (entry.lower().endswith('.tsv') and
                     os.path.isfile(entry_path) and
-                    os.path.abspath(entry_path) != abs_local_path):
+                    os.path.realpath(entry_path) != real_local_path):
                 os.remove(entry_path)
     return local_path
 

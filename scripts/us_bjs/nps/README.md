@@ -27,10 +27,10 @@ From the results, locate the file with the most recent year in its range (e.g., 
 Click on the file it will redirect to the page like given below (file name should look like National Prisoner Statistics, [United States], 1978-2022 (ICPSR 38871) years and code may vary).
 download the data from https://www.icpsr.umich.edu/web/NACJD/studies/38871
 Click the download dropdown and select delimited. You'll be redirected to a login page; after successfully logging in, the data will download automatically.
-upload the unmodified lowercase `<study_id>-0001-Data.tsv` file (for example, `39657-0001-Data.tsv`) directly under `gs://unresolved_mcf/us_bjs/nps/semiautomation_files/` — do not leave it nested inside an extracted ICPSR subdirectory and do not rename it to a non-numeric or year-prefixed filename.
+upload the unmodified `<study_id>-0001-Data.tsv` file (keeping the lowercase `.tsv` extension, for example `39657-0001-Data.tsv`) directly under `gs://unresolved_mcf/us_bjs/nps/semiautomation_files/` — do not leave it nested inside an extracted ICPSR subdirectory and do not rename it to a non-numeric or year-prefixed filename.
 
 4. # Script Execution Details
-By default, `import_data.py` automatically selects the latest direct `.tsv` file in `gs://unresolved_mcf/us_bjs/nps/semiautomation_files/` (ordering by numeric ICPSR study ID / natural sort; upload the unmodified lowercase `<study_id>-0001-Data.tsv` directly under `semiautomation_files/` so both auto-discovery and `manifest.json` `source_files` match cleanly):
+By default, `import_data.py` automatically selects the latest direct `.tsv` file in `gs://unresolved_mcf/us_bjs/nps/semiautomation_files/` (ordering by numeric ICPSR study ID / natural sort; upload the unmodified `<study_id>-0001-Data.tsv` file with a lowercase `.tsv` extension directly under `semiautomation_files/`):
 ```
 python3 import_data.py
 ```

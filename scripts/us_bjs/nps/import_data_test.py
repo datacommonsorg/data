@@ -162,16 +162,26 @@ class TestInputFileResolution(unittest.TestCase):
                                         'missing-0001-Data.tsv'):
                 import_data.resolve_input_file(gs_path, 'missing-0001-Data.tsv')
 
-            # Wildcards, comma lists, and GCS directory placeholders must fail.
+            # Wildcards and comma lists must fail exact blob lookup.
             for invalid in (
                     '*.tsv',
                     '38871-0001-Data.tsv,39657-0001-Data.tsv',
-                    gs_path,
-                    'gs://unresolved_mcf',
             ):
                 with self.subTest(invalid=invalid):
                     with self.assertRaises(FileNotFoundError):
                         import_data.resolve_input_file(gs_path, invalid)
+
+        # GCS directory placeholders and malformed URIs must be rejected before
+        # calling file_get_gcs_blob (even if a 0-byte placeholder blob exists).
+        for invalid in (gs_path, 'gs://unresolved_mcf', 'gs:///foo.tsv'):
+            with self.subTest(pre_lookup_invalid=invalid):
+                with mock.patch.object(
+                        import_data.file_util,
+                        'file_get_gcs_blob',
+                        return_value=mock.MagicMock()) as mock_blob:
+                    with self.assertRaises(FileNotFoundError):
+                        import_data.resolve_input_file(gs_path, invalid)
+                    mock_blob.assert_not_called()
 
     def test_resolve_explicit_local_brackets_and_rejects_globs_or_dirs(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -264,6 +274,29 @@ class TestRunEndToEnd(unittest.TestCase):
             in_place = import_data.get_input_file(out_dir, output_dir=out_dir)
             self.assertEqual(in_place, copied)
             self.assertTrue(os.path.isfile(sibling))
+
+            # When gs_path symlinks to output_dir, preserve content and siblings.
+            symlink_dir = os.path.join(tmp_dir, 'input_files_link')
+            os.symlink(out_dir, symlink_dir)
+            via_link = import_data.get_input_file(symlink_dir,
+                                                  output_dir=out_dir)
+            self.assertEqual(via_link, copied)
+            with open(copied, 'r') as f:
+                self.assertEqual(f.read(), 'new\n')
+            self.assertTrue(os.path.isfile(sibling))
+
+            # When a source file symlinks to output_dir/<basename>, do not
+            # truncate it via self-copy.
+            link_src_dir = os.path.join(tmp_dir, 'link_source')
+            os.makedirs(link_src_dir)
+            file_link = os.path.join(link_src_dir, '39657-0001-Data.tsv')
+            os.symlink(copied, file_link)
+            via_file_link = import_data.get_input_file(link_src_dir,
+                                                       '39657-0001-Data.tsv',
+                                                       output_dir=out_dir)
+            self.assertEqual(via_file_link, copied)
+            with open(copied, 'r') as f:
+                self.assertEqual(f.read(), 'new\n')
 
     def test_run_raises_on_missing_or_empty_input(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
