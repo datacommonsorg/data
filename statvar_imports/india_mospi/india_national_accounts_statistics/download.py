@@ -513,8 +513,7 @@ def normalize_gdp_records(records: list[dict[str, Any]]) -> pd.DataFrame:
 
 
 def normalize_gva_records(
-    records: list[dict[str, Any]],
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+    records: list[dict[str, Any]],) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Filters and splits annual GVA records (ic=1) into standard & ThirdRevised.
 
     Explicitly excludes sub-industry rows (subindustry != null) and
@@ -608,7 +607,8 @@ def end_year_to_fiscal_year(obs_date: str) -> str:
     """Converts ending calendar year YYYY (e.g. '2026') to fiscal year '2025-26'."""
     text = obs_date.strip()
     if not text.isdigit() or len(text) != 4:
-        raise ValueError(f'Expected 4-digit year observationDate, got {obs_date!r}')
+        raise ValueError(
+            f'Expected 4-digit year observationDate, got {obs_date!r}')
     end_year = int(text)
     return f'{end_year - 1}-{str(end_year)[-2:]}'
 
@@ -749,8 +749,7 @@ def convert_gdp_prod_dfs(dfs: list[pd.DataFrame]) -> pd.DataFrame:
 
 
 def convert_gva_prod_dfs(
-    dfs: list[pd.DataFrame],
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+    dfs: list[pd.DataFrame],) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Converts legacy prod GVA CSVs into (standard_gva_df, third_revised_gva_df)."""
     standard_by_key: dict[tuple[str, str, str], dict[str, str]] = {}
     third_by_key: dict[tuple[str, str, str], dict[str, str]] = {}
@@ -764,9 +763,8 @@ def convert_gva_prod_dfs(
             fy = end_year_to_fiscal_year(row['observationDate'])
             price_col, industry = _resolve_gva_statvar(row['variableMeasured'],
                                                        method)
-            target = (third_by_key
-                      if method == 'MOSPIThirdRevisedEstimates' else
-                      standard_by_key)
+            target = (third_by_key if method == 'MOSPIThirdRevisedEstimates'
+                      else standard_by_key)
             key = (fy, revision, industry)
             rec = target.setdefault(
                 key, {
@@ -783,7 +781,9 @@ def convert_gva_prod_dfs(
                 })
             rec[price_col] = inr_to_crore_str(row['value'])
 
-    std_rows = [standard_by_key[k] for k in sorted(standard_by_key, reverse=True)]
+    std_rows = [
+        standard_by_key[k] for k in sorted(standard_by_key, reverse=True)
+    ]
     third_rows = [third_by_key[k] for k in sorted(third_by_key, reverse=True)]
     return (
         pd.DataFrame(std_rows, columns=GVA_COLUMNS, dtype=str),
@@ -975,7 +975,8 @@ def merge_records(
     return pd.DataFrame(final_rows, columns=columns, dtype=str)
 
 
-def write_text_atomically(content: str, output_file: str,
+def write_text_atomically(content: str,
+                          output_file: str,
                           prefix: str = '.nas_tmp_') -> None:
     """Writes UTF-8 text content atomically via temp file + os.replace."""
     output_dir = os.path.dirname(os.path.abspath(output_file))
