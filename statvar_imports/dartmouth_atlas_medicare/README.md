@@ -212,5 +212,5 @@ GCS), sync and submit the google3 CL (`cl/1027945141`) updating:
 - `//depot/google3/datacommons/import/mcf/encode_mcfs.textproto`
   (`provenance_url: "https://data.dartmouthatlas.org/"` and
   `mcf_url: "/cns/jv-d/home/datcom/v3_resolved_mcf/dartmouth_atlas_medicare/latest/nodes.mcf@2"`)
-- `//depot/google3/datacommons/import/mcf/manifest/import_groups_test.cc`
+- `//depot/google3/datacommons/import/mcf/import_groups_test.cc`
   (sync to HEAD before submit so no unrelated manifest counts are reverted)

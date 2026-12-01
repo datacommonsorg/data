@@ -332,7 +332,7 @@ def discover_source_archives(
                     status_code,
                 )
                 continue
-        except Exception as err:  # pylint: disable=broad-except
+        except requests.RequestException as err:
             err_resp = getattr(err, "response", None) or resp
             status_code = getattr(err_resp, "status_code", None)
             redirect_note = _format_redirect_suffix(page_url, err_resp)

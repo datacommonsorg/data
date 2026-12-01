@@ -18,6 +18,7 @@ import gzip
 import io
 import json
 from pathlib import Path
+import re
 import shlex
 import struct
 import tempfile
@@ -341,6 +342,12 @@ class DownloadTest(unittest.TestCase):
         fallback = download.discover_source_archives(fail_session)
         self.assertEqual(len(fallback), len(download.SOURCE_ARCHIVES))
 
+        # Unexpected non-request exceptions propagate instead of being swallowed.
+        bug_session = mock.MagicMock()
+        bug_session.get.side_effect = ValueError("unexpected bug")
+        with self.assertRaisesRegex(ValueError, "unexpected bug"):
+            download.discover_source_archives(bug_session)
+
     def test_stage_archive_raises_on_schema_drift(self):
         drifted_xlsx = _build_xlsx_bytes([
             (
@@ -573,6 +580,17 @@ class DownloadTest(unittest.TestCase):
         self.assertIn("dcid:geoId/1243975,dcid:geoId/1244075", hsa_pv_text)
         self.assertIn("dcid:geoId/4815160,dcid:geoId/4815172", hsa_pv_text)
         self.assertIn("99999,#IgnoreRow,True", hsa_pv_text)
+
+        # 4b. stdprices annual table price regex requires at least one digit.
+        std_pv_text = (pkg_dir / "dartmouth_stdprices_pvmap.csv").read_text(
+            encoding="utf-8")
+        regex_match = re.search(r"re\.match\('([^']+)', Data\)", std_pv_text)
+        self.assertIsNotNone(regex_match)
+        price_re = re.compile(regex_match.group(1))
+        for valid_price in ("11240", "$11,240.50", " 12,000.00 ", "9500.5"):
+            self.assertIsNotNone(price_re.match(valid_price), valid_price)
+        for bad_price in ("", ",", ",,", "$,", ".", "suppressed", "-88888"):
+            self.assertIsNone(price_re.match(bad_price), bad_price)
 
         # 5. manifest.json uses SVP-generated TMCF (no common_tmcf.tmcf) and valid scripts.
         manifest = json.loads(
