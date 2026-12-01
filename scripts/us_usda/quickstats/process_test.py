@@ -567,6 +567,259 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 2)
 
+    @mock.patch('retry.api.time.sleep')
+    @mock.patch.object(process, 'get_param_values')
+    @mock.patch.object(process, '_get_http_session')
+    @mock.patch.object(process, 'is_rate_limited', return_value=False)
+    @mock.patch.object(process, 'get_usda_api_key', return_value='mock-api-key')
+    def test_get_data_400_rate_limit_retries_without_county_fanout(
+            self, mock_key, mock_rate_limit, mock_session, mock_param_values,
+            mock_retry_sleep):
+        """Tests that 400 rate-limit errors back off/retry and never fan out to counties."""
+        messages = [
+            'API key rate limit exceeded',
+            'bad request - too many requests',
+            'request throttled due to rate-limit',
+        ]
+        for msg in messages:
+            with self.subTest(msg=msg):
+                mock_session.return_value.get.reset_mock()
+                mock_param_values.reset_mock()
+                mock_retry_sleep.reset_mock()
+                mock_resp = mock.Mock()
+                mock_resp.status_code = 400
+                mock_resp.text = json.dumps({'error': [msg]})
+                mock_resp.json.return_value = {'error': [msg]}
+                mock_session.return_value.get.return_value = mock_resp
+
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    with self.assertRaises(RuntimeError) as ctx:
+                        get_survey_state_data(2024, 'TX', tmpdir)
+                self.assertNotIsInstance(ctx.exception, QuickStatsClientError)
+                self.assertEqual(mock_session.return_value.get.call_count,
+                                 process.RETRY_TRIES)
+                mock_param_values.assert_not_called()
+
+    @mock.patch('retry.api.time.sleep')
+    @mock.patch.object(process, 'get_param_values')
+    @mock.patch.object(process, '_get_http_session')
+    @mock.patch.object(process, 'is_rate_limited', return_value=False)
+    @mock.patch.object(process, 'get_usda_api_key', return_value='mock-api-key')
+    def test_get_data_400_quota_or_non_row_limit_fails_fast_without_county_fanout(
+            self, mock_key, mock_rate_limit, mock_session, mock_param_values,
+            mock_retry_sleep):
+        """Tests that non-row-limit 400s containing limit/exceed/too many fail fast without county fan-out."""
+        messages = [
+            'API key quota limit exceeded',
+            'daily quota exceeded',
+            'API key rate/quota limit error',
+            'exceeds maximum query parameter limit',
+            'too many parameters in query',
+        ]
+        for msg in messages:
+            with self.subTest(msg=msg):
+                mock_session.return_value.get.reset_mock()
+                mock_param_values.reset_mock()
+                mock_retry_sleep.reset_mock()
+                mock_resp = mock.Mock()
+                mock_resp.status_code = 400
+                mock_resp.text = json.dumps({'error': [msg]})
+                mock_resp.json.return_value = {'error': [msg]}
+                mock_session.return_value.get.return_value = mock_resp
+
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    with self.assertRaises(QuickStatsClientError):
+                        get_survey_state_data(2024, 'TX', tmpdir)
+                self.assertEqual(mock_session.return_value.get.call_count, 1)
+                mock_retry_sleep.assert_not_called()
+                mock_param_values.assert_not_called()
+
+    @mock.patch.object(process, '_get_http_session')
+    @mock.patch.object(process, 'is_rate_limited', return_value=False)
+    def test_get_data_400_row_limit_variants_raise_query_limit_error(
+            self, mock_rate_limit, mock_session):
+        """Tests that QuickStats 50,000-row limit message variants raise QueryLimitExceededError."""
+        messages = [
+            'exceeds limit = 50000',
+            'bad request - exceeds limit: 50,000',
+            'query returns too many records',
+        ]
+        for msg in messages:
+            with self.subTest(msg=msg):
+                mock_resp = mock.Mock()
+                mock_resp.status_code = 400
+                mock_resp.text = json.dumps({'error': [msg]})
+                mock_resp.json.return_value = {'error': [msg]}
+                mock_session.return_value.get.return_value = mock_resp
+
+                with self.assertRaises(QueryLimitExceededError):
+                    get_data({
+                        'key': 'mock-key',
+                        'source_desc': 'SURVEY',
+                        'year': 2024,
+                        'state_alpha': 'TX',
+                    })
+
+    @mock.patch.object(process, 'get_data')
+    @mock.patch.object(process, 'get_param_values')
+    @mock.patch.object(process, 'get_usda_api_key', return_value='mock-api-key')
+    def test_county_limit_exceeded_falls_back_to_commodities(
+            self, mock_key, mock_param_values, mock_get_data):
+        """Tests that a single county hitting the 50k cap falls back to per-commodity queries."""
+        corn_row = self.mock_api_data['data'][0]
+        wheat_row = self.mock_api_data['data'][1]
+        aiken_row = {
+            **corn_row,
+            'county_code': '003',
+            'value': '9000',
+        }
+
+        def param_values_side_effect(param, **kwargs):
+            if param == 'county_name':
+                return ['ABBEVILLE', 'AIKEN']
+            if param == 'commodity_desc':
+                self.assertEqual(
+                    kwargs, {
+                        'source_desc': 'SURVEY',
+                        'agg_level_desc': 'COUNTY',
+                        'year': 2024,
+                        'state_alpha': 'SC',
+                        'county_name': 'ABBEVILLE',
+                    })
+                return ['CORN', 'WHEAT']
+            raise AssertionError(f'Unexpected param: {param}')
+
+        mock_param_values.side_effect = param_values_side_effect
+        mock_get_data.side_effect = [
+            QueryLimitExceededError('state exceeds limit=50000'),
+            QueryLimitExceededError('county exceeds limit=50000'),
+            {
+                'data': [corn_row]
+            },
+            {
+                'data': [wheat_row]
+            },
+            {
+                'data': [aiken_row]
+            },
+        ]
+
+        svs = load_svs()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            in_dir = os.path.join(tmpdir, 'input')
+            out_dir = os.path.join(tmpdir, 'output')
+            result = get_survey_state_data(2024, 'SC', in_dir)
+            self.assertEqual(len(result['data']), 3)
+
+            resp_dir = process.get_response_dir(in_dir, 2024)
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(resp_dir,
+                                 'SC_ABBEVILLE__commodity_CORN.json')))
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(resp_dir,
+                                 'SC_ABBEVILLE__commodity_WHEAT.json')))
+            self.assertTrue(
+                os.path.exists(os.path.join(resp_dir, 'SC_AIKEN.json')))
+            self.assertFalse(
+                os.path.exists(os.path.join(resp_dir, 'SC_ABBEVILLE.json')))
+
+            # Verify mode='process' aggregates all county + commodity response files.
+            process_survey_data(2024, svs, in_dir, out_dir, mode='process')
+            with open(os.path.join(out_dir, 'ag-2024.csv'), newline='') as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 3)
+
+    @mock.patch.object(process, 'QUICKSTATS_ROW_LIMIT', 2)
+    @mock.patch.object(process, 'get_data')
+    @mock.patch.object(process, 'get_param_values')
+    @mock.patch.object(process, 'get_usda_api_key', return_value='mock-api-key')
+    def test_county_row_cap_response_triggers_commodity_fallback(
+            self, mock_key, mock_param_values, mock_get_data):
+        """Tests that a county returning >= QUICKSTATS_ROW_LIMIT rows triggers commodity fallback."""
+        mock_param_values.side_effect = [
+            ['ABBEVILLE'],
+            ['CORN', 'WHEAT'],
+        ]
+        mock_get_data.side_effect = [
+            QueryLimitExceededError('state exceeds limit'),
+            # County returns 2 rows (== mocked QUICKSTATS_ROW_LIMIT) -> must split
+            {
+                'data': self.mock_api_data['data']
+            },
+            {
+                'data': [self.mock_api_data['data'][0]]
+            },
+            {
+                'data': [self.mock_api_data['data'][1]]
+            },
+        ]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            result = get_survey_state_data(2024, 'SC', tmpdir)
+            self.assertEqual(len(result['data']), 2)
+            self.assertEqual(mock_param_values.call_count, 2)
+
+    @mock.patch.object(process.time, 'sleep')
+    @mock.patch.object(process, 'get_data')
+    @mock.patch.object(process, 'get_param_values')
+    @mock.patch.object(process, 'get_usda_api_key', return_value='mock-api-key')
+    def test_unrecoverable_commodity_limit_exceeded_skips_second_pass(
+            self, mock_key, mock_param_values, mock_get_data, mock_sleep):
+        """Tests that QueryLimitExceededError at the commodity leaf fails fast without 300s cooldown."""
+        mock_param_values.side_effect = [
+            ['ABBEVILLE'],
+            ['CORN'],
+        ]
+        mock_get_data.side_effect = QueryLimitExceededError(
+            'exceeds limit=50000')
+        svs = load_svs()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.assertRaises(RuntimeError):
+                process_survey_data(2024,
+                                    svs,
+                                    os.path.join(tmpdir, 'input'),
+                                    os.path.join(tmpdir, 'output'),
+                                    states=['SC'])
+        mock_sleep.assert_not_called()
+
+    @mock.patch.object(process.logging, 'warning')
+    @mock.patch.object(process, 'get_data')
+    @mock.patch.object(process, 'get_usda_api_key', return_value='mock-api-key')
+    def test_missing_data_key_logs_warning_and_returns_empty(
+            self, mock_key, mock_get_data, mock_warning):
+        """Tests that a JSON payload missing 'data' logs a warning and returns {'data': []}."""
+        mock_get_data.return_value = {'status': 'unexpected'}
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            result = get_survey_state_data(2024, 'SC', tmpdir)
+            self.assertEqual(result, {'data': []})
+            self.assertTrue(
+                any("missing 'data'" in str(call.args[0])
+                    for call in mock_warning.call_args_list),
+                f'Expected warning about missing data key, got: {mock_warning.call_args_list}',
+            )
+
+            # Re-reading the same file in process mode also logs a warning.
+            mock_warning.reset_mock()
+            proc_result = get_survey_state_data(2024,
+                                                'SC',
+                                                tmpdir,
+                                                mode='process')
+            self.assertEqual(proc_result, {'data': []})
+            self.assertTrue(
+                any("missing 'data'" in str(call.args[0])
+                    for call in mock_warning.call_args_list))
+
+            # Normal empty payload {'data': []} should NOT log a warning.
+            mock_warning.reset_mock()
+            mock_get_data.return_value = {'data': []}
+            empty_result = get_survey_state_data(2024, 'NC', tmpdir)
+            self.assertEqual(empty_result, {'data': []})
+            mock_warning.assert_not_called()
+
 
 if __name__ == '__main__':
     absltest.main()

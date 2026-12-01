@@ -158,6 +158,62 @@ def _get_http_session():
     return _HTTP_SESSION
 
 
+_ROW_LIMIT_PATTERNS = (
+    re.compile(
+        r'\bexceeds?\s+(?:the\s+)?limit\s*(?:[:=]|\bof\b|\s)\s*50,?000\b'),
+    re.compile(r'\b(?:row|record)s?\s+limit\b'),
+    re.compile(
+        r'\bexceeds?\s+(?:the\s+)?(?:max(?:imum)?\s+)?(?:50,?000\s+)?(?:row|record)s?\b'
+    ),
+    re.compile(r'\btoo\s+many\s+(?:rows|records)\b'),
+)
+
+_RATE_LIMIT_TOKENS = (
+    'rate limit',
+    'rate-limit',
+    'ratelimit',
+    'too many requests',
+    'throttl',
+)
+
+
+def _extract_error_text(response):
+    """Extracts lowercased error text from a QuickStats error response."""
+    try:
+        err_json = response.json()
+        if isinstance(err_json, dict) and 'error' in err_json:
+            return str(err_json['error']).lower()
+        return str(err_json).lower()
+    except Exception:
+        return str(getattr(response, 'text', '') or '').lower()
+
+
+def _is_row_limit_error(err_text):
+    """Returns True only for QuickStats 50,000-row result limit errors."""
+    lowered = str(err_text or '').lower()
+    if any(tok in lowered for tok in (
+            'rate limit',
+            'rate-limit',
+            'ratelimit',
+            'quota',
+            'api key',
+            'unauthorized',
+            'token',
+            'too many requests',
+            'throttl',
+    )):
+        return False
+    return any(pattern.search(lowered) for pattern in _ROW_LIMIT_PATTERNS)
+
+
+def _is_rate_limit_error(err_text):
+    """Returns True for transient HTTP 400 rate-limiting/throttling errors."""
+    lowered = str(err_text or '').lower()
+    if any(tok in lowered for tok in ('quota', 'invalid', 'unauthorized')):
+        return False
+    return any(tok in lowered for tok in _RATE_LIMIT_TOKENS)
+
+
 def _is_empty_query_400(err_text):
     """Returns True only for benign QuickStats 400 empty-result responses."""
     lowered = str(err_text or '').lower()
@@ -168,6 +224,11 @@ def _is_empty_query_400(err_text):
             'exceed',
             'limit',
             'too many',
+            'quota',
+            'rate limit',
+            'rate-limit',
+            'ratelimit',
+            'throttl',
             'missing',
             'token',
     )):
@@ -177,6 +238,24 @@ def _is_empty_query_400(err_text):
         'invalid query',
         'unsupported query',
     ))
+
+
+def _normalize_data_payload(payload, context):
+    """Validates a QuickStats JSON payload and warns if 'data' is missing or invalid."""
+    if not isinstance(payload, dict) or 'data' not in payload:
+        payload_info = (f"keys={list(payload.keys())}" if isinstance(
+            payload, dict) else f"type={type(payload).__name__}")
+        logging.warning(
+            f"JSON payload missing 'data' key for {context} "
+            f"({_redact_secrets(payload_info)}); treating as empty.")
+        return {'data': []}
+    if not isinstance(payload['data'], list):
+        logging.warning(
+            f"JSON payload has non-list 'data' "
+            f"(type={type(payload['data']).__name__}) for {context}; "
+            f"treating as empty.")
+        return {'data': []}
+    return payload
 
 
 def _write_json_atomic(file_path, payload):
@@ -205,7 +284,7 @@ def _run_partition_task(partition_name, year, svs, input_dir, reuse_existing,
                               reuse_existing=reuse_existing,
                               mode=mode)
         return (partition_name, True, '', False)
-    except QuickStatsClientError as e:
+    except (QuickStatsClientError, QueryLimitExceededError) as e:
         err_msg = _redact_secrets(e)
         logging.error(
             f'Partition {partition_name} failed with non-retryable error for '
@@ -475,10 +554,7 @@ def get_survey_state_data(year,
         logging.info(f"Reading response from file: {response_file}")
         with open(response_file, 'r') as f:
             response = json.load(f)
-        return response if isinstance(response,
-                                      dict) and 'data' in response else {
-                                          'data': []
-                                      }
+        return _normalize_data_payload(response, f"file {response_file}")
 
     if mode in ("", "download"):
         if reuse_existing and os.path.exists(response_file):
@@ -486,7 +562,8 @@ def get_survey_state_data(year,
                 with open(response_file, 'r') as f:
                     cached = json.load(f)
                 if isinstance(cached, dict):
-                    return cached if 'data' in cached else {'data': []}
+                    return _normalize_data_payload(
+                        cached, f"cached file {response_file}")
             except Exception:
                 pass
 
@@ -502,7 +579,9 @@ def get_survey_state_data(year,
             if response is None:
                 raise RuntimeError(
                     f"get_data() returned None for state: {state_alpha}")
-            if len(response.get('data', [])) >= QUICKSTATS_ROW_LIMIT:
+            if (isinstance(response, dict) and
+                    isinstance(response.get('data'), list) and
+                    len(response['data']) >= QUICKSTATS_ROW_LIMIT):
                 raise QueryLimitExceededError(
                     f"State {state_alpha} returned {len(response['data'])} rows "
                     f"(>= {QUICKSTATS_ROW_LIMIT}).")
@@ -510,9 +589,8 @@ def get_survey_state_data(year,
             logging.info(f"Writing response to file: {response_file}")
             _write_json_atomic(response_file, response)
 
-            if 'data' not in response:
-                return {'data': []}
-            return response
+            return _normalize_data_payload(
+                response, f"state {state_alpha} (year {year})")
 
         except QueryLimitExceededError as limit_err:
             logging.warning(
@@ -565,7 +643,9 @@ def _fetch_state_by_counties(year,
                 with open(county_file, 'r') as f:
                     cached = json.load(f)
                 if isinstance(cached, dict):
-                    combined_rows.extend(cached.get('data', []))
+                    combined_rows.extend(
+                        _normalize_data_payload(
+                            cached, f"cached file {county_file}")['data'])
                     continue
             except Exception:
                 pass
@@ -583,8 +663,32 @@ def _fetch_state_by_counties(year,
             if resp is None:
                 raise RuntimeError(
                     f"get_data() returned None for {state_alpha}/{county}")
+            if (isinstance(resp, dict) and
+                    isinstance(resp.get('data'), list) and
+                    len(resp['data']) >= QUICKSTATS_ROW_LIMIT):
+                raise QueryLimitExceededError(
+                    f"County {state_alpha}/{county} returned "
+                    f"{len(resp['data'])} rows (>= {QUICKSTATS_ROW_LIMIT}).")
             _write_json_atomic(county_file, resp)
-            combined_rows.extend(resp.get('data', []))
+            normalized = _normalize_data_payload(
+                resp, f"county {state_alpha}/{county} (year {year})")
+            combined_rows.extend(normalized['data'])
+        except QueryLimitExceededError as limit_err:
+            logging.warning(
+                f"{limit_err} Falling back to commodity-level queries for "
+                f"county {state_alpha}/{county}.")
+            try:
+                county_resp = _fetch_county_by_commodities(
+                    year,
+                    state_alpha,
+                    county,
+                    input_dir,
+                    reuse_existing=reuse_existing)
+                combined_rows.extend(county_resp.get('data', []))
+            except (QuickStatsClientError, QueryLimitExceededError):
+                raise
+            except Exception as e:
+                failed_counties.append((county, _redact_secrets(e)))
         except QuickStatsClientError:
             raise
         except Exception as e:
@@ -595,6 +699,80 @@ def _fetch_state_by_counties(year,
         raise RuntimeError(
             f"Failed {len(failed_counties)}/{len(counties)} counties in state "
             f"{state_alpha}: {sample}")
+
+    return {'data': combined_rows}
+
+
+def _fetch_county_by_commodities(year,
+                                 state_alpha,
+                                 county,
+                                 input_dir,
+                                 reuse_existing=False):
+    """Fallback when a single county's COUNTY survey rows exceed QuickStats' 50,000-row cap."""
+    commodities = get_param_values('commodity_desc',
+                                   source_desc='SURVEY',
+                                   agg_level_desc='COUNTY',
+                                   year=year,
+                                   state_alpha=state_alpha,
+                                   county_name=county)
+    if not commodities:
+        raise RuntimeError(
+            f"Commodity fallback returned no commodities for county "
+            f"{state_alpha}/{county} (year {year}).")
+
+    combined_rows = []
+    failed_commodities = []
+    for commodity in commodities:
+        partition_key = (f"{state_alpha}_{_sanitize_filename(county)}"
+                         f"__commodity_{_sanitize_filename(commodity)}")
+        commodity_file = get_response_file_path(input_dir, year, partition_key)
+        if reuse_existing and os.path.exists(commodity_file):
+            try:
+                with open(commodity_file, 'r') as f:
+                    cached = json.load(f)
+                if isinstance(cached, dict):
+                    combined_rows.extend(
+                        _normalize_data_payload(
+                            cached, f"cached file {commodity_file}")['data'])
+                    continue
+            except Exception:
+                pass
+
+        params = {
+            'key': get_usda_api_key(),
+            'source_desc': 'SURVEY',
+            'agg_level_desc': 'COUNTY',
+            'year': year,
+            'state_alpha': state_alpha,
+            'county_name': county,
+            'commodity_desc': commodity,
+        }
+        try:
+            resp = get_data(params)
+            if resp is None:
+                raise RuntimeError(f"get_data() returned None for "
+                                   f"{state_alpha}/{county}/{commodity}")
+            if (isinstance(resp, dict) and
+                    isinstance(resp.get('data'), list) and
+                    len(resp['data']) >= QUICKSTATS_ROW_LIMIT):
+                raise QueryLimitExceededError(
+                    f"Commodity {state_alpha}/{county}/{commodity} returned "
+                    f"{len(resp['data'])} rows (>= {QUICKSTATS_ROW_LIMIT}).")
+            _write_json_atomic(commodity_file, resp)
+            normalized = _normalize_data_payload(
+                resp,
+                f"commodity {state_alpha}/{county}/{commodity} (year {year})")
+            combined_rows.extend(normalized['data'])
+        except (QuickStatsClientError, QueryLimitExceededError):
+            raise
+        except Exception as e:
+            failed_commodities.append((commodity, _redact_secrets(e)))
+
+    if failed_commodities:
+        sample = ', '.join(f"{c} ({err})" for c, err in failed_commodities[:3])
+        raise RuntimeError(
+            f"Failed {len(failed_commodities)}/{len(commodities)} commodities "
+            f"in county {state_alpha}/{county}: {sample}")
 
     return {'data': combined_rows}
 
@@ -621,7 +799,8 @@ def get_survey_county_data(year, county, input_dir):
                 logging.info(f"Reading response from file: {response_file}")
                 with open(response_file, 'r') as f:
                     response = json.load(f)
-                return response
+                return _normalize_data_payload(response,
+                                               f"file {response_file}")
             else:
                 logging.warning(f"Response file not found: {response_file}")
                 return {'data': []}
@@ -651,12 +830,8 @@ def get_survey_county_data(year, county, input_dir):
             _write_json_atomic(response_file, response)
             logging.info(f"Writing response to file: {response_file}")
 
-            if 'data' not in response:
-                logging.info(f"No api records found for county: {county}")
-                return {'data': []}
-
-            # Return the valid response here
-            return response
+            return _normalize_data_payload(response,
+                                           f"county {county} (year {year})")
 
         except Exception as e:
             logging.error(
@@ -712,18 +887,20 @@ def get_data(params):
                 f"API returned 413 Payload Too Large for query: {safe_params}")
 
         if response.status_code == 400:
-            err_text = ''
-            try:
-                err_json = response.json()
-                err_text = str(err_json.get("error", "")).lower()
-            except Exception:
-                err_text = str(response.text or "").lower()
+            err_text = _extract_error_text(response)
 
-            if ("exceed" in err_text or "limit" in err_text or
-                    "too many" in err_text):
+            if _is_row_limit_error(err_text):
                 raise QueryLimitExceededError(
                     f"Query exceeded QuickStats limit for {safe_params}: "
-                    f"{_redact_secrets(response.text)}")
+                    f"{_redact_secrets(getattr(response, 'text', ''))}")
+
+            if _is_rate_limit_error(err_text):
+                redacted_body = _redact_secrets(getattr(response, 'text', ''))
+                logging.warning(
+                    f"API returned 400 rate-limit error for {safe_params}: "
+                    f"{redacted_body}. Retrying...")
+                raise requests.exceptions.RequestException(
+                    f"Status 400 rate limit error: {redacted_body}")
 
             if _is_empty_query_400(err_text):
                 logging.info(f"No records found for query: {safe_params}")
@@ -782,12 +959,14 @@ def _fetch_param_values_json(params):
                                        params=params,
                                        timeout=REQUEST_TIMEOUT)
         if resp.status_code == 400:
-            err_text = ''
-            try:
-                err_json = resp.json()
-                err_text = str(err_json.get("error", "")).lower()
-            except Exception:
-                err_text = str(resp.text or "").lower()
+            err_text = _extract_error_text(resp)
+            if _is_rate_limit_error(err_text):
+                redacted_body = _redact_secrets(getattr(resp, 'text', ''))
+                logging.warning(
+                    f"API returned 400 rate-limit error fetching param values "
+                    f"for {safe_params}: {redacted_body}. Retrying...")
+                raise requests.exceptions.RequestException(
+                    f"Status 400 rate limit error: {redacted_body}")
             if _is_empty_query_400(err_text):
                 request_times.append(time.time())
                 return {}
