@@ -305,6 +305,64 @@ class StatVarTestRunnerTest(unittest.TestCase):
         # Configs in the test override the defaults.
         self.assertIs(processor_config['recon_lookup_api'], True)
 
+    def test_config_override_and_non_file_args_moved_to_config(self):
+        self._write_file(
+            'metadata.csv',
+            'parameter,value\n'
+            'header_rows,1\n'
+            'log_every_n,10\n'
+            'reconcile_nodes,1\n',
+        )
+        self._write_file('test_data/input.csv', 'col1,col2\na,1\n')
+        config_path = self._write_file(
+            'test_config.json',
+            json.dumps([{
+                'test_name': 'override_test',
+                'statvar_processor_args': {
+                    'config_file': 'metadata.csv',
+                    'pv_map': 'pvmap.csv',
+                    'input_data': 'test_data/input.csv',
+                    'log_every_n': 50,
+                    'header_rows': 2,
+                },
+                'statvar_processor_config_override': {
+                    'header_rows': 3,
+                    'reconcile_nodes': True,
+                },
+            }]),
+        )
+        runner = stat_var_test_runner.StatVarProcessorTestRunner(
+            test_config_file=config_path)
+
+        captured = {}
+
+        def fake_run_script(**kwargs):
+            captured.update(kwargs)
+            return {'returncode': 0}
+
+        with mock.patch.object(stat_var_test_runner,
+                               'run_script',
+                               side_effect=fake_run_script):
+            runner.run_statvar_processor(runner.get_config()[0])
+
+        args = captured['args']
+        # Non-file args were moved out of CLI flags into the merged config.
+        self.assertFalse(any(a.startswith('--log_every_n=') for a in args))
+        self.assertFalse(any(a.startswith('--header_rows=') for a in args))
+        # File args remain on the CLI.
+        self.assertTrue(any(a.startswith('--pv_map=') for a in args))
+        self.assertTrue(any(a.startswith('--input_data=') for a in args))
+
+        config_file = [a for a in args if a.startswith('--config_file=')
+                      ][0].split('=', 1)[1]
+        with open(config_file) as f:
+            processor_config = ast.literal_eval(f.read())
+        self.assertEqual(processor_config['log_every_n'], 50)
+        # statvar_processor_config_override takes precedence over config_file,
+        # defaults, and moved args.
+        self.assertEqual(processor_config['header_rows'], 3)
+        self.assertIs(processor_config['reconcile_nodes'], True)
+
     def test_write_processor_config_parses_dict_string(self):
         runner = stat_var_test_runner.StatVarProcessorTestRunner(
             test_config={'test_name': 'dict_config_test'})

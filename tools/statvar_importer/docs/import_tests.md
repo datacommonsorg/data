@@ -175,7 +175,7 @@ Each entry has these keys:
 | `test_name`                 | Yes      | Name of the test and of its output folder. Use letters, digits, and underscores.                                      |
 | `statvar_processor_args`    | Yes      | Command line flags of the processor; see [Processor arguments](#processor-arguments).                                 |
 | `statvar_processor_outputs` | Yes      | Output files to compare; see [Outputs](#outputs).                                                                     |
-| `statvar_processor_config`  | No       | Processor settings that replace the test defaults; see [Processor settings for tests](#processor-settings-for-tests). |
+| `statvar_processor_config_override` | No       | Processor settings that override `config_file` and test defaults; see [Processor settings for tests](#processor-settings-for-tests). |
 | `expected_error_counters`   | No       | Error counters that the test allows; see [Error counters](#error-counters).                                           |
 | `env_file`                  | No       | File with environment variables for the processor.                                                                    |
 
@@ -333,7 +333,8 @@ false, whatever the import's config file has:
 | -------------------------- | --------------------------------------------------------------------------------- |
 | `reconcile_nodes`          | `false`: keeps generated nodes as they are, without a schema lookup.              |
 | `recon_lookup_api`         | `false`: skips the API lookup for replaced schema.                                |
-| `resolve_places`           | `false`: resolves places only with the import's `places_resolved_csv`.            |
+| `resolve_places`            | `false`: resolves places only with the import's `places_resolved_csv`.                 |
+| `place_resolver_local_only` | `true`: blocks all external API calls in `PlaceResolver` and uses only local files.    |
 | `output_only_new_statvars` | `false`: writes every generated StatVar to `_stat_vars.mcf`, without an API call. |
 | `generate_schema_mcf`      | `false`: writes no schema MCF.                                                    |
 | `check_url`                | `false`: skips live HTTP checks on URLs in StatVars.                              |
@@ -344,10 +345,12 @@ the processor's environment, and copies input files (including
 `places_resolved_csv`) into a temporary directory so committed files are never
 modified in place.
 
-To turn a setting back on for one test, set it in `statvar_processor_config`:
+To override a setting from `config_file` or the test defaults for one test, set
+it in `statvar_processor_config_override` (non-file flags placed in
+`statvar_processor_args` are also moved into the merged config override):
 
 ```json
-"statvar_processor_config": {
+"statvar_processor_config_override": {
   "reconcile_nodes": true
 }
 ```
@@ -381,8 +384,6 @@ with Git LFS, and nobody has checked that the CI checkout fetches them.
   [Existing StatVars](#existing-statvars) is a copy made when the test was
   created. A test doesn't show a StatVar that Data Commons added or renamed
   later.
-- **API lookups.** If an import sets `place_type` or `places_within` alongside
-  `places_resolved_csv`, `PlaceResolver.filter_by_pvs()` may still query the
-  Data Commons API (falling back to the default test key). If a test fails with
-  `429 Too Many Requests` or a network error, report the lookup instead of
-  adding an API key.
+- **API lookups.** If a test fails with `429 Too Many Requests` or a network
+  error (for example, from `schemaless: true` schema checks), report the lookup
+  instead of adding an API key.

@@ -23,12 +23,13 @@ settings with each invocation as a dictionary with the following sections:
   test_name: name of the test for logs
   env_file: a file with environment variables such as API keys
   statvar_processor_args: dictionary with the command line arguments
-    for statvar processor configs.
-  statvar_processor_config: (optional) dictionary of statvar processor
-    configs for the test, such as 'reconcile_nodes'. Unlike command line
-    arguments, these override the configs in the import's config_file. They
-    also override the default configs for tests in
-    _DEFAULT_TEST_PROCESSOR_CONFIG.
+    for statvar processor configs. File arguments are passed on the command
+    line (with input files copied into the test temp dir); non-file flags are
+    moved into the merged config override file.
+  statvar_processor_config_override: (optional) dictionary of statvar processor
+    configs for the test, such as 'reconcile_nodes', that override the options
+    in the import's config_file and _DEFAULT_TEST_PROCESSOR_CONFIG.
+    ('statvar_processor_config' is also supported as an alias.)
   expected_error_counters: (optional) list of error counters of the statvar
     processor that are expected for the test, such as 'error-unresolved-place'.
     A test fails if the statvar processor has any other error counter.
@@ -57,8 +58,8 @@ Example:
       "existing_statvar_mcf": "gs://datcom-imports-test/Test_Import/statvars.mcf",
     },
 
-    # Statvar processor configs for the test that override the defaults
-    "statvar_processor_config": {
+    # Statvar processor configs for the test that override config_file/defaults
+    "statvar_processor_config_override": {
       "reconcile_nodes": true,
     },
 
@@ -121,6 +122,17 @@ _INPUT_FILE_ARGS = (
     'statvar_dcid_remap_csv',
 )
 
+# Command-line file/path arguments kept on the processor command line. Any
+# other flags in statvar_processor_args are moved into the merged config
+# override file so they override the import's config_file.
+_CLI_FILE_ARGS = set(_INPUT_FILE_ARGS) | {
+    'pv_map',
+    'config_file',
+    'output_path',
+    'output_counters',
+    'intermediate_dir',
+}
+
 # Number of trailing lines from child stderr/stdout included on non-zero exit.
 _FAILURE_LOG_TAIL_LINES = 50
 
@@ -142,6 +154,9 @@ _DEFAULT_TEST_PROCESSOR_CONFIG = {
     # Don't resolve places with APIs. The statvar processor still resolves
     # places with the test's places_resolved_csv, if any.
     'resolve_places': False,
+    # Block all external API calls in PlaceResolver and only use local files
+    # (such as places_resolved_csv and places_csv).
+    'place_resolver_local_only': True,
     # Don't look up generated statvars in the DC API to drop existing ones.
     # The statvar MCF output has all statvars instead of only the new ones.
     'output_only_new_statvars': False,
@@ -418,12 +433,22 @@ class StatVarProcessorTestRunner:
             os.makedirs(args_dict['intermediate_dir'], exist_ok=True)
             env_dict.setdefault('TMPDIR', args_dict['intermediate_dir'])
 
-        # Apply the default statvar processor configs for tests and any
-        # overrides for the test over the import's config file. Also set
-        # output_counters and intermediate_dir in the merged config so an
-        # import's config_file cannot override temp paths.
+        # Move non-file flags from statvar_processor_args into the config
+        # override so they are not shadowed by the import's config_file.
+        cli_config_overrides = {}
+        for arg in list(args_dict.keys()):
+            if arg not in _CLI_FILE_ARGS:
+                cli_config_overrides[arg] = args_dict.pop(arg)
+
+        # Apply the default statvar processor configs for tests, moved non-file
+        # args, and any test config overrides over the import's config file.
+        # Also set output_counters and intermediate_dir in the merged config so
+        # an import's config_file cannot override temp paths.
         processor_config = dict(_DEFAULT_TEST_PROCESSOR_CONFIG)
+        processor_config.update(cli_config_overrides)
         processor_config.update(config.get('statvar_processor_config', {}))
+        processor_config.update(
+            config.get('statvar_processor_config_override', {}))
         processor_config['output_counters'] = args_dict['output_counters']
         processor_config['intermediate_dir'] = args_dict['intermediate_dir']
         try:

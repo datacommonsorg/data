@@ -124,6 +124,11 @@ flags.DEFINE_string(
 flags.DEFINE_list('place_type', [], 'List of places types for name reoslution.')
 flags.DEFINE_list('places_within', [],
                   'List of places types for name reoslution.')
+flags.DEFINE_bool(
+    'place_resolver_local_only',
+    False,
+    'Block external API calls in PlaceResolver and only use local files.',
+)
 flags.DEFINE_string(
     'statvar_dcid_remap_csv',
     '',
@@ -389,6 +394,8 @@ def get_default_config() -> dict:
             _FLAGS.place_type,
         'places_within':
             _FLAGS.places_within,
+        'place_resolver_local_only':
+            _FLAGS.place_resolver_local_only,
 
         # Filter settings
         'filter_data_min_value':
