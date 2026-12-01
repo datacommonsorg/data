@@ -182,6 +182,9 @@ class StatVarTestRunnerTest(unittest.TestCase):
                          'MISSING_ACTUAL')
 
     def test_run_statvar_processor_uses_temp_dir_and_no_quotes(self):
+        self._write_file('metadata.csv', 'parameter,value\nheader_rows,1\n')
+        self._write_file('test_data/input.csv', 'col1,col2\na,1\n')
+        self._write_file('places.csv', 'name,dcid\nUSA,country/USA\n')
         config_path = self._write_file(
             'test_config.json',
             json.dumps([{
@@ -189,6 +192,7 @@ class StatVarTestRunnerTest(unittest.TestCase):
                 'statvar_processor_args': {
                     'config_file': 'metadata.csv',
                     'input_data': 'test_data/input.csv',
+                    'places_resolved_csv': 'places.csv',
                     'output_path': 'output/sample_output',
                 },
             }]),
@@ -210,15 +214,23 @@ class StatVarTestRunnerTest(unittest.TestCase):
         args = captured['args']
         output_path_args = [a for a in args if a.startswith('--output_path=')]
         counters_args = [a for a in args if a.startswith('--output_counters=')]
+        input_args = [a for a in args if a.startswith('--input_data=')]
+        places_args = [
+            a for a in args if a.startswith('--places_resolved_csv=')
+        ]
         self.assertEqual(len(output_path_args), 1)
         self.assertEqual(len(counters_args), 1)
         self.assertNotIn('"', output_path_args[0])
         self.assertNotIn('"', counters_args[0])
         self.assertTrue(output_path_args[0].startswith(
             f'--output_path={runner._temp_dir_name}'))
-        self.assertIn('sample_import_v1_0', status['test_dir'])
+        self.assertIn('0_sample_import_v1_0', status['test_dir'])
         self.assertTrue(counters_args[0].startswith(
             f'--output_counters={runner._temp_dir_name}'))
+        self.assertTrue(
+            input_args[0].startswith(f'--input_data={runner._temp_dir_name}'))
+        self.assertTrue(places_args[0].startswith(
+            f'--places_resolved_csv={runner._temp_dir_name}'))
         self.assertTrue(status['output_dir'].startswith(runner._temp_dir_name))
         self.assertEqual(captured['cwd'], os.path.realpath(self._test_dir))
 
@@ -230,7 +242,10 @@ class StatVarTestRunnerTest(unittest.TestCase):
         self.assertEqual(len(intermediate_args), 1)
         self.assertTrue(intermediate_args[0].startswith(
             f'--intermediate_dir={runner._temp_dir_name}'))
-        self.assertEqual(captured['unset_env'], ['DC_API_KEY', 'MAPS_API_KEY'])
+        self.assertEqual(captured['unset_env'],
+                         ['DC_API_KEY', 'MAPS_API_KEY', 'GOOGLE_GENAI_KEY'])
+        self.assertTrue(captured['env'].get('TMPDIR', '').startswith(
+            runner._temp_dir_name))
 
     def test_run_statvar_processor_applies_default_test_configs(self):
         self._write_file(
@@ -280,6 +295,13 @@ class StatVarTestRunnerTest(unittest.TestCase):
         self.assertIs(processor_config['resolve_places'], False)
         self.assertIs(processor_config['output_only_new_statvars'], False)
         self.assertIs(processor_config['generate_schema_mcf'], False)
+        self.assertIs(processor_config['check_url'], False)
+        self.assertEqual(processor_config['parallelism'], 0)
+        # Temp paths are enforced in the merged processor config too.
+        self.assertTrue(processor_config['output_counters'].startswith(
+            runner._temp_dir_name))
+        self.assertTrue(processor_config['intermediate_dir'].startswith(
+            runner._temp_dir_name))
         # Configs in the test override the defaults.
         self.assertIs(processor_config['recon_lookup_api'], True)
 
@@ -307,6 +329,8 @@ class StatVarTestRunnerTest(unittest.TestCase):
             '"1:process_input_input-rows-processed",141\n'
             '"2:prepare_output_error-duplicate-statvars",0\n'
             '"error-svobs-missing-property",2\n'
+            '"error_generating_statvar_dcid_foo",1\n'
+            '"num-rows-my_error-file.csv",10\n'
             '"warning-missing-property-key",48792\n'
             '"dropped-svobs-unresolved-place",5\n'
             '"1:process_input_dropped-svobs-unresolved-date",4\n'
@@ -316,14 +340,16 @@ class StatVarTestRunnerTest(unittest.TestCase):
             stat_var_test_runner.get_error_counters(counters_file), {
                 '1:process_input_error-unresolved-place': 3,
                 'error-svobs-missing-property': 2,
+                'error_generating_statvar_dcid_foo': 1,
                 'dropped-svobs-unresolved-place': 5,
             })
         # Expected error counters are ignored.
         self.assertEqual(
-            stat_var_test_runner.get_error_counters(
-                counters_file,
-                ['error-unresolved-place', 'dropped-svobs-unresolved-place']),
-            {'error-svobs-missing-property': 2})
+            stat_var_test_runner.get_error_counters(counters_file, [
+                'error-unresolved-place',
+                'dropped-svobs-unresolved-place',
+                'error_generating_statvar_dcid_foo',
+            ]), {'error-svobs-missing-property': 2})
         # A counters file that doesn't exist has no error counters.
         self.assertEqual(
             stat_var_test_runner.get_error_counters(
@@ -338,15 +364,26 @@ class StatVarTestRunnerTest(unittest.TestCase):
                          {'error-unresolved-place': 1})
 
     def test_run_tests_fails_on_error_counters(self):
+        expected = self._write_file(
+            'expected.csv',
+            'observationAbout,variableMeasured,observationDate,value\n'
+            'country/ARE,Count_Person,2000,100\n',
+        )
         test_config = {
-            'test_name': 'error_test',
+            'test_name':
+                'error_test',
             'statvar_processor_args': {
                 'output_path': 'output/res',
             },
+            'statvar_processor_outputs': [{
+                'output_name': 'csv_out',
+                'output_file': 'output/res.csv',
+                'expected_output_file': expected,
+            }],
         }
 
         def fake_run_script(**kwargs):
-            # Save counters with an error as the statvar processor does.
+            # Save counters with an error and matching output.
             counters_arg = [
                 a for a in kwargs['args'] if a.startswith('--output_counters=')
             ][0]
@@ -355,6 +392,9 @@ class StatVarTestRunnerTest(unittest.TestCase):
             with open(counters_file, 'w') as f:
                 f.write('"key","value"\n'
                         '"1:process_input_error-unresolved-place",3\n')
+            with open(expected) as src, open(
+                    os.path.join(kwargs['output_dir'], 'res.csv'), 'w') as dst:
+                dst.write(src.read())
             return {'returncode': 0}
 
         with mock.patch.object(stat_var_test_runner,
@@ -457,6 +497,9 @@ class StatVarTestRunnerTest(unittest.TestCase):
                 with open(expected) as src, open(
                         os.path.join(out_dir, 'res.csv'), 'w') as dst:
                     dst.write(src.read())
+                with open(os.path.join(out_dir, 'statvar_counters.csv'),
+                          'w') as f:
+                    f.write('"key","value"\n"output-svobs-csv-rows",1\n')
                 return {'returncode': 0}
 
             with mock.patch.object(stat_var_test_runner,
@@ -544,6 +587,87 @@ class StatVarTestRunnerTest(unittest.TestCase):
                          {'JSON_KEY': 'json_val'})
         self.assertEqual(stat_var_test_runner.get_env_dict(env_csv),
                          {'CSV_KEY': 'csv_val'})
+
+    def test_validation_and_edge_cases(self):
+        # Missing test_config_file raises FileNotFoundError.
+        with self.assertRaises(FileNotFoundError):
+            stat_var_test_runner.StatVarProcessorTestRunner(
+                test_config_file=os.path.join(self._test_dir, 'missing.json'))
+
+        # Empty config fails instead of silently passing.
+        empty_runner = stat_var_test_runner.StatVarProcessorTestRunner()
+        self.assertEqual(empty_runner.run_tests()['status'], 'FAIL')
+
+        # Missing config_file fails the test instead of warning.
+        bad_cfg_runner = stat_var_test_runner.StatVarProcessorTestRunner(
+            test_config={
+                'test_name':
+                    'bad_cfg',
+                'statvar_processor_args': {
+                    'config_file': 'does_not_exist.csv',
+                },
+                'statvar_processor_outputs': [{
+                    'output_file': 'a.csv',
+                    'expected_output_file': 'b.csv',
+                }],
+            })
+        res = bad_cfg_runner.run_tests()
+        self.assertEqual(res['status'], 'FAIL')
+        self.assertIn('does_not_exist.csv', res['bad_cfg']['error'])
+
+        # Reserved test_name fails.
+        dup_runner = stat_var_test_runner.StatVarProcessorTestRunner(
+            test_config=[{
+                'test_name': 'status',
+            }])
+        self.assertEqual(dup_runner.run_tests()['status'], 'FAIL')
+
+        # Missing outputs fails instead of silently passing.
+        no_out_runner = stat_var_test_runner.StatVarProcessorTestRunner(
+            test_config={'test_name': 'no_outputs'})
+
+        def fake_ok(**kwargs):
+            counters_arg = [
+                a for a in kwargs['args'] if a.startswith('--output_counters=')
+            ][0]
+            counters_file = counters_arg.split('=', 1)[1]
+            os.makedirs(os.path.dirname(counters_file), exist_ok=True)
+            with open(counters_file, 'w') as f:
+                f.write('"key","value"\n')
+            return {'returncode': 0}
+
+        with mock.patch.object(stat_var_test_runner,
+                               'run_script',
+                               side_effect=fake_ok):
+            res = no_out_runner.run_tests()
+        self.assertEqual(res['status'], 'FAIL')
+        self.assertIn('No statvar_processor_outputs',
+                      res['no_outputs']['error'])
+
+    def test_run_script_logs_env_keys_only_and_captures_stderr_tail_on_failure(
+            self):
+        script_path = self._write_file(
+            'fail_script.py',
+            'import sys\nprint("boom_trace", file=sys.stderr)\nsys.exit(2)\n',
+        )
+        log_dir = os.path.join(self._test_dir, 'fail_logs')
+        with mock.patch.object(stat_var_test_runner.logging,
+                               'info') as mock_info:
+            status = stat_var_test_runner.run_script(
+                interpreter='',
+                script=script_path,
+                args=[],
+                cwd=self._test_dir,
+                env={'DC_API_KEY': 'SUPER_SECRET_VALUE'},
+                output_dir=self._test_dir,
+                log_dir=log_dir,
+                quiet=True,
+            )
+        self.assertEqual(status['returncode'], 2)
+        self.assertIn('boom_trace', status.get('stderr_tail', ''))
+        logged = ' '.join(str(c.args[0]) for c in mock_info.call_args_list)
+        self.assertIn('DC_API_KEY', logged)
+        self.assertNotIn('SUPER_SECRET_VALUE', logged)
 
 
 if __name__ == '__main__':

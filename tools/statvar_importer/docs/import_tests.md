@@ -65,7 +65,9 @@ Follow these steps. Each step ends with a check that tells you it is done:
 
    If `test_data/` has older expected files with other names, delete them.
    Keep the names of the copied files: the TMCF has the name of the output
-   file in it.
+   file in it. Before committing any checked-in file, strip local workstation
+   paths or machine-specific references (such as the `# Auto generated using
+   command: ...` first line of generated `.mcf` files).
 
    *Done when* every `expected_output_file` in the test config exists.
 
@@ -233,12 +235,19 @@ the test input produces:
    The run needs read access to the bucket. Without access, it fails with
    `403 Forbidden`.
 
-1. Copy the StatVar MCF into `test_data/`:
+1. Copy the StatVar MCF into `test_data/` and strip its `# Auto generated
+   using command: ...` first line (and any other local paths) before
+   committing:
 
    ```bash
    cp /tmp/<output>_existing/<output>_stat_vars.mcf \
      $DATA_ROOT/<import-dir>/test_data/existing_stat_vars.mcf
    ```
+
+   If the import's `--config_file` explicitly sets `output_only_new_statvars`,
+   it overrides the CLI flag during this manual run; temporarily remove or set
+   it to `false` to write all StatVars. (During automated test runs, the test
+   runner enforces `output_only_new_statvars: false` in the merged config.)
 
 1. Set the file in `statvar_processor_args` of the test config:
 
@@ -264,10 +273,14 @@ expected file:
 Compare the CSV, the TMCF, and the StatVar MCF. The comparison reads each file
 as a set of nodes and ignores comments and the order of nodes and properties.
 
-Set `"fingerprint_dcid": 1` in the `diff_config` of a CSV output. The
-comparison then pairs each row with the expected row that has the same
-properties other than `value`. Without the setting, it pairs rows by row
-number, and the test fails when the row order changes.
+For `StatVarObservation` outputs (including SVObs CSVs), the diff tool enables
+`fingerprint_dcid` automatically when it is not specified, pairing each row
+with the expected row that has the same properties other than `value` so row
+order changes don't fail the test. You can still set `"fingerprint_dcid": 1`
+explicitly on a CSV output, or `"fingerprint_dcid": 0` to compare by row
+number. Do **not** enable `fingerprint_dcid` on `_stat_vars.mcf`, `.tmcf`, or
+entity CSVs with a `dcid` column, because `fingerprint_dcid` ignores `Node` and
+`dcid` during comparison.
 
 To ignore a property, list it in `"ignore_property"`. `diff_mcf_files()` in
 [`mcf_diff.py`](../mcf_diff.py) lists the other settings.
@@ -316,17 +329,20 @@ A test runs the processor without lookups in the Data Commons API, so that the
 result is the same on every run. The test sets these processor settings to
 false, whatever the import's config file has:
 
-| Setting                    | Effect of false in a test                                                         |
+| Setting                    | Effect in a test                                                                  |
 | -------------------------- | --------------------------------------------------------------------------------- |
-| `reconcile_nodes`          | Keeps generated nodes as they are, without a schema lookup.                       |
-| `recon_lookup_api`         | Skips the API lookup for replaced schema.                                         |
-| `resolve_places`           | Resolves places only with the import's `places_resolved_csv`.                     |
-| `output_only_new_statvars` | Writes every generated StatVar to `_stat_vars.mcf`, without an API lookup.        |
-| `generate_schema_mcf`      | Writes no schema MCF.                                                             |
+| `reconcile_nodes`          | `false`: keeps generated nodes as they are, without a schema lookup.              |
+| `recon_lookup_api`         | `false`: skips the API lookup for replaced schema.                                |
+| `resolve_places`           | `false`: resolves places only with the import's `places_resolved_csv`.            |
+| `output_only_new_statvars` | `false`: writes every generated StatVar to `_stat_vars.mcf`, without an API call. |
+| `generate_schema_mcf`      | `false`: writes no schema MCF.                                                    |
+| `check_url`                | `false`: skips live HTTP checks on URLs in StatVars.                              |
+| `parallelism`              | `0`: runs single-process; `statvar_imports_test.py` parallelizes across imports.  |
 
-The test also removes `DC_API_KEY` and `MAPS_API_KEY` from the processor's
-environment. The processor then leaves a place that isn't in
-`places_resolved_csv` unresolved.
+The test also removes `DC_API_KEY`, `MAPS_API_KEY`, and `GOOGLE_GENAI_KEY` from
+the processor's environment, and copies input files (including
+`places_resolved_csv`) into a temporary directory so committed files are never
+modified in place.
 
 To turn a setting back on for one test, set it in `statvar_processor_config`:
 
@@ -365,8 +381,8 @@ with Git LFS, and nobody has checked that the CI checkout fetches them.
   [Existing StatVars](#existing-statvars) is a copy made when the test was
   created. A test doesn't show a StatVar that Data Commons added or renamed
   later.
-- **API lookups.** The settings in
-  [Processor settings for tests](#processor-settings-for-tests) were checked on
-  one import. If a test fails with `429 Too Many Requests` or a network error,
-  the processor reached a lookup that those settings don't turn off. Report the
-  lookup instead of adding an API key.
+- **API lookups.** If an import sets `place_type` or `places_within` alongside
+  `places_resolved_csv`, `PlaceResolver.filter_by_pvs()` may still query the
+  Data Commons API (falling back to the default test key). If a test fails with
+  `429 Too Many Requests` or a network error, report the lookup instead of
+  adding an API key.

@@ -21,6 +21,11 @@
                 "output_name": "UAE_population_output_tmcf",
                 "output_file": "output/uae_population_output.tmcf",
                 "expected_output_file": "test_data/uae_population_output.tmcf"
+            },
+            {
+                "output_name": "UAE_population_output_stat_vars",
+                "output_file": "output/uae_population_output_stat_vars.mcf",
+                "expected_output_file": "test_data/uae_population_output_stat_vars.mcf"
             }
         ]
     }

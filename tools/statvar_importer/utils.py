@@ -363,6 +363,7 @@ def shard_csv_data(
     column: Optional[str] = None,
     prefix_len: int = sys.maxsize,
     keep_existing_files: bool = True,
+    output_dir: Optional[str] = None,
 ) -> List[str]:
     """Shards one or more CSV files into multiple smaller CSV files based on the unique values in a specified column.
 
@@ -407,7 +408,11 @@ def shard_csv_data(
     # Get unique shard prefix values from column.
     shards = list(
         sorted(set([str(x)[:prefix_len] for x in df[column].unique()])))
-    if file_util.file_is_local(file):
+    if output_dir and file_util.file_is_local(output_dir):
+        os.makedirs(output_dir, exist_ok=True)
+        file_prefix = os.path.join(output_dir,
+                                   os.path.splitext(os.path.basename(file))[0])
+    elif file_util.file_is_local(file):
         (file_prefix, file_ext) = os.path.splitext(file)
     else:
         fd, file_prefix = tempfile.mkstemp()
@@ -572,5 +577,6 @@ def prepare_input_data(config: Dict) -> List[str]:
             shard_column,
             config.get('shard_prefix_length', sys.maxsize),
             True,
+            output_dir=intermediate_dir or None,
         )
     return input_files

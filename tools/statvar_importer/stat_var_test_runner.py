@@ -32,8 +32,8 @@ settings with each invocation as a dictionary with the following sections:
   expected_error_counters: (optional) list of error counters of the statvar
     processor that are expected for the test, such as 'error-unresolved-place'.
     A test fails if the statvar processor has any other error counter.
-  expected_outputs:
-    A dictionary of expected output files mapped to output files.
+  statvar_processor_outputs:
+    A list of expected output files mapped to output files.
 
   All file references are releative to the import folder with the
   test config.
@@ -105,12 +105,30 @@ from mcf_file_util import get_value_list
 _FLAGS = flags.FLAGS
 
 # Environment variables with API keys removed for the statvar processor.
-_API_KEY_ENV_VARS = ['DC_API_KEY', 'MAPS_API_KEY']
+_API_KEY_ENV_VARS = ['DC_API_KEY', 'MAPS_API_KEY', 'GOOGLE_GENAI_KEY']
 
-# Statvar processor counters that fail a test, as the start of the counter
-# name after the prefix for the processing stage. A source string or place
-# that is dropped on purpose should be mapped to '#ignore' in the PV map.
-_ERROR_COUNTER_PREFIXES = ['error-', 'dropped-svobs-unresolved-place']
+# Keys reserved for top-level metadata in the run_tests() result dictionary.
+_RESERVED_TEST_NAMES = {'status', 'temp_dir', 'error'}
+
+# Statvar processor input file flags copied into test_dir before running so
+# committed files in the import folder or test_data/ cannot be modified in place.
+_INPUT_FILE_ARGS = (
+    'input_data',
+    'places_resolved_csv',
+    'places_csv',
+    'existing_statvar_mcf',
+    'existing_schema_mcf',
+    'statvar_dcid_remap_csv',
+)
+
+# Number of trailing lines from child stderr/stdout included on non-zero exit.
+_FAILURE_LOG_TAIL_LINES = 50
+
+# Statvar processor counters that fail a test, optionally preceded by a stage
+# prefix such as '1:process_input_'. A source string or place that is dropped
+# on purpose should be mapped to '#ignore' in the PV map.
+_ERROR_COUNTER_RE = re.compile(
+    r'^(?:\d+:[a-z0-9_]+_)?(error[-_].*|dropped-svobs-unresolved-place)$')
 
 # Default statvar processor configs for all tests.
 # These turn off lookups in external services, such as the Data Commons API,
@@ -129,6 +147,11 @@ _DEFAULT_TEST_PROCESSOR_CONFIG = {
     'output_only_new_statvars': False,
     # Don't generate the schema MCF, which looks up schema in the DC API.
     'generate_schema_mcf': False,
+    # Don't make live HTTP requests to validate URLs in StatVars.
+    'check_url': False,
+    # Run single-process inside each test; statvar_imports_test.py parallelizes
+    # across import configs.
+    'parallelism': 0,
 }
 
 
@@ -189,6 +212,9 @@ class StatVarProcessorTestRunner:
         elif isinstance(test_config_file, list):
             self._test_config.extend(test_config_file)
         else:
+            if not file_util.file_get_matching(test_config_file):
+                raise FileNotFoundError(
+                    f'Test config file not found: {test_config_file}')
             file_config = file_util.file_load_py_dict(test_config_file)
             logging.info(f'Loading test config: {file_config}')
             if isinstance(file_config, dict):
@@ -225,7 +251,19 @@ class StatVarProcessorTestRunner:
             logging.info(
                 f'Running statvar processor for {len(self._test_config)} tests from {cwd}'
             )
+            if not self._test_config:
+                logging.error('No tests found in test config.')
+                return_status = {
+                    'status': 'FAIL',
+                    'error': 'No tests found in test config.',
+                }
+                if test_output:
+                    with file_util.FileIO(test_output, 'w') as output_file:
+                        json.dump(return_status, output_file, indent=2)
+                return return_status
+
             return_status = {'status': 'PASS'}
+            seen_test_names = set()
             for index, test_config in enumerate(self._test_config):
                 test_name = test_config.get('test_name')
                 if not test_name:
@@ -234,19 +272,43 @@ class StatVarProcessorTestRunner:
                     if basedir:
                         test_name += '-' + basedir
                     test_config['test_name'] = test_name
+                if (test_name in _RESERVED_TEST_NAMES or
+                        test_name in seen_test_names):
+                    error_msg = (
+                        f'Invalid or duplicate test_name: {test_name!r}')
+                    logging.error(error_msg)
+                    return_status['status'] = 'FAIL'
+                    return_status[f'invalid_test_{index}'] = {
+                        'returncode': 1,
+                        'error': error_msg,
+                    }
+                    continue
+                seen_test_names.add(test_name)
                 logging.info(
                     f'Running statvar processor test: {index}:{test_name}')
-                test_status = self.run_statvar_processor(test_config)
+                test_passed = True
+                test_status = self.run_statvar_processor(test_config,
+                                                         test_index=index)
                 if test_status.get('error_counters'):
+                    test_passed = False
                     return_status['status'] = 'FAIL'
                 if test_status.get('returncode', 1) != 0:
                     logging.error(
                         f'statvar processor test failed for {test_name}: {test_status}'
                     )
+                    test_passed = False
                     return_status['status'] = 'FAIL'
                 else:
                     outputs = test_config.get('statvar_processor_outputs')
-                    if outputs:
+                    if not outputs:
+                        error_msg = (
+                            f'No statvar_processor_outputs configured for'
+                            f' {test_name}')
+                        logging.error(error_msg)
+                        test_status['error'] = error_msg
+                        test_passed = False
+                        return_status['status'] = 'FAIL'
+                    else:
                         output_status = self.verify_outputs(
                             outputs,
                             test_config,
@@ -257,12 +319,12 @@ class StatVarProcessorTestRunner:
                             logging.error(
                                 f'Failed to verify outputs for test: {index}:{test_name}:{output_status}'
                             )
+                            test_passed = False
                             return_status['status'] = 'FAIL'
                         test_status['output_status'] = output_status
                 return_status[test_name] = test_status
-                logging.info(
-                    f'statvar processor test: {index}:{test_name}: {return_status["status"]}'
-                )
+                logging.info(f'statvar processor test: {index}:{test_name}:'
+                             f' {"PASS" if test_passed else "FAIL"}')
             if self._keep_temp_dir:
                 return_status['temp_dir'] = self._temp_dir_name
                 logging.info(
@@ -274,15 +336,49 @@ class StatVarProcessorTestRunner:
         finally:
             os.chdir(orig_cwd)
 
-    def run_statvar_processor(self, config: dict) -> dict:
+    def _stage_input_files(self, args_dict: dict, test_dir: str):
+        """Copies local or GCS input files into test_dir/inputs/."""
+        inputs_dir = os.path.join(test_dir, 'inputs')
+        local_dir = self.get_local_dir()
+        for arg in _INPUT_FILE_ARGS:
+            val = args_dict.get(arg)
+            if not val:
+                continue
+            staged_files = []
+            for entry in get_value_list(val):
+                entry = str(entry).strip()
+                if not entry:
+                    continue
+                resolved = (entry if not file_util.file_is_local(entry) or
+                            os.path.isabs(entry) else os.path.join(
+                                local_dir, entry))
+                matched = file_util.file_get_matching(resolved)
+                if not matched:
+                    # Keep unmatched entries as-is so downstream validation or
+                    # mocked unit tests see the original path.
+                    staged_files.append(entry)
+                    continue
+                os.makedirs(inputs_dir, exist_ok=True)
+                for src in matched:
+                    dst = os.path.join(
+                        inputs_dir,
+                        f'{arg}_{len(staged_files)}_{os.path.basename(src)}')
+                    file_util.file_copy(src, dst)
+                    staged_files.append(dst)
+            if staged_files:
+                args_dict[arg] = ','.join(staged_files)
+
+    def run_statvar_processor(self, config: dict, test_index: int = 0) -> dict:
         """Runs a single instance of statvar processor."""
         test_name = config.get('test_name', 'statvar_processor_test')
         safe_test_name = re.sub(r'[^A-Za-z0-9_-]+', '_', str(test_name))
-        test_dir = os.path.join(self._temp_dir_name, safe_test_name)
+        test_dir = os.path.join(self._temp_dir_name,
+                                f'{test_index}_{safe_test_name}')
         output_dir = os.path.join(test_dir, 'output')
         env_dict = get_env_dict(config.get("env_file"))
         # Build the statvar processor commandline
         args_dict = dict(config.get('statvar_processor_args', {}))
+        self._stage_input_files(args_dict, test_dir)
         if 'output_path' in args_dict:
             val = str(args_dict['output_path'])
             if file_util.file_is_local(val) and not os.path.isabs(val):
@@ -318,14 +414,29 @@ class StatVarProcessorTestRunner:
         else:
             args_dict['intermediate_dir'] = os.path.join(
                 test_dir, 'intermediate')
+        if file_util.file_is_local(args_dict['intermediate_dir']):
+            os.makedirs(args_dict['intermediate_dir'], exist_ok=True)
+            env_dict.setdefault('TMPDIR', args_dict['intermediate_dir'])
 
         # Apply the default statvar processor configs for tests and any
-        # overrides for the test over the import's config file.
+        # overrides for the test over the import's config file. Also set
+        # output_counters and intermediate_dir in the merged config so an
+        # import's config_file cannot override temp paths.
         processor_config = dict(_DEFAULT_TEST_PROCESSOR_CONFIG)
         processor_config.update(config.get('statvar_processor_config', {}))
-        if processor_config:
+        processor_config['output_counters'] = args_dict['output_counters']
+        processor_config['intermediate_dir'] = args_dict['intermediate_dir']
+        try:
             args_dict['config_file'] = self._write_processor_config(
                 args_dict.get('config_file'), processor_config, test_dir)
+        except (FileNotFoundError, ValueError) as e:
+            logging.error(f'Invalid config_file for {test_name}: {e}')
+            return {
+                'returncode': 1,
+                'error': str(e),
+                'output_dir': output_dir,
+                'test_dir': test_dir,
+            }
 
         cmd_args = [f'--{arg}={val}' for arg, val in args_dict.items()]
         cwd = self.get_local_dir()
@@ -344,22 +455,29 @@ class StatVarProcessorTestRunner:
         script_status['test_dir'] = test_dir
         # Check for errors counted by the statvar processor, such as
         # 'error-unresolved-place', that don't fail the statvar processor.
-        error_counters = get_error_counters(
-            args_dict['output_counters'], config.get('expected_error_counters'))
-        if error_counters:
-            logging.error(
-                f'Got error counters for test {test_name}: {error_counters}')
-            script_status['error_counters'] = error_counters
+        if script_status.get('returncode') == 0:
+            if not file_util.file_get_matching(args_dict['output_counters']):
+                logging.error(f'Missing counters file for test {test_name}:'
+                              f' {args_dict["output_counters"]}')
+                script_status['error_counters'] = {'missing-counters-file': 1}
+            else:
+                error_counters = get_error_counters(
+                    args_dict['output_counters'],
+                    config.get('expected_error_counters'))
+                if error_counters:
+                    logging.error(
+                        f'Got error counters for test {test_name}: {error_counters}'
+                    )
+                    script_status['error_counters'] = error_counters
         return script_status
 
     def _write_processor_config(self, config_file: str, test_config: dict,
                                 test_dir: str) -> str:
         """Returns a config file with the import's configs and test configs.
 
-        Statvar processor configs such as 'reconcile_nodes' are not command
-        line flags and can only be set in the config file. So the configs in
-        the import's config file are saved along with the configs for the test
-        into a new config file in the test folder.
+        Settings in an import's config_file override command-line flags in
+        config_flags.py, so the import's configs are merged with the test's
+        default/override configs into a new config file in test_dir.
 
         Args:
           config_file: config file for the import, relative to the import
@@ -378,25 +496,32 @@ class StatVarProcessorTestRunner:
                 # Config is a dictionary instead of a file.
                 try:
                     dict_config = ast.literal_eval(config_file)
-                except (SyntaxError, ValueError):
-                    dict_config = None
+                except (SyntaxError, ValueError) as e:
+                    raise ValueError(
+                        f'Invalid config dictionary: {config_file}') from e
                 if isinstance(dict_config, dict):
                     merged_config.update(dict_config)
                 else:
-                    logging.warning(f'Invalid config dictionary: {config_file}')
+                    raise ValueError(
+                        f'Invalid config dictionary: {config_file}')
             else:
                 local_dir = self.get_local_dir()
-                config_files = file_util.file_get_matching([
-                    file if not file_util.file_is_local(file) or
-                    os.path.isabs(file) else os.path.join(local_dir, file)
-                    for file in config_file.split(',')
-                ])
+                config_files = []
+                for entry in config_file.split(','):
+                    entry = entry.strip()
+                    if not entry:
+                        continue
+                    resolved = (entry if not file_util.file_is_local(entry) or
+                                os.path.isabs(entry) else os.path.join(
+                                    local_dir, entry))
+                    matched = file_util.file_get_matching(resolved)
+                    if not matched:
+                        raise FileNotFoundError(
+                            f'Config file not found: {entry}')
+                    config_files.extend(matched)
                 if config_files:
                     merged_config.update(
                         file_util.file_load_py_dict(config_files))
-                else:
-                    logging.warning(
-                        f'Ignoring config file not found: {config_file}')
         merged_config.update(test_config)
         os.makedirs(test_dir, exist_ok=True)
         test_config_file = os.path.join(test_dir, 'statvar_processor_config.py')
@@ -423,7 +548,7 @@ class StatVarProcessorTestRunner:
                 this is a local file or path relative to test_dir/output_path
               expected_output_file: path to expected file to be compared with
               diff_config: (optional) dictionary with diff configs such as:
-                ignore_property: 'name'
+                ignore_property: ['name']
             }
 
         Returns:
@@ -471,7 +596,8 @@ class StatVarProcessorTestRunner:
                         search_paths.append(os.path.join(test_dir, file))
                     if output_path:
                         search_paths.append(os.path.join(output_path, file))
-                    search_paths.append(file)
+                    if not search_paths:
+                        search_paths.append(file)
                     for candidate in search_paths:
                         matching_files = file_util.file_get_matching(candidate)
                         if matching_files:
@@ -490,9 +616,11 @@ class StatVarProcessorTestRunner:
                     'expected': expected_files,
                 }
                 continue
+            safe_output_name = re.sub(r'[^A-Za-z0-9_.-]+', '_',
+                                      str(output_name))
             diff_status = diff_files(
                 actuals, expected_files, output.get('diff_config'),
-                os.path.join(output_path, f'{output_name}.diff'))
+                os.path.join(output_path, f'{safe_output_name}.diff'))
             if diff_status.get('diff_status') != 'MATCHED':
                 return_status['status'] = 'FAIL'
                 logging.error(
@@ -536,15 +664,10 @@ def get_error_counters(counters_file: str,
                                             key_column='key',
                                             value_column='value')
     for name, counter_value in counters.items():
-        error_pos = -1
-        for error_prefix in _ERROR_COUNTER_PREFIXES:
-            pos = name.find(error_prefix)
-            if pos == 0 or (pos > 0 and name[pos - 1] == '_'):
-                error_pos = pos
-                break
-        if error_pos < 0:
+        match = _ERROR_COUNTER_RE.match(name)
+        if not match:
             continue
-        if name[error_pos:] in expected:
+        if match.group(1) in expected:
             continue
         try:
             value = float(counter_value or 0)
@@ -637,7 +760,8 @@ def run_script(interpreter: str,
     if args:
         cmd_args.extend(args)
 
-    logging.info(f'Running command: {cmd_args} in {cwd}, env: {env}')
+    env_keys = sorted(env.keys()) if env else []
+    logging.info(f'Running command: {cmd_args} in {cwd}, env keys: {env_keys}')
     env_dict = dict(os.environ)
     if env:
         env_dict.update(env)
@@ -692,7 +816,7 @@ def run_script(interpreter: str,
         f'Completed command: {cmd_args}, return code: {return_code}, time: {duration} secs, logs in: {log_dir}'
     )
 
-    return {
+    result = {
         'command': ' '.join(cmd_args),
         'cwd': cwd,
         'returncode': return_code,
@@ -702,6 +826,20 @@ def run_script(interpreter: str,
         'stdout': stdout_file,
         'stderr': stderr_file,
     }
+    if return_code != 0:
+        tail = ''
+        for candidate in (stderr_file, stdout_file):
+            if os.path.exists(candidate):
+                with open(candidate, errors='replace') as f:
+                    lines = f.read().splitlines()
+                if lines:
+                    tail = '\n'.join(lines[-_FAILURE_LOG_TAIL_LINES:])
+                    break
+        if tail:
+            result['stderr_tail'] = tail
+            logging.error(
+                f'Command failed (exit {return_code}); log tail:\n{tail}')
+    return result
 
 
 def diff_files(actual: str,
@@ -734,8 +872,10 @@ def diff_files(actual: str,
 
     counters = Counters()
     diff_str = diff_mcf_files(actual, expected, diff_config, counters)
-    deleted = counters.get_counter('dcid-missing-in-nodes1')
-    added = counters.get_counter('dcid-missing-in-nodes2')
+    deleted = max(counters.get_counter('dcid-missing-in-nodes1'),
+                  counters.get_counter('nodes-missing-in-mcf1'))
+    added = max(counters.get_counter('dcid-missing-in-nodes2'),
+                counters.get_counter('nodes-missing-in-mcf2'))
     modified = counters.get_counter('nodes-with-diff')
     statuses = []
     if added:
@@ -767,6 +907,9 @@ def diff_files(actual: str,
 
 
 def main(_):
+    if _FLAGS.quiet:
+        # Keep WARNING and ERROR logs visible while hiding INFO/DEBUG noise.
+        logging.set_verbosity(logging.WARNING)
     statvar_processor_tester = StatVarProcessorTestRunner(
         test_config_file=_FLAGS.test_config,
         keep_temp_dir=_FLAGS.keep_temp_dir,

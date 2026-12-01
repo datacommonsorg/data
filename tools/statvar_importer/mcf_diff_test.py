@@ -188,3 +188,19 @@ class TestMCFDiff(unittest.TestCase):
                                            {'fingerprint_dcid': True}, counters)
         self.assertIn('999', diff_str)
         self.assertEqual(counters.get_counter('nodes-with-diff'), 1)
+
+        # Auto-enables fingerprint_dcid for StatVarObservation CSVs when omitted.
+        counters = Counters()
+        diff_str = mcf_diff.diff_mcf_files(csv_file1, csv_file2, {}, counters)
+        self.assertEqual(diff_str, '')
+        self.assertEqual(counters.get_counter('nodes-matched'), 3)
+
+        # String ignore_property is normalized instead of split into characters.
+        counters = Counters()
+        diff_str = mcf_diff.diff_mcf_files(
+            csv_file1, csv_file3, {
+                'fingerprint_dcid': True,
+                'ignore_property': 'value'
+            }, counters)
+        self.assertEqual(diff_str, '')
+        self.assertEqual(counters.get_counter('nodes-matched'), 3)

@@ -74,6 +74,7 @@ This contains the following utilities to download data from URLS:
           # server_resp will be set to {'dcid': '123'} set earlier.
   '''
 
+import contextlib
 import gzip
 import os
 import time
@@ -141,15 +142,19 @@ def request_url(url: str,
     if not retries or retries <= 0:
         retries = 1
     # Setup request cache
-    if not requests_cache.is_installed():
-        requests_cache.install_cache(expires_after=300)
-    cache_context = None
+    if use_cache and not requests_cache.is_installed():
+        tmp_dir = os.environ.get('TMPDIR', '')
+        cache_name = os.path.join(tmp_dir,
+                                  'http_cache') if tmp_dir else 'http_cache'
+        if tmp_dir:
+            os.makedirs(tmp_dir, exist_ok=True)
+        requests_cache.install_cache(cache_name=cache_name, expires_after=300)
     if use_cache:
-        cache_context = requests_cache.enabled()
+        cache_context = contextlib.nullcontext()
         logging.debug(f'Using requests_cache for URL {url}')
     else:
         cache_context = requests_cache.disabled()
-        logging.debug(f'Using requests_cache for URL {url}')
+        logging.debug(f'Disabling requests_cache for URL {url}')
     with cache_context:
         for attempt in range(retries):
             try:

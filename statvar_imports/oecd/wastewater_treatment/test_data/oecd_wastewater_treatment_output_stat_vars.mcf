@@ -1,5 +1,3 @@
-# Auto generated using command: "/usr/local/google/dc/git/dc-statvar-test/data/tools/statvar_importer/stat_var_processor.py --pv_map=oecd_wastewatertreatment_pvmap.csv --config_file=/tmp/statvar_test_5vf78p0d/Test_OECD_Waste_Water_Treatment/statvar_processor_config.py --places_resolved_csv=oecd_wastewatertreatment_places_resolved.csv --existing_statvar_mcf=test_data/existing_stat_vars.mcf --input_data=test_data/oecd_wastewater_treatment_input.csv --output_path=/tmp/statvar_test_5vf78p0d/Test_OECD_Waste_Water_Treatment/output/oecd_wastewater_treatment_output --output_counters=/tmp/statvar_test_5vf78p0d/Test_OECD_Waste_Water_Treatment/output/statvar_counters.csv --intermediate_dir=/tmp/statvar_test_5vf78p0d/Test_OECD_Waste_Water_Treatment/intermediate" on 2026-11-27 18:38:22.518756
-
 Node: dcid:Count_Person
 typeOf: dcid:StatisticalVariable
 name: "Total population"

@@ -19,6 +19,7 @@ DC API requires an environment variable set for DC_API_KEY and DC_API_ROOT.
 Please refer to https://docs.datacommons.org/api/python/v2 for more details.
 """
 
+import contextlib
 import os
 import sys
 from typing import Union
@@ -124,11 +125,15 @@ def dc_api_wrapper(
     if not max_attempts or max_attempts <= 0:
         max_attempts = 1
     # Setup request cache
-    if not requests_cache.is_installed():
-        requests_cache.install_cache(expires_after=3600)
-    cache_context = None
+    if use_cache and not requests_cache.is_installed():
+        tmp_dir = os.environ.get('TMPDIR', '')
+        cache_name = os.path.join(tmp_dir,
+                                  'http_cache') if tmp_dir else 'http_cache'
+        if tmp_dir:
+            os.makedirs(tmp_dir, exist_ok=True)
+        requests_cache.install_cache(cache_name=cache_name, expires_after=3600)
     if use_cache:
-        cache_context = requests_cache.enabled()
+        cache_context = contextlib.nullcontext()
         logging.debug(f'Using requests_cache for DC API {function}')
     else:
         cache_context = requests_cache.disabled()

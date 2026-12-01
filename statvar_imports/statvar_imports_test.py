@@ -47,12 +47,8 @@ import unittest
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_DIR = os.path.dirname(_SCRIPT_DIR)
-sys.path.append(_SCRIPT_DIR)
-sys.path.append(_REPO_DIR)
-sys.path.append(os.path.join(_REPO_DIR, 'util'))
-sys.path.append(os.path.join(_REPO_DIR, 'tools', 'statvar_importer'))
-
-import stat_var_test_runner
+_TEST_RUNNER = os.path.join(_REPO_DIR, 'tools', 'statvar_importer',
+                            'stat_var_test_runner.py')
 
 # Test config files such as statvar_test_config.json and
 # statvar_test_config_<name>.json.
@@ -155,7 +151,7 @@ def run_test_config(test_config: str, timeout: float = None) -> dict:
         log_file = os.path.join(tmp_dir, 'test_runner.log')
         command = [
             sys.executable,
-            stat_var_test_runner.__file__,
+            _TEST_RUNNER,
             f'--test_config={test_config}',
             f'--test_output={test_output}',
             '--quiet',
@@ -230,24 +226,34 @@ def run_test_configs(test_configs: list[str],
     """
     if not test_configs:
         return {}
+    # Group configs by import directory so multiple configs in the same folder
+    # run sequentially and don't race on the _list_files(import_dir) check.
+    configs_by_dir = {}
+    for config in test_configs:
+        import_dir = os.path.dirname(os.path.abspath(config))
+        configs_by_dir.setdefault(import_dir, []).append(config)
+    groups = list(configs_by_dir.values())
     if not num_workers:
-        num_workers = get_num_workers(len(test_configs))
+        num_workers = get_num_workers(len(groups))
+
+    def _run_group(group: list[str]) -> dict:
+        group_results = {}
+        for config in group:
+            try:
+                group_results[config] = run_test_config(config, timeout)
+            except Exception as e:
+                group_results[config] = {
+                    'status': 'ERROR',
+                    'error': f'{type(e).__name__}: {e}',
+                }
+        return group_results
+
     results = {}
     # Threads only wait for child processes that run the tests.
     with futures.ThreadPoolExecutor(max_workers=num_workers) as executor:
-        test_futures = {
-            executor.submit(run_test_config, config, timeout): config
-            for config in test_configs
-        }
-        for future in futures.as_completed(test_futures):
-            config = test_futures[future]
-            try:
-                results[config] = future.result()
-            except Exception as e:
-                results[config] = {
-                    'status': 'ERROR',
-                    'error': f'{type(e).__name__}: {e}'
-                }
+        group_futures = [executor.submit(_run_group, group) for group in groups]
+        for future in futures.as_completed(group_futures):
+            results.update(future.result())
     return {config: results[config] for config in test_configs}
 
 
@@ -272,14 +278,31 @@ def get_failure_message(test_config: str, result: dict, root_dir: str) -> str:
         lines.append(f'  test: {test_name}:'
                      f' statvar processor exit code:'
                      f' {test_status.get("returncode")}')
+        if test_status.get('error'):
+            lines.append(f'    error: {test_status["error"]}')
         if test_status.get('error_counters'):
             lines.append('    error counters:'
                          f' {test_status["error_counters"]}')
+        if test_status.get('stderr_tail'):
+            lines.append('    stderr tail:')
+            lines.extend(f'      {line}'
+                         for line in test_status['stderr_tail'].splitlines())
         output_status = test_status.get('output_status', {})
         for output_name, diff in output_status.items():
             if isinstance(diff, dict):
+                diff_status = diff.get('diff_status')
+                counts = ''
+                if diff_status != 'MATCHED' and any(
+                        k in diff for k in ('added', 'missing', 'modified')):
+                    counts = (f' (added={diff.get("added", 0)},'
+                              f' missing={diff.get("missing", 0)},'
+                              f' modified={diff.get("modified", 0)})')
                 lines.append(f'    output: {output_name}:'
-                             f' {diff.get("diff_status")}')
+                             f' {diff_status}{counts}')
+                if diff_status != 'MATCHED' and diff.get('diff_sample'):
+                    lines.append('      diff sample:')
+                    lines.extend(f'        {line}'
+                                 for line in diff['diff_sample'].splitlines())
     if result.get('log'):
         lines.append('  test runner log:')
         lines.extend(f'    {line}' for line in result['log'].splitlines())
@@ -290,9 +313,11 @@ class StatVarImportsTest(unittest.TestCase):
 
     def test_statvar_imports(self):
         root_dir = get_test_root()
+        if not os.path.isdir(root_dir):
+            self.fail(f'Test root directory not found: {root_dir}')
         test_configs = find_test_configs(root_dir)
         if not test_configs:
-            self.skipTest(f'No {_TEST_CONFIG_PATTERN} found under {root_dir}')
+            self.fail(f'No {_TEST_CONFIG_PATTERN} found under {root_dir}')
         timeout = _get_env_number(_ENV_TIMEOUT, _DEFAULT_TIMEOUT_SECS, float)
         results = run_test_configs(test_configs, timeout=timeout)
         failures = [
