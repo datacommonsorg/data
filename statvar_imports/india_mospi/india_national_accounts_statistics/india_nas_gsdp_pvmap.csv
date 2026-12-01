@@ -2,6 +2,6 @@
 Gross State Domestic Product,populationType,EconomicActivity,measuredProperty,amount,activitySource,GrossDomesticProduction,,
 GSDP,populationType,EconomicActivity,measuredProperty,amount,activitySource,GrossDomesticProduction,,
 state,observationAbout,{Data},,,,,,
-current_price,value,{Number},measurementQualifier,Nominal,measurementMethod,CurrentPrice_WithBaseYear2011_12,#Multiply,10000000
-constant_price,value,{Number},measurementQualifier,RealValue,measurementMethod,ConstantPrice_WithBaseYear2011_12,#Multiply,10000000
+current_price,value,{Number},measurementQualifier,Nominal,measurementMethod,CurrentPrice_WithBaseYear2011_12,,
+constant_price,value,{Number},measurementQualifier,RealValue,measurementMethod,ConstantPrice_WithBaseYear2011_12,,
 unit,unit,INR,,,,,,

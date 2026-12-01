@@ -18,10 +18,10 @@
 - `download.py`: Fetches live records from the MoSPI eSankhyiki NAS REST API (using `_LegacyTLSAdapter` with `ssl.OP_LEGACY_SERVER_CONNECT` and full TLS certificate verification), writes unmodified raw JSON pages to `raw_source/`, loads the 9 unmodified legacy `2026-02-02` production CSVs staged in GCS (repairing the `GSDP_CONSTANT.csv` Ladakh/Puducherry misattribution bug in memory), merges live data on top, and atomically writes the 5 tidy input CSVs to `input_files/`.
 - `download_test.py`: Hermetic unit tests for `download.py` (pagination, retries, GVA filtering, legacy baseline loading, Ladakh/Puducherry repair, and merge).
 - `india_nas_common_pvmap.csv`: Shared dynamic fiscal-year (`YYYY-YY -> YYYY+1`) and MoSPI revision `measurementMethod` mappings.
-- `india_nas_gdp_pvmap.csv`: National GDP PVMap (`unit=INR`, `#Multiply=10000000`).
-- `india_nas_gva_pvmap.csv`: National sectoral GVA PVMap for First Advance, Second Advance, Provisional, and Second Revised estimates.
+- `india_nas_gdp_pvmap.csv`: National GDP PVMap (`unit=INR`, values pre-scaled to exact INR in `download.py`).
+- `india_nas_gva_pvmap.csv`: National sectoral GVA PVMap for First Advance, Second Advance, Provisional, and Second Revised estimates (`unit=INR`, values pre-scaled to exact INR in `download.py`).
 - `india_nas_gva_third_revised_pvmap.csv`: Minimal 2-row override PVMap for GVA Third Revised Estimates preserving exact existing production StatVar DCIDs.
-- `india_nas_gsdp_pvmap.csv`: State/UT GSDP PVMap (`CurrentPrice_WithBaseYear2011_12` / `ConstantPrice_WithBaseYear2011_12`, `unit=INR`, `#Multiply=10000000`).
+- `india_nas_gsdp_pvmap.csv`: State/UT GSDP PVMap (`CurrentPrice_WithBaseYear2011_12` / `ConstantPrice_WithBaseYear2011_12`, `unit=INR`, values pre-scaled to exact INR in `download.py`).
 - `india_nas_gsdp_growth_pvmap.csv`: State/UT GSDP Growth Rate PVMap (`statType=growthRate`, `unit=Percent`).
 - `india_nas_common_metadata.csv`: Shared `stat_var_processor.py` configuration (`header_rows=1`, canonical `output_columns`).
 - `india_nas_places.csv`: Verified place DCID mappings for India and all states/UTs (preserving AA1 UT IDs: `Chandigarh -> wikidataId/Q120971341`, `Delhi -> wikidataId/Q9357528`, `Ladakh -> wikidataId/Q200667`, `Puducherry -> wikidataId/Q66743`).
@@ -31,9 +31,9 @@
 
 ## Additional Processing Beyond Schema Mapping
 
-1. **Base-year pinning (`base_year=2011-12`)**: All 4 API queries and GSDP normalizers pin `base_year=2011-12` so MoSPI's `2022-23` rebased constant-price series is never mixed into `2011-12` `measurementMethod` facets.
-2. **GVA hierarchy & revision filtering**: `download.py` filters `indicator_code=1` to top-level industry rows (`industry` non-empty, `subindustry` empty, `institutional_sector` empty) to prevent duplicate StatVarObservations from sub-industry and institutional-sector breakdowns, and routes `Third Revised Estimates` to `india_nas_gva_third_revised.csv` while keeping revisions aligned with existing `MeasurementMethodEnum` schema entries.
-3. **Hybrid GCS baseline merge**: `indicator_code=23` and `indicator_code=26` currently omit 4 places present in production (`Assam`, `Haryana`, `Ladakh`, `Nagaland`). `download.py` merges non-empty live API cells onto the staged GCS baseline by primary key without overwriting populated baseline cells with `null`/empty API values, and drops rows where both `current_price` and `constant_price` are empty.
+1. **Base-year pinning (`base_year=2011-12`)**: All 4 API queries and all normalizers (GDP, GVA, GSDP, GSDP Growth Rate) defensively pin `base_year=2011-12` so MoSPI's `2022-23` rebased constant-price series is never mixed into `2011-12` `measurementMethod` facets.
+2. **GVA hierarchy & revision filtering**: `download.py` filters `indicator_code=1` to top-level industry rows (`industry` non-empty, `subindustry` empty, `institutional_sector` empty, normalizing placeholder strings) to prevent duplicate StatVarObservations from sub-industry and institutional-sector breakdowns, and routes `Third Revised Estimates` to `india_nas_gva_third_revised.csv` while keeping revisions aligned with existing `MeasurementMethodEnum` schema entries.
+3. **Precision-preserving hybrid GCS baseline merge & exact INR scaling**: `indicator_code=23` and `indicator_code=26` currently omit 4 places present in production (`Assam`, `Haryana`, `Ladakh`, `Nagaland`), and live MoSPI API responses truncate INR figures to whole Crores and round growth rates to 1 decimal place. `download.py` keeps baseline INR strings verbatim, scales live MoSPI Crore figures to exact INR with `Decimal` arithmetic (avoiding `#Multiply` IEEE-754 float drift), and merges live API records onto the staged GCS baseline without overwriting higher-precision baseline values with coarser truncated/rounded API figures or blanks.
 4. **Ladakh / Puducherry baseline repair**: When loading the unmodified legacy `GSDP_CONSTANT.csv` baseline in memory, `download.py` automatically repairs the verified `2026-02-02` corruption where an empty Ladakh row shifted all 27 constant-price observations for Puducherry (`wikidataId/Q66743`) onto Ladakh (`wikidataId/Q200667`).
 
 ## Prerequisites & One-Time Baseline Staging
