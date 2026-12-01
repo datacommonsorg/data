@@ -24,11 +24,11 @@ records on top, and atomically writes the 5 tidy input CSVs under input_files/
 for stat_var_processor.py.
 """
 
-from decimal import Decimal
-from decimal import InvalidOperation
 from decimal import ROUND_DOWN
 from decimal import ROUND_HALF_EVEN
 from decimal import ROUND_HALF_UP
+from decimal import Decimal
+from decimal import InvalidOperation
 import io
 import json
 import os
