@@ -31,8 +31,10 @@ import shutil
 import sys
 import tempfile
 
+from absl import app
+from absl import flags
+from absl import logging
 import openpyxl
-from absl import app, flags, logging
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(MODULE_DIR, "..", ".."))

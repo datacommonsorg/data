@@ -28,14 +28,12 @@ MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(MODULE_DIR, "..", ".."))
 sys.path.insert(0, PROJECT_ROOT)
 
-from statvar_imports.commerce_eda_poverty.download_poverty import (
-    EDA_PPC_MIRROR_URL,
-    EDA_PPC_XLSX_URL,
-    HTTP_HEADERS,
-    download_file,
-    download_poverty_dataset,
-    extract_sheet_to_csv,
-)
+from statvar_imports.commerce_eda_poverty.download_poverty import EDA_PPC_MIRROR_URL
+from statvar_imports.commerce_eda_poverty.download_poverty import EDA_PPC_XLSX_URL
+from statvar_imports.commerce_eda_poverty.download_poverty import HTTP_HEADERS
+from statvar_imports.commerce_eda_poverty.download_poverty import download_file
+from statvar_imports.commerce_eda_poverty.download_poverty import download_poverty_dataset
+from statvar_imports.commerce_eda_poverty.download_poverty import extract_sheet_to_csv
 
 
 def _create_mock_eda_workbook(filepath=None):
