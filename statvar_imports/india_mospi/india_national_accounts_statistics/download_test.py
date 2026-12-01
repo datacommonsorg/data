@@ -306,6 +306,97 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(df.iloc[0]['state'], 'Andhra Pradesh')
         self.assertEqual(df.iloc[0]['base_year'], '2011-12')
 
+    def test_normalize_gva_treats_placeholder_strings_as_empty(self):
+        records = [
+            _gva_record('2025-26',
+                        'First Advance Estimates',
+                        'Manufacturing',
+                        subindustry='null',
+                        institutional_sector='-'),
+            _gva_record('2024-25',
+                        'Provisional Estimates',
+                        'Construction',
+                        subindustry='NA',
+                        institutional_sector='None'),
+            _gva_record('2024-25',
+                        'Provisional Estimates',
+                        'null',
+                        subindustry=None,
+                        institutional_sector=None),
+            _gva_record('2024-25',
+                        'Provisional Estimates',
+                        'Manufacturing',
+                        subindustry='Food Products',
+                        institutional_sector='-'),
+        ]
+        std_df, third_df = download.normalize_gva_records(records)
+        self.assertEqual(len(std_df), 2)
+        self.assertEqual(set(std_df['industry']),
+                         {'Manufacturing', 'Construction'})
+        self.assertTrue(third_df.empty)
+
+    def test_normalize_gsdp_canonicalizes_place_aliases_before_merge(self):
+        places_csv = os.path.join(_SCRIPT_DIR, 'india_nas_places.csv')
+        dcid_to_name = download.load_dcid_to_place_name(places_csv)
+        place_name_map = download.load_place_name_canonicalizer(places_csv)
+
+        self.assertEqual(place_name_map['Dadra & Nagar Haveli & Daman & Diu'],
+                         dcid_to_name['wikidataId/Q77997266'])
+        self.assertEqual(place_name_map['Jammu & Kashmir-UT*'],
+                         dcid_to_name['wikidataId/Q66278313'])
+
+        baseline_df = pd.DataFrame(
+            [
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2024-25',
+                    'indicator': 'Gross State Domestic Product',
+                    'frequency': 'Annual',
+                    'state': dcid_to_name['wikidataId/Q77997266'],
+                    'current_price': '1000',
+                    'constant_price': '700',
+                    'unit': '₹ Crore',
+                },
+                {
+                    'base_year': '2011-12',
+                    'series': 'Current',
+                    'year': '2024-25',
+                    'indicator': 'Gross State Domestic Product',
+                    'frequency': 'Annual',
+                    'state': dcid_to_name['wikidataId/Q66278313'],
+                    'current_price': '2000',
+                    'constant_price': '',
+                    'unit': '₹ Crore',
+                },
+            ],
+            columns=download.GSDP_COLUMNS,
+        )
+        live_df = download.normalize_gsdp_records(
+            [
+                _gsdp_record('2024-25',
+                             'Dadra & Nagar Haveli & Daman & Diu',
+                             cur='1050',
+                             const=''),
+                _gsdp_record(
+                    '2024-25', 'Jammu & Kashmir-UT*', cur='', const='1500'),
+            ],
+            'GSDP',
+            place_name_map=place_name_map,
+        )
+
+        merged = download.merge_records(baseline_df, live_df,
+                                        download.GSDP_COLUMNS,
+                                        download.GSDP_KEY_COLUMNS)
+        self.assertEqual(len(merged), 2)
+        by_state = {r['state']: r for _, r in merged.iterrows()}
+        self.assertEqual(by_state['Dadra & Nagar Haveli']['current_price'],
+                         '1050')
+        self.assertEqual(by_state['Dadra & Nagar Haveli']['constant_price'],
+                         '700')
+        self.assertEqual(by_state['Jammu & Kashmir']['current_price'], '2000')
+        self.assertEqual(by_state['Jammu & Kashmir']['constant_price'], '1500')
+
     def test_merge_records_preserves_missing_states_and_avoids_null_clobber(
             self):
         baseline_df = pd.DataFrame(
