@@ -324,11 +324,15 @@ def _clean_str(value: Any) -> str:
     return str(value).strip()
 
 
-def _clean_numeric_str(value: Any) -> str:
+def _clean_optional_str(value: Any) -> str:
     text = _clean_str(value)
     if text.lower() in _NON_NUMERIC_PLACEHOLDERS:
         return ''
     return text
+
+
+def _clean_numeric_str(value: Any) -> str:
+    return _clean_optional_str(value)
 
 
 def _fetch_page(
@@ -528,9 +532,10 @@ def normalize_gva_records(
 
     for item in records:
         _require_fields(item, required, 'GVA')
-        industry = _clean_str(item.get('industry'))
-        subindustry = _clean_str(item.get('subindustry'))
-        institutional_sector = _clean_str(item.get('institutional_sector'))
+        industry = _clean_optional_str(item.get('industry'))
+        subindustry = _clean_optional_str(item.get('subindustry'))
+        institutional_sector = _clean_optional_str(
+            item.get('institutional_sector'))
         if not industry or subindustry or institutional_sector:
             continue
 
@@ -563,11 +568,17 @@ def normalize_gva_records(
     )
 
 
-def normalize_gsdp_records(records: list[dict[str, Any]],
-                           context: str) -> pd.DataFrame:
+def normalize_gsdp_records(
+    records: list[dict[str, Any]],
+    context: str,
+    place_name_map: dict[str, str] | None = None,
+) -> pd.DataFrame:
     """Normalizes state-level GSDP (ic=23) or GSDP Growth Rate (ic=26) rows."""
     required = ('base_year', 'series', 'year', 'indicator', 'frequency',
                 'state', 'current_price', 'constant_price', 'unit')
+    lowercase_map = ({
+        k.lower(): v for k, v in place_name_map.items()
+    } if place_name_map else {})
     rows: list[dict[str, str]] = []
     for item in records:
         _require_fields(item, required, context)
@@ -576,6 +587,8 @@ def normalize_gsdp_records(records: list[dict[str, Any]],
         state = _clean_str(item.get('state'))
         if not state:
             continue
+        if lowercase_map:
+            state = lowercase_map.get(state.lower(), state)
         cur = _clean_numeric_str(item.get('current_price'))
         const = _clean_numeric_str(item.get('constant_price'))
         if not cur and not const:
@@ -629,7 +642,7 @@ def inr_to_crore_str(value_str: str) -> str:
 
 
 def load_dcid_to_place_name(places_csv: str) -> dict[str, str]:
-    """Loads canonical DCID -> state/UT name map (preferring non-alias rows)."""
+    """Loads canonical DCID -> state/UT name map (preferring first row per DCID)."""
     df = pd.read_csv(places_csv, dtype=str, keep_default_na=False)
     dcid_to_name: dict[str, str] = {}
     for _, row in df.iterrows():
@@ -640,6 +653,27 @@ def load_dcid_to_place_name(places_csv: str) -> dict[str, str]:
         if dcid not in dcid_to_name:
             dcid_to_name[dcid] = name
     return dcid_to_name
+
+
+def load_place_name_canonicalizer(places_csv: str) -> dict[str, str]:
+    """Maps every place_name alias in places_csv to its DCID's canonical name.
+
+    Ensures live API state names that use an alias (for example,
+    'Dadra & Nagar Haveli & Daman & Diu' or 'Jammu & Kashmir-UT*') resolve to
+    the same canonical name returned by load_dcid_to_place_name() before
+    merge_records(), preventing duplicate rows for the same DCID.
+    """
+    df = pd.read_csv(places_csv, dtype=str, keep_default_na=False)
+    dcid_to_canonical: dict[str, str] = {}
+    name_to_canonical: dict[str, str] = {}
+    for _, row in df.iterrows():
+        name = row['place_name'].strip()
+        dcid = _strip_dcid_prefix(row['dcid'])
+        if not name or not dcid:
+            continue
+        canonical = dcid_to_canonical.setdefault(dcid, name)
+        name_to_canonical[name] = canonical
+    return name_to_canonical
 
 
 def _resolve_gva_statvar(statvar: str, method: str) -> tuple[str, str]:
@@ -1083,6 +1117,7 @@ def run_download(
     }
 
     if not skip_live_api:
+        place_name_map = load_place_name_canonicalizer(places_csv)
         with create_session() as session:
             gdp_query = {
                 'series': SERIES_CURRENT,
@@ -1145,7 +1180,7 @@ def run_download(
             _save_raw_json(raw_source_dir, 'nas_gsdp_2011_12.json', api_url,
                            gsdp_query, gsdp_pages)
             live_dfs['india_nas_gsdp.csv'] = normalize_gsdp_records(
-                gsdp_records, 'GSDP')
+                gsdp_records, 'GSDP', place_name_map=place_name_map)
 
             gsdp_growth_query = {
                 'series': SERIES_CURRENT,
@@ -1166,7 +1201,10 @@ def run_download(
             _save_raw_json(raw_source_dir, 'nas_gsdp_growth_2011_12.json',
                            api_url, gsdp_growth_query, gsdp_growth_pages)
             live_dfs['india_nas_gsdp_growth.csv'] = normalize_gsdp_records(
-                gsdp_growth_records, 'GSDP Growth Rate')
+                gsdp_growth_records,
+                'GSDP Growth Rate',
+                place_name_map=place_name_map,
+            )
 
     results: dict[str, pd.DataFrame] = {}
     for filename, cols, key_cols in stream_specs:
