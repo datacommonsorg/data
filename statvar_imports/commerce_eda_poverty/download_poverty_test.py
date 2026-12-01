@@ -28,12 +28,25 @@ MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(MODULE_DIR, "..", ".."))
 sys.path.insert(0, PROJECT_ROOT)
 
+from statvar_imports.commerce_eda_poverty import download_poverty
 from statvar_imports.commerce_eda_poverty.download_poverty import EDA_PPC_MIRROR_URL
 from statvar_imports.commerce_eda_poverty.download_poverty import EDA_PPC_XLSX_URL
 from statvar_imports.commerce_eda_poverty.download_poverty import HTTP_HEADERS
 from statvar_imports.commerce_eda_poverty.download_poverty import download_file
 from statvar_imports.commerce_eda_poverty.download_poverty import download_poverty_dataset
 from statvar_imports.commerce_eda_poverty.download_poverty import extract_sheet_to_csv
+
+
+def _make_response(content=b"",
+                   status_code=200,
+                   content_type="application/octet-stream"):
+    """Creates a mock HTTP response object."""
+    resp = mock.MagicMock()
+    resp.status_code = status_code
+    resp.content = content
+    resp.headers = {"Content-Type": content_type}
+    resp.raise_for_status.return_value = None
+    return resp
 
 
 def _create_mock_eda_workbook(filepath=None):
@@ -49,11 +62,23 @@ def _create_mock_eda_workbook(filepath=None):
         ws_data = wb.create_sheet(title="Underlying_Data")
         ws_data.append([
             "Table. FY2023 Persistent Poverty County Status - as of Data Year 2021",
-            "", "", "", "", "", "", ""
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
         ])
         ws_data.append([
-            "Identifing Information", "", "Census Bureau Data", "", "", "",
-            "FY23 Persistent Poverty", "Census GEO PPC Code"
+            "Identifing Information",
+            "",
+            "Census Bureau Data",
+            "",
+            "",
+            "",
+            "FY23 Persistent Poverty",
+            "Census GEO PPC Code",
         ])
         ws_data.append([
             "Name",
@@ -113,25 +138,22 @@ class TestDownloadPoverty(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = os.path.join(tmpdir, "test.xlsx")
             test_content = b"PK\x03\x04test_content"
+            mock_session = mock.MagicMock()
+            mock_session.get.return_value = _make_response(content=test_content,
+                                                           status_code=200)
 
-            with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    return_value=test_content,
-            ) as mock_request_url:
-                content = download_file(
-                    "https://example.gov/EDA_FY23_PPCs.xlsx",
-                    out_file,
-                    max_retries=1,
-                )
+            content = download_file(
+                "https://example.gov/EDA_FY23_PPCs.xlsx",
+                out_file,
+                session=mock_session,
+                max_retries=1,
+            )
 
             self.assertEqual(content, test_content)
-            mock_request_url.assert_called_once_with(
-                url="https://example.gov/EDA_FY23_PPCs.xlsx",
+            mock_session.get.assert_called_once_with(
+                "https://example.gov/EDA_FY23_PPCs.xlsx",
                 headers=HTTP_HEADERS,
-                output="bytes",
                 timeout=60,
-                retries=1,
             )
             self.assertTrue(os.path.exists(out_file))
             with open(out_file, "rb") as f:
@@ -141,63 +163,88 @@ class TestDownloadPoverty(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = os.path.join(tmpdir, "params.xlsx")
             test_content = b"PK\x03\x04param_test"
+            mock_session = mock.MagicMock()
+            mock_session.get.return_value = _make_response(content=test_content,
+                                                           status_code=200)
 
-            with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    return_value=test_content,
-            ) as mock_request_url:
-                content = download_file(
-                    "https://example.gov/EDA_FY23_PPCs.xlsx",
-                    out_file,
-                    max_retries=5,
-                    timeout=45,
-                    require_zip_signature=True,
-                )
-
-            self.assertEqual(content, test_content)
-            mock_request_url.assert_called_once_with(
-                url="https://example.gov/EDA_FY23_PPCs.xlsx",
-                headers=HTTP_HEADERS,
-                output="bytes",
+            content = download_file(
+                "https://example.gov/EDA_FY23_PPCs.xlsx",
+                out_file,
+                session=mock_session,
+                max_retries=5,
                 timeout=45,
-                retries=5,
+                require_zip_signature=True,
             )
 
-    def test_download_file_fails(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            out_file = os.path.join(tmpdir, "fail.xlsx")
+            self.assertEqual(content, test_content)
+            mock_session.get.assert_called_once_with(
+                "https://example.gov/EDA_FY23_PPCs.xlsx",
+                headers=HTTP_HEADERS,
+                timeout=45,
+            )
 
-            with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    return_value=None,
-            ) as mock_request_url, self.assertRaises(RuntimeError):
+    def test_download_file_permanent_403_fails_fast_without_retry(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_file = os.path.join(tmpdir, "forbidden.xlsx")
+            mock_session = mock.MagicMock()
+            mock_session.get.return_value = _make_response(
+                content=b"<html>Just a moment...</html>",
+                status_code=403,
+                content_type="text/html",
+            )
+
+            with self.assertRaises(RuntimeError) as ctx:
                 download_file(
                     "https://example.gov/EDA_FY23_PPCs.xlsx",
                     out_file,
-                    max_retries=2,
+                    session=mock_session,
+                    max_retries=3,
+                    backoff_base_seconds=0,
                 )
 
-            mock_request_url.assert_called_once()
+            self.assertIn("403", str(ctx.exception))
+            mock_session.get.assert_called_once()
             self.assertFalse(os.path.exists(out_file))
+
+    def test_download_file_transient_503_retries_then_succeeds(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_file = os.path.join(tmpdir, "retry.xlsx")
+            test_content = b"PK\x03\x04recovered"
+            mock_session = mock.MagicMock()
+            mock_session.get.side_effect = [
+                _make_response(content=b"Service Unavailable", status_code=503),
+                _make_response(content=test_content, status_code=200),
+            ]
+
+            content = download_file(
+                "https://example.gov/EDA_FY23_PPCs.xlsx",
+                out_file,
+                session=mock_session,
+                max_retries=3,
+                require_zip_signature=True,
+                backoff_base_seconds=0,
+            )
+
+            self.assertEqual(content, test_content)
+            self.assertEqual(mock_session.get.call_count, 2)
+            self.assertTrue(os.path.exists(out_file))
 
     def test_download_file_empty_body_raises(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = os.path.join(tmpdir, "empty.xlsx")
+            mock_session = mock.MagicMock()
+            mock_session.get.return_value = _make_response(content=b"",
+                                                           status_code=200)
 
-            with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    return_value=b"",
-            ) as mock_request_url, self.assertRaises(RuntimeError):
+            with self.assertRaises(RuntimeError):
                 download_file(
                     "https://example.gov/EDA_FY23_PPCs.xlsx",
                     out_file,
+                    session=mock_session,
                     max_retries=1,
                 )
 
-            mock_request_url.assert_called_once()
+            mock_session.get.assert_called_once()
             self.assertFalse(os.path.exists(out_file))
 
     def test_download_file_session_without_mount_supported(self):
@@ -210,9 +257,10 @@ class TestDownloadPoverty(unittest.TestCase):
             def get(self, url, headers=None, timeout=None, **kwargs):
                 self.call_count += 1
                 resp = mock.MagicMock()
-                resp.__enter__.return_value = resp
                 resp.status_code = 200
                 resp.content = b"duck_data"
+                resp.headers = {"Content-Type": "application/octet-stream"}
+                resp.raise_for_status.return_value = None
                 return resp
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -314,16 +362,12 @@ class TestDownloadPoverty(unittest.TestCase):
 
             excel_bytes = _create_mock_eda_workbook()
 
-            def mock_request(url, **kwargs):
+            def mock_get(url, **kwargs):
                 if parse.urlparse(url).netloc == "www.eda.gov":
-                    raise RuntimeError("HTTP 403")
-                return excel_bytes
+                    return _make_response(content=b"Forbidden", status_code=403)
+                return _make_response(content=excel_bytes, status_code=200)
 
-            with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    side_effect=mock_request,
-            ):
+            with mock.patch("requests.Session.get", side_effect=mock_get):
                 res = download_poverty_dataset(
                     source_url=EDA_PPC_XLSX_URL,
                     mirror_url=EDA_PPC_MIRROR_URL,
@@ -354,9 +398,9 @@ class TestDownloadPoverty(unittest.TestCase):
                     f.write("stale_data")
 
             with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    side_effect=RuntimeError("HTTP 503"),
+                    "requests.Session.get",
+                    return_value=_make_response(content=b"Unavailable",
+                                                status_code=503),
             ), self.assertRaises(RuntimeError) as ctx:
                 download_poverty_dataset(
                     source_url="https://example.gov/p1.xlsx",
@@ -382,17 +426,17 @@ class TestDownloadPoverty(unittest.TestCase):
 
             excel_bytes = _create_mock_eda_workbook()
 
-            def mock_request(url, **kwargs):
+            def mock_get(url, **kwargs):
                 if parse.urlparse(url).netloc == "www.eda.gov":
-                    return (b"<!DOCTYPE html><html><title>Just a moment..."
-                            b"</title></html>")
-                return excel_bytes
+                    return _make_response(
+                        content=(b"<!DOCTYPE html><html><title>Just a moment..."
+                                 b"</title></html>"),
+                        status_code=200,
+                        content_type="text/html",
+                    )
+                return _make_response(content=excel_bytes, status_code=200)
 
-            with mock.patch(
-                    "statvar_imports.commerce_eda_poverty.download_poverty"
-                    ".request_url",
-                    side_effect=mock_request,
-            ):
+            with mock.patch("requests.Session.get", side_effect=mock_get):
                 res = download_poverty_dataset(
                     source_url=EDA_PPC_XLSX_URL,
                     mirror_url=EDA_PPC_MIRROR_URL,
@@ -407,6 +451,53 @@ class TestDownloadPoverty(unittest.TestCase):
             self.assertTrue(os.path.exists(dst_csv))
             df = pd.read_csv(dst_csv, skiprows=2, dtype=str)
             self.assertEqual(len(df), 3)
+
+    def test_download_poverty_dataset_corrupt_zip_triggers_mirror_failover(
+        self,):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            dst_xlsx = os.path.join(tmpdir, "EDA_FY23_PPCs.xlsx")
+            dst_csv = os.path.join(tmpdir, "Poverty.csv")
+            excel_bytes = _create_mock_eda_workbook()
+
+            def mock_get(url, **kwargs):
+                if parse.urlparse(url).netloc == "www.eda.gov":
+                    return _make_response(
+                        content=b"PK\x03\x04truncated_corrupt_zip",
+                        status_code=200,
+                    )
+                return _make_response(content=excel_bytes, status_code=200)
+
+            with mock.patch("requests.Session.get", side_effect=mock_get):
+                res = download_poverty_dataset(
+                    source_url=EDA_PPC_XLSX_URL,
+                    mirror_url=EDA_PPC_MIRROR_URL,
+                    output_xlsx_path=dst_xlsx,
+                    output_csv_path=dst_csv,
+                    max_retries=1,
+                )
+
+            self.assertEqual(res, dst_csv)
+            df = pd.read_csv(dst_csv, skiprows=2, dtype=str)
+            self.assertEqual(len(df), 3)
+
+    def test_main_propagates_exceptions(self):
+        fake_flags = mock.MagicMock(
+            source_url=EDA_PPC_XLSX_URL,
+            mirror_url=EDA_PPC_MIRROR_URL,
+            input_file=None,
+            output_xlsx_path="/tmp/x.xlsx",
+            output_csv_path="/tmp/x.csv",
+            raw_csv_path=None,
+            max_retries=1,
+            timeout=10,
+        )
+        with mock.patch.object(download_poverty, "FLAGS", fake_flags), \
+             mock.patch.object(
+                 download_poverty,
+                 "download_poverty_dataset",
+                 side_effect=RuntimeError("boom"),
+             ), self.assertRaises(RuntimeError):
+            download_poverty.main(["download_poverty.py"])
 
 
 if __name__ == "__main__":

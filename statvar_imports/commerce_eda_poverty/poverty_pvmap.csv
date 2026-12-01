@@ -1,6 +1,6 @@
-key,prop,value,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6
-GEOID,#Eval,"observationAbout = 'geoId/' + str(int(Number)).zfill(5)",#Filter,"not observationAbout.endswith('000')",,,,,,,,,,
-"1990 Decennial Census, % in Poverty",observationDate,1990,measurementMethod,dcs:USDecennialCensus,unit,Percent,scalingFactor,100,observationPeriod,P1Y,value,{Number},variableMeasured,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person
-"2000 Decennial Census, % in Poverty",observationDate,2000,measurementMethod,dcs:USDecennialCensus,unit,Percent,scalingFactor,100,observationPeriod,P1Y,value,{Number},variableMeasured,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person
-"Most Recent Estimate, % in Poverty*",observationDate,{RecentYear},measurementMethod,{RecentMethod},unit,Percent,scalingFactor,100,observationPeriod,P1Y,value,{Number},variableMeasured,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person
-"Data Source―Most Recent Estimate",#Regex,"(?P<RecentSource>.*)[, -]+(?P<RecentYear>[0-9]{4}) *$",#Eval,"RecentMethod = 'dcs:USDecennialCensus' if 'DECENNIAL' in RecentSource.upper() else 'dcs:EDA_Estimate'",,,,,,,,,,
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7
+geoid,#Eval,"observationAbout = 'geoId/' + str(int(Number)).zfill(5)",#Filter,"not observationAbout.endswith('000')",,,,,,,,,,
+1990 decennial census % in poverty,observationDate,1990,measurementMethod,dcs:USDecennialCensus,unit,Percent,scalingFactor,100,observationPeriod,P1Y,value,{Number},variableMeasured,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person
+2000 decennial census % in poverty,observationDate,2000,measurementMethod,dcs:USDecennialCensus,unit,Percent,scalingFactor,100,observationPeriod,P1Y,value,{Number},variableMeasured,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person
+most recent estimate % in poverty,observationDate,{RecentYear},measurementMethod,{RecentMethod},unit,Percent,scalingFactor,100,observationPeriod,P1Y,value,{Number},variableMeasured,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person
+data source most recent estimate,#Regex,"(?P<RecentSource>.*)[, -]+(?P<RecentYear>[0-9]{4}) *$",#Eval,"RecentMethod = 'dcs:USDecennialCensus' if 'DECENNIAL' in RecentSource.upper() else 'dcs:EDA_Estimate'",,,,,,,,,,

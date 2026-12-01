@@ -28,20 +28,17 @@ import csv
 import io
 import os
 import shutil
-import sys
 import tempfile
+import time
+import zipfile
 
 from absl import app
 from absl import flags
 from absl import logging
 import openpyxl
+import requests
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.abspath(os.path.join(MODULE_DIR, "..", ".."))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
-from util.download_util import request_url
 
 EDA_PPC_XLSX_URL = (
     "https://www.eda.gov/sites/default/files/2023-03/EDA_FY23_PPCs.xlsx")
@@ -53,6 +50,8 @@ DEFAULT_OUTPUT_DIR = os.path.join(MODULE_DIR, "input_files")
 DEFAULT_OUTPUT_XLSX = os.path.join(DEFAULT_OUTPUT_DIR, "EDA_FY23_PPCs.xlsx")
 DEFAULT_INPUT_CSV = os.path.join(DEFAULT_OUTPUT_DIR, "Poverty.csv")
 DEFAULT_RAW_CSV_FILE = None
+
+RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
 HTTP_HEADERS = {
     "User-Agent": "DataCommons-Import/1.0 (+https://datacommons.org)",
@@ -116,41 +115,141 @@ def download_file(
     max_retries=3,
     timeout=60,
     require_zip_signature=False,
+    backoff_base_seconds=1.0,
 ):
-    """Downloads a file from download_url and saves it atomically to output_path."""
-    logging.info("Downloading file from: %s", download_url)
+    """Downloads a file via HTTP GET and saves it atomically to output_path.
+
+    Uses requests.Session directly instead of util.download_util.request_url
+    because request_url logs HTTP status codes only at DEBUG level, retries
+    permanent HTTP 403 Cloudflare responses, and returns None without surfacing
+    the failing status code for diagnostics.
+    """
     dst_dir = os.path.dirname(os.path.abspath(output_path))
     os.makedirs(dst_dir, exist_ok=True)
 
+    attempts = max(1, int(max_retries))
+    owns_session = session is None
+    active_session = requests.Session() if owns_session else session
+
     tmp_path = None
     try:
-        if session is not None:
-            response = session.get(download_url,
-                                   headers=HTTP_HEADERS,
-                                   timeout=timeout)
-            if hasattr(response, "raise_for_status"):
-                response.raise_for_status()
-            content = response.content
-        else:
-            content = request_url(
-                url=download_url,
-                headers=HTTP_HEADERS,
-                output="bytes",
-                timeout=timeout,
-                retries=max_retries,
-            )
-        if not content:
-            logging.error("Empty response body received from %s", download_url)
-            raise RuntimeError(
-                f"Empty response body received from {download_url}")
-        if require_zip_signature and not content.startswith(b"PK\x03\x04"):
-            logging.error(
-                "Downloaded content from %s is not a valid ZIP/XLSX archive.",
+        content = None
+        last_error = None
+        for attempt in range(1, attempts + 1):
+            logging.info(
+                "HTTP GET %s (params={}, body=None, attempt=%d/%d, timeout=%ds)",
                 download_url,
+                attempt,
+                attempts,
+                timeout,
             )
-            raise ValueError(
-                f"Downloaded content from {download_url} is not a valid "
-                "ZIP/XLSX archive.")
+            try:
+                response = active_session.get(
+                    download_url,
+                    headers=HTTP_HEADERS,
+                    timeout=timeout,
+                )
+            except (requests.exceptions.Timeout,
+                    requests.exceptions.ConnectionError) as e:
+                last_error = e
+                logging.warning(
+                    "HTTP GET %s failed with transient error on attempt %d/%d: "
+                    "%s",
+                    download_url,
+                    attempt,
+                    attempts,
+                    e,
+                )
+                if attempt < attempts:
+                    sleep_secs = backoff_base_seconds * (2**(attempt - 1))
+                    if sleep_secs > 0:
+                        time.sleep(sleep_secs)
+                    continue
+                raise RuntimeError(
+                    f"HTTP GET {download_url} failed after {attempts} "
+                    f"attempt(s): {e}") from e
+            except requests.exceptions.RequestException as e:
+                logging.error("HTTP GET %s failed with permanent error: %s",
+                              download_url, e)
+                raise RuntimeError(
+                    f"HTTP GET {download_url} failed: {e}") from e
+
+            status_code = getattr(response, "status_code", None)
+            if status_code is not None and status_code >= 400:
+                if status_code in RETRYABLE_STATUS_CODES and attempt < attempts:
+                    logging.warning(
+                        "HTTP GET %s -> status=%s (transient failure, "
+                        "attempt %d/%d); retrying.",
+                        download_url,
+                        status_code,
+                        attempt,
+                        attempts,
+                    )
+                    sleep_secs = backoff_base_seconds * (2**(attempt - 1))
+                    if sleep_secs > 0:
+                        time.sleep(sleep_secs)
+                    continue
+                logging.error(
+                    "HTTP GET %s -> status=%s (FAILED, non-retryable or "
+                    "retries exhausted after %d/%d attempts).",
+                    download_url,
+                    status_code,
+                    attempt,
+                    attempts,
+                )
+                raise RuntimeError(
+                    f"HTTP GET {download_url} failed with status {status_code}")
+
+            if hasattr(response, "raise_for_status"):
+                try:
+                    response.raise_for_status()
+                except requests.exceptions.HTTPError as e:
+                    logging.error("HTTP GET %s -> status=%s (FAILED): %s",
+                                  download_url, status_code, e)
+                    raise RuntimeError(
+                        f"HTTP GET {download_url} failed with status "
+                        f"{status_code}: {e}") from e
+
+            content = getattr(response, "content", None)
+            if not content:
+                logging.error(
+                    "HTTP GET %s -> status=%s returned an empty body (FAILED).",
+                    download_url,
+                    status_code,
+                )
+                raise RuntimeError(
+                    f"Empty response body received from {download_url} "
+                    f"(status={status_code})")
+
+            if require_zip_signature and not content.startswith(b"PK\x03\x04"):
+                headers = getattr(response, "headers", None)
+                content_type = (headers.get("Content-Type", "unknown")
+                                if hasattr(headers, "get") else "unknown")
+                logging.error(
+                    "HTTP GET %s -> status=%s, content_type=%s, bytes=%d is "
+                    "not a valid ZIP/XLSX archive (possible soft-404 or HTML "
+                    "challenge page).",
+                    download_url,
+                    status_code,
+                    content_type,
+                    len(content),
+                )
+                raise ValueError(
+                    f"Downloaded content from {download_url} "
+                    f"(status={status_code}, content_type={content_type}) is "
+                    "not a valid ZIP/XLSX archive.")
+
+            logging.info(
+                "HTTP GET %s -> status=%s, bytes=%d (SUCCESS)",
+                download_url,
+                status_code,
+                len(content),
+            )
+            break
+
+        if content is None:
+            raise RuntimeError(
+                f"HTTP GET {download_url} failed: {last_error}") from last_error
 
         with tempfile.NamedTemporaryFile("wb",
                                          dir=dst_dir,
@@ -167,13 +266,12 @@ def download_file(
 
         os.replace(tmp_path, output_path)
         tmp_path = None
-        logging.info(
-            "Download completed successfully. Saved %d bytes to %s",
-            len(content),
-            output_path,
-        )
+        logging.info("Saved %d bytes from %s to %s", len(content), download_url,
+                     output_path)
         return content
     finally:
+        if owns_session:
+            active_session.close()
         if tmp_path and os.path.exists(tmp_path):
             try:
                 os.unlink(tmp_path)
@@ -331,37 +429,40 @@ def download_poverty_dataset(
         urls_to_try.append(mirror_url)
 
     last_err = None
-    for url in urls_to_try:
-        try:
-            content = download_file(
-                download_url=url,
-                output_path=output_xlsx_path,
-                max_retries=max_retries,
-                timeout=timeout,
-                require_zip_signature=True,
-            )
-            # Extract Underlying_Data sheet to output_csv_path
-            extract_sheet_to_csv(content, output_csv_path)
-            logging.info(
-                "Successfully downloaded workbook and extracted sheet "
-                "from %s",
-                url,
-            )
-            break
-        except (RuntimeError, ValueError, OSError) as e:
-            last_err = e
-            logging.warning("Failed to download or process from %s: %s", url, e)
-            if os.path.exists(output_xlsx_path):
-                try:
-                    os.remove(output_xlsx_path)
-                except OSError:
-                    pass
-            if os.path.exists(output_csv_path):
-                try:
-                    os.remove(output_csv_path)
-                except OSError:
-                    pass
-            content = None
+    with requests.Session() as session:
+        for url in urls_to_try:
+            try:
+                content = download_file(
+                    download_url=url,
+                    output_path=output_xlsx_path,
+                    session=session,
+                    max_retries=max_retries,
+                    timeout=timeout,
+                    require_zip_signature=True,
+                )
+                # Extract Underlying_Data sheet to output_csv_path
+                extract_sheet_to_csv(content, output_csv_path)
+                logging.info(
+                    "Successfully downloaded workbook and extracted sheet "
+                    "from %s",
+                    url,
+                )
+                break
+            except (RuntimeError, ValueError, OSError, zipfile.BadZipFile) as e:
+                last_err = e
+                logging.warning("Failed to download or process from %s: %s",
+                                url, e)
+                if os.path.exists(output_xlsx_path):
+                    try:
+                        os.remove(output_xlsx_path)
+                    except OSError:
+                        pass
+                if os.path.exists(output_csv_path):
+                    try:
+                        os.remove(output_csv_path)
+                    except OSError:
+                        pass
+                content = None
 
     if not content:
         logging.error(
@@ -382,23 +483,16 @@ def download_poverty_dataset(
 def main(argv):
     """Main entrypoint for downloading the poverty dataset."""
     del argv  # Unused
-    try:
-        download_poverty_dataset(
-            source_url=FLAGS.source_url,
-            mirror_url=FLAGS.mirror_url,
-            input_file=FLAGS.input_file,
-            output_xlsx_path=FLAGS.output_xlsx_path,
-            output_csv_path=FLAGS.output_csv_path,
-            raw_csv_path=FLAGS.raw_csv_path,
-            max_retries=FLAGS.max_retries,
-            timeout=FLAGS.timeout,
-        )
-    except (RuntimeError, ValueError, OSError) as e:
-        logging.fatal(
-            "Failed to download Commerce EDA Poverty dataset: %s",
-            e,
-            exc_info=True,
-        )
+    download_poverty_dataset(
+        source_url=FLAGS.source_url,
+        mirror_url=FLAGS.mirror_url,
+        input_file=FLAGS.input_file,
+        output_xlsx_path=FLAGS.output_xlsx_path,
+        output_csv_path=FLAGS.output_csv_path,
+        raw_csv_path=FLAGS.raw_csv_path,
+        max_retries=FLAGS.max_retries,
+        timeout=FLAGS.timeout,
+    )
 
 
 if __name__ == "__main__":
