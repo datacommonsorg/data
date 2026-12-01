@@ -123,7 +123,8 @@ class DownloadTest(unittest.TestCase):
     def test_fetch_paginated_indicator_paginates_all_pages(self):
         session = mock.Mock(spec=requests.Session)
         page1 = {
-            'statusCode': True,
+            'statusCode':
+                True,
             'meta_data': {
                 'page': 1,
                 'totalRecords': 3,
@@ -143,9 +144,7 @@ class DownloadTest(unittest.TestCase):
                 'totalPages': 2,
                 'recordPerPage': 2,
             },
-            'data': [
-                _gdp_record('2021-22', 'Second Revised Estimates'),
-            ],
+            'data': [_gdp_record('2021-22', 'Second Revised Estimates'),],
         }
         session.get.side_effect = [
             _mock_response(200, page1),
@@ -232,8 +231,10 @@ class DownloadTest(unittest.TestCase):
 
     def test_fetch_page_raises_on_soft_error_or_non_json(self):
         session = mock.Mock(spec=requests.Session)
-        session.get.return_value = _mock_response(
-            200, {'statusCode': False, 'msg': 'No Data Found'})
+        session.get.return_value = _mock_response(200, {
+            'statusCode': False,
+            'msg': 'No Data Found'
+        })
         with self.assertRaisesRegex(RuntimeError, 'statusCode=False'):
             download._fetch_page(
                 session=session,
@@ -268,9 +269,13 @@ class DownloadTest(unittest.TestCase):
             self):
         records = [
             _gva_record('2025-26', 'First Advance Estimates', 'Manufacturing'),
-            _gva_record('2021-22', 'Second Revised Estimates', 'Manufacturing',
+            _gva_record('2021-22',
+                        'Second Revised Estimates',
+                        'Manufacturing',
                         subindustry='Metal Products'),
-            _gva_record('2021-22', 'Second Revised Estimates', None,
+            _gva_record('2021-22',
+                        'Second Revised Estimates',
+                        None,
                         institutional_sector='General Government'),
             _gva_record('2020-21', 'Third Revised Estimates',
                         'Trade, Repair, Hotels and Restaurants'),
@@ -285,11 +290,16 @@ class DownloadTest(unittest.TestCase):
 
     def test_normalize_gsdp_filters_base_year_and_drops_empty_rows(self):
         records = [
-            _gsdp_record('2025-26', 'Andhra Pradesh', cur='1762357',
+            _gsdp_record('2025-26',
+                         'Andhra Pradesh',
+                         cur='1762357',
                          const='952261'),
             _gsdp_record('2025-26', 'Chandigarh', cur=None, const=None),
-            _gsdp_record('2025-26', 'Andhra Pradesh', cur='1800000',
-                         const='1000000', base_year='2022-23'),
+            _gsdp_record('2025-26',
+                         'Andhra Pradesh',
+                         cur='1800000',
+                         const='1000000',
+                         base_year='2022-23'),
         ]
         df = download.normalize_gsdp_records(records, 'GSDP')
         self.assertEqual(len(df), 1)
@@ -345,7 +355,8 @@ class DownloadTest(unittest.TestCase):
                     'indicator': 'Gross State Domestic Product',
                     'frequency': 'Annual',
                     'state': 'Andhra Pradesh',
-                    'current_price': '',  # Empty live cell must not clobber baseline
+                    'current_price':
+                        '',  # Empty live cell must not clobber baseline
                     'constant_price': '866646',
                     'unit': '₹ Crore',
                 },
@@ -424,7 +435,8 @@ class DownloadTest(unittest.TestCase):
             raw_dir = os.path.join(tmp_dir, 'raw_source')
             input_dir = os.path.join(tmp_dir, 'input_files')
 
-            def _write_legacy(filename: str, rows: list[dict[str, str]]) -> None:
+            def _write_legacy(filename: str, rows: list[dict[str,
+                                                             str]]) -> None:
                 download.write_csv_atomically(
                     pd.DataFrame(rows,
                                  columns=[
@@ -440,129 +452,205 @@ class DownloadTest(unittest.TestCase):
                 )
 
             _write_legacy('GDP_ANNUAL.csv', [{
-                'observationDate': '2022',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2022',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                'value': '235973985282904',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPISecondRevisedEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '235973985282904',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPISecondRevisedEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
             _write_legacy('GDP_India_FirstAdvanced.csv', [{
-                'observationDate': '2025',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                'value': '330000000000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPIFirstAdvanceEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '330000000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPIFirstAdvanceEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
             _write_legacy('GVA_FristAdvanceEstimates_output.csv', [{
-                'observationDate': '2025',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ManufacturingSector',
-                'value': '40000000000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPIFirstAdvanceEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '40000000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPIFirstAdvanceEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
             _write_legacy('GVA_AdvancedEstimates_output.csv', [{
-                'observationDate': '2025',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ConstructionSector',
-                'value': '25000000000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPISecondAdvanceEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '25000000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPISecondAdvanceEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
             _write_legacy('GVA_ProvisionalEstimates_output.csv', [{
-                'observationDate': '2025',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_MiningQuarrying',
-                'value': '5000000000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPIProvisionalEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '5000000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPIProvisionalEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
             _write_legacy('GVA_SecondRevisedEstimates_output.csv', [{
-                'observationDate': '2022',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2022',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ConstructionSector',
-                'value': '21000000000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPISecondRevisedEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '21000000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPISecondRevisedEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
             _write_legacy('GVA_ThirdRevisedEstimates_output.csv', [{
-                'observationDate': '2020',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2020',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_MOSPIOtherService',
-                'value': '12000000000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPIThirdRevisedEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '12000000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPIThirdRevisedEstimates',
+                'observationPeriod':
+                    'P1Y',
             }])
-            _write_legacy('GSDP_CONSTANT.csv', [
-                {
-                    'observationDate': '2025',
-                    'observationAbout': 'wikidataId/Q1164',  # Assam
-                    'variableMeasured':
-                        'dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue',
-                    'value': '3379330000000',
-                    'unit': 'INR',
-                    'measurementMethod': 'ConstantPrice_WithBaseYear2011_12',
-                    'observationPeriod': 'P1Y',
-                },
-                {
-                    'observationDate': '2025',
-                    'observationAbout': 'wikidataId/Q200667',  # Corrupted Ladakh -> Puducherry
-                    'variableMeasured':
-                        'dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue',
-                    'value': '295410000000',
-                    'unit': 'INR',
-                    'measurementMethod': 'ConstantPrice_WithBaseYear2011_12',
-                    'observationPeriod': 'P1Y',
-                },
-                {
-                    'observationDate': '2025',
-                    'observationAbout': 'wikidataId/Q1164',  # Assam growth
-                    'variableMeasured':
-                        'dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction',
-                    'value': '7.9',
-                    'unit': 'Percent',
-                    'measurementMethod': 'ConstantPrice_WithBaseYear2011_12',
-                    'observationPeriod': 'P1Y',
-                },
-            ])
-            _write_legacy('GSDP_CURRENT.csv', [
-                {
-                    'observationDate': '2025',
-                    'observationAbout': 'wikidataId/Q1164',  # Assam
-                    'variableMeasured':
-                        'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                    'value': '6436670000000',
-                    'unit': 'INR',
-                    'measurementMethod': 'CurrentPrice_WithBaseYear2011_12',
-                    'observationPeriod': 'P1Y',
-                },
-                {
-                    'observationDate': '2025',
-                    'observationAbout': 'wikidataId/Q66743',  # Puducherry
-                    'variableMeasured':
-                        'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                    'value': '521630000000',
-                    'unit': 'INR',
-                    'measurementMethod': 'CurrentPrice_WithBaseYear2011_12',
-                    'observationPeriod': 'P1Y',
-                },
-            ])
+            _write_legacy(
+                'GSDP_CONSTANT.csv',
+                [
+                    {
+                        'observationDate':
+                            '2025',
+                        'observationAbout':
+                            'wikidataId/Q1164',  # Assam
+                        'variableMeasured':
+                            'dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue',
+                        'value':
+                            '3379330000000',
+                        'unit':
+                            'INR',
+                        'measurementMethod':
+                            'ConstantPrice_WithBaseYear2011_12',
+                        'observationPeriod':
+                            'P1Y',
+                    },
+                    {
+                        'observationDate':
+                            '2025',
+                        'observationAbout':
+                            'wikidataId/Q200667',  # Corrupted Ladakh -> Puducherry
+                        'variableMeasured':
+                            'dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue',
+                        'value':
+                            '295410000000',
+                        'unit':
+                            'INR',
+                        'measurementMethod':
+                            'ConstantPrice_WithBaseYear2011_12',
+                        'observationPeriod':
+                            'P1Y',
+                    },
+                    {
+                        'observationDate':
+                            '2025',
+                        'observationAbout':
+                            'wikidataId/Q1164',  # Assam growth
+                        'variableMeasured':
+                            'dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction',
+                        'value':
+                            '7.9',
+                        'unit':
+                            'Percent',
+                        'measurementMethod':
+                            'ConstantPrice_WithBaseYear2011_12',
+                        'observationPeriod':
+                            'P1Y',
+                    },
+                ])
+            _write_legacy(
+                'GSDP_CURRENT.csv',
+                [
+                    {
+                        'observationDate':
+                            '2025',
+                        'observationAbout':
+                            'wikidataId/Q1164',  # Assam
+                        'variableMeasured':
+                            'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
+                        'value':
+                            '6436670000000',
+                        'unit':
+                            'INR',
+                        'measurementMethod':
+                            'CurrentPrice_WithBaseYear2011_12',
+                        'observationPeriod':
+                            'P1Y',
+                    },
+                    {
+                        'observationDate':
+                            '2025',
+                        'observationAbout':
+                            'wikidataId/Q66743',  # Puducherry
+                        'variableMeasured':
+                            'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
+                        'value':
+                            '521630000000',
+                        'unit':
+                            'INR',
+                        'measurementMethod':
+                            'CurrentPrice_WithBaseYear2011_12',
+                        'observationPeriod':
+                            'P1Y',
+                    },
+                ])
 
             results = download.run_download(
                 gcs_baseline_dir=baseline_dir,
@@ -575,7 +663,8 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(set(results['india_nas_gsdp.csv']['state']),
                              {'Assam', 'Puducherry', 'Andhra Pradesh'})
             gsdp_by_state = {
-                r['state']: r for _, r in results['india_nas_gsdp.csv'].iterrows()
+                r['state']: r
+                for _, r in results['india_nas_gsdp.csv'].iterrows()
             }
             self.assertEqual(gsdp_by_state['Puducherry']['constant_price'],
                              '29541')
@@ -621,46 +710,70 @@ class LegacyBaselineConversionTest(unittest.TestCase):
     def test_repair_gsdp_constant_reassigns_ladakh_to_puducherry(self):
         gsdp_constant_df = pd.DataFrame([
             {
-                'observationDate': '2025',
-                'observationAbout': 'wikidataId/Q200667',  # Corrupted Ladakh
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'wikidataId/Q200667',  # Corrupted Ladakh
                 'variableMeasured':
                     'dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue',
-                'value': '295410000000',
-                'unit': 'INR',
-                'measurementMethod': 'ConstantPrice_WithBaseYear2011_12',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '295410000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'ConstantPrice_WithBaseYear2011_12',
+                'observationPeriod':
+                    'P1Y',
             },
             {
-                'observationDate': '2025',
-                'observationAbout': 'wikidataId/Q200667',
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'wikidataId/Q200667',
                 'variableMeasured':
                     'dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction',
-                'value': '7.96',
-                'unit': 'Percent',
-                'measurementMethod': 'ConstantPrice_WithBaseYear2011_12',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '7.96',
+                'unit':
+                    'Percent',
+                'measurementMethod':
+                    'ConstantPrice_WithBaseYear2011_12',
+                'observationPeriod':
+                    'P1Y',
             },
         ])
         gsdp_current_df = pd.DataFrame([
             {
-                'observationDate': '2025',
-                'observationAbout': 'wikidataId/Q66743',
+                'observationDate':
+                    '2025',
+                'observationAbout':
+                    'wikidataId/Q66743',
                 'variableMeasured':
                     'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                'value': '521630000000',
-                'unit': 'INR',
-                'measurementMethod': 'CurrentPrice_WithBaseYear2011_12',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '521630000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'CurrentPrice_WithBaseYear2011_12',
+                'observationPeriod':
+                    'P1Y',
             },
             {
-                'observationDate': '2023',
-                'observationAbout': 'wikidataId/Q200667',  # Real Ladakh current-price row
+                'observationDate':
+                    '2023',
+                'observationAbout':
+                    'wikidataId/Q200667',  # Real Ladakh current-price row
                 'variableMeasured':
                     'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                'value': '85000000000',
-                'unit': 'INR',
-                'measurementMethod': 'CurrentPrice_WithBaseYear2011_12',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '85000000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'CurrentPrice_WithBaseYear2011_12',
+                'observationPeriod':
+                    'P1Y',
             },
         ])
         dcid_to_place = download.load_dcid_to_place_name(
@@ -682,14 +795,20 @@ class LegacyBaselineConversionTest(unittest.TestCase):
             self):
         gdp_df = pd.DataFrame([
             {
-                'observationDate': '2022',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2022',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal',
-                'value': '235973985282904',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPISecondRevisedEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '235973985282904',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPISecondRevisedEstimates',
+                'observationPeriod':
+                    'P1Y',
             },
         ])
         tidy_gdp = download.convert_gdp_prod_dfs([gdp_df])
@@ -699,24 +818,36 @@ class LegacyBaselineConversionTest(unittest.TestCase):
 
         gva_df = pd.DataFrame([
             {
-                'observationDate': '2026',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2026',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_FinanceService',
-                'value': '76201230000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPIFirstAdvanceEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '76201230000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPIFirstAdvanceEstimates',
+                'observationPeriod':
+                    'P1Y',
             },
             {
-                'observationDate': '2021',
-                'observationAbout': 'country/IND',
+                'observationDate':
+                    '2021',
+                'observationAbout':
+                    'country/IND',
                 'variableMeasured':
                     'dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_TradeSectorOrMaintenanceAndRepairOrRestaurantAndHotels',
-                'value': '19557980000000',
-                'unit': 'INR',
-                'measurementMethod': 'MOSPIThirdRevisedEstimates',
-                'observationPeriod': 'P1Y',
+                'value':
+                    '19557980000000',
+                'unit':
+                    'INR',
+                'measurementMethod':
+                    'MOSPIThirdRevisedEstimates',
+                'observationPeriod':
+                    'P1Y',
             },
         ])
         std_gva, third_gva = download.convert_gva_prod_dfs([gva_df])
