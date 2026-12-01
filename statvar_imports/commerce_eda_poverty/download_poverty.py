@@ -331,7 +331,7 @@ def extract_sheet_to_csv(
                 tmp_path = tmp.name
                 writer = csv.writer(tmp)
                 for row in ws.iter_rows(values_only=True):
-                    if not any(row):
+                    if all(c is None or c == "" for c in row):
                         continue
                     writer.writerow([("" if c is None else str(c)) for c in row
                                     ])
@@ -398,9 +398,13 @@ def download_poverty_dataset(
             raise FileNotFoundError(
                 f"Input file not found or empty: {input_file}")
         logging.info("Using provided local input file: %s", input_file)
-        if input_file.lower().endswith((".xlsx", ".xls")):
+        if input_file.lower().endswith(".xlsx"):
             copy_file_atomically(input_file, output_xlsx_path)
             extract_sheet_to_csv(input_file, output_csv_path)
+        elif input_file.lower().endswith(".xls"):
+            raise ValueError(
+                f"Unsupported legacy .xls input file: {input_file}. "
+                "Please convert to .xlsx or .csv.")
         else:
             copy_file_atomically(input_file, output_csv_path)
         if raw_csv_path:

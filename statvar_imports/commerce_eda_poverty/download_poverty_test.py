@@ -499,6 +499,47 @@ class TestDownloadPoverty(unittest.TestCase):
              ), self.assertRaises(RuntimeError):
             download_poverty.main(["download_poverty.py"])
 
+    def test_extract_sheet_to_csv_preserves_falsy_values_and_skips_empty_rows(
+        self,):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            xlsx_path = os.path.join(tmpdir, "falsy_rows.xlsx")
+            csv_path = os.path.join(tmpdir, "falsy_rows.csv")
+            wb = openpyxl.Workbook()
+            try:
+                ws = wb.active
+                ws.title = "Underlying_Data"
+                ws.append(["ColA", "ColB", "ColC"])
+                ws.append([None, None, None])
+                ws.append(["", None, ""])
+                ws.append([0, 0.0, False])
+                wb.save(xlsx_path)
+            finally:
+                wb.close()
+
+            extract_sheet_to_csv(xlsx_path, csv_path)
+            with open(csv_path, "r", encoding="utf-8") as f:
+                lines = [line.strip() for line in f.readlines()]
+            self.assertEqual(lines, ["ColA,ColB,ColC", "0,0,False"])
+
+    def test_download_poverty_dataset_legacy_xls_raises(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src_xls = os.path.join(tmpdir, "legacy.xls")
+            dst_xlsx = os.path.join(tmpdir, "out.xlsx")
+            dst_csv = os.path.join(tmpdir, "out.csv")
+            with open(src_xls, "wb") as f:
+                f.write(b"\xd0\xcf\x11\xe0dummy_xls")
+
+            with self.assertRaises(ValueError) as ctx:
+                download_poverty_dataset(
+                    input_file=src_xls,
+                    output_xlsx_path=dst_xlsx,
+                    output_csv_path=dst_csv,
+                )
+
+            self.assertIn(".xls", str(ctx.exception))
+            self.assertFalse(os.path.exists(dst_xlsx))
+            self.assertFalse(os.path.exists(dst_csv))
+
 
 if __name__ == "__main__":
     unittest.main()
