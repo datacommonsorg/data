@@ -31,25 +31,34 @@ from data_loader import process_subject_tables
 from generate_col_map import process_zip_file
 
 FLAGS = flags.FLAGS
-flags.DEFINE_string(
-    'option', 'all',
-    'Specify how to run the process, colmap -- generates column map, process -- runs processing, all -- runs colmap first and then proessing'
-)
-flags.DEFINE_string(
-    'table_prefix', None,
-    '[for processing]Subject Table ID as a prefix for output files, eg: S2702')
-flags.DEFINE_string('spec_path', None, 'Path to the JSON spec [mandatory]')
-flags.DEFINE_string(
-    'input_path', None,
-    'Path to input directory with (current support only for zip files)')
-flags.DEFINE_string('output_dir', './', 'Path to the output directory')
-flags.DEFINE_boolean(
-    'has_percent', False,
-    '[for processing]Specify the datasets has percentage values that needs to be convered to counts'
-)
-flags.DEFINE_boolean(
-    'debug', False,
-    '[for processing]set the flag to add additional columns to debug')
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'option', 'all',
+        'Specify how to run the process, colmap -- generates column map, process -- runs processing, all -- runs colmap first and then processing'
+    )
+    flags.DEFINE_string(
+        'table_prefix', None,
+        '[for processing]Subject Table ID as a prefix for output files, eg: S2702'
+    )
+    flags.DEFINE_string('spec_path', None, 'Path to the JSON spec [mandatory]')
+    flags.DEFINE_string(
+        'input_path', None,
+        'Path to input directory with (current support only for zip files)')
+    flags.DEFINE_string('output_dir', './', 'Path to the output directory')
+    flags.DEFINE_boolean(
+        'has_percent', False,
+        '[for processing]Specify the datasets has percentage values that needs to be convered to counts'
+    )
+    flags.DEFINE_boolean(
+        'debug', False,
+        '[for processing]set the flag to add additional columns to debug')
+    flags.DEFINE_boolean(
+        'clean_numeric_values', False,
+        '[for processing]If set, strips commas and trailing +/- from value columns'
+    )
 
 
 def set_column_map(input_path, spec_path, output_dir):
@@ -70,6 +79,7 @@ def main(argv):
     output_dir = FLAGS.output_dir
     has_percent = FLAGS.has_percent
     debug = FLAGS.debug
+    clean_numeric_values = FLAGS.clean_numeric_values
 
     # TODO: remove the constraint of inputs being only zip file
     # context: the current implementation of the column map generator accepts
@@ -89,7 +99,8 @@ def main(argv):
                                    spec_path=spec_path,
                                    debug=debug,
                                    delimiter='!!',
-                                   has_percent=has_percent)
+                                   has_percent=has_percent,
+                                   clean_numeric_values=clean_numeric_values)
 
         if option == 'all':
             set_column_map(input_path, spec_path, output_dir)
@@ -101,12 +112,14 @@ def main(argv):
                                    spec_path=spec_path,
                                    debug=debug,
                                    delimiter='!!',
-                                   has_percent=has_percent)
+                                   has_percent=has_percent,
+                                   clean_numeric_values=clean_numeric_values)
     else:
         print("At the moment, we support only zip files.")
 
 
 if __name__ == '__main__':
+    _define_flags()
     flags.mark_flags_as_required(
         ['table_prefix', 'spec_path', 'input_path', 'output_dir'])
     app.run(main)
