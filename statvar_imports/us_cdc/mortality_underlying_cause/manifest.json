@@ -1,0 +1,39 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "CDC_Mortality_UnderlyingCause",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://wonder.cdc.gov/deaths-by-underlying-cause.html",
+            "provenance_description": "Underlying cause of death mortality statistics (ICD-10 113 Cause List) by country, state, county, age, sex, and frozen 1999-2020 bridged-race historic series from CDC WONDER.",
+            "scripts": [
+                "download.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=mortality_underlying_cause_pvmap.csv --config_file=mortality_underlying_cause_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/mortality_underlying_cause --output_counters=counters/mortality_underlying_cause_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/mortality_underlying_cause.tmcf",
+                    "cleaned_csv": "output/mortality_underlying_cause.csv",
+                    "node_mcf": "output/*.mcf"
+                }
+            ],
+            "source_files": [
+                "input_files/*.csv",
+                "mortality_underlying_cause_pvmap.csv",
+                "mortality_underlying_cause_metadata.csv",
+                "mortality_underlying_cause_methods.mcf",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "cron_schedule": "0 6 * * 6",
+            "validation_config_file": "validation_config.json",
+            "user_script_timeout": 14400,
+            "resource_limits": {
+                "cpu": 8,
+                "memory": 64,
+                "disk": 100
+            }
+        }
+    ]
+}
