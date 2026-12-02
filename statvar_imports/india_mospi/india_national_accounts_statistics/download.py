@@ -536,14 +536,12 @@ def _validate_record_metadata(
     """Validates series, frequency, quarter, and unit before scaling/emission."""
     series = _clean_str(item.get('series'))
     if series != SERIES_CURRENT:
-        raise ValueError(
-            f'Unexpected MoSPI {context} series {series!r}; '
-            f'expected {SERIES_CURRENT!r}: {item}')
+        raise ValueError(f'Unexpected MoSPI {context} series {series!r}; '
+                         f'expected {SERIES_CURRENT!r}: {item}')
     frequency = _clean_str(item.get('frequency'))
     if frequency.lower() != FREQUENCY_ANNUAL_LABEL.lower():
-        raise ValueError(
-            f'Unexpected MoSPI {context} frequency {frequency!r}; '
-            f'expected {FREQUENCY_ANNUAL_LABEL!r}: {item}')
+        raise ValueError(f'Unexpected MoSPI {context} frequency {frequency!r}; '
+                         f'expected {FREQUENCY_ANNUAL_LABEL!r}: {item}')
     quarter = _clean_optional_str(item.get('quarter'))
     if quarter:
         raise ValueError(
