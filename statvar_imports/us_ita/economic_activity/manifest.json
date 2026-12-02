@@ -1,0 +1,41 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "US_ITA_Economic_Activity",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.trade.gov/report/tradestats-express-national-and-state-trade-data",
+            "provenance_description": "Annual U.S. goods exports, imports, trade balance, and two-way trade by partner country, geographic region, and NAICS-3 product category from the U.S. International Trade Administration (ITA) TradeStats Express.",
+            "scripts": [
+                "download.py --output_dir=source_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/us_ita_country_*.csv --pv_map=us_ita_common_pvmap.csv,us_ita_places_pvmap.csv --config_file=us_ita_country_metadata.csv --statvar_dcid_remap_csv=statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_ita_country --output_counters=counters/us_ita_country_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/us_ita_geo_region_*.csv --pv_map=us_ita_common_pvmap.csv,us_ita_places_pvmap.csv --config_file=us_ita_geo_region_metadata.csv --statvar_dcid_remap_csv=statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_ita_geo_region --output_counters=counters/us_ita_geo_region_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/us_ita_country.tmcf",
+                    "cleaned_csv": "output/us_ita_country.csv",
+                    "node_mcf": "output/us_ita_country*.mcf"
+                },
+                {
+                    "template_mcf": "output/us_ita_geo_region.tmcf",
+                    "cleaned_csv": "output/us_ita_geo_region.csv",
+                    "node_mcf": "output/us_ita_geo_region*.mcf"
+                }
+            ],
+            "source_files": [
+                "source_files/*.csv",
+                "counters/*.csv",
+                "us_ita_common_pvmap.csv",
+                "us_ita_places_pvmap.csv",
+                "us_ita_country_metadata.csv",
+                "us_ita_geo_region_metadata.csv",
+                "statvar_remap.csv",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 6 * * 1"
+        }
+    ]
+}

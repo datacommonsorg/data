@@ -1,7 +1,0 @@
-Node: E:us_ita_country->E0
-observationAbout: C:us_ita_country->observationAbout
-observationDate: C:us_ita_country->observationDate
-variableMeasured: C:us_ita_country->variableMeasured
-value: C:us_ita_country->value
-unit: C:us_ita_country->unit
-typeOf: dcs:StatVarObservation
