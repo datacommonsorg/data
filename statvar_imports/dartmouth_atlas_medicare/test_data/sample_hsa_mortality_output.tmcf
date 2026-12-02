@@ -1,0 +1,7 @@
+Node: E:sample_hsa_mortality_output->E0
+observationDate: C:sample_hsa_mortality_output->observationDate
+observationAbout: C:sample_hsa_mortality_output->observationAbout
+variableMeasured: C:sample_hsa_mortality_output->variableMeasured
+value: C:sample_hsa_mortality_output->value
+observationPeriod: C:sample_hsa_mortality_output->observationPeriod
+typeOf: dcs:StatVarObservation
