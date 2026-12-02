@@ -224,9 +224,9 @@ From the repository root (`data/`):
 
 ## Verification Summary (Initial Migration Run)
 
-- **Cloud Batch Job**: `indianhm-balit-20261201-085705` (`datcom-infosys-dev`,
+- **Cloud Batch Job**: `indianhm-balit-20261201-104407` (`datcom-infosys-dev`,
   `us-central1`, bucket `datcom-import-test`, staging version
-  `2026_12_01T00_59_45_564664_08_00`).
+  `2026_12_01T02_47_00_912280_08_00`).
 - **Output Volume**: `281,365` StatVarObservations across `36` StatVars and
   `738` places (`2009-03` to `2020-03`), `0` new StatVars generated (`36/36`
   reused from KG).

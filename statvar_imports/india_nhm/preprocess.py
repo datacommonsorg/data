@@ -333,6 +333,7 @@ def _atomic_write_csv(
             writer.writeheader()
             for row in rows:
                 writer.writerow(row)
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, output_path)
     except Exception:
         if os.path.exists(tmp_path):
@@ -546,9 +547,11 @@ def _parse_state_workbook(
         data_start = 1 if has_fy_subheader else 0
         # Skip leading blank/header rows after FY subheader.
         while data_start < len(df):
-            cell = df.iloc[data_start, 1] if df.shape[1] > 1 else None
-            if pd.notna(cell) and str(cell).strip().lower() not in (
-                    '', 'indicators', 'indicators.1', 'state', 'state/ut'):
+            row_vals = df.iloc[data_start, :min(2, df.shape[1])].tolist()
+            if any(
+                    pd.notna(v) and str(v).strip().lower() not in (
+                        '', 'indicators', 'indicators.1', 'state', 'state/ut')
+                    for v in row_vals):
                 break
             data_start += 1
         data_df = df.iloc[data_start:].reset_index(drop=True)
