@@ -125,24 +125,24 @@ def download_staged_files(
     clean_input_dir = (gcs_input_dir or '').strip().rstrip('/')
     if not clean_input_dir:
         raise ValueError('gcs_input_dir must be a non-empty path or gs:// URI.')
-    if not required_files:
-        raise ValueError('required_files must contain at least one filename.')
+    normalized_files = list(
+        dict.fromkeys(raw_name.strip()
+                      for raw_name in (required_files or ())
+                      if raw_name and raw_name.strip()))
+    if not normalized_files:
+        raise ValueError(
+            'required_files must contain at least one non-empty filename.')
 
     target_dir = output_dir or os.path.join(_SCRIPT_DIR, 'input_files')
     os.makedirs(target_dir, exist_ok=True)
 
     downloaded_paths: list[str] = []
-    seen_filenames: set[str] = set()
 
-    for raw_name in required_files:
-        filename = raw_name.strip()
-        if not filename or filename in seen_filenames:
-            continue
+    for filename in normalized_files:
         src_uri = f'{clean_input_dir}/{filename}'
         dst_path = os.path.join(target_dir, filename)
         _atomic_copy_from_source(src_uri, dst_path)
         downloaded_paths.append(dst_path)
-        seen_filenames.add(filename)
 
     logging.info(
         'Completed downloading %d staged India WRIS CSV files into %s',

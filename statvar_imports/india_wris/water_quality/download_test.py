@@ -122,6 +122,15 @@ class DownloadTest(unittest.TestCase):
                 gcs_input_dir='gs://test-bucket/wris',
                 required_files=[],
             )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = os.path.join(tmpdir, 'input_files')
+            with self.assertRaises(ValueError):
+                download.download_staged_files(
+                    gcs_input_dir='gs://test-bucket/wris',
+                    output_dir=out_dir,
+                    required_files=['  ', ''],
+                )
+            self.assertFalse(os.path.exists(out_dir))
 
     def test_test_data_fixtures_exist_and_respect_size_caps(self) -> None:
         test_data_dir = os.path.join(_MODULE_DIR, 'test_data')
