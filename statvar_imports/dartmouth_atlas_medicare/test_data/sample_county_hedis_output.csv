@@ -1,0 +1,7 @@
+observationDate,observationAbout,variableMeasured,value,observationPeriod
+2019,dcid:geoId/06083,dcid:Count_MedicareEnrollee_MedicareB,3162,P1Y
+2019,dcid:geoId/06083,dcid:Count_MedicareEnrollee_MedicareB_Black,120,P1Y
+2019,dcid:geoId/06083,dcid:Count_MedicareEnrollee_MedicareB_NonBlack,3042,P1Y
+2019,dcid:geoId/06083,dcid:Count_MedicareEnrollee_ConditionDiabetic_Black,450,P1Y
+2019,dcid:geoId/06083,dcid:Count_MedicareEnrollee_ConditionDiabetic_NonBlack,2700,P1Y
+2019,dcid:country/USA,dcid:Count_MedicareEnrollee_MedicareB,20000000,P1Y
