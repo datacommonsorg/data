@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for India_NationalAccountsStatistics download.py."""
 
+import datetime
 import json
 import os
 import sys
@@ -194,6 +195,42 @@ class DownloadTest(unittest.TestCase):
                 session=session,
                 api_url='https://api.mospi.gov.in/api/nas/getNasData',
                 query_params={'indicator_code': 5},
+                retry_delay_seconds=0.01,
+            )
+
+    def test_fetch_paginated_indicator_raises_on_page_mismatch(self):
+        session = mock.Mock(spec=requests.Session)
+        page1 = {
+            'statusCode': True,
+            'meta_data': {
+                'page': 1,
+                'totalRecords': 2,
+                'totalPages': 2,
+                'recordPerPage': 1,
+            },
+            'data': [_gdp_record('2025-26', 'First Advance Estimates')],
+        }
+        wrong_page2 = {
+            'statusCode': True,
+            'meta_data': {
+                'page': 1,
+                'totalRecords': 2,
+                'totalPages': 2,
+                'recordPerPage': 1,
+            },
+            'data': [_gdp_record('2025-26', 'First Advance Estimates')],
+        }
+        session.get.side_effect = [
+            _mock_response(200, page1),
+            _mock_response(200, wrong_page2),
+        ]
+
+        with self.assertRaisesRegex(RuntimeError, 'returned page 1'):
+            download.fetch_paginated_indicator(
+                session=session,
+                api_url='https://api.mospi.gov.in/api/nas/getNasData',
+                query_params={'indicator_code': 5},
+                page_size=1,
                 retry_delay_seconds=0.01,
             )
 
@@ -423,6 +460,113 @@ class DownloadTest(unittest.TestCase):
                          '20000000000')
         self.assertEqual(by_state['Jammu & Kashmir']['constant_price'],
                          '15000000000')
+
+    def test_normalize_gva_raises_on_unmapped_industry(self):
+        records = [
+            _gva_record('2025-26', 'First Advance Estimates',
+                        'Unrecognized Sector'),
+        ]
+        with self.assertRaisesRegex(ValueError, 'Unmapped MoSPI GVA industry'):
+            download.normalize_gva_records(records)
+
+        # Unmapped industries on uningested revisions remain ignored.
+        ignored_records = [
+            _gva_record('2022-23', 'Final Estimates', 'Unrecognized Sector'),
+        ]
+        std_df, third_df = download.normalize_gva_records(ignored_records)
+        self.assertTrue(std_df.empty)
+        self.assertTrue(third_df.empty)
+
+    def test_merge_gsdp_indicator_alias_does_not_duplicate_rows(self):
+        places_csv = os.path.join(_SCRIPT_DIR, 'india_nas_places.csv')
+        place_name_map = download.load_place_name_canonicalizer(places_csv)
+        baseline_df = pd.DataFrame(
+            [{
+                'base_year': '2011-12',
+                'series': 'Current',
+                'year': '2024-25',
+                'indicator': 'Gross State Domestic Product',
+                'frequency': 'Annual',
+                'state': 'Andhra Pradesh',
+                'current_price': '15900000000000',
+                'constant_price': '8650130000000',
+                'unit': 'INR',
+            }],
+            columns=download.GSDP_COLUMNS,
+        )
+        live_df = download.normalize_gsdp_records(
+            [
+                _gsdp_record('2024-25',
+                             'Andhra Pradesh',
+                             indicator='GSDP',
+                             cur='1590000',
+                             const='866646'),
+            ],
+            'GSDP',
+            place_name_map=place_name_map,
+        )
+        self.assertEqual(live_df.iloc[0]['indicator'],
+                         'Gross State Domestic Product')
+
+        merged = download.merge_records(baseline_df, live_df,
+                                        download.GSDP_COLUMNS,
+                                        download.GSDP_KEY_COLUMNS)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged.iloc[0]['constant_price'], '8666460000000')
+
+        # Even if an unnormalized indicator='GSDP' reaches merge_records
+        # directly, GSDP_KEY_COLUMNS still prevents duplicate (year, state) rows.
+        raw_alias_live = live_df.copy()
+        raw_alias_live.loc[:, 'indicator'] = 'GSDP'
+        merged_direct = download.merge_records(baseline_df, raw_alias_live,
+                                               download.GSDP_COLUMNS,
+                                               download.GSDP_KEY_COLUMNS)
+        self.assertEqual(len(merged_direct), 1)
+
+    def test_normalizers_reject_unexpected_series_frequency_quarter_and_unit(
+            self):
+        bad_gdp_freq = _gdp_record()
+        bad_gdp_freq['frequency'] = 'Quarterly'
+        with self.assertRaisesRegex(ValueError, 'frequency'):
+            download.normalize_gdp_records([bad_gdp_freq])
+
+        bad_gdp_quarter = _gdp_record()
+        bad_gdp_quarter['quarter'] = 'Q1'
+        with self.assertRaisesRegex(ValueError, 'quarter'):
+            download.normalize_gdp_records([bad_gdp_quarter])
+
+        bad_gva_series = _gva_record()
+        bad_gva_series['series'] = 'Back'
+        with self.assertRaisesRegex(ValueError, 'series'):
+            download.normalize_gva_records([bad_gva_series])
+
+        bad_gva_unit = _gva_record()
+        bad_gva_unit['unit'] = '₹ Lakh'
+        with self.assertRaisesRegex(ValueError, 'unit'):
+            download.normalize_gva_records([bad_gva_unit])
+
+        bad_gsdp_unit = _gsdp_record(unit='₹ Lakh')
+        with self.assertRaisesRegex(ValueError, 'unit'):
+            download.normalize_gsdp_records([bad_gsdp_unit], 'GSDP')
+
+        bad_growth_unit = _gsdp_record(indicator='GSDP Growth Rate',
+                                       cur='10.8',
+                                       const='9.9',
+                                       unit='₹ Crore')
+        with self.assertRaisesRegex(ValueError, 'unit'):
+            download.normalize_gsdp_records([bad_growth_unit],
+                                            'GSDP Growth Rate',
+                                            scale_crore_to_inr=False)
+
+    def test_normalize_gsdp_raises_on_unmapped_state_name(self):
+        places_csv = os.path.join(_SCRIPT_DIR, 'india_nas_places.csv')
+        place_name_map = download.load_place_name_canonicalizer(places_csv)
+        with self.assertRaisesRegex(ValueError, 'Unmapped MoSPI GSDP state'):
+            download.normalize_gsdp_records(
+                [_gsdp_record('2025-26', 'Unknown Territory')],
+                'GSDP',
+                place_name_map=place_name_map,
+            )
 
     def test_merge_records_preserves_higher_precision_inr_and_accepts_revisions(
             self):
@@ -1151,12 +1295,7 @@ class ValidationConfigTest(unittest.TestCase):
         with open(config_path, encoding='utf-8') as f:
             return json.load(f)['rules']
 
-    def test_sql_rules_pass_on_valid_stats_and_fail_on_missing_statvars(self):
-        rules = self._load_rules()
-        validator = Validator()
-        empty_differ = pd.DataFrame(
-            columns=['StatVar', 'ADDED', 'DELETED', 'MODIFIED'])
-
+    def _build_valid_stats_df(self, max_date: str) -> pd.DataFrame:
         # Valid realistic summary_report.csv (using genmcf's [INR]/[Percent] format)
         valid_rows = [
             {
@@ -1169,7 +1308,7 @@ class ValidationConfigTest(unittest.TestCase):
                 'MinValue':
                     39780000000.0,
                 'MaxDate':
-                    '2026',
+                    max_date,
                 'Units':
                     '[INR]',
             },
@@ -1183,7 +1322,7 @@ class ValidationConfigTest(unittest.TestCase):
                 'MinValue':
                     39780000000.0,
                 'MaxDate':
-                    '2026',
+                    max_date,
                 'Units':
                     '[INR]',
             },
@@ -1197,7 +1336,7 @@ class ValidationConfigTest(unittest.TestCase):
                 'MinValue':
                     -10.0,
                 'MaxDate':
-                    '2026',
+                    max_date,
                 'Units':
                     '[Percent]',
             },
@@ -1211,29 +1350,46 @@ class ValidationConfigTest(unittest.TestCase):
                 'MinValue':
                     -15.4,
                 'MaxDate':
-                    '2026',
+                    max_date,
                 'Units':
                     '[Percent]',
+            },
+            {
+                'StatVar': 'Nominal_Amount_EconomicActivity_GrossValueAdded',
+                'NumPlaces': 1,
+                'NumObservations': 52,
+                'MinValue': 81066560000000.0,
+                'MaxDate': max_date,
+                'Units': '[INR]',
             },
             {
                 'StatVar': 'Amount_EconomicActivity_GrossValueAdded_RealValue',
                 'NumPlaces': 1,
                 'NumObservations': 52,
                 'MinValue': 81066560000000.0,
-                'MaxDate': '2026',
+                'MaxDate': max_date,
                 'Units': '[INR]',
             },
         ]
-        for idx in range(29):
+        for idx in range(28):
             valid_rows.append({
                 'StatVar': f'GVA_Sector_StatVar_{idx}',
                 'NumPlaces': 1,
                 'NumObservations': 40,
                 'MinValue': 1000000000.0,
-                'MaxDate': '2026',
+                'MaxDate': max_date,
                 'Units': '[INR]',
             })
-        valid_df = pd.DataFrame(valid_rows)
+        return pd.DataFrame(valid_rows)
+
+    def test_sql_rules_pass_on_valid_stats_and_fail_on_missing_statvars(self):
+        rules = self._load_rules()
+        validator = Validator()
+        empty_differ = pd.DataFrame(
+            columns=['StatVar', 'ADDED', 'DELETED', 'MODIFIED'])
+
+        fresh_year = str(max(2026, datetime.date.today().year))
+        valid_df = self._build_valid_stats_df(fresh_year)
 
         for rule in rules:
             result = validator.validate_sql(valid_df, empty_differ,
@@ -1290,6 +1446,36 @@ class ValidationConfigTest(unittest.TestCase):
                 ValidationStatus.FAILED,
                 msg=
                 f'Expected {rule_id} to FAIL on renamed StatVars, got {result}',
+            )
+
+        # Missing nominal Total GVA alone must fail headline freshness.
+        missing_nominal_gva = valid_df.copy()
+        missing_nominal_gva.loc[
+            missing_nominal_gva['StatVar'] ==
+            'Nominal_Amount_EconomicActivity_GrossValueAdded',
+            'StatVar',
+        ] = 'Amount_EconomicActivity_GrossValueAdded_Nominal'
+        result = validator.validate_sql(
+            missing_nominal_gva, empty_differ,
+            by_id['check_headline_max_date_freshness']['params'])
+        self.assertEqual(result.status, ValidationStatus.FAILED)
+
+    def test_headline_freshness_fails_on_stale_date(self):
+        by_id = {r['rule_id']: r for r in self._load_rules()}
+        freshness_params = by_id['check_headline_max_date_freshness']['params']
+        validator = Validator()
+        empty_differ = pd.DataFrame(
+            columns=['StatVar', 'ADDED', 'DELETED', 'MODIFIED'])
+
+        for stale_year in ('2025', str(datetime.date.today().year - 3)):
+            stale_df = self._build_valid_stats_df(stale_year)
+            result = validator.validate_sql(stale_df, empty_differ,
+                                            freshness_params)
+            self.assertEqual(
+                result.status,
+                ValidationStatus.FAILED,
+                msg=(f'Expected check_headline_max_date_freshness to FAIL '
+                     f'for stale MaxDate={stale_year}, got {result}'),
             )
 
 

@@ -3,11 +3,11 @@
     "rules": [
         {
             "rule_id": "check_headline_max_date_freshness",
-            "description": "Ensure all 5 headline GDP, GVA, and state GSDP StatVars exist, do not regress below 2026, and stay within MoSPI NAS annual publication lag.",
+            "description": "Ensure all 6 headline GDP, GVA, and state GSDP StatVars exist, do not regress below 2026, and stay within MoSPI NAS annual publication lag.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT COUNT(DISTINCT StatVar) AS matched_sv_count, COUNT(MaxDate) AS non_null_dates, MIN(CAST(MaxDate AS VARCHAR)) AS min_max_date_str FROM stats WHERE StatVar IN ('Amount_EconomicActivity_GrossDomesticProduction_Nominal', 'Amount_EconomicActivity_GrossDomesticProduction_RealValue', 'Nominal_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction', 'RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction', 'Amount_EconomicActivity_GrossValueAdded_RealValue')",
-                "condition": "matched_sv_count = 5 AND non_null_dates = 5 AND min_max_date_str IS NOT NULL AND min_max_date_str >= '2026' AND CAST(SUBSTR(min_max_date_str, 1, 4) AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 2"
+                "query": "SELECT COUNT(DISTINCT StatVar) AS matched_sv_count, COUNT(MaxDate) AS non_null_dates, MIN(CAST(MaxDate AS VARCHAR)) AS min_max_date_str FROM stats WHERE StatVar IN ('Amount_EconomicActivity_GrossDomesticProduction_Nominal', 'Amount_EconomicActivity_GrossDomesticProduction_RealValue', 'Nominal_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction', 'RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction', 'Nominal_Amount_EconomicActivity_GrossValueAdded', 'Amount_EconomicActivity_GrossValueAdded_RealValue')",
+                "condition": "matched_sv_count = 6 AND non_null_dates = 6 AND min_max_date_str IS NOT NULL AND min_max_date_str >= '2026' AND CAST(SUBSTR(min_max_date_str, 1, 4) AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 2"
             }
         },
         {
