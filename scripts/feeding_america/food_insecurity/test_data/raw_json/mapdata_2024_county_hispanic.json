@@ -1,0 +1,60 @@
+{
+  "national": [],
+  "state": [
+    {
+      "slug": "alabama",
+      "fips": "1",
+      "name": "Alabama",
+      "state_id": 1,
+      "insecurity": 0.19,
+      "population": null,
+      "low_threshold": null,
+      "high_threshold": null,
+      "low_programs": null,
+      "high_programs": null,
+      "low_band": null,
+      "mid_band": null,
+      "high_band": null,
+      "money_needed": null,
+      "cost_per_meal": null
+    }
+  ],
+  "county": [
+    {
+      "slug": "autauga",
+      "fips": "1001",
+      "name": "Autauga",
+      "state_id": 1,
+      "insecurity": null,
+      "population": null,
+      "low_threshold": null,
+      "high_threshold": null,
+      "low_programs": null,
+      "high_programs": null,
+      "low_band": null,
+      "mid_band": null,
+      "high_band": null,
+      "money_needed": null,
+      "cost_per_meal": null
+    },
+    {
+      "slug": "bullock",
+      "fips": "1011",
+      "name": "Bullock",
+      "state_id": 1,
+      "insecurity": null,
+      "population": null,
+      "low_threshold": null,
+      "high_threshold": null,
+      "low_programs": null,
+      "high_programs": null,
+      "low_band": null,
+      "mid_band": null,
+      "high_band": null,
+      "money_needed": null,
+      "cost_per_meal": null
+    }
+  ],
+  "district": [],
+  "organization": []
+}
