@@ -1,0 +1,78 @@
+{
+  "national": [
+    {
+      "slug": null,
+      "fips": "",
+      "name": "United States of America",
+      "state_id": null,
+      "insecurity": 0.195,
+      "population": 14091000,
+      "low_threshold": 1.3,
+      "high_threshold": 1.85,
+      "low_programs": "SNAP",
+      "high_programs": "SNAP, Other Nutrition Programs",
+      "low_band": 0.66,
+      "mid_band": null,
+      "high_band": 0.34,
+      "money_needed": 33285110343,
+      "cost_per_meal": 3.7
+    }
+  ],
+  "state": [
+    {
+      "slug": "alabama",
+      "fips": "1",
+      "name": "Alabama",
+      "state_id": 1,
+      "insecurity": 0.244,
+      "population": 276640,
+      "low_threshold": 1.3,
+      "high_threshold": null,
+      "low_programs": "SNAP",
+      "high_programs": null,
+      "low_band": 0.72,
+      "mid_band": null,
+      "high_band": 0.28,
+      "money_needed": 624874000,
+      "cost_per_meal": 3.58
+    }
+  ],
+  "county": [
+    {
+      "slug": "autauga",
+      "fips": "1001",
+      "name": "Autauga",
+      "state_id": 1,
+      "insecurity": 0.203,
+      "population": 2850,
+      "low_threshold": 1.3,
+      "high_threshold": null,
+      "low_programs": "SNAP",
+      "high_programs": null,
+      "low_band": 0.67,
+      "mid_band": null,
+      "high_band": 0.33,
+      "money_needed": 6528000,
+      "cost_per_meal": 3.68
+    },
+    {
+      "slug": "bullock",
+      "fips": "1011",
+      "name": "Bullock",
+      "state_id": 1,
+      "insecurity": 0.326,
+      "population": 670,
+      "low_threshold": 1.3,
+      "high_threshold": null,
+      "low_programs": "SNAP",
+      "high_programs": null,
+      "low_band": 1,
+      "mid_band": null,
+      "high_band": 0,
+      "money_needed": 1446000,
+      "cost_per_meal": 3.83
+    }
+  ],
+  "district": [],
+  "organization": []
+}
