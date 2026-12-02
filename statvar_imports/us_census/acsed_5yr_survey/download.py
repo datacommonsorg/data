@@ -1244,6 +1244,10 @@ def normalize_year_tables(
             reader = csv.DictReader(f, delimiter='|')
             if not reader.fieldnames:
                 raise ValueError(f'Empty header in {txt_path}')
+            if 'GeoId' not in reader.fieldnames:
+                raise ValueError(
+                    f'Missing required "GeoId" column in {txt_path} for year '
+                    f'{year}')
             missing_cols = [c for c in col_map if c not in reader.fieldnames]
             if missing_cols:
                 raise ValueError(
@@ -1252,7 +1256,7 @@ def normalize_year_tables(
             row_count = 0
             for raw_row in reader:
                 row_count += 1
-                geo_dcid = parse_geo_dcid(raw_row['GeoId'])
+                geo_dcid = parse_geo_dcid(raw_row.get('GeoId') or '')
                 dest = merged_rows.setdefault(geo_dcid, {
                     'geo_dcid': geo_dcid,
                     'year': str(year),

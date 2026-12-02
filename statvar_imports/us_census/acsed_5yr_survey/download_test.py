@@ -729,6 +729,20 @@ class NormalizationAndPipelineTest(unittest.TestCase):
                              '***')
             self.assertTrue(rows[1]['housing_owner_occupied_count'].isdigit())
 
+    def test_normalize_year_tables_missing_geoid_column_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_dir = os.path.join(tmp, 'raw')
+            out_csv = os.path.join(tmp, 'acsed_5yr_2024.csv')
+            xlsx_path, table_paths = self._create_year_raw_fixture(raw_dir,
+                                                                   2024,
+                                                                   era='2024')
+            with open(table_paths['CDP04'], 'w', encoding='utf-8') as f:
+                f.write('Iteration|Geography\n105|LA\n')
+            with self.assertRaisesRegex(ValueError,
+                                        'Missing required "GeoId" column'):
+                download.normalize_year_tables(2024, xlsx_path, table_paths,
+                                               out_csv)
+
     def test_normalize_year_tables_missing_column_raises(self):
         with tempfile.TemporaryDirectory() as tmp:
             raw_dir = os.path.join(tmp, 'raw')
