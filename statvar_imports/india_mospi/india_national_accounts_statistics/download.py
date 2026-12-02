@@ -63,6 +63,7 @@ _GCS_CLIENT: storage.Client | None = None
 MAX_PAGE_SIZE = 200
 BASE_YEAR_2011_12 = '2011-12'
 FREQUENCY_ANNUAL = 1
+FREQUENCY_ANNUAL_LABEL = 'Annual'
 SERIES_CURRENT = 'Current'
 
 INDICATOR_GVA = 1
@@ -108,7 +109,7 @@ GSDP_COLUMNS = [
     'constant_price',
     'unit',
 ]
-GSDP_KEY_COLUMNS = ['base_year', 'series', 'year', 'indicator', 'state']
+GSDP_KEY_COLUMNS = ['base_year', 'series', 'year', 'state']
 
 VALUE_COLUMNS = ('current_price', 'constant_price')
 
@@ -125,6 +126,30 @@ GVA_STANDARD_REVISIONS = frozenset({
 })
 GVA_THIRD_REVISED_REVISION = 'Third Revised Estimates'
 
+# Top-level GVA industries explicitly mapped in india_nas_gva_pvmap.csv.
+GVA_ALLOWED_INDUSTRIES = frozenset({
+    'Agriculture, Livestock, Forestry and Fishing',
+    'Mining and Quarrying',
+    'Manufacturing',
+    'Electricity, Gas, Water Supply & Other Utility Services',
+    'Construction',
+    'Trade, Hotels, Transport, Communication & Services Related to Broadcasting',
+    'Financial, Real Estate & Professional Services',
+    'Public Administration, Defence & Other Services',
+    'Trade, Repair, Hotels and Restaurants',
+    'Transport, Storage, Communication & Services Related to Broadcasting',
+    'Financial Services',
+    'Real Estate, Ownership of Dwelling & Professional Services',
+    'Public Administration and Defence',
+    'Other Services',
+    'Total Gross Value Added',
+})
+_GVA_INDUSTRY_CANONICAL_MAP: dict[str, str] = {
+    name.lower(): name for name in GVA_ALLOWED_INDUSTRIES
+}
+
+_ALLOWED_CRORE_UNITS = frozenset({'₹ crore', 'rs. crore', 'crore'})
+_ALLOWED_PERCENT_UNITS = frozenset({'%', 'percent', 'percentage'})
 _NON_NUMERIC_PLACEHOLDERS = frozenset({'', 'na', 'n/a', 'null', 'none', '-'})
 _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
@@ -451,6 +476,18 @@ def fetch_paginated_indicator(
                 f'Malformed MoSPI NAS payload for {query_params} page {page}: '
                 'missing data or meta_data')
 
+        raw_page = meta.get('page')
+        try:
+            returned_page = int(raw_page)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(
+                f'Malformed MoSPI NAS meta_data.page ({raw_page!r}) for '
+                f'{query_params} on requested page {page}') from exc
+        if returned_page != page:
+            raise RuntimeError(
+                f'MoSPI NAS API returned page {returned_page} when page '
+                f'{page} was requested for {query_params}')
+
         if expected_total_records is None:
             expected_total_records = int(meta.get('totalRecords', 0))
             total_pages = int(meta.get('totalPages', 0))
@@ -491,6 +528,37 @@ def _require_fields(item: dict[str, Any], required: tuple[str, ...],
             f'{item}')
 
 
+def _validate_record_metadata(
+    item: dict[str, Any],
+    context: str,
+    expect_crore_unit: bool,
+) -> None:
+    """Validates series, frequency, quarter, and unit before scaling/emission."""
+    series = _clean_str(item.get('series'))
+    if series != SERIES_CURRENT:
+        raise ValueError(
+            f'Unexpected MoSPI {context} series {series!r}; '
+            f'expected {SERIES_CURRENT!r}: {item}')
+    frequency = _clean_str(item.get('frequency'))
+    if frequency.lower() != FREQUENCY_ANNUAL_LABEL.lower():
+        raise ValueError(
+            f'Unexpected MoSPI {context} frequency {frequency!r}; '
+            f'expected {FREQUENCY_ANNUAL_LABEL!r}: {item}')
+    quarter = _clean_optional_str(item.get('quarter'))
+    if quarter:
+        raise ValueError(
+            f'Unexpected non-empty quarter {quarter!r} in annual MoSPI '
+            f'{context} record: {item}')
+    unit = _clean_str(item.get('unit'))
+    allowed_units = (_ALLOWED_CRORE_UNITS
+                     if expect_crore_unit else _ALLOWED_PERCENT_UNITS)
+    if unit.lower() not in allowed_units:
+        expected_desc = 'Crore' if expect_crore_unit else 'Percent'
+        raise ValueError(
+            f'Unexpected MoSPI {context} unit {unit!r}; '
+            f'expected {expected_desc} ({sorted(allowed_units)}): {item}')
+
+
 def normalize_gdp_records(records: list[dict[str, Any]]) -> pd.DataFrame:
     """Filters and normalizes annual national GDP records (ic=5) to raw INR."""
     required = ('base_year', 'series', 'year', 'indicator', 'frequency',
@@ -503,10 +571,13 @@ def normalize_gdp_records(records: list[dict[str, Any]]) -> pd.DataFrame:
         revision = _clean_str(item.get('revision'))
         if revision not in GDP_ALLOWED_REVISIONS:
             continue
-        cur = crore_to_inr_str(_clean_numeric_str(item.get('current_price')))
-        const = crore_to_inr_str(_clean_numeric_str(item.get('constant_price')))
-        if not cur and not const:
+        cur_raw = _clean_numeric_str(item.get('current_price'))
+        const_raw = _clean_numeric_str(item.get('constant_price'))
+        if not cur_raw and not const_raw:
             continue
+        _validate_record_metadata(item, 'GDP', expect_crore_unit=True)
+        cur = crore_to_inr_str(cur_raw)
+        const = crore_to_inr_str(const_raw)
         rows.append({
             'base_year': _clean_str(item.get('base_year')),
             'series': _clean_str(item.get('series')),
@@ -527,7 +598,8 @@ def normalize_gva_records(
 
     Explicitly excludes sub-industry rows (subindustry != null) and
     institutional-sector breakdown rows (institutional_sector != null) to avoid
-    duplicate observations against top-level industry rows.
+    duplicate observations against top-level industry rows, and rejects any
+    unmapped top-level industry so it can never silently emit onto Total GVA.
     """
     required = ('base_year', 'series', 'year', 'indicator', 'frequency',
                 'revision', 'industry', 'current_price', 'constant_price',
@@ -547,10 +619,24 @@ def normalize_gva_records(
             continue
 
         revision = _clean_str(item.get('revision'))
-        cur = crore_to_inr_str(_clean_numeric_str(item.get('current_price')))
-        const = crore_to_inr_str(_clean_numeric_str(item.get('constant_price')))
-        if not cur and not const:
+        if (revision not in GVA_STANDARD_REVISIONS and
+                revision != GVA_THIRD_REVISED_REVISION):
             continue
+
+        canonical_industry = _GVA_INDUSTRY_CANONICAL_MAP.get(industry.lower())
+        if canonical_industry is None:
+            raise ValueError(
+                f'Unmapped MoSPI GVA industry {industry!r} '
+                f'(year={item.get("year")!r}, revision={revision!r}); '
+                'update india_nas_gva_pvmap.csv and GVA_ALLOWED_INDUSTRIES')
+
+        cur_raw = _clean_numeric_str(item.get('current_price'))
+        const_raw = _clean_numeric_str(item.get('constant_price'))
+        if not cur_raw and not const_raw:
+            continue
+        _validate_record_metadata(item, 'GVA', expect_crore_unit=True)
+        cur = crore_to_inr_str(cur_raw)
+        const = crore_to_inr_str(const_raw)
 
         row = {
             'base_year': _clean_str(item.get('base_year')),
@@ -559,14 +645,14 @@ def normalize_gva_records(
             'indicator': _clean_str(item.get('indicator')),
             'frequency': _clean_str(item.get('frequency')),
             'revision': revision,
-            'industry': industry,
+            'industry': canonical_industry,
             'current_price': cur,
             'constant_price': const,
             'unit': 'INR',
         }
         if revision in GVA_STANDARD_REVISIONS:
             standard_rows.append(row)
-        elif revision == GVA_THIRD_REVISED_REVISION:
+        else:
             third_revised_rows.append(row)
 
     return (
@@ -598,33 +684,38 @@ def normalize_gsdp_records(
         if not state:
             continue
         if lowercase_map:
-            state = lowercase_map.get(state.lower(), state)
-        cur = _clean_numeric_str(item.get('current_price'))
-        const = _clean_numeric_str(item.get('constant_price'))
-        if scale_crore_to_inr:
-            cur = crore_to_inr_str(cur)
-            const = crore_to_inr_str(const)
-        if not cur and not const:
+            canonical_state = lowercase_map.get(state.lower())
+            if canonical_state is None:
+                raise ValueError(
+                    f'Unmapped MoSPI {context} state name {state!r}; '
+                    'add its verified Wikidata DCID to india_nas_places.csv')
+            state = canonical_state
+        cur_raw = _clean_numeric_str(item.get('current_price'))
+        const_raw = _clean_numeric_str(item.get('constant_price'))
+        if not cur_raw and not const_raw:
             continue
+        _validate_record_metadata(item,
+                                  context,
+                                  expect_crore_unit=scale_crore_to_inr)
+        if scale_crore_to_inr:
+            cur = crore_to_inr_str(cur_raw)
+            const = crore_to_inr_str(const_raw)
+        else:
+            cur = cur_raw
+            const = const_raw
+        indicator = _clean_str(item.get('indicator'))
+        if scale_crore_to_inr and indicator.lower() == 'gsdp':
+            indicator = 'Gross State Domestic Product'
         rows.append({
-            'base_year':
-                _clean_str(item.get('base_year')),
-            'series':
-                _clean_str(item.get('series')),
-            'year':
-                _clean_str(item.get('year')),
-            'indicator':
-                _clean_str(item.get('indicator')),
-            'frequency':
-                _clean_str(item.get('frequency')),
-            'state':
-                state,
-            'current_price':
-                cur,
-            'constant_price':
-                const,
-            'unit':
-                'INR' if scale_crore_to_inr else _clean_str(item.get('unit')),
+            'base_year': _clean_str(item.get('base_year')),
+            'series': _clean_str(item.get('series')),
+            'year': _clean_str(item.get('year')),
+            'indicator': indicator,
+            'frequency': _clean_str(item.get('frequency')),
+            'state': state,
+            'current_price': cur,
+            'constant_price': const,
+            'unit': 'INR' if scale_crore_to_inr else '%',
         })
     return pd.DataFrame(rows, columns=GSDP_COLUMNS, dtype=str)
 
