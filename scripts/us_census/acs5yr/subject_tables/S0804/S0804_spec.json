@@ -156,7 +156,7 @@
             "Car, truck, or van -- carpooled MOE": "USC_CarTruckOrVanCarpooled",
             "Public transportation (excluding taxicab)": "PublicTransportationExcludingTaxicab",
             "Public transportation (excluding taxicab) MOE": "PublicTransportationExcludingTaxicab",
-            "Public transportation": "PublicTransportation"
+            "Public transportation": "PublicTransportationExcludingTaxicab"
         },
         "numberOfVehiclesInHousehold": {
             "No vehicle available": "AvailableVehicles0",
@@ -1992,9 +1992,7 @@
         "Count_Person_Years16Onwards_PublicTransportationExcludingTaxicab_Employed_NAICSNationalSecurity_NAICS928110": "Count_Person_Years16Onwards_PublicTransportationExcludingTaxicab_Employed_NAICSNationalSecurity",
         "MarginOfError_Count_Person_Years16Onwards_PublicTransportationExcludingTaxicab_Employed_NAICSNationalSecurity_NAICS928110": "MarginOfError_Count_Person_Years16Onwards_PublicTransportationExcludingTaxicab_Employed_NAICSNationalSecurity",
         "Count_Person_Years16Onwards_Employed_NAICSNationalSecurity_NAICS928110_WorkedFromHome": "Count_Person_Years16Onwards_Employed_NAICSNationalSecurity_WorkedFromHome",
-        "MarginOfError_Count_Person_Years16Onwards_Employed_NAICSNationalSecurity_NAICS928110_WorkedFromHome": "MarginOfError_Count_Person_Years16Onwards_Employed_NAICSNationalSecurity_WorkedFromHome",
-        "Count_Person_Years16Onwards_PublicTransportation_Employed_NAICSNationalSecurity_NAICS928110": "Count_Person_Years16Onwards_PublicTransportation_Employed_NAICSNationalSecurity",
-        "MarginOfError_Count_Person_Years16Onwards_PublicTransportation_Employed_NAICSNationalSecurity_NAICS928110": "MarginOfError_Count_Person_Years16Onwards_PublicTransportation_Employed_NAICSNationalSecurity"
+        "MarginOfError_Count_Person_Years16Onwards_Employed_NAICSNationalSecurity_NAICS928110_WorkedFromHome": "MarginOfError_Count_Person_Years16Onwards_Employed_NAICSNationalSecurity_WorkedFromHome"
     },
     "ignoreColumns": [
         "id",
