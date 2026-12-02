@@ -167,6 +167,22 @@ class DownloadTest(unittest.TestCase):
             ["2021", "2024", "2025"],
         )
 
+    @mock.patch.object(download.requests, "Session")
+    def test_init_session_fails_fast_on_value_error(self, mock_session_cls):
+        mock_session = mock.MagicMock()
+        mock_session_cls.return_value = mock_session
+
+        mock_res = mock.MagicMock()
+        mock_res.status_code = 200
+        mock_res.text = "<html><body>Unexpected layout</body></html>"
+        mock_res.raise_for_status.return_value = None
+        mock_session.get.return_value = mock_res
+
+        downloader = download.CdcWonderMortalityDownloader()
+        with self.assertRaises(ValueError):
+            downloader.init_session()
+        self.assertEqual(mock_session.get.call_count, 1)
+
     @mock.patch.object(download.time, "sleep")
     @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
     def test_execute_query_429_default_cooldown(self, mock_init, mock_sleep):
@@ -257,26 +273,18 @@ class DownloadTest(unittest.TestCase):
 
             mock_client = mock.MagicMock()
             mock_client_cls.return_value = mock_client
-            mock_bucket = mock.MagicMock()
-            mock_client.bucket.return_value = mock_bucket
 
             i_blob = mock.MagicMock()
             i_blob.name = f"{download.GCS_INPUT_PREFIX}/ucd_d158_country.csv"
+
+            def fake_download(dest_filename, timeout=300):
+                Path(dest_filename).write_text(
+                    "col1,col2\nval1,val2\n",
+                    encoding="utf-8",
+                )
+
+            i_blob.download_to_filename.side_effect = fake_download
             mock_client.list_blobs.return_value = [i_blob]
-
-            def make_blob_handle(blob_name):
-                handle = mock.MagicMock()
-
-                def fake_download(dest_filename, timeout=300):
-                    Path(dest_filename).write_text(
-                        "col1,col2\nval1,val2\n",
-                        encoding="utf-8",
-                    )
-
-                handle.download_to_filename.side_effect = fake_download
-                return handle
-
-            mock_bucket.blob.side_effect = make_blob_handle
 
             i_paths = download.sync_gcs_csv_prefix(
                 gcs_bucket=download.GCS_BUCKET_NAME,
@@ -306,21 +314,16 @@ class DownloadTest(unittest.TestCase):
             self, mock_client_cls):
         mock_client = mock.MagicMock()
         mock_client_cls.return_value = mock_client
-        mock_bucket = mock.MagicMock()
-        mock_client.bucket.return_value = mock_bucket
 
         bad_blob = mock.MagicMock()
         bad_blob.name = "prefix/bad.csv"
-        mock_client.list_blobs.return_value = [bad_blob]
-
-        handle = mock.MagicMock()
 
         def write_header_only(dest_filename, timeout=300):
             Path(dest_filename).write_text("Notes,Year,Deaths\n",
                                            encoding="utf-8")
 
-        handle.download_to_filename.side_effect = write_header_only
-        mock_bucket.blob.return_value = handle
+        bad_blob.download_to_filename.side_effect = write_header_only
+        mock_client.list_blobs.return_value = [bad_blob]
 
         with tempfile.TemporaryDirectory() as temp_dir:
             with self.assertRaises(ValueError):
@@ -595,21 +598,16 @@ class DownloadTest(unittest.TestCase):
             self, mock_client_cls):
         mock_client = mock.MagicMock()
         mock_client_cls.return_value = mock_client
-        mock_bucket = mock.MagicMock()
-        mock_client.bucket.return_value = mock_bucket
 
         bad_blob = mock.MagicMock()
         bad_blob.name = "prefix/new_bad.csv"
-        mock_client.list_blobs.return_value = [bad_blob]
-
-        handle = mock.MagicMock()
 
         def write_empty(dest_filename, timeout=300):
             Path(dest_filename).write_text("Notes,Year,Deaths\n",
                                            encoding="utf-8")
 
-        handle.download_to_filename.side_effect = write_empty
-        mock_bucket.blob.return_value = handle
+        bad_blob.download_to_filename.side_effect = write_empty
+        mock_client.list_blobs.return_value = [bad_blob]
 
         with tempfile.TemporaryDirectory() as temp_dir:
             existing = Path(temp_dir) / "existing_valid.csv"

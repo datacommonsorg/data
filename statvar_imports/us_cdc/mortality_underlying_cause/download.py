@@ -528,7 +528,7 @@ class CdcWonderMortalityDownloader:
         tries=3,
         delay=5,
         backoff=2,
-        exceptions=(requests.RequestException, ValueError),
+        exceptions=(requests.RequestException,),
     )
     def init_session(self) -> None:
         """Agrees to CDC WONDER terms and captures pre-populated form state."""
@@ -1181,7 +1181,6 @@ def sync_gcs_csv_prefix(
     list_prefix = f"{normalized_prefix}/" if normalized_prefix else ""
 
     client = storage.Client()
-    bucket = client.bucket(gcs_bucket)
     blobs = sorted(
         (b for b in client.list_blobs(gcs_bucket, prefix=list_prefix)
          if b.name.endswith(".csv") and not b.name.endswith("/")),
@@ -1207,8 +1206,7 @@ def sync_gcs_csv_prefix(
         temp_path = Path(f"{dest_path}.tmp")
         logging.info("Downloading %s -> %s", gcs_uri, dest_path)
         try:
-            bucket.blob(blob.name).download_to_filename(str(temp_path),
-                                                        timeout=300)
+            blob.download_to_filename(str(temp_path), timeout=300)
             if not _has_data_rows(temp_path):
                 raise ValueError(
                     f"Downloaded GCS file {gcs_uri} contains no observation "
