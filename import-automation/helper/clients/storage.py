@@ -18,6 +18,7 @@ from datetime import timezone
 import json
 import logging
 import os
+import re
 
 import config
 from google.cloud import exceptions
@@ -30,6 +31,48 @@ _LATEST_VERSION_FILE = 'latest_version.txt'
 _IMPORT_METADATA_MCF = 'import_metadata_mcf.mcf'
 _IMPORT_SUMMARY_JSON = 'import_summary.json'
 _MANIFEST_JSON = 'manifest.json'
+_NON_DATA_FILES = frozenset({
+    _IMPORT_METADATA_MCF,
+    _IMPORT_SUMMARY_JSON,
+    _MANIFEST_JSON,
+})
+_BUCKET_NAME_RE = re.compile(r'^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$')
+
+
+def _glob_to_regex(pattern: str) -> re.Pattern[str]:
+    """Converts a GCS/Beam glob pattern to a compiled full-match regex.
+
+    Supports ``**`` (zero or more path segments), ``*`` (single segment),
+    and ``?`` (single non-slash character).
+    """
+    normalized = re.sub(r'\*{3,}', '**', pattern)
+    parts: list[str] = ['^']
+    i = 0
+    n = len(normalized)
+    while i < n:
+        if normalized[i:i + 4] == '/**/':
+            parts.append('/(?:.*/)?')
+            i += 4
+        elif i == 0 and normalized[i:i + 3] == '**/':
+            parts.append('(?:.*/)?')
+            i += 3
+        elif i + 3 == n and normalized[i:i + 3] == '/**':
+            parts.append('(?:/.*)?')
+            i += 3
+        elif normalized[i:i + 2] == '**':
+            parts.append('.*')
+            i += 2
+        elif normalized[i] == '*':
+            parts.append('[^/]*')
+            i += 1
+        elif normalized[i] == '?':
+            parts.append('[^/]')
+            i += 1
+        else:
+            parts.append(re.escape(normalized[i]))
+            i += 1
+    parts.append('$')
+    return re.compile(''.join(parts))
 
 
 class StorageClient:
@@ -234,3 +277,68 @@ class StorageClient:
         logging.info(
             f'Updated provenance file for import {import_name} to add {version}'
         )
+
+    def has_data_files(self,
+                       gcs_path: str,
+                       import_name: str | None = None) -> bool:
+        """Returns True if at least one non-empty data file matches ``gcs_path``.
+
+        Excludes metadata-only files (``import_metadata_mcf.mcf`` for glob
+        patterns, and also ``import_summary.json`` / ``manifest.json`` when
+        checking a bare directory path without wildcards).
+        """
+        if not gcs_path or not isinstance(gcs_path, str):
+            return False
+        raw_path = gcs_path.strip()
+        if not raw_path or '\\' in raw_path:
+            return False
+
+        if raw_path.startswith('gs://'):
+            rest = raw_path[len('gs://'):]
+            if '/' not in rest:
+                return False
+            bucket_name, object_pattern = rest.split('/', 1)
+            if not _BUCKET_NAME_RE.match(bucket_name):
+                logging.warning(f'Invalid GCS bucket name in path: {raw_path}')
+                return False
+            bucket = (self.bucket if bucket_name == self.bucket.name else
+                      self.storage.bucket(bucket_name))
+        else:
+            bucket = self.bucket
+            object_pattern = raw_path.lstrip('/')
+            if import_name and '/' not in object_pattern:
+                object_pattern = os.path.join(self._get_output_dir(import_name),
+                                              object_pattern)
+
+        object_pattern = re.sub(r'/+', '/', object_pattern).lstrip('/')
+        if not object_pattern or '..' in object_pattern.split('/'):
+            logging.warning(f'Invalid GCS object pattern: {raw_path}')
+            return False
+
+        wildcard_indices = [
+            idx for ch in ('*', '?') if (idx := object_pattern.find(ch)) != -1
+        ]
+        if wildcard_indices:
+            static_prefix = object_pattern[:min(wildcard_indices)]
+            matcher = _glob_to_regex(object_pattern)
+            for blob in bucket.list_blobs(prefix=static_prefix):
+                if blob.name.endswith('/') or (blob.size or 0) <= 0:
+                    continue
+                if os.path.basename(blob.name) == _IMPORT_METADATA_MCF:
+                    continue
+                if matcher.match(blob.name):
+                    return True
+            return False
+
+        clean_pattern = object_pattern.rstrip('/')
+        dir_prefix = clean_pattern + '/'
+        for blob in bucket.list_blobs(prefix=clean_pattern):
+            if blob.name.endswith('/') or (blob.size or 0) <= 0:
+                continue
+            if blob.name != clean_pattern and not blob.name.startswith(
+                    dir_prefix):
+                continue
+            if os.path.basename(blob.name) in _NON_DATA_FILES:
+                continue
+            return True
+        return False
