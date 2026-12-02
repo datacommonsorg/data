@@ -754,7 +754,7 @@ class CdcWonderMortalityDownloader:
                     continue
                 res.raise_for_status()
 
-                soup = BeautifulSoup(res.text, "lxml")
+                soup = BeautifulSoup(res.text, "html.parser")
                 form = soup.find("form", id="wonderform")
                 if not form or not form.get("action"):
                     raise ValueError(f"Could not find initial wonderform on "
@@ -790,7 +790,7 @@ class CdcWonderMortalityDownloader:
                     continue
                 res_agree.raise_for_status()
 
-                soup_req = BeautifulSoup(res_agree.text, "lxml")
+                soup_req = BeautifulSoup(res_agree.text, "html.parser")
                 form_req = soup_req.find("form", id="wonderform")
                 if not form_req or not form_req.get("action"):
                     raise ValueError(
