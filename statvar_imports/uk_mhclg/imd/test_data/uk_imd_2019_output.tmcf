@@ -1,0 +1,6 @@
+Node: E:uk_imd_2019_output->E0
+observationAbout: C:uk_imd_2019_output->observationAbout
+observationDate: C:uk_imd_2019_output->observationDate
+variableMeasured: C:uk_imd_2019_output->variableMeasured
+value: C:uk_imd_2019_output->value
+typeOf: dcs:StatVarObservation

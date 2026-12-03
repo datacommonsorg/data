@@ -1,0 +1,33 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "UnitedKingdomMHCLG_IMD2019",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019",
+            "provenance_description": "Index of Multiple Deprivation 2019 measuring relative deprivation across Lower Layer Super Output Areas (LSOAs) in England.",
+            "scripts": [
+                "download.py --release_year=2019 --output_dir=input_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/iod2019_file7.csv --pv_map=uk_imd_pvmap.csv --config_file=uk_imd_statvar_processor_config.csv --statvar_dcid_remap_csv=uk_imd_statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/uk_imd_2019 --output_counters=counters/uk_imd_2019_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/uk_imd_2019.tmcf",
+                    "cleaned_csv": "output/uk_imd_2019.csv",
+                    "node_mcf": "output/*.mcf"
+                }
+            ],
+            "source_files": [
+                "input_files/*.csv",
+                "input_files/*.json",
+                "counters/*.csv",
+                "uk_imd_pvmap.csv",
+                "uk_imd_statvar_remap.csv",
+                "uk_imd_statvar_processor_config.csv"
+            ],
+            "cron_schedule": "0 6 1 1,4,7,10 *",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}
