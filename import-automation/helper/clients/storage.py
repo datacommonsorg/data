@@ -283,9 +283,8 @@ class StorageClient:
                        import_name: str | None = None) -> bool:
         """Returns True if at least one non-empty data file matches ``gcs_path``.
 
-        Excludes metadata-only files (``import_metadata_mcf.mcf`` for glob
-        patterns, and also ``import_summary.json`` / ``manifest.json`` when
-        checking a bare directory path without wildcards).
+        Excludes metadata-only files (``import_metadata_mcf.mcf``,
+        ``import_summary.json``, and ``manifest.json``).
         """
         if not gcs_path or not isinstance(gcs_path, str):
             return False
@@ -324,7 +323,7 @@ class StorageClient:
             for blob in bucket.list_blobs(prefix=static_prefix):
                 if blob.name.endswith('/') or (blob.size or 0) <= 0:
                     continue
-                if os.path.basename(blob.name) == _IMPORT_METADATA_MCF:
+                if os.path.basename(blob.name) in _NON_DATA_FILES:
                     continue
                 if matcher.match(blob.name):
                     return True
