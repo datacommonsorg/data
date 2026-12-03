@@ -64,5 +64,5 @@ zipp
 netCDF4
 xmltodict
 sodapy
-certifi==2026.10.18
+certifi>=2026.10.19
 tqdm
