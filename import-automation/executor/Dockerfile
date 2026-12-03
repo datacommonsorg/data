@@ -23,7 +23,6 @@ ARG build_type=cloud
 FROM python:3.12-slim-trixie AS base
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
-    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
       jq \
       gnupg \
