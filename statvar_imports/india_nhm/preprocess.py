@@ -519,24 +519,24 @@ def _parse_state_workbook(
             df.columns = df.columns.droplevel(0)
         df = df.drop_duplicates().reset_index(drop=True)
         # Locate State name column (usually ('Indicators', 'Indicators.1') or column 1).
-        for col_tuple in df.columns:
+        for ci, col_tuple in enumerate(df.columns):
             lvl0 = str(col_tuple[0]).strip().lower()
             lvl1 = str(col_tuple[1]).strip().lower()
             if 'indicator' in lvl0 and ('indicators.1' in lvl1 or
                                         'state' in lvl1):
-                state_series = df[col_tuple]
+                state_series = df.iloc[:, ci]
                 break
         if state_series is None:
             state_series = df.iloc[:, 1]
 
-        for col_tuple in df.columns:
+        for ci, col_tuple in enumerate(df.columns):
             ind_name = str(col_tuple[0]).strip()
             yr_label = str(col_tuple[1]).strip()
             norm_key = normalize_indicator_key(ind_name)
             if norm_key in target_keys and _matches_fy_label(
                     yr_label, short_fy):
                 if norm_key not in indicator_series:
-                    indicator_series[norm_key] = df[col_tuple]
+                    indicator_series[norm_key] = df.iloc[:, ci]
     else:
         # Flat Excel workbook where row 0 may contain FY subheaders (like 2019-20 / 2018-19).
         df = raw_df.copy()
@@ -699,10 +699,6 @@ def _parse_district_workbook(
             raise ValueError(
                 f'No HTML tables found in district workbook: {filepath}')
         raw_df = tables[0]
-        if isinstance(raw_df.columns, pd.MultiIndex):
-            raw_df.columns = [
-                str(c[1]) if len(c) > 1 else str(c[0]) for c in raw_df.columns
-            ]
     else:
         ext = os.path.splitext(filepath)[1].lower()
         engine = 'openpyxl' if ext == '.xlsx' else None
@@ -711,14 +707,18 @@ def _parse_district_workbook(
     if raw_df.empty:
         raise ValueError(f'Empty district workbook: {filepath}')
 
+    is_multiindex = isinstance(raw_df.columns, pd.MultiIndex)
+    has_multiindex_fy = is_multiindex and any(
+        len(c) >= 2 and _matches_fy_label(str(c[-1]).strip(), short_fy)
+        for c in raw_df.columns)
     first_row_vals = [str(v).strip() for v in raw_df.iloc[0].tolist()]
-    has_fy_subheader = any(
+    has_fy_subheader = (not has_multiindex_fy) and any(
         _matches_fy_label(v, short_fy) for v in first_row_vals)
 
     # Identify the first data row dynamically (no blind iloc[2:] slice).
     data_start = 1 if has_fy_subheader else 0
     while data_start < len(raw_df):
-        row_vals = raw_df.iloc[data_start, :3].tolist()
+        row_vals = raw_df.iloc[data_start, :min(3, raw_df.shape[1])].tolist()
         non_empty = [
             str(v).strip()
             for v in row_vals
@@ -732,34 +732,54 @@ def _parse_district_workbook(
 
     data_df = raw_df.iloc[data_start:].reset_index(drop=True)
 
-    # Detect explicit State column if present in newer HMIS exports; historical workbooks
-    # place serial number in col 0 and district name in col 2 ('Unnamed: 2').
-    cols_lower = [str(c).strip().lower() for c in raw_df.columns]
+    # Detect explicit State/District columns if present in newer HMIS exports;
+    # historical workbooks place serial number in col 0 and district name in col 2.
     explicit_state_col: Optional[int] = None
     sn_col = 0
     district_col = 2
-    for ci, cname in enumerate(cols_lower[:5]):
-        if cname in ('state', 'state name', 'state/ut'):
+    for ci, col in enumerate(raw_df.columns[:5]):
+        parts = ([str(p).strip().lower() for p in col] if isinstance(
+            col, tuple) else [str(col).strip().lower()])
+        if any(p in ('state', 'state name', 'state/ut') for p in parts):
             explicit_state_col = ci
-        elif cname in ('district', 'district name'):
+        elif any(p in ('district', 'district name') for p in parts):
             district_col = ci
 
     # Map normalized target indicator keys to their exact target-FY column index.
     indicator_col_idx: Dict[str, int] = {}
-    last_indicator = ''
-    for ci, col_name in enumerate(raw_df.columns):
-        col_str = str(col_name).strip()
-        if not col_str.startswith('Unnamed:'):
-            last_indicator = col_str
-        norm_key = normalize_indicator_key(last_indicator)
-        if norm_key not in target_keys:
-            continue
-        if has_fy_subheader:
-            yr_label = first_row_vals[ci]
-            if not _matches_fy_label(yr_label, short_fy):
+    if is_multiindex:
+        for ci, col_tuple in enumerate(raw_df.columns):
+            if len(col_tuple) >= 2:
+                ind_name = str(col_tuple[-2]).strip()
+                yr_label = str(col_tuple[-1]).strip()
+            else:
+                ind_name = str(col_tuple[0]).strip()
+                yr_label = ''
+            norm_key = normalize_indicator_key(ind_name)
+            if norm_key not in target_keys:
                 continue
-        if norm_key not in indicator_col_idx:
-            indicator_col_idx[norm_key] = ci
+            if has_multiindex_fy and not _matches_fy_label(yr_label, short_fy):
+                continue
+            if has_fy_subheader and not _matches_fy_label(
+                    first_row_vals[ci], short_fy):
+                continue
+            if norm_key not in indicator_col_idx:
+                indicator_col_idx[norm_key] = ci
+    else:
+        last_indicator = ''
+        for ci, col_name in enumerate(raw_df.columns):
+            col_str = str(col_name).strip()
+            if not col_str.startswith('Unnamed:'):
+                last_indicator = col_str
+            norm_key = normalize_indicator_key(last_indicator)
+            if norm_key not in target_keys:
+                continue
+            if has_fy_subheader:
+                yr_label = first_row_vals[ci]
+                if not _matches_fy_label(yr_label, short_fy):
+                    continue
+            if norm_key not in indicator_col_idx:
+                indicator_col_idx[norm_key] = ci
 
     if not indicator_col_idx:
         raise ValueError(

@@ -440,6 +440,117 @@ class PreprocessTest(unittest.TestCase):
         self.assertEqual(len(dt_rows), 1)
         self.assertEqual(dt_rows[0]['PlaceKey'], 'lgdCode:502')
 
+    def test_places_resolved_covers_all_iso_and_lgd_codes(self):
+        places_path = os.path.join(_MODULE_DIR, 'india_nhm_places_resolved.csv')
+        with open(places_path, encoding='utf-8') as f:
+            resolved_map = {
+                row['place_name']: row['dcid'] for row in csv.DictReader(f)
+            }
+
+        expected_iso_keys = {
+            f'isoCode:{iso}'
+            for iso in preprocess.INDIA_STATE_ISO_CODES.values()
+        }
+        self.assertIn('isoCode:IN-LA', expected_iso_keys)
+        self.assertEqual(resolved_map.get('isoCode:IN-LA'),
+                         'wikidataId/Q200667')
+        self.assertEqual(expected_iso_keys - set(resolved_map), set())
+
+        with open(_LGD_CSV_PATH, encoding='utf-8') as f:
+            for row in csv.DictReader(f):
+                key = f"lgdCode:{row['DistrictCode'].strip().zfill(3)}"
+                self.assertIn(key, resolved_map)
+                self.assertEqual(resolved_map[key], row['dcid'].strip())
+
+    def test_parse_district_html_multiindex_two_and_three_level(self):
+        html_3lvl = """<html><body><table>
+          <thead>
+            <tr>
+              <th>S.No.</th><th>State</th><th>District</th>
+              <th colspan="2">1</th>
+              <th colspan="2">2</th>
+            </tr>
+            <tr>
+              <th>S.No.</th><th>State</th><th>District</th>
+              <th colspan="2">Total number of reported live births</th>
+              <th colspan="2">% Live Births to Total Deliveries</th>
+            </tr>
+            <tr>
+              <th>S.No.</th><th>State</th><th>District</th>
+              <th>2019-20</th><th>2018-19</th>
+              <th>2019-20</th><th>2018-19</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Andhra Pradesh</td><td>Anantapur</td><td>5123</td><td>4900</td><td>99.4</td><td>98.9</td></tr>
+          </tbody>
+        </table></body></html>"""
+        p3 = os.path.join(self.tmpdir.name, '2019-2020.xls')
+        with open(p3, 'w', encoding='utf-8') as f:
+            f.write(html_3lvl)
+        rows3, _ = preprocess._parse_district_workbook(p3, self.target_keys,
+                                                       self.resolver)
+        self.assertEqual(len(rows3), 1)
+        self.assertEqual(rows3[0]['PlaceKey'], 'lgdCode:502')
+        self.assertEqual(rows3[0]['total number of reported live births'],
+                         '5123')
+        self.assertEqual(rows3[0]['percent live births to total deliveries'],
+                         '99.4')
+
+        html_2lvl = """<html><body><table>
+          <thead>
+            <tr>
+              <th>S.No.</th><th>State</th><th>District</th>
+              <th colspan="2">Total number of reported live births</th>
+            </tr>
+            <tr>
+              <th>S.No.</th><th>State</th><th>District</th>
+              <th>2018-19</th><th>2019-20</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Andhra Pradesh</td><td>Anantapur</td><td>4900</td><td>5456</td></tr>
+          </tbody>
+        </table></body></html>"""
+        p2 = os.path.join(self.tmpdir.name, '2019-20.xls')
+        with open(p2, 'w', encoding='utf-8') as f:
+            f.write(html_2lvl)
+        rows2, _ = preprocess._parse_district_workbook(p2, self.target_keys,
+                                                       self.resolver)
+        self.assertEqual(len(rows2), 1)
+        self.assertEqual(rows2[0]['PlaceKey'], 'lgdCode:502')
+        self.assertEqual(rows2[0]['total number of reported live births'],
+                         '5456')
+
+    def test_parse_state_html_duplicate_multiindex_columns(self):
+        html_dup = """<html><body><table>
+          <thead>
+            <tr>
+              <th>Indicators</th><th>Indicators</th>
+              <th colspan="2">Total number of reported live births</th>
+            </tr>
+            <tr>
+              <th>Indicators</th><th>Indicators.1</th>
+              <th>2019-20</th><th>2019-20</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>All India</td><td>100000</td><td>999999</td></tr>
+            <tr><td>2</td><td>Ladakh</td><td>2500</td><td>8888</td></tr>
+          </tbody>
+        </table></body></html>"""
+        p = os.path.join(self.tmpdir.name, '2019-20.xls')
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(html_dup)
+        rows = preprocess._parse_state_workbook(p, self.target_keys)
+        by_place = {r['PlaceKey']: r for r in rows}
+        self.assertEqual(
+            by_place['isoCode:IN']['total number of reported live births'],
+            '100000')
+        self.assertEqual(
+            by_place['isoCode:IN-LA']['total number of reported live births'],
+            '2500')
+
 
 if __name__ == '__main__':
     unittest.main()

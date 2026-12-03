@@ -14,9 +14,10 @@ India.
   - **Places**: `738` active places in the `2008-09`–`2019-20` baseline
     (`1` Country `country/IND`, `36` States/UTs via ISO 3166-2, and `702`
     Districts via LGD codes; Dadra and Nagar Haveli `wikidataId/Q46107` appears
-    at both levels). The committed crosswalks support `38` Country/State/UT ISO
-    codes and `738` LGD districts (`776` pre-resolved entries, all verified
-    against the Data Commons Knowledge Graph).
+    at both levels). The committed crosswalks support `39` Country/State/UT ISO
+    codes (including `isoCode:IN-LA` Ladakh `wikidataId/Q200667`) and `738` LGD
+    districts (`777` pre-resolved entries, all verified against the Data Commons
+    Knowledge Graph).
   - **Variables**: `36` existing Data Commons `StatisticalVariable`s across
     Birth Control, Child/Infant Health, General/Inpatient/Outpatient Stats, and
     Maternal Health (`35` reported at both State and District levels;
@@ -171,8 +172,8 @@ leaving all StatVar, facet, scaling, and place DCID mappings to
 | `preprocess_test.py` | Hermetic unit tests covering FY parsing, HTML-`.xls` and binary `.xlsx` parsing, missing-value preservation, twin-district disambiguation, `Aizawl East/West` exclusion, fail-fast errors, and GCS sync. |
 | `india_nhm_pvmap.csv` | StatVarProcessor PV map with `#`-prefixed header and lowercase punctuation-free keys for all `36` StatVars and level facets. |
 | `india_nhm_metadata.csv` | Minimal StatVarProcessor config (omits defaults). |
-| `india_nhm_lgd_districts.csv` | Deduplicated `738`-district India LGD crosswalk (`State,LGDCode,DistrictName,AlternateLabel,DCID`). |
-| `india_nhm_places_resolved.csv` | Pre-resolved `place_name,dcid` cache (`38` ISO codes + `738` LGD codes = `776` entries, 100% verified against live Data Commons KG). |
+| `india_nhm_lgd_districts.csv` | Deduplicated `738`-district India LGD crosswalk (`StateName,DistrictCode,DistrictName,AlternateLabel,dcid`). |
+| `india_nhm_places_resolved.csv` | Pre-resolved `place_name,dcid` cache (`39` ISO codes incl. `IN-LA` Ladakh + `738` LGD codes = `777` entries, 100% verified against live Data Commons KG). |
 | `validation_config.json` | Import validation rules (`MAX_DATE_CONSISTENT`, `MIN_VALUE_CHECK` `>= 0`, `SQL_VALIDATOR` coverage/freshness across all `36` StatVars, and `SQL_VALIDATOR` guard on the `3` NL/Golden-gated StatVars). |
 | `test_data/` | Representative sample inputs (`india_nhm_states_input.csv`, `india_nhm_districts_input.csv`) and expected `stat_var_processor.py` outputs (`india_nhm_output.csv`, `india_nhm_output.tmcf`) covering Country, State/UT, District, dual-level `Q46107`, and twin-district disambiguation. |
 
@@ -224,13 +225,16 @@ From the repository root (`data/`):
 
 ## Verification Summary (Initial Migration Run)
 
-- **Cloud Batch Job**: `indianhm-balit-20261201-104407` (`datcom-infosys-dev`,
+- **Cloud Batch Job**: `indianhm-balit-20261203-055332` (`datcom-infosys-dev`,
   `us-central1`, bucket `datcom-import-test`, staging version
-  `2026_12_01T02_47_00_912280_08_00`).
+  `2026_12_02T21_56_23_793443_08_00`). Runnable 0 (executor + `genmcf`) exited
+  `0`; Runnable 1 (BQ differ + validator) completed with `status=VALIDATION`
+  solely on the intentional one-time `check_deleted_records_percent` migration
+  flag below.
 - **Output Volume**: `281,365` StatVarObservations across `36` StatVars and
   `738` places (`2009-03` to `2020-03`), `0` new StatVars generated (`36/36`
   reused from KG).
-- **`import-tool.jar genmcf` vs Production `api.datacommons.org`**:
+- **`import-tool.jar genmcf` (`input0/genmcf/report.json`)**:
   `0 fatal, 0 error(s)` across `281,365` rows and `2,824,908` existence checks.
 - **Import Differ vs Production CNS Baseline (`269,088` obs → `281,365` obs,
   net `+12,277` / `+4.56%`)**:
@@ -247,7 +251,14 @@ From the repository root (`data/`):
     twin/colliding districts previously corrupted by legacy `difflib`/`drop_dup.py`
     (`0` state modifications).
   - **Schema Diff**: `0` added, `0` deleted, `0` modified.
-- **Validation Rules**: `check_empty_import`, `check_missing_refs_count`,
-  `check_india_nhm_max_date_consistent`, `check_india_nhm_min_value`,
-  `check_india_nhm_coverage_and_freshness`, and `check_india_nhm_gated_statvars`
-  all `PASSED`.
+- **Validation Rules (`validation_output.csv`, `7/8 PASSED`)**:
+  - **PASSED (`7/8`)**: `check_empty_import`, `check_missing_refs_count`,
+    `check_lint_error_count` (`0` errors), `check_india_nhm_max_date_consistent`,
+    `check_india_nhm_min_value`, `check_india_nhm_coverage_and_freshness`, and
+    `check_india_nhm_gated_statvars`.
+  - **FAILED (`1/8`, expected one-time migration flag)**:
+    `check_deleted_records_percent` (`13.58%` / `36,546` of `269,088` baseline
+    observations exceeds the global `0.1%` threshold due to the intentional
+    `scalingFactor: 100` District facet fix and data-quality corrections above;
+    the `0.1%` threshold is intentionally preserved for all subsequent
+    refreshes).
