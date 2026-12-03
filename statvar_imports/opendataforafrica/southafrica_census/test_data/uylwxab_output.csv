@@ -1,0 +1,12 @@
+observationAbout,observationDate,value,variableMeasured,unit,scalingFactor,observationPeriod
+dcid:country/GIN,2005,2970000,dcid:Count_Person_Urban,,,
+dcid:country/GIN,2007,3176000,dcid:Count_Person_Urban,,,
+dcid:country/GIN,2005,1390000,dcid:Count_Person_SlumArea,,,
+dcid:country/GIN,2007,1489000,dcid:Count_Person_SlumArea,,,
+dcid:country/GNB,2005,473000,dcid:Count_Person_Urban,,,
+dcid:country/GNB,2007,503000,dcid:Count_Person_Urban,,,
+dcid:country/GNB,2005,362000,dcid:Count_Person_SlumArea,,,
+dcid:country/ZAF,2005,28419000,dcid:Count_Person_Urban,,,
+dcid:country/ZAF,2007,29266000,dcid:Count_Person_Urban,,,
+dcid:country/ZAF,2005,8179000,dcid:Count_Person_SlumArea,,,
+dcid:country/ZAF,2007,6814000,dcid:Count_Person_SlumArea,,,

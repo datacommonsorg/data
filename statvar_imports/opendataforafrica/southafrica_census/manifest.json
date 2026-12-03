@@ -1,0 +1,55 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "SouthAfrica_Census",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://southafrica.opendataforafrica.org/",
+            "provenance_description": "South Africa demographics, health, education and economy data from South Africa Data Portal by country, province and district municipality.",
+            "scripts": [
+                "run.sh",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/alndfrg*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/alndfrg --output_counters=counters/alndfrg_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/topryig*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/topryig --output_counters=counters/topryig_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/laxzswd*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --output_path=output/laxzswd --output_counters=counters/laxzswd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/cyaiujd*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --output_path=output/cyaiujd --output_counters=counters/cyaiujd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/uylwxab*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/uylwxab --output_counters=counters/uylwxab_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/alndfrg.tmcf",
+                    "cleaned_csv": "output/alndfrg.csv",
+                    "node_mcf": "output/alndfrg*.mcf"
+                },
+                {
+                    "template_mcf": "output/topryig.tmcf",
+                    "cleaned_csv": "output/topryig.csv",
+                    "node_mcf": "output/topryig*.mcf"
+                },
+                {
+                    "template_mcf": "output/laxzswd.tmcf",
+                    "cleaned_csv": "output/laxzswd.csv",
+                    "node_mcf": "output/laxzswd*.mcf"
+                },
+                {
+                    "template_mcf": "output/cyaiujd.tmcf",
+                    "cleaned_csv": "output/cyaiujd.csv",
+                    "node_mcf": "output/cyaiujd*.mcf"
+                },
+                {
+                    "template_mcf": "output/uylwxab.tmcf",
+                    "cleaned_csv": "output/uylwxab.csv",
+                    "node_mcf": "output/uylwxab*.mcf"
+                }
+            ],
+            "source_files": [
+                "input_files/*",
+                "counters/*",
+                "southafrica_census_pvmap.csv",
+                "southafrica_census_metadata.csv",
+                "places_resolved.csv"
+            ],
+            "cron_schedule": "30 05 * * 1"
+        }
+    ]
+}
