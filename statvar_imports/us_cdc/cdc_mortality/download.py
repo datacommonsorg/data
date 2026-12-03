@@ -38,7 +38,7 @@ import os
 from pathlib import Path
 import re
 import time
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urljoin
 
 from absl import app
@@ -322,7 +322,7 @@ def parse_year_list(year_str: str) -> List[str]:
     years = [y.strip() for y in cleaned.split(",") if y.strip()]
     if not years or any(not y.isdigit() for y in years):
         raise ValueError(f"Invalid year list: {year_str!r}")
-    return years
+    return sorted(set(years), key=int)
 
 
 def parse_slice_list(slice_str: str) -> List[str]:
@@ -852,7 +852,7 @@ class CdcWonderMortalityDownloader:
                              self.action_url)
                 return
 
-            except (requests.RequestException, ValueError) as e:
+            except requests.RequestException as e:
                 if _is_non_retryable_4xx(e):
                     raise
                 logging.warning(
@@ -866,18 +866,18 @@ class CdcWonderMortalityDownloader:
                 time.sleep(5 * (2**(attempt - 1)))
 
     def filter_available_years(self, years: List[str]) -> List[str]:
-        """Filters requested years against years published on F_D158.V1."""
+        """Filters requested years against years published on F_D158.V1.
+
+        Raises:
+            ValueError: If none of the requested years exist on CDC WONDER.
+        """
         if not self.available_years:
             return years
         valid_years = [y for y in years if y in self.available_years]
         if not valid_years:
-            logging.warning(
-                "None of the requested years %s exist on CDC WONDER "
-                "(available: %s). Falling back to all available years.",
-                years,
-                self.available_years,
-            )
-            return list(self.available_years)
+            raise ValueError(
+                f"None of the requested years {years} exist on CDC WONDER "
+                f"(available: {self.available_years}).")
         if len(valid_years) < len(years):
             dropped = [y for y in years if y not in self.available_years]
             logging.info(
@@ -1109,44 +1109,62 @@ class CdcWonderMortalityDownloader:
         state_name = US_STATES.get(state_fips, f"FIPS-{state_fips}")
         if self.available_years:
             years = self.filter_available_years(years)
+        if years and all(y.isdigit() for y in years):
+            years = sorted(set(years), key=int)
         results: List[Tuple[str, str]] = []
         need_partitioning = (slice_name in HEAVY_SLICES and
                              state_fips in LARGE_STATES)
 
+        is_full_year_range = (len(years) > 1 and
+                              (not self.available_years or
+                               set(self.available_years).issubset(set(years))))
+        is_contiguous = (len(years) > 1 and all(y.isdigit() for y in years) and
+                         int(years[-1]) - int(years[0]) + 1 == len(years))
+
         if not need_partitioning:
-            logging.info(
-                "Querying full year range %s for slice=%s state=%s (%s)...",
-                years,
-                slice_name,
-                state_fips,
-                state_name,
-            )
-            try:
-                tsv_text = self.execute_query(slice_name,
-                                              state_fips,
-                                              years,
-                                              max_retries=1)
-                if _is_valid_county_tsv(tsv_text):
-                    results.append(("all", tsv_text))
-                    time.sleep(self.delay)
-                    return results
-                logging.warning(
-                    "Non-TSV response for slice=%s state=%s (likely >75k rows "
-                    "or error page). Falling back to year chunks.",
-                    slice_name,
-                    state_name,
-                )
+            if len(years) == 1:
                 need_partitioning = True
-            except (requests.RequestException, ValueError, RuntimeError) as e:
-                if _is_non_retryable_4xx(e):
-                    raise
-                logging.warning(
-                    "Full-range query failed for slice=%s state=%s (%s). "
-                    "Falling back to year chunks.",
+            elif is_full_year_range or is_contiguous:
+                full_label = ("all" if is_full_year_range else
+                              f"{years[0]}_{years[-1]}")
+                logging.info(
+                    "Querying year range %s (label=%s) for slice=%s state=%s "
+                    "(%s)...",
+                    years,
+                    full_label,
                     slice_name,
+                    state_fips,
                     state_name,
-                    e,
                 )
+                try:
+                    tsv_text = self.execute_query(slice_name,
+                                                  state_fips,
+                                                  years,
+                                                  max_retries=1)
+                    if _is_valid_county_tsv(tsv_text):
+                        results.append((full_label, tsv_text))
+                        time.sleep(self.delay)
+                        return results
+                    logging.warning(
+                        "Non-TSV response for slice=%s state=%s (likely >75k "
+                        "rows or error page). Falling back to year chunks.",
+                        slice_name,
+                        state_name,
+                    )
+                    need_partitioning = True
+                except (requests.RequestException, ValueError,
+                        RuntimeError) as e:
+                    if _is_non_retryable_4xx(e):
+                        raise
+                    logging.warning(
+                        "Full-range query failed for slice=%s state=%s (%s). "
+                        "Falling back to year chunks.",
+                        slice_name,
+                        state_name,
+                        e,
+                    )
+                    need_partitioning = True
+            else:
                 need_partitioning = True
 
         use_single_years = (
@@ -1158,7 +1176,11 @@ class CdcWonderMortalityDownloader:
         use_age_buckets = False
         idx = 0
         while idx < len(years):
-            if not use_single_years and (idx + 1 < len(years)):
+            can_pair_next = (not use_single_years and (idx + 1 < len(years)) and
+                             years[idx].isdigit() and
+                             years[idx + 1].isdigit() and
+                             int(years[idx + 1]) == int(years[idx]) + 1)
+            if can_pair_next:
                 year_chunk = years[idx:idx + 2]
                 chunk_label = f"{year_chunk[0]}_{year_chunk[-1]}"
                 logging.info("Querying chunk %s for slice=%s state=%s...",
@@ -1308,6 +1330,181 @@ def _get_state_slice_csv_files(
         p for p in base_dir.glob(f"{prefix}*.csv") if pattern.match(p.name))
 
 
+def _find_year_col_idx(header: Sequence[str]) -> int:
+    """Returns the column index for Year Code / Year in a WONDER CSV header."""
+    if "Year Code" in header:
+        return header.index("Year Code")
+    if "Year" in header:
+        return header.index("Year")
+    return 1
+
+
+def _get_csv_years(csv_path: Path) -> Optional[Set[str]]:
+    """Returns the set of non-empty year values present in a WONDER CSV."""
+    found_years: Set[str] = set()
+    try:
+        with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+            reader = csv.reader(f)
+            header = next(reader, None)
+            if not header or "County Code" not in header:
+                return None
+            notes_idx = header.index("Notes") if "Notes" in header else 0
+            year_col_idx = _find_year_col_idx(header)
+            for row in reader:
+                if not row:
+                    continue
+                if row[0].startswith("---") or (len(row) > 1 and
+                                                row[1].startswith("---")):
+                    break
+                if (len(row) > notes_idx and
+                        row[notes_idx].strip().lower() == "total"):
+                    continue
+                if len(row) > year_col_idx:
+                    year_val = row[year_col_idx].strip()
+                    if year_val:
+                        found_years.add(year_val)
+    except OSError:
+        return None
+    return found_years
+
+
+def _write_csv_rows_atomic(
+    dest_path: Path,
+    header: Sequence[str],
+    rows: Sequence[Sequence[str]],
+) -> None:
+    """Atomically writes CSV header and rows to dest_path via a .tmp file."""
+    tmp_path = Path(f"{dest_path}.tmp")
+    try:
+        with open(tmp_path, "w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(header)
+            writer.writerows(rows)
+        os.replace(tmp_path, dest_path)
+    except Exception:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        raise
+
+
+def _prune_csv_years(
+    csv_path: Path,
+    prefix: str,
+    years_to_remove: Set[str],
+    rename_by_remaining: bool,
+) -> None:
+    """Removes rows for years_to_remove from csv_path, preserving other years."""
+    with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        if not header:
+            csv_path.unlink()
+            return
+        year_col_idx = _find_year_col_idx(header)
+        kept_rows: List[List[str]] = []
+        kept_by_year: Dict[str, List[List[str]]] = {}
+        removed_any = False
+        for row in reader:
+            if not row:
+                continue
+            year_val = (row[year_col_idx].strip()
+                        if len(row) > year_col_idx else "")
+            if year_val in years_to_remove:
+                removed_any = True
+                continue
+            kept_rows.append(row)
+            if year_val:
+                kept_by_year.setdefault(year_val, []).append(row)
+
+    if not kept_rows:
+        csv_path.unlink()
+        return
+
+    if not rename_by_remaining:
+        if removed_any:
+            _write_csv_rows_atomic(csv_path, header, kept_rows)
+        return
+
+    rem_years = sorted(kept_by_year.keys())
+    if len(rem_years) == 1:
+        target = csv_path.parent / f"{prefix}_{rem_years[0]}.csv"
+        _write_csv_rows_atomic(target, header, kept_rows)
+        if target != csv_path:
+            csv_path.unlink()
+    elif (rem_years and all(y.isdigit() for y in rem_years) and
+          int(rem_years[-1]) - int(rem_years[0]) + 1 == len(rem_years)):
+        target = (csv_path.parent /
+                  f"{prefix}_{rem_years[0]}_{rem_years[-1]}.csv")
+        _write_csv_rows_atomic(target, header, kept_rows)
+        if target != csv_path:
+            csv_path.unlink()
+    else:
+        written_targets: Set[Path] = set()
+        for yr in rem_years:
+            target = csv_path.parent / f"{prefix}_{yr}.csv"
+            _write_csv_rows_atomic(target, header, kept_by_year[yr])
+            written_targets.add(target)
+        if csv_path not in written_targets:
+            csv_path.unlink()
+
+
+def _purge_stale_state_slice_files(
+    output_dir: str,
+    slice_name: str,
+    state_fips: str,
+    years: Optional[Sequence[str]] = None,
+    purge_all: bool = True,
+    keep_names: Optional[Set[str]] = None,
+) -> None:
+    """Removes or prunes superseded CSV files for one (slice_name, state_fips).
+
+    When purge_all is True (e.g. a full-range combined CSV was published), all
+    other CSV files for this (slice, state) are unlinked. When purge_all is
+    False and years is provided (partial or single-year refresh), only rows and
+    chunks covering the refreshed years are pruned/removed while prior years
+    remain intact. Propagates OSError so stale and fresh chunks never silently
+    coexist.
+    """
+    prefix = f"cdc_mortality_{slice_name}_{state_fips}"
+    year_set = set(years or ())
+    protected = keep_names or set()
+    for stale_file in _get_state_slice_csv_files(output_dir, slice_name,
+                                                 state_fips):
+        if stale_file.name in protected:
+            continue
+        if not purge_all and year_set:
+            if stale_file.name == f"{prefix}.csv":
+                _prune_csv_years(
+                    stale_file,
+                    prefix,
+                    year_set,
+                    rename_by_remaining=False,
+                )
+                continue
+            range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", stale_file.name)
+            yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.csv$", stale_file.name)
+            if range_match:
+                s_yr = int(range_match.group(1))
+                e_yr = int(range_match.group(2))
+                range_years = {str(yr) for yr in range(s_yr, e_yr + 1)}
+                if not (range_years & year_set):
+                    continue
+                if not range_years.issubset(year_set):
+                    _prune_csv_years(
+                        stale_file,
+                        prefix,
+                        year_set,
+                        rename_by_remaining=True,
+                    )
+                    continue
+            elif yr_match and yr_match.group(1) not in year_set:
+                continue
+        stale_file.unlink()
+
+
 def is_state_slice_downloaded(
     output_dir: str,
     slice_name: str,
@@ -1321,40 +1518,41 @@ def is_state_slice_downloaded(
 
     single_file = Path(
         output_dir) / f"cdc_mortality_{slice_name}_{state_fips}.csv"
+    single_file_years: Set[str] = set()
     if single_file.exists():
-        if len(matches) > 1:
-            return False
         if not _has_data_rows(single_file):
             return False
-        if not years:
-            return True
-        found_years = set()
-        try:
-            with open(single_file, "r", encoding="utf-8",
-                      errors="replace") as f:
-                reader = csv.reader(f)
-                header = next(reader, None)
-                if not header:
-                    return False
-                year_col_idx = (
-                    header.index("Year Code") if "Year Code" in header else
-                    (header.index("Year") if "Year" in header else 1))
-                for row in reader:
-                    if len(row) > year_col_idx:
-                        year_val = row[year_col_idx].strip()
-                        if year_val in years:
-                            found_years.add(year_val)
-            return len(found_years) == len(set(years))
-        except OSError:
+        parsed_years = _get_csv_years(single_file)
+        if not parsed_years:
             return False
+        single_file_years = parsed_years
 
+    chunk_files = [f for f in matches if f.name != single_file.name]
     if not years:
-        return any(_has_data_rows(f) for f in matches)
+        return bool(single_file_years) or any(
+            _has_data_rows(f) for f in chunk_files)
+
+    # Detect duplicate overlap between combined <prefix>.csv and year chunks.
+    if single_file_years and chunk_files:
+        for path in chunk_files:
+            range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", path.name)
+            yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.csv$", path.name)
+            if range_match:
+                s_yr = int(range_match.group(1))
+                e_yr = int(range_match.group(2))
+                if any(
+                        str(yr) in single_file_years
+                        for yr in range(s_yr, e_yr + 1)):
+                    return False
+            elif yr_match and yr_match.group(1) in single_file_years:
+                return False
 
     for year in years:
+        if year in single_file_years:
+            continue
         year_covered = False
         age_buckets_found = set()
-        for path in matches:
+        for path in chunk_files:
             if not _has_data_rows(path):
                 continue
             age_match = re.search(rf"_{re.escape(year)}_(a\d+)\.csv$",
@@ -1362,7 +1560,7 @@ def is_state_slice_downloaded(
             if age_match:
                 age_buckets_found.add(age_match.group(1))
                 continue
-            if f"_{year}.csv" in path.name or f"_{year}_" in path.name:
+            if path.name.endswith(f"_{year}.csv"):
                 year_covered = True
                 break
             range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", path.name)
@@ -1479,13 +1677,18 @@ def download_live_mortality_data(
                 total_rows += rows
                 logging.info("Saved %s (%d data rows).", final_path.name, rows)
 
-            # Remove superseded files for this exact (slice, state) only after
-            # all new chunks have been published; propagate OSError so stale
-            # and fresh chunks never silently coexist.
-            for existing_file in _get_state_slice_csv_files(
-                    output_dir, slice_name, state_fips):
-                if existing_file.name not in published_names:
-                    existing_file.unlink()
+            # Remove or prune superseded files for this exact (slice, state)
+            # only after all new chunks have been published; propagate OSError
+            # so stale and fresh chunks never silently coexist.
+            purge_all = any(lbl == "all" for lbl, _ in results)
+            _purge_stale_state_slice_files(
+                output_dir,
+                slice_name,
+                state_fips,
+                years=years,
+                purge_all=purge_all,
+                keep_names=published_names,
+            )
 
             jobs_in_batch += 1
             job_succeeded = True

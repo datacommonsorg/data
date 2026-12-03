@@ -839,6 +839,202 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                                                    "48",
                                                    years=["2024"]))
 
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.requests, "Session")
+    def test_init_session_fails_fast_on_value_error(self, mock_session_cls,
+                                                    mock_sleep):
+        mock_session = mock.MagicMock()
+        mock_session_cls.return_value = mock_session
+        res_bad_html = mock.MagicMock(
+            status_code=200,
+            headers={},
+            text="<html><body>No wonderform here</body></html>",
+        )
+        mock_session.get.return_value = res_bad_html
+
+        dl = download.CdcWonderMortalityDownloader()
+        with self.assertRaises(ValueError):
+            dl.init_session(max_attempts=3)
+        self.assertEqual(mock_session.get.call_count, 1)
+        mock_sleep.assert_not_called()
+
+    def test_filter_available_years_raises_when_no_year_exists(self):
+        dl = download.CdcWonderMortalityDownloader()
+        dl.available_years = ["2018", "2019", "2020", "2024"]
+        with self.assertRaises(ValueError):
+            dl.filter_available_years(["2025", "2026"])
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_partial_single_and_non_contiguous_years_do_not_mislabel(
+            self, mock_query, mock_sleep):
+        del mock_sleep
+        mock_query.side_effect = lambda sl, st, yrs, **kw: (
+            "Notes\tYear Code\tCounty Code\tDeaths\n" + "".join(
+                f"\t{y}\t10001\t20\n" for y in yrs))
+        dl = download.CdcWonderMortalityDownloader(delay=0.0)
+        dl.available_years = [
+            "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"
+        ]
+
+        # 1. Single-year refresh emits year-tagged chunk, never "all".
+        res_single = dl.download_state_slice("allcause", "10", ["2025"])
+        self.assertEqual([lbl for lbl, _ in res_single], ["2025"])
+
+        # 2. Partial contiguous multi-year refresh emits "2024_2025", not "all".
+        res_partial = dl.download_state_slice("allcause", "10",
+                                              ["2024", "2025"])
+        self.assertEqual([lbl for lbl, _ in res_partial], ["2024_2025"])
+
+        # 3. Non-contiguous partial years never pair into "2018_2020".
+        res_non_contig = dl.download_state_slice("allcause", "10",
+                                                 ["2018", "2020"])
+        self.assertEqual([lbl for lbl, _ in res_non_contig], ["2018", "2020"])
+
+        # 4. Full available year range emits "all".
+        res_full = dl.download_state_slice("allcause", "10",
+                                           list(dl.available_years))
+        self.assertEqual([lbl for lbl, _ in res_full], ["all"])
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_single_year_refresh_preserves_combined_and_prunes_refreshed_year(
+            self, mock_query, mock_init, mock_sleep):
+        del mock_init, mock_sleep
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            combined = base / "cdc_mortality_allcause_10.csv"
+            combined.write_text(
+                "Notes,Year Code,County Code,Deaths\n"
+                ",2021,10001,100\n"
+                ",2022,10001,110\n"
+                ",2023,10001,120\n"
+                ",2024,10001,130\n",
+                encoding="utf-8",
+            )
+
+            # 1. Adding a new year (2025) writes _2025.csv and keeps combined.
+            mock_query.return_value = (
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2025\t10001\t140\n")
+            download.download_live_mortality_data(
+                states=["10"],
+                slices=["allcause"],
+                years=["2025"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertTrue(combined.exists())
+            self.assertEqual(
+                download._get_csv_years(combined),
+                {"2021", "2022", "2023", "2024"},
+            )
+            new_2025 = base / "cdc_mortality_allcause_10_2025.csv"
+            self.assertTrue(new_2025.exists())
+            self.assertEqual(download._get_csv_years(new_2025), {"2025"})
+            self.assertTrue(
+                download.is_state_slice_downloaded(
+                    temp_dir,
+                    "allcause",
+                    "10",
+                    years=["2021", "2022", "2023", "2024", "2025"],
+                ))
+
+            # 2. Refreshing an existing year (2024) strips 2024 from combined
+            #    (preserving 2021-2023) and writes refreshed _2024.csv.
+            mock_query.return_value = (
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t10001\t135\n")
+            download.download_live_mortality_data(
+                states=["10"],
+                slices=["allcause"],
+                years=["2024"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertTrue(combined.exists())
+            self.assertEqual(
+                download._get_csv_years(combined),
+                {"2021", "2022", "2023"},
+            )
+            refreshed_2024 = base / "cdc_mortality_allcause_10_2024.csv"
+            self.assertTrue(refreshed_2024.exists())
+            self.assertIn(",2024,10001,135",
+                          refreshed_2024.read_text(encoding="utf-8"))
+            self.assertTrue(new_2025.exists())
+            self.assertTrue(
+                download.is_state_slice_downloaded(
+                    temp_dir,
+                    "allcause",
+                    "10",
+                    years=["2021", "2022", "2023", "2024", "2025"],
+                ))
+
+            # 3. Overlapping combined + chunk year must fail resume check.
+            overlap_chunk = base / "cdc_mortality_allcause_10_2023.csv"
+            overlap_chunk.write_text(
+                "Notes,Year Code,County Code,Deaths\n,2023,10001,120\n",
+                encoding="utf-8",
+            )
+            self.assertFalse(
+                download.is_state_slice_downloaded(
+                    temp_dir,
+                    "allcause",
+                    "10",
+                    years=["2021", "2022", "2023", "2024", "2025"],
+                ))
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_single_year_refresh_splits_overlapping_two_year_chunk(
+            self, mock_query, mock_init, mock_sleep):
+        del mock_init, mock_sleep
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            chunk_21_22 = base / "cdc_mortality_allcause_01_2021_2022.csv"
+            chunk_21_22.write_text(
+                "Notes,Year Code,County Code,Deaths\n"
+                ",2021,01001,10\n"
+                ",2022,01001,12\n",
+                encoding="utf-8",
+            )
+            chunk_23_24 = base / "cdc_mortality_allcause_01_2023_2024.csv"
+            chunk_23_24.write_text(
+                "Notes,Year Code,County Code,Deaths\n"
+                ",2023,01001,14\n"
+                ",2024,01001,16\n",
+                encoding="utf-8",
+            )
+            mock_query.return_value = (
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t01001\t19\n")
+
+            download.download_live_mortality_data(
+                states=["01"],
+                slices=["allcause"],
+                years=["2024"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertTrue(chunk_21_22.exists())
+            self.assertFalse(chunk_23_24.exists())
+            kept_2023 = base / "cdc_mortality_allcause_01_2023.csv"
+            self.assertTrue(kept_2023.exists())
+            self.assertEqual(download._get_csv_years(kept_2023), {"2023"})
+            refreshed_2024 = base / "cdc_mortality_allcause_01_2024.csv"
+            self.assertTrue(refreshed_2024.exists())
+            self.assertIn(",2024,01001,19",
+                          refreshed_2024.read_text(encoding="utf-8"))
+            self.assertTrue(
+                download.is_state_slice_downloaded(
+                    temp_dir,
+                    "allcause",
+                    "01",
+                    years=["2021", "2022", "2023", "2024"],
+                ))
+
 
 class ManifestAndValidationConfigTest(unittest.TestCase):
 
