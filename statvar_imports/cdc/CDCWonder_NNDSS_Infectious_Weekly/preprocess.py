@@ -2,11 +2,10 @@
 # Licensed under the Apache License, Version 2.0 (the "License");
 
 import datetime
+import functools
 import importlib.util
 import os
 from pathlib import Path
-import shutil
-import sys
 
 from absl import app
 from absl import logging
@@ -24,12 +23,14 @@ download_util_script = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(download_util_script)
 download_file = download_util_script.download_file
 INPUT_DIR = os.path.join(script_dir, "input_files")
-Path(INPUT_DIR).mkdir(parents=True, exist_ok=True)
-INPUT_FILE = os.path.join(INPUT_DIR, "rows.csv")
+INPUT_FILE = os.path.join(INPUT_DIR, "export.csv")
 NEW_FILE = os.path.join(INPUT_DIR, "NNDSS_Weekly_Data.csv")
-SOURCE_URL = "https://data.cdc.gov/api/views/x9gk-5huc/rows.csv?accessType=DOWNLOAD&api_foundry=true"
+SOURCE_URL = "https://data.cdc.gov/api/v3/views/x9gk-5huc/export.csv"
+MIN_CSV_SIZE_MB = 0.1
+_NON_CSV_PREFIXES = ('<!doctype', '<html', '<?xml', '{')
 
 
+@functools.lru_cache(maxsize=None)
 def _start_date_of_year(year: int) -> datetime.date:
     """Return the first day of the first MMWR week for a given year.
 
@@ -40,7 +41,7 @@ def _start_date_of_year(year: int) -> datetime.date:
     return jan_one + datetime.timedelta(days=diff)
 
 
-def get_mmwr_week_start_date(year, week) -> datetime.date:
+def get_mmwr_week_start_date(year, week) -> datetime.date | None:
     """Compute the start date for a given MMWR year and week.
 
     Args:
@@ -48,7 +49,8 @@ def get_mmwr_week_start_date(year, week) -> datetime.date:
         week: The MMWR week value from the CDC dataset.
 
     Returns:
-        A datetime.date object for the first day of the specified week, or None if invalid.
+        A datetime.date object for the first day of the specified week, or None
+        if invalid.
     """
     try:
         year = int(year)
@@ -61,120 +63,168 @@ def get_mmwr_week_start_date(year, week) -> datetime.date:
             f"Invalid MMWR WEEK found: {week}. Skipping date calculation.")
         return None
 
-    day_one = _start_date_of_year(year)
-    diff = 7 * (week - 1)
-    return day_one + datetime.timedelta(days=diff)
+    try:
+        day_one = _start_date_of_year(year)
+        diff = 7 * (week - 1)
+        return day_one + datetime.timedelta(days=diff)
+    except (ValueError, OverflowError):
+        logging.warning(
+            f"Invalid MMWR Year found: {year}. Skipping date calculation.")
+        return None
 
 
-def preprocess_data(filepath: str):
-    """Read a CDC CSV in chunks, add observation dates, and save safely.
+def _validate_downloaded_csv(filepath: str, url: str) -> None:
+    """Validate downloaded file size and reject HTML/JSON error pages.
+
+    This pre-parse HTTP soft-404 guard runs before pandas reads the file and
+    cannot be expressed in validation_config.json (which evaluates post-genmcf
+    outputs).
 
     Args:
-        filepath: Path to the downloaded CDC CSV file.
+        filepath: Path to the downloaded file.
+        url: Source URL for diagnostic error messages.
+
+    Raises:
+        ValueError: If the file is unexpectedly small or starts with an
+            HTML/XML/JSON error payload instead of CSV data.
     """
-    temp_filepath = filepath + ".tmp"
+    file_size_mb = os.path.getsize(filepath) / (1024 * 1024)
+    logging.info(f"Downloaded file '{filepath}' size is {file_size_mb:.2f} MB.")
+
+    with open(filepath, 'r', encoding='utf-8', errors='replace') as f:
+        preview = f.read(512)
+
+    stripped_preview = preview.lstrip().lower()
+    if stripped_preview.startswith(_NON_CSV_PREFIXES):
+        logging.error(
+            f"Downloaded file '{filepath}' from {url} appears to be a non-CSV "
+            f"error page. Preview:\n{preview[:500]}")
+        raise ValueError(
+            f"Downloaded file '{filepath}' from {url} is not valid CSV "
+            f"(size={file_size_mb:.4f} MB, preview={preview[:200]!r}).")
+
+    if file_size_mb < MIN_CSV_SIZE_MB:
+        logging.error(
+            f"Downloaded file '{filepath}' from {url} is suspiciously small "
+            f"({file_size_mb:.4f} MB < {MIN_CSV_SIZE_MB} MB). Preview:\n"
+            f"{preview[:500]}")
+        raise ValueError(
+            f"Downloaded file '{filepath}' from {url} is suspiciously small "
+            f"({file_size_mb:.4f} MB < {MIN_CSV_SIZE_MB} MB).")
+
+
+def preprocess_data(input_filepath: str, output_filepath: str) -> None:
+    """Read raw CDC CSV in chunks, add observationDate, and publish atomically.
+
+    Leaves `input_filepath` unmodified so raw source data is preserved.
+
+    Args:
+        input_filepath: Path to the raw downloaded CDC CSV file.
+        output_filepath: Path to write the transformed CSV file.
+    """
+    temp_filepath = output_filepath + ".tmp"
     chunk_size = 100000
     first_chunk = True
     chunk_count = 0
+    total_rows = 0
 
     try:
-        logging.info(f"Opening pandas reader on {filepath}...")
+        logging.info(f"Opening pandas reader on {input_filepath}...")
 
         # Added safety flags: low_memory=False and on_bad_lines='skip'
         # to prevent C-level SIGABRT crashes on bad rows.
-        reader = pd.read_csv(filepath,
-                             chunksize=chunk_size,
-                             low_memory=False,
-                             on_bad_lines='skip')
+        with pd.read_csv(input_filepath,
+                         chunksize=chunk_size,
+                         low_memory=False,
+                         on_bad_lines='skip') as reader:
+            for chunk in reader:
+                if first_chunk:
+                    required_cols = ['Current MMWR Year', 'MMWR WEEK']
+                    if not all(col in chunk.columns for col in required_cols):
+                        raise KeyError(
+                            f"The file must contain the columns: {required_cols}."
+                        )
 
-        for chunk in reader:
-            chunk_count += 1
-            logging.info(f"Processing chunk {chunk_count}...")
+                if chunk.empty:
+                    continue
 
-            if first_chunk:
-                required_cols = ['Current MMWR Year', 'MMWR WEEK']
-                if not all(col in chunk.columns for col in required_cols):
-                    raise KeyError(
-                        f"The file must contain the columns: {required_cols}.")
+                chunk_count += 1
+                total_rows += len(chunk)
+                logging.info(f"Processing chunk {chunk_count}...")
 
-            chunk['observationDate'] = chunk.apply(
-                lambda row: get_mmwr_week_start_date(row['Current MMWR Year'],
-                                                     row['MMWR WEEK']),
-                axis=1)
+                chunk['observationDate'] = [
+                    get_mmwr_week_start_date(year, week) for year, week in zip(
+                        chunk['Current MMWR Year'], chunk['MMWR WEEK'])
+                ]
 
-            cols = list(chunk.columns)
-            cols.remove('observationDate')
-            mmwr_week_index = cols.index('MMWR WEEK')
-            cols.insert(mmwr_week_index + 1, 'observationDate')
-            chunk = chunk[cols]
+                cols = list(chunk.columns)
+                cols.remove('observationDate')
+                mmwr_week_index = cols.index('MMWR WEEK')
+                cols.insert(mmwr_week_index + 1, 'observationDate')
+                chunk = chunk[cols]
 
-            chunk.to_csv(temp_filepath,
-                         mode='a' if not first_chunk else 'w',
-                         header=first_chunk,
-                         index=False)
-            first_chunk = False
+                chunk.to_csv(temp_filepath,
+                             mode='a' if not first_chunk else 'w',
+                             header=first_chunk,
+                             index=False)
+                first_chunk = False
 
-        logging.info("All chunks processed. Moving temp file...")
-        shutil.move(temp_filepath, filepath)
-        logging.info(f"Success: File '{filepath}' updated safely.")
+        if total_rows == 0:
+            raise ValueError(f"No data rows found in '{input_filepath}'.")
+
+        logging.info(
+            f"Processed {total_rows} rows across {chunk_count} chunk(s). "
+            f"Publishing '{output_filepath}' atomically...")
+        os.replace(temp_filepath, output_filepath)
+        logging.info(f"Success: File '{output_filepath}' written safely.")
 
     except Exception as e:
         if os.path.exists(temp_filepath):
             os.remove(temp_filepath)
-        logging.error(f"Error during Pandas processing: {e}")
-        logging.fatal(f"An unexpected error occurred: {e}")
+        logging.error(f"Error during Pandas processing of '{input_filepath}' "
+                      f"into '{output_filepath}': {e}")
         raise RuntimeError(
-            f"Import job failed An unexpected error occurred: {e}") from e
+            f"Failed to preprocess '{input_filepath}' into "
+            f"'{output_filepath}' after {total_rows} rows: {e}") from e
 
 
 def main(argv):
-    """Download CDC data, validate it, preprocess it, and rename the output."""
-    logging.info("Starting download phase...")
+    """Download CDC data, validate it, and write the preprocessed CSV."""
+    del argv  # Unused.
+    Path(INPUT_DIR).mkdir(parents=True, exist_ok=True)
+    if os.path.exists(INPUT_FILE):
+        os.remove(INPUT_FILE)
+
+    logging.info(f"Starting download: GET {SOURCE_URL}")
     try:
-        download_file(url=SOURCE_URL,
-                      output_folder=INPUT_DIR,
-                      unzip=False,
-                      headers=None,
-                      tries=3,
-                      delay=5,
-                      backoff=2)
-        logging.info("Download function completed.")
+        download_succeeded = download_file(url=SOURCE_URL,
+                                           output_folder=INPUT_DIR,
+                                           unzip=False,
+                                           headers=None,
+                                           tries=3,
+                                           delay=5,
+                                           backoff=2)
     except Exception as e:
-        logging.error(f"Failed during download: {e}")
-        logging.fatal(f"Failed to download NNDSS weekly data file,{e}")
+        logging.error(f"Download failed for GET {SOURCE_URL}: {e}")
         raise RuntimeError(
-            f"Failed to download NNDSS weekly data file,{e}") from e
+            f"Failed to download NNDSS weekly data from {SOURCE_URL}: {e}"
+        ) from e
 
-    # Check if file actually downloaded and check its size
-    if not os.path.exists(INPUT_FILE):
-        logging.fatal("The file 'rows.csv' was never downloaded.")
-        sys.exit(1)
+    logging.info(
+        f"Download completed for GET {SOURCE_URL}: succeeded={download_succeeded}"
+    )
 
-    file_size_mb = os.path.getsize(INPUT_FILE) / (1024 * 1024)
-    logging.info(f"Downloaded file size is {file_size_mb:.2f} MB.")
+    if not download_succeeded or not os.path.exists(INPUT_FILE):
+        raise FileNotFoundError(
+            f"Download failed for GET {SOURCE_URL}: expected file "
+            f"'{INPUT_FILE}' was not created "
+            f"(download_succeeded={download_succeeded}).")
 
-    # Prevent Pandas from processing tiny error files
-    if file_size_mb < 0.1:
-        logging.error(
-            "File is suspiciously small! CDC likely returned an HTML error page."
-        )
-        with open(INPUT_FILE, 'r') as f:
-            logging.error(f"Preview of bad file:\n{f.read(500)}")
-        sys.exit(1)
+    _validate_downloaded_csv(INPUT_FILE, SOURCE_URL)
 
-    logging.info("Handing off to Pandas chunker...")
-    preprocess_data(INPUT_FILE)
-
-    logging.info("Renaming final file...")
-    try:
-        if os.path.exists(INPUT_FILE):
-            if os.path.exists(NEW_FILE):
-                os.remove(NEW_FILE)
-            os.rename(INPUT_FILE, NEW_FILE)
-            logging.info("Successfully renamed file.")
-    except Exception as e:
-        logging.error(f"Failed to rename file: {e}")
-        sys.exit(1)
+    logging.info(f"Handing off '{INPUT_FILE}' to Pandas chunker -> "
+                 f"'{NEW_FILE}' (raw source file preserved unchanged)...")
+    preprocess_data(INPUT_FILE, NEW_FILE)
 
 
 if __name__ == "__main__":
