@@ -79,7 +79,7 @@ python3 process.py \
   --debug=False \
   --spec_path=S0804/S0804_spec.json \
   --input_path=S0804/S0804.zip \
-  --output_dir=S0804
+  --output_dir=S0804/output
 ```
 
 ## Output Artifacts and Important Files
