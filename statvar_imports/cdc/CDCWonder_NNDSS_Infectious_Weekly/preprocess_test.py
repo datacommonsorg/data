@@ -209,6 +209,8 @@ class PreprocessTest(unittest.TestCase):
         for payload in (
                 '<!DOCTYPE html><html><body>Not Found' + ' ' * 120000 +
                 '</body></html>',
+                '\ufeff<!DOCTYPE html><html><body>Not Found' + ' ' * 120000 +
+                '</body></html>',
                 '{"code": "feature_deprecated", "error": true, "pad": "' +
                 'x' * 120000 + '"}',
         ):

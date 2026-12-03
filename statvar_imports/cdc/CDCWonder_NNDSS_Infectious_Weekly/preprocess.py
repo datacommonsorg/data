@@ -91,7 +91,7 @@ def _validate_downloaded_csv(filepath: str, url: str) -> None:
     file_size_mb = os.path.getsize(filepath) / (1024 * 1024)
     logging.info(f"Downloaded file '{filepath}' size is {file_size_mb:.2f} MB.")
 
-    with open(filepath, 'r', encoding='utf-8', errors='replace') as f:
+    with open(filepath, 'r', encoding='utf-8-sig', errors='replace') as f:
         preview = f.read(512)
 
     stripped_preview = preview.lstrip().lower()
