@@ -22,9 +22,12 @@ import unittest
 from unittest import mock
 from urllib.parse import urlparse
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-import preprocess
+from statvar_imports.cdc.CDCWonder_NNDSS_Infectious_Weekly import preprocess
 
 SAMPLE_SODA3_HEADER = [
     'Reporting Area',
