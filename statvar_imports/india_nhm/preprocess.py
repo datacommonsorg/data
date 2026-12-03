@@ -25,9 +25,10 @@ This script:
 2. Parses multi-header HMIS tables across all available financial years dynamically.
 3. Normalizes indicator headers into lowercase punctuation-free keys matching
    india_nhm_pvmap.csv so stat_var_processor.py performs all StatVar, scalingFactor,
-   measurementMethod, observationPeriod, and place DCID mappings.
-4. Maps Indian States/UTs to ISO 3166-2 codes (isoCode:*) and disambiguates Indian
-   Districts by inferred/explicit state against india_nhm_lgd_districts.csv (lgdCode:*).
+   measurementMethod, and observationPeriod mappings.
+4. Maps Indian Country/States/UTs via INDIA_STATE_ISO_CODES -> INDIA_ISO_TO_DCID
+   and disambiguates Indian Districts by inferred/explicit state against
+   india_nhm_lgd_districts.csv to emit canonical Data Commons DCIDs directly.
 5. Atomically writes input_files/india_nhm_states.csv and input_files/india_nhm_districts.csv.
 """
 
@@ -156,6 +157,49 @@ INDIA_STATE_ISO_CODES: Dict[str, str] = {
     'pondicherry': 'IN-PY',
     'puducherry': 'IN-PY',
     'puduchery': 'IN-PY',
+}
+
+# Canonical Data Commons DCIDs for India and all Indian States/UTs (KG-verified).
+INDIA_ISO_TO_DCID: Dict[str, str] = {
+    'IN': 'country/IND',
+    'IN-AN': 'wikidataId/Q40888',
+    'IN-AP': 'wikidataId/Q1159',
+    'IN-AR': 'wikidataId/Q1162',
+    'IN-AS': 'wikidataId/Q1164',
+    'IN-BR': 'wikidataId/Q1165',
+    'IN-CH': 'wikidataId/Q43433',
+    'IN-CT': 'wikidataId/Q1168',
+    'IN-DD': 'wikidataId/Q66710',
+    'IN-DL': 'wikidataId/Q1353',
+    'IN-DN': 'wikidataId/Q46107',
+    'IN-DN_DD': 'wikidataId/Q77997266',
+    'IN-GA': 'wikidataId/Q1171',
+    'IN-GJ': 'wikidataId/Q1061',
+    'IN-HP': 'wikidataId/Q1177',
+    'IN-HR': 'wikidataId/Q1174',
+    'IN-JH': 'wikidataId/Q1184',
+    'IN-JK': 'wikidataId/Q66278313',
+    'IN-KA': 'wikidataId/Q1185',
+    'IN-KL': 'wikidataId/Q1186',
+    'IN-LA': 'wikidataId/Q200667',
+    'IN-LD': 'wikidataId/Q26927',
+    'IN-MH': 'wikidataId/Q1191',
+    'IN-ML': 'wikidataId/Q1195',
+    'IN-MN': 'wikidataId/Q1193',
+    'IN-MP': 'wikidataId/Q1188',
+    'IN-MZ': 'wikidataId/Q1502',
+    'IN-NL': 'wikidataId/Q1599',
+    'IN-OR': 'wikidataId/Q22048',
+    'IN-PB': 'wikidataId/Q22424',
+    'IN-PY': 'wikidataId/Q66743',
+    'IN-RJ': 'wikidataId/Q1437',
+    'IN-SK': 'wikidataId/Q1505',
+    'IN-TG': 'wikidataId/Q677037',
+    'IN-TN': 'wikidataId/Q1445',
+    'IN-TR': 'wikidataId/Q1363',
+    'IN-UP': 'wikidataId/Q1498',
+    'IN-UT': 'wikidataId/Q1499',
+    'IN-WB': 'wikidataId/Q1356',
 }
 
 # Explicit (STATE_UPPER, DISTRICT_UPPER) -> 3-digit LGD code overrides for historical
@@ -373,12 +417,13 @@ def sync_raw_files_from_gcs(gcs_prefix: str,
 
 
 class LgdDistrictResolver:
-    """Deterministic state-aware resolver mapping HMIS district names to LGD codes."""
+    """Deterministic state-aware resolver mapping HMIS district names to LGD codes and DCIDs."""
 
     def __init__(self, lgd_csv_path: str):
         self.state_to_entries: Dict[str, List[Tuple[str, str, str]]] = {}
         self.dname_to_states: Dict[str, Set[str]] = {}
         self.valid_codes: Set[str] = set()
+        self.code_to_dcid: Dict[str, str] = {}
         self._load(lgd_csv_path)
 
     def _load(self, lgd_csv_path: str) -> None:
@@ -389,7 +434,17 @@ class LgdDistrictResolver:
                 code = row['DistrictCode'].strip().zfill(3)
                 dname = row['DistrictName'].strip().upper()
                 alt = (row.get('AlternateLabel') or '').strip().upper()
+                dcid = (row.get('dcid') or '').strip()
+                if not dcid:
+                    raise ValueError(
+                        f'Missing DCID for LGD district code {code} ({state} / {dname}) in {lgd_csv_path}'
+                    )
+                if code in self.code_to_dcid and self.code_to_dcid[code] != dcid:
+                    raise ValueError(
+                        f'Conflicting DCIDs for LGD district code {code} in {lgd_csv_path}: '
+                        f'{self.code_to_dcid[code]} vs {dcid}')
                 self.valid_codes.add(code)
+                self.code_to_dcid[code] = dcid
                 self.state_to_entries.setdefault(state, []).append(
                     (dname, alt, code))
                 self.dname_to_states.setdefault(dname, set()).add(state)
@@ -600,7 +655,11 @@ def _parse_state_workbook(
         if not iso_code:
             unmapped_states.append(state_str)
             continue
-        place_key = f'isoCode:{iso_code}'
+        place_key = INDIA_ISO_TO_DCID.get(iso_code)
+        if not place_key:
+            raise ValueError(
+                f'Missing DCID mapping for ISO code {iso_code!r} (raw={state_str!r}) in {filepath}'
+            )
         if (place_key, obs_date) in seen_keys:
             raise ValueError(
                 f'Duplicate state key {(place_key, obs_date)} (raw={state_str!r}) in {filepath}'
@@ -805,7 +864,11 @@ def _parse_district_workbook(
             if not lgd_code:
                 unresolved.append((inferred_state, raw_district))
                 continue
-            place_key = f'lgdCode:{lgd_code}'
+            place_key = resolver.code_to_dcid.get(lgd_code)
+            if not place_key:
+                raise ValueError(
+                    f'Missing DCID mapping for LGD code {lgd_code!r} '
+                    f'({inferred_state}, {raw_district!r}) in {filepath}')
             dedup_key = (place_key, obs_date)
             if dedup_key in seen_keys:
                 prev_state, prev_name = seen_keys[dedup_key]

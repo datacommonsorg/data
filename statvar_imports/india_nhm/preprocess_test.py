@@ -180,35 +180,41 @@ class PreprocessTest(unittest.TestCase):
 
         rows = preprocess._parse_state_workbook(xls_path, self.target_keys)
         by_key = {r['PlaceKey']: r for r in rows}
-        self.assertEqual(set(by_key.keys()), {
-            'isoCode:IN', 'isoCode:IN-AP', 'isoCode:IN-DN_DD', 'isoCode:IN-LA'
-        })
+        self.assertEqual(
+            set(by_key.keys()),
+            {
+                'country/IND',
+                'wikidataId/Q1159',
+                'wikidataId/Q77997266',
+                'wikidataId/Q200667',
+            },
+        )
 
         # Must pick 2019-20 value (30000000), not 2018-19 (29000000).
-        self.assertEqual(by_key['isoCode:IN']['Date'], '2020-03')
-        self.assertEqual(by_key['isoCode:IN']['Level'], 'Level:State')
+        self.assertEqual(by_key['country/IND']['Date'], '2020-03')
+        self.assertEqual(by_key['country/IND']['Level'], 'Level:State')
         self.assertEqual(
-            by_key['isoCode:IN']['estimated number of annual pregnancies'],
+            by_key['country/IND']['estimated number of annual pregnancies'],
             '30000000')
         self.assertEqual(
-            by_key['isoCode:IN']['percent live births to total deliveries'],
+            by_key['country/IND']['percent live births to total deliveries'],
             '99.2')
-        self.assertEqual(by_key['isoCode:IN']['opd allopathic'], '1500000')
+        self.assertEqual(by_key['country/IND']['opd allopathic'], '1500000')
 
         # Blank and '-' cells must remain empty strings (never converted to 0).
         self.assertEqual(
-            by_key['isoCode:IN-AP']
+            by_key['wikidataId/Q1159']
             ['total cases of deaths following sterlisation male female'],
             '',
         )
         self.assertEqual(
-            by_key['isoCode:IN-DN_DD']
+            by_key['wikidataId/Q77997266']
             ['total cases of deaths following sterlisation male female'],
             '',
         )
         # Explicit '0' stays '0'.
         self.assertEqual(
-            by_key['isoCode:IN-LA']
+            by_key['wikidataId/Q200667']
             ['total cases of deaths following sterlisation male female'],
             '0',
         )
@@ -232,13 +238,13 @@ class PreprocessTest(unittest.TestCase):
 
         rows = preprocess._parse_state_workbook(xlsx_path, self.target_keys)
         by_key = {r['PlaceKey']: r for r in rows}
-        self.assertEqual(by_key['isoCode:IN']['Date'], '2025-03')
+        self.assertEqual(by_key['country/IND']['Date'], '2025-03')
         self.assertEqual(
-            by_key['isoCode:IN']['estimated number of annual pregnancies'],
+            by_key['country/IND']['estimated number of annual pregnancies'],
             '31000000')
         self.assertEqual(
-            by_key['isoCode:IN-GA']['percent live births to total deliveries'],
-            '')
+            by_key['wikidataId/Q1171']
+            ['percent live births to total deliveries'], '')
 
     def test_parse_state_unmapped_raises(self):
         xlsx_path = os.path.join(self.tmpdir.name, '2024-25.xlsx')
@@ -256,19 +262,19 @@ class PreprocessTest(unittest.TestCase):
             self):
         xlsx_path = os.path.join(self.tmpdir.name, '2019-2020.xlsx')
         sample_rows = [
-            # Bihar block (Aurangabad -> 189)
+            # Bihar block (Aurangabad -> LGD 189 / Q43086)
             [1, 1, 'Araria', 1000, 900, 99.1, 98.0, 500, 450],
             [2, 2, 'Aurangabad', 2000, 1900, 99.2, 98.1, 600, 550],
-            # Delhi block (East/North/South/West -> 078/080/083/085)
+            # Delhi block (East/North/South/West -> LGD 078/080/083/085)
             [1, 1, 'Central', 3000, 2900, 99.3, 98.2, 700, 650],
             [2, 2, 'East', 3100, 3000, 99.4, 98.3, 710, 660],
             [3, 3, 'New Delhi', 3200, 3100, 99.5, 98.4, 720, 670],
-            # Haryana -> Himachal Pradesh WITHOUT serial reset (Yamunanagar -> Bilaspur -> 015)
+            # Haryana -> Himachal Pradesh WITHOUT serial reset (Yamunanagar -> Bilaspur -> LGD 015 / Q1478939)
             [1, 1, 'Ambala', 4000, 3900, 99.0, 98.0, 800, 750],
             [2, 2, 'Yamunanagar', 4100, 4000, 99.1, 98.1, 810, 760],
             [3, 3, 'Bilaspur', 4200, 4100, 99.2, 98.2, 820, 770],
             [4, 4, 'Hamirpur', 4300, 4200, 99.3, 98.3, 830, 780],
-            # Maharashtra block (Aurangabad -> 469, Raigarh -> 491)
+            # Maharashtra block (Aurangabad -> LGD 469 / Q592942, Raigarh -> LGD 491 / Q2019683)
             [1, 1, 'Ahmadnagar', 5000, 4900, 99.0, 98.0, 900, 850],
             [2, 2, 'Aurangabad', 5100, 5000, 99.1, 98.1, 910, 860],
             [3, 3, 'Raigarh', 5200, 5100, 99.2, 98.2, 920, 870],
@@ -276,7 +282,7 @@ class PreprocessTest(unittest.TestCase):
             [1, 1, 'Aizawl East', 100, 90, 99.0, 98.0, 10, 9],
             [2, 2, 'Aizawl West', 200, 190, 99.0, 98.0, 20, 19],
             [3, 3, 'Lunglei', 300, 290, 99.0, 98.0, 30, 29],
-            # Sikkim block (East/North/South/West -> 225..228)
+            # Sikkim block (East/North/South/West -> LGD 225..228)
             [1, 1, 'East', 600, 590, 99.0, 98.0, 60, 55],
             [2, 2, 'North', 610, 600, 99.1, 98.1, 61, 56],
             [3, 3, 'South', 620, 610, 99.2, 98.2, 62, 57],
@@ -287,7 +293,7 @@ class PreprocessTest(unittest.TestCase):
             [3, 3, 'Firozabad', 7200, 7100, 99.2, 98.2, 1020, 970],
             [4, 4, 'Sant Kabir Nagar', 7300, 7200, 99.3, 98.3, 1030, 980],
             [5, 5, 'Sant Ravidas Nagar', 7400, 7300, 99.4, 98.4, 1040, 990],
-            # West Bengal block (Haora -> 313, not Harda 408)
+            # West Bengal block (Haora -> 313 / Q1478937, not Harda 408)
             [1, 1, 'Bankura', 8000, 7900, 99.0, 98.0, 1100, 1050],
             [2, 2, 'Haora', 8100, 8000, 99.1, 98.1, 1110, 1060],
         ]
@@ -298,42 +304,42 @@ class PreprocessTest(unittest.TestCase):
         self.assertEqual(excluded, 2)
         by_key = {r['PlaceKey']: r for r in rows}
 
-        # Verify Bihar vs Maharashtra Aurangabad both preserved with distinct LGD codes!
-        self.assertEqual(by_key['lgdCode:189']['total reported deliveries'],
-                         '2000')
-        self.assertEqual(by_key['lgdCode:469']['total reported deliveries'],
-                         '5100')
-        # Verify Delhi East (078) vs Sikkim East (225) both preserved!
-        self.assertEqual(by_key['lgdCode:078']['total reported deliveries'],
-                         '3100')
-        self.assertEqual(by_key['lgdCode:225']['total reported deliveries'],
-                         '600')
-        # Verify Himachal Pradesh Bilaspur (015) & Hamirpur (017) split cleanly from Haryana!
-        self.assertEqual(by_key['lgdCode:015']['total reported deliveries'],
-                         '4200')
-        self.assertEqual(by_key['lgdCode:017']['total reported deliveries'],
-                         '4300')
-        # Verify Maharashtra Raigarh -> Raigad (491), UP Faizabad -> Ayodhya (140) vs Firozabad (143),
-        # Sant Kabir Nagar (178) vs Sant Ravidas Nagar -> Bhadohi (179), Haora -> Howrah (313).
-        self.assertEqual(by_key['lgdCode:491']['total reported deliveries'],
-                         '5200')
-        self.assertEqual(by_key['lgdCode:140']['total reported deliveries'],
-                         '7100')
-        self.assertEqual(by_key['lgdCode:143']['total reported deliveries'],
-                         '7200')
-        self.assertEqual(by_key['lgdCode:178']['total reported deliveries'],
-                         '7300')
-        self.assertEqual(by_key['lgdCode:179']['total reported deliveries'],
-                         '7400')
-        self.assertEqual(by_key['lgdCode:313']['total reported deliveries'],
-                         '8100')
-        # Verify Aizawl (261) excluded while Lunglei (265) kept.
-        self.assertNotIn('lgdCode:261', by_key)
-        self.assertEqual(by_key['lgdCode:265']['total reported deliveries'],
-                         '300')
+        # Verify Bihar (Q43086) vs Maharashtra (Q592942) Aurangabad both preserved!
+        self.assertEqual(
+            by_key['wikidataId/Q43086']['total reported deliveries'], '2000')
+        self.assertEqual(
+            by_key['wikidataId/Q592942']['total reported deliveries'], '5100')
+        # Verify Delhi East (Q107960) vs Sikkim East (Q1772832) both preserved!
+        self.assertEqual(
+            by_key['wikidataId/Q107960']['total reported deliveries'], '3100')
+        self.assertEqual(
+            by_key['wikidataId/Q1772832']['total reported deliveries'], '600')
+        # Verify Himachal Pradesh Bilaspur (Q1478939) & Hamirpur (Q2086180) split cleanly from Haryana!
+        self.assertEqual(
+            by_key['wikidataId/Q1478939']['total reported deliveries'], '4200')
+        self.assertEqual(
+            by_key['wikidataId/Q2086180']['total reported deliveries'], '4300')
+        # Verify Maharashtra Raigarh -> Raigad (Q2019683), UP Faizabad -> Ayodhya (Q1814132) vs Firozabad (Q1946950),
+        # Sant Kabir Nagar (Q1945445) vs Sant Ravidas Nagar -> Bhadohi (Q127533), Haora -> Howrah (Q1478937).
+        self.assertEqual(
+            by_key['wikidataId/Q2019683']['total reported deliveries'], '5200')
+        self.assertEqual(
+            by_key['wikidataId/Q1814132']['total reported deliveries'], '7100')
+        self.assertEqual(
+            by_key['wikidataId/Q1946950']['total reported deliveries'], '7200')
+        self.assertEqual(
+            by_key['wikidataId/Q1945445']['total reported deliveries'], '7300')
+        self.assertEqual(
+            by_key['wikidataId/Q127533']['total reported deliveries'], '7400')
+        self.assertEqual(
+            by_key['wikidataId/Q1478937']['total reported deliveries'], '8100')
+        # Verify Aizawl (Q1947322) excluded while Lunglei (Q1947352) kept.
+        self.assertNotIn('wikidataId/Q1947322', by_key)
+        self.assertEqual(
+            by_key['wikidataId/Q1947352']['total reported deliveries'], '300')
         # Verify target FY (2019-20 -> 2020-03) and Level:District.
-        self.assertEqual(by_key['lgdCode:189']['Date'], '2020-03')
-        self.assertEqual(by_key['lgdCode:189']['Level'], 'Level:District')
+        self.assertEqual(by_key['wikidataId/Q43086']['Date'], '2020-03')
+        self.assertEqual(by_key['wikidataId/Q43086']['Level'], 'Level:District')
 
     def test_district_explicit_state_column(self):
         xlsx_path = os.path.join(self.tmpdir.name, '2023-24.xlsx')
@@ -350,11 +356,11 @@ class PreprocessTest(unittest.TestCase):
             xlsx_path, self.target_keys, self.resolver)
         self.assertEqual(excluded, 0)
         by_key = {r['PlaceKey']: r for r in rows}
-        self.assertEqual(by_key['lgdCode:189']['Date'], '2024-03')
-        self.assertEqual(by_key['lgdCode:189']['total reported deliveries'],
-                         '1111')
-        self.assertEqual(by_key['lgdCode:469']['total reported deliveries'],
-                         '2222')
+        self.assertEqual(by_key['wikidataId/Q43086']['Date'], '2024-03')
+        self.assertEqual(
+            by_key['wikidataId/Q43086']['total reported deliveries'], '1111')
+        self.assertEqual(
+            by_key['wikidataId/Q592942']['total reported deliveries'], '2222')
 
     def test_district_duplicate_raises(self):
         xlsx_path = os.path.join(self.tmpdir.name, '2019-2020.xlsx')
@@ -438,29 +444,34 @@ class PreprocessTest(unittest.TestCase):
                   encoding='utf-8') as f:
             dt_rows = list(csv.DictReader(f))
         self.assertEqual(len(dt_rows), 1)
-        self.assertEqual(dt_rows[0]['PlaceKey'], 'lgdCode:502')
+        self.assertEqual(dt_rows[0]['PlaceKey'], 'wikidataId/Q15212')
 
-    def test_places_resolved_covers_all_iso_and_lgd_codes(self):
-        places_path = os.path.join(_MODULE_DIR, 'india_nhm_places_resolved.csv')
-        with open(places_path, encoding='utf-8') as f:
-            resolved_map = {
-                row['place_name']: row['dcid'] for row in csv.DictReader(f)
-            }
-
-        expected_iso_keys = {
-            f'isoCode:{iso}'
-            for iso in preprocess.INDIA_STATE_ISO_CODES.values()
-        }
-        self.assertIn('isoCode:IN-LA', expected_iso_keys)
-        self.assertEqual(resolved_map.get('isoCode:IN-LA'),
+    def test_all_iso_and_lgd_codes_have_valid_dcids(self):
+        expected_iso_codes = set(preprocess.INDIA_STATE_ISO_CODES.values())
+        self.assertIn('IN-LA', expected_iso_codes)
+        self.assertEqual(preprocess.INDIA_ISO_TO_DCID.get('IN-LA'),
                          'wikidataId/Q200667')
-        self.assertEqual(expected_iso_keys - set(resolved_map), set())
+        self.assertEqual(expected_iso_codes - set(preprocess.INDIA_ISO_TO_DCID),
+                         set())
+        for iso, dcid in preprocess.INDIA_ISO_TO_DCID.items():
+            self.assertTrue(
+                dcid == 'country/IND' or dcid.startswith('wikidataId/Q'),
+                f'Unexpected state/country DCID for {iso}: {dcid}',
+            )
 
+        seen_codes = set()
+        seen_dcids = set()
         with open(_LGD_CSV_PATH, encoding='utf-8') as f:
             for row in csv.DictReader(f):
-                key = f"lgdCode:{row['DistrictCode'].strip().zfill(3)}"
-                self.assertIn(key, resolved_map)
-                self.assertEqual(resolved_map[key], row['dcid'].strip())
+                code = row['DistrictCode'].strip().zfill(3)
+                dcid = row['dcid'].strip()
+                self.assertNotIn(code, seen_codes)
+                self.assertNotIn(dcid, seen_dcids)
+                self.assertTrue(dcid.startswith('wikidataId/Q'),
+                                f'Unexpected district DCID for {code}: {dcid}')
+                self.assertEqual(self.resolver.code_to_dcid.get(code), dcid)
+                seen_codes.add(code)
+                seen_dcids.add(dcid)
 
     def test_parse_district_html_multiindex_two_and_three_level(self):
         html_3lvl = """<html><body><table>
@@ -491,7 +502,7 @@ class PreprocessTest(unittest.TestCase):
         rows3, _ = preprocess._parse_district_workbook(p3, self.target_keys,
                                                        self.resolver)
         self.assertEqual(len(rows3), 1)
-        self.assertEqual(rows3[0]['PlaceKey'], 'lgdCode:502')
+        self.assertEqual(rows3[0]['PlaceKey'], 'wikidataId/Q15212')
         self.assertEqual(rows3[0]['total number of reported live births'],
                          '5123')
         self.assertEqual(rows3[0]['percent live births to total deliveries'],
@@ -518,7 +529,7 @@ class PreprocessTest(unittest.TestCase):
         rows2, _ = preprocess._parse_district_workbook(p2, self.target_keys,
                                                        self.resolver)
         self.assertEqual(len(rows2), 1)
-        self.assertEqual(rows2[0]['PlaceKey'], 'lgdCode:502')
+        self.assertEqual(rows2[0]['PlaceKey'], 'wikidataId/Q15212')
         self.assertEqual(rows2[0]['total number of reported live births'],
                          '5456')
 
@@ -545,11 +556,11 @@ class PreprocessTest(unittest.TestCase):
         rows = preprocess._parse_state_workbook(p, self.target_keys)
         by_place = {r['PlaceKey']: r for r in rows}
         self.assertEqual(
-            by_place['isoCode:IN']['total number of reported live births'],
+            by_place['country/IND']['total number of reported live births'],
             '100000')
         self.assertEqual(
-            by_place['isoCode:IN-LA']['total number of reported live births'],
-            '2500')
+            by_place['wikidataId/Q200667']
+            ['total number of reported live births'], '2500')
 
 
 if __name__ == '__main__':

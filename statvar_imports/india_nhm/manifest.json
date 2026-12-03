@@ -9,7 +9,7 @@
       "provenance_description": "Healthcare data for India from the Health Management Information System (HMIS) portal of the National Health Mission (NHM), Ministry of Health and Family Welfare (MoHFW).",
       "scripts": [
         "preprocess.py --gcs_source_prefix=gs://unresolved_mcf/india_nhm/raw_source_files --raw_dir=raw_files --output_dir=input_files",
-        "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/india_nhm_states.csv,input_files/india_nhm_districts.csv --pv_map=india_nhm_pvmap.csv --config_file=india_nhm_metadata.csv --places_resolved_csv=india_nhm_places_resolved.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/india_nhm_output --output_counters=counters/india_nhm_counters.csv"
+        "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/india_nhm_states.csv,input_files/india_nhm_districts.csv --pv_map=india_nhm_pvmap.csv --config_file=india_nhm_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/india_nhm_output --output_counters=counters/india_nhm_counters.csv"
       ],
       "import_inputs": [
         {
@@ -25,7 +25,6 @@
         "counters/*.csv",
         "india_nhm_pvmap.csv",
         "india_nhm_metadata.csv",
-        "india_nhm_places_resolved.csv",
         "india_nhm_lgd_districts.csv"
       ],
       "validation_config_file": "validation_config.json",

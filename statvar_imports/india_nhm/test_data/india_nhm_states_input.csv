@@ -1,5 +1,5 @@
 Level,PlaceKey,Date,number of vasectomies conducted public pvt,number of vasectomies conducted,percent male sterlisation vasectomies to total sterilisation,total number of reported live births,percent total reported live births to total deliveries,percent live births to total deliveries,total number of infant deaths reported,ayush opd number,estimated number of annual pregnancies,percent safe deliveries to total reported deliveries
-Level:State,isoCode:IN,2009-03,293670.0,,5.9,18495143.0,98.2,,154449.0,10309938.0,29222000,83.8
-Level:State,isoCode:IN,2020-03,,54817,1.6,21233538,,99.2,244069,115474440,29913500,95.5
-Level:State,isoCode:IN-AP,2020-03,,1299,0.8,736774,,100.3,9325,2570537,919900,99.9
-Level:State,isoCode:IN-DN,2020-03,,5,0.5,9539,,99.6,243,118264,11500,99.7
+Level:State,country/IND,2009-03,293670.0,,5.9,18495143.0,98.2,,154449.0,10309938.0,29222000,83.8
+Level:State,country/IND,2020-03,,54817,1.6,21233538,,99.2,244069,115474440,29913500,95.5
+Level:State,wikidataId/Q1159,2020-03,,1299,0.8,736774,,100.3,9325,2570537,919900,99.9
+Level:State,wikidataId/Q46107,2020-03,,5,0.5,9539,,99.6,243,118264,11500,99.7

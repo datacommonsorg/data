@@ -82,14 +82,14 @@ HMIS annual releases:
 6. Wait for the next scheduled Cloud Batch run (`0 5 * * 1` UTC) or trigger a
    manual run. If HMIS introduces newly created districts or renamed headers,
    `preprocess.py` fails fast with the exact unmatched district/state tuple so
-   `india_nhm_lgd_districts.csv`, `india_nhm_places_resolved.csv`, or
-   `india_nhm_pvmap.csv` can be updated before re-running.
+   `india_nhm_lgd_districts.csv` or `india_nhm_pvmap.csv` can be updated before
+   re-running.
 
 ## Pre-Processing Logic Outside `stat_var_processor.py`
 
-`preprocess.py` performs only deterministic source normalization that cannot be
-expressed directly in `stat_var_processor.py` or `validation_config.json`,
-leaving all StatVar, facet, scaling, and place DCID mappings to
+`preprocess.py` performs deterministic source normalization and place DCID
+disambiguation that cannot be expressed directly in `stat_var_processor.py` or
+`validation_config.json`, leaving all StatVar, facet, and scaling mappings to
 `stat_var_processor.py`:
 
 1. **GCS Sync (`util/file_util.py`)**: Syncs every `.xls`/`.xlsx` workbook
@@ -116,7 +116,10 @@ leaving all StatVar, facet, scaling, and place DCID mappings to
    historical wording variants (including the `2017-18` / `2019-20` shortening
    from `'% Total Reported Live Births to Total Deliveries'` to
    `'% Live Births to Total Deliveries'`) are mapped in `india_nhm_pvmap.csv`.
-6. **State-Aware District Disambiguation**:
+6. **State-Aware District Disambiguation & Direct DCID Emission**:
+   - Country and State/UT labels map via `INDIA_STATE_ISO_CODES` →
+     `INDIA_ISO_TO_DCID` (`39` KG-verified Country/State/UT DCIDs including
+     `IN-LA` Ladakh `wikidataId/Q200667`).
    - HMIS district workbooks omit an explicit State column and instead
      concatenate alphabetical per-state blocks delimited by serial-number
      resets (`S.No. == 1`). `preprocess.py` splits blocks on serial-number
@@ -124,7 +127,9 @@ leaving all StatVar, facet, scaling, and place DCID mappings to
      between Haryana's `Yamunanagar` and Himachal Pradesh's `Bilaspur`),
      supports an explicit State column if future HMIS exports add one, infers
      each block's state against `india_nhm_lgd_districts.csv`, and resolves
-     every district within its state context (`lgdCode:<3-digit-code>`).
+     every district within its state context directly to its canonical
+     `wikidataId/Q...` DCID (no separate `places_resolved_csv` or live API
+     calls needed).
    - This eliminates legacy `difflib`/`drop_duplicates` corruption across `14`
      twin/colliding districts (e.g., Aurangabad in Bihar vs Maharashtra, East/
      North/South/West Delhi vs Sikkim, Balrampur UP vs Chhattisgarh, Bilaspur
@@ -133,7 +138,7 @@ leaving all StatVar, facet, scaling, and place DCID mappings to
      legacy `ChildHealth`/`MaternalHealth` files.
    - **Sub-District Exclusion**: Mizoram HMIS reports `Aizawl East` and
      `Aizawl West` health zones (which have no district-level LGD codes and are
-     only halves of Aizawl district `lgdCode:261` / `wikidataId/Q1947322`).
+     only halves of Aizawl district LGD `261` / `wikidataId/Q1947322`).
      Both rows are explicitly excluded (`24` rows across `12` years) rather
      than mislabeling a sub-district zone as the full district.
    - **Fail-Fast Guards**: Raises `ValueError` on any unmapped State, unmapped
@@ -168,12 +173,11 @@ leaving all StatVar, facet, scaling, and place DCID mappings to
 | File | Purpose |
 |---|---|
 | `manifest.json` | Cloud Batch / Scheduler specification (`IndiaNHM`, weekly `0 5 * * 1`, `node_mcf: "output_files/*_stat_vars.mcf"`, `source_files` retention, `validation_config_file`). |
-| `preprocess.py` | Syncs raw HMIS workbooks from GCS and writes `input_files/india_nhm_states.csv` and `input_files/india_nhm_districts.csv`. |
-| `preprocess_test.py` | Hermetic unit tests covering FY parsing, HTML-`.xls` and binary `.xlsx` parsing, missing-value preservation, twin-district disambiguation, `Aizawl East/West` exclusion, fail-fast errors, and GCS sync. |
+| `preprocess.py` | Syncs raw HMIS workbooks from GCS, resolves Country/State/UT and District names to canonical DCIDs, and writes `input_files/india_nhm_states.csv` and `input_files/india_nhm_districts.csv`. |
+| `preprocess_test.py` | Hermetic unit tests covering FY parsing, HTML-`.xls` and binary `.xlsx` parsing, missing-value preservation, twin-district disambiguation, `Aizawl East/West` exclusion, DCID coverage, fail-fast errors, and GCS sync. |
 | `india_nhm_pvmap.csv` | StatVarProcessor PV map with `#`-prefixed header and lowercase punctuation-free keys for all `36` StatVars and level facets. |
 | `india_nhm_metadata.csv` | Minimal StatVarProcessor config (omits defaults). |
-| `india_nhm_lgd_districts.csv` | Deduplicated `738`-district India LGD crosswalk (`StateName,DistrictCode,DistrictName,AlternateLabel,dcid`). |
-| `india_nhm_places_resolved.csv` | Pre-resolved `place_name,dcid` cache (`39` ISO codes incl. `IN-LA` Ladakh + `738` LGD codes = `777` entries, 100% verified against live Data Commons KG). |
+| `india_nhm_lgd_districts.csv` | Deduplicated `738`-district India LGD-to-DCID crosswalk (`StateName,DistrictCode,DistrictName,AlternateLabel,dcid`, 100% verified against live Data Commons KG). |
 | `validation_config.json` | Import validation rules (`MAX_DATE_CONSISTENT`, `MIN_VALUE_CHECK` `>= 0`, `SQL_VALIDATOR` coverage/freshness across all `36` StatVars, and `SQL_VALIDATOR` guard on the `3` NL/Golden-gated StatVars). |
 | `test_data/` | Representative sample inputs (`india_nhm_states_input.csv`, `india_nhm_districts_input.csv`) and expected `stat_var_processor.py` outputs (`india_nhm_output.csv`, `india_nhm_output.tmcf`) covering Country, State/UT, District, dual-level `Q46107`, and twin-district disambiguation. |
 
@@ -205,7 +209,6 @@ From `statvar_imports/india_nhm/`:
   --input_data=input_files/india_nhm_states.csv,input_files/india_nhm_districts.csv \
   --pv_map=india_nhm_pvmap.csv \
   --config_file=india_nhm_metadata.csv \
-  --places_resolved_csv=india_nhm_places_resolved.csv \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
   --output_path=output_files/india_nhm_output \
   --output_counters=counters/india_nhm_counters.csv
@@ -225,9 +228,9 @@ From the repository root (`data/`):
 
 ## Verification Summary (Initial Migration Run)
 
-- **Cloud Batch Job**: `indianhm-balit-20261203-055332` (`datcom-infosys-dev`,
+- **Cloud Batch Job**: `indianhm-balit-20261203-083205` (`datcom-infosys-dev`,
   `us-central1`, bucket `datcom-import-test`, staging version
-  `2026_12_02T21_56_23_793443_08_00`). Runnable 0 (executor + `genmcf`) exited
+  `2026_12_03T00_35_36_681812_08_00`). Runnable 0 (executor + `genmcf`) exited
   `0`; Runnable 1 (BQ differ + validator) completed with `status=VALIDATION`
   solely on the intentional one-time `check_deleted_records_percent` migration
   flag below.

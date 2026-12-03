@@ -1,7 +1,7 @@
 Level,PlaceKey,Date,number of vasectomies conducted public pvt,number of vasectomies conducted,percent male sterlisation vasectomies to total sterilisation,total number of reported live births,percent total reported live births to total deliveries,percent live births to total deliveries,total number of infant deaths reported,ayush opd number,percent safe deliveries to total reported deliveries
-Level:District,lgdCode:502,2009-03,156,,0.4,76746,100.2,,132,,98.9
-Level:District,lgdCode:189,2020-03,,313,3.3,46942,,99.3,119,444399,92
-Level:District,lgdCode:465,2020-03,,5,0.5,9539,,99.6,243,118264,99.7
-Level:District,lgdCode:078,2020-03,,18,6.7,13481,,99.1,682,364721,96.2
-Level:District,lgdCode:469,2020-03,,26,0.2,71021,,99.5,995,121527,100
-Level:District,lgdCode:225,2020-03,,0,0,5192,,100.5,54,5611,99.8
+Level:District,wikidataId/Q15212,2009-03,156,,0.4,76746,100.2,,132,,98.9
+Level:District,wikidataId/Q43086,2020-03,,313,3.3,46942,,99.3,119,444399,92
+Level:District,wikidataId/Q46107,2020-03,,5,0.5,9539,,99.6,243,118264,99.7
+Level:District,wikidataId/Q107960,2020-03,,18,6.7,13481,,99.1,682,364721,96.2
+Level:District,wikidataId/Q592942,2020-03,,26,0.2,71021,,99.5,995,121527,100
+Level:District,wikidataId/Q1772832,2020-03,,0,0,5192,,100.5,54,5611,99.8
