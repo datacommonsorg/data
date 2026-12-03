@@ -34,9 +34,7 @@ from app.executor import import_executor
 from app.executor import manifest_utils
 from app.executor.import_executor import ImportStage
 from app.executor.import_executor import ImportStatus
-from app.service import email_notifier
 from app.service import file_uploader
-from app.service import github_api
 from google.cloud import secretmanager
 import log_util
 
@@ -106,14 +104,12 @@ def run_import_job(absolute_import_name: str, import_config: str):
     """
     Invokes import update workflow.
     """
-    logging.info(
-        f"Running import {absolute_import_name} with config:{import_config}")
+    logging.info(f'Running import {absolute_import_name}')
     start_time = time.time()
     import_dir, import_name = absolute_import_name.split(':', 1)
     base_config = configs.ExecutorConfig()
     config = _override_configs(import_name, import_dir, base_config,
                                import_config)
-    logging.info(f'Import config: {config}')
     if config.use_autopush_dc_api:
         os.environ['DC_API_KEY'] = config.autopush_dc_api_key
         os.environ['DC_API_ROOT'] = 'https://autopush.api.datacommons.org'
@@ -124,14 +120,7 @@ def run_import_job(absolute_import_name: str, import_config: str):
         uploader=file_uploader.GCSFileUploader(
             project_id=config.gcs_project_id,
             bucket_name=config.storage_prod_bucket_name),
-        github=github_api.GitHubRepoAPI(
-            repo_owner_username=config.github_repo_owner_username,
-            repo_name=config.github_repo_name,
-            auth_username=config.github_auth_username,
-            auth_access_token=config.github_auth_access_token),
         config=config,
-        notifier=email_notifier.EmailNotifier(config.email_account,
-                                              config.email_token),
         local_repo_dir=config.local_repo_dir)
     import_executor.log_import_status(import_name, ImportStage.INIT,
                                       ImportStatus.SUCCESS)
