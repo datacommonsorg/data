@@ -337,10 +337,13 @@ def _create_worker_config(config_file: str, work_dir: str) -> str:
     """Creates a worker metadata CSV that defers DC API filtering to Pass 2.
 
     Parallel shard workers still resolve existing StatVar DCIDs locally via
-    --existing_statvar_mcf, while skipping per-shard DC API lookups
-    (reconcile_nodes, output_only_new_statvars, generate_schema_mcf,
-    spell_check, resolve_places) that are run once after merging unique
-    StatVars across all shards. Also clears dc_api_key/maps_api_key so
+    --existing_statvar_mcf while disabling per-shard DC API lookups
+    (output_only_new_statvars and generate_schema_mcf, which run once in Pass 2
+    on the deduplicated StatVar union). Also disables resolve_places (places are
+    pre-resolved in download.py), reconcile_nodes (canonical DCIDs come from
+    --existing_statvar_mcf and the PV map; running reconciliation after Pass 1
+    CSVs are written could desync CSV variableMeasured values), and spell_check
+    (diagnostic-only), and clears dc_api_key/maps_api_key so
     stat_var_processor.py:setup_config() does not re-enable resolve_places=True.
     """
     worker_cfg = os.path.join(work_dir, 'worker_metadata.csv')

@@ -32,9 +32,11 @@ Processor.
     `wagesAnnual`, scaled by `1000` to `USDollar`)
   - `EMP` — Paid employees (`USCWorker`, `count`)
   - `FIRM` (`2017+`) — Employer firms (`USCFirm`, `count`)
-  - Suppressed observations (`S` / `D` flags) are preserved with
-    `statType: dcs:measurementResult` and `value: dcs:DataSuppressed` (without
-    `unit`), matching existing production StatVar DCIDs.
+  - Suppressed/flagged cells (`D`, `S`, `N`, `Q`, `X`, `s`, `r`, and employee
+    size-class codes `a`–`m`) are skipped in `2022+` auto-refresh so all emitted
+    observations are strictly numeric (matching `CensusCountyBusinessPatterns`
+    and keeping `check_lint_error_count` enabled at `threshold: 0`), while
+    legacy `2002`–`2017` observations remain preserved unchanged in `historic/`.
 
 ## Directory Layout
 
@@ -59,8 +61,8 @@ Processor.
   Census Division `.csv`/`.tmcf` shards (`--shard_output_by_division=True`,
   default) plus shared `_stat_vars.mcf`, `_stat_vars_schema.mcf`, and merged
   counters atomically, and fails fast on fatal error/drop counters.
-- `us_economic_census_pvmap.csv`: Declarative PV map for all metrics,
-  suppression states, `TYPOP`, and `TAXSTAT`.
+- `us_economic_census_pvmap.csv`: Declarative PV map for all 5 numeric metrics,
+  `TYPOP`, and `TAXSTAT`.
 - `us_economic_census_metadata.csv`: StatVar Processor config (`header_rows=1`,
   `mapped_columns="4,5"`, `word_delimiter=""`).
 - `places.txt`: Compact allowlist of 29,574 valid 7-digit US Census place FIPS
@@ -70,10 +72,8 @@ Processor.
   and `validation` run per division shard.
 - `validation_config.json`: Import-specific freshness and key-metric
   completeness rules merged with
-  `tools/import_validation/validation_config.json`, plus the
-  `check_lint_error_count` override required because `ImportExecutor` runs
-  `dc-import genmcf` without `--allow-non-numeric-obs-values` while suppressed
-  observations store `dcs:DataSuppressed` in `value`.
+  `tools/import_validation/validation_config.json` (retaining default
+  `check_lint_error_count` at `threshold: 0`).
 - `download_test.py`, `process_test.py`: Hermetic unit tests.
 - `test_data/`: Compact representative sample input and expected SVP outputs.
 
@@ -144,14 +144,12 @@ for ext in .csv .tmcf; do
 done
 ```
 
-Verify a generated division shard with `dc-import genmcf` (pass
-`--allow-non-numeric-obs-values` to validate `dcs:DataSuppressed` rows with
-zero lint errors):
+Verify a generated division shard with `dc-import genmcf` (zero lint errors):
 
 ```bash
 cd statvar_imports/us_census/economic_census
 DC_IMPORT_JAVA_OPTS="-Xmx32g" ../../../import-automation/executor/scripts/run_import_tool.sh \
-  genmcf --allow-non-numeric-obs-values -n=8 -o=output/dc_generated \
+  genmcf -n=8 -o=output/dc_generated \
   output/us_economic_census_div1_new_england.tmcf \
   output/us_economic_census_div1_new_england.csv \
   output/us_economic_census_stat_vars.mcf \

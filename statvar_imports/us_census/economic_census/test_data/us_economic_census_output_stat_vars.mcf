@@ -178,62 +178,6 @@ statType: dcid:measuredValue
 naics: dcid:NAICS/81
 payrollStatus: dcid:WithPayroll
 
-Node: dcid:MeasurementResult_Count_Firm_NAICSUtilities_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Count Uscfirm: Naics Naics/ 22, Payroll Status With Payroll"
-populationType: dcid:USCFirm
-measuredProperty: dcid:count
-statType: dcid:measurementResult
-naics: dcid:NAICS/22
-payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_Count_Worker_NAICSUtilities_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Count Uscworker: Naics Naics/ 22, Payroll Status With Payroll"
-populationType: dcid:USCWorker
-measuredProperty: dcid:count
-statType: dcid:measurementResult
-naics: dcid:NAICS/22
-payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_WagesAnnual_Establishment_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Wages Annual Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:wagesAnnual
-statType: dcid:measurementResult
-businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
-naics: dcid:NAICS/423120
-payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_WagesAnnual_Establishment_NAICSDrycleaningAndLaundryServicesExceptCoinOperated_NAICS812320_WithPayroll_SubjectToFederalIncomeTax
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Wages Annual Uscestablishment: Naics Naics/ 81 23 20, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:wagesAnnual
-statType: dcid:measurementResult
-naics: dcid:NAICS/812320
-payrollStatus: dcid:WithPayroll
-taxStatus: dcid:SubjectToFederalIncomeTax
-
-Node: dcid:MeasurementResult_WagesAnnual_Establishment_NAICSInformation_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Wages Annual Uscestablishment: Naics Naics/ 51, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:wagesAnnual
-statType: dcid:measurementResult
-naics: dcid:NAICS/51
-payrollStatus: dcid:WithPayroll
-
-Node: dcid:MeasurementResult_WagesAnnual_Establishment_NAICSUtilities_WithPayroll
-typeOf: dcid:StatisticalVariable
-name: "Measurement Result Wages Annual Uscestablishment: Naics Naics/ 22, Payroll Status With Payroll"
-populationType: dcid:USCEstablishment
-measuredProperty: dcid:wagesAnnual
-statType: dcid:measurementResult
-naics: dcid:NAICS/22
-payrollStatus: dcid:WithPayroll
-
 Node: dcid:Receipts_Establishment_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
 typeOf: dcid:StatisticalVariable
 name: "Receipts Uscestablishment: Naics Naics/ 56 12 10, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"

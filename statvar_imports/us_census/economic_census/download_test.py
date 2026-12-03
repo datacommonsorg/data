@@ -340,31 +340,26 @@ class RowNormalizationRulesTest(unittest.TestCase):
         download.extract_metric({
             'ESTAB': '12',
             'ESTAB_F': ''
-        }, 'ESTAB', out, 'ESTAB', 'ESTAB_SUPPRESSED')
+        }, 'ESTAB', out, 'ESTAB')
         download.extract_metric({
             'RCPTOT': '0',
             'RCPTOT_F': 'D'
-        }, 'RCPTOT', out, 'RCPTOT_SALES', 'RCPTOT_SALES_SUPPRESSED')
+        }, 'RCPTOT', out, 'RCPTOT_SALES')
         download.extract_metric({
-            'EMP': '0',
-            'EMP_F': 'b'
-        }, 'EMP', out, 'EMP', 'EMP_SUPPRESSED')
+            'FIRM': '0',
+            'FIRM_F': 'S'
+        }, 'FIRM', out, 'FIRM')
+        download.extract_metric({'EMP': '0', 'EMP_F': 'b'}, 'EMP', out, 'EMP')
         download.extract_metric({
             'PAYANN': '0',
             'PAYANN_F': 'N'
-        }, 'PAYANN', out, 'PAYANN', 'PAYANN_SUPPRESSED')
-        self.assertEqual(
-            out,
-            {
-                'ESTAB': '12',
-                'RCPTOT_SALES_SUPPRESSED': 'dcs:DataSuppressed',
-            },
-        )
+        }, 'PAYANN', out, 'PAYANN')
+        self.assertEqual(out, {'ESTAB': '12'})
         with self.assertRaises(ValueError):
             download.extract_metric({
                 'ESTAB': '0',
                 'ESTAB_F': 'Z'
-            }, 'ESTAB', {}, 'ESTAB', 'ESTAB_SUPPRESSED')
+            }, 'ESTAB', {}, 'ESTAB')
 
 
 class EndToEndNormalizationTest(unittest.TestCase):
@@ -373,29 +368,33 @@ class EndToEndNormalizationTest(unittest.TestCase):
     def test_normalize_2002_trailing_space_and_2007_latin1(self):
         allowed = frozenset({'3445900'})
         with tempfile.TemporaryDirectory() as tmp_dir:
-            # 2002 .dat with trailing space on EMP_F header and PAYANT column.
+            # 2002 .dat with trailing space on EMP_F header, PAYANT column, and
+            # an all-suppressed second row that should be dropped.
             dat_2002 = os.path.join(tmp_dir, 'EC0200A1.dat')
             with open(dat_2002, 'w', encoding='utf-8') as fp:
                 fp.write('GEOTYPE|ST|COUNTY|PLACE|CSA|SECTOR|NAICS2002|OPTAX|'
                          'YEAR|ESTAB|ESTAB_F|RCPTOT|RCPTOT_F|PAYANT|PAYANT_F|'
                          'EMP|EMP_F \n')
                 fp.write('05|34|023|45900|408|81|81211|T|2002|6||0|D|0|D|0|b\n')
+                fp.write(
+                    '05|34|023|45900|408|81|81219|T|2002|0|D|0|S|0|D|0|a\n')
 
             staging = os.path.join(tmp_dir, 'staging')
             os.makedirs(staging)
             counts = download.normalize_dat_file_to_shards(
                 dat_2002, 2002, allowed, staging)
             self.assertEqual(counts['rows_written'], 1)
+            self.assertEqual(counts['rows_skipped_no_metrics'], 1)
             with open(os.path.join(staging, 'div2_mid_atlantic__34.csv'),
                       'r',
                       encoding='utf-8') as fp:
                 rows = list(csv.DictReader(fp))
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]['ESTAB'], '6')
-            self.assertEqual(rows[0]['PAYANN_SUPPRESSED'], 'dcs:DataSuppressed')
-            self.assertEqual(rows[0]['RCPTOT_RECEIPTS_OR_REVENUE_SUPPRESSED'],
-                             'dcs:DataSuppressed')
-            # Trailing-space header EMP_F was stripped so flag 'b' skipped EMP.
+            # Flags D, S, and b (after stripping trailing space on EMP_F) are
+            # skipped rather than emitting non-numeric observations.
+            self.assertEqual(rows[0]['PAYANN'], '')
+            self.assertEqual(rows[0]['RCPTOT_RECEIPTS_OR_REVENUE'], '')
             self.assertEqual(rows[0]['EMP'], '')
 
             # 2007 .dat with latin-1 non-UTF-8 byte in GEOGRAPHY.

@@ -113,22 +113,24 @@ OUTPUT_FIELDNAMES: Tuple[str, ...] = (
     'TYPOP',
     'TAXSTAT',
     'ESTAB',
-    'ESTAB_SUPPRESSED',
     'PAYANN',
-    'PAYANN_SUPPRESSED',
     'EMP',
-    'EMP_SUPPRESSED',
     'FIRM',
-    'FIRM_SUPPRESSED',
-    *tuple(
-        col for base in RCPTOT_COLUMNS for col in (base, f'{base}_SUPPRESSED')),
+    *RCPTOT_COLUMNS,
 )
 
 # Metric flags skipped without emitting an observation:
+#   D: withheld to avoid disclosing data of individual companies
+#   S: withheld because estimate did not meet publication standards
 #   N/Q/X: not available, not comparable, or not applicable
 #   s/r: superscripts
 #   a..c, e..m: Census employee size-class range codes (non-numeric)
+# Skipping D/S keeps 2022+ auto-refresh strictly numeric (matching
+# CensusCountyBusinessPatterns) so check_lint_error_count stays enabled at
+# threshold 0, while 2002-2017 remains preserved unchanged in historic/.
 SKIP_FLAGS: FrozenSet[str] = frozenset({
+    'D',
+    'S',
     'N',
     'Q',
     'X',
@@ -147,7 +149,6 @@ SKIP_FLAGS: FrozenSet[str] = frozenset({
     'l',
     'm',
 })
-SUPPRESSED_FLAGS: FrozenSet[str] = frozenset({'S', 'D'})
 
 VALID_TYPOP: FrozenSet[int] = frozenset({0, 10, 20})
 VALID_TAXSTAT: FrozenSet[str] = frozenset({'00', 'T', 'Y', 'N'})
@@ -589,14 +590,10 @@ def extract_metric(
     col_name: str,
     out_row: Dict[str, str],
     target_col: str,
-    suppressed_col: str,
 ) -> None:
-    """Extracts a single metric or suppression marker into out_row."""
+    """Extracts a single numeric metric into out_row, skipping flagged cells."""
     flag = (row.get(f'{col_name}_F') or '').strip()
     if flag in SKIP_FLAGS:
-        return
-    if flag in SUPPRESSED_FLAGS:
-        out_row[suppressed_col] = 'dcs:DataSuppressed'
         return
     if flag:
         raise ValueError(
@@ -683,18 +680,12 @@ def normalize_dat_file_to_shards(
                 'TAXSTAT': taxstat,
             }
 
-            extract_metric(row, 'ESTAB', out_row, 'ESTAB', 'ESTAB_SUPPRESSED')
-            extract_metric(
-                row,
-                'RCPTOT',
-                out_row,
-                rcptot_base,
-                f'{rcptot_base}_SUPPRESSED',
-            )
-            extract_metric(row, pay_col, out_row, 'PAYANN', 'PAYANN_SUPPRESSED')
-            extract_metric(row, 'EMP', out_row, 'EMP', 'EMP_SUPPRESSED')
+            extract_metric(row, 'ESTAB', out_row, 'ESTAB')
+            extract_metric(row, 'RCPTOT', out_row, rcptot_base)
+            extract_metric(row, pay_col, out_row, 'PAYANN')
+            extract_metric(row, 'EMP', out_row, 'EMP')
             if has_firm:
-                extract_metric(row, 'FIRM', out_row, 'FIRM', 'FIRM_SUPPRESSED')
+                extract_metric(row, 'FIRM', out_row, 'FIRM')
 
             if len(out_row) <= _NUM_LABEL_COLUMNS:
                 counts['rows_skipped_no_metrics'] += 1
