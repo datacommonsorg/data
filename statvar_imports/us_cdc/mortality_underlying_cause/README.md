@@ -32,7 +32,7 @@ Run all commands from this directory (`statvar_imports/us_cdc/mortality_underlyi
 ```bash
 python3 download.py
 ```
-Atomically downloads staged `2021+` unmodified raw `D158` CSVs from `gs://unresolved_mcf/cdc/UnderlyingCause/mortality_underlying_cause/input_files/` into `input_files/` (`.tmp` + `os.replace()`), removes stale local files, and stages `mortality_underlying_cause_methods.mcf` (`dcid:CrudeRate` `MeasurementMethodEnum`) into `output/`. Completes in `< 1` minute without live CDC WONDER rate-limit flakiness.
+Atomically downloads staged `2021+` unmodified raw `D158` CSVs from `gs://unresolved_mcf/cdc/UnderlyingCause/mortality_underlying_cause/input_files/` into `input_files/` (`.tmp` + `os.replace()`) and removes stale local files. Completes in `< 1` minute without live CDC WONDER rate-limit flakiness.
 
 ### Step 2: Schema Mapping (`stat_var_processor.py`)
 
@@ -45,7 +45,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --output_path=output/mortality_underlying_cause \
   --output_counters=counters/mortality_underlying_cause_counters.csv
 ```
-Processes unmodified `input_files/*.csv` directly into `output/mortality_underlying_cause.csv`, `output/mortality_underlying_cause.tmcf`, and any newly encountered StatVar definitions in `output/mortality_underlying_cause_stat_vars.mcf` (matched alongside `output/mortality_underlying_cause_methods.mcf` via `node_mcf: "output/*.mcf"` in `manifest.json`).
+Processes unmodified `input_files/*.csv` directly into `output/mortality_underlying_cause.csv`, `output/mortality_underlying_cause.tmcf`, and any newly encountered StatVar definitions in `output/mortality_underlying_cause_stat_vars.mcf` (matched via `node_mcf: "output/mortality_underlying_cause*_stat_vars.mcf"` in `manifest.json`, excluding auto-generated `*_stat_vars_schema.mcf`).
 
 ---
 
@@ -103,11 +103,10 @@ In addition to the global defaults in `tools/import_validation/validation_config
 
 | File | Description |
 |---|---|
-| `download.py` | Default GCS staging sync (`--refresh_live=False`) for `2021+` raw `D158` CSVs, `CrudeRate` enum MCF staging, and 9-slice live `D158` downloader (`--refresh_live=True`). |
-| `download_test.py` | Offline unit tests for GCS staging, `CrudeRate` enum MCF staging, 9-slice `D158` payloads, `"Total"` row stripping, `429` cooldown, partitioning, error propagation, and DuckDB verification of `validation_config.json`. |
+| `download.py` | Default GCS staging sync (`--refresh_live=False`) for `2021+` raw `D158` CSVs and 9-slice live `D158` downloader (`--refresh_live=True`). |
+| `download_test.py` | Offline unit tests for GCS staging, 9-slice `D158` payloads, `"Total"` row stripping, `429` cooldown, partitioning, error propagation, and DuckDB verification of `validation_config.json`. |
 | `mortality_underlying_cause_pvmap.csv` | PV map with column-scoped `Sex`/`Gender`/`Ten-Year Age Groups`, `Deaths` and `Crude Rate` measures, ignored `Population` denominators and 95% CI columns, and all 137 GR113 codes (including 8 legacy overrides). |
 | `mortality_underlying_cause_metadata.csv` | `StatVarProcessor` config (`output_columns`, `header_rows`, `spell_check=False`, national `observationAbout=country/USA` default). |
-| `mortality_underlying_cause_methods.mcf` | Defines `dcid:CrudeRate` (`typeOf: dcs:MeasurementMethodEnum`) so `dc-import` and `MISSING_REFS_COUNT` resolve all `CrudeRate` observations cleanly. |
 | `manifest.json` | Semi-automated import manifest (`cron_schedule: "0 6 * * 6"`, `resource_limits`, `scripts`, `import_inputs`, `source_files`). |
 | `validation_config.json` | Import-specific fail-closed DuckDB `SQL_VALIDATOR` coverage, freshness, county-coverage, and state-age `CrudeRate` completeness checks on active `2021+` `input0`. |
 | `test_data/` | Paired multi-place-type (`country/USA`, `geoId/10`, `geoId/01`, `geoId/10001`, `geoId/01001`) `StatVarProcessor` input fixtures and expected `.csv`/`.tmcf` outputs (covering leading-zero FIPS padding). |

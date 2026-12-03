@@ -167,6 +167,14 @@ class DownloadTest(unittest.TestCase):
             ["2021", "2024", "2025"],
         )
 
+    def test_filter_available_years_raises_on_unmatched_years(self):
+        downloader = download.CdcWonderMortalityDownloader()
+        downloader.available_years = ["2021", "2022", "2023", "2024"]
+        with self.assertRaises(ValueError):
+            downloader.filter_available_years(["2028"])
+        with self.assertRaises(ValueError):
+            downloader.filter_available_years(["2027", "2028"])
+
     @mock.patch.object(download.requests, "Session")
     def test_init_session_fails_fast_on_value_error(self, mock_session_cls):
         mock_session = mock.MagicMock()
@@ -593,6 +601,165 @@ class DownloadTest(unittest.TestCase):
                     delay=0.0,
                 )
 
+    def test_download_live_partial_states_rejected_for_state_slices(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            existing = Path(temp_dir) / "ucd_d158_state_2024.csv"
+            original_content = "Notes,State Code,Year Code,Deaths\n,01,2024,10\n"
+            existing.write_text(original_content, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                download.download_live_d158_slices(
+                    output_dir=temp_dir,
+                    years=["2024"],
+                    slices=["state"],
+                    states=["48"],
+                    delay=0.0,
+                )
+            with self.assertRaises(ValueError):
+                download.download_live_d158_slices(
+                    output_dir=temp_dir,
+                    years=["2024"],
+                    slices=None,
+                    states=["48"],
+                    delay=0.0,
+                )
+            self.assertEqual(existing.read_text(encoding="utf-8"),
+                             original_content)
+
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_single_year_refresh_preserves_combined_and_range_csvs(
+            self, mock_exec, mock_init):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            combined = base / "ucd_d158_country.csv"
+            combined.write_text(
+                "Notes,Year,Year Code,ICD-10 113 Cause List Code,Deaths\n"
+                ",2021,2021,GR113-010,100\n"
+                ",2022,2022,GR113-010,110\n"
+                ",2023,2023,GR113-010,120\n"
+                ",2024,2024,GR113-010,130\n",
+                encoding="utf-8",
+            )
+
+            # 1. Adding a new year (2025) writes _2025.csv and keeps combined.
+            mock_exec.return_value = (
+                "Notes\tYear\tYear Code\tICD-10 113 Cause List Code\tDeaths\n"
+                "\t2025\t2025\tGR113-010\t140\n")
+            download.download_live_d158_slices(
+                output_dir=temp_dir,
+                years=["2025"],
+                slices=["country"],
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertTrue(combined.exists())
+            self.assertEqual(
+                download._get_csv_years(combined),
+                {"2021", "2022", "2023", "2024"},
+            )
+            new_2025 = base / "ucd_d158_country_2025.csv"
+            self.assertTrue(new_2025.exists())
+            self.assertEqual(download._get_csv_years(new_2025), {"2025"})
+            self.assertTrue(
+                download.is_target_downloaded(
+                    temp_dir,
+                    "ucd_d158_country",
+                    years=["2021", "2022", "2023", "2024", "2025"],
+                ))
+
+            # 2. Refreshing an existing year (2024) strips 2024 from combined
+            #    (preserving 2021-2023) and writes refreshed _2024.csv.
+            mock_exec.return_value = (
+                "Notes\tYear\tYear Code\tICD-10 113 Cause List Code\tDeaths\n"
+                "\t2024\t2024\tGR113-010\t135\n")
+            download.download_live_d158_slices(
+                output_dir=temp_dir,
+                years=["2024"],
+                slices=["country"],
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertTrue(combined.exists())
+            self.assertEqual(
+                download._get_csv_years(combined),
+                {"2021", "2022", "2023"},
+            )
+            refreshed_2024 = base / "ucd_d158_country_2024.csv"
+            self.assertTrue(refreshed_2024.exists())
+            self.assertIn(",2024,2024,GR113-010,135",
+                          refreshed_2024.read_text(encoding="utf-8"))
+            self.assertTrue(new_2025.exists())
+            self.assertTrue(
+                download.is_target_downloaded(
+                    temp_dir,
+                    "ucd_d158_country",
+                    years=["2021", "2022", "2023", "2024", "2025"],
+                ))
+
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_single_year_refresh_splits_overlapping_two_year_chunk(
+            self, mock_exec, mock_init):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            chunk_21_22 = base / "ucd_d158_county_01_2021_2022.csv"
+            chunk_21_22.write_text(
+                "Notes,County Code,Year Code,Deaths\n"
+                ",01001,2021,10\n"
+                ",01001,2022,12\n",
+                encoding="utf-8",
+            )
+            chunk_23_24 = base / "ucd_d158_county_01_2023_2024.csv"
+            chunk_23_24.write_text(
+                "Notes,County Code,Year Code,Deaths\n"
+                ",01001,2023,14\n"
+                ",01001,2024,16\n",
+                encoding="utf-8",
+            )
+            mock_exec.return_value = (
+                "Notes\tCounty Code\tYear Code\tDeaths\n\t01001\t2024\t19\n")
+
+            download.download_live_d158_slices(
+                output_dir=temp_dir,
+                years=["2024"],
+                slices=["county"],
+                states=["01"],
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertTrue(chunk_21_22.exists())
+            self.assertFalse(chunk_23_24.exists())
+            kept_2023 = base / "ucd_d158_county_01_2023.csv"
+            self.assertTrue(kept_2023.exists())
+            self.assertEqual(download._get_csv_years(kept_2023), {"2023"})
+            refreshed_2024 = base / "ucd_d158_county_01_2024.csv"
+            self.assertTrue(refreshed_2024.exists())
+            self.assertIn(",01001,2024,19",
+                          refreshed_2024.read_text(encoding="utf-8"))
+            self.assertTrue(
+                download.is_target_downloaded(
+                    temp_dir,
+                    "ucd_d158_county_01",
+                    years=["2021", "2022", "2023", "2024"],
+                ))
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_partial_multi_year_refresh_does_not_emit_all_label(
+            self, mock_exec, mock_sleep):
+        spec = download.SLICE_SPECS_BY_NAME["country"]
+        mock_exec.return_value = (
+            "Notes\tYear\tYear Code\tICD-10 113 Cause List Code\tDeaths\n"
+            "\t2024\t2024\tGR113-010\t130\n"
+            "\t2025\t2025\tGR113-010\t140\n")
+        downloader = download.CdcWonderMortalityDownloader(delay=0.0)
+        downloader.available_years = ["2021", "2022", "2023", "2024", "2025"]
+        results = downloader.download_slice_chunks(
+            slice_spec=spec,
+            years=["2024", "2025"],
+        )
+        self.assertEqual([lbl for lbl, _ in results], ["2024_2025"])
+
     @mock.patch.object(download.storage, "Client")
     def test_sync_gcs_preserves_existing_files_if_download_fails(
             self, mock_client_cls):
@@ -621,21 +788,6 @@ class DownloadTest(unittest.TestCase):
                 )
             # Existing valid file must not be deleted if new sync fails.
             self.assertTrue(existing.exists())
-
-    def test_stage_methods_mcf_copies_crude_rate_enum(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            dest = os.path.join(temp_dir, "output",
-                                "mortality_underlying_cause_methods.mcf")
-            staged = download.stage_methods_mcf(dest_path=dest)
-            self.assertEqual(staged, dest)
-            content = Path(dest).read_text(encoding="utf-8")
-            self.assertIn("Node: dcid:CrudeRate", content)
-            self.assertIn("typeOf: dcs:MeasurementMethodEnum", content)
-            with self.assertRaises(FileNotFoundError):
-                download.stage_methods_mcf(
-                    src_path=os.path.join(temp_dir, "missing.mcf"),
-                    dest_path=dest,
-                )
 
 
 class ValidationConfigSqlTest(unittest.TestCase):

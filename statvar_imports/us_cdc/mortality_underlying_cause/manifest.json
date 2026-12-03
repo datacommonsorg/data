@@ -15,14 +15,13 @@
                 {
                     "template_mcf": "output/mortality_underlying_cause.tmcf",
                     "cleaned_csv": "output/mortality_underlying_cause.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": "output/mortality_underlying_cause*_stat_vars.mcf"
                 }
             ],
             "source_files": [
                 "input_files/*.csv",
                 "mortality_underlying_cause_pvmap.csv",
                 "mortality_underlying_cause_metadata.csv",
-                "mortality_underlying_cause_methods.mcf",
                 "counters/*.csv",
                 "validation_config.json"
             ],
