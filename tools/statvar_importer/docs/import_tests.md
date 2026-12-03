@@ -296,6 +296,7 @@ The result of a comparison has one of these statuses, or several joined with
 | `ADDED`            | The output has nodes that the expected file doesn't have.         |
 | `DELETED`          | The expected file has nodes that the output doesn't have.         |
 | `MODIFIED`         | A node has different properties, such as a different `value`.     |
+| `CONFLICT`         | Conflicting duplicate nodes failed to merge while loading MCF.    |
 | `MISSING_EXPECTED` | The expected file doesn't exist.                                  |
 | `MISSING_ACTUAL`   | The processor didn't write the output file.                       |
 
@@ -346,8 +347,7 @@ the processor's environment, and copies input files (including
 modified in place.
 
 To override a setting from `config_file` or the test defaults for one test, set
-it in `statvar_processor_config_override` (non-file flags placed in
-`statvar_processor_args` are also moved into the merged config override):
+it in `statvar_processor_config_override`:
 
 ```json
 "statvar_processor_config_override": {

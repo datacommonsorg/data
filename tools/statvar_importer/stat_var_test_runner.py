@@ -23,9 +23,7 @@ settings with each invocation as a dictionary with the following sections:
   test_name: name of the test for logs
   env_file: a file with environment variables such as API keys
   statvar_processor_args: dictionary with the command line arguments
-    for statvar processor configs. File arguments are passed on the command
-    line (with input files copied into the test temp dir); non-file flags are
-    moved into the merged config override file.
+    for statvar processor. Input files are copied into the test temp dir.
   statvar_processor_config_override: (optional) dictionary of statvar processor
     configs for the test, such as 'reconcile_nodes', that override the options
     in the import's config_file and _DEFAULT_TEST_PROCESSOR_CONFIG.
@@ -121,17 +119,6 @@ _INPUT_FILE_ARGS = (
     'existing_schema_mcf',
     'statvar_dcid_remap_csv',
 )
-
-# Command-line file/path arguments kept on the processor command line. Any
-# other flags in statvar_processor_args are moved into the merged config
-# override file so they override the import's config_file.
-_CLI_FILE_ARGS = set(_INPUT_FILE_ARGS) | {
-    'pv_map',
-    'config_file',
-    'output_path',
-    'output_counters',
-    'intermediate_dir',
-}
 
 # Number of trailing lines from child stderr/stdout included on non-zero exit.
 _FAILURE_LOG_TAIL_LINES = 50
@@ -433,19 +420,11 @@ class StatVarProcessorTestRunner:
             os.makedirs(args_dict['intermediate_dir'], exist_ok=True)
             env_dict.setdefault('TMPDIR', args_dict['intermediate_dir'])
 
-        # Move non-file flags from statvar_processor_args into the config
-        # override so they are not shadowed by the import's config_file.
-        cli_config_overrides = {}
-        for arg in list(args_dict.keys()):
-            if arg not in _CLI_FILE_ARGS:
-                cli_config_overrides[arg] = args_dict.pop(arg)
-
-        # Apply the default statvar processor configs for tests, moved non-file
-        # args, and any test config overrides over the import's config file.
-        # Also set output_counters and intermediate_dir in the merged config so
-        # an import's config_file cannot override temp paths.
+        # Apply the default statvar processor configs for tests and any test
+        # config overrides over the import's config file. Also set
+        # output_counters and intermediate_dir in the merged config so an
+        # import's config_file cannot override temp paths.
         processor_config = dict(_DEFAULT_TEST_PROCESSOR_CONFIG)
-        processor_config.update(cli_config_overrides)
         processor_config.update(config.get('statvar_processor_config', {}))
         processor_config.update(
             config.get('statvar_processor_config_override', {}))
@@ -902,6 +881,7 @@ def diff_files(actual: str,
     added = max(counters.get_counter('dcid-missing-in-nodes2'),
                 counters.get_counter('nodes-missing-in-mcf2'))
     modified = counters.get_counter('nodes-with-diff')
+    conflicts = counters.get_counter('error-mcf-node-merge')
     statuses = []
     if added:
         statuses.append('ADDED')
@@ -909,6 +889,8 @@ def diff_files(actual: str,
         statuses.append('MODIFIED')
     if deleted:
         statuses.append('DELETED')
+    if conflicts:
+        statuses.append('CONFLICT')
     status = '|'.join(statuses) if statuses else 'MATCHED'
     return_status = {
         'actual': actual,
@@ -917,6 +899,7 @@ def diff_files(actual: str,
         'missing': deleted,
         'added': added,
         'modified': modified,
+        'conflicts': conflicts,
         'counters': counters.get_counters(),
     }
     logging.info(f'Diff summary: {return_status}')

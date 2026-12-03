@@ -305,7 +305,7 @@ class StatVarTestRunnerTest(unittest.TestCase):
         # Configs in the test override the defaults.
         self.assertIs(processor_config['recon_lookup_api'], True)
 
-    def test_config_override_and_non_file_args_moved_to_config(self):
+    def test_config_override_keeps_cli_args_and_applies_override(self):
         self._write_file(
             'metadata.csv',
             'parameter,value\n'
@@ -323,7 +323,6 @@ class StatVarTestRunnerTest(unittest.TestCase):
                     'pv_map': 'pvmap.csv',
                     'input_data': 'test_data/input.csv',
                     'log_every_n': 50,
-                    'header_rows': 2,
                 },
                 'statvar_processor_config_override': {
                     'header_rows': 3,
@@ -346,10 +345,8 @@ class StatVarTestRunnerTest(unittest.TestCase):
             runner.run_statvar_processor(runner.get_config()[0])
 
         args = captured['args']
-        # Non-file args were moved out of CLI flags into the merged config.
-        self.assertFalse(any(a.startswith('--log_every_n=') for a in args))
-        self.assertFalse(any(a.startswith('--header_rows=') for a in args))
-        # File args remain on the CLI.
+        # CLI args remain on the CLI.
+        self.assertIn('--log_every_n=50', args)
         self.assertTrue(any(a.startswith('--pv_map=') for a in args))
         self.assertTrue(any(a.startswith('--input_data=') for a in args))
 
@@ -357,11 +354,23 @@ class StatVarTestRunnerTest(unittest.TestCase):
                       ][0].split('=', 1)[1]
         with open(config_file) as f:
             processor_config = ast.literal_eval(f.read())
-        self.assertEqual(processor_config['log_every_n'], 50)
-        # statvar_processor_config_override takes precedence over config_file,
-        # defaults, and moved args.
+        # statvar_processor_config_override overrides config_file and defaults.
         self.assertEqual(processor_config['header_rows'], 3)
         self.assertIs(processor_config['reconcile_nodes'], True)
+
+    def test_diff_files_reports_conflict_on_mcf_merge_error(self):
+        conflicting = self._write_file(
+            'conflict.mcf',
+            'Node: dcid:TestNode\n'
+            'typeOf: dcs:StatisticalVariable\n'
+            'measuredProperty: dcs:count\n\n'
+            'Node: dcid:TestNode\n'
+            'typeOf: dcs:StatisticalVariable\n'
+            'measuredProperty: dcs:amount\n',
+        )
+        res = stat_var_test_runner.diff_files([conflicting], [conflicting])
+        self.assertEqual(res['diff_status'], 'CONFLICT')
+        self.assertGreater(res['conflicts'], 0)
 
     def test_write_processor_config_parses_dict_string(self):
         runner = stat_var_test_runner.StatVarProcessorTestRunner(
