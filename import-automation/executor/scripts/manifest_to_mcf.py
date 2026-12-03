@@ -284,7 +284,8 @@ def process_directory(path):
                         f.write(out_mcf + "\n")
                     print(f"Processed {textproto_path} -> {mcf_path}")
                 except Exception as e:
-                    print(f"Error processing {textproto_path}: {e}")
+                    raise RuntimeError(
+                        f"Error processing {textproto_path}: {e}") from e
 
 
 def main(_):
