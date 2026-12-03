@@ -123,6 +123,8 @@ class ExecutorConfig:
     skip_staging_ingestion: bool = False
     # Skip production Spanner ingestion in the import automation workflow.
     skip_prod_ingestion: bool = False
+    # Skip deleting existing Spanner data during ingestion.
+    skip_delete_data: bool = False
     # Disable import workflow and pause the Airflow DAG for this import.
     disable_import_workflow: bool = False
     # Exclude import workflow and skip creating an Airflow DAG for this import.

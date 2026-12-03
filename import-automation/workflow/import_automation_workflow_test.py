@@ -813,6 +813,75 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
         self.assertFalse(override_cfg['skipStagingIngestion'])
         self.assertFalse(override_cfg['skipProdIngestion'])
 
+    @patch('import_automation_workflow._make_http_post')
+    def test_config_override_skip_delete_data(self, mock_post):
+        dag = import_automation_workflow.build_dag(
+            dag_id='SkipDeleteImport',
+            import_name='scripts/test:SkipDeleteImport',
+            config_override={'skip_delete_data': True},
+        )
+        self.assertTrue(dag.params['skipDeleteData'].default)
+
+        cfg = import_automation_workflow.resolve_workflow_context({'dag': dag})
+        self.assertTrue(cfg['skipDeleteData'])
+
+        mock_post.return_value = {
+            'status':
+                'SUBMITTED',
+            'executionName':
+                'projects/p/locations/us-central1/workflows/spanner-ingestion-workflow/executions/exec-1',
+        }
+        import_entry = {
+            'importName': 'SkipDeleteImport',
+            'latestVersion': 'gs://bucket/SkipDeleteImport/v1/*.mcf*',
+        }
+        import_automation_workflow.trigger_environment_ingestion(
+            cfg, '-staging', import_entry=import_entry)
+        self.assertEqual(mock_post.call_args[0][1]['skipDelete'], True)
+
+        # Verify dag_run.conf can explicitly override manifest skip_delete_data
+        dag_run = MagicMock()
+        dag_run.conf = {'skipDeleteData': False}
+        dag_run.run_id = 'override_skip_delete_false'
+        override_cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': dag,
+            'dag_run': dag_run,
+        })
+        self.assertFalse(override_cfg['skipDeleteData'])
+
+        import_automation_workflow.trigger_environment_ingestion(
+            override_cfg, '', import_entry=import_entry)
+        self.assertEqual(mock_post.call_args[0][1]['skipDelete'], False)
+
+        # Verify dag_run.conf can also enable skipDeleteData when unset in manifest
+        default_dag = import_automation_workflow.build_dag(
+            dag_id='RegularImport',
+            import_name='scripts/test:RegularImport',
+            config_override={},
+        )
+        dag_run_enable = MagicMock()
+        dag_run_enable.conf = {'skipDeleteData': True}
+        dag_run_enable.run_id = 'override_skip_delete_true'
+        enabled_cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': default_dag,
+            'dag_run': dag_run_enable,
+        })
+        self.assertTrue(enabled_cfg['skipDeleteData'])
+
+        # Verify conf['importConfig'] replacement still preserves DAG skipDeleteData
+        cda_run = MagicMock()
+        cda_run.conf = {
+            'importConfig': {
+                'import_version_override': '2026-12-01'
+            }
+        }
+        cda_run.run_id = 'cda_feed_run'
+        cda_cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': dag,
+            'dag_run': cda_run,
+        })
+        self.assertTrue(cda_cfg['skipDeleteData'])
+
     def test_disable_import_workflow_pauses_dag(self):
         active_dag = import_automation_workflow.build_dag(
             dag_id='ActiveImport',
