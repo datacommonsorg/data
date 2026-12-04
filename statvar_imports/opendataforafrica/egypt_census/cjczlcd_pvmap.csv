@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4
+#key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4
 OBS_VALUE,value,{Number},observationAbout,country/EGY,name,"""{Name1}{Name2}""",alternateName,"""{AlternateName1}{AlternateName2}@ar""",,
 ID_ESTABLESHEMENTS:1,populationType,HealthEstablishment,healthEstablishmentType,HealthFacility,Name1,Number of treatment facilities,AlternateName1,المنشآت العلاجية,,
 ID_ESTABLESHEMENTS:2,populationType,Person,occupation,Doctor,gender,Male,Name1,Number of male doctors,AlternateName1,"الأطباء{Comma} ذكور"

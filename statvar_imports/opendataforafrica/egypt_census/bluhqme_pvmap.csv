@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6
+#key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6
 OBS_VALUE,value,{Number},populationType,Person,employmentStatus,Employed,age,[15 - Years],#Multiply,100,name,"""{Name1}{Name2}""",alternateName,"""{AlternateName1}{AlternateName2}@ar"""
 NAMEARAB_GOVERNORATES,observationAbout,{Data},,,,,,,,,,,,
 جملة للنشاط االقتصادى,economicSector,EconomicActivity,Name1,The total number of 15 or more year old employed in the economic activity sector,AlternateName1,جملة للنشاط االقتصادى,,,,,,,,

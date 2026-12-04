@@ -455,31 +455,92 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
             any('filter_existing_statvars.py' in cmd
                 for cmd in spec['scripts']))
 
-        for pv_path in glob.glob(os.path.join(CURRENT_DIR, '*pvmap.csv')):
+        pv_files = sorted(glob.glob(os.path.join(CURRENT_DIR, '*pvmap.csv')))
+        self.assertEqual(len(pv_files), 18)
+        for pv_path in pv_files:
             with open(pv_path, encoding='utf-8') as f:
                 content = f.read()
             self.assertNotIn('#eval', content.lower(), pv_path)
             self.assertIsNone(re.search(r'#Ignore(?!Row\b)', content), pv_path)
             with open(pv_path, encoding='utf-8') as f:
-                rows = [
-                    r for r in csv.reader(f)
-                    if r and not r[0].strip().startswith('#')
-                ]
-            header_len = len(rows[0])
-            for idx, r in enumerate(rows[1:], start=2):
+                all_rows = [r for r in csv.reader(f) if r]
+            self.assertTrue(
+                all_rows[0][0].startswith('#'),
+                f'{pv_path} line 1 must be commented with # to avoid '
+                f'registering a live key rule: {all_rows[0]}',
+            )
+            header_len = len(all_rows[0])
+            data_rows = [
+                r for r in all_rows[1:] if not r[0].strip().startswith('#')
+            ]
+            self.assertTrue(data_rows, f'{pv_path} has no data rows')
+            for idx, r in enumerate(data_rows, start=2):
                 self.assertEqual(
                     len(r), header_len,
                     f'{pv_path} row {idx} has {len(r)} cols != {header_len}')
 
-        for meta_path in glob.glob(os.path.join(CURRENT_DIR, '*_metadata.csv')):
+        with open(os.path.join(CURRENT_DIR, 'statvar_remap.csv'),
+                  encoding='utf-8') as f:
+            remap_header = next(csv.reader(f))
+        self.assertEqual(remap_header, ['key', 'dcid'])
+
+        for pv_name, name_props in (
+            ('mptocre_pvmap.csv', ('Name1', 'Name2')),
+            ('ulouknf_pvmap.csv', ('RateName',)),
+            ('wcssteb_pvmap.csv', ('Name1', 'Name2')),
+        ):
+            with open(os.path.join(CURRENT_DIR, pv_name),
+                      encoding='utf-8') as f:
+                for row in csv.reader(f):
+                    if not row or row[0].strip().startswith('#'):
+                        continue
+                    for j in range(1, len(row) - 1, 2):
+                        if row[j] not in name_props:
+                            continue
+                        raw_val = row[j + 1].strip().strip('"')
+                        cleaned = re.sub(r'\{[^}]+\}', ' ', raw_val).strip()
+                        if not cleaned:
+                            continue
+                        words = re.findall(r'[A-Za-z][A-Za-z0-9-]*', cleaned)
+                        check_words = (words
+                                       if row[j] == 'Name2' else words[1:])
+                        bad_caps = [
+                            w for w in check_words
+                            if any(c.isupper() for c in w) and w != 'Azhari'
+                        ]
+                        self.assertEqual(
+                            bad_caps,
+                            [],
+                            f'{pv_name} {row[0]} {row[j]}={raw_val!r} has '
+                            f'non-sentence-case words: {bad_caps}',
+                        )
+
+        meta_files = sorted(
+            glob.glob(os.path.join(CURRENT_DIR, '*_metadata.csv')))
+        self.assertEqual(len(meta_files), 17)
+        for meta_path in meta_files:
             with open(meta_path, encoding='utf-8') as f:
                 meta_txt = f.read()
             self.assertNotIn('#eval', meta_txt.lower(), meta_path)
             self.assertNotIn('end_date,', meta_txt, meta_path)
-            self.assertIn('generate_statvar_mcf,True', meta_txt, meta_path)
-            self.assertIn('generate_schema_mcf,False', meta_txt, meta_path)
+            self.assertNotIn('generate_statvar_mcf,', meta_txt, meta_path)
+            self.assertNotIn('generate_schema_mcf,', meta_txt, meta_path)
+            self.assertNotIn('dc_api_root,', meta_txt, meta_path)
             self.assertIn('recon_lookup_api,False', meta_txt, meta_path)
             self.assertIn('output_only_new_statvars,False', meta_txt, meta_path)
+
+        existing_schema_path = os.path.join(CURRENT_DIR, 'existing_schema.mcf')
+        self.assertTrue(os.path.isfile(existing_schema_path))
+        with open(existing_schema_path, encoding='utf-8') as f:
+            schema_blocks = re.split(r'\n\s*\n', f.read().strip())
+        for blk in schema_blocks:
+            blk_lines = [
+                line.strip() for line in blk.splitlines() if line.strip()
+            ]
+            self.assertTrue(
+                any(line.startswith('Node:') for line in blk_lines),
+                f'existing_schema.mcf has comment-only block without Node:: {blk_lines}',
+            )
 
         self.assertNotIn('raw_inputs/*', spec['source_files'])
         self.assertNotIn('validation_config.json', spec['source_files'])
@@ -608,7 +669,7 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
             common_rows = [
                 r for r in csv.reader(f)
                 if r and not r[0].strip().startswith('#')
-            ][1:]
+            ]
         for row in common_rows:
             for prop in row[1::2]:
                 self.assertNotIn(prop, multi_val_props, 'common_pvmap.csv')
@@ -631,7 +692,7 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
                 pv_rows = [
                     r for r in csv.reader(f)
                     if r and not r[0].strip().startswith('#')
-                ][1:]
+                ]
             for row in pv_rows:
                 key = row[0]
                 pairs = [(row[j], row[j + 1])

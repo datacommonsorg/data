@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3
+#key,prop,val,p1,v1,p2,v2,p3,v3
 OBS_VALUE,value,{Number},name,"""Number of persons: {Name1}{Name2}{Name3}""",alternateName,"""{AlternateName1}{AlternateName2}{AlternateName3}@ar""",,
 NAMEARAB_GOVERNORATES,observationAbout,{Data},populationType,Person,IgnoreRuralTotal,True,,
 # Upstream lxoyale.csv omits Alexandria (EG-ALX) Rural totals (68293; M=35825; F=32468); retain those 3 unique age-total rows from behvqtc while dropping the 236 rows duplicated in lxoyale.

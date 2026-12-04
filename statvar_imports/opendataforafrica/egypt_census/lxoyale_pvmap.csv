@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3
+#key,prop,val,p1,v1,p2,v2,p3,v3
 OBS_VALUE,value,{Number},name,"""{Name1}{Name2}""",,,,
 REGIONID_LOCATION,observationAbout,{Data},,,,,,
 KN.N2,#ignore,ignore,,,,,,

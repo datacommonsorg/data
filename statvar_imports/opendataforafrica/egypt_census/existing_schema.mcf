@@ -2,7 +2,6 @@
 # so schema_generator.py recognizes metadata properties, updated domainIncludes,
 # single-type enum values, and compound disjunction enum values without emitting
 # spurious provisional Property redefinitions (such as rangeIncludes: dcid:Class).
-
 Node: dcid:alternateName
 typeOf: dcs:Property
 domainIncludes: dcid:Thing,dcid:StatisticalVariable,dcid:Person,dcid:Student,dcid:Teacher,dcid:Household,dcid:HealthEstablishment,dcid:Bed,dcid:CriminalIncidents,dcid:Establishment,dcid:Incident,dcid:MedicalConditionIncident,dcid:MortalityEvent,dcid:BirthEvent,dcid:EconomicActivity
@@ -205,3 +204,381 @@ typeOf: dcid:LocationClassificationEnum
 
 Node: dcid:Village
 typeOf: dcid:LocationClassificationEnum
+
+# Additional existing Data Commons properties, classes, enums, and external
+# denominator StatVars referenced by Egypt_Census so generate_schema_mcf
+# (default True) resolves 100% locally with 0 schema DCID lookups and 0 new schema nodes.
+Node: dcid:accidentType
+typeOf: dcid:Property
+domainIncludes: dcid:Incident
+rangeIncludes: dcid:AccidentTypeEnum
+
+Node: dcid:activitySource
+typeOf: dcid:Property
+domainIncludes: dcid:EconomicActivity,dcid:ExpenditureActivity
+rangeIncludes: dcid:EconomicActivitySourceEnum
+
+Node: dcid:ageGroupClassification
+typeOf: dcid:Property
+domainIncludes: dcid:MortalityEvent,dcid:Person
+rangeIncludes: dcid:AgeGroupClassificationEnum
+
+Node: dcid:amount
+typeOf: dcid:Property
+domainIncludes: dcid:Consumption,dcid:DatedMoneySpecification,dcid:Debt,dcid:EconomicActivity,dcid:Electricity,dcid:Emissions,dcid:ExpenditureActivity,dcid:FarmInventory,dcid:FinancialTransaction,dcid:Food,dcid:Household,dcid:Investment,dcid:Production,dcid:Remittance,dcid:Stock,dcid:WasteWater
+rangeIncludes: dcid:Number
+
+Node: dcid:employmentStatus
+typeOf: dcid:Property
+domainIncludes: dcid:Faculty,dcid:Household,dcid:Person,dcid:Teacher
+rangeIncludes: dcid:EmploymentEnum,dcid:EmploymentStatusEnum,dcid:HealthEstablishment
+
+Node: dcid:enrollmentStatus
+typeOf: dcid:Property
+domainIncludes: dcid:Person,dcid:Student,dcid:Teacher
+rangeIncludes: dcid:EnrollmentStatusEnum,dcid:IdentityActivityEnum
+
+Node: dcid:establishmentType
+typeOf: dcid:Property
+domainIncludes: dcid:Bed,dcid:Establishment,dcid:HealthEstablishment
+rangeIncludes: dcid:EstablishmentTypeEnum
+
+Node: dcid:fertilityRate
+typeOf: dcid:Property
+domainIncludes: dcid:Person,dcid:StatisticalPopulation
+rangeIncludes: dcid:Float
+
+Node: dcid:healthEstablishmentType
+typeOf: dcid:Property
+domainIncludes: dcid:HealthEstablishment
+rangeIncludes: dcid:BirthEvent,dcid:HealthEstablishmentTypeEnum
+
+Node: dcid:lifeExpectancy
+typeOf: dcid:Property
+domainIncludes: dcid:Person,dcid:StatisticalPopulation
+rangeIncludes: dcid:Float,dcid:Number
+
+Node: dcid:literacyStatus
+typeOf: dcid:Property
+domainIncludes: dcid:Household,dcid:Person
+rangeIncludes: dcid:LiteracyStatusEnum
+
+Node: dcid:maritalStatus
+typeOf: dcid:Property
+domainIncludes: dcid:Person
+rangeIncludes: dcid:MaritalStatusEnum,dcid:USC_MaritalStatusEnum
+
+Node: dcid:measuredValue
+typeOf: dcid:Property
+domainIncludes: dcid:Observation
+rangeIncludes: dcid:Enumeration,dcid:Number,dcid:Text
+
+Node: dcid:occupation
+typeOf: dcid:Property
+domainIncludes: dcid:Person,dcid:Thing
+rangeIncludes: dcid:OccupationEnum,dcid:SOCv2018Enum
+
+Node: dcid:placeOfResidenceClassification
+typeOf: dcid:Property
+domainIncludes: dcid:Household,dcid:MortalityEvent,dcid:Person,dcid:Place
+rangeIncludes: dcid:CountyClassificationEnum,dcid:HumanSettlementClassificationEnum,dcid:LocationClassificationEnum
+
+Node: dcid:residentStatus
+typeOf: dcid:Property
+domainIncludes: dcid:Person
+rangeIncludes: dcid:ResidentStatusEnum,dcid:USC_ResidentStatusEnum
+
+Node: dcid:unemploymentRate
+typeOf: dcid:Property
+domainIncludes: dcid:Person,dcid:StatisticalPopulation
+rangeIncludes: dcid:Percent
+
+Node: dcid:workStatus
+typeOf: dcid:Property
+domainIncludes: dcid:Household,dcid:Person
+rangeIncludes: dcid:USC_WorkStatusEnum,dcid:WorkerClassificationEnum
+
+Node: dcid:Bed
+typeOf: dcid:Class
+subClassOf: dcid:Commodity
+
+Node: dcid:CriminalIncidents
+typeOf: dcid:Class
+subClassOf: dcid:Intangible
+
+Node: dcid:Establishment
+typeOf: dcid:Class
+subClassOf: dcid:Thing
+
+Node: dcid:HealthEstablishment
+typeOf: dcid:Class
+subClassOf: dcid:Thing
+
+Node: dcid:Incident
+typeOf: dcid:Class
+subClassOf: dcid:Thing
+
+Node: dcid:MedicalConditionIncident
+typeOf: dcid:Class
+subClassOf: dcid:Incident,dcid:MedicalEntity
+
+Node: dcid:MortalityEvent
+typeOf: dcid:Class
+subClassOf: dcid:Event
+
+Node: dcid:Person
+typeOf: dcid:Class
+subClassOf: dcid:Thing
+
+Node: dcid:Student
+typeOf: dcid:Class
+subClassOf: dcid:Person
+
+Node: dcid:AboveIntermediateEducation
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:Academy
+typeOf: dcid:InstitutionTypeEnum
+
+Node: dcid:AccidentDamage
+typeOf: dcid:AccidentTypeEnum
+
+Node: dcid:AgriculturalSecondarySchool
+typeOf: dcid:SchoolLevelEnum
+
+Node: dcid:AmbulanceStation
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:Anaesthetics
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:AthleticEstablishment
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:BicycleOrMotorbike
+typeOf: dcid:AccidentCauseEnum
+
+Node: dcid:Bleeding
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Burns
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:CentralHospital
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:CollapseOfBuildings
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:CommercialSecondarySchool
+typeOf: dcid:SchoolLevelEnum
+
+Node: dcid:CommunityEducation
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:ContractMarriage
+typeOf: dcid:MaritalStatusEnum
+
+Node: dcid:Dislocation
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Divorced
+typeOf: dcid:USC_MaritalStatusEnum
+
+Node: dcid:Drowning
+typeOf: dcid:CauseOfDeathAndDisabilityEnum
+
+Node: dcid:Employed
+typeOf: dcid:EmploymentEnum
+
+Node: dcid:EnrolledInEducationOrTraining
+typeOf: dcid:EnrollmentStatusEnum
+
+Node: dcid:FallFromHeight
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Female
+typeOf: dcid:GenderType
+
+Node: dcid:Fracture
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:GeneralOrAzhariSecondaryEducation
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:GrossDomesticProduction
+typeOf: dcid:EconomicActivitySourceEnum
+
+Node: dcid:HardBirthAndBleeding
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:HealthFacility
+typeOf: dcid:HealthEstablishmentTypeEnum
+
+Node: dcid:Hernia
+typeOf: dcid:ICD10_113CausesOfDeath
+
+Node: dcid:Illiterate
+typeOf: dcid:LiteracyStatusEnum
+
+Node: dcid:InLaborForce
+typeOf: dcid:EmploymentStatusEnum
+
+Node: dcid:IndustrialSecondarySchool
+typeOf: dcid:SchoolLevelEnum
+
+Node: dcid:InjuriesDuringWork
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:InjuryFromOtherReasons
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:InsectBites
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:LessThanIntermediate
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:LossOfConsciousness
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Male
+typeOf: dcid:GenderType
+
+Node: dcid:Married
+typeOf: dcid:MaritalStatusEnum
+
+Node: dcid:NeverMarried
+typeOf: dcid:USC_MaritalStatusEnum
+
+Node: dcid:Nominal
+typeOf: dcid:EconomicMetricEnum
+
+Node: dcid:OtherInstitute
+typeOf: dcid:InstitutionTypeEnum
+
+Node: dcid:Others
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:PoisonGasAndElectricShocks
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Poisoning
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:PrePrimarySchool
+typeOf: dcid:SchoolLevelEnum
+
+Node: dcid:PrimarySchool
+typeOf: dcid:SchoolLevelEnum
+
+Node: dcid:PrivateHigherInstitute
+typeOf: dcid:InstitutionTypeEnum
+
+Node: dcid:PrivateUniversity
+typeOf: dcid:InstitutionTypeEnum
+
+Node: dcid:PrivatelyOwned
+typeOf: dcid:EstablishmentOwnershipEnum
+
+Node: dcid:PublicAndCentralHospital
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:PublicHospital
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:Railway
+typeOf: dcid:AccidentCauseEnum
+
+Node: dcid:ReadAndWrite
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:RealValue
+typeOf: dcid:EconomicMetricEnum
+
+Node: dcid:RenalColicAndDifferentIntestinalDiseases
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Resident
+typeOf: dcid:ResidentStatusEnum
+
+Node: dcid:ScorpionOrSnakeBites
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Scuffles
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:SecondarySchool
+typeOf: dcid:SchoolLevelEnum
+
+Node: dcid:SocialCareFacility
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:SpecialEducation
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:SpecialtyHospital
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:SportsGamesAccidents
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Subway
+typeOf: dcid:AccidentCauseEnum
+
+Node: dcid:Suffocation
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:Suicide
+typeOf: dcid:CauseOfDeathEnum
+
+Node: dcid:Teacher
+typeOf: dcid:FacultyTypeEnum
+
+Node: dcid:TechnicalSecondaryEducation
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:TrafficAccident
+typeOf: dcid:AccidentTypeEnum
+
+Node: dcid:Tram
+typeOf: dcid:AccidentCauseEnum
+
+Node: dcid:Unemployed
+typeOf: dcid:EmploymentEnum
+
+Node: dcid:UniversityOrHigher
+typeOf: dcid:EducationalAttainmentEnum
+
+Node: dcid:UpperMediumTechnicalInstitute
+typeOf: dcid:InstitutionTypeEnum
+
+Node: dcid:Widowed
+typeOf: dcid:USC_MaritalStatusEnum
+
+Node: dcid:Worker
+typeOf: dcid:WorkerClassificationEnum
+
+Node: dcid:Wounds
+typeOf: dcid:MedicalConditionIncidentTypeEnum
+
+Node: dcid:YouthCenter
+typeOf: dcid:EstablishmentTypeEnum
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+
+Node: dcid:Count_BirthEvent_LiveBirth_Rural
+typeOf: dcid:StatisticalVariable
+
+Node: dcid:Count_BirthEvent_LiveBirth_Urban
+typeOf: dcid:StatisticalVariable
+
+Node: dcid:Count_Person_InLaborForce
+typeOf: dcid:StatisticalVariable
+
+Node: dcid:Count_Person_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+
+Node: dcid:Count_Person_InLaborForce_Male
+typeOf: dcid:StatisticalVariable

@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4
+#key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4
 OBS_VALUE,value,{Number},observationAbout,country/EGY,,,,,,
 NAMEARAB_INDICATORS:معدل الخصوبة الكلى,measuredProperty,fertilityRate,populationType,Person,gender,Female,name,"""Fertility rate of women""",alternateName,"""معدل الخصوبة الكلى@ar"""
 NAMEARAB_INDICATORS:معدلات الخصوبة التفصيلية,#ignore,ignore,,,,,,,,

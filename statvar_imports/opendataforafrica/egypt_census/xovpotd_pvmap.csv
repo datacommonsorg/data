@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6
+#key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6
 OBS_VALUE,#Regex,"^(?P<PlainNum>[+-]?(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:[.][0-9]+)?|[.][0-9]+))$",value,{@PlainNum},observationAbout,country/EGY,,,,,,,,
 KN.L1,populationType,Person,#Multiply,1000000000000,name,"""Total Population""",,,,,,,,
 KN.L2,#ignore,population residing outside country/EGY,,,,,,,,,,,,

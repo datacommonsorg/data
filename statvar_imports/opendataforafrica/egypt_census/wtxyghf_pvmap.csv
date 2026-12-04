@@ -1,4 +1,4 @@
-key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5
+#key,prop,val,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5
 OBS_VALUE,value,{{@ValKey}},observationAbout,country/EGY,populationType,Teacher,name,"""{Name1}{Name2}""",alternateName,"""{AlternateName1}{AlternateName2}@ar""",#Format,"Comma=,"
 "# Upstream wtxyghf.csv (2016) corrupts public/Al-Azhar (97,949 -> 6,991) and private (8,745 -> 25,271) university faculty; suppress those 2 rows while keeping dynamic 2017+ years open."
 الجامعات الحكومية والازهر,institutionType,AlAzharUniversity__PublicUniversity,Name1,Number of teaching staff in public and Al-Azhar universities,AlternateName1,الجامعات الحكومية والازهر,ValKey2016,EmptyRef,EmptyRef,"""""",,
