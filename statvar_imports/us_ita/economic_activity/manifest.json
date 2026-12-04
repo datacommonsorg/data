@@ -26,13 +26,7 @@
             ],
             "source_files": [
                 "source_files/*.csv",
-                "counters/*.csv",
-                "us_ita_common_pvmap.csv",
-                "us_ita_places_pvmap.csv",
-                "us_ita_country_metadata.csv",
-                "us_ita_geo_region_metadata.csv",
-                "statvar_remap.csv",
-                "validation_config.json"
+                "counters/*.csv"
             ],
             "validation_config_file": "validation_config.json",
             "cron_schedule": "0 6 * * 1"
