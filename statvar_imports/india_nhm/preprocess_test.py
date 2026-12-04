@@ -562,6 +562,48 @@ class PreprocessTest(unittest.TestCase):
             by_place['wikidataId/Q200667']
             ['total number of reported live births'], '2500')
 
+    def test_district_explicit_state_column_variant_spellings(self):
+        # Verify all INDIA_ISO_TO_LGD_STATE_NAME values exist in the LGD crosswalk.
+        lgd_states = set(self.resolver.state_to_entries.keys())
+        for iso, st_name in preprocess.INDIA_ISO_TO_LGD_STATE_NAME.items():
+            self.assertIn(
+                st_name, lgd_states,
+                f'ISO {iso} maps to unknown LGD StateName {st_name!r}')
+        non_country_isos = {
+            iso for iso in preprocess.INDIA_STATE_ISO_CODES.values()
+            if iso != 'IN'
+        }
+        self.assertEqual(
+            non_country_isos - set(preprocess.INDIA_ISO_TO_LGD_STATE_NAME),
+            set(),
+        )
+
+        xlsx_path = os.path.join(self.tmpdir.name, '2024-25.xlsx')
+        rows_in = [
+            [1, 'Jammu & Kashmir', 'Anantnag', 1000, 950, 99.0, 98.5, 50, 45],
+            [2, 'Orissa', 'Angul', 2000, 1900, 98.0, 97.5, 60, 55],
+            [3, 'Chattisgarh', 'Bilaspur', 3000, 2900, 97.0, 96.5, 70, 65],
+            [4, 'Jharkhand#', 'Garhwa', 4000, 3900, 96.0, 95.5, 80, 75],
+            [
+                5, 'Dadra & Nagar Haveli', 'Dadra and Nagar Haveli', 500, 480,
+                99.5, 99.1, 20, 18
+            ],
+        ]
+        _write_district_xlsx(xlsx_path,
+                             rows_in,
+                             fy_cur='2024-25',
+                             fy_prev='2023-24',
+                             include_state_col=True)
+        rows, excluded = preprocess._parse_district_workbook(
+            xlsx_path, self.target_keys, self.resolver)
+        self.assertEqual(excluded, 0)
+        by_key = {r['PlaceKey']: r for r in rows}
+        self.assertEqual(len(by_key), 5)
+        self.assertEqual(
+            by_key['wikidataId/Q2982349']['total reported deliveries'], '1000')
+        self.assertEqual(
+            by_key['wikidataId/Q46107']['total reported deliveries'], '500')
+
 
 if __name__ == '__main__':
     unittest.main()

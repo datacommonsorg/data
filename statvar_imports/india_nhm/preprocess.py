@@ -202,6 +202,61 @@ INDIA_ISO_TO_DCID: Dict[str, str] = {
     'IN-WB': 'wikidataId/Q1356',
 }
 
+# Canonical mapping from ISO 3166-2 State/UT codes to uppercase StateName values
+# in india_nhm_lgd_districts.csv (used to normalize explicit State columns).
+INDIA_ISO_TO_LGD_STATE_NAME: Dict[str, str] = {
+    'IN-AN': 'ANDAMAN AND NICOBAR ISLANDS',
+    'IN-AP': 'ANDHRA PRADESH',
+    'IN-AR': 'ARUNACHAL PRADESH',
+    'IN-AS': 'ASSAM',
+    'IN-BR': 'BIHAR',
+    'IN-CH': 'CHANDIGARH',
+    'IN-CT': 'CHHATTISGARH',
+    'IN-DD': 'THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU',
+    'IN-DL': 'DELHI',
+    'IN-DN': 'THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU',
+    'IN-DN_DD': 'THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU',
+    'IN-GA': 'GOA',
+    'IN-GJ': 'GUJARAT',
+    'IN-HP': 'HIMACHAL PRADESH',
+    'IN-HR': 'HARYANA',
+    'IN-JH': 'JHARKHAND',
+    'IN-JK': 'JAMMU AND KASHMIR',
+    'IN-KA': 'KARNATAKA',
+    'IN-KL': 'KERALA',
+    'IN-LA': 'LADAKH',
+    'IN-LD': 'LAKSHADWEEP',
+    'IN-MH': 'MAHARASHTRA',
+    'IN-ML': 'MEGHALAYA',
+    'IN-MN': 'MANIPUR',
+    'IN-MP': 'MADHYA PRADESH',
+    'IN-MZ': 'MIZORAM',
+    'IN-NL': 'NAGALAND',
+    'IN-OR': 'ODISHA',
+    'IN-PB': 'PUNJAB',
+    'IN-PY': 'PUDUCHERRY',
+    'IN-RJ': 'RAJASTHAN',
+    'IN-SK': 'SIKKIM',
+    'IN-TG': 'TELANGANA',
+    'IN-TN': 'TAMIL NADU',
+    'IN-TR': 'TRIPURA',
+    'IN-UP': 'UTTAR PRADESH',
+    'IN-UT': 'UTTARAKHAND',
+    'IN-WB': 'WEST BENGAL',
+}
+
+
+def normalize_lgd_state_name(raw_state: str) -> str:
+    """Normalizes a raw State/UT label to the canonical uppercase LGD StateName."""
+    cleaned = str(raw_state).strip()
+    if not cleaned:
+        return ''
+    iso_code = INDIA_STATE_ISO_CODES.get(cleaned.lower())
+    if iso_code and iso_code in INDIA_ISO_TO_LGD_STATE_NAME:
+        return INDIA_ISO_TO_LGD_STATE_NAME[iso_code]
+    return cleaned.upper()
+
+
 # Explicit (STATE_UPPER, DISTRICT_UPPER) -> 3-digit LGD code overrides for historical
 # district renames and twin district names across states.
 EXPLICIT_DISTRICT_ALIASES: Dict[Tuple[str, str], str] = {
@@ -480,7 +535,7 @@ class LgdDistrictResolver:
 
     def resolve(self, state: str, raw_district_name: str) -> Optional[str]:
         """Resolves (state, raw_district_name) to a 3-digit LGD code, or None."""
-        st_upper = state.upper().strip()
+        st_upper = normalize_lgd_state_name(state)
         du = raw_district_name.upper().strip()
         if (st_upper, du) in EXPLICIT_DISTRICT_ALIASES:
             return EXPLICIT_DISTRICT_ALIASES[(st_upper, du)]
@@ -697,7 +752,8 @@ def _split_district_state_blocks(
             raw_s = data_df.iat[row_idx, explicit_state_col]
             if pd.isna(raw_d) or not str(raw_d).strip():
                 continue
-            st_val = str(raw_s).strip().upper() if pd.notna(raw_s) else ''
+            st_val = (normalize_lgd_state_name(str(raw_s))
+                      if pd.notna(raw_s) else '')
             by_state.setdefault(st_val, []).append(
                 (row_idx, str(raw_d).strip()))
         return [(st or None, entries) for st, entries in by_state.items()]

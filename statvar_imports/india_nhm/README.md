@@ -103,19 +103,21 @@ disambiguation that cannot be expressed directly in `stat_var_processor.py` or
 3. **Dual Format Parsing (HTML-`.xls` and Binary `.xlsx`)**: Legacy HMIS
    state-level `.xls` files are HTML tables wrapped with a `.xls` extension
    while district files (and newer exports) are OpenXML `.xlsx` workbooks.
-   `preprocess.py` detects format via ZIP magic bytes (`PK\x03\x04`) and parses
-   both cleanly, extracting only the target financial year column from
-   multi-year comparison sheets.
+   `_is_html_workbook` inspects the leading 512 bytes for HTML markers
+   (`<html`, `<!doctype`, or `<table`), reads matching files as HTML tables,
+   and reads all other workbooks as Excel files, extracting only the target
+   financial year column from multi-year comparison sheets.
 4. **Preserving Missing Values**: Blank cells and non-numeric placeholders
    (`-`, `NA`, `N/A`, `NULL`, `NaN`) are emitted as empty strings (`""`) rather
    than coerced to `0`. This fixes a legacy pipeline defect that fabricated `91`
    spurious `0.0` state-level observations via `groupby().sum()`.
-5. **Resilient Indicator Header Normalization**: Strips punctuation, collapses
-   whitespace, replaces `%` → `percent` and `+` → `plus`, and lowercases HMIS
-   headers so they match the normalized keys in `india_nhm_pvmap.csv`. Both
-   historical wording variants (including the `2017-18` / `2019-20` shortening
-   from `'% Total Reported Live Births to Total Deliveries'` to
-   `'% Live Births to Total Deliveries'`) are mapped in `india_nhm_pvmap.csv`.
+5. **Resilient Indicator Header Normalization**: Replaces `%` with `percent `,
+   collapses all other non-alphanumeric punctuation and symbol runs (including
+   `+`) to single spaces, and lowercases HMIS headers so they match the
+   normalized keys in `india_nhm_pvmap.csv`. Both historical wording variants
+   (including the `2017-18` / `2019-20` shortening from `'% Total Reported Live
+   Births to Total Deliveries'` to `'% Live Births to Total Deliveries'`) are
+   mapped in `india_nhm_pvmap.csv`.
 6. **State-Aware District Disambiguation & Direct DCID Emission**:
    - Country and State/UT labels map via `INDIA_STATE_ISO_CODES` →
      `INDIA_ISO_TO_DCID` (`39` KG-verified Country/State/UT DCIDs including
