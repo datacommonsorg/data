@@ -569,7 +569,7 @@ def post_json_with_retry(
             if not isinstance(data, dict):
                 raise ValueError(
                     f'Expected JSON object from POST {url}, got {type(data)}')
-            logging.debug(
+            logging.info(
                 'HTTP POST %s succeeded (status=%d, bytes=%d)',
                 url,
                 status,
@@ -668,7 +668,12 @@ def download_bytes_with_retry(
             if not content:
                 raise ValueError(f'Empty response body from GET {url}')
             _check_not_soft_404(content, url)
-            logging.info('HTTP GET %s succeeded (%d bytes)', url, len(content))
+            logging.info(
+                'HTTP GET %s succeeded (status=%d, bytes=%d)',
+                url,
+                status,
+                len(content),
+            )
             return content
         except (
                 requests.exceptions.Timeout,
