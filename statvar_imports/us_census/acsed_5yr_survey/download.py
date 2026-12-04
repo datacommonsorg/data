@@ -421,43 +421,57 @@ CANONICAL_VALUE_COLUMNS: tuple[str, ...] = tuple(
            for spec in CONCEPT_SPECS
            for _, col_suf in spec.suffix_to_col_suffix))
 
-_START_YEAR = flags.DEFINE_integer(
-    'start_year',
-    DEFAULT_START_YEAR,
-    'Earliest ACS-ED 5-year end year to download (inclusive).',
-)
-_END_YEAR = flags.DEFINE_integer(
-    'end_year',
-    0,
-    'Latest ACS-ED 5-year end year to download (inclusive). 0 = auto-discover '
-    'all available years >= start_year.',
-)
-_YEARS = flags.DEFINE_list(
-    'years',
-    [],
-    'Optional explicit comma-separated list of years to download (overrides '
-    '--start_year and --end_year).',
-)
-_RAW_DIR = flags.DEFINE_string(
-    'raw_dir',
-    os.path.join(_SCRIPT_DIR, 'raw_input_files'),
-    'Directory to store unaltered raw source files per year.',
-)
-_OUTPUT_DIR = flags.DEFINE_string(
-    'output_dir',
-    os.path.join(_SCRIPT_DIR, 'input_files'),
-    'Directory to write normalized per-year CSV files for stat_var_processor.',
-)
-_MAX_WORKERS = flags.DEFINE_integer(
-    'max_workers',
-    2,
-    'Maximum number of concurrent table download workers.',
-)
-_SKIP_DOWNLOAD = flags.DEFINE_bool(
-    'skip_download',
-    False,
-    'If True, skip HTTP downloads and normalize existing files in --raw_dir.',
-)
+FLAGS = flags.FLAGS
+
+
+def _define_flags() -> None:
+    """Defines CLI flags for script execution without import-time side effects."""
+    flags.DEFINE_integer(
+        'start_year',
+        DEFAULT_START_YEAR,
+        'Earliest ACS-ED 5-year end year to download (inclusive).',
+        allow_override=True,
+    )
+    flags.DEFINE_integer(
+        'end_year',
+        0,
+        'Latest ACS-ED 5-year end year to download (inclusive). 0 = '
+        'auto-discover all available years >= start_year.',
+        allow_override=True,
+    )
+    flags.DEFINE_list(
+        'years',
+        [],
+        'Optional explicit comma-separated list of years to download '
+        '(overrides --start_year and --end_year).',
+        allow_override=True,
+    )
+    flags.DEFINE_string(
+        'raw_dir',
+        os.path.join(_SCRIPT_DIR, 'raw_input_files'),
+        'Directory to store unaltered raw source files per year.',
+        allow_override=True,
+    )
+    flags.DEFINE_string(
+        'output_dir',
+        os.path.join(_SCRIPT_DIR, 'input_files'),
+        'Directory to write normalized per-year CSV files for '
+        'stat_var_processor.',
+        allow_override=True,
+    )
+    flags.DEFINE_integer(
+        'max_workers',
+        2,
+        'Maximum number of concurrent table download workers.',
+        allow_override=True,
+    )
+    flags.DEFINE_bool(
+        'skip_download',
+        False,
+        'If True, skip HTTP downloads and normalize existing files in '
+        '--raw_dir.',
+        allow_override=True,
+    )
 
 
 def build_session() -> requests.Session:
@@ -1398,17 +1412,18 @@ def main(argv: Sequence[str]) -> None:
     """
     if len(argv) > 1:
         raise app.UsageError(f'Unexpected positional arguments: {argv[1:]}')
-    explicit_years = [int(y.strip()) for y in _YEARS.value if y.strip()]
+    explicit_years = [int(y.strip()) for y in FLAGS.years if y.strip()]
     run_pipeline(
-        raw_dir=_RAW_DIR.value,
-        output_dir=_OUTPUT_DIR.value,
-        start_year=_START_YEAR.value,
-        end_year=_END_YEAR.value,
+        raw_dir=FLAGS.raw_dir,
+        output_dir=FLAGS.output_dir,
+        start_year=FLAGS.start_year,
+        end_year=FLAGS.end_year,
         explicit_years=explicit_years or None,
-        max_workers=_MAX_WORKERS.value,
-        skip_download=_SKIP_DOWNLOAD.value,
+        max_workers=FLAGS.max_workers,
+        skip_download=FLAGS.skip_download,
     )
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
