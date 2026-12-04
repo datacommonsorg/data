@@ -18,17 +18,18 @@ frozen `1999–2017` historical `StatVarObservation` shards in GCS `historic/`.
 
 | File | Purpose |
 | :--- | :--- |
-| `download.py` | Default Cloud Run mode (`--refresh_live=False`) atomically syncs operator-staged `2018+` cleaned `D158` CSVs from GCS (`gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/`, direct children only via `delimiter="/"`) with stale-file cleanup and zero WONDER network calls. Operator mode (`--refresh_live=True`) scrapes all 8 `D158` county slices across 51 jurisdictions with multi-tier fallback (full range → 2-year → 1-year → 4 multi-value `V_D158.V5` age buckets `a1..a4`) and stateful session renewal after `400`/timeouts. |
+| `download.py` | Default Cloud Batch mode (`--refresh_live=False`) atomically syncs operator-staged `2018+` cleaned `D158` CSVs from GCS (`gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/`, direct children only via `delimiter="/"`) with stale-file cleanup and zero WONDER network calls. Operator mode (`--refresh_live=True`) scrapes all 8 `D158` county slices across 51 jurisdictions with multi-tier fallback (full range → 2-year → 1-year → 4 multi-value `V_D158.V5` age buckets `a1..a4`, excluding `NS`) and stateful session renewal after `400`/timeouts. |
 | `cdc_mortality_pvmap.csv` | Column-scoped PV map mapping `County Code` (`{Number:0>5}`), `Year Code` (`P1Y`), `Deaths`, 18 ICD-10 chapters, 12 Ten-Year Age Groups (`85+ years` → `Years85`, `Not Stated` → `USC_AgeNotStated`), and `Sex` (`Female`/`Male`), while ignoring `H00-H57`, `H60-H93`, `Population`, `Crude Rate` / CIs, and `Notes:Total`. |
 | `cdc_mortality_metadata.csv` | StatVar Processor config (`output_columns`, `header_rows=1`, `spell_check=False`). |
-| `manifest.json` | Semi-automated Cloud Run refresh specification (`cron_schedule: "0 6 * * 6"`, `node_mcf: "output/*.mcf"`, `user_script_timeout: 14400`, `resource_limits: 8 vCPU / 64 GiB RAM / 100 GB disk`). |
+| `manifest.json` | Semi-automated Cloud Batch refresh specification (`cron_schedule: "0 6 * * 6"`, `node_mcf: "output/*.mcf"`, `user_script_timeout: 14400`, `resource_limits: 8 vCPU / 64 GiB RAM / 100 GB disk`). |
 | `validation_config.json` | Fail-closed aggregate `SQL_VALIDATOR` rules scoped to active `2018+` non-race `input0` (active SV count `>= 450`, zero `Count_Person*`/race leaks, `2018` start boundary, 3-year rolling freshness on all 11 headline/landing-page StatVars, and `>= 2500` counties coverage). |
 | `test_data/` | Representative `D158` slice inputs (`*_input.csv`) paired with expected `stat_var_processor` outputs (`*_output.csv`, `*_output.tmcf`). |
-| `download_test.py` | Offline unit tests covering GCS sync, all 8 `D158` slices, `"Total"`/`"---"` stripping, `429`/`403`/`400`/permanent-`4xx` handling, year and `a1..a4` age-bucket fallback, atomic multi-chunk publishing, manifest validation, and fail-closed DuckDB SQL validation. |
+| `download_test.py` | Offline unit tests covering GCS sync, all 8 `D158` slices, `"Total"`/`"---"` stripping, `429`/`403`/`400`/permanent-`4xx` handling, year and `a1..a4` age-bucket fallback (including verified empty-bucket markers), atomic multi-chunk publishing, manifest validation, and fail-closed DuckDB SQL validation. |
 
 ## Additional Processing Beyond Schema Mapping
 
 - `save_tsv_as_csv()` in `download.py` converts CDC WONDER TSV exports to cleaned CSVs, stripping `"---"` query-parameter/caveat footers and `"Notes == Total"` summary rows before writing files atomically (`.tmp` + `os.replace()`). `Notes:Total` is also defensively `#ignore`d in `cdc_mortality_pvmap.csv`.
+- **Age-bucket fallback omission of `NS` (`Not Stated`):** When a large state (e.g., Texas) triggers the 4-bucket `V_D158.V5` fallback (`a1..a4` covering `< 1 year` through `85+ years`), `NS` (`Not Stated`) is intentionally omitted because CDC WONDER returns HTTP 500 when `NS` is combined with other age codes and times out (`>120s`) on single-value `NS` queries for large states. Any unsuppressed `Not Stated` county mortality rows in states hitting fallback are therefore omitted; verify during annual live scrapes whether non-suppressed `NS` rows exist in large states. Legitimately empty `a1..a4` buckets record a local `.empty` marker file (never a 0-row `.csv`) so `--skip_existing=True` resumes cleanly.
 - `stat_var_processor.py` runs with `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` to reuse existing `Count_Death*` StatVars and emits only any new StatVar nodes to `output/cdc_mortality_stat_vars.mcf` (matched by `node_mcf: "output/*.mcf"`).
 
 ## Prerequisites & Working Directory
@@ -42,7 +43,7 @@ Run all commands below from `statvar_imports/us_cdc/cdc_mortality/` (except `./r
    gs://<import_bucket>/statvar_imports/us_cdc/cdc_mortality/CDCMortality/historic/
    ```
    Keep shards flat directly under `historic/` (e.g., `nodes_00000_of_00006.mcf`..`nodes_00005_of_00006.mcf`, no subdirectories) so `ImportExecutor._ingest_historic_data` copies `historic/*.mcf*` into `<version>/historic/genmcf/` matching `graph_path: "/*/genmcf/*.mcf*"`.
-   Automated Cloud Run differ compares active `input0` (`2018+`) against the previous active `input0`, while full `1999–2017` vs. `1999–2024+` cutover comparison uses `tools/import_differ/import_differ.py --runner_mode=bigquery` across combined `historic/genmcf/` + `input0/genmcf/`.
+   Automated Cloud Batch differ compares active `input0` (`2018+`) against the previous active `input0`, while full `1999–2017` vs. `1999–2024+` cutover comparison uses `tools/import_differ/import_differ.py --runner_mode=bigquery` across combined `historic/genmcf/` + `input0/genmcf/`.
 2. **Stage initial `2018–2024` cleaned `D158` CSVs** (see Annual Operator Refresh below) into:
    ```text
    gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/
@@ -50,7 +51,7 @@ Run all commands below from `statvar_imports/us_cdc/cdc_mortality/` (except `./r
 
 ## Running the Import Locally
 
-1. **Sync staged `2018+` CSVs from GCS (default Cloud Run mode):**
+1. **Sync staged `2018+` CSVs from GCS (default Cloud Batch mode):**
    ```bash
    python3 download.py
    ```
@@ -73,14 +74,15 @@ When CDC WONDER publishes a new final year in Database `D158`:
    ```bash
    python3 download.py --refresh_live=True --noskip_existing
    ```
-2. Stage the freshly scraped cleaned CSVs to GCS (using `--delete-unmatched-destination-objects` to remove any retired chunk filenames):
+2. Stage the freshly scraped cleaned CSVs to GCS (using `--delete-unmatched-destination-objects` to remove any retired chunk filenames, excluding local `.empty` markers):
    ```bash
    gcloud storage rsync input_files/ \
      gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/ \
+     --exclude='.*\.empty$' \
      --delete-unmatched-destination-objects
    ```
    *(Never modify `historic/` — the `1999–2017` baseline is frozen.)*
-3. The scheduled weekly Cloud Run job (`0 6 * * 6`, Saturdays at 06:00 UTC) or a manual Cloud Batch trigger picks up the newly staged CSVs, re-processes active `2018+` `input0`, runs `validation_config.json`, and copies frozen `historic/` shards automatically.
+3. The scheduled weekly Cloud Batch job (`0 6 * * 6`, Saturdays at 06:00 UTC) or a manual Cloud Batch trigger picks up the newly staged CSVs, re-processes active `2018+` `input0`, runs `validation_config.json`, and copies frozen `historic/` shards automatically.
 
 ## Testing & Verification
 

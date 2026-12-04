@@ -14,7 +14,7 @@
 """Downloader for CDC WONDER County-Level Mortality Data (CDCMortality).
 
 Supports two operating modes controlled by --refresh_live:
-- Default Cloud Run semi-automated mode (--refresh_live=False):
+- Default Cloud Batch semi-automated mode (--refresh_live=False):
   Atomically syncs operator-staged 2018+ cleaned CDC WONDER D158 county CSVs
   from GCS (gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/) into
   input_files/ with zero live CDC WONDER network calls and stale-file cleanup.
@@ -239,9 +239,9 @@ def _define_flags() -> None:
     flags.DEFINE_boolean(
         "refresh_live",
         False,
-        "If False (default Cloud Run mode), syncs staged 2018+ D158 CSVs from "
-        "GCS. If True (operator refresh mode), scrapes live 8-slice county "
-        "CSVs from CDC WONDER D158.",
+        "If False (default Cloud Batch mode), syncs staged 2018+ D158 CSVs "
+        "from GCS. If True (operator refresh mode), scrapes live 8-slice "
+        "county CSVs from CDC WONDER D158.",
     )
     flags.DEFINE_string(
         "gcs_bucket",
@@ -843,10 +843,12 @@ class CdcWonderMortalityDownloader:
                         val = opt.get("value", "").strip()
                         if val.isdigit():
                             self.available_years.append(val)
-                    if self.available_years:
-                        logging.info(
-                            "Discovered available D158 years on WONDER: %s",
-                            self.available_years)
+                if not self.available_years:
+                    raise ValueError(
+                        f"Could not discover published D158 years from "
+                        f"F_D158.V1 at {self.action_url}.")
+                logging.info("Discovered available D158 years on WONDER: %s",
+                             self.available_years)
 
                 logging.info("Established CDC WONDER D158 session: %s",
                              self.action_url)
@@ -1115,9 +1117,8 @@ class CdcWonderMortalityDownloader:
         need_partitioning = (slice_name in HEAVY_SLICES and
                              state_fips in LARGE_STATES)
 
-        is_full_year_range = (len(years) > 1 and
-                              (not self.available_years or
-                               set(self.available_years).issubset(set(years))))
+        is_full_year_range = (len(years) > 1 and bool(self.available_years) and
+                              set(self.available_years).issubset(set(years)))
         is_contiguous = (len(years) > 1 and all(y.isdigit() for y in years) and
                          int(years[-1]) - int(years[0]) + 1 == len(years))
 
@@ -1299,14 +1300,15 @@ class CdcWonderMortalityDownloader:
                 if not _tsv_has_data_rows(bucket_tsv):
                     logging.info(
                         "Age bucket %s (%s) for slice=%s state=%s year=%s "
-                        "returned 0 county observation rows; skipping empty "
-                        "chunk.",
+                        "returned 0 county observation rows; recording "
+                        "empty-bucket marker.",
                         bucket_label,
                         age_codes,
                         slice_name,
                         state_name,
                         single_year,
                     )
+                    results.append((f"{single_year}_{bucket_label}", ""))
                     continue
                 results.append((f"{single_year}_{bucket_label}", bucket_tsv))
             idx += 1
@@ -1328,6 +1330,21 @@ def _get_state_slice_csv_files(
         rf"^{re.escape(prefix)}(?:_\d{{4}}(?:_\d{{4}}|_a\d+)?)?\.csv$")
     return sorted(
         p for p in base_dir.glob(f"{prefix}*.csv") if pattern.match(p.name))
+
+
+def _get_state_slice_empty_marker_files(
+    output_dir: str,
+    slice_name: str,
+    state_fips: str,
+) -> List[Path]:
+    """Returns verified empty age-bucket markers for (slice_name, state_fips)."""
+    base_dir = Path(output_dir)
+    if not base_dir.exists():
+        return []
+    prefix = f"cdc_mortality_{slice_name}_{state_fips}"
+    pattern = re.compile(rf"^{re.escape(prefix)}_\d{{4}}_a\d+\.empty$")
+    return sorted(
+        p for p in base_dir.glob(f"{prefix}*.empty") if pattern.match(p.name))
 
 
 def _find_year_col_idx(header: Sequence[str]) -> int:
@@ -1504,6 +1521,16 @@ def _purge_stale_state_slice_files(
                 continue
         stale_file.unlink()
 
+    for stale_marker in _get_state_slice_empty_marker_files(
+            output_dir, slice_name, state_fips):
+        if stale_marker.name in protected:
+            continue
+        if not purge_all and year_set:
+            yr_match = re.search(r"_(\d{4})_a\d+\.empty$", stale_marker.name)
+            if yr_match and yr_match.group(1) not in year_set:
+                continue
+        stale_marker.unlink()
+
 
 def is_state_slice_downloaded(
     output_dir: str,
@@ -1513,7 +1540,9 @@ def is_state_slice_downloaded(
 ) -> bool:
     """Checks if valid CSV files exist covering all requested years."""
     matches = _get_state_slice_csv_files(output_dir, slice_name, state_fips)
-    if not matches:
+    empty_markers = _get_state_slice_empty_marker_files(output_dir, slice_name,
+                                                        state_fips)
+    if not matches and not empty_markers:
         return False
 
     single_file = Path(
@@ -1529,11 +1558,12 @@ def is_state_slice_downloaded(
 
     chunk_files = [f for f in matches if f.name != single_file.name]
     if not years:
-        return bool(single_file_years) or any(
-            _has_data_rows(f) for f in chunk_files)
+        return (bool(single_file_years) or
+                any(_has_data_rows(f) for f in chunk_files) or
+                bool(empty_markers))
 
     # Detect duplicate overlap between combined <prefix>.csv and year chunks.
-    if single_file_years and chunk_files:
+    if single_file_years and (chunk_files or empty_markers):
         for path in chunk_files:
             range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", path.name)
             yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.csv$", path.name)
@@ -1545,6 +1575,10 @@ def is_state_slice_downloaded(
                         for yr in range(s_yr, e_yr + 1)):
                     return False
             elif yr_match and yr_match.group(1) in single_file_years:
+                return False
+        for marker in empty_markers:
+            yr_match = re.search(r"_(\d{4})_a\d+\.empty$", marker.name)
+            if yr_match and yr_match.group(1) in single_file_years:
                 return False
 
     for year in years:
@@ -1570,6 +1604,12 @@ def is_state_slice_downloaded(
                 if start_yr <= int(year) <= end_yr:
                     year_covered = True
                     break
+        if not year_covered:
+            for marker in empty_markers:
+                age_match = re.search(rf"_{re.escape(year)}_(a\d+)\.empty$",
+                                      marker.name)
+                if age_match:
+                    age_buckets_found.add(age_match.group(1))
         if not year_covered and REQUIRED_AGE_BUCKET_LABELS.issubset(
                 age_buckets_found):
             year_covered = True
@@ -1658,6 +1698,17 @@ def download_live_mortality_data(
             # Stage and validate every chunk to .tmp before publishing any file
             # or removing previously valid CSVs for this (slice, state).
             for chunk_label, tsv_data in results:
+                is_empty_age_bucket = (tsv_data == "" and bool(
+                    re.match(r"^\d{4}_a\d+$", chunk_label)))
+                if is_empty_age_bucket:
+                    filename = (f"cdc_mortality_{slice_name}_{state_fips}_"
+                                f"{chunk_label}.empty")
+                    final_path = Path(output_dir) / filename
+                    temp_path = Path(f"{final_path}.tmp")
+                    temp_path.write_text("verified_empty_age_bucket\n",
+                                         encoding="utf-8")
+                    staged_chunks.append((temp_path, final_path, 0))
+                    continue
                 if chunk_label == "all":
                     filename = f"cdc_mortality_{slice_name}_{state_fips}.csv"
                 else:
@@ -1673,9 +1724,15 @@ def download_live_mortality_data(
             for temp_path, final_path, rows in staged_chunks:
                 os.replace(temp_path, final_path)
                 published_names.add(final_path.name)
-                total_files += 1
-                total_rows += rows
-                logging.info("Saved %s (%d data rows).", final_path.name, rows)
+                if final_path.suffix == ".empty":
+                    logging.info(
+                        "Recorded verified empty age-bucket marker %s.",
+                        final_path.name)
+                else:
+                    total_files += 1
+                    total_rows += rows
+                    logging.info("Saved %s (%d data rows).", final_path.name,
+                                 rows)
 
             # Remove or prune superseded files for this exact (slice, state)
             # only after all new chunks have been published; propagate OSError

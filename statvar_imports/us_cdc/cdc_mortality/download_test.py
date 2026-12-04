@@ -599,7 +599,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         res_ok2 = mock.MagicMock(
             status_code=200,
             headers={},
-            text='<form id="wonderform" action="/d158;jsessionid=OK"></form>',
+            text=('<form id="wonderform" action="/d158;jsessionid=OK">'
+                  '<select name="F_D158.V1">'
+                  '<option value="2024">2024</option></select></form>'),
         )
         mock_session.get.side_effect = [res_429, res_ok1]
         mock_session.post.return_value = res_ok2
@@ -685,6 +687,7 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         dl = download.CdcWonderMortalityDownloader(delay=0.0)
         dl.action_url = "https://wonder.cdc.gov/controller/datarequest/D158"
         dl.base_post_data = [("B_1", "x")]
+        dl.available_years = ["2018", "2019", "2020", "2024"]
 
         res_403 = mock.MagicMock(status_code=403, headers={}, text="Expired")
         res_200 = mock.MagicMock(
@@ -811,7 +814,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         dl = download.CdcWonderMortalityDownloader(delay=0.0)
         results = dl.download_state_slice("icd_age_sex", "48", ["2024"])
         self.assertEqual([label for label, _ in results],
-                         ["2024_a2", "2024_a3", "2024_a4"])
+                         ["2024_a1", "2024_a2", "2024_a3", "2024_a4"])
+        self.assertEqual(results[0], ("2024_a1", ""))
+        self.assertTrue(all(tsv for _, tsv in results[1:]))
         mock_init.assert_called_once()
 
     def test_is_state_slice_downloaded_requires_all_age_buckets(self):
@@ -838,6 +843,134 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                                                    "icd_age_sex",
                                                    "48",
                                                    years=["2024"]))
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader,
+                       "download_state_slice")
+    def test_empty_age_bucket_marker_satisfies_skip_existing_and_purges(
+            self, mock_dl_slice, mock_init, mock_sleep):
+        del mock_sleep
+        mock_init.side_effect = lambda *a, **kw: None
+        with tempfile.TemporaryDirectory() as temp_dir:
+            mock_dl_slice.return_value = [
+                ("2024_a1", ""),
+                ("2024_a2",
+                 "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t48001\t10\n"),
+                ("2024_a3",
+                 "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t48001\t20\n"),
+                ("2024_a4",
+                 "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t48001\t30\n"),
+            ]
+            download.download_live_mortality_data(
+                states=["48"],
+                slices=["icd_age_sex"],
+                years=["2024"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=True,
+            )
+            a1_marker = (Path(temp_dir) /
+                         "cdc_mortality_icd_age_sex_48_2024_a1.empty")
+            a1_csv = (Path(temp_dir) /
+                      "cdc_mortality_icd_age_sex_48_2024_a1.csv")
+            self.assertTrue(a1_marker.exists())
+            self.assertFalse(a1_csv.exists())
+            self.assertTrue(
+                download.is_state_slice_downloaded(temp_dir,
+                                                   "icd_age_sex",
+                                                   "48",
+                                                   years=["2024"]))
+
+            # Resumed run skips without re-querying WONDER.
+            mock_dl_slice.reset_mock()
+            download.download_live_mortality_data(
+                states=["48"],
+                slices=["icd_age_sex"],
+                years=["2024"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=True,
+            )
+            mock_dl_slice.assert_not_called()
+
+            # Refreshing 2024 with a full single-year CSV purges stale .empty.
+            mock_dl_slice.return_value = [(
+                "2024",
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t48001\t60\n",
+            )]
+            download.download_live_mortality_data(
+                states=["48"],
+                slices=["icd_age_sex"],
+                years=["2024"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=False,
+            )
+            self.assertFalse(a1_marker.exists())
+            self.assertTrue((Path(temp_dir) /
+                             "cdc_mortality_icd_age_sex_48_2024.csv").exists())
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.requests, "Session")
+    def test_init_session_raises_when_available_years_missing(
+            self, mock_session_cls, mock_sleep):
+        mock_session = mock.MagicMock()
+        mock_session_cls.return_value = mock_session
+        res1 = mock.MagicMock(
+            status_code=200,
+            headers={},
+            text=('<form id="wonderform" action="/d158">'
+                  '<input name="stage" value="about"/></form>'),
+        )
+        res2 = mock.MagicMock(
+            status_code=200,
+            headers={},
+            text='<form id="wonderform" action="/d158;jsessionid=NOYRS"></form>',
+        )
+        mock_session.get.return_value = res1
+        mock_session.post.return_value = res2
+
+        dl = download.CdcWonderMortalityDownloader()
+        with self.assertRaises(ValueError):
+            dl.init_session(max_attempts=3)
+        self.assertEqual(mock_session.get.call_count, 1)
+        mock_sleep.assert_not_called()
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_empty_available_years_does_not_mislabel_or_purge_prior(
+            self, mock_query, mock_init, mock_sleep):
+        del mock_init, mock_sleep
+        mock_query.side_effect = lambda sl, st, yrs, **kw: (
+            "Notes\tYear Code\tCounty Code\tDeaths\n" + "".join(
+                f"\t{y}\t10001\t20\n" for y in yrs))
+        dl = download.CdcWonderMortalityDownloader(delay=0.0)
+        # available_years intentionally empty: partial range must NOT be "all".
+        res_partial = dl.download_state_slice("allcause", "10",
+                                              ["2023", "2024"])
+        self.assertEqual([lbl for lbl, _ in res_partial], ["2023_2024"])
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            prior = Path(temp_dir) / "cdc_mortality_allcause_10_2018_2022.csv"
+            prior_content = (
+                "Notes,Year Code,County Code,Deaths\n,2018,10001,11\n")
+            prior.write_text(prior_content, encoding="utf-8")
+            download.download_live_mortality_data(
+                states=["10"],
+                slices=["allcause"],
+                years=["2023", "2024"],
+                output_dir=temp_dir,
+                delay=0.0,
+                skip_existing=False,
+            )
+            # Prior 2018-2022 CSV must remain intact (purge_all must be False).
+            self.assertTrue(prior.exists())
+            self.assertEqual(prior.read_text(encoding="utf-8"), prior_content)
+            self.assertTrue(
+                (Path(temp_dir) /
+                 "cdc_mortality_allcause_10_2023_2024.csv").exists())
 
     @mock.patch.object(download.time, "sleep")
     @mock.patch.object(download.requests, "Session")
