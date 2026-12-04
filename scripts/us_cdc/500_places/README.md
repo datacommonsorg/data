@@ -59,22 +59,22 @@ Example:
         "release_year": 2022,
         "parameter": [
             {
-                "URL": "https://data.cdc.gov/api/views/duw2-7jbt/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/duw2-7jbt/export.csv",
                 "FILE_TYPE": "County",
                 "FILE_NAME": "county_raw_data_2022.csv"
             },
             {
-                "URL": "https://data.cdc.gov/api/views/epbn-9bv3/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/epbn-9bv3/export.csv",
                 "FILE_TYPE": "City",
                 "FILE_NAME": "city_raw_data_2022.csv"
             },
             {
-                "URL": "https://data.cdc.gov/api/views/nw2y-v4gm/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/nw2y-v4gm/export.csv",
                 "FILE_TYPE": "CensusTract",
                 "FILE_NAME": "censustract_raw_data_2022.csv"
             },
             {
-                "URL": "https://data.cdc.gov/api/views/gd4x-jyhw/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/gd4x-jyhw/export.csv",
                 "FILE_TYPE": "ZipCode",
                 "FILE_NAME": "zipcode_raw_data_2022.csv"
             }
