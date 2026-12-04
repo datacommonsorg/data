@@ -93,7 +93,6 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 
 Merged with the repository defaults (`DELETED_RECORDS_PERCENT <= 0.1%`, `EMPTY_IMPORT_CHECK`, `MISSING_REFS_COUNT == 0`, `LINT_ERROR_COUNT == 0`), `validation_config.json` enforces:
 
-- `check_max_date_consistent` (`MAX_DATE_CONSISTENT`): All 114 StatVars share the same latest release year.
 - `check_max_date_freshness` (`SQL_VALIDATOR`): Every StatVar has `CAST(MaxDate AS INTEGER) >= CASE WHEN MONTH(CURRENT_DATE) < 6 THEN YEAR(CURRENT_DATE) - 3 ELSE YEAR(CURRENT_DATE) - 2 END` (allowing the pre-spring Jan–May window before NCES's annual release, and enforcing a 2-year lag from June onward).
 - `check_min_date_historical_coverage` (`SQL_VALIDATOR`): Every StatVar has `CAST(MinDate AS INTEGER) <= 2012`.
 - `check_statvar_count` (`SQL_VALIDATOR`): Exactly `114` distinct StatVars are present.
@@ -124,4 +123,4 @@ Merged with the repository defaults (`DELETED_RECORDS_PERCENT <= 0.1%`, `EMPTY_I
 ## Refresh & Migration Procedure
 
 - **Scheduled refresh**: Runs monthly (`0 6 1 * *`) via Cloud Batch (`manifest.json`), automatically discovering and ingesting newly published NCES ACS-ED 5-year releases (typically released annually in spring).
-- **Google3 cutover**: Once merged and the first automated Cloud Batch run completes and passes validation/differ checks in GCS, update `//depot/google3/datacommons/import/mcf/manifest/us_census/ACSED5YrSurvey.textproto` to point `mcf_url` from legacy CNS `/cns/jv-d/home/datcom/v3_resolved_mcf/acs_ed/stat_pop/` to `auto_refresh: true` / the new GCS auto-refresh output path.
+- **Google3 cutover**: Once merged and the first automated Cloud Batch run completes and passes validation/differ checks in GCS, update `//depot/google3/datacommons/import/mcf/manifest/us_census/ACSED5YrSurvey.textproto` to set `import_groups: "auto2w"`, `automated_mcf_generation_by: "auto2w"`, `table.download_config.src_latest_version_file` (pointing to `/bigstore/datcom-prod-imports/statvar_imports/us_census/acsed_5yr_survey/ACSED5YrSurvey/latest_version.txt`), and `metadata_mcf_url`, while keeping the CNS `mcf_url` and `table` paths (per `dc_manifest.proto`).
