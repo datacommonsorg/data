@@ -95,7 +95,7 @@ In addition to the global defaults in `tools/import_validation/validation_config
 - `check_active_statvar_coverage_and_freshness`: Verifies `COUNT(DISTINCT StatVar) >= 2700`, `0` redundant `Count_Person*` denominator StatVars, `>= 2500` fresh StatVars within a 3-year publication lag, exact `2021` start boundary, and latest year within the 3-year lag window.
 - `check_core_active_statvars_freshness`: Verifies all `27` core active mortality and `CrudeRate` StatVars (including legacy `GR113` `Count_Death_*` and `AIDS` overrides) start at `2021` and remain within the 3-year publication lag window.
 - `check_major_causes_county_place_coverage`: Verifies 5 major underlying causes (`Count_Death_Neoplasms`, `Count_Death_DiseasesOfTheCirculatorySystem`, `Count_MortalityEvent_DiseasesOfHeart`, `Count_MortalityEvent_CerebrovascularDiseases`, `Count_MortalityEvent_ChronicLowerRespiratoryDiseases`) maintain broad US county coverage (`>= 2,000` places each).
-- `check_state_age_crude_rate_completeness`: Verifies senior Heart Disease state-by-age `CrudeRate` StatVars cover all `51` states + DC + `country/USA` (`52` places) across every active year (`NumObservations >= 50 * num_years`), preventing `F_D158.V9` state-batch denominator loss.
+- `check_state_age_crude_rate_completeness`: Verifies senior Heart Disease state-by-age `CrudeRate` StatVars cover all `50` states + DC + `country/USA` (`52` places) across every active year (`NumObservations >= 50 * num_years`), preventing `F_D158.V9` state-batch denominator loss.
 
 ---
 
