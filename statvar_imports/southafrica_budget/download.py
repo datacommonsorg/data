@@ -33,9 +33,11 @@ Preprocessing rules (applied structurally, independent of calendar year):
      ``expenditurebytype_TransfersAndSubsidies``.
   5. Drop non-data section banners (verifying ``r'000`` scale markers on
      ``rthousand`` and rejecting non-zero values or non-empty column 2 on
-     section banners) and normalize misplaced column-0 ``totalexpenditure``
-     data rows into column 1 (``TotalExpenditureTest``) so
-     ``measuredProperty: expenditure`` applies.
+     section banners), move misplaced column-0 ``totalexpenditure`` data rows
+     into column 1 as ``totalexpenditure`` (preserving the 16 live production
+     Tshwane 2023 ``Count_EconomicActivity*`` StatVars), and tag Buffalo City
+     2018 ``LicencesAndPermits`` as ``legacy_buffalo2018_LicenceAndPermit``
+     (preserving its 11 live production singular ``LicenceAndPermit`` StatVars).
 """
 
 import csv
@@ -442,15 +444,17 @@ def transform_csv_rows(
                 continue
             elif col0_lower == 'totalexpenditure':
                 # Tshwane 2023 places Total Expenditure data in col0 with an
-                # empty col1; normalize it into col1 while staying in the
-                # expenditure section so subsequent capital transfer rows retain
-                # their context.
+                # empty col1; move it into col1 as 'totalexpenditure' (matching
+                # its PVMap entry with measuredProperty: count) to retain all 16
+                # live production Count_EconomicActivity* StatVars for backward
+                # compatibility, while staying in the expenditure section so
+                # subsequent capital transfer rows retain their context.
                 _check_exchange_boundary_closed()
                 has_values = any(cell != '' for cell in data_cells)
                 current_section = 'expenditurebytype'
                 if has_values:
                     row[0] = ''
-                    row[1] = col1 or 'TotalExpenditureTest'
+                    row[1] = col1 or 'totalexpenditure'
                 else:
                     continue
             else:
@@ -458,6 +462,7 @@ def transform_csv_rows(
                     f'Unrecognized section/column-1 label {col0!r} at line '
                     f'{line_num} in {label}')
         elif col1:
+            row_year = (row[-1] or year) if has_year_col else year
             if current_section == 'revenuebysource':
                 saw_revenue_rows = True
                 if exchange_layout:
@@ -473,6 +478,13 @@ def transform_csv_rows(
                     row[1] = f'{prefix}{col1}'
                 elif col1_lower == 'transfersandsubsidies':
                     row[1] = 'revenuebysource_TransfersAndSubsidies'
+                elif (col1_lower == 'licencesandpermits' and
+                      header[1].lower() == 'buffalo' and row_year == '2018'):
+                    # Retain Buffalo City 2018's legacy singular
+                    # LicenceAndPermit StatVars (11 live prod DCIDs) for
+                    # backward compatibility; all other years/metros use plural
+                    # LicencesAndPermit.
+                    row[1] = 'legacy_buffalo2018_LicenceAndPermit'
             elif current_section == 'expenditurebytype':
                 if col1_lower == 'transfersandsubsidies':
                     row[1] = 'expenditurebytype_TransfersAndSubsidies'

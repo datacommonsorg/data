@@ -226,7 +226,7 @@ class DownloadTest(unittest.TestCase):
                                                   '2023',
                                                   source_label='Tshwane/2023')
         self.assertEqual(transformed[4],
-                         ['', 'TotalExpenditureTest', '30', '30', '2023'])
+                         ['', 'totalexpenditure', '30', '30', '2023'])
         self.assertEqual(transformed[5][1], 'TransfersAndSubsidiesCapital')
         self.assertEqual(transformed[6][1],
                          'TransfersAndSubsidiesCapitalInKindAll')
@@ -243,6 +243,39 @@ class DownloadTest(unittest.TestCase):
         transformed_both = download.transform_csv_rows(both_set, '2023')
         self.assertEqual(transformed_both[1],
                          ['', 'TotalExpenditureTest', '30', '30', '2023'])
+
+    def test_transform_buffalo_2018_legacy_licence_and_permit(self):
+        buffalo_rows = [
+            ['description', 'Buffalo', 'Finance', 'Total'],
+            ['revenuebysource', '', '', ''],
+            ['', 'LicencesAndPermits', '10', '10'],
+        ]
+        # Buffalo 2018 retains its legacy singular LicenceAndPermit key.
+        b2018 = download.transform_csv_rows(buffalo_rows,
+                                            '2018',
+                                            source_label='Buffalo City/2018')
+        self.assertEqual(
+            b2018[1],
+            ['', 'legacy_buffalo2018_LicenceAndPermit', '10', '10', '2018'])
+
+        # Buffalo 2019 keeps standard plural LicencesAndPermits.
+        b2019 = download.transform_csv_rows(buffalo_rows,
+                                            '2019',
+                                            source_label='Buffalo City/2019')
+        self.assertEqual(b2019[1],
+                         ['', 'LicencesAndPermits', '10', '10', '2019'])
+
+        # Other metros in 2018 keep standard plural LicencesAndPermits.
+        ct_rows = [
+            ['description', 'Cape Town', 'Finance', 'Total'],
+            ['revenuebysource', '', '', ''],
+            ['', 'LicencesAndPermits', '10', '10'],
+        ]
+        ct2018 = download.transform_csv_rows(ct_rows,
+                                             '2018',
+                                             source_label='Cape Town/2018')
+        self.assertEqual(ct2018[1],
+                         ['', 'LicencesAndPermits', '10', '10', '2018'])
 
     def test_transform_has_year_col_normalizes_and_validates(self):
         rows = [

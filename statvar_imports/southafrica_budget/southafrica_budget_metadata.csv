@@ -4,4 +4,5 @@ description,Revenue and expenditure budget of South Africa at metropolitan munic
 release_frequency,P1Y
 header_rows,1
 output_columns,"observationAbout,observationDate,value,variableMeasured"
+generate_statvar_name,True
 spell_allow_words,"durban,ekurhuleni,ethekwini,joburg,mandela,mangaung,metrobus,naledi,soutpan,ushaka"
