@@ -230,9 +230,9 @@ From the repository root (`data/`):
 
 ## Verification Summary (Initial Migration Run)
 
-- **Cloud Batch Job**: `indianhm-balit-20261203-083205` (`datcom-infosys-dev`,
+- **Cloud Batch Job**: `indianhm-balit-20261204-045934` (`datcom-infosys-dev`,
   `us-central1`, bucket `datcom-import-test`, staging version
-  `2026_12_03T00_35_36_681812_08_00`). Runnable 0 (executor + `genmcf`) exited
+  `2026_12_03T21_02_15_772828_08_00`). Runnable 0 (executor + `genmcf`) exited
   `0`; Runnable 1 (BQ differ + validator) completed with `status=VALIDATION`
   solely on the intentional one-time `check_deleted_records_percent` migration
   flag below.
