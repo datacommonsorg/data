@@ -19,13 +19,16 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
 import pandas as pd
 
 _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_PATH not in sys.path:
-    sys.path.append(_SCRIPT_PATH)
-
-import process
+try:
+    from . import process
+except ImportError:
+    if _SCRIPT_PATH not in sys.path:
+        sys.path.append(_SCRIPT_PATH)
+    import process
 
 _ALL_MEASURES_HEADER = ('\t'.join([
     'Births',
