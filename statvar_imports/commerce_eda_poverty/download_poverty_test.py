@@ -20,8 +20,12 @@ import tempfile
 import unittest
 from unittest import mock
 from urllib import parse
+from xml.etree import ElementTree as ET
+import zipfile
+import zlib
 
 import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
 import pandas as pd
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -539,6 +543,76 @@ class TestDownloadPoverty(unittest.TestCase):
             self.assertIn(".xls", str(ctx.exception))
             self.assertFalse(os.path.exists(dst_xlsx))
             self.assertFalse(os.path.exists(dst_csv))
+
+    def test_download_poverty_dataset_non_xlsx_zip_triggers_mirror_failover(
+        self,):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            dst_xlsx = os.path.join(tmpdir, "EDA_FY23_PPCs.xlsx")
+            dst_csv = os.path.join(tmpdir, "Poverty.csv")
+            excel_bytes = _create_mock_eda_workbook()
+
+            non_xlsx_buf = io.BytesIO()
+            with zipfile.ZipFile(non_xlsx_buf, "w") as zf:
+                zf.writestr("not_a_workbook.txt", "hello")
+            non_xlsx_zip = non_xlsx_buf.getvalue()
+            self.assertTrue(non_xlsx_zip.startswith(b"PK\x03\x04"))
+
+            def mock_get(url, **kwargs):
+                if parse.urlparse(url).netloc == "www.eda.gov":
+                    return _make_response(content=non_xlsx_zip, status_code=200)
+                return _make_response(content=excel_bytes, status_code=200)
+
+            with mock.patch("requests.Session.get", side_effect=mock_get):
+                res = download_poverty_dataset(
+                    source_url=EDA_PPC_XLSX_URL,
+                    mirror_url=EDA_PPC_MIRROR_URL,
+                    output_xlsx_path=dst_xlsx,
+                    output_csv_path=dst_csv,
+                    max_retries=1,
+                )
+
+            self.assertEqual(res, dst_csv)
+            df = pd.read_csv(dst_csv, skiprows=2, dtype=str)
+            self.assertEqual(len(df), 3)
+
+    def test_extract_sheet_to_csv_parse_errors_raise_value_error(self):
+        parse_errors = [
+            InvalidFileException("unsupported format"),
+            ET.ParseError("malformed xml"),
+            zlib.error("corrupt deflate stream"),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for idx, err in enumerate(parse_errors):
+                csv_path = os.path.join(tmpdir, f"out_{idx}.csv")
+                with mock.patch(
+                        "openpyxl.load_workbook",
+                        side_effect=err,
+                ), self.assertRaises(ValueError) as ctx:
+                    extract_sheet_to_csv(b"PK\x03\x04dummy", csv_path)
+                self.assertIn("in-memory bytes", str(ctx.exception))
+                self.assertFalse(os.path.exists(csv_path))
+
+    def test_extract_sheet_to_csv_missing_expected_worksheet_raises(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            xlsx_path = os.path.join(tmpdir, "readme_only.xlsx")
+            csv_path = os.path.join(tmpdir, "out.csv")
+            wb = openpyxl.Workbook()
+            try:
+                ws = wb.active
+                ws.title = "EDA Read Me"
+                ws.append(["Notes only"])
+                wb.create_sheet(title="Appendix")
+                wb.save(xlsx_path)
+            finally:
+                wb.close()
+
+            with self.assertRaises(ValueError) as ctx:
+                extract_sheet_to_csv(xlsx_path, csv_path)
+
+            self.assertIn("Underlying_Data", str(ctx.exception))
+            self.assertIn("EDA Read Me", str(ctx.exception))
+            self.assertIn("Appendix", str(ctx.exception))
+            self.assertFalse(os.path.exists(csv_path))
 
 
 if __name__ == "__main__":
