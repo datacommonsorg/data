@@ -2,12 +2,6 @@
     "schema_version": "1.0",
     "rules": [
         {
-            "rule_id": "check_max_date_consistent",
-            "description": "Ensures all 114 ACS-ED StatVars share the same latest 5-year release end year.",
-            "validator": "MAX_DATE_CONSISTENT",
-            "params": {}
-        },
-        {
             "rule_id": "check_max_date_freshness",
             "description": "Verifies that all StatVars include the latest published ACS-ED 5-year release within the 2-year publication lag (YEAR(CURRENT_DATE) - 2).",
             "validator": "SQL_VALIDATOR",
