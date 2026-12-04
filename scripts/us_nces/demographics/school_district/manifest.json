@@ -23,6 +23,9 @@
             ],
             "cron_schedule": "0 8 * * 1",
             "validation_config_file": "validation_config_place.json",
+            "config_override": {
+                "skip_delete_data": true
+            },
             "resource_limits": {
                 "cpu": 32,
                 "memory": 512,

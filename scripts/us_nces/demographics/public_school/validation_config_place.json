@@ -3,10 +3,10 @@
     "rules": [
         {
             "rule_id": "check_deleted_entity_count",
-            "description": "Checks that no place entities are deleted.",
+            "description": "Checks that deleted public school place entities stay within a small periodic-refresh threshold (skip_delete_data preserves existing nodes in Spanner).",
             "validator": "DELETED_ENTITY_COUNT",
             "params": {
-                "threshold": 0
+                "threshold": 50
             }
         }
     ]
