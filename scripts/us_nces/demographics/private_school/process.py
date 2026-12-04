@@ -65,18 +65,22 @@ from config import TMCF_FILE_NAME
 from config import TMCF_FILE_PLACE
 
 FLAGS = flags.FLAGS
-flags.DEFINE_enum(
-    'mode',
-    'all',
-    ['all', 'place', 'stats'],
-    'Execution mode: "place" for place entities only, "stats" for demographic'
-    ' observations only, "all" for both.',
-)
-flags.DEFINE_string(
-    "input_path",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "gcs_folder"),
-    "Path to directory containing input_files folder.",
-)
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_enum(
+        'mode',
+        'all',
+        ['all', 'place', 'stats'],
+        'Execution mode: "place" for place entities only, "stats" for'
+        ' demographic observations only, "all" for both.',
+    )
+    flags.DEFINE_string(
+        "input_path",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "gcs_folder"),
+        "Path to directory containing input_files folder.",
+    )
 
 
 class NCESPrivateSchool(USEducation):
@@ -545,4 +549,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

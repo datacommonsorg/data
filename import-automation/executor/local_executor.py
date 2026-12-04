@@ -14,19 +14,9 @@
 """
 Local import executor. Run '. run_local_executor.sh --help' for usage.
 
-The local executor downloads the main branch of a repository and produces
-the data files of an import specified by its absolute import name of the form
-<path to the directory containing the manifest>:<import name>.
-
-username and access_token are used for authentication with GitHub to access
-private repositories and get higher rate limits. They need to be both absent or
-provided. See
-https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token
-for how to create access tokens.
-
-owner_username and repo_name uniquely identify a repository. E.g., in
-'https://github.com/datacommonsorg/data', 'datacommonsorg' is the owner_username
-and 'data' is the repo_name.
+The local executor runs an import from a local checkout of the repository and
+produces the data files of an import specified by its absolute import name of
+the form <path to the directory containing the manifest>:<import name>.
 """
 
 import dataclasses
@@ -39,50 +29,37 @@ from app import configs
 from app.executor import import_executor
 from app.executor import import_target
 from app.service import file_uploader
-from app.service import github_api
 
 _IMPORT_NAME_FORM = '''
 <path to the directory containing the manifest>:<import name>
 '''.strip()
 
-FLAGS = flags.FLAGS
-flags.DEFINE_string(
-    name='import_name',
-    default=None,
-    help=('Absolute import name of the import to execute of the form '
-          f'{_IMPORT_NAME_FORM}.'),
-    short_name='i')
-flags.DEFINE_string(name='output_dir',
-                    default='.',
-                    help='Path to the output directory.',
-                    short_name='o')
-flags.DEFINE_string(name='repo_name',
-                    default='data',
-                    help='Name of the GitHub repository containing the import.',
-                    short_name='r')
-flags.DEFINE_string(
-    name='owner_username',
-    default='datacommonsorg',
-    help=('GitHub username of the owner of the GitHub repository '
-          'containing the import.'),
-    short_name='u')
-flags.DEFINE_string(name='username',
-                    default='',
-                    help='GitHub username for authentication.',
-                    short_name='n')
-flags.DEFINE_string(name='access_token',
-                    default='',
-                    help='GitHub access token for authentication.',
-                    short_name='t')
+_DEFAULT_REPO_DIR = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-flags.mark_flag_as_required('import_name')
-flags.register_validator('import_name',
-                         import_target.is_absolute_import_name,
-                         message=('--import_name must be of the form '
-                                  f'{_IMPORT_NAME_FORM}.'))
-flags.DEFINE_string('config_override', "config_override_test.json",
-                    'Config file with overridden parameters.')
-flags.DEFINE_string('repo_dir', None, 'Local repo directory.')
+FLAGS = flags.FLAGS
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        name='import_name',
+        default=None,
+        help=('Absolute import name of the import to execute of the form '
+              f'{_IMPORT_NAME_FORM}.'),
+        short_name='i')
+    flags.DEFINE_string(name='output_dir',
+                        default='.',
+                        help='Path to the output directory.',
+                        short_name='o')
+    flags.mark_flag_as_required('import_name')
+    flags.register_validator('import_name',
+                             import_target.is_absolute_import_name,
+                             message=('--import_name must be of the form '
+                                      f'{_IMPORT_NAME_FORM}.'))
+    flags.DEFINE_string('config_override', "config_override_test.json",
+                        'Config file with overridden parameters.')
+    flags.DEFINE_string('repo_dir', _DEFAULT_REPO_DIR, 'Local repo directory.')
 
 
 def _override_configs(filename: str,
@@ -98,17 +75,10 @@ def _override_configs(filename: str,
 
 def main(_):
     """Runs the local executor."""
-    config = configs.ExecutorConfig(
-        github_repo_name=FLAGS.repo_name,
-        github_repo_owner_username=FLAGS.owner_username,
-        github_auth_username=FLAGS.username,
-        github_auth_access_token=FLAGS.access_token,
-        user_script_env=os.environ)
+    config = configs.ExecutorConfig(user_script_env=os.environ)
     config = _override_configs(FLAGS.config_override, config)
     executor = import_executor.ImportExecutor(
         uploader=file_uploader.LocalFileUploader(output_dir=FLAGS.output_dir),
-        github=github_api.GitHubRepoAPI(config.github_repo_owner_username,
-                                        config.github_repo_name),
         config=config,
         local_repo_dir=FLAGS.repo_dir)
     results = executor.execute_imports_on_update(FLAGS.import_name)
@@ -116,4 +86,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

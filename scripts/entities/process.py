@@ -13,8 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 '''
-Import script to handle schema/place node files on GCS.
-Currently, it only checks the existince of the files on GCS.
+Import script to handle entity node files (Schema, Place, Provenance, Event) on GCS.
+Converts manifest .textproto files to .mcf for Provenance imports and generates
+provisional nodes for other entity types.
 '''
 
 import os
@@ -30,20 +31,32 @@ script_dir = os.path.abspath(
                  'executor', 'scripts'))
 sys.path.append(script_dir)
 import generate_provisional_nodes
+import manifest_to_mcf
 
 FLAGS = flags.FLAGS
-flags.DEFINE_string("entity", "", "Entity type (Schema/Place).")
-flags.DEFINE_string("version", "", "Import version.")
-flags.DEFINE_string(
-    "output_dir", "",
-    "Directory to write output files (default: directory containing manifest.json)."
-)
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string("entity", "",
+                        "Entity type (Schema/Place/Provenance/Event).")
+    flags.DEFINE_string("version", "", "Import version.")
+    flags.DEFINE_string(
+        "output_dir", "",
+        "Directory to write output files (default: directory containing manifest.json)."
+    )
 
 
 def process(entity_type: str, version: str, output_dir: str = ""):
     logging.info(f'Processing import {entity_type} for version {version}')
     local_path = os.path.abspath(
         os.path.join(os.path.dirname(__file__), entity_type, version))
+
+    if entity_type == 'Provenance':
+        logging.info(
+            f'Converting manifest textproto files to MCF in {local_path}')
+        manifest_to_mcf.process_directory(local_path)
+        return 0
 
     # Default output directory to the folder containing manifest.json (os.path.dirname(__file__))
     if not output_dir:
@@ -64,4 +77,5 @@ def main(_):
 
 
 if __name__ == "__main__":
+    _define_flags()
     app.run(main)

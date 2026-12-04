@@ -145,12 +145,22 @@ def _PV_FORMAT(pv):
     return f'"{t[0]}": "dcs:{val}"'
 
 
-# pylint:disable=unnecessary-lambda-assignment
-_UPDATE_MEASUREMENT_DENO = lambda prop: _DENOMINATOR_PROP.get(prop, prop)
-_UPDATE_POPULATION_TYPE = lambda prop: _POPULATION_PROP.get(prop, "Student")
-_UPDATE_GRADE_LEVEL = lambda prop: _SCHOOL_GRADE_PROP.get(prop, prop)
-SV_NODE_FORMAT = lambda prop_val: f'Node: dcid:{prop_val}'
-# pylint:enable=unnecessary-lambda-assignment
+def _UPDATE_MEASUREMENT_DENO(prop):
+    return _DENOMINATOR_PROP.get(prop, prop)
+
+
+def _UPDATE_POPULATION_TYPE(prop):
+    return _POPULATION_PROP.get(prop, "Student")
+
+
+def _UPDATE_GRADE_LEVEL(prop):
+    return _SCHOOL_GRADE_PROP.get(prop, prop)
+
+
+def SV_NODE_FORMAT(prop_val):
+    return f'Node: dcid:{prop_val}'
+
+
 # Default property for every node.
 DF_DEFAULT_MCF_PROP = [('statType', 'measuredValue', _PV_FORMAT),
                        ('measuredProperty', 'count', _PV_FORMAT),

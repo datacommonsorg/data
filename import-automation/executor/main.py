@@ -31,20 +31,23 @@ from absl import app
 from absl import flags
 from app import configs
 from app.executor import import_executor
+from app.executor import manifest_utils
 from app.executor.import_executor import ImportStage
 from app.executor.import_executor import ImportStatus
-from app.service import email_notifier
 from app.service import file_uploader
-from app.service import github_api
 from google.cloud import secretmanager
 import log_util
 
 _FLAGS = flags.FLAGS
-flags.DEFINE_string('import_name', '', 'Absoluate import name.')
-flags.DEFINE_string('import_config', '{}', 'Import executor configuration.')
-flags.DEFINE_boolean(
-    'enable_cloud_logging', True,
-    'Enable Google Cloud Logging for proper severity levels in GCP.')
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('import_name', '', 'Absoluate import name.')
+    flags.DEFINE_string('import_config', '{}', 'Import executor configuration.')
+    flags.DEFINE_boolean(
+        'enable_cloud_logging', True,
+        'Enable Google Cloud Logging for proper severity levels in GCP.')
 
 
 def _override_configs(import_name: str, import_dir: str,
@@ -85,16 +88,13 @@ def _override_configs(import_name: str, import_dir: str,
 
     manifest_path = os.path.join(config.local_repo_dir, import_dir,
                                  config.manifest_filename)
-    manifest_config = {}
-    with open(manifest_path, "r") as f:
-        logging.info('Overriding config from manifest %s', manifest_path)
-        manifest_config = json.load(f)
-        logging.info(f'Import manifest: {json.dumps(manifest_config)}')
-        for import_spec in manifest_config.get("import_specifications", []):
-            if import_spec.get("import_name") == import_name:
-                config = dataclasses.replace(
-                    config, **import_spec.get("config_override", {}))
-                break
+    logging.info('Overriding config from manifest %s', manifest_path)
+    manifest_config = manifest_utils.parse_manifest(manifest_path)
+    logging.info(f'Import manifest: {json.dumps(manifest_config)}')
+    import_spec = manifest_utils.get_import_spec(manifest_config, import_name)
+    if import_spec:
+        config = dataclasses.replace(config,
+                                     **import_spec.get("config_override", {}))
 
     config = dataclasses.replace(config, **user_config)
     return config
@@ -104,14 +104,12 @@ def run_import_job(absolute_import_name: str, import_config: str):
     """
     Invokes import update workflow.
     """
-    logging.info(
-        f"Running import {absolute_import_name} with config:{import_config}")
+    logging.info(f'Running import {absolute_import_name}')
     start_time = time.time()
     import_dir, import_name = absolute_import_name.split(':', 1)
     base_config = configs.ExecutorConfig()
     config = _override_configs(import_name, import_dir, base_config,
                                import_config)
-    logging.info(f'Import config: {config}')
     if config.use_autopush_dc_api:
         os.environ['DC_API_KEY'] = config.autopush_dc_api_key
         os.environ['DC_API_ROOT'] = 'https://autopush.api.datacommons.org'
@@ -122,14 +120,7 @@ def run_import_job(absolute_import_name: str, import_config: str):
         uploader=file_uploader.GCSFileUploader(
             project_id=config.gcs_project_id,
             bucket_name=config.storage_prod_bucket_name),
-        github=github_api.GitHubRepoAPI(
-            repo_owner_username=config.github_repo_owner_username,
-            repo_name=config.github_repo_name,
-            auth_username=config.github_auth_username,
-            auth_access_token=config.github_auth_access_token),
         config=config,
-        notifier=email_notifier.EmailNotifier(config.email_account,
-                                              config.email_token),
         local_repo_dir=config.local_repo_dir)
     import_executor.log_import_status(import_name, ImportStage.INIT,
                                       ImportStatus.SUCCESS)
@@ -152,4 +143,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
