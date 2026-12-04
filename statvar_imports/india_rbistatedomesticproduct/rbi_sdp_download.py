@@ -348,11 +348,13 @@ def find_handbook_pdf_url(soup: BeautifulSoup, base_url: str) -> str | None:
 
 
 def _validate_excel_bytes(content: bytes, url: str) -> None:
-    """Verifies downloaded bytes match XLSX (ZIP) or legacy XLS signatures."""
+    """Verifies downloaded bytes match the XLSX (ZIP) signature."""
     if not content:
         raise RuntimeError(f'Empty Excel file downloaded from {url}')
-    if not (content.startswith(XLSX_ZIP_SIGNATURE) or
-            content.startswith(XLS_OLE_SIGNATURE)):
+    if content.startswith(XLS_OLE_SIGNATURE):
+        raise ValueError(
+            f'Legacy XLS format is not supported by openpyxl: {url}')
+    if not content.startswith(XLSX_ZIP_SIGNATURE):
         snippet = content[:80].decode('utf-8', errors='replace')
         raise RuntimeError(
             f'Invalid Excel file signature from {url}: got {snippet!r}')
@@ -545,6 +547,8 @@ def fetch_binary_with_fallbacks(
         response = fetch_url(session, url)
         validator(response.content, url)
         return response.content
+    except ValueError:
+        raise
     except Exception as exc:  # pylint: disable=broad-except
         logging.warning(
             'requests download failed/challenged for %s: %s; trying curl_cffi.',
@@ -557,6 +561,8 @@ def fetch_binary_with_fallbacks(
         content = _fetch_via_curl_cffi(url, referer=referer)
         validator(content, url)
         return content
+    except ValueError:
+        raise
     except Exception as exc:  # pylint: disable=broad-except
         logging.warning(
             'curl_cffi download failed/challenged for %s: %s; trying '
@@ -568,6 +574,8 @@ def fetch_binary_with_fallbacks(
 
     try:
         return _fetch_via_selenium(url, referer=referer, validator=validator)
+    except ValueError:
+        raise
     except Exception as exc:  # pylint: disable=broad-except
         errors.append(f'selenium: {exc}')
         raise RuntimeError(f'All download strategies failed for {url}: ' +

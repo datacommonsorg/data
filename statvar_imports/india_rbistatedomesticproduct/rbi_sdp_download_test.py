@@ -485,6 +485,32 @@ class RbiSdpDownloadTest(unittest.TestCase):
         self.assertEqual(result, fake_pdf)
         mock_sel.assert_called_once()
 
+    def test_validate_excel_bytes_rejects_legacy_xls(self):
+        legacy_xls = rbi_sdp_download.XLS_OLE_SIGNATURE + b'legacy-xls-body'
+        with self.assertRaises(ValueError):
+            rbi_sdp_download._validate_excel_bytes(  # pylint: disable=protected-access
+                legacy_xls, 'https://rbidocs.rbi.org.in/table.xls')
+
+    def test_fetch_binary_fails_fast_on_legacy_xls_value_error(self):
+        legacy_xls = rbi_sdp_download.XLS_OLE_SIGNATURE + b'legacy-xls-body'
+        mock_session = mock.MagicMock(spec=requests.Session)
+        mock_session.get.return_value = _make_response(200, legacy_xls)
+        with mock.patch.object(
+                rbi_sdp_download,
+                '_fetch_via_curl_cffi',
+        ) as mock_cffi, mock.patch.object(
+                rbi_sdp_download,
+                '_fetch_via_selenium',
+        ) as mock_sel:
+            with self.assertRaises(ValueError):
+                rbi_sdp_download.fetch_binary_with_fallbacks(
+                    mock_session,
+                    'https://rbidocs.rbi.org.in/table.xls',
+                    validator=rbi_sdp_download._validate_excel_bytes,  # pylint: disable=protected-access
+                )
+        mock_cffi.assert_not_called()
+        mock_sel.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()
