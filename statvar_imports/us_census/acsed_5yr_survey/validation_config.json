@@ -3,11 +3,11 @@
     "rules": [
         {
             "rule_id": "check_max_date_freshness",
-            "description": "Verifies that all StatVars include the latest published ACS-ED 5-year release within the 2-year publication lag (YEAR(CURRENT_DATE) - 2).",
+            "description": "Verifies that all StatVars include the latest published ACS-ED 5-year release, allowing a 3-year lag in Jan-May before the annual spring release and a 2-year lag from June onward.",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, CAST(MaxDate AS INTEGER) AS max_year FROM stats",
-                "condition": "max_year >= YEAR(CURRENT_DATE) - 2"
+                "condition": "max_year >= CASE WHEN MONTH(CURRENT_DATE) < 6 THEN YEAR(CURRENT_DATE) - 3 ELSE YEAR(CURRENT_DATE) - 2 END"
             }
         },
         {

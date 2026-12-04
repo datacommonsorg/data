@@ -94,7 +94,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 Merged with the repository defaults (`DELETED_RECORDS_PERCENT <= 0.1%`, `EMPTY_IMPORT_CHECK`, `MISSING_REFS_COUNT == 0`, `LINT_ERROR_COUNT == 0`), `validation_config.json` enforces:
 
 - `check_max_date_consistent` (`MAX_DATE_CONSISTENT`): All 114 StatVars share the same latest release year.
-- `check_max_date_freshness` (`SQL_VALIDATOR`): Every StatVar has `CAST(MaxDate AS INTEGER) >= YEAR(CURRENT_DATE) - 2` (matching the ACS-ED 5-year publication lag).
+- `check_max_date_freshness` (`SQL_VALIDATOR`): Every StatVar has `CAST(MaxDate AS INTEGER) >= CASE WHEN MONTH(CURRENT_DATE) < 6 THEN YEAR(CURRENT_DATE) - 3 ELSE YEAR(CURRENT_DATE) - 2 END` (allowing the pre-spring Jan–May window before NCES's annual release, and enforcing a 2-year lag from June onward).
 - `check_min_date_historical_coverage` (`SQL_VALIDATOR`): Every StatVar has `CAST(MinDate AS INTEGER) <= 2012`.
 - `check_statvar_count` (`SQL_VALIDATOR`): Exactly `114` distinct StatVars are present.
 - `check_school_district_coverage` (`NUM_PLACES_COUNT`): Every StatVar covers at least `10,000` US school districts.
