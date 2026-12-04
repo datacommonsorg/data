@@ -61,6 +61,7 @@ GCS_STAGING_ROOT = "cdc/UnderlyingCause/mortality_underlying_cause"
 GCS_INPUT_PREFIX = f"{GCS_STAGING_ROOT}/input_files"
 
 WONDER_LANDING_URL = "https://wonder.cdc.gov/ucd-icd10-expanded.html"
+D158_ACTIVE_START_YEAR = 2021  # Frozen 1999-2020 D76 data lives in historic/.
 RATE_LIMIT_COOLDOWN_SECONDS = 1860  # 31-minute CDC WONDER IP block cooldown.
 
 # Mapping of 2-digit FIPS codes to US states and Washington, D.C.
@@ -379,7 +380,7 @@ def parse_year_list(year_str: str) -> List[str]:
     for y in years:
         if not y.isdigit():
             raise ValueError(f"Invalid year token {y!r} in {year_str!r}.")
-    return years
+    return sorted(set(years), key=int)
 
 
 def _has_data_rows(file_path: Path) -> bool:
@@ -847,14 +848,20 @@ class CdcWonderMortalityDownloader:
         if not years:
             raise ValueError(
                 f"No valid years available to download for {slice_spec.name}.")
+        if all(y.isdigit() for y in years):
+            years = sorted(set(years), key=int)
 
         chunk_size = (initial_chunk_years if initial_chunk_years is not None
                       else slice_spec.initial_chunk_years)
         results: List[Tuple[str, str]] = []
 
+        active_available_years = {
+            y for y in self.available_years
+            if y.isdigit() and int(y) >= D158_ACTIVE_START_YEAR
+        }
         is_full_year_range = (len(years) > 1 and
-                              (not self.available_years or
-                               set(self.available_years).issubset(set(years))))
+                              (not active_available_years or
+                               active_available_years.issubset(set(years))))
         is_contiguous = (len(years) > 1 and all(y.isdigit() for y in years) and
                          int(years[-1]) - int(years[0]) + 1 == len(years))
 

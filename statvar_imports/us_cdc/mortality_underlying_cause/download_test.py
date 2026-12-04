@@ -41,7 +41,7 @@ class DownloadTest(unittest.TestCase):
                          ["2021", "2022", "2023", "2024"])
 
     def test_parse_year_list_comma(self):
-        self.assertEqual(download.parse_year_list("2021, 2023, 2024"),
+        self.assertEqual(download.parse_year_list("2024, 2021, 2023, 2021"),
                          ["2021", "2023", "2024"])
 
     def test_parse_year_list_invalid_raises(self):
@@ -753,12 +753,21 @@ class DownloadTest(unittest.TestCase):
             "\t2024\t2024\tGR113-010\t130\n"
             "\t2025\t2025\tGR113-010\t140\n")
         downloader = download.CdcWonderMortalityDownloader(delay=0.0)
-        downloader.available_years = ["2021", "2022", "2023", "2024", "2025"]
+        downloader.available_years = [
+            "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"
+        ]
         results = downloader.download_slice_chunks(
             slice_spec=spec,
-            years=["2024", "2025"],
+            years=["2025", "2024"],
         )
         self.assertEqual([lbl for lbl, _ in results], ["2024_2025"])
+
+        # Full active 2021+ range still emits "all" despite 2018-2020 on D158.
+        full_results = downloader.download_slice_chunks(
+            slice_spec=spec,
+            years=["2021", "2022", "2023", "2024", "2025"],
+        )
+        self.assertEqual([lbl for lbl, _ in full_results], ["all"])
 
     @mock.patch.object(download.storage, "Client")
     def test_sync_gcs_preserves_existing_files_if_download_fails(

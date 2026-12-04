@@ -9,7 +9,7 @@
             "provenance_description": "Underlying cause of death mortality statistics (ICD-10 113 Cause List) by country, state, county, age, sex, and frozen 1999-2020 bridged-race historic series from CDC WONDER.",
             "scripts": [
                 "download.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=mortality_underlying_cause_pvmap.csv --config_file=mortality_underlying_cause_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/mortality_underlying_cause --output_counters=counters/mortality_underlying_cause_counters.csv"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=mortality_underlying_cause_pvmap.csv --config_file=mortality_underlying_cause_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --statvar_dcid_remap_csv=mortality_underlying_cause_statvar_remap.csv --output_path=output/mortality_underlying_cause --output_counters=counters/mortality_underlying_cause_counters.csv"
             ],
             "import_inputs": [
                 {
@@ -22,6 +22,7 @@
                 "input_files/*.csv",
                 "mortality_underlying_cause_pvmap.csv",
                 "mortality_underlying_cause_metadata.csv",
+                "mortality_underlying_cause_statvar_remap.csv",
                 "counters/*.csv",
                 "validation_config.json"
             ],

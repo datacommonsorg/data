@@ -42,10 +42,11 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --pv_map=mortality_underlying_cause_pvmap.csv \
   --config_file=mortality_underlying_cause_metadata.csv \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+  --statvar_dcid_remap_csv=mortality_underlying_cause_statvar_remap.csv \
   --output_path=output/mortality_underlying_cause \
   --output_counters=counters/mortality_underlying_cause_counters.csv
 ```
-Processes unmodified `input_files/*.csv` directly into `output/mortality_underlying_cause.csv`, `output/mortality_underlying_cause.tmcf`, and any newly encountered StatVar definitions in `output/mortality_underlying_cause_stat_vars.mcf` (matched via `node_mcf: "output/mortality_underlying_cause*_stat_vars.mcf"` in `manifest.json`, excluding auto-generated `*_stat_vars_schema.mcf`).
+Processes unmodified `input_files/*.csv` directly into `output/mortality_underlying_cause.csv`, `output/mortality_underlying_cause.tmcf`, and any newly encountered StatVar definitions in `output/mortality_underlying_cause_stat_vars.mcf` (matched via `node_mcf: "output/mortality_underlying_cause*_stat_vars.mcf"` in `manifest.json`, excluding auto-generated `*_stat_vars_schema.mcf`). `mortality_underlying_cause_statvar_remap.csv` maps the four newly observed `85+` StatVars (`age: dcid:Years85Onwards`) to Data Commons' canonical `Count_MortalityEvent_85OrMoreYears_*` DCIDs.
 
 ---
 
@@ -63,6 +64,8 @@ for i in $(seq -f "%05g" 0 21); do
     "gs://<import_bucket>/statvar_imports/us_cdc/mortality_underlying_cause/CDC_Mortality_UnderlyingCause/historic/ucd_county_nodes.mcf-${i}-of-00022"
 done
 ```
+*(Note: The `22` county shards in `ucd_county/20231005/` are byte-for-byte identical to the CNS `ucd_county/20261203/` folder referenced by `CDC_Mortality_UnderlyingCause.textproto`, which was re-copied as `nodes.mcf@22` to satisfy `auto2w` `mcf_url` uniformity.)*
+
 During every Cloud Run import execution, `ImportExecutor._ingest_historic_data` automatically copies `historic/*.mcf*` into `<version>/historic/genmcf/` alongside the active `2021+` output in `<version>/input0/genmcf/`. Automated differ compares `input0` (`2021+`) against the previous active `input0` (`2021+`), while full `1999–2020` vs `1999–2024+` comparison uses `tools/import_differ/import_differ.py --runner_mode=bigquery` across combined `historic/genmcf/` + `input0/genmcf/`.
 
 ---
@@ -80,9 +83,9 @@ When CDC WONDER publishes a new annual release on `D158`:
      python3 download.py --refresh_live=True --slices=county_age --states=48 --years=2025
      ```
 2. Verify locally with `stat_var_processor.py` on `input_files/*.csv`.
-3. Stage the updated unmodified raw `input_files/*.csv` to GCS:
+3. Sync the updated unmodified raw `input_files/` directory to GCS (removing any replaced/split chunk CSVs so stale overlapping chunks are never left behind):
    ```bash
-   gcloud storage cp input_files/*.csv gs://unresolved_mcf/cdc/UnderlyingCause/mortality_underlying_cause/input_files/
+   gcloud storage rsync --delete-unmatched-destination-objects input_files/ gs://unresolved_mcf/cdc/UnderlyingCause/mortality_underlying_cause/input_files/
    ```
    *(Never modify `historic/` — the `1999–2020` `D76` baseline is frozen.)*
 4. Trigger or wait for the scheduled weekly Cloud Run import (`cron_schedule: "0 6 * * 6"`, Saturdays at 06:00 UTC).
@@ -107,6 +110,7 @@ In addition to the global defaults in `tools/import_validation/validation_config
 | `download_test.py` | Offline unit tests for GCS staging, 9-slice `D158` payloads, `"Total"` row stripping, `429` cooldown, partitioning, error propagation, and DuckDB verification of `validation_config.json`. |
 | `mortality_underlying_cause_pvmap.csv` | PV map with column-scoped `Sex`/`Gender`/`Ten-Year Age Groups`, `Deaths` and `Crude Rate` measures, ignored `Population` denominators and 95% CI columns, and all 137 GR113 codes (including 8 legacy overrides). |
 | `mortality_underlying_cause_metadata.csv` | `StatVarProcessor` config (`output_columns`, `header_rows`, `spell_check=False`, national `observationAbout=country/USA` default). |
+| `mortality_underlying_cause_statvar_remap.csv` | Remaps the four newly observed `85+` StatVars (`Count_MortalityEvent_Years85Onwards_*`) to Data Commons' canonical `Count_MortalityEvent_85OrMoreYears_*` DCIDs. |
 | `manifest.json` | Semi-automated import manifest (`cron_schedule: "0 6 * * 6"`, `resource_limits`, `scripts`, `import_inputs`, `source_files`). |
 | `validation_config.json` | Import-specific fail-closed DuckDB `SQL_VALIDATOR` coverage, freshness, county-coverage, and state-age `CrudeRate` completeness checks on active `2021+` `input0`. |
 | `test_data/` | Paired multi-place-type (`country/USA`, `geoId/10`, `geoId/01`, `geoId/10001`, `geoId/01001`) `StatVarProcessor` input fixtures and expected `.csv`/`.tmcf` outputs (covering leading-zero FIPS padding). |
