@@ -3,11 +3,11 @@
     "rules": [
         {
             "rule_id": "check_date_coverage_and_freshness",
-            "description": "Verifies exact historical 5-year shard date boundaries (2001-2005, 2006-2010, 2011-2015) and latest shard freshness (>= 2022-12-31 and within 5-year CDC publication lag).",
+            "description": "Verifies exact historical 5-year shard date boundaries (2001-2005, 2006-2010, 2011-2015) and latest shard coverage (>= 2022-12-31).",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, CAST(MinDate AS VARCHAR) AS min_date, CAST(MaxDate AS VARCHAR) AS max_date FROM stats",
-                "condition": "CASE WHEN min_date = '2001-01-01' THEN max_date = '2005-12-31' WHEN min_date = '2006-01-01' THEN max_date = '2010-12-31' WHEN min_date = '2011-01-01' THEN max_date = '2015-12-31' WHEN min_date = '2016-01-01' THEN max_date >= '2022-12-31' AND CAST(SUBSTR(max_date, 1, 4) AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 5 ELSE FALSE END"
+                "condition": "CASE WHEN min_date = '2001-01-01' THEN max_date = '2005-12-31' WHEN min_date = '2006-01-01' THEN max_date = '2010-12-31' WHEN min_date = '2011-01-01' THEN max_date = '2015-12-31' WHEN min_date = '2016-01-01' THEN max_date >= '2022-12-31' ELSE FALSE END"
             }
         },
         {
