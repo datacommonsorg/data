@@ -19,7 +19,6 @@ from unittest.mock import patch
 
 from app import app
 from clients.bigquery import BigQueryClient as HelperBigQueryClient
-import config
 from dependencies import get_bigquery_client
 from dependencies import get_storage_client
 from fastapi.testclient import TestClient
@@ -145,12 +144,10 @@ class AppTest(unittest.TestCase):
                          "gs://bucket/import1/ver_import1.csv")
         self.assertEqual(called_kwargs.get("comment"), "release-comment")
 
-    @patch('routes.events.import_utils.invoke_import_automation_workflow')
+    @patch('routes.events.import_utils.invoke_import_automation_airflow')
     @patch('routes.events.import_utils.check_duplicate', return_value=False)
-    @patch('routes.events.config.PROJECT_ID', 'test-project')
-    @patch('routes.events.config.LOCATION', 'us-central1')
-    def test_handle_feed_event_spanner_ingestion(self, mock_check_dup,
-                                                 mock_invoke):
+    def test_handle_feed_event_default_skip_import_job(self, mock_check_dup,
+                                                       mock_invoke):
         mock_bigquery = MagicMock()
         mock_storage = MagicMock()
         app.dependency_overrides[get_bigquery_client] = lambda: mock_bigquery
@@ -161,7 +158,6 @@ class AppTest(unittest.TestCase):
                 "transfer_status": "TRANSFER_COMPLETED",
                 "import_name": "scripts/us_fed:Rates",
                 "import_version": "2026-09-01",
-                "invoke_airflow_dag": "false",
                 "graph_path": "/**/*.mcf*"
             },
             "messageId": "msg-123",
@@ -173,14 +169,12 @@ class AppTest(unittest.TestCase):
         self.assertEqual(response.json()["status"], "OK")
 
         mock_invoke.assert_called_once_with(
-            project_id='test-project',
-            location='us-central1',
-            workflow_id=config.IMPORT_AUTOMATION_WORKFLOW_ID,
             import_name="scripts/us_fed:Rates",
             latest_version="2026-09-01",
             import_size="small",
             graph_path="/**/*.mcf*",
             cron_schedule="",
+            dag_id=None,
             skip_import_job=True,
             skip_staging_ingestion=None,
             skip_prod_ingestion=None,
@@ -201,7 +195,6 @@ class AppTest(unittest.TestCase):
                 "transfer_status": "TRANSFER_COMPLETED",
                 "import_name": "scripts/us_fed:Rates",
                 "import_version": "2026-09-01",
-                "invoke_airflow_dag": "true",
                 "skip_import_job": "false",
                 "graph_path": "/**/*.mcf*",
                 "import_size": "large"
@@ -241,7 +234,6 @@ class AppTest(unittest.TestCase):
                 "transfer_status": "TRANSFER_COMPLETED",
                 "import_name": "scripts/us_fed:Rates",
                 "import_version": "2026-09-01",
-                "invoke_airflow_dag": "true",
                 "skip_import_job": "false",
                 "dag_id": "USFed_Rates_Custom_DAG",
                 "graph_path": "/**/*.mcf*",
