@@ -9,11 +9,11 @@
         },
         {
             "rule_id": "check_max_date_freshness",
-            "description": "Verifies that all StatVars include the latest published ACS-ED 5-year release (at least 2024).",
+            "description": "Verifies that all StatVars include the latest published ACS-ED 5-year release within the 2-year publication lag (YEAR(CURRENT_DATE) - 2).",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, CAST(MaxDate AS INTEGER) AS max_year FROM stats",
-                "condition": "max_year >= 2024"
+                "condition": "max_year >= YEAR(CURRENT_DATE) - 2"
             }
         },
         {
