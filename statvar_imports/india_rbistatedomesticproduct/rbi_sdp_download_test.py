@@ -1,0 +1,490 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Unit tests for rbi_sdp_download.py."""
+
+import json
+import os
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+
+from bs4 import BeautifulSoup
+import openpyxl
+import requests
+
+from statvar_imports.india_rbistatedomesticproduct import rbi_sdp_download
+
+SAMPLE_EXCEL_HTML = """
+<html>
+<head><title>Handbook of Statistics on Indian States - Reserve Bank of India</title></head>
+<body>
+<table class="tablebg">
+  <tr><td class="tableheader"><b>HEALTH</b></td></tr>
+  <tr>
+    <td><a class="link2" href="PublicationsView.aspx?id=1">Table 18: Some Health Table</a></td>
+    <td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/18T.XLSX">XLS</a></td>
+  </tr>
+  <tr><td class="tableheader"><b>STATE DOMESTIC PRODUCT</b></td></tr>
+  <tr>
+    <td><a class="link2" href="PublicationsView.aspx?id=2">Table 19: Per Capita Net State Domestic Product (Current Prices)</a></td>
+    <td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/19T.XLSX">XLS</a></td>
+  </tr>
+  <tr>
+    <td><a class="link2" href="PublicationsView.aspx?id=3">Table 20: Per Capita Net State Domestic Product (Constant Prices)</a></td>
+    <td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/20T.XLSX">XLS</a></td>
+  </tr>
+  <tr><td class="tableheader"><b>AGRICULTURE AND ALLIED</b></td></tr>
+  <tr>
+    <td><a class="link2" href="PublicationsView.aspx?id=4">Table 53: Land Use</a></td>
+    <td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/53T.XLSX">XLS</a></td>
+  </tr>
+</table>
+</body>
+</html>
+"""
+
+SAMPLE_PDF_ONLY_HTML = """
+<html>
+<head><title>Handbook of Statistics on Indian States - Reserve Bank of India</title></head>
+<body>
+<table class="tablebg">
+  <tr><td class="tableheader"><b>Nov 30, 2026</b></td></tr>
+  <tr>
+    <td>Handbook of Statistics on Indian States 2025-26
+      <br>(Note: To obtain the tables in time series, please access the
+      <a href="https://data.rbi.org.in">Database on Indian Economy</a>)
+    </td>
+    <td>
+      <a href="https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/0HSIS30112026_TEST.PDF">PDF</a>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+"""
+
+
+def _make_response(status_code: int, content: bytes) -> requests.Response:
+    response = requests.Response()
+    response.status_code = status_code
+    response._content = content  # pylint: disable=protected-access
+    return response
+
+
+def _cell(text: str, left: float = 0.0, width: float = 50.0) -> dict:
+    return {
+        'text': text,
+        'left': left,
+        'width': width,
+        'top': 0.0,
+        'height': 10.0
+    }
+
+
+def _row(*texts: str) -> list[dict]:
+    return [_cell(t) for t in texts]
+
+
+class RbiSdpDownloadTest(unittest.TestCase):
+
+    def test_find_sdp_excel_links_stops_at_next_section(self):
+        soup = BeautifulSoup(SAMPLE_EXCEL_HTML, 'html.parser')
+        links = rbi_sdp_download.find_sdp_excel_links(
+            soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+        self.assertEqual(len(links), 2)
+        self.assertEqual(links[0][0], 19)
+        self.assertEqual(links[1][0], 20)
+        self.assertTrue(links[0][2].endswith('19T.XLSX'))
+
+    def test_find_sdp_excel_links_returns_empty_for_pdf_only_page(self):
+        soup = BeautifulSoup(SAMPLE_PDF_ONLY_HTML, 'html.parser')
+        links = rbi_sdp_download.find_sdp_excel_links(
+            soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+        self.assertEqual(links, [])
+
+    def test_find_handbook_pdf_url_locates_combined_pdf(self):
+        soup = BeautifulSoup(SAMPLE_PDF_ONLY_HTML, 'html.parser')
+        pdf_url = rbi_sdp_download.find_handbook_pdf_url(
+            soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+        self.assertEqual(
+            pdf_url,
+            'https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/0HSIS30112026_TEST.PDF',
+        )
+
+    def test_parse_toc_sdp_tables_discovers_range_and_next_section(self):
+        toc_pages = [
+            {
+                'data': [_row('FOREWORD'),
+                         _row('STATE DOMESTIC PRODUCT text')]
+            },
+            {
+                'data': [
+                    _row('CONTENTS'),
+                    _row('HEALTH'),
+                    _row('18 State-wise Health 2011-12 2024-25 60'),
+                    _row('STATE DOMESTIC PRODUCT'),
+                    _row(
+                        '19 Per Capita Net State Domestic Product 2011-12 2025-26 65'
+                    ),
+                    _row('20 Per Capita Net State Domestic Product'),
+                    _row('(Constant Prices) 2011-12 2025-26 67'),
+                    _row('AGRICULTURE AND ALLIED'),
+                    _row('21 Land Use 2004-05 2024-25 69'),
+                ]
+            },
+        ]
+        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(toc_pages)
+        self.assertEqual(tables, [(19, 65), (20, 67)])
+        self.assertEqual(next_page, 69)
+
+    def test_parse_pdf_table_page_parses_indian_numbers_and_dashes(self):
+        page_data = [
+            _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+            _row('(Current Prices)'),
+            _row('(₹)'),
+            _row('Base: 2011-12'),
+            _row('State/Union Territory'),
+            _row('2023-24 2024-25 2025-26'),
+            _row('Andhra Pradesh 2,39,311 2,66,699 2,94,507'),
+            _row('Ladakh 2,42,360 - -'),
+            _row('-: Not Available.'),
+            _row('Source: NSO.'),
+        ]
+        parsed = rbi_sdp_download.parse_pdf_table_page(page_data)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed['table_num'], 19)
+        self.assertEqual(parsed['years'], ['2023-24', '2024-25', '2025-26'])
+        self.assertEqual(parsed['unparsed'], [])
+        self.assertEqual(
+            parsed['rows'],
+            [
+                ('Andhra Pradesh', ['2,39,311', '2,66,699', '2,94,507']),
+                ('Ladakh', ['2,42,360', '-', '-']),
+            ],
+        )
+
+    def test_parse_split_body_rows_handles_wrapped_state_names(self):
+        split_data = [
+            [_cell('TABLE 30:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell(''), _cell('(Constant Prices)')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2011-12 2012-13')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell(''), _cell('26,565 27,265')],
+            [_cell('Islands'), _cell('')],
+            [_cell('Andhra Pradesh'),
+             _cell('52,04,052 52,56,943')],
+            [_cell('-: Not Available.'), _cell('')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_data, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar Islands', ['26,565', '27,265']),
+                ('Andhra Pradesh', ['52,04,052', '52,56,943']),
+            ],
+        )
+
+    def test_write_table_xlsx_produces_expected_rbi_sheet_layout(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            entries = [
+                (
+                    77,
+                    {
+                        'table_num':
+                            19,
+                        'title':
+                            'TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT',
+                        'subtitle':
+                            '(Current Prices)',
+                        'unit':
+                            '(₹)',
+                        'base':
+                            'Base: 2011-12',
+                        'years': ['2023-24', '2024-25'],
+                        'rows': [('Bihar', ['62,204', '-'])],
+                        'unparsed': [],
+                    },
+                ),
+                (
+                    78,
+                    {
+                        'table_num':
+                            19,
+                        'title':
+                            'TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT',
+                        'subtitle':
+                            '(Current Prices) (Concld.)',
+                        'unit':
+                            '(₹)',
+                        'base':
+                            'Base: 2011-12',
+                        'years': ['2025-26'],
+                        'rows': [('Bihar', ['76,300'])],
+                        'unparsed': [],
+                    },
+                ),
+            ]
+            out_path = rbi_sdp_download.write_table_xlsx(19, entries, tmpdir)
+            wb = openpyxl.load_workbook(out_path)
+            self.assertEqual(wb.sheetnames, ['T_19(i)', 'T_19(ii)'])
+            ws1 = wb['T_19(i)']
+            self.assertEqual(ws1['B2'].value,
+                             'TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT')
+            self.assertEqual(ws1['B3'].value, '(Current Prices)')
+            self.assertEqual(ws1['B5'].value, 'State/Union Territory')
+            self.assertEqual(ws1['C5'].value, 'Base: 2011-12')
+            self.assertEqual(ws1['C6'].value, '2023-24')
+            self.assertEqual(ws1['B7'].value, 'Bihar')
+            self.assertEqual(ws1['C7'].value, 62204)
+            self.assertEqual(ws1['D7'].value, '-')
+
+    def test_download_state_tables_primary_excel_mode(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, 'config.json')
+            out_dir = os.path.join(tmpdir, 'source_files')
+            with open(cfg_path, 'w', encoding='utf-8') as f:
+                json.dump(
+                    {
+                        'base_url':
+                            'https://www.rbi.org.in/Scripts/AnnualPublications.aspx',
+                        'download_dir':
+                            out_dir,
+                    },
+                    f,
+                )
+
+            fake_xlsx = rbi_sdp_download.XLSX_ZIP_SIGNATURE + b'fake-xlsx'
+            mock_session = mock.MagicMock(spec=requests.Session)
+            mock_session.get.side_effect = [
+                _make_response(200, SAMPLE_EXCEL_HTML.encode('utf-8')),
+                _make_response(200, fake_xlsx),
+                _make_response(200, fake_xlsx),
+            ]
+
+            published = rbi_sdp_download.download_state_tables(
+                config_path=cfg_path,
+                output_dir_override=out_dir,
+                session=mock_session,
+            )
+            self.assertEqual(len(published), 2)
+            self.assertTrue(
+                os.path.exists(os.path.join(out_dir, 'raw_html.html')))
+
+    def test_download_state_tables_falls_back_to_pdf_when_excel_missing(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, 'config.json')
+            out_dir = os.path.join(tmpdir, 'source_files')
+            with open(cfg_path, 'w', encoding='utf-8') as f:
+                json.dump(
+                    {
+                        'base_url':
+                            'https://www.rbi.org.in/Scripts/AnnualPublications.aspx',
+                        'download_dir':
+                            out_dir,
+                    },
+                    f,
+                )
+
+            fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.4 fake-pdf'
+            mock_session = mock.MagicMock(spec=requests.Session)
+            mock_session.get.side_effect = [
+                _make_response(200, SAMPLE_PDF_ONLY_HTML.encode('utf-8')),
+                _make_response(200, fake_pdf),
+            ]
+
+            toc_json = [{
+                'data': [
+                    _row('CONTENTS'),
+                    _row('STATE DOMESTIC PRODUCT'),
+                    _row(
+                        '19 Per Capita Net State Domestic Product 2011-12 2025-26 65'
+                    ),
+                    _row('AGRICULTURE AND ALLIED'),
+                    _row('20 Land Use 2011-12 2025-26 67'),
+                ]
+            }]
+            table_page_1 = {
+                'data': [
+                    _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                    _row('(Current Prices)'),
+                    _row('(₹)'),
+                    _row('Base: 2011-12'),
+                    [_cell('State/Union Territory', left=80.0, width=70.0)],
+                    [_cell('2023-24 2024-25', left=190.0, width=100.0)],
+                    _row('Andaman & Nicobar'),
+                    _row('26,044Islands26,565'),
+                    _row('Bihar 62,204 69,211'),
+                ]
+            }
+            table_page_1_split = {
+                'data': [
+                    [
+                        _cell('TABLE 19:'),
+                        _cell('PER CAPITA NET STATE DOMESTIC PRODUCT')
+                    ],
+                    [_cell('State/Union Territory'),
+                     _cell('')],
+                    [_cell(''), _cell('2023-24 2024-25')],
+                    [_cell('Andaman & Nicobar'),
+                     _cell('')],
+                    [_cell(''), _cell('26,565 26,044')],
+                    [_cell('Islands'), _cell('')],
+                    [_cell('Bihar'), _cell('62,204 69,211')],
+                ]
+            }
+            table_page_2 = {
+                'data': [
+                    _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                    _row('(Current Prices) (Concld.)'),
+                    _row('(₹)'),
+                    _row('Base: 2011-12'),
+                    _row('State/Union Territory'),
+                    _row('2025-26'),
+                    _row('Andaman & Nicobar Islands -'),
+                    _row('Bihar 76,300'),
+                ]
+            }
+
+            fake_tabula = types.SimpleNamespace()
+
+            def _fake_read_pdf(pdf_path, pages, **kwargs):
+                del pdf_path
+                if pages == '1-20':
+                    return toc_json
+                if pages == '65-105':
+                    # Put TABLE 19 at PDF page 70 (offset = +5).
+                    return [{'data': []}] * 5 + [table_page_1]
+                if pages == '70-71':
+                    return [table_page_1, table_page_2]
+                if pages == '70' and kwargs.get('columns'):
+                    return [table_page_1_split]
+                raise AssertionError(
+                    f'Unexpected read_pdf call: {pages} {kwargs}')
+
+            fake_tabula.read_pdf = _fake_read_pdf
+
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
+                published = rbi_sdp_download.download_state_tables(
+                    config_path=cfg_path,
+                    output_dir_override=out_dir,
+                    session=mock_session,
+                )
+
+            self.assertEqual(len(published), 1)
+            self.assertTrue(
+                os.path.exists(os.path.join(out_dir, '0HSIS30112026_TEST.pdf')))
+            wb = openpyxl.load_workbook(published[0])
+            self.assertEqual(wb.sheetnames, ['T_19(i)', 'T_19(ii)'])
+            self.assertEqual(wb['T_19(i)']['B7'].value,
+                             'Andaman & Nicobar Islands')
+            self.assertEqual(wb['T_19(i)']['C7'].value, 26565)
+            self.assertEqual(wb['T_19(i)']['D7'].value, 26044)
+            self.assertEqual(wb['T_19(ii)']['C8'].value, 76300)
+
+    def test_download_raises_when_neither_excel_nor_pdf_present(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, 'config.json')
+            out_dir = os.path.join(tmpdir, 'source_files')
+            with open(cfg_path, 'w', encoding='utf-8') as f:
+                json.dump(
+                    {
+                        'base_url':
+                            'https://www.rbi.org.in/Scripts/AnnualPublications.aspx',
+                        'download_dir':
+                            out_dir,
+                    },
+                    f,
+                )
+
+            empty_html = b'<html><head><title>Handbook</title></head><body></body></html>'
+            mock_session = mock.MagicMock(spec=requests.Session)
+            mock_session.get.return_value = _make_response(200, empty_html)
+
+            with self.assertRaises(RuntimeError):
+                rbi_sdp_download.download_state_tables(
+                    config_path=cfg_path,
+                    output_dir_override=out_dir,
+                    session=mock_session,
+                )
+
+    def test_fetch_url_retries_transient_503_and_succeeds(self):
+        mock_session = mock.MagicMock(spec=requests.Session)
+        mock_session.get.side_effect = [
+            _make_response(503, b'Service Unavailable'),
+            _make_response(200, b'ok'),
+        ]
+        with mock.patch.object(rbi_sdp_download.time, 'sleep'):
+            resp = rbi_sdp_download.fetch_url(mock_session,
+                                              'https://example.org/test',
+                                              retries=3,
+                                              backoff_secs=0.01)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(mock_session.get.call_count, 2)
+
+    def test_fetch_url_fails_fast_on_404(self):
+        mock_session = mock.MagicMock(spec=requests.Session)
+        mock_session.get.return_value = _make_response(404, b'Not Found')
+        with self.assertRaises(RuntimeError):
+            rbi_sdp_download.fetch_url(mock_session,
+                                       'https://example.org/missing',
+                                       retries=3,
+                                       backoff_secs=0.01)
+        self.assertEqual(mock_session.get.call_count, 1)
+
+    def test_fetch_binary_falls_back_to_curl_cffi_on_waf_html(self):
+        mock_session = mock.MagicMock(spec=requests.Session)
+        mock_session.get.return_value = _make_response(
+            200, b'<!DOCTYPE html><html>challenge</html>')
+        fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.5 real-pdf'
+        with mock.patch.object(rbi_sdp_download,
+                               '_fetch_via_curl_cffi',
+                               return_value=fake_pdf) as mock_cffi:
+            result = rbi_sdp_download.fetch_binary_with_fallbacks(
+                mock_session,
+                'https://rbidocs.rbi.org.in/test.pdf',
+                validator=rbi_sdp_download._validate_pdf_bytes,  # pylint: disable=protected-access
+            )
+        self.assertEqual(result, fake_pdf)
+        mock_cffi.assert_called_once()
+
+    def test_fetch_binary_falls_back_to_selenium_when_cffi_challenged(self):
+        mock_session = mock.MagicMock(spec=requests.Session)
+        mock_session.get.return_value = _make_response(
+            200, b'<!DOCTYPE html><html>challenge</html>')
+        fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.5 browser-pdf'
+        with mock.patch.object(
+                rbi_sdp_download,
+                '_fetch_via_curl_cffi',
+                return_value=b'<!DOCTYPE html><html>challenge2</html>',
+        ), mock.patch.object(rbi_sdp_download,
+                             '_fetch_via_selenium',
+                             return_value=fake_pdf) as mock_sel:
+            result = rbi_sdp_download.fetch_binary_with_fallbacks(
+                mock_session,
+                'https://rbidocs.rbi.org.in/test.pdf',
+                validator=rbi_sdp_download._validate_pdf_bytes,  # pylint: disable=protected-access
+            )
+        self.assertEqual(result, fake_pdf)
+        mock_sel.assert_called_once()
+
+
+if __name__ == '__main__':
+    unittest.main()
