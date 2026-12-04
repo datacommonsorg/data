@@ -1,0 +1,38 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_date_coverage_and_freshness",
+            "description": "Verifies exact historical 5-year shard date boundaries (2001-2005, 2006-2010, 2011-2015) and latest shard freshness (>= 2022-12-31 and within 5-year CDC publication lag).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, CAST(MinDate AS VARCHAR) AS min_date, CAST(MaxDate AS VARCHAR) AS max_date FROM stats",
+                "condition": "CASE WHEN min_date = '2001-01-01' THEN max_date = '2005-12-31' WHEN min_date = '2006-01-01' THEN max_date = '2010-12-31' WHEN min_date = '2011-01-01' THEN max_date = '2015-12-31' WHEN min_date = '2016-01-01' THEN max_date >= '2022-12-31' AND CAST(SUBSTR(max_date, 1, 4) AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 5 ELSE FALSE END"
+            }
+        },
+        {
+            "rule_id": "check_min_places_count",
+            "description": "Ensures at least 3,000 US counties are covered in every shard.",
+            "validator": "NUM_PLACES_COUNT",
+            "params": {
+                "minimum": 3000
+            }
+        },
+        {
+            "rule_id": "check_min_observations_count",
+            "description": "Ensures each multi-year shard contains at least 5,000,000 daily county observations.",
+            "validator": "NUM_OBSERVATIONS_CHECK",
+            "params": {
+                "minimum": 5000000
+            }
+        },
+        {
+            "rule_id": "check_min_pm25_value",
+            "description": "Ensures predicted daily mean PM2.5 concentrations are non-negative.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        }
+    ]
+}

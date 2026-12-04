@@ -71,6 +71,7 @@ These data were collected as part of the [CDC National Environment Public Health
 #### tMCFs
 * [`OzoneCountyPollution.tmcf`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/OzoneCountyPollution.tmcf)
 * [`PM25CountyPollution.tmcf`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/PM25CountyPollution.tmcf)
+* [`CDCPM25.tmcf`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/CDCPM25.tmcf)
 * **Sharded PM2.5 Census Tract tMCFs:** [`PM25CensusTractPollution_part1.tmcf`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/PM25CensusTractPollution_part1.tmcf), [`part2`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/PM25CensusTractPollution_part2.tmcf), [`part3`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/PM25CensusTractPollution_part3.tmcf), [`part4`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/PM25CensusTractPollution_part4.tmcf)
 * **Sharded Ozone Census Tract tMCFs:** [`OzoneCensusTractPollution_part1.tmcf`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/OzoneCensusTractPollution_part1.tmcf), [`part2`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/OzoneCensusTractPollution_part2.tmcf), [`part3`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/OzoneCensusTractPollution_part3.tmcf), [`part4`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/OzoneCensusTractPollution_part4.tmcf)
 * [`PalmerDroughtSeverityIndex.tmcf`](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/environmental_health_toxicology/PalmerDroughtSeverityIndex.tmcf)
@@ -127,23 +128,38 @@ To clean the air quality data files, run:
 ```bash
    $ python3 scripts/us_cdc/environmental_health_toxicology/parse_air_quality.py CDC_OzoneCounty
 ```
+5. Import name: `CDCPM25` (Daily County-Level Mean PM2.5 Concentrations, `2001–present`, StatVar `dc/fq3eh9gc5xc4h` with `measurementMethod: dcid:CDCHealthTracking`)
+
+    From `scripts/us_cdc/environmental_health_toxicology/` (with `.env` activated from the repository root via `./run_tests.sh -r && source .env/bin/activate`), run:
+```bash
+   $ python3 download_files.py --config_file=import_configs.json CDCPM25
+   $ python3 parse_air_quality.py --config_file=import_configs.json CDCPM25
+```
+   **Additional processing performed for `CDCPM25`:**
+   - **Dynamic Socrata Dataset Discovery with Fallback**: `download_files.py` queries the Socrata Catalog API (`https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&only=datasets&q=Daily+County-Level+PM2.5+Concentrations`), archives the raw JSON catalog response to `input_files/socrata_catalog_pm25_county.json`, and selects the newest non-archived CDC County PM2.5 dataset matching the required schema (falling back to `https://data.cdc.gov/resource/53mz-4zqd.csv` in `import_configs.json`), then downloads the full dataset in deterministic `$order=:id` pages verifying per-page row counts.
+   - **Date & County FIPS Normalization**: `parse_air_quality.py` converts `%d%b%Y` dates (`01JAN2001`) to ISO `YYYY-MM-DD`, validates and zero-pads state/county FIPS codes into `dcid = geoId/XXXXX` (supporting both 1–3 digit county sub-codes and 5-digit state+county FIPS codes), drops non-numeric `pm25_mean_pred` placeholders (such as `.`), and preserves exact numeric decimal strings.
+   - **Deterministic 5-Year Sharding**: Writes `output/PM25county_0.csv` (`2001–2005`), `output/PM25county_1.csv` (`2006–2010`), `output/PM25county_2.csv` (`2011–2015`), and `output/PM25county_3.csv` (`2016+`, accumulating `2023+` on future refreshes so historical shards do not shift rows), mapped via `CDCPM25.tmcf` and validated with `validation_config_cdcpm25.json`.
+   - **Auto-Refresh Schedule**: Configured in `manifest.json` (`cron_schedule`: `30 5 * * 0`, weekly Sunday `05:30 UTC`; commit footer `SCHEDULES=scripts/us_cdc/environmental_health_toxicology:CDCPM25`).
+
 ### Note:
 =========
 => "import_configs.json" file is uploaded on the GCP which includes the configurations of the import such as source urls, input and output filenames.
     GCP location: "unresolved_mcf/cdc/environmental/import_configs.json"
-    download_files.py and parse_air_quality.py scripts reads this config file for download and process the files respectively.
+    download_files.py and parse_air_quality.py scripts reads this config file for download and process the files respectively (`CDCPM25` reads the version-controlled `import_configs.json` directly via `--config_file=import_configs.json` and auto-discovers newer CDC County PM2.5 Socrata dataset IDs).
     Future urls should be include in this config file for processing the upcoming data.
 => Downloaded files are available in "input_files" directory.
 => Output files are generated on "output" directory.
 #### Testing
 
-##### Test Air Quality Data Cleaning Script
+##### Test Air Quality Download and Cleaning Scripts
 
-To test the air quality data cleaning script, run:
+From the repository root, run:
 
 ```bash
-$ python3 parse_air_quality_test.py
+$ ./run_tests.sh -p scripts/us_cdc/environmental_health_toxicology
+$ ./run_tests.sh -l
 ```
+
 ##### Test Precipitation Index Data Cleaning Script
 
 To test the precipitation index data cleaning script, run:

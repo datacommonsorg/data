@@ -49,9 +49,9 @@
         "import_name":
             "CDC_PM25County",
         "files": [{
-            "url": "https://data.cdc.gov/resource/dqwm-pbi7.csv",
+            "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
             "input_file_name": "PM2.5County_input_0.csv",
-            "output_file_name": "PM25county.csv" 
+            "output_file_name": "PM25county.csv"
         }]
     }, {
         "import_name":
@@ -60,6 +60,18 @@
             "url": "https://data.cdc.gov/resource/jcn4-jcv5.csv",
             "input_file_name": "OzoneCounty_input.csv",
             "output_file_name": "OzoneCounty.csv"
+        }]
+    }, {
+        "import_name":
+            "CDCPM25",
+        "socrata_discovery_query":
+            "Daily County-Level PM2.5 Concentrations",
+        "shard_by_year":
+            true,
+        "files": [{
+            "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
+            "input_file_name": "CDCPM25_County_input_0.csv",
+            "output_file_name": "PM25county.csv"
         }]
     }
 ]
