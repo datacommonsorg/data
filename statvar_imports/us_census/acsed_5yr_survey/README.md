@@ -94,7 +94,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 Merged with the repository defaults (`DELETED_RECORDS_PERCENT <= 0.1%`, `EMPTY_IMPORT_CHECK`, `MISSING_REFS_COUNT == 0`, `LINT_ERROR_COUNT == 0`), `validation_config.json` enforces:
 
 - `check_max_date_consistent` (`MAX_DATE_CONSISTENT`): All 114 StatVars share the same latest release year.
-- `check_max_date_freshness` (`SQL_VALIDATOR`): Every StatVar has `CAST(MaxDate AS INTEGER) >= 2024`.
+- `check_max_date_freshness` (`SQL_VALIDATOR`): Every StatVar has `CAST(MaxDate AS INTEGER) >= YEAR(CURRENT_DATE) - 2` (matching the ACS-ED 5-year publication lag).
 - `check_min_date_historical_coverage` (`SQL_VALIDATOR`): Every StatVar has `CAST(MinDate AS INTEGER) <= 2012`.
 - `check_statvar_count` (`SQL_VALIDATOR`): Exactly `114` distinct StatVars are present.
 - `check_school_district_coverage` (`NUM_PLACES_COUNT`): Every StatVar covers at least `10,000` US school districts.
@@ -124,5 +124,4 @@ Merged with the repository defaults (`DELETED_RECORDS_PERCENT <= 0.1%`, `EMPTY_I
 ## Refresh & Migration Procedure
 
 - **Scheduled refresh**: Runs monthly (`0 6 1 * *`) via Cloud Batch (`manifest.json`), automatically discovering and ingesting newly published NCES ACS-ED 5-year releases (typically released annually in spring).
-- **Annual validation update**: After a new release year (e.g., `2025`) is published and ingested, optionally bump `max_year >= 2024` in `validation_config.json` to the new release year.
 - **Google3 cutover**: Once merged and the first automated Cloud Batch run completes and passes validation/differ checks in GCS, update `//depot/google3/datacommons/import/mcf/manifest/us_census/ACSED5YrSurvey.textproto` to point `mcf_url` from legacy CNS `/cns/jv-d/home/datcom/v3_resolved_mcf/acs_ed/stat_pop/` to `auto_refresh: true` / the new GCS auto-refresh output path.
