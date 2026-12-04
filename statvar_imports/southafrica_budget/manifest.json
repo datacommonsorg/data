@@ -21,9 +21,7 @@
             "source_files": [
                 "counters/*",
                 "input_files/*/*.csv",
-                "raw_files/*/*.csv",
-                "southafrica_budget_metadata.csv",
-                "southafrica_budget_pvmap.csv"
+                "raw_files/*/*.csv"
             ],
             "cron_schedule": "0 5 * * 0",
             "validation_config_file": "validation_config.json"
