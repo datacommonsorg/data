@@ -95,7 +95,6 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'import-automation/executor/schedule_update_import.py',
     'import-automation/executor/scripts/generate_provisional_nodes.py',
     'import-automation/validator/main.py',
     'scripts/biomedical/proteinInteractionMINT/parse_mint.py',

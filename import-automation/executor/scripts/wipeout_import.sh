@@ -296,6 +296,7 @@ conf = {
     "comment": comment,
     "skipImportJob": True,
     "forceIngestion": True,
+    "skipDeleteData": False,
 }
 if environment == "staging":
     conf["skipProdIngestion"] = True
