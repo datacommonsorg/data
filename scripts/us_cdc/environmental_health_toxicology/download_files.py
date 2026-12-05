@@ -15,8 +15,10 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
+import urllib.parse
 
 from absl import app
 from absl import flags
@@ -44,6 +46,148 @@ import file_util
 record_count_query = '?$query=select%20count(*)%20as%20COLUMN_ALIAS_GUARD__count'
 
 _CENSUS_TRACT_PAGE_SIZE = 4_000_000
+_SOCRATA_CATALOG_API_URL = 'https://api.us.socrata.com/api/catalog/v1'
+_SOCRATA_RESOURCE_BASE_URL = 'https://data.cdc.gov/resource'
+_REQUIRED_COUNTY_PM25_COLS = frozenset({
+    'year',
+    'date',
+    'statefips',
+    'countyfips',
+    'pm25_mean_pred',
+})
+
+
+class TransientDownloadError(IOError):
+    """Raised on transient HTTP status codes (429 or 5xx) for bounded retry."""
+
+
+def _is_html_payload(raw_bytes_or_text: bytes | str) -> bool:
+    """Returns True when an HTTP response body looks like an HTML error page."""
+    if isinstance(raw_bytes_or_text, bytes):
+        prefix = raw_bytes_or_text[:256].lstrip().lower()
+        return prefix.startswith(b'<!doctype') or prefix.startswith(b'<html')
+    prefix_str = raw_bytes_or_text[:256].lstrip().lower()
+    return prefix_str.startswith('<!doctype') or prefix_str.startswith('<html')
+
+
+def discover_latest_county_pm25_url(
+    discovery_query: str,
+    fallback_url: str,
+    raw_catalog_output_path: str | None = None,
+) -> str:
+    """Discovers the newest CDC County-Level PM2.5 Socrata CSV URL via Catalog API.
+
+    CDC periodically publishes multi-year County PM2.5 updates under a new 4x4
+    Socrata dataset identifier (e.g. `7vdq-ztk9` -> `dqwm-pbi7` -> `53mz-4zqd`).
+    This helper queries the Socrata Discovery API on `data.cdc.gov`, archives
+    the unmodified JSON response for provenance/debugging when
+    `raw_catalog_output_path` is provided, and selects the latest non-archived
+    county-level PM2.5 dataset matching the required column schema. If the
+    Catalog API is unreachable or returns no matching dataset, it logs a warning
+    and falls back to `fallback_url`.
+    """
+    params = {
+        'domains': 'data.cdc.gov',
+        'only': 'datasets',
+        'q': discovery_query,
+        'limit': '25',
+    }
+    catalog_url = f'{_SOCRATA_CATALOG_API_URL}?{urllib.parse.urlencode(params)}'
+
+    @retry(
+        exceptions=(
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.ChunkedEncodingError,
+            TransientDownloadError,
+        ),
+        tries=3,
+        delay=2,
+        backoff=2,
+    )
+    def _fetch_catalog() -> tuple[str, dict]:
+        logging.info('Querying Socrata Catalog API: method=GET url=%s',
+                     catalog_url)
+        resp = requests.get(catalog_url, timeout=60)
+        status_code = getattr(resp, 'status_code', None)
+        if isinstance(status_code, int):
+            logging.info('Socrata Catalog API status=%d for GET %s',
+                         status_code, catalog_url)
+            if status_code == 429 or status_code >= 500:
+                raise TransientDownloadError(
+                    f'Transient HTTP {status_code} from {catalog_url}')
+        resp.raise_for_status()
+        raw_text = resp.text or ''
+        if not raw_text.strip() or _is_html_payload(raw_text):
+            raise ValueError(
+                f'Empty or soft-404 HTML response from {catalog_url}')
+        payload = json.loads(raw_text)
+        if not isinstance(payload, dict):
+            raise ValueError(
+                f'Unexpected Socrata Catalog JSON root from {catalog_url}')
+        return raw_text, payload
+
+    tmp_catalog_path = (f'{raw_catalog_output_path}.tmp'
+                        if raw_catalog_output_path else None)
+    try:
+        raw_text, payload = _fetch_catalog()
+        if raw_catalog_output_path and tmp_catalog_path:
+            os.makedirs(os.path.dirname(raw_catalog_output_path), exist_ok=True)
+            with open(tmp_catalog_path, 'w', encoding='utf-8') as f:
+                f.write(raw_text)
+            shutil.move(tmp_catalog_path, raw_catalog_output_path)
+
+        candidates = []
+        for entry in payload.get('results', []):
+            resource = entry.get('resource') or {}
+            dataset_id = str(resource.get('id', '')).strip()
+            name = str(resource.get('name', '')).strip()
+            name_lower = name.lower()
+            updated_at = str(resource.get('updatedAt', '')).strip()
+            cols = {
+                str(c).strip().lower()
+                for c in (resource.get('columns_field_name') or [])
+            }
+            if not dataset_id or 'archived' in name_lower:
+                continue
+            if 'county' not in name_lower:
+                continue
+            if not any(
+                    tok in name_lower for tok in ('pm2.5', 'pm 2.5', 'pm25')):
+                continue
+            if not _REQUIRED_COUNTY_PM25_COLS.issubset(
+                    cols) or 'ctfips' in cols:
+                continue
+            years = [int(y) for y in re.findall(r'\b(20\d{2})\b', name)]
+            max_year = max(years, default=0)
+            candidates.append(
+                ((max_year, updated_at, dataset_id), dataset_id, name))
+
+        if not candidates:
+            logging.warning(
+                'No matching CDC County PM2.5 dataset found via Socrata '
+                'Catalog query %r; falling back to configured URL %s',
+                discovery_query, fallback_url)
+            return fallback_url
+
+        _, best_id, best_name = max(candidates, key=lambda item: item[0])
+        discovered_url = f'{_SOCRATA_RESOURCE_BASE_URL}/{best_id}.csv'
+        logging.info(
+            'Discovered CDC County PM2.5 dataset id=%s name=%r url=%s '
+            '(configured fallback=%s)', best_id, best_name, discovered_url,
+            fallback_url)
+        return discovered_url
+    except Exception as exc:
+        if tmp_catalog_path and os.path.exists(tmp_catalog_path):
+            try:
+                os.remove(tmp_catalog_path)
+            except OSError:
+                pass
+        logging.warning(
+            'Socrata Catalog discovery failed for query %r (%s); '
+            'falling back to configured URL %s', discovery_query, exc,
+            fallback_url)
+        return fallback_url
 
 
 def _stream_url_to_file(url: str, dest_path: str) -> None:
@@ -84,7 +228,7 @@ def download_files(importname, configs):
 
     def download_paginated(base_url: str, input_file_name: str,
                            record_count: int) -> None:
-        """Downloads large Census Tract datasets in deterministic Socrata pages."""
+        """Downloads large Socrata datasets in deterministic pages."""
         filename = os.path.join(_INPUT_FILE_PATH, input_file_name)
         tmp_filename = f"{filename}.tmp"
         page_tmp = f"{tmp_filename}.page"
@@ -107,6 +251,9 @@ def download_files(importname, configs):
                     if not header:
                         raise IOError(f"Missing CSV header from {page_url}")
                     normalized_header = header.rstrip(b'\r\n')
+                    if _is_html_payload(normalized_header):
+                        raise ValueError(
+                            f"Soft-404 HTML response received from {page_url}")
                     if (expected_header is not None and
                             normalized_header != expected_header):
                         raise IOError(
@@ -187,10 +334,18 @@ def download_files(importname, configs):
         for config in configs:
             if config["import_name"] == importname:
                 import_found = True
+                discovery_query = config.get("socrata_discovery_query")
                 files = config["files"]
                 for file_info in files:
                     url_new = file_info["url"]
                     logging.info(f"URL from config file {url_new}")
+                    if discovery_query:
+                        catalog_out = (os.path.join(
+                            _INPUT_FILE_PATH,
+                            "socrata_catalog_pm25_county.json")
+                                       if _INPUT_FILE_PATH else None)
+                        url_new = discover_latest_county_pm25_url(
+                            discovery_query, url_new, catalog_out)
                     input_file_name = file_info["input_file_name"]
                     logging.info(f"Input File Name {input_file_name}")
 
@@ -206,9 +361,9 @@ def download_files(importname, configs):
                     # Socrata API endpoints apply a default row limit (1,000)
                     # when $limit is omitted. Passing explicit $limit ensures
                     # the full dataset is downloaded.
-                    # TODO: Evaluate incremental refresh by filtering latest
-                    # years via Socrata $where queries once baseline is split.
-                    if "CensusTract" in importname:
+                    if ("CensusTract" in importname or
+                            importname == "CDCPM25" or
+                            config.get("paginated", False)):
                         download_paginated(url_new, input_file_name,
                                            record_count)
                     else:
@@ -225,6 +380,27 @@ def download_files(importname, configs):
         logging.fatal(f"Error downloading URL {url_new or 'unknown'} - {e}")
 
 
+def _load_configs(config_file: str, importname: str) -> list:
+    """Loads import_configs.json, resolving script-relative paths and fallback."""
+    resolved = config_file
+    if (not resolved.startswith('gs://') and not os.path.isabs(resolved) and
+            not os.path.exists(resolved)):
+        resolved = os.path.join(_MODULE_DIR, resolved)
+    logging.info(f'Loading config: {resolved}')
+    with file_util.FileIO(resolved, 'r') as f:
+        configs = json.load(f)
+    if not any(c.get('import_name') == importname for c in configs):
+        local_cfg = os.path.join(_MODULE_DIR, 'import_configs.json')
+        if os.path.exists(local_cfg) and os.path.abspath(
+                local_cfg) != os.path.abspath(resolved):
+            logging.info(
+                f'Import {importname} not found in {resolved}; loading local '
+                f'config {local_cfg}')
+            with file_util.FileIO(local_cfg, 'r') as f:
+                configs = json.load(f)
+    return configs
+
+
 def main(argv):
     """Main function to download the csv files."""
     if len(argv) < 2:
@@ -236,9 +412,7 @@ def main(argv):
     _INPUT_FILE_PATH = os.path.join(_MODULE_DIR, _FLAGS.input_file_path)
     Path(_INPUT_FILE_PATH).mkdir(parents=True, exist_ok=True)
     importname = argv[1]
-    logging.info(f'Loading config: {_FLAGS.config_file}')
-    with file_util.FileIO(_FLAGS.config_file, 'r') as f:
-        config = json.load(f)
+    config = _load_configs(_FLAGS.config_file, importname)
     download_files(importname, config)
 
 
