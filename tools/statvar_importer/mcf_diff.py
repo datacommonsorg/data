@@ -73,6 +73,7 @@ sys.path.append(
 
 from counters import Counters
 from mcf_file_util import filter_mcf_nodes
+from mcf_file_util import get_value_list
 from mcf_file_util import load_mcf_nodes
 from mcf_file_util import node_dict_to_text
 from mcf_file_util import normalize_mcf_node
@@ -343,6 +344,34 @@ def fingerprint_mcf_nodes(nodes: dict,
     return fp_nodes
 
 
+def _is_statvar_observation_node(pvs: dict) -> bool:
+    """Returns True if pvs represents a StatVarObservation node."""
+    node_type = pvs.get('typeOf', '')
+    if isinstance(
+            node_type,
+            str) and node_type.removeprefix('dcs:') == 'StatVarObservation':
+        return True
+    if (not pvs.get('dcid') and 'variableMeasured' in pvs and
+            'observationAbout' in pvs and 'observationDate' in pvs):
+        return True
+    return False
+
+
+def _is_statvar_observation_nodes(nodes: dict) -> bool:
+    """Returns True if nodes is non-empty and all nodes are StatVarObservations."""
+    return bool(nodes) and all(
+        _is_statvar_observation_node(pvs) for pvs in nodes.values())
+
+
+def _drop_comment_only_nodes(nodes: dict) -> dict:
+    """Drops comment-only blocks (empty dcid with only '#' keys) from nodes."""
+    return {
+        dcid: pvs
+        for dcid, pvs in nodes.items()
+        if dcid or any(not p.startswith('#') for p in pvs)
+    }
+
+
 def diff_mcf_files(file1: str,
                    file2: str,
                    config: dict | None = None,
@@ -356,8 +385,8 @@ def diff_mcf_files(file1: str,
       compare_dcids: list of node dcids to be compared (ignore any others)
       compare_nodes_with_pv: allow-list of PVs
       ignore_nodes_with_pv: allow-list of PVs
-      fingerprint_dcid: use node fingerprint of PVs instead of the dcid This is
-        useful for StatVarObservations that have a hashed dcid
+      fingerprint_dcid: use node fingerprint of PVs instead of the dcid. When
+        not set, enabled automatically for StatVarObservation nodes.
       ignore_property: List of properties to be ignored when comparing nodes.
       compare_property: List of properties to compare
     counters: Counters object updated with diff counts
@@ -370,32 +399,49 @@ def diff_mcf_files(file1: str,
     if counters is None:
         counters = Counters()
     nodes1 = filter_mcf_nodes(
-        nodes=load_mcf_nodes(file1),
+        nodes=load_mcf_nodes(file1, counters=counters),
         allow_dcids=config.get('compare_dcids', None),
         allow_nodes_with_pv=config.get('compare_nodes_with_pv', None),
         ignore_nodes_with_pv=config.get('ignore_nodes_with_pv', None),
     )
+    if config.get('ignore_comments', True):
+        nodes1 = _drop_comment_only_nodes(nodes1)
     counters.add_counter(f'input-nodes-in-mcf1:{file1}', len(nodes1))
     nodes2 = filter_mcf_nodes(
-        nodes=load_mcf_nodes(file2),
+        nodes=load_mcf_nodes(file2, counters=counters),
         allow_dcids=config.get('compare_dcids', None),
         allow_nodes_with_pv=config.get('compare_nodes_with_pv', None),
         ignore_nodes_with_pv=config.get('ignore_nodes_with_pv', None),
     )
+    if config.get('ignore_comments', True):
+        nodes2 = _drop_comment_only_nodes(nodes2)
     counters.add_counter(f'input-nodes-in-mcf2:{file2}', len(nodes2))
-    if config.get('fingerprint_dcid', False):
+    fingerprint_dcid = config.get('fingerprint_dcid')
+    if fingerprint_dcid is None:
+        # Automatically pair StatVarObservation nodes by fingerprint so
+        # row order or local node ids don't cause false diffs.
+        fingerprint_dcid = (_is_statvar_observation_nodes(nodes1) or
+                            _is_statvar_observation_nodes(nodes2))
+    if fingerprint_dcid:
         # Generate a fingerprint of all nodes instead of dcid.
-        ignore_props = config.get('ignore_property', [])
-        compare_props = config.get('compare_property', [])
+        ignore_props = get_value_list(config.get('ignore_property', []))
+        compare_props = get_value_list(config.get('compare_property', []))
         nodes1 = fingerprint_mcf_nodes(nodes1, ignore_props, compare_props)
         nodes2 = fingerprint_mcf_nodes(nodes2, ignore_props, compare_props)
+        # Nodes are paired by fingerprint, so don't compare the node ids
+        # that can differ across files, such as row index for csv rows.
+        config = dict(config)
+        config['ignore_property'] = list(ignore_props) + ['Node', 'dcid']
 
     logging.info(
         f'Comparing {len(nodes1)} nodes from {file1} with {len(nodes2)} nodes'
-        f' from {file2}')
+        f' from {file2} with config:{config}')
     diff_str = diff_mcf_nodes(nodes1, nodes2, config, counters)
     counters.print_counters()
-    print(f'Diff:{file1} vs {file2}:\n{diff_str}')
+    if diff_str:
+        logging.info(
+            f'Found diffs for {file1} vs {file2}\nSample diffs:{diff_str[:1000]}'
+        )
     return diff_str
 
 
@@ -404,7 +450,7 @@ def main(_):
         print('Please provide two MCF files to compare with --mcf1=<file1>'
               ' --mcf2=<file2>')
     else:
-        diff_mcf_files(_FLAGS.mcf1, _FLAGS.mcf2, get_diff_config())
+        print(diff_mcf_files(_FLAGS.mcf1, _FLAGS.mcf2, get_diff_config()))
 
 
 if __name__ == '__main__':

@@ -44,6 +44,7 @@ from absl import app
 from absl import flags
 from absl import logging
 import process_http_server
+import requests_cache
 
 # uncomment to run pprof
 # os.environ['PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION'] = 'python'
@@ -1881,7 +1882,16 @@ class StatVarDataProcessor:
                 logging.log_every_n(
                     logging.INFO, f'Converting json file {filename} into csv',
                     self._log_every_n)
-                filename = file_json_to_csv(filename)
+                intermediate_dir = self._config.get('intermediate_dir', '')
+                csv_output = ''
+                if intermediate_dir and file_util.file_is_local(
+                        intermediate_dir):
+                    os.makedirs(intermediate_dir, exist_ok=True)
+                    csv_output = os.path.join(
+                        intermediate_dir,
+                        os.path.basename(
+                            file_util.file_get_name(filename, file_ext='.csv')))
+                filename = file_json_to_csv(filename, csv_output=csv_output)
             fileio = file_util.FileIO(filename, newline='', encoding=encoding)
             with fileio as csvfile:
                 self._counters.add_counter('input-files-processed', 1)
@@ -2442,7 +2452,9 @@ class StatVarDataProcessor:
 
     def process_stat_var_obs(self, pvs: dict) -> bool:
         """Process PV for a statvar obs."""
-        self.resolve_svobs_place(pvs)
+        if not self.should_ignore_stat_var_obs_pvs(pvs):
+            # Don't count an unresolved place as an error for ignored PVs.
+            self.resolve_svobs_place(pvs)
         svobs_pvs_list = self.preprocess_stat_var_obs_pvs(pvs)
         if not svobs_pvs_list:
             logging.level_debug() and logging.log_every_n(
@@ -2948,9 +2960,22 @@ def process(
         config_dict['input_data'] = input_data
     if output_path:
         config_dict['output_path'] = output_path
+    log_config = {
+        k: ('***' if 'api_key' in k and v else v)
+        for k, v in config_dict.items()
+    }
     logging.info(
         f'Processing data {input_data} into {output_path} using config:'
-        f' {config_dict}...')
+        f' {log_config}...')
+    intermediate_dir = config_dict.get('intermediate_dir', '')
+    if intermediate_dir and file_util.file_is_local(intermediate_dir):
+        # Save the http request cache in the folder for intermediate files
+        # instead of the current folder.
+        os.makedirs(intermediate_dir, exist_ok=True)
+        if not requests_cache.is_installed():
+            requests_cache.install_cache(cache_name=os.path.join(
+                intermediate_dir, 'http_cache'),
+                                         expires_after=3600)
     input_data = prepare_input_data(config_dict)
     input_files = file_util.file_get_matching(input_data)
     if file_util.file_is_local(output_path):
