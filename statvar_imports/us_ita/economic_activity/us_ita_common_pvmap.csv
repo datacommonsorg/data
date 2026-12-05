@@ -1,0 +1,80 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3
+# Place column sets base StatVar properties
+country,populationType,EconomicActivity,measurementQualifier,Annual
+# Unit and scaling into raw USDollar
+millions of usd,unit,USDollar,#Multiply,1000000
+# Trade flow mappings scoped to Flow column
+Flow:Exports,measuredProperty,exports,importSource,country/USA
+Flow:Imports,measuredProperty,imports,exportDestination,country/USA
+Flow:Trade Balance,measuredProperty,tradeBalance,tradePartner,country/USA
+Flow:Two-Way Trade,measuredProperty,twoWayTrade,tradePartner,country/USA
+# All merchandise total without naics slice
+0--all merchandise,populationType,EconomicActivity
+# NAICS-3 product categories
+111--agricultural products,naics,NAICS/111
+112--livestock & livestock products,naics,NAICS/112
+113--forestry products,naics,NAICS/113
+114--fish & other marine products,naics,NAICS/114
+115--products supporting agriculture and forestry,naics,NAICS/115
+211--oil & gas,naics,NAICS/211
+212--minerals & ores,naics,NAICS/212
+311--processed foods,naics,NAICS/311
+312--beverages & tobacco products,naics,NAICS/312
+313--textiles & fabrics,naics,NAICS/313
+314--textile mill products,naics,NAICS/314
+315--apparel & accessories,naics,NAICS/315
+316--leather & allied products,naics,NAICS/316
+321--wood products,naics,NAICS/321
+322--paper,naics,NAICS/322
+323--printed matter & related products,naics,NAICS/323
+324--petroleum & coal products,naics,NAICS/324
+325--chemicals,naics,NAICS/325
+326--plastics & rubber products,naics,NAICS/326
+327--nonmetallic mineral products,naics,NAICS/327
+331--primary metal manufactures,naics,NAICS/331
+332--fabricated metal products,naics,NAICS/332
+"333--machinery, except electrical",naics,NAICS/333
+334--computer & electronic products,naics,NAICS/334
+"335--electrical equipment, appliances & components",naics,NAICS/335
+336--transportation equipment,naics,NAICS/336
+337--furniture & fixtures,naics,NAICS/337
+339--miscellaneous manufactures,naics,NAICS/339
+511--newspapers & other published matter,naics,NAICS/511
+910--waste and scrap,naics,NAICS/423930
+920--used or second-hand merchandise,naics,NAICS/453310
+930--used or second-hand merchandise,naics,NAICS/453310
+980--goods returned (exports for canada only),naics,NAICS/980
+990--other special classification provisions,naics,NAICS/990
+# Annual observation columns through future years
+2009,value,{Number},observationDate,2009
+2010,value,{Number},observationDate,2010
+2011,value,{Number},observationDate,2011
+2012,value,{Number},observationDate,2012
+2013,value,{Number},observationDate,2013
+2014,value,{Number},observationDate,2014
+2015,value,{Number},observationDate,2015
+2016,value,{Number},observationDate,2016
+2017,value,{Number},observationDate,2017
+2018,value,{Number},observationDate,2018
+2019,value,{Number},observationDate,2019
+2020,value,{Number},observationDate,2020
+2021,value,{Number},observationDate,2021
+2022,value,{Number},observationDate,2022
+2023,value,{Number},observationDate,2023
+2024,value,{Number},observationDate,2024
+2025,value,{Number},observationDate,2025
+2026,value,{Number},observationDate,2026
+2027,value,{Number},observationDate,2027
+2028,value,{Number},observationDate,2028
+2029,value,{Number},observationDate,2029
+2030,value,{Number},observationDate,2030
+2031,value,{Number},observationDate,2031
+2032,value,{Number},observationDate,2032
+2033,value,{Number},observationDate,2033
+2034,value,{Number},observationDate,2034
+2035,value,{Number},observationDate,2035
+2036,value,{Number},observationDate,2036
+2037,value,{Number},observationDate,2037
+2038,value,{Number},observationDate,2038
+2039,value,{Number},observationDate,2039
+2040,value,{Number},observationDate,2040
