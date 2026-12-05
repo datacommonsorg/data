@@ -1,0 +1,21 @@
+parameter,value
+url,https://egypt.opendataforafrica.org/mptocre
+description,"Unemployment Rates (15-64 Years) by Age Group, Educational Status, and Gender"
+#place_type,Country
+#places_within,country/EGY
+start_date,2017
+release_frequency,P1Y
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod"
+header_rows,1
+mapped_columns,6
+mapped_rows,1
+# Retain generated labor-force denominator StatVars in output MCF even though mptocre only emits rate SVObs.
+drop_statvars_without_svobs,False
+spell_allow_words,azhari
+# All schema enums/properties are checked into third_party/datacommons/schema/core/egypt_common_schema.mcf
+# and declared locally via --existing_schema_mcf=existing_schema.mcf; existing StatVars are resolved
+# locally via --existing_statvar_mcf=/tmp/egypt_census_stat_vars.mcf and filter_existing_statvars.py
+# (with generate_statvar_mcf and generate_schema_mcf left at their default True so future schema
+# additions fall back cleanly to the configured DC_API_ROOT/DC_API_KEY endpoint).
+recon_lookup_api,False
+output_only_new_statvars,False
