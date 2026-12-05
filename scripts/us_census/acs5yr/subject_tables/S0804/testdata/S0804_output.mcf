@@ -52,6 +52,25 @@ languageSpokenAtHome: dcs:LanguageOtherThanEnglish
 abilityToSpeakEnglish: dcs:SpeakEnglishVeryWell
 typeOf: dcs:StatisticalVariable
 
+Node: dcid:Count_Person_Years16Onwards_PublicTransportationExcludingTaxicab_Employed
+measuredProperty: dcs:count
+statType: dcs:measuredValue
+populationType: dcs:Person
+commuteMode: dcs:PublicTransportationExcludingTaxicab
+age: dcs:Years16Onwards
+employmentStatus: dcs:Employed
+typeOf: dcs:StatisticalVariable
+
+Node: dcid:Count_Person_Years16Onwards_PublicTransportationExcludingTaxicab_Employed_Male
+measuredProperty: dcs:count
+statType: dcs:measuredValue
+populationType: dcs:Person
+commuteMode: dcs:PublicTransportationExcludingTaxicab
+age: dcs:Years16Onwards
+employmentStatus: dcs:Employed
+gender: dcs:Male
+typeOf: dcs:StatisticalVariable
+
 Node: dcid:Count_Person_Years16Onwards_Employed_WorkedFromHome
 measuredProperty: dcs:count
 statType: dcs:measuredValue
@@ -59,16 +78,5 @@ populationType: dcs:Person
 placeOfWork: dcs:WorkedFromHome
 age: dcs:Years16Onwards
 employmentStatus: dcs:Employed
-typeOf: dcs:StatisticalVariable
-
-Node: dcid:Count_Person_SpeakEnglishVeryWell_Years16Onwards_Employed_LanguageOtherThanEnglishSpokenAtHome_WorkedFromHome
-measuredProperty: dcs:count
-statType: dcs:measuredValue
-populationType: dcs:Person
-placeOfWork: dcs:WorkedFromHome
-age: dcs:Years16Onwards
-employmentStatus: dcs:Employed
-languageSpokenAtHome: dcs:LanguageOtherThanEnglish
-abilityToSpeakEnglish: dcs:SpeakEnglishVeryWell
 typeOf: dcs:StatisticalVariable
 

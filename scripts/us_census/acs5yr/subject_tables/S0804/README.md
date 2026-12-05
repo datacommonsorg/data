@@ -75,6 +75,7 @@ python3 process.py \
   --option=all \
   --table_prefix=S0804 \
   --has_percent=True \
+  --clean_numeric_values=True \
   --debug=False \
   --spec_path=S0804/S0804_spec.json \
   --input_path=S0804/S0804.zip \
