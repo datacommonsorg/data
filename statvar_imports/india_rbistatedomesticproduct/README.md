@@ -1,25 +1,33 @@
 India_RBIStateDomesticProduct
 source: https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook%20of%20Statistics%20on%20Indian%20States
 
-how to download data: Download script (rbi_sdp_download.py). To download the data, you'll need to use the provided download script,rbi_sdp_download.py. This script will automatically create an "input" folder where you should place the file to be processed. The script also requires a configuration file (config.ini) to function correctly.
+how to download data: Download script (`rbi_sdp_download.py`). Reads `config.json` (resolved relative to the script directory) and writes outputs into `source_files/`.
+- Primary path: downloads all `.xlsx` tables under the `STATE DOMESTIC PRODUCT` section on the RBI Annual Publications page (dynamically bounded by section headers rather than hardcoded table numbers).
+- Fallback path: when RBI publishes a combined Handbook PDF without individual `.xlsx` links on that page (such as the 2025-26 edition released Nov 30, 2026), `rbi_sdp_download.py` preserves the raw Handbook PDF in `source_files/` and extracts all `STATE DOMESTIC PRODUCT` tables via `tabula-py` (declared in `requirements.txt`) into multi-sheet `.xlsx` files matching RBI's native workbook layout for `stat_var_processor.py`.
 
 type of place: State.
 
-statvars: Demographics
+statvars: EconomicActivity (State Domestic Product / State Value Added)
 
-years: 2004 to 2024.
+years: 2011-12 onwards (2012-03 through 2026-03 in the 2025-26 edition).
 
-place_resolution: Places resolved to wikidataId in metadata sheet itself.
+place_resolution: Places resolved to wikidataId in `state_domestic_product_places_resolved.csv`.
 
-Caveat: In source files number may change in future right now its from table number 19 to 52 for STATE DOMESTIC PRODUCT , in that case make changes in rbi_sdp_download.py script to download correct files 
+Tests:
+```bash
+./run_tests.sh -p statvar_imports/india_rbistatedomesticproduct/
+```
 
 How to run:
-python3 stat_var_processor.py  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --input_data='../../statvar_imports/india_rbistatedomesticproduct/test_data/<filename>.xlsx' --pv_map=".../../statvar_imports/india_rbistatedomesticproduct/<filename>_pvmap.csv" --output_path='.../../statvar_imports/india_rbistatedomesticproduct/test_data/<filename>' --config=".../../statvar_imports/india_rbistatedomesticproduct/<filename>_metadata.csv"
-
-
-Example
-Download :
+```bash
 python3 rbi_sdp_download.py
-
-
-python3 stat_var_processor.py --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --input_data='../../statvar_imports/india_rbistatedomesticproduct/test_data/state_domestic_input.xlsx' --pv_map="../../statvar_imports/india_rbistatedomesticproduct/state_domestic_product_pv_map.csv" --output_path='../../statvar_imports/india_rbistatedomesticproduct/test_data/sample_output' --config=".../../statvar_imports/india_rbistatedomesticproduct/state_domestic_product_metadata.csv"
+python3 ../../tools/statvar_importer/stat_var_processor.py \
+  --input_data=source_files/*.xlsx \
+  --pv_map=state_domestic_product_pv_map.csv \
+  --config_file=state_domestic_product_metadata.csv \
+  --places_resolved_csv=state_domestic_product_places_resolved.csv \
+  --output_path=output/state_domestic_product_output \
+  --output_counters=counters/state_domestic_product_counters.csv \
+  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+  --statvar_dcid_remap_csv=statvar_remap.csv
+```
