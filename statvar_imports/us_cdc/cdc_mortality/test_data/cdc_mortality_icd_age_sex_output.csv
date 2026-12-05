@@ -1,0 +1,10 @@
+observationAbout,observationDate,variableMeasured,value,observationPeriod
+geoId/01001,2018,dcid:Count_Death_85Years_Neoplasms_Female,18,P1Y
+geoId/10001,2024,dcid:Count_Death_85Years_Neoplasms_Female,34,P1Y
+geoId/10001,2024,dcid:Count_Death_85Years_Neoplasms_Male,40,P1Y
+geoId/10001,2024,dcid:Count_Death_75To84Years_DiseasesOfTheNervousSystem_Female,29,P1Y
+geoId/10001,2024,dcid:Count_Death_65To74Years_DiseasesOfTheCirculatorySystem_Male,91,P1Y
+geoId/10001,2024,dcid:Count_Death_65To74Years_DiseasesOfTheRespiratorySystem_Female,24,P1Y
+geoId/10001,2024,dcid:Count_Death_55To64Years_AbnormalNotClassfied_Male,12,P1Y
+geoId/10001,2024,dcid:Count_Death_55To64Years_SpecialCases_Male,11,P1Y
+geoId/10001,2024,dcid:Count_Death_25To34Years_ExternalCauses_Male,19,P1Y
