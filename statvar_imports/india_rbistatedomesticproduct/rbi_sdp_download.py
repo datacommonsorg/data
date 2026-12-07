@@ -502,6 +502,8 @@ def _fetch_via_selenium(
                                 len(cookie_bytes),
                             )
                             return cookie_bytes
+                        except ValueError:
+                            raise
                         except Exception as exc:  # pylint: disable=broad-except
                             logging.warning(
                                 'Browser-cookie fetch failed for %s: %s',
@@ -837,14 +839,18 @@ def parse_split_body_rows(
                     if next_left:
                         name_parts.append(next_left)
                     idx += 1
-                    # Attach a trailing state-name continuation line if the
-                    # following row already begins a new complete state row.
-                    if (idx < len(body) and body[idx][0] and
+                    # Attach a trailing state-name continuation line when values
+                    # appeared on a middle line (empty left), unless the row
+                    # after it has empty left + non-empty right (which signals
+                    # body[idx] starts the next wrapped state).
+                    if (not next_left and idx < len(body) and body[idx][0] and
                             not body[idx][1] and
-                            not body[idx][2].startswith(FOOTER_PREFIXES)):
-                        if (idx + 1 >= len(body) or
-                                body[idx + 1][2].startswith(FOOTER_PREFIXES) or
-                            (body[idx + 1][0] and body[idx + 1][1])):
+                            not body[idx][2].startswith(FOOTER_PREFIXES) and
+                            not re.fullmatch(r'\d+', body[idx][2])):
+                        next_starts_values_only = (idx + 1 < len(body) and
+                                                   not body[idx + 1][0] and
+                                                   bool(body[idx + 1][1]))
+                        if not next_starts_values_only:
                             name_parts.append(body[idx][0])
                             idx += 1
                     break

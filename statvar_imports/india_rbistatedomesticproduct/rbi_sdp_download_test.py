@@ -718,6 +718,83 @@ class RbiSdpDownloadTest(unittest.TestCase):
             wb = openpyxl.load_workbook(published[0])
             self.assertEqual(wb.sheetnames, ['T_19(i)', 'T_19(ii)'])
 
+    def test_parse_split_body_rows_handles_consecutive_wrapped_state_names(
+            self):
+        split_data = [
+            [_cell('TABLE 30:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2011-12 2012-13')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell(''), _cell('26,565 27,265')],
+            [_cell('Islands'), _cell('')],
+            [_cell('Dadra & Nagar Haveli'),
+             _cell('')],
+            [_cell(''), _cell('12,345 13,456')],
+            [_cell('and Daman & Diu'), _cell('')],
+            [_cell('Bihar'), _cell('62,204 69,211')],
+            [_cell('-: Not Available.'), _cell('')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_data, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar Islands', ['26,565', '27,265']),
+                ('Dadra & Nagar Haveli and Daman & Diu', ['12,345', '13,456']),
+                ('Bihar', ['62,204', '69,211']),
+            ],
+        )
+
+    def test_fetch_via_selenium_cookie_fallback_fails_fast_on_value_error(self):
+        legacy_xls = rbi_sdp_download.XLS_OLE_SIGNATURE + b'legacy-xls-body'
+        mock_driver = mock.MagicMock()
+        mock_driver.get_cookies.return_value = [{
+            'name': 'session',
+            'value': 'abc'
+        }]
+        mock_driver.execute_script.return_value = 'Mozilla/5.0 TestAgent'
+
+        fake_webdriver = types.SimpleNamespace(
+            ChromeOptions=mock.MagicMock,
+            ChromeService=mock.MagicMock,
+            Chrome=mock.MagicMock(return_value=mock_driver),
+        )
+        fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver)
+
+        # Simulate elapsed >= 10s on the first loop iteration.
+        time_values = iter([100.0, 100.0, 111.0, 111.0])
+        with mock.patch.dict(
+                sys.modules,
+            {
+                'selenium': fake_selenium,
+                'selenium.webdriver': fake_webdriver
+            },
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_read_completed_download',
+                return_value=None,
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_fetch_via_curl_cffi',
+                return_value=legacy_xls,
+        ), mock.patch.object(
+                rbi_sdp_download.time,
+                'time',
+                side_effect=lambda: next(time_values),
+        ), mock.patch.object(rbi_sdp_download.time, 'sleep') as mock_sleep:
+            with self.assertRaises(ValueError):
+                rbi_sdp_download._fetch_via_selenium(  # pylint: disable=protected-access
+                    'https://rbidocs.rbi.org.in/table.xls',
+                    referer='https://www.rbi.org.in/',
+                    validator=rbi_sdp_download._validate_excel_bytes,  # pylint: disable=protected-access
+                    timeout_secs=60,
+                )
+        mock_sleep.assert_not_called()
+        mock_driver.quit.assert_called_once()
+
 
 if __name__ == '__main__':
     unittest.main()
