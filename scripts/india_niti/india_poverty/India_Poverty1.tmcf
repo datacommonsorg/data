@@ -1,0 +1,9 @@
+Node: E:output-India:_Poverty1->E0
+observationAbout: C:output-India:_Poverty1->observationAbout
+observationDate: C:output-India:_Poverty1->observationDate
+value: C:output-India:_Poverty1->value
+variableMeasured: C:output-India:_Poverty1->variableMeasured
+unit: C:output-India:_Poverty1->unit
+scalingFactor: C:output-India:_Poverty1->scalingFactor
+measurementMethod: C:output-India:_Poverty1->measurementMethod
+typeOf: dcs:StatVarObservation

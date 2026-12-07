@@ -1,0 +1,7 @@
+observationAbout,observationDate,value,variableMeasured,unit,scalingFactor,measurementMethod
+country/IND,1974,261300000,dcid:Count_Person_Rural_BelowPovertyLevelInThePast12Months,,,
+country/IND,1974,56.4,dcid:Count_Person_Rural_BelowPovertyLevelInThePast12Months_AsAFractionOf_Count_Person,Percent,100,
+country/IND,1974,60000000,dcid:Count_Person_Urban_BelowPovertyLevelInThePast12Months,,,
+country/IND,1974,49,dcid:Count_Person_Urban_BelowPovertyLevelInThePast12Months_AsAFractionOf_Count_Person,Percent,100,
+country/IND,1974,321300000,dcid:Count_Person_BelowPovertyLevelInThePast12Months,,,
+country/IND,1974,54.9,dcid:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person,Percent,100,
