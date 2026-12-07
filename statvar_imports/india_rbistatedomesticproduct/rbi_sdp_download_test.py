@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for rbi_sdp_download.py."""
 
+import itertools
 import json
 import os
 import sys
@@ -764,8 +765,9 @@ class RbiSdpDownloadTest(unittest.TestCase):
         )
         fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver)
 
-        # Simulate elapsed >= 10s on the first loop iteration.
-        time_values = iter([100.0, 100.0, 111.0, 111.0])
+        # Advance time monotonically so elapsed >= 10s on the first loop
+        # iteration regardless of extra time.time() calls from logging.
+        time_values = itertools.count(start=100.0, step=11.0)
         with mock.patch.dict(
                 sys.modules,
             {
