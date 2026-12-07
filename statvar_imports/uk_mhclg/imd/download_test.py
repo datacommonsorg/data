@@ -85,6 +85,29 @@ class DownloadTest(unittest.TestCase):
                 'attachments': []
             }}, 'https://www.gov.uk/api/content/empty')
 
+    def test_find_file7_csv_url_malformed_payload_raises(self):
+        with self.assertRaisesRegex(ValueError,
+                                    'Expected a dictionary payload'):
+            download.find_file7_csv_url([],
+                                        'https://www.gov.uk/api/content/list')
+        with self.assertRaisesRegex(ValueError,
+                                    'Expected exactly 1 File 7 CSV'):
+            download.find_file7_csv_url({'details': None},
+                                        'https://www.gov.uk/api/content/null')
+        with self.assertRaisesRegex(ValueError,
+                                    'Unexpected details.attachments'):
+            download.find_file7_csv_url({'details': {
+                'attachments': 'bad'
+            }}, 'https://www.gov.uk/api/content/bad-attachments')
+
+    def test_blank_comma_only_csv_rows_rejected(self):
+        header = 'LSOA code (2011),' + ','.join(f'col_{i}' for i in range(52))
+        blank_row = ',' * 52
+        payload = f'{header}\n{blank_row}\n'.encode('utf-8')
+        with self.assertRaisesRegex(ValueError, 'contains 0 data rows'):
+            download.validate_csv_payload(
+                payload, 'https://assets.publishing.service.gov.uk/blank.csv')
+
     def test_download_success_writes_raw_files_atomically(self):
         session = mock.MagicMock(spec=requests.Session)
         session.get.side_effect = [

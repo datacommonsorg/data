@@ -158,7 +158,14 @@ def _reject_if_html(content: bytes, url: str) -> None:
 
 def find_file7_csv_url(content_api_payload: dict, api_url: str) -> str:
     """Finds the direct File 7 CSV attachment URL from GOV.UK Content API JSON."""
-    attachments = content_api_payload.get('details', {}).get('attachments', [])
+    if not isinstance(content_api_payload, dict):
+        raise ValueError(
+            f'Expected a dictionary payload from GOV.UK API {api_url}, got '
+            f'{type(content_api_payload).__name__}')
+    details = content_api_payload.get('details')
+    if not isinstance(details, dict):
+        details = {}
+    attachments = details.get('attachments', [])
     if not isinstance(attachments, list):
         raise ValueError(
             f'Unexpected details.attachments structure in GOV.UK API response '
@@ -205,7 +212,8 @@ def validate_csv_payload(content: bytes, url: str) -> int:
             f'File 7 CSV from {url} has {len(header)} columns; expected at '
             f'least {_MIN_EXPECTED_CSV_COLUMNS}')
 
-    data_rows = sum(1 for row in reader if row)
+    data_rows = sum(
+        1 for row in reader if not all(c is None or c == '' for c in row))
     if data_rows == 0:
         raise ValueError(f'File 7 CSV from {url} contains 0 data rows')
     return data_rows
