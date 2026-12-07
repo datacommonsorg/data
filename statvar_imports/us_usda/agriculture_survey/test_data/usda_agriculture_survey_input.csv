@@ -1,0 +1,33 @@
+observationAbout,observationDate,data_item,obs_value
+geoId/01001,2024,cattle cows beef inventory,8300
+geoId/04013,2024,cattle cows milk inventory,95000
+geoId/01001,2024,cattle incl calves inventory,14300
+geoId/37001,2024,chickens layers inventory,295000
+geoId/01003,2024,corn grain acres harvested,6800
+geoId/01003,2024,corn grain production measured in bu,1183000
+geoId/19017,2024,corn silage acres harvested,1590
+geoId/19017,2024,corn silage production measured in tons,33400
+geoId/06019,2024,cotton pima acres harvested,33600
+geoId/01001,2024,cotton upland acres harvested,7610
+geoId/37001,2024,hogs inventory,200
+geoId/17011,2024,oats acres harvested,630
+geoId/17011,2024,oats production measured in bu,75000
+geoId/01003,2024,peanuts acres harvested,17400
+geoId/01003,2024,peanuts production measured in lb,63250000
+geoId/05001,2024,rice acres harvested,82800
+geoId/05001,2024,rice production measured in cwt,6404000
+geoId/30003,2024,sheep incl lambs inventory,300
+geoId/08001,2024,sorghum grain acres harvested,29800
+geoId/08001,2024,sorghum grain production measured in bu,921000
+geoId/37047,2024,sweet potatoes acres harvested,500
+geoId/17001,2024,wheat winter acres harvested,5730
+geoId/17001,2024,wheat winter production measured in bu,438000
+geoId/08021,2025,barley acres harvested,3600
+geoId/08021,2025,barley production measured in bu,460000
+geoId/04021,2025,wheat spring durum acres harvested,5400
+geoId/04021,2025,wheat spring durum production measured in bu,627000
+geoId/16001,2025,wheat spring excl durum acres harvested,1550
+geoId/16001,2025,wheat spring excl durum production measured in bu,173000
+geoId/45001,2025,farm operations number of operations area operated 1 000 or more acres,12
+geoId/10005,2024,corn grain irrigated acres harvested,57300
+geoId/01003,2024,soybeans acres harvested,9590

@@ -1,0 +1,114 @@
+# USDA Agriculture Survey (`USDA_AgricultureSurvey`) StatVar Import
+
+## 1. Overview & Provenance
+* **Import Name:** `USDA_AgricultureSurvey`
+* **Source Agency:** U.S. Department of Agriculture (USDA) — National Agricultural Statistics Service (NASS) Quick Stats
+* **Provenance URL:** `https://quickstats.nass.usda.gov/api/`
+* **Release Frequency / Refresh Schedule:** Weekly check (`30 10 * * 6` — Saturday 10:30 UTC; `P1Y` source release frequency)
+* **Date Coverage:**
+  * **Historical (`2000–2023`):** Static historical MCF/CSV tables in CNS (`/cns/jv-d/home/datcom/v3_mcf/us_usda/ag_survey/historical_data/` and GCS `historic/`).
+  * **Auto-refreshed (`2024+`):** Generated weekly by this pipeline (`download.py` + `stat_var_processor.py`).
+* **Geographic Coverage:** `2,958` U.S. Counties (`dcid:geoId/{state_fips}{county_code}` across 2024–2026 verified output).
+
+---
+
+## 2. Prerequisites & Important Files
+
+### Prerequisites
+* Python 3 with repository dependencies installed (`./run_tests.sh -r`).
+* USDA QuickStats API key (request at `https://quickstats.nass.usda.gov/api/`), resolved in the following order:
+  1. `--api_key=/path/to/api_key.json` (`{"api_key": "..."}`) when passed explicitly
+  2. `USDA_API_KEY` environment variable
+  3. Default GCS config `gs://unresolved_mcf/us_usda/ag_survey/api_key.json`
+* Read access to `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` for `stat_var_processor.py` StatVar deduplication.
+
+### Important Files
+* `download.py`: Fetches county-level QuickStats `SURVEY` JSON payloads partitioned by `state_alpha` (with automatic county-level and commodity-level fallbacks if a query reaches the 50,000-row API cap), saves raw JSONs under `input_files/raw/<year>/`, and stages a flat CSV `input_files/usda_agriculture_survey.csv`.
+* `usda_agriculture_survey_pvmap.csv`: Maps normalized USDA `data_item` keys (`short_desc` and `short_desc%%domaincat_desc` strings from legacy `sv.csv` / `agriculture.mcf`) to Data Commons `StatisticalVariable` properties, units (`dcs:*`), and `observationPeriod: P1Y`.
+* `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,3`, `word_delimiter,""`, fixed `output_columns`).
+* `statvar_remap.csv`: Maps 6 legacy Data Commons StatVar DCIDs whose existing schema DCIDs differ from `stat_var_processor.py` auto-generated DCIDs (including active production `AmountFarmInventory_WinterWheatForGrain`).
+* `manifest.json` & `validation_config.json`: Auto-refresh schedule, execution commands, artifact retention globs, and freshness/StatVar-count validation rules.
+* `download_test.py` & `test_data/`: Unit tests for `download.py` (using `test_data/raw_json/2025/ABBEVILLE.json`), plus `test_data/usda_agriculture_survey_input.csv` and expected outputs (`usda_agriculture_survey_output.{csv,tmcf}`) for `stat_var_processor.py`.
+
+---
+
+## 3. Architecture & Transformation Details
+
+1. **Downloader (`download.py`):**
+   * Queries `https://quickstats.nass.usda.gov/api/api_GET` with `source_desc=SURVEY`, `agg_level_desc=COUNTY`, partitioned by `state_alpha` from `--start_year=2024` through the current year.
+   * Automatically falls back to per-county (`_fetch_state_by_counties`) and then per-commodity (`_fetch_county_by_commodities`) queries whenever a response hits QuickStats' 50,000-row limit (`QueryLimitExceededError` or HTTP `413`).
+   * Preserves unmodified raw API JSON payloads under `input_files/raw/<year>/*.json` and archives them via `manifest.json` `source_files`.
+   * Stages `input_files/usda_agriculture_survey.csv` (`observationAbout,observationDate,data_item,obs_value`), stripping numeric commas, skipping USDA suppression tokens (`(D)`, `(Z)`, `(NA)`, `(S)`, `(X)`, `(L)`, `(H)`), skipping `"998"` (`OTHER`) / blank county codes, combining `state_fips_code` + `county_code` into `geoId/{state}{county}` (or `country/USA` if `state_fips_code` is empty), normalizing `data_item`, and deduplicating exact rows.
+2. **StatVar Processor (`stat_var_processor.py`):**
+   * Uses `word_delimiter,""` in `usda_agriculture_survey_metadata.csv` so unmapped QuickStats variants (e.g., `corn grain irrigated acres harvested`) never falsely substring-match shorter mapped keys (`corn grain acres harvested`).
+   * Maps `obs_value` to local variable `ObsVal` rather than `value`, so unmapped QuickStats indicators emit zero observations without triggering missing-property errors.
+   * Applies `statvar_remap.csv` for 6 legacy DCIDs (`AmountFarmInventory_WinterWheatForGrain`, `Count_1000OnwardsAcre`, `Count_Farm_Upto1000USDollar`, `Count_Farm_100000OnwardsUSDollar`, `Count_Farm_ReceivedGovernmentPayment`, `Mean_NetMeasure_Income_Farm`).
+   * Resolves all active StatVars against `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` (`0` new StatVars emitted).
+
+---
+
+## 4. Verification Summary Against Production Baseline
+
+Verified end-to-end on full `2024–2026` raw QuickStats JSON payloads from production GCS (`2026_12_05T02_33_46_831739_08_00`):
+
+| Metric | Production Baseline (`scripts/us_usda/quickstats`) | StatVar Processor (`statvar_imports/us_usda/agriculture_survey`) |
+| :--- | :--- | :--- |
+| **Total Observations (`2024–2026`)** | `26,342` (`2024`: `9,805`, `2025`: `11,230`, `2026`: `5,307`) | `26,342` (`0` added, `0` modified, `0` deleted) |
+| **Active StatVars** | `29` | `29` (all matched in `stat_vars.mcf`) |
+| **Unique Places** | `2,958` US counties (`geoId/*`) | `2,958` US counties (`geoId/*`) |
+| **Observation Period** | `P1Y` | `P1Y` |
+
+---
+
+## 5. How to Run
+
+From the repository root (`data/`):
+
+1. **Download raw QuickStats JSON responses and stage `input_files/usda_agriculture_survey.csv`:**
+   ```bash
+   .env/bin/python statvar_imports/us_usda/agriculture_survey/download.py \
+     --output_dir=statvar_imports/us_usda/agriculture_survey/input_files
+   ```
+   (Use `--mode=process` to re-stage `usda_agriculture_survey.csv` from already-downloaded JSON files in `input_files/raw/<year>/` without calling the API.)
+
+2. **Run `stat_var_processor.py`:**
+   ```bash
+   .env/bin/python tools/statvar_importer/stat_var_processor.py \
+     --input_data=statvar_imports/us_usda/agriculture_survey/input_files/usda_agriculture_survey.csv \
+     --pv_map=statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_pvmap.csv \
+     --config_file=statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_metadata.csv \
+     --statvar_dcid_remap_csv=statvar_imports/us_usda/agriculture_survey/statvar_remap.csv \
+     --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+     --output_path=statvar_imports/us_usda/agriculture_survey/output_files/usda_agriculture_survey \
+     --output_counters=statvar_imports/us_usda/agriculture_survey/counters/usda_agriculture_survey_counters.csv
+   ```
+
+3. **Run unit tests:**
+   ```bash
+   ./run_tests.sh -p statvar_imports/us_usda/agriculture_survey
+   ```
+
+4. **Verify `test_data/` fixtures with `stat_var_processor.py`:**
+   ```bash
+   .env/bin/python tools/statvar_importer/stat_var_processor.py \
+     --input_data=statvar_imports/us_usda/agriculture_survey/test_data/usda_agriculture_survey_input.csv \
+     --pv_map=statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_pvmap.csv \
+     --config_file=statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_metadata.csv \
+     --statvar_dcid_remap_csv=statvar_imports/us_usda/agriculture_survey/statvar_remap.csv \
+     --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+     --output_path=/tmp/usda_sv_check/usda_agriculture_survey_output \
+     --output_counters=/tmp/usda_sv_check/counters.csv
+   diff -u <(sort statvar_imports/us_usda/agriculture_survey/test_data/usda_agriculture_survey_output.csv) \
+     <(sort /tmp/usda_sv_check/usda_agriculture_survey_output.csv)
+   diff -u statvar_imports/us_usda/agriculture_survey/test_data/usda_agriculture_survey_output.tmcf \
+     /tmp/usda_sv_check/usda_agriculture_survey_output.tmcf
+   ```
+
+---
+
+## 6. Refresh & Cutover Notes
+* **Weekly Auto-Refresh:** Runs Saturday at `10:30 UTC` (`30 10 * * 6`) via Cloud Batch, writing outputs to `gs://datcom-prod-imports/statvar_imports/us_usda/agriculture_survey/USDA_AgricultureSurvey/`.
+* **Companion `google3` CL on Cutover:** Because the import path moved from `scripts/us_usda/quickstats/` to `statvar_imports/us_usda/agriculture_survey/`, update:
+  * `//depot/google3/datacommons/import/mcf/manifest/us_stats/USDA_AgricultureSurvey.textproto`: update `src_latest_version_file` and `metadata_mcf_url` to `statvar_imports/us_usda/agriculture_survey/USDA_AgricultureSurvey/...` (and `latest` table `mapping_path`/`csv_path` if changed; leave the `2000–2023` `historical_data` block untouched).
+  * `//depot/google3/datacommons/import/mcf/resolved_mcf/import/USDA_AgricultureSurvey.mcf`: change `processingMethod` from `dcs:CustomScript` to `dcs:StatVarProcessor` and update `dataTransformationLogic` to this `README.md`.
+  * Copy GCS `historic/` artifacts from `gs://datcom-prod-imports/scripts/us_usda/quickstats/USDA_AgricultureSurvey/historic/` to `gs://datcom-prod-imports/statvar_imports/us_usda/agriculture_survey/USDA_AgricultureSurvey/historic/` during cutover.

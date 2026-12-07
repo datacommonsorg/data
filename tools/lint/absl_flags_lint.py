@@ -122,7 +122,6 @@ EXCLUDED_FILES = frozenset({
     'scripts/us_census/api_utils/url_list_compiler.py',
     'scripts/us_eia/opendata/process.py',
     'scripts/us_epa/airqualityindex/air_quality_aggregate.py',
-    'scripts/us_usda/quickstats/process.py',
     'tools/import_differ/import_differ.py',
     'tools/import_validation/validator_goldens.py',
     'tools/sdmx_import/sdmx_cli.py',
