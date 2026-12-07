@@ -23,6 +23,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import requests
+
 _CODEDIR = os.path.dirname(os.path.realpath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_CODEDIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
@@ -203,7 +205,8 @@ class ProcessTest(unittest.TestCase):
                          ) if process_module._FILES_TO_DOWNLOAD else []
         self.addCleanup(setattr, process_module, '_FILES_TO_DOWNLOAD',
                         orig_files)
-        mock_head.side_effect = Exception('Connection reset')
+        mock_head.side_effect = requests.exceptions.ConnectionError(
+            'Connection reset')
         add_future_year_urls()
         expected_url = (
             f'https://www2.census.gov/programs-surveys/popest/datasets/'

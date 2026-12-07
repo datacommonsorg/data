@@ -21,6 +21,8 @@ import sys
 import unittest
 from unittest import mock
 
+import requests
+
 # module_dir_ is the path to where this test is running from.
 module_dir_ = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(module_dir_, '../../../'))
@@ -166,7 +168,8 @@ class TestPreprocess(unittest.TestCase):
                          ) if process_module._FILES_TO_DOWNLOAD else []
         self.addCleanup(setattr, process_module, '_FILES_TO_DOWNLOAD',
                         orig_files)
-        mock_head.side_effect = Exception('Connection reset')
+        mock_head.side_effect = requests.exceptions.ConnectionError(
+            'Connection reset')
         add_future_year_urls()
         downloaded_urls = [
             item['download_path'] for item in process_module._FILES_TO_DOWNLOAD
