@@ -43,7 +43,6 @@ from bs4 import BeautifulSoup
 import openpyxl
 import requests
 from requests.adapters import HTTPAdapter
-from urllib3.util import Retry
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONFIG_PATH = os.path.join(SCRIPT_DIR, 'config.json')
@@ -117,22 +116,10 @@ def _define_flags() -> None:
     )
 
 
-def create_retry_session(
-    retries: int = MAX_RETRIES,
-    backoff_factor: float = RETRY_BACKOFF_SECS,
-) -> requests.Session:
-    """Creates a requests.Session with retries on transient HTTP failures."""
+def create_retry_session() -> requests.Session:
+    """Creates a pooled requests.Session; retries/backoff live in fetch_url."""
     session = requests.Session()
-    retry_strategy = Retry(
-        total=retries,
-        backoff_factor=backoff_factor,
-        status_forcelist=TRANSIENT_STATUS_CODES,
-        allowed_methods=['HEAD', 'GET'],
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retry_strategy,
-                          pool_connections=10,
-                          pool_maxsize=10)
+    adapter = HTTPAdapter(max_retries=0, pool_connections=10, pool_maxsize=10)
     session.mount('https://', adapter)
     session.mount('http://', adapter)
     session.headers.update(DEFAULT_HEADERS)
@@ -456,6 +443,19 @@ def _fetch_via_selenium(
                 )
             except Exception as cdp_exc:  # pylint: disable=broad-except
                 logging.warning('CDP setDownloadBehavior skipped: %s', cdp_exc)
+
+            if referer:
+                try:
+                    driver.execute_cdp_cmd('Network.enable', {})
+                    driver.execute_cdp_cmd(
+                        'Network.setExtraHTTPHeaders',
+                        {'headers': {
+                            'Referer': referer
+                        }},
+                    )
+                except Exception as cdp_exc:  # pylint: disable=broad-except
+                    logging.warning('CDP setExtraHTTPHeaders skipped: %s',
+                                    cdp_exc)
 
             logging.info('Headless Chromium GET %s (referer=%s)', url, referer)
             driver.get(url)
@@ -950,6 +950,53 @@ def _find_pdf_page_offset(
                        f'{start_probe}-{end_probe} of {pdf_path}')
 
 
+def _is_trailing_section_divider_or_blank(
+    page_data: list[list[dict[str, Any]]],) -> bool:
+    """Returns True if a page is blank or a standalone section title divider."""
+    lines = _flatten_page_rows(page_data)
+    if not lines:
+        return True
+    if len(lines) == 1:
+        heading = lines[0].strip()
+        upper = heading.upper()
+        if (SECTION_HEADING_RE.fullmatch(heading) and
+                not any(w in upper for w in TOC_NON_SECTION_WORDS)):
+            return True
+    return False
+
+
+def _build_expected_table_page_map(
+    toc_tables: Sequence[tuple[int, int]],
+    next_section_printed: int | None,
+    offset: int,
+    end_pdf: int,
+) -> tuple[dict[int, int], dict[int, int]]:
+    """Maps each PDF page in the SDP span to its expected table number."""
+    expected_table_by_pdf_page: dict[int, int] = {}
+    expected_pages_per_table: dict[int, int] = {}
+    for idx, (tnum, printed_start) in enumerate(toc_tables):
+        table_start_pdf = printed_start + offset
+        if idx + 1 < len(toc_tables):
+            next_printed = toc_tables[idx + 1][1]
+            if next_printed <= printed_start:
+                raise RuntimeError(
+                    f'Non-increasing TOC printed pages: Table {tnum} '
+                    f'({printed_start}) followed by Table '
+                    f'{toc_tables[idx + 1][0]} ({next_printed})')
+            table_end_pdf = next_printed - 1 + offset
+        else:
+            if (next_section_printed is not None and
+                    next_section_printed <= printed_start):
+                raise RuntimeError(
+                    f'Next section printed page ({next_section_printed}) '
+                    f'does not follow last SDP Table {tnum} ({printed_start})')
+            table_end_pdf = end_pdf
+        expected_pages_per_table[tnum] = table_end_pdf - table_start_pdf + 1
+        for pno in range(table_start_pdf, table_end_pdf + 1):
+            expected_table_by_pdf_page[pno] = tnum
+    return expected_table_by_pdf_page, expected_pages_per_table
+
+
 def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
     """Extracts all STATE DOMESTIC PRODUCT tables from the RBI Handbook PDF."""
     import tabula  # Imported lazily so primary Excel mode does not require it.
@@ -969,10 +1016,15 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
 
     expected_tnums = {tnum for tnum, _ in toc_tables}
     first_tnum, first_printed = toc_tables[0]
+    last_tnum, last_printed = toc_tables[-1]
     offset = _find_pdf_page_offset(tabula, pdf_path, first_tnum, first_printed)
     start_pdf = first_printed + offset
-    end_pdf = ((next_section_printed - 1) + offset if next_section_printed
-               is not None else toc_tables[-1][1] + offset + 4)
+    end_pdf = ((next_section_printed - 1) +
+               offset if next_section_printed is not None else last_printed +
+               offset + 4)
+    expected_table_by_pdf_page, expected_pages_per_table = (
+        _build_expected_table_page_map(toc_tables, next_section_printed, offset,
+                                       end_pdf))
     logging.info(
         'Discovered %d SDP tables (%d..%d) in TOC; extracting PDF pages %d-%d '
         '(offset=%d)',
@@ -991,15 +1043,50 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
         guess=False,
         output_format='json',
     )
+    expected_total_pages = end_pdf - start_pdf + 1
+    if next_section_printed is not None:
+        if len(pages) != expected_total_pages:
+            raise RuntimeError(
+                f'PDF page extraction count mismatch for {pdf_path}: '
+                f'requested {expected_total_pages} pages '
+                f'({start_pdf}-{end_pdf}), got {len(pages)}')
+    else:
+        min_expected_pages = (last_printed + offset) - start_pdf + 1
+        if len(pages) < min_expected_pages or len(pages) > expected_total_pages:
+            raise RuntimeError(
+                f'PDF page extraction count mismatch for {pdf_path}: '
+                f'expected between {min_expected_pages} and '
+                f'{expected_total_pages} pages ({start_pdf}-{end_pdf}), '
+                f'got {len(pages)}')
+        expected_pages_per_table[last_tnum] = ((start_pdf + len(pages) - 1) -
+                                               (last_printed + offset) + 1)
 
+    last_table_start_pdf = last_printed + offset
+    saw_trailing_divider = False
     extracted: dict[int, list[tuple[int, dict[str, Any]]]] = {}
     retry_pages: list[tuple[int, list[list[dict[str, Any]]], dict[str,
                                                                   Any]]] = []
-    for pno, page in zip(range(start_pdf, end_pdf + 1), pages):
+    for pno, page in zip(range(start_pdf, start_pdf + len(pages)), pages):
         raw_data = page.get('data', [])
+        expected_tnum = expected_table_by_pdf_page[pno]
         parsed = parse_pdf_table_page(raw_data)
-        if not parsed or parsed['table_num'] not in expected_tnums:
-            continue
+        if not parsed:
+            if (expected_tnum == last_tnum and pno > last_table_start_pdf and
+                    _is_trailing_section_divider_or_blank(raw_data)):
+                saw_trailing_divider = True
+                expected_pages_per_table[last_tnum] -= 1
+                continue
+            raise RuntimeError(
+                f'Failed to parse PDF page {pno} (expected Table '
+                f'{expected_tnum}) in {pdf_path}')
+        if saw_trailing_divider:
+            raise RuntimeError(
+                f'Unexpected Table {parsed["table_num"]} on PDF page {pno} '
+                f'after trailing section divider in {pdf_path}')
+        if parsed['table_num'] != expected_tnum:
+            raise RuntimeError(
+                f'PDF page {pno} parsed as Table {parsed["table_num"]}, '
+                f'expected Table {expected_tnum} in {pdf_path}')
         if parsed['unparsed']:
             retry_pages.append((pno, raw_data, parsed))
         else:
@@ -1049,6 +1136,13 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
             f'Incomplete PDF extraction from {pdf_path}: missing SDP table(s) '
             f'{missing_tables} (expected {len(expected_tnums)}, '
             f'extracted {len(extracted)})')
+
+    for tnum, expected_count in sorted(expected_pages_per_table.items()):
+        actual_count = len(extracted.get(tnum, []))
+        if actual_count != expected_count:
+            raise RuntimeError(
+                f'Incomplete PDF extraction for Table {tnum} in {pdf_path}: '
+                f'expected {expected_count} page(s), extracted {actual_count}')
 
     os.makedirs(download_dir, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=download_dir) as staged_dir:

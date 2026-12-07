@@ -511,6 +511,213 @@ class RbiSdpDownloadTest(unittest.TestCase):
         mock_cffi.assert_not_called()
         mock_sel.assert_not_called()
 
+    def test_create_retry_session_disables_urllib3_retries(self):
+        session = rbi_sdp_download.create_retry_session()
+        try:
+            for prefix in ('https://', 'http://'):
+                adapter = session.get_adapter(prefix + 'www.rbi.org.in/')
+                self.assertEqual(adapter.max_retries.total, 0)
+        finally:
+            session.close()
+
+    def test_fetch_via_selenium_sets_referer_via_cdp_before_get(self):
+        fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.5 selenium-pdf'
+        call_order: list[tuple] = []
+        mock_driver = mock.MagicMock()
+
+        def _record_cdp(cmd, params):
+            call_order.append(('cdp', cmd, params))
+
+        def _record_get(url):
+            call_order.append(('get', url))
+
+        mock_driver.execute_cdp_cmd.side_effect = _record_cdp
+        mock_driver.get.side_effect = _record_get
+
+        fake_webdriver = types.SimpleNamespace(
+            ChromeOptions=mock.MagicMock,
+            ChromeService=mock.MagicMock,
+            Chrome=mock.MagicMock(return_value=mock_driver),
+        )
+        fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver)
+        target_url = 'https://rbidocs.rbi.org.in/test.pdf'
+        referer = 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx'
+
+        with mock.patch.dict(
+                sys.modules,
+            {
+                'selenium': fake_selenium,
+                'selenium.webdriver': fake_webdriver
+            },
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_read_completed_download',
+                return_value=fake_pdf,
+        ):
+            result = rbi_sdp_download._fetch_via_selenium(  # pylint: disable=protected-access
+                target_url,
+                referer=referer,
+                validator=rbi_sdp_download._validate_pdf_bytes,  # pylint: disable=protected-access
+            )
+
+        self.assertEqual(result, fake_pdf)
+        network_enable = ('cdp', 'Network.enable', {})
+        set_headers = ('cdp', 'Network.setExtraHTTPHeaders', {
+            'headers': {
+                'Referer': referer
+            }
+        })
+        get_call = ('get', target_url)
+        self.assertIn(network_enable, call_order)
+        self.assertIn(set_headers, call_order)
+        self.assertIn(get_call, call_order)
+        self.assertLess(call_order.index(network_enable),
+                        call_order.index(set_headers))
+        self.assertLess(call_order.index(set_headers),
+                        call_order.index(get_call))
+
+    def test_extract_sdp_tables_raises_on_unparsed_continuation_page(self):
+        toc_json = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('20 Land Use 2011-12 2025-26 67'),
+            ]
+        }]
+        page_1 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('State/Union Territory'),
+                _row('2023-24 2024-25'),
+                _row('Bihar 62,204 69,211'),
+            ]
+        }
+        # Continuation page missing TABLE 19 header -> parse_pdf_table_page returns None.
+        broken_page_2 = {
+            'data': [
+                _row('State/Union Territory'),
+                _row('2025-26'),
+                _row('Bihar 76,300'),
+            ]
+        }
+
+        def _fake_read_pdf(pdf_path, pages, **kwargs):
+            del pdf_path, kwargs
+            if pages == '1-20':
+                return toc_json
+            if pages == '65-105':
+                return [page_1]
+            if pages == '65-66':
+                return [page_1, broken_page_2]
+            raise AssertionError(f'Unexpected read_pdf call: {pages}')
+
+        fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'Failed to parse PDF page 66'):
+                    rbi_sdp_download.extract_sdp_tables_from_pdf(
+                        '/tmp/fake.pdf', tmpdir)
+
+    def test_extract_sdp_tables_raises_on_page_count_mismatch(self):
+        toc_json = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('20 Land Use 2011-12 2025-26 67'),
+            ]
+        }]
+        page_1 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('State/Union Territory'),
+                _row('2023-24 2024-25'),
+                _row('Bihar 62,204 69,211'),
+            ]
+        }
+
+        def _fake_read_pdf(pdf_path, pages, **kwargs):
+            del pdf_path, kwargs
+            if pages == '1-20':
+                return toc_json
+            if pages == '65-105':
+                return [page_1]
+            if pages == '65-66':
+                return [page_1]  # Missing second page!
+            raise AssertionError(f'Unexpected read_pdf call: {pages}')
+
+        fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'page extraction count mismatch'):
+                    rbi_sdp_download.extract_sdp_tables_from_pdf(
+                        '/tmp/fake.pdf', tmpdir)
+
+    def test_extract_sdp_tables_allows_trailing_section_divider_and_blank(self):
+        toc_json = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('20 Land Use 2011-12 2025-26 69'),
+            ]
+        }]
+        page_1 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('State/Union Territory'),
+                _row('2023-24 2024-25'),
+                _row('Bihar 62,204 69,211'),
+            ]
+        }
+        page_2 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices) (Concld.)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('State/Union Territory'),
+                _row('2025-26'),
+                _row('Bihar 76,300'),
+            ]
+        }
+        divider_page = {'data': [_row('AGRICULTURE AND ALLIED')]}
+        blank_page = {'data': []}
+
+        def _fake_read_pdf(pdf_path, pages, **kwargs):
+            del pdf_path, kwargs
+            if pages == '1-20':
+                return toc_json
+            if pages == '65-105':
+                return [page_1]
+            if pages == '65-68':
+                return [page_1, page_2, divider_page, blank_page]
+            raise AssertionError(f'Unexpected read_pdf call: {pages}')
+
+        fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
+                published = rbi_sdp_download.extract_sdp_tables_from_pdf(
+                    '/tmp/fake.pdf', tmpdir)
+            self.assertEqual(len(published), 1)
+            wb = openpyxl.load_workbook(published[0])
+            self.assertEqual(wb.sheetnames, ['T_19(i)', 'T_19(ii)'])
+
 
 if __name__ == '__main__':
     unittest.main()
