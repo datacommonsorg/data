@@ -1,0 +1,80 @@
+# India Poverty (`IndiaPoverty`)
+
+## 1. Overview
+- **Import Name:** `IndiaPoverty`
+- **Import Type:** `CustomScript` (`scripts/india_niti/india_poverty/process_india_poverty.py` + static `India_Poverty1.tmcf`)
+- **Upstream Sources & License:**
+  - NITI Aayog *India National Multidimensional Poverty Index: A Progress Review 2023* (NFHS-4 2015–16 revised & NFHS-5 2019–21 actuals): `https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidimentional-Poverty-Index-2023.pdf`
+  - Planning Commission of India (Lakdawala Expert Group Uniform Recall Period poverty estimates, 1973–74 to 2004–05): archived in `historical_data/India_Poverty1.csv` and `historical_data/India_Poverty2.csv` (see also Economic Survey 1997–98 Ch. 10: `https://www.indiabudget.gov.in/budget_archive/es97-98/chap101.pdf`)
+  - **License:** Government Open Data License – India (`PublicDomain`, `https://ndap.niti.gov.in/static/media/Gazette_Notification_OGDL.bce101da.pdf`)
+- **Geographic Coverage (`37` entities in Table 3; `22` entities in Table 2; Country in Table 1):**
+  - All-India (`country/IND`)
+  - `28` States (`wikidataId/Q*`)
+  - `8` Union Territories (post-2019/2020 reorganization: Andaman & Nicobar Islands `wikidataId/Q40888`, Chandigarh `wikidataId/Q43433`, merged Dadra & Nagar Haveli and Daman & Diu `wikidataId/Q77997266`, Delhi `wikidataId/Q1353`, Jammu & Kashmir `wikidataId/Q66278313`, Ladakh `wikidataId/Q200667`, Lakshadweep `wikidataId/Q26927`, Puducherry `wikidataId/Q66743`)
+- **Date Coverage:**
+  - `1974`, `1978`, `1983`, `1988`, `1994`, `2005`: Planning Commission Lakdawala URP (`1973–74` to `2004–05`, mapped to survey end-year)
+  - `2016`, `2021`: NITI Aayog National MPI (`2015–16` NFHS-4 revised -> `"2016"`; `2019–21` NFHS-5 actuals -> `"2021"`)
+- **StatVars Covered (`10`):**
+  - `Count_Person_BelowPovertyLevelInThePast12Months`
+  - `Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+  - `Count_Person_Rural_BelowPovertyLevelInThePast12Months`
+  - `Count_Person_Rural_BelowPovertyLevelInThePast12Months_AsAFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+  - `Count_Person_Urban_BelowPovertyLevelInThePast12Months`
+  - `Count_Person_Urban_BelowPovertyLevelInThePast12Months_AsAFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+  - `Count_Person_Rural_BelowPovertyLevelInThePast12Months_ScheduledCaste_AsAFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+  - `Count_Person_Rural_BelowPovertyLevelInThePast12Months_OtherBackwardClass_AsAFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+  - `Count_Person_Urban_BelowPovertyLevelInThePast12Months_ScheduledCaste_AsAFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+  - `Count_Person_Urban_BelowPovertyLevelInThePast12Months_OtherBackwardClass_AsAFractionOf_Count_Person` (`Percent`, `scalingFactor: 100`)
+
+---
+
+## 2. Methodology & Data Fixes
+- Separates consumption-expenditure monetary poverty (Tables 1 & 2, `dcid:PlanningCommission_Lakdawala`) from multidimensional poverty headcount ratios (Table 3, `dcid:NITI_NationalMPI`) via explicit `measurementMethod` values.
+- Remaps legacy Table 2 Jammu & Kashmir identifier `wikidataId/Q1180` to canonical `wikidataId/Q66278313`.
+- Updates Table 3 directly from NITI Aayog *National Multidimensional Poverty Index: A Progress Review 2023* (pages 36–37, cross-checking both summary tables), replacing misdated/reorganized UT entries with:
+  - Corrected `observationDate` (`"2016"` for revised `2015–16` NFHS-4 estimates; `"2021"` for `2019–21` NFHS-5 actuals)
+  - Canonical UT DCIDs (`wikidataId/Q66743` for Puducherry, merged `wikidataId/Q77997266` for Dadra & Nagar Haveli and Daman & Diu, `wikidataId/Q66278313` for Jammu & Kashmir, and split `wikidataId/Q200667` for Ladakh).
+
+---
+
+## 3. Files
+- `process_india_poverty.py`: Downloads (when `--pdf_path` is omitted) and parses the July 2023 NITI Aayog Progress Review PDF via `pdftotext`, applies Table 1–2 remediation, and atomically writes `output/India_Poverty{1,2,3}.csv`.
+- `process_india_poverty_test.py`: Hermetic unit tests covering fixture end-to-end parity, cross-page consistency checks, unmapped-region errors, and soft-404 PDF rejection.
+- `India_Poverty1.tmcf`: Shared 7-column template MCF (`observationAbout`, `observationDate`, `value`, `variableMeasured`, `unit`, `scalingFactor`, `measurementMethod`).
+- `historical_data/India_Poverty{1,2}.csv`: Baseline Planning Commission Lakdawala tables (`1974–1994` national rural/urban counts & rates; `2005` state/national social-group rates).
+- `test_data/`: Minimal text/CSV fixtures and expected outputs for hermetic unit tests.
+
+---
+
+## 4. How to Run
+Prerequisites: Python 3.11+ with `requests`/`urllib3`, and Poppler `pdftotext` installed on `$PATH`.
+
+1. **Generate remediated CSVs (downloads the 2023 PDF into `raw_data/` if `--pdf_path` is omitted):**
+   ```bash
+   python3 scripts/india_niti/india_poverty/process_india_poverty.py
+   ```
+   Or using an already downloaded local PDF:
+   ```bash
+   python3 scripts/india_niti/india_poverty/process_india_poverty.py \
+     --pdf_path=scripts/india_niti/india_poverty/raw_data/India-National-Multidimentional-Poverty-Index-2023.pdf
+   ```
+2. **Run hermetic unit tests (from repository root):**
+   ```bash
+   ./run_tests.sh -p scripts/india_niti/india_poverty/
+   ```
+3. **Validate with Data Commons Import Tool (`dc-import`):**
+   ```bash
+   import-automation/executor/scripts/run_import_tool.sh \
+     -o=scripts/india_niti/india_poverty/output/genmcf \
+     -r=LOCAL \
+     -e=true \
+     genmcf \
+     scripts/india_niti/india_poverty/India_Poverty1.tmcf \
+     scripts/india_niti/india_poverty/output/India_Poverty*.csv
+   ```
+
+---
+
+## 5. Verification Summary
+- **Generated CSV Counts:** Table 1 = `30` rows, Table 2 = `110` rows, Table 3 = `74` rows (`37` places × `2` survey rounds), **Total = `214` observations**.
+- **`dc-import genmcf`:** `214` `StatVarObservation` nodes generated (`140` `PlanningCommission_Lakdawala`, `74` `NITI_NationalMPI`), `0` fatal errors, `0` errors.
