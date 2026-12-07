@@ -41,6 +41,9 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends google-cloud-cli && \
     rm -rf /var/lib/apt/lists/*
 
+# Cloud Batch injects CLOUDSDK_PYTHON=/usr/bin/python3 at runtime, which
+# overrides image ENV; python:3.12-slim installs Python at /usr/local/bin/python3.
+RUN ln -sfn /usr/local/bin/python3 /usr/bin/python3
 
 ENV JAVA_HOME=/usr/local/openjdk-17
 COPY --from=openjdk:17.0.1-slim $JAVA_HOME $JAVA_HOME
