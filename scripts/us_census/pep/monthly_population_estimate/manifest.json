@@ -19,7 +19,7 @@
                     "cleaned_csv": "output/USA_Population_Count.csv"
                 }
             ],
-            "cron_schedule": "0 7 * * 6",
+            "cron_schedule": "0 16 * * 0",
             "validation_config_file": "validation_config.json"
         }
     ]

@@ -144,10 +144,10 @@ class TestPreprocess(unittest.TestCase):
         session = _create_retry_session()
         self.assertIn('DataCommonsImport',
                       session.headers.get('User-Agent', ''))
+        self.assertNotIn('Mozilla', session.headers.get('User-Agent', ''))
         adapter = session.get_adapter('https://www2.census.gov')
-        self.assertEqual(adapter.max_retries.total, 5)
-        self.assertIn(429, adapter.max_retries.status_forcelist)
-        self.assertIn(503, adapter.max_retries.status_forcelist)
+        self.assertEqual(adapter.max_retries.total, 0)
+        self.assertEqual(adapter._pool_maxsize, 1)
         session.close()
 
     def test_is_html_response_detects_waf_rejection(self):

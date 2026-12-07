@@ -15,6 +15,7 @@
 This Python Script Load the datasets, cleans it and generates 
 cleaned CSV, MCF, TMCF file.
 """
+import datetime
 import io
 import os
 import sys
@@ -25,14 +26,17 @@ from absl import logging
 import numpy as np
 import pandas as pd
 import requests
-from requests.adapters import HTTPAdapter
-from retry import retry
-from urllib3.util.retry import Retry
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.append(_SCRIPTS_DIR)
+
+from us_census.pep.download_util import create_retry_session as _create_retry_session
+from us_census.pep.download_util import fetch_url_bytes_with_cache
+from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_html_response as _is_html_response
 
 if __name__ == '__main__':
     import us_census.pep.population_estimates_by_asr as _asr_pkg
@@ -51,31 +55,6 @@ def ensure_raw_data_dir():
 _SESSION = None
 
 
-def _create_retry_session(retries=5, backoff_factor=2):
-    """Creates a requests.Session with automatic retry on transient HTTP errors."""
-    session = requests.Session()
-    session.headers.update({
-        'User-Agent':
-            'Mozilla/5.0 (X11; Linux x86_64) DataCommonsImport/1.0 (https://datacommons.org)',
-        'Accept':
-            '*/*',
-    })
-    retry_strategy = Retry(
-        total=retries,
-        connect=retries,
-        read=retries,
-        status=retries,
-        backoff_factor=backoff_factor,
-        status_forcelist=[429, 500, 502, 503, 504, 520],
-        allowed_methods=['HEAD', 'GET'],
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retry_strategy)
-    session.mount('https://', adapter)
-    session.mount('http://', adapter)
-    return session
-
-
 def _get_session():
     """Returns a module-level requests.Session reused across calls."""
     global _SESSION
@@ -84,53 +63,19 @@ def _get_session():
     return _SESSION
 
 
-def _is_html_response(content_type, first_bytes=b''):
-    """Returns True if the response headers or body indicate an HTML/WAF error page."""
-    if 'html' in (content_type or '').lower():
-        return True
-    if first_bytes:
-        head = first_bytes[:512].lstrip().lower()
-        if (head.startswith(b'<html') or head.startswith(b'<!doctype html') or
-                b'<title>request rejected</title>' in head or
-                b'the requested url was rejected' in head):
-            return True
-    return False
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
-def _head_with_html_retry(session, url, timeout=30):
-    """Performs a HEAD request with retry when the server returns HTML for a non-HTML URL."""
-    response = session.head(url, timeout=timeout, allow_redirects=True)
-    content_type = response.headers.get('Content-Type', '').lower()
-    if (response.status_code == 200 and 'html' in content_type and
-            not url.lower().endswith(('.html', '.htm'))):
-        raise ValueError(
-            f'Server returned HTML (Content-Type: {content_type}) for non-HTML URL: {url}'
-        )
-    return response
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
 def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
-    """Fetches URL content with retries and WAF/HTML rejection."""
+    """Fetches URL content with shared politeness, WAF bypass, and persistent gcs_folder cache."""
     if session is None:
         session = _get_session()
-    with session.get(url, timeout=60) as response:
-        response.raise_for_status()
-        content_type = response.headers.get('Content-Type', '')
-        content = response.content
-        if not content:
-            raise ValueError(f'Downloaded empty response from URL: {url}')
-        if (not url.lower().endswith(('.html', '.htm')) and
-                _is_html_response(content_type, content[:512])):
-            raise ValueError(
-                f'Server returned HTML/WAF response (Content-Type: {content_type}) for non-HTML URL: {url}'
-            )
-        return content
+    return fetch_url_bytes_with_cache(
+        session,
+        url,
+        cache_dir=get_gcs_cache_dir(_MODULE_DIR),
+    )
 
 
 def load_url_or_path(url_or_path: str):
-    """Returns a BytesIO buffer for HTTP/HTTPS URLs (with retries and WAF checks) or the local path."""
+    """Returns a BytesIO buffer for HTTP/HTTPS URLs (with retries, WAF checks, and persistent cache) or the local path."""
     ensure_raw_data_dir()
     if isinstance(url_or_path, str):
         if url_or_path.lower().startswith(('http://', 'https://')):
@@ -171,13 +116,15 @@ def add_future_year_urls():
     ]
     # To check the latest available year
     session = _get_session()
+    max_future_year = min(2030, datetime.date.today().year + 1)
     for url in urls_to_scan:
         url_found = False
-        for YEAR in range(2030, _BASELINE_YEAR - 1, -1):
+        for YEAR in range(max_future_year, _BASELINE_YEAR - 1, -1):
             url_to_check = url.format(YEAR=YEAR)
             try:
                 check_url = _head_with_html_retry(session, url_to_check)
-                if check_url.status_code == 200:
+                if check_url.status_code == 200 and not _is_html_response(
+                        check_url):
                     _FILES_TO_DOWNLOAD.append({"download_path": url_to_check})
                     url_found = True
                     break

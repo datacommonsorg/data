@@ -30,7 +30,6 @@ import os
 import re
 import shutil
 import sys
-import time
 import warnings
 
 from absl import app
@@ -79,7 +78,8 @@ from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import atomic_to_csv
 from us_census.pep.download_util import atomic_to_excel
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_retry
+from us_census.pep.download_util import download_with_cache
+from us_census.pep.download_util import get_gcs_cache_dir
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 
 
@@ -1331,6 +1331,7 @@ def download_files():
     """
     global _FILES_TO_DOWNLOAD, _SESSION
     session = _get_session()
+    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     raw_data_dir = _RAW_DATA_PATH
     os.makedirs(raw_data_dir, exist_ok=True)
     os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
@@ -1344,127 +1345,111 @@ def download_files():
             download_local_path = _INPUT_FILE_PATH
 
             raw_file_path = os.path.join(raw_data_dir, source_file_name)
-            retry_number = 0
-            is_file_downloaded = False
-            while not is_file_downloaded:
-                out_file_name = source_file_name
-                try:
-                    download_with_retry(session, url, raw_file_path)
+            out_file_name = source_file_name
+            try:
+                download_with_cache(session,
+                                    url,
+                                    raw_file_path,
+                                    cache_dir=cache_dir)
 
-                    with open(raw_file_path, 'rb') as f:
-                        raw_bytes = f.read()
+                with open(raw_file_path, 'rb') as f:
+                    raw_bytes = f.read()
 
-                    if ".csv" in url:
-                        if "st-est" in url or 'SC-EST' in url:
-                            out_file_name = out_file_name.replace(
-                                ".csv", ".xlsx")
-                            df = pd.read_csv(StringIO(
-                                raw_bytes.decode('utf-8', errors='replace')),
-                                             header=0)
-                            atomic_to_excel(df,
-                                            os.path.join(
-                                                download_local_path,
-                                                out_file_name),
-                                            index=False,
-                                            engine='xlsxwriter')
-                        elif "pe-11" in url:
-                            df = _resolve_pe_11(
-                                out_file_name,
-                                raw_bytes.decode('utf-8', errors='replace'))
-                            atomic_to_csv(df,
-                                          os.path.join(download_local_path,
-                                                       out_file_name),
-                                          index=False)
-                        elif "pe-19" in url:
-                            out_file_name = out_file_name.replace(
-                                ".csv", ".xlsx")
-                            df = pd.read_csv(StringIO(
-                                raw_bytes.decode('utf-8', errors='replace')),
-                                             skiprows=5,
-                                             header=0)
-                            atomic_to_excel(df,
-                                            os.path.join(
-                                                download_local_path,
-                                                out_file_name),
-                                            index=False,
-                                            engine='xlsxwriter')
-                        elif "co-asr-7079" in url or "pe-02" in url:
-                            out_file_name = out_file_name.replace(
-                                ".csv", ".xlsx")
-                            cols = [
-                                'Year', 'FIPS', 'Race/Sex', 1, 2, 3, 4, 5, 6, 7,
-                                8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
-                            ]
-                            if "pe-02" in url:
-                                df = pd.read_csv(StringIO(
-                                    raw_bytes.decode('utf-8',
-                                                     errors='replace')),
-                                                 skiprows=7,
-                                                 names=cols)
-                            else:
-                                df = pd.read_csv(StringIO(
-                                    raw_bytes.decode('utf-8',
-                                                     errors='replace')),
-                                                 names=cols)
-                            atomic_to_excel(df,
-                                            os.path.join(
-                                                download_local_path,
-                                                out_file_name),
-                                            index=False,
-                                            engine='xlsxwriter')
-                        elif "co-est00int-alldata" in url or "CC-EST2020-ALLDATA" in url or "cc-est2022-all" in url or "cc-est20" in url:
-                            shutil.copyfile(
-                                raw_file_path,
-                                os.path.join(download_local_path,
-                                             out_file_name))
-                        else:
-                            raise ValueError(f'Unknown csv file: {url}')
-
-                    elif ".txt" in url and "srh" in url:
-                        if "crh" in url:
-                            out_file_name = out_file_name.replace(
-                                "crh", "USCounty")
-                            df = pd.read_table(StringIO(
-                                raw_bytes.decode('utf-8', errors='replace')),
-                                               index_col=False,
-                                               engine='python',
-                                               on_bad_lines='skip')
-                            atomic_to_csv(df,
-                                          os.path.join(download_local_path,
-                                                       out_file_name),
-                                          index=False)
-                        else:
-                            df = parse_srh_txt(StringIO(
-                                raw_bytes.decode('utf-8', errors='replace')),
-                                               skiprows=14)
-                            out_file_name = out_file_name.replace(
-                                ".txt", ".csv")
-                            atomic_to_csv(df,
-                                          os.path.join(download_local_path,
-                                                       out_file_name),
-                                          index=False)
-
-                    elif "xlsx" in url:
-                        df = pd.read_excel(io.BytesIO(raw_bytes),
-                                           skiprows=2,
-                                           header=0)
+                if ".csv" in url:
+                    if "st-est" in url or 'SC-EST' in url:
+                        out_file_name = out_file_name.replace(".csv", ".xlsx")
+                        df = pd.read_csv(StringIO(
+                            raw_bytes.decode('utf-8', errors='replace')),
+                                         header=0)
                         atomic_to_excel(df,
                                         os.path.join(download_local_path,
                                                      out_file_name),
                                         index=False,
-                                        header=False,
                                         engine='xlsxwriter')
+                    elif "pe-11" in url:
+                        df = _resolve_pe_11(
+                            out_file_name,
+                            raw_bytes.decode('utf-8', errors='replace'))
+                        atomic_to_csv(df,
+                                      os.path.join(download_local_path,
+                                                   out_file_name),
+                                      index=False)
+                    elif "pe-19" in url:
+                        out_file_name = out_file_name.replace(".csv", ".xlsx")
+                        df = pd.read_csv(StringIO(
+                            raw_bytes.decode('utf-8', errors='replace')),
+                                         skiprows=5,
+                                         header=0)
+                        atomic_to_excel(df,
+                                        os.path.join(download_local_path,
+                                                     out_file_name),
+                                        index=False,
+                                        engine='xlsxwriter')
+                    elif "co-asr-7079" in url or "pe-02" in url:
+                        out_file_name = out_file_name.replace(".csv", ".xlsx")
+                        cols = [
+                            'Year', 'FIPS', 'Race/Sex', 1, 2, 3, 4, 5, 6, 7, 8,
+                            9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+                        ]
+                        if "pe-02" in url:
+                            df = pd.read_csv(StringIO(
+                                raw_bytes.decode('utf-8', errors='replace')),
+                                             skiprows=7,
+                                             names=cols)
+                        else:
+                            df = pd.read_csv(StringIO(
+                                raw_bytes.decode('utf-8', errors='replace')),
+                                             names=cols)
+                        atomic_to_excel(df,
+                                        os.path.join(download_local_path,
+                                                     out_file_name),
+                                        index=False,
+                                        engine='xlsxwriter')
+                    elif "co-est00int-alldata" in url or "CC-EST2020-ALLDATA" in url or "cc-est2022-all" in url or "cc-est20" in url:
+                        shutil.copyfile(
+                            raw_file_path,
+                            os.path.join(download_local_path, out_file_name))
                     else:
-                        raise ValueError(f'Unknown file - {url}')
-                    is_file_downloaded = True
-                except (requests.exceptions.RequestException,
-                        TransientDownloadError, pd.errors.ParserError) as e:
-                    retry_number += 1
-                    if retry_number > 3:
-                        raise RuntimeError(
-                            f"Error downloading/processing file {url}: {e}"
-                        ) from e
-                    time.sleep(2)
+                        raise ValueError(f'Unknown csv file: {url}')
+
+                elif ".txt" in url and "srh" in url:
+                    if "crh" in url:
+                        out_file_name = out_file_name.replace("crh", "USCounty")
+                        df = pd.read_table(StringIO(
+                            raw_bytes.decode('utf-8', errors='replace')),
+                                           index_col=False,
+                                           engine='python',
+                                           on_bad_lines='skip')
+                        atomic_to_csv(df,
+                                      os.path.join(download_local_path,
+                                                   out_file_name),
+                                      index=False)
+                    else:
+                        df = parse_srh_txt(StringIO(
+                            raw_bytes.decode('utf-8', errors='replace')),
+                                           skiprows=14)
+                        out_file_name = out_file_name.replace(".txt", ".csv")
+                        atomic_to_csv(df,
+                                      os.path.join(download_local_path,
+                                                   out_file_name),
+                                      index=False)
+
+                elif "xlsx" in url:
+                    df = pd.read_excel(io.BytesIO(raw_bytes),
+                                       skiprows=2,
+                                       header=0)
+                    atomic_to_excel(df,
+                                    os.path.join(download_local_path,
+                                                 out_file_name),
+                                    index=False,
+                                    header=False,
+                                    engine='xlsxwriter')
+                else:
+                    raise ValueError(f'Unknown file - {url}')
+            except (requests.exceptions.RequestException,
+                    TransientDownloadError, pd.errors.ParserError) as e:
+                raise RuntimeError(
+                    f"Error downloading/processing file {url}: {e}") from e
 
             logging.info(f"Downloaded file : {url}")
         return True

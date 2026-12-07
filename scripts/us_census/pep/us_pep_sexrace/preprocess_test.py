@@ -136,12 +136,12 @@ class TestPreprocess(unittest.TestCase):
     def test_retry_session_configuration(self):
         session = preprocess._create_retry_session()
         try:
-            self.assertIn("Mozilla/5.0", session.headers.get("User-Agent", ""))
+            self.assertIn("DataCommonsImport",
+                          session.headers.get("User-Agent", ""))
+            self.assertNotIn("Mozilla", session.headers.get("User-Agent", ""))
             adapter = session.get_adapter("https://www2.census.gov/")
-            self.assertEqual(adapter.max_retries.total, 5)
-            self.assertIn(429, adapter.max_retries.status_forcelist)
-            self.assertIn(503, adapter.max_retries.status_forcelist)
-            self.assertIn(520, adapter.max_retries.status_forcelist)
+            self.assertEqual(adapter.max_retries.total, 0)
+            self.assertEqual(adapter._pool_maxsize, 1)
         finally:
             session.close()
 

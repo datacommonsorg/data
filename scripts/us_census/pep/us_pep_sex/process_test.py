@@ -206,15 +206,17 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         mock_resp.__enter__.return_value = mock_resp
         session.get.return_value = mock_resp
 
-        tmp_path = _download_single_file.__wrapped__(
-            session, 'https://census.gov/test.xlsx')
+        tmp_path = _download_single_file(session,
+                                         'https://census.gov/test.xlsx',
+                                         max_attempts=1)
         self.assertTrue(os.path.exists(tmp_path))
         with open(tmp_path, 'rb') as f:
             self.assertEqual(f.read(), b'data1data2')
         os.remove(tmp_path)
 
     def test_download_single_file_html_error(self):
-        """Tests that _download_single_file raises ValueError on HTML error response."""
+        """Tests that _download_single_file raises TransientDownloadError on HTML error response."""
+        from us_census.pep.download_util import TransientDownloadError
         session = MagicMock()
         mock_resp = MagicMock()
         mock_resp.status_code = 200
@@ -222,15 +224,17 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         mock_resp.__enter__.return_value = mock_resp
         session.get.return_value = mock_resp
 
-        with self.assertRaises(ValueError) as ctx:
-            _download_single_file.__wrapped__(session,
-                                              'https://census.gov/test.xlsx')
+        with self.assertRaises(TransientDownloadError) as ctx:
+            _download_single_file(session,
+                                  'https://census.gov/test.xlsx',
+                                  max_attempts=1)
         self.assertIn('HTML error page', str(ctx.exception))
 
     def test_download_single_file_cleanup_on_exception(self):
         """Tests that temporary files are deleted if an error occurs mid-stream."""
         session = MagicMock()
         mock_resp = MagicMock()
+        mock_resp.status_code = 200
         mock_resp.headers = {'Content-Type': 'application/octet-stream'}
         mock_resp.__enter__.return_value = mock_resp
 
@@ -251,8 +255,9 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
 
         with patch('tempfile.NamedTemporaryFile', side_effect=track_temp):
             with self.assertRaises(IOError):
-                _download_single_file.__wrapped__(session,
-                                                  'https://census.gov/broken')
+                _download_single_file(session,
+                                      'https://census.gov/broken',
+                                      max_attempts=1)
 
         self.assertEqual(len(created_files), 1)
         self.assertFalse(os.path.exists(created_files[0]))

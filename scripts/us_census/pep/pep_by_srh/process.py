@@ -53,25 +53,27 @@ process_files - intermediate processed files are placed in this folder.
 output_files - output files (mcf, tmcf and csv are written here)
 """
 
+import datetime
 import json
 import os
 import sys
-import tempfile
 
 from absl import app
 from absl import flags
 from absl import logging
 import pandas as pd
-import requests
-from requests.adapters import HTTPAdapter
-from retry import retry
-from urllib3.util.retry import Retry
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.append(_SCRIPTS_DIR)
 
+from us_census.pep.download_util import create_retry_session as _create_retry_session
+from us_census.pep.download_util import download_with_cache
+from us_census.pep.download_util import download_with_retry as download_with_retry
+from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_html_response as _is_html_response
 from us_census.pep.pep_by_srh.constants import DOWNLOAD_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AGG_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AS_IS_DIR
@@ -1639,95 +1641,12 @@ _BASELINE_YEAR = 2025
 _SESSION = None
 
 
-def _create_retry_session(retries=5, backoff_factor=2):
-    """Creates a requests.Session with automatic retry on transient HTTP errors."""
-    session = requests.Session()
-    session.headers.update({
-        'User-Agent':
-            'Mozilla/5.0 (X11; Linux x86_64) DataCommonsImport/1.0 (https://datacommons.org)',
-        'Accept':
-            '*/*',
-    })
-    retry_strategy = Retry(
-        total=retries,
-        connect=retries,
-        read=retries,
-        status=retries,
-        backoff_factor=backoff_factor,
-        status_forcelist=[429, 500, 502, 503, 504, 520],
-        allowed_methods=['HEAD', 'GET'],
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retry_strategy)
-    session.mount('https://', adapter)
-    session.mount('http://', adapter)
-    return session
-
-
 def _get_session():
     """Returns a module-level requests.Session reused across calls."""
     global _SESSION
     if _SESSION is None:
         _SESSION = _create_retry_session()
     return _SESSION
-
-
-def _is_html_response(content_type, first_bytes=b''):
-    """Returns True if the response headers or body indicate an HTML/WAF error page."""
-    if 'html' in (content_type or '').lower():
-        return True
-    if first_bytes:
-        head = first_bytes[:512].lstrip().lower()
-        if (head.startswith(b'<html') or head.startswith(b'<!doctype html') or
-                b'<title>request rejected</title>' in head or
-                b'the requested url was rejected' in head):
-            return True
-    return False
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
-def _head_with_html_retry(session, url, timeout=30):
-    """Performs a HEAD request with retry when the server returns HTML for a non-HTML URL."""
-    response = session.head(url, timeout=timeout, allow_redirects=True)
-    content_type = response.headers.get('Content-Type', '').lower()
-    if (response.status_code == 200 and 'html' in content_type and
-            not url.lower().endswith(('.html', '.htm'))):
-        raise ValueError(
-            f'Server returned HTML (Content-Type: {content_type}) for non-HTML URL: {url}'
-        )
-    return response
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
-def download_with_retry(session, url, dest_path):
-    """Downloads a URL to dest_path atomically, retrying on HTTP errors or HTML/WAF pages."""
-    with session.get(url, stream=True, timeout=60) as response:
-        response.raise_for_status()
-        content_type = response.headers.get('Content-Type', '')
-        dest_dir = os.path.dirname(os.path.abspath(dest_path))
-        os.makedirs(dest_dir, exist_ok=True)
-        fd, tmp_path = tempfile.mkstemp(dir=dest_dir)
-        try:
-            first_chunk = b''
-            with os.fdopen(fd, 'wb') as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        if not first_chunk:
-                            first_chunk = chunk[:512]
-                            if (not url.lower().endswith(
-                                ('.html', '.htm')) and _is_html_response(
-                                    content_type, first_chunk)):
-                                raise ValueError(
-                                    f'Server returned HTML/WAF response (Content-Type: {content_type}) for non-HTML URL: {url}'
-                                )
-                        f.write(chunk)
-            if not first_chunk:
-                raise ValueError(f'Downloaded empty file from URL: {url}')
-            os.replace(tmp_path, dest_path)
-        except Exception:
-            if os.path.exists(tmp_path):
-                os.remove(tmp_path)
-            raise
 
 
 def add_future_year_urls():
@@ -1741,15 +1660,17 @@ def add_future_year_urls():
 
     session = _get_session()
     file_path = "2020_2029/county/"
+    max_future_year = min(2030, datetime.date.today().year + 1)
     # This method will generate URLs for the years 2025 to 2029
     for url in urls_to_scan:
         url_found = False
-        for future_year in range(2030, _BASELINE_YEAR - 1, -1):
+        for future_year in range(max_future_year, _BASELINE_YEAR - 1, -1):
             url_to_check = url.format(YEAR=future_year)
             logging.info(f"checking url: {url_to_check}")
             try:
                 check_url = _head_with_html_retry(session, url_to_check)
-                if check_url.status_code == 200:
+                if check_url.status_code == 200 and not _is_html_response(
+                        check_url):
                     _FILES_TO_DOWNLOAD.append({
                         "download_path": url_to_check,
                         "file_path": file_path
@@ -1775,7 +1696,7 @@ def download_files():
     """Downloads files from the provided URLs.
 
   This function iterates through a list of files to download (`_FILES_TO_DOWNLOAD`)
-  and attempts to download each file with retries in case of errors.
+  and attempts to download each file with retries and persistent caching.
 
   Returns:
       bool: True if all files were downloaded successfully, False otherwise.
@@ -1783,6 +1704,7 @@ def download_files():
 
     global _FILES_TO_DOWNLOAD, _SESSION
     session = _get_session()
+    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     try:
         for file_to_download in _FILES_TO_DOWNLOAD:
             url = file_to_download['download_path']
@@ -1800,7 +1722,10 @@ def download_files():
 
             dest_path = os.path.join(_INPUT_FILE_PATH, file_name_to_save)
             try:
-                download_with_retry(session, url, dest_path)
+                download_with_cache(session,
+                                    url,
+                                    dest_path,
+                                    cache_dir=cache_dir)
                 file_to_download['is_downloaded'] = True
                 logging.info(f"Downloaded file: {url}")
             except Exception as e:

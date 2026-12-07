@@ -23,7 +23,6 @@ import json
 import os
 import re
 import sys
-import time
 import warnings
 
 from absl import app
@@ -64,7 +63,8 @@ for path_entry in (_SCRIPTS_DIR, _PEP_DIR):
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import atomic_to_excel
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_retry
+from us_census.pep.download_util import download_with_cache
+from us_census.pep.download_util import get_gcs_cache_dir
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 
 
@@ -684,6 +684,7 @@ def download_files():
     """
     global _FILES_TO_DOWNLOAD, _SESSION
     session = _get_session()
+    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     os.makedirs(raw_data_path, exist_ok=True)
     os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
     try:
@@ -695,52 +696,45 @@ def download_files():
                 file_name = url.split('/')[-1]
 
             raw_file_dest = os.path.join(raw_data_path, file_name)
-            retry_number = 0
-            is_file_downloaded = False
-            while not is_file_downloaded:
-                try:
-                    download_with_retry(session, url, raw_file_dest)
+            try:
+                download_with_cache(session,
+                                    url,
+                                    raw_file_dest,
+                                    cache_dir=cache_dir)
 
-                    if ".xls" in url:
-                        df = pd.read_excel(raw_file_dest, header=_HEADER)
-                        atomic_to_excel(df,
-                                        os.path.join(_INPUT_FILE_PATH,
-                                                     file_name),
-                                        index=False,
-                                        header=False,
-                                        engine='xlsxwriter')
-                    elif ".csv" in url:
-                        out_file_name = file_name.replace(".csv", ".xlsx")
-                        df = pd.read_csv(raw_file_dest, header=None)
-                        df = _clean_csv_file(df)
-                        atomic_to_excel(df,
-                                        os.path.join(_INPUT_FILE_PATH,
-                                                     out_file_name),
-                                        index=False,
-                                        engine='xlsxwriter')
-                    elif ".txt" in url:
-                        out_file_name = file_name.replace(".txt", ".xlsx")
-                        df = parse_nat_total_txt(raw_file_dest)
-                        df = _clean_txt_file(df)
-                        # Multiplying the data with scaling factor 1000.
-                        for col in df.columns:
-                            if "year" not in col.lower():
-                                df[col] = df[col].apply(
-                                    _mulitply_scaling_factor)
-                        atomic_to_excel(df,
-                                        os.path.join(_INPUT_FILE_PATH,
-                                                     out_file_name),
-                                        index=False,
-                                        engine='xlsxwriter')
-                    is_file_downloaded = True
-                except (requests.exceptions.RequestException,
-                        TransientDownloadError, pd.errors.ParserError) as e:
-                    retry_number += 1
-                    if retry_number > 3:
-                        raise RuntimeError(
-                            f"Error downloading/processing file {url}: {e}"
-                        ) from e
-                    time.sleep(2)
+                if ".xls" in url:
+                    df = pd.read_excel(raw_file_dest, header=_HEADER)
+                    atomic_to_excel(df,
+                                    os.path.join(_INPUT_FILE_PATH, file_name),
+                                    index=False,
+                                    header=False,
+                                    engine='xlsxwriter')
+                elif ".csv" in url:
+                    out_file_name = file_name.replace(".csv", ".xlsx")
+                    df = pd.read_csv(raw_file_dest, header=None)
+                    df = _clean_csv_file(df)
+                    atomic_to_excel(df,
+                                    os.path.join(_INPUT_FILE_PATH,
+                                                 out_file_name),
+                                    index=False,
+                                    engine='xlsxwriter')
+                elif ".txt" in url:
+                    out_file_name = file_name.replace(".txt", ".xlsx")
+                    df = parse_nat_total_txt(raw_file_dest)
+                    df = _clean_txt_file(df)
+                    # Multiplying the data with scaling factor 1000.
+                    for col in df.columns:
+                        if "year" not in col.lower():
+                            df[col] = df[col].apply(_mulitply_scaling_factor)
+                    atomic_to_excel(df,
+                                    os.path.join(_INPUT_FILE_PATH,
+                                                 out_file_name),
+                                    index=False,
+                                    engine='xlsxwriter')
+            except (requests.exceptions.RequestException,
+                    TransientDownloadError, pd.errors.ParserError) as e:
+                raise RuntimeError(
+                    f"Error downloading/processing file {url}: {e}") from e
 
             logging.info(f"Downloaded and processed file : {url}")
         return True
