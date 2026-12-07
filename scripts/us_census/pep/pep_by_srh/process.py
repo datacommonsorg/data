@@ -62,12 +62,14 @@ from absl import app
 from absl import flags
 from absl import logging
 import pandas as pd
+import requests
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.append(_SCRIPTS_DIR)
 
+from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
 from us_census.pep.download_util import download_with_cache
 from us_census.pep.download_util import download_with_retry as download_with_retry
@@ -1678,7 +1680,8 @@ def add_future_year_urls():
                     logging.info(f"url added to download: {url_to_check}")
                     url_found = True
                     break
-            except Exception as e:
+            except (TransientDownloadError,
+                    requests.exceptions.RequestException, OSError) as e:
                 logging.warning(f"URL is not accessible: {url_to_check} ({e})")
 
         if not url_found:

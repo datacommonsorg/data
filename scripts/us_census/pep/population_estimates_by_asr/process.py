@@ -32,6 +32,7 @@ _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.append(_SCRIPTS_DIR)
 
+from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
 from us_census.pep.download_util import fetch_url_bytes_with_cache
 from us_census.pep.download_util import get_gcs_cache_dir
@@ -130,7 +131,8 @@ def add_future_year_urls():
                     break
                 else:
                     logging.warning(f"URL is not accessible: {url_to_check}")
-            except Exception as e:
+            except (TransientDownloadError,
+                    requests.exceptions.RequestException, OSError) as e:
                 logging.warning(f"URL is not accessible {url_to_check}: {e}")
 
         if not url_found:
