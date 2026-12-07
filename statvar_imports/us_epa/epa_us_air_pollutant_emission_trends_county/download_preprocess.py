@@ -5,10 +5,13 @@ import os
 import re
 import shutil
 import subprocess
+from typing import Optional
 import zipfile
 
 from bs4 import BeautifulSoup
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # ---------------------------------------------------------
 # Path resolution and Environment Setup
@@ -23,7 +26,12 @@ COUNTY_OUTPUT_DIR = os.path.join(OUTPUT_DIR, _COUNTY_SUBFOLDER)
 _BASE_URL = "https://gaftp.epa.gov/air/nei"
 _START_YEAR = 2008
 _CYCLE_YEARS = 3
+_LAST_KNOWN_HISTORICAL_YEAR = 2020
+_REQUIRED_HISTORICAL_YEARS = tuple(
+    range(_START_YEAR, _LAST_KNOWN_HISTORICAL_YEAR + 1, _CYCLE_YEARS))
 _CURRENT_YEAR = datetime.datetime.now().year
+_RETRY_STATUS_FORCELIST = (429, 500, 502, 503, 504)
+_DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
 
 def check_and_create_dir(dir_path: str):
@@ -40,23 +48,58 @@ def get_target_years():
     return list(range(_START_YEAR, _CURRENT_YEAR + 1, _CYCLE_YEARS))
 
 
-def resolve_file_url(year: int):
+def create_http_session() -> requests.Session:
+    """Creates a requests.Session configured with urllib3 Retry for 429/5xx."""
+    session = requests.Session()
+    retries = Retry(
+        total=5,
+        backoff_factor=1.0,
+        status_forcelist=_RETRY_STATUS_FORCELIST,
+        allowed_methods=frozenset(["GET"]),
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retries)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({"User-Agent": _DEFAULT_USER_AGENT})
+    return session
+
+
+def resolve_file_url(year: int, session: Optional[requests.Session] = None):
     """Scrapes the EPA directory listing for NEI tier summary files."""
     dir_url = f"{_BASE_URL}/{year}/tier_summaries/"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    headers = {"User-Agent": _DEFAULT_USER_AGENT}
+    owns_session = session is None
+    http_session = create_http_session() if owns_session else session
 
     try:
-        resp = requests.get(dir_url, headers=headers, timeout=20)
+        try:
+            resp = http_session.get(dir_url, headers=headers, timeout=20)
+        except requests.RequestException as e:
+            logging.error(f"Network error accessing {dir_url}: {e}")
+            raise
+
+        if resp.status_code == 404 and year > _LAST_KNOWN_HISTORICAL_YEAR:
+            logging.info(
+                f"Directory {dir_url} returned HTTP 404 for cycle > "
+                f"{_LAST_KNOWN_HISTORICAL_YEAR}; cycle not yet published.")
+            return None, None
+
         if resp.status_code != 200:
-            logging.warning(
+            logging.error(
                 f"Could not open directory {dir_url} (HTTP status: {resp.status_code})"
             )
-            return None, None
-    except requests.RequestException as e:
-        logging.warning(f"Network error accessing {dir_url}: {e}")
-        return None, None
+            resp.raise_for_status()
+            raise requests.HTTPError(
+                f"Unexpected HTTP status {resp.status_code} for {dir_url}",
+                response=resp,
+            )
+        html_text = resp.text
+    finally:
+        if owns_session:
+            http_session.close()
 
-    soup = BeautifulSoup(resp.text, "html.parser")
+    soup = BeautifulSoup(html_text, "html.parser")
     all_files = []
     candidates = []
 
@@ -103,21 +146,32 @@ def resolve_file_url(year: int):
     return f"{dir_url}{selected_file}", selected_file
 
 
-def download_file(url: str, dest_path: str):
+def download_file(url: str,
+                  dest_path: str,
+                  session: Optional[requests.Session] = None):
     """Streams the download to destination path."""
     logging.info(f"Downloading: {url} -> {os.path.basename(dest_path)}")
     headers = {"User-Agent": "Mozilla/5.0"}
     temp_path = dest_path + ".tmp"
+    owns_session = session is None
+    http_session = create_http_session() if owns_session else session
     try:
-        with requests.get(url, headers=headers, stream=True,
-                          timeout=120) as resp:
-            resp.raise_for_status()
+        with http_session.get(url, headers=headers, stream=True,
+                              timeout=120) as resp:
+            if resp.status_code != 200:
+                resp.raise_for_status()
+                raise requests.HTTPError(
+                    f"Unexpected HTTP status {resp.status_code} for {url}",
+                    response=resp,
+                )
             with open(temp_path, "wb") as f:
                 for chunk in resp.iter_content(chunk_size=1024 * 1024):
                     if chunk:
                         f.write(chunk)
         os.replace(temp_path, dest_path)
     finally:
+        if owns_session:
+            http_session.close()
         if os.path.exists(temp_path):
             try:
                 os.remove(temp_path)
@@ -136,9 +190,18 @@ def extract_databases_from_zip(zip_path: str):
 
                 if not os.path.exists(target_path):
                     logging.info(f"Extracting {target_filename}...")
-                    with archive.open(file_info) as source, open(
-                            target_path, "wb") as dest:
-                        dest.write(source.read())
+                    temp_path = target_path + ".tmp"
+                    try:
+                        with archive.open(file_info) as source, open(
+                                temp_path, "wb") as dest:
+                            shutil.copyfileobj(source, dest)
+                        os.replace(temp_path, target_path)
+                    finally:
+                        if os.path.exists(temp_path):
+                            try:
+                                os.remove(temp_path)
+                            except OSError:
+                                pass
                 extracted_db_paths.append(target_path)
 
     return extracted_db_paths
@@ -164,13 +227,19 @@ def export_db_to_csv(db_path: str, year: int):
     tables = [t.strip() for t in res.stdout.splitlines() if t.strip()]
 
     for table in tables:
-        out_file = os.path.join(parent_dir, f"{stem}_{table}.csv")
+        csv_filename = f"{stem}_{table}.csv"
+        out_file = os.path.join(parent_dir, csv_filename)
+        county_out_file = os.path.join(COUNTY_OUTPUT_DIR, csv_filename)
         if os.path.exists(out_file):
             logging.info(f"CSV already exists: {out_file}. Skipping.")
             continue
+        if "county" in csv_filename.lower() and os.path.exists(county_out_file):
+            logging.info(
+                f"County CSV already exists: {county_out_file}. Skipping.")
+            continue
 
         logging.info(f"Exporting '{table}' -> {out_file} (year={year})")
-
+        temp_path = out_file + ".tmp"
         proc = subprocess.Popen(
             ["mdb-export", db_path, table],
             stdout=subprocess.PIPE,
@@ -178,29 +247,75 @@ def export_db_to_csv(db_path: str, year: int):
             encoding="utf-8",
             errors="replace",
         )
+        try:
+            with open(temp_path, "w", newline="", encoding="utf-8") as f_out:
+                reader = csv.reader(proc.stdout)
+                writer = csv.writer(f_out)
 
-        with open(out_file, "w", newline="", encoding="utf-8") as f_out:
-            reader = csv.reader(proc.stdout)
-            writer = csv.writer(f_out)
+                header = next(reader, None)
+                if header is not None:
+                    writer.writerow(["year"] + header)
+                    stfips_idx = header.index(
+                        "stfips") if "stfips" in header else None
+                    state_idx = header.index(
+                        "state") if "state" in header else None
+                    for row in reader:
+                        if row:
+                            if (year == 2014 and stfips_idx is not None and
+                                    state_idx is not None and
+                                    len(row) > max(stfips_idx, state_idx) and
+                                    row[state_idx].strip() == "Tribal"):
+                                row[stfips_idx] = "88"
+                            writer.writerow([year] + row)
 
-            header = next(reader, None)
-            if header is not None:
-                writer.writerow(["year"] + header)
-                stfips_idx = header.index(
-                    "stfips") if "stfips" in header else None
-                state_idx = header.index("state") if "state" in header else None
-                for row in reader:
-                    if row:
-                        if (year == 2014 and stfips_idx is not None and
-                                state_idx is not None and
-                                len(row) > max(stfips_idx, state_idx) and
-                                row[state_idx].strip() == "Tribal"):
-                            row[stfips_idx] = "88"
-                        writer.writerow([year] + row)
+            if proc.wait() != 0:
+                raise RuntimeError(
+                    f"mdb-export failed with exit code {proc.returncode}")
+            os.replace(temp_path, out_file)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+            if os.path.exists(temp_path):
+                try:
+                    os.remove(temp_path)
+                except OSError:
+                    pass
 
-        if proc.wait() != 0:
-            raise RuntimeError(
-                f"mdb-export failed with exit code {proc.returncode}")
+
+def verify_historical_county_csvs(
+    county_output_dir: str,
+    required_years: tuple[int, ...] = _REQUIRED_HISTORICAL_YEARS,
+) -> None:
+    """Raises RuntimeError if any required historical cycle lacks a county CSV."""
+    found_years = set()
+    if os.path.isdir(county_output_dir):
+        for fname in os.listdir(county_output_dir):
+            fpath = os.path.join(county_output_dir, fname)
+            if not (os.path.isfile(fpath) and fname.lower().endswith(".csv") and
+                    "county" in fname.lower() and os.path.getsize(fpath) > 0):
+                continue
+            with open(fpath, "r", encoding="utf-8", errors="replace") as f:
+                reader = csv.reader(f)
+                header = next(reader, None)
+                first_row = next(reader, None)
+            if not header or not first_row:
+                continue
+            if header[0].strip().lower() == "year" and first_row[0].strip(
+            ).isdigit():
+                row_year = int(first_row[0].strip())
+                if row_year in required_years:
+                    found_years.add(row_year)
+                    continue
+            for year in required_years:
+                if str(year) in fname:
+                    found_years.add(year)
+
+    missing_years = sorted(set(required_years) - found_years)
+    if missing_years:
+        raise RuntimeError(
+            "Missing non-empty county CSV files for required historical NEI "
+            f"cycles {missing_years} in {county_output_dir}")
 
 
 def main():
@@ -211,35 +326,40 @@ def main():
     target_years = get_target_years()
     logging.info(f"Target NEI cycle years to check: {target_years}")
 
-    for year in target_years:
-        url, filename = resolve_file_url(year)
-        if not url:
-            logging.warning(
-                f"No matching summary found for year {year}. Skipping.")
-            continue
+    with create_http_session() as session:
+        for year in target_years:
+            url, filename = resolve_file_url(year, session=session)
+            if not url:
+                if year <= _LAST_KNOWN_HISTORICAL_YEAR:
+                    raise RuntimeError(
+                        f"No matching tier1 summary found for required "
+                        f"historical cycle {year}.")
+                logging.warning(
+                    f"No matching summary found for year {year}. Skipping.")
+                continue
 
-        local_file = os.path.join(OUTPUT_DIR, filename)
+            local_file = os.path.join(OUTPUT_DIR, filename)
 
-        # 1. Download
-        if not os.path.exists(local_file):
-            try:
-                download_file(url, local_file)
-            except Exception as e:
-                logging.error(f"Failed to download {url}: {e}")
-                if os.path.exists(local_file):
-                    os.remove(local_file)
-                raise
+            # 1. Download
+            if not os.path.exists(local_file):
+                try:
+                    download_file(url, local_file, session=session)
+                except Exception as e:
+                    logging.error(f"Failed to download {url}: {e}")
+                    if os.path.exists(local_file):
+                        os.remove(local_file)
+                    raise
 
-        # 2. Extract or Identify DB files
-        db_files_to_process = []
-        if local_file.lower().endswith(".zip"):
-            db_files_to_process = extract_databases_from_zip(local_file)
-        elif local_file.lower().endswith((".accdb", ".mdb")):
-            db_files_to_process = [local_file]
+            # 2. Extract or Identify DB files
+            db_files_to_process = []
+            if local_file.lower().endswith(".zip"):
+                db_files_to_process = extract_databases_from_zip(local_file)
+            elif local_file.lower().endswith((".accdb", ".mdb")):
+                db_files_to_process = [local_file]
 
-        # 3. Export to CSV
-        for db_file in db_files_to_process:
-            export_db_to_csv(db_file, year)
+            # 3. Export to CSV
+            for db_file in db_files_to_process:
+                export_db_to_csv(db_file, year)
 
     # 4. Move all county CSV files to county_input_file subfolder
     check_and_create_dir(COUNTY_OUTPUT_DIR)
@@ -250,6 +370,9 @@ def main():
             dest_path = os.path.join(COUNTY_OUTPUT_DIR, fname)
             logging.info(f"Moving county CSV: {fname} -> {dest_path}")
             shutil.move(src_path, dest_path)
+
+    # 5. Ensure all historical cycles (2008-2020) produced county CSVs
+    verify_historical_county_csvs(COUNTY_OUTPUT_DIR)
 
 
 if __name__ == "__main__":
