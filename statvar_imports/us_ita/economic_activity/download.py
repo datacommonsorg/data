@@ -17,8 +17,8 @@
 This script discovers the live Tableau Server workbook URLs embedded on the
 International Trade Administration (ITA) TradeStats Express pages on trade.gov
 and extracts multi-year annual trade tables (Exports, Imports, Trade Balance,
-and Two-Way Trade) across partner countries and geographic regions into wide
-CSV files under --output_dir.
+and Trade Balance / Two-Way Trade across partner countries and geographic
+regions into long-format CSV files under --output_dir.
 
 Why util/download_util.py and util/download_util_script.py cannot be used here:
 1. util/download_util.py:request_url() uses stateless requests.get()/post()
@@ -79,13 +79,15 @@ PARTNER_TYPE_CONFIGS = {
     },
 }
 
-COUNTRY_HEADER_PREFIX = ['Country', 'Flow', 'Unit', 'Product']
-GEO_REGION_HEADER_PREFIX = [
+COUNTRY_HEADER = ['Country', 'Flow', 'Unit', 'Product', 'Year', 'Value']
+GEO_REGION_HEADER = [
     'Product',
     'Flow',
     'Country',
     'Product Classification',
     'Unit',
+    'Year',
+    'Value',
 ]
 
 MAX_FILTER_SLICES = 500
@@ -103,7 +105,7 @@ def _define_flags() -> None:
     flags.DEFINE_string(
         'output_dir',
         os.path.join(_SCRIPT_DIR, 'source_files'),
-        'Directory where downloaded wide CSV files are written.',
+        'Directory where downloaded long-format CSV files are written.',
     )
     flags.DEFINE_integer(
         'start_year',
@@ -570,13 +572,16 @@ class TableauVizQLClient:
                 f'No Table-* visual zone discovered for sheet {self.sheet_id!r}.'
             )
 
-    def _apply_command_response(self, payload: dict[str,
-                                                    Any]) -> dict[str, Any]:
+    def _apply_command_response(
+        self, payload: dict[str, Any]
+    ) -> tuple[dict[str, Any], str | None, dict[str, Any] | None]:
         """Updates seg_store, selection, and table vizData from a command delta."""
         apm = (payload.get('vqlCmdResponse', {}).get(
             'layoutStatus', {}).get('applicationPresModel') or {})
         update_data_segments(self.seg_store, apm.get('dataDictionary'))
 
+        fresh_selection: str | None = None
+        fresh_viz_data: dict[str, Any] | None = None
         zones = (apm.get('workbookPresModel', {}).get('dashboardPresModel',
                                                       {}).get('zones') or {})
         if self.qf_zone_id in zones:
@@ -584,15 +589,17 @@ class TableauVizQLClient:
                                              {}).get('quickFilterDisplay',
                                                      {}).get('quickFilter', {}))
             if 'selectionSummary' in qf:
-                self.latest_selection = qf['selectionSummary']
+                fresh_selection = qf['selectionSummary']
+                self.latest_selection = fresh_selection
 
         if self.table_zone_id in zones:
             visual = zones[self.table_zone_id].get('presModelHolder',
                                                    {}).get('visual', {})
             if 'vizData' in visual:
-                self.latest_table_viz_data = visual['vizData']
+                fresh_viz_data = visual['vizData']
+                self.latest_table_viz_data = fresh_viz_data
 
-        return apm
+        return apm, fresh_selection, fresh_viz_data
 
     def set_parameter(self, caption: str, value: str) -> None:
         """Sets a Tableau dashboard parameter by its human-readable caption."""
@@ -637,7 +644,8 @@ class TableauVizQLClient:
                     'filter-replace',
             },
         )
-        apm = self._apply_command_response(resp.json())
+        apm, fresh_selection, fresh_viz_data = self._apply_command_response(
+            resp.json())
         if 'workbookPresModel' not in apm:
             # Tableau omits workbookPresModel when selecting idx=0 is a no-op
             # because index 0 was already active at bootstrap/parameter setup.
@@ -647,7 +655,17 @@ class TableauVizQLClient:
             return None, None
         if self.latest_selection in (None, '(None)'):
             return self.latest_selection, None
-        return self.latest_selection, self.latest_table_viz_data
+        if idx == 0:
+            viz_data = (fresh_viz_data if fresh_viz_data is not None else
+                        self.latest_table_viz_data)
+            return self.latest_selection, viz_data
+        # For idx > 0, never fall back to self.latest_table_viz_data from an
+        # earlier slice if Tableau omitted vizData for this filter selection.
+        if fresh_viz_data is not None:
+            return self.latest_selection, fresh_viz_data
+        if fresh_selection is None:
+            return None, None
+        return fresh_selection, None
 
 
 def format_trade_value(val: Any) -> str:
@@ -660,7 +678,7 @@ def format_trade_value(val: Any) -> str:
     return str(val).strip()
 
 
-def write_wide_csv_atomic(
+def write_csv_atomic(
     output_path: str,
     header: list[str],
     rows: list[list[str]],
@@ -697,7 +715,7 @@ def _accumulate_rows(
     row_map: dict[tuple[str, ...], dict[int, Any]],
     years_seen: set[int],
 ) -> None:
-    """Accumulates decoded long-format Tableau rows into wide row_map."""
+    """Accumulates decoded Tableau rows by (row_key, year) for long-format output."""
     for rec in decoded_rows:
         year_raw = rec.get('YEAR(Year)')
         if year_raw is None:
@@ -742,7 +760,7 @@ def download_slice_table(
     retry_delay: float = 2.0,
     session_factory: Any = requests.Session,
 ) -> str:
-    """Downloads one (partner_type, flow) table and writes its wide CSV."""
+    """Downloads one (partner_type, flow) table and writes its long-format CSV."""
     if partner_type not in PARTNER_TYPE_CONFIGS:
         raise ValueError(
             f'Unsupported partner_type {partner_type!r}; expected one of '
@@ -760,7 +778,7 @@ def download_slice_table(
     row_map: dict[tuple[str, ...], dict[int, Any]] = {}
     years_seen: set[int] = set()
     slices_downloaded = 0
-    slice_limit = max_slices if max_slices > 0 else MAX_FILTER_SLICES
+    probe_limit = max_slices if max_slices > 0 else MAX_FILTER_SLICES + 1
 
     with session_factory() as session:
         vizql_base = discover_tableau_vizql_base(
@@ -786,10 +804,26 @@ def download_slice_table(
         client.set_parameter('Region Type', config['region_type'])
         client.set_parameter('Trade Flow Parameter', flow)
 
-        for idx in range(slice_limit):
+        for idx in range(probe_limit):
             selection, viz_data = client.select_filter_index(idx)
-            if selection in (None, '(None)') or viz_data is None:
+            if selection in (None, '(None)'):
                 break
+            if max_slices == 0 and idx >= MAX_FILTER_SLICES:
+                raise RuntimeError(
+                    f'Tableau quick-filter domain exceeded MAX_FILTER_SLICES '
+                    f'({MAX_FILTER_SLICES}) for partner_type={partner_type!r}, '
+                    f'flow={flow!r}; aborting to prevent silent data '
+                    f'truncation.')
+            if viz_data is None:
+                logging.warning(
+                    'No table vizData returned for %s/%s slice idx=%d (%s); '
+                    'skipping slice.',
+                    partner_type,
+                    flow,
+                    idx,
+                    selection,
+                )
+                continue
             decoded = decode_viz_table(client.seg_store, viz_data)
             if not decoded:
                 logging.warning(
@@ -811,15 +845,7 @@ def download_slice_table(
                 len(decoded),
             )
 
-    if slices_downloaded == 0 or not row_map or not years_seen:
-        raise RuntimeError(
-            f'No observations downloaded for partner_type={partner_type!r}, '
-            f'flow={flow!r} (slices_downloaded={slices_downloaded}).')
-
-    sorted_years = sorted(years_seen)
-    prefix = (COUNTRY_HEADER_PREFIX
-              if partner_type == 'country' else GEO_REGION_HEADER_PREFIX)
-    header = [*prefix, *[str(y) for y in sorted_years]]
+    header = COUNTRY_HEADER if partner_type == 'country' else GEO_REGION_HEADER
 
     csv_rows: list[list[str]] = []
     for row_key in sorted(
@@ -827,12 +853,19 @@ def download_slice_table(
             key=lambda k: _sort_key_for_row(partner_type, k),
     ):
         year_values = row_map[row_key]
-        csv_rows.append([
-            *row_key,
-            *[format_trade_value(year_values.get(y)) for y in sorted_years],
-        ])
+        for year in sorted(year_values.keys()):
+            formatted_val = format_trade_value(year_values[year])
+            if formatted_val == '':
+                continue
+            csv_rows.append([*row_key, str(year), formatted_val])
 
-    write_wide_csv_atomic(output_path, header, csv_rows)
+    if slices_downloaded == 0 or not row_map or not years_seen or not csv_rows:
+        raise RuntimeError(
+            f'No observations downloaded for partner_type={partner_type!r}, '
+            f'flow={flow!r} (slices_downloaded={slices_downloaded}).')
+
+    sorted_years = sorted(years_seen)
+    write_csv_atomic(output_path, header, csv_rows)
     logging.info(
         'Wrote %d rows (%d years, %d slices) to %s.',
         len(csv_rows),
@@ -855,7 +888,7 @@ def download_all(
     retries: int = 3,
     retry_delay: float = 2.0,
 ) -> list[str]:
-    """Downloads all requested (partner_type, flow) wide CSV files."""
+    """Downloads all requested (partner_type, flow) long-format CSV files."""
     flow_list = flows if flows is not None else list(FLOW_SLUGS.keys())
     partner_list = (partner_types if partner_types is not None else
                     list(PARTNER_TYPE_CONFIGS))

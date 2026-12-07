@@ -788,13 +788,13 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(
                 country_rows,
                 [
-                    ['Country', 'Flow', 'Unit', 'Product', '2009', '2025'],
+                    ['Country', 'Flow', 'Unit', 'Product', 'Year', 'Value'],
                     [
                         'China',
                         'Trade Balance',
                         'Millions of USD',
                         '0--All Merchandise',
-                        '',
+                        '2025',
                         '10',
                     ],
                     [
@@ -802,15 +802,15 @@ class DownloadTest(unittest.TestCase):
                         'Trade Balance',
                         'Millions of USD',
                         '0--All Merchandise',
+                        '2009',
                         '-500.25',
-                        '',
                     ],
                     [
                         'World',
                         'Trade Balance',
                         'Millions of USD',
                         '111--Agricultural Products',
-                        '',
+                        '2025',
                         '123.5',
                     ],
                 ],
@@ -838,8 +838,8 @@ class DownloadTest(unittest.TestCase):
                         'Country',
                         'Product Classification',
                         'Unit',
-                        '2009',
-                        '2025',
+                        'Year',
+                        'Value',
                     ],
                     [
                         '0--All Merchandise',
@@ -847,8 +847,8 @@ class DownloadTest(unittest.TestCase):
                         'Africa',
                         'NAICS - 3',
                         'Millions of USD',
+                        '2009',
                         '10.25',
-                        '',
                     ],
                     [
                         '111--Agricultural Products',
@@ -856,7 +856,7 @@ class DownloadTest(unittest.TestCase):
                         'Africa',
                         'NAICS - 3',
                         'Millions of USD',
-                        '',
+                        '2025',
                         '20.5',
                     ],
                 ],
@@ -877,6 +877,478 @@ class DownloadTest(unittest.TestCase):
                 )
             self.assertIn('No observations downloaded', str(ctx.exception))
             self.assertEqual(os.listdir(tmp_dir), [])
+
+    def _build_multi_slice_country_session(
+        self,
+        *,
+        num_slices: int,
+        missing_viz_slice_idx: int | None = None,
+        no_change_slice_idx: int | None = None,
+    ) -> mock.MagicMock:
+        session = mock.MagicMock(spec=requests.Session)
+        session.__enter__.return_value = session
+        session.__exit__.return_value = False
+
+        landing_html = (
+            '<iframe src="https://tsereports.trade.gov/views/Wb1/'
+            'U_S_TradebyPartners?:embed=true"></iframe>')
+        cols = [
+            (None, None),
+            ('Product ', 'cstring'),
+            ('Unit', 'cstring'),
+            ('Country', 'cstring'),
+            ('Flow', 'cstring'),
+            ('SUM(Trade Value )', 'real'),
+            ('YEAR(Year)', 'integer'),
+        ]
+        boot_viz = _make_viz_data(
+            cols,
+            [
+                ([], []),
+                ([0], []),
+                ([2], []),
+                ([3], []),
+                ([1], []),
+                ([0], []),
+                ([0], [0]),
+            ],
+        )
+        boot_segs = {
+            '0': {
+                'dataColumns': [
+                    {
+                        'dataType': 'cstring',
+                        'dataValues': [
+                            '0--All Merchandise',
+                            'Exports',
+                            'Millions of USD',
+                            'World',
+                        ],
+                    },
+                    {
+                        'dataType': 'integer',
+                        'dataValues': [2024],
+                    },
+                    {
+                        'dataType': 'real',
+                        'dataValues': [100.0],
+                    },
+                ]
+            }
+        }
+        chunk0 = {
+            'worldUpdate': {
+                'applicationPresModel': {
+                    'workbookPresModel': {
+                        'dashboardPresModel': {
+                            'zones': {
+                                '10': {
+                                    'presModelHolder': {
+                                        'parameterControl': {
+                                            'fieldCaption':
+                                                'Start Year Parameter',
+                                            'parameterName':
+                                                '[Parameters].[yr]',
+                                        }
+                                    }
+                                },
+                                '11': {
+                                    'presModelHolder': {
+                                        'parameterControl': {
+                                            'fieldCaption': 'Classification',
+                                            'parameterName':
+                                                '[Parameters].[cls]',
+                                        }
+                                    }
+                                },
+                                '12': {
+                                    'presModelHolder': {
+                                        'parameterControl': {
+                                            'fieldCaption': 'Region Type',
+                                            'parameterName':
+                                                '[Parameters].[reg]',
+                                        }
+                                    }
+                                },
+                                '13': {
+                                    'presModelHolder': {
+                                        'parameterControl': {
+                                            'fieldCaption':
+                                                'Trade Flow Parameter',
+                                            'parameterName':
+                                                '[Parameters].[flow]',
+                                        }
+                                    }
+                                },
+                                '20': {
+                                    'worksheet': 'Table-Trade by Product',
+                                    'presModelHolder': {
+                                        'quickFilterDisplay': {
+                                            'quickFilter': {
+                                                'fn': '[ds].[Product]',
+                                                'selectionSummary':
+                                                    '0--All Merchandise',
+                                            }
+                                        }
+                                    },
+                                },
+                                '30': {
+                                    'worksheet': 'Table-Trade by Product',
+                                    'presModelHolder': {
+                                        'visual': {}
+                                    },
+                                },
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        chunk1 = {
+            'secondaryInfo': {
+                'presModelMap': {
+                    'dataDictionary': {
+                        'presModelHolder': {
+                            'genDataDictionaryPresModel': {
+                                'dataSegments': boot_segs,
+                            }
+                        }
+                    },
+                    'vizData': {
+                        'presModelHolder': {
+                            'genPresModelMapPresModel': {
+                                'presModelMap': {
+                                    'Table-Trade by Product': {
+                                        'presModelHolder': {
+                                            'genVizDataPresModel': boot_viz,
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                }
+            }
+        }
+
+        def fake_request(method, url, **kwargs):
+            data = kwargs.get('data') or {}
+            if method == 'GET':
+                return _make_response(200, text=landing_html)
+            if 'startSession/viewing' in url:
+                return _make_response(
+                    200,
+                    json_data={
+                        'sessionid': 'SESS-MULTI',
+                        'sheetId': 'U.S. Trade by Partners',
+                    },
+                )
+            if 'bootstrapSession' in url:
+                return _make_response(200,
+                                      text=_encode_bootstrap(chunk0, chunk1))
+            if 'set-parameter-value' in url:
+                return _make_response(
+                    200,
+                    json_data={
+                        'vqlCmdResponse': {
+                            'layoutStatus': {
+                                'applicationPresModel': {}
+                            }
+                        }
+                    },
+                )
+            if 'categorical-filter-by-index' in url:
+                filter_idx = json.loads(data['filterIndices'])[0]
+                if filter_idx == 0:
+                    return _make_response(
+                        200,
+                        json_data={
+                            'vqlCmdResponse': {
+                                'layoutStatus': {
+                                    'applicationPresModel': {
+                                        'renderMode': 'render-mode-client'
+                                    }
+                                }
+                            }
+                        },
+                    )
+                if filter_idx >= num_slices:
+                    return _make_response(
+                        200,
+                        json_data={
+                            'vqlCmdResponse': {
+                                'layoutStatus': {
+                                    'applicationPresModel': {
+                                        'workbookPresModel': {
+                                            'dashboardPresModel': {
+                                                'zones': {
+                                                    '20': {
+                                                        'presModelHolder': {
+                                                            'quickFilterDisplay': {
+                                                                'quickFilter': {
+                                                                    'selectionSummary':
+                                                                        '(None)',
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    )
+                if filter_idx == no_change_slice_idx:
+                    return _make_response(
+                        200,
+                        json_data={
+                            'vqlCmdResponse': {
+                                'layoutStatus': {
+                                    'applicationPresModel': {
+                                        'workbookPresModel': {
+                                            'dashboardPresModel': {
+                                                'zones': {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    )
+                if filter_idx == missing_viz_slice_idx:
+                    return _make_response(
+                        200,
+                        json_data={
+                            'vqlCmdResponse': {
+                                'layoutStatus': {
+                                    'applicationPresModel': {
+                                        'workbookPresModel': {
+                                            'dashboardPresModel': {
+                                                'zones': {
+                                                    '20': {
+                                                        'presModelHolder': {
+                                                            'quickFilterDisplay': {
+                                                                'quickFilter': {
+                                                                    'selectionSummary':
+                                                                        '511--Newspapers & Other Published Matter',
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    '30': {
+                                                        'presModelHolder': {
+                                                            'visual': {}
+                                                        }
+                                                    },
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    )
+                product_name = f'{100 + filter_idx}--Product {filter_idx}'
+                slice_segs = {
+                    '0': {
+                        'dataColumns': [
+                            {
+                                'dataType': 'cstring',
+                                'dataValues': [
+                                    product_name,
+                                    'Exports',
+                                    'Millions of USD',
+                                    'World',
+                                ],
+                            },
+                            {
+                                'dataType': 'integer',
+                                'dataValues': [2024],
+                            },
+                            {
+                                'dataType': 'real',
+                                'dataValues': [100.0 + filter_idx],
+                            },
+                        ]
+                    }
+                }
+                slice_viz = _make_viz_data(
+                    cols,
+                    [
+                        ([], []),
+                        ([0], []),
+                        ([2], []),
+                        ([3], []),
+                        ([1], []),
+                        ([0], []),
+                        ([0], [0]),
+                    ],
+                )
+                return _make_response(
+                    200,
+                    json_data={
+                        'vqlCmdResponse': {
+                            'layoutStatus': {
+                                'applicationPresModel': {
+                                    'dataDictionary': {
+                                        'dataSegments': slice_segs
+                                    },
+                                    'workbookPresModel': {
+                                        'dashboardPresModel': {
+                                            'zones': {
+                                                '20': {
+                                                    'presModelHolder': {
+                                                        'quickFilterDisplay': {
+                                                            'quickFilter': {
+                                                                'selectionSummary':
+                                                                    product_name,
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                '30': {
+                                                    'presModelHolder': {
+                                                        'visual': {
+                                                            'vizData':
+                                                                slice_viz
+                                                        }
+                                                    }
+                                                },
+                                            }
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    },
+                )
+            raise AssertionError(f'Unexpected request: {method} {url}')
+
+        session.request.side_effect = fake_request
+        return session
+
+    def test_select_filter_index_does_not_reuse_stale_table_for_nonzero_slice(
+        self,
+    ):
+        session = self._build_multi_slice_country_session(
+            num_slices=3,
+            missing_viz_slice_idx=1,
+            no_change_slice_idx=2,
+        )
+        client = download.TableauVizQLClient(
+            session,
+            'https://tsereports.trade.gov/vizql/w/Wb1/v/U_S_TradebyPartners',
+        )
+        client.start_session()
+        sel0, viz0 = client.select_filter_index(0)
+        self.assertEqual(sel0, '0--All Merchandise')
+        self.assertIsNotNone(viz0)
+
+        sel1, viz1 = client.select_filter_index(1)
+        self.assertEqual(sel1, '511--Newspapers & Other Published Matter')
+        self.assertIsNone(viz1)
+
+        sel2, viz2 = client.select_filter_index(2)
+        self.assertEqual((sel2, viz2), (None, None))
+
+        # End-to-end: an empty slice at idx=1 skips cleanly without duplicating
+        # idx=0's rows and continues downloading idx=2.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            e2e_session = self._build_multi_slice_country_session(
+                num_slices=3,
+                missing_viz_slice_idx=1,
+            )
+            out_path = download.download_slice_table(
+                partner_type='country',
+                flow='Exports',
+                output_dir=tmp_dir,
+                session_factory=lambda: e2e_session,
+            )
+            with open(out_path, encoding='utf-8', newline='') as fp:
+                rows = list(csv.reader(fp))
+            self.assertEqual(
+                rows,
+                [
+                    ['Country', 'Flow', 'Unit', 'Product', 'Year', 'Value'],
+                    [
+                        'World',
+                        'Exports',
+                        'Millions of USD',
+                        '0--All Merchandise',
+                        '2024',
+                        '100',
+                    ],
+                    [
+                        'World',
+                        'Exports',
+                        'Millions of USD',
+                        '102--Product 2',
+                        '2024',
+                        '102',
+                    ],
+                ],
+            )
+
+    def test_download_raises_when_exceeding_max_filter_slices(self):
+        with mock.patch.object(download, 'MAX_FILTER_SLICES', 2):
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                over_limit_session = self._build_multi_slice_country_session(
+                    num_slices=3)
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_slice_table(
+                        partner_type='country',
+                        flow='Exports',
+                        output_dir=tmp_dir,
+                        max_slices=0,
+                        session_factory=lambda: over_limit_session,
+                    )
+                self.assertIn('MAX_FILTER_SLICES', str(ctx.exception))
+                self.assertEqual(os.listdir(tmp_dir), [])
+
+            # Explicit max_slices > 0 intentionally caps without raising.
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                capped_session = self._build_multi_slice_country_session(
+                    num_slices=3)
+                out_path = download.download_slice_table(
+                    partner_type='country',
+                    flow='Exports',
+                    output_dir=tmp_dir,
+                    max_slices=1,
+                    session_factory=lambda: capped_session,
+                )
+                with open(out_path, encoding='utf-8', newline='') as fp:
+                    rows = list(csv.reader(fp))
+                self.assertEqual(
+                    rows,
+                    [
+                        ['Country', 'Flow', 'Unit', 'Product', 'Year', 'Value'],
+                        [
+                            'World',
+                            'Exports',
+                            'Millions of USD',
+                            '0--All Merchandise',
+                            '2024',
+                            '100',
+                        ],
+                    ],
+                )
+
+            # Exactly MAX_FILTER_SLICES slices succeeds when max_slices == 0.
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                exact_session = self._build_multi_slice_country_session(
+                    num_slices=2)
+                out_path = download.download_slice_table(
+                    partner_type='country',
+                    flow='Exports',
+                    output_dir=tmp_dir,
+                    max_slices=0,
+                    session_factory=lambda: exact_session,
+                )
+                with open(out_path, encoding='utf-8', newline='') as fp:
+                    rows = list(csv.reader(fp))
+                self.assertEqual(len(rows), 3)
 
 
 if __name__ == '__main__':

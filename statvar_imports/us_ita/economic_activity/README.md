@@ -7,7 +7,7 @@
   - Product / Geographic Region Tableau view: https://www.trade.gov/data-visualization/tradestats-express-us-trade-products
 - **Import Name:** `US_ITA_Economic_Activity`
 - **Schedule:** `0 6 * * 1` (weekly on Mondays at 06:00 UTC via `manifest.json`)
-- **Time Coverage:** `2009–2025+` (annual series; columns in `us_ita_common_pvmap.csv` currently cover `2009–2040`, and `download.py` dynamically discovers all year columns present in the live Tableau export)
+- **Time Coverage:** `2009–2025+` (annual series; `download.py` dynamically discovers all available years in the live Tableau export and writes long-format `Year`/`Value` rows mapped dynamically by `us_ita_common_pvmap.csv` without any hardcoded year limit)
 - **Flows (`4`):** `Exports`, `Imports`, `Trade Balance`, and `Two-Way Trade`
 - **Product Categories (`34` NAICS-3 slices):** `0--All Merchandise` plus 33 NAICS-3 product categories (mapped across 35 product rows because `920` and `930` both map to `NAICS/453310` Used or Second-Hand Merchandise; `NAICS/511` Publishing Industries covers `2009–2011` and `NAICS/115` Agriculture & Forestry Support Activities starts in `2022`)
 - **Places (`247` unique Data Commons DCIDs):**
@@ -23,9 +23,9 @@
 | :--- | :--- |
 | `manifest.json` | Import automation specification (`US_ITA_Economic_Activity`), scripts, `import_inputs`, `source_files`, `validation_config_file`, and `cron_schedule` |
 | `validation_config.json` | Custom `SQL_VALIDATOR`, `UNIT_CONSISTENCY_CHECK`, and `MIN_VALUE_CHECK` rules merged with `tools/import_validation/validation_config.json` |
-| `download.py` | Downloads the 8 raw ITA wide CSVs (4 flows × `{country, geo_region}`) from embedded Tableau VizQL dashboards |
+| `download.py` | Downloads the 8 raw ITA long-format CSVs (4 flows × `{country, geo_region}`) from embedded Tableau VizQL dashboards |
 | `download_test.py` | Hermetic unit tests for `download.py` (`Mock`-based VizQL session, retry/backoff, soft-404, CSV parsing, and atomic write tests) |
-| `us_ita_common_pvmap.csv` | Shared PV map for trade flows (`measuredProperty`), NAICS-3 products, `Millions of USD` → `USDollar` (`#Multiply: 1000000`), and annual year columns |
+| `us_ita_common_pvmap.csv` | Shared PV map for trade flows (`measuredProperty`), NAICS-3 products, `Millions of USD` → `USDollar` (`#Multiply: 1000000`), and dynamic `Year`/`Value` columns |
 | `us_ita_places_pvmap.csv` | Curated place mapping (`252` `observationAbout` entries using `dcid:` prefixes, plus `transshipments,#ignore`) |
 | `us_ita_country_metadata.csv` | `stat_var_processor.py` metadata config for `us_ita_country` (`mapped_columns,4`, `recon_property,variableMeasured`) |
 | `us_ita_geo_region_metadata.csv` | `stat_var_processor.py` metadata config for `us_ita_geo_region` (`mapped_columns,5`, `recon_property,variableMeasured`) |
@@ -54,7 +54,7 @@ python3 download.py --output_dir=source_files
 ```
 
 - **Why a custom downloader is required (`util/download_util.py` cannot be used):** ITA TradeStats Express serves its tables through embedded Tableau Server workbooks rather than static CSV URLs. `download.py` maintains a persistent `requests.Session` (needed for Tableau VizQL sticky session cookies across `startSession` → `bootstrapSession` → `commands/tabdoc` calls) and submits `application/x-www-form-urlencoded` form payloads. Using `util/download_util.py` fails because `request_url()` is stateless, sends JSON bodies, and enables global `requests_cache`, while `download_util_script.py` only handles single-file `GET` requests.
-- **Reliability & safety behavior:** Discovers embedded Tableau `<iframe>` URLs dynamically from the `trade.gov` pages, discovers future years automatically from the Tableau export columns, validates HTTP status and soft-404 bodies, retries transient failures with exponential backoff, and publishes all 8 CSVs atomically into `source_files/` (`us_ita_{country,geo_region}_{exports,imports,trade_balance,two_way_trade}.csv`).
+- **Reliability & safety behavior:** Discovers embedded Tableau `<iframe>` URLs dynamically from the `trade.gov` pages, discovers future years automatically from the Tableau export, validates HTTP status and soft-404 bodies, retries transient failures with exponential backoff, and publishes all 8 CSVs atomically into `source_files/` (`us_ita_{country,geo_region}_{exports,imports,trade_balance,two_way_trade}.csv`).
 
 ### Stage 2: Transform to Clean CSV & TMCF (`stat_var_processor.py`)
 
@@ -88,7 +88,7 @@ Geographic region tables (`26,205` observations across `12` places and `136` Sta
 
 #### Transformations, Filtering & Mapping Beyond Basic Schema Mapping
 - **Unit scaling:** Converts ITA source values from `Millions of USD` to exact dollars (`unit: USDollar`) via `#Multiply: 1000000` in `us_ita_common_pvmap.csv`.
-- **Non-numeric placeholders:** Blank cells and literal `%null%` placeholders in the raw Tableau CSVs are retained verbatim in `source_files/` and dropped by `stat_var_processor.py` rather than converted to `0`.
+- **Non-numeric placeholders:** Literal `%null%` placeholders in the raw Tableau tables are retained verbatim in the long-format `source_files/` CSVs and dropped by `stat_var_processor.py` rather than converted to `0` (truly blank Tableau cells are omitted when emitting long-format `(Year, Value)` rows).
 - **Non-geographic row filtering:** `Transshipments` rows in the country CSVs are explicitly excluded with `#ignore` in `us_ita_places_pvmap.csv`.
 - **Place DCID prefixing:** All `observationAbout` entries in `us_ita_places_pvmap.csv` use explicit `dcid:` prefixes so `stat_var_processor.py`'s `is_place_dcid()` check accepts continent/region DCIDs without slashes (`Earth`, `africa`, `Caribbean`, etc.) and `undata-geo/G00151000`.
 - **StatVar remapping (`statvar_remap.csv`):** Remaps `28` generated StatVar DCIDs (covering NAICS `115`, `323`, `335`, `423930`, `453310`, `980`, and `990` across all 4 flows) onto the existing canonical Data Commons StatVars. Note that Two-Way Trade StatVars use `measuredProperty: twoWayTrade` (capital `W`) matching `dc/base/Schema`.
@@ -124,13 +124,34 @@ From `statvar_imports/us_ita/economic_activity/`:
 ../../../import-automation/executor/scripts/run_import_tool.sh genmcf \
   -o=output/dc_generated_region \
   output/us_ita_geo_region.tmcf output/us_ita_geo_region.csv
+```
 
-# 2. Run import validation (requires merged default + import validation_config.json)
-python3 -m tools.import_validation.runner \
-  --validation_config=validation_config.json \
-  --stats_summary=output/dc_generated/summary_report.csv \
-  --lint_report=output/dc_generated/report.json \
-  --validation_output=/tmp/us_ita_country_validation.json
+From the repository root (`data/`):
+
+```bash
+# 2. Merge default + import validation configs, then validate both genmcf outputs
+# (pass --differ_output=statvar_imports/us_ita/economic_activity/output/differ
+#  if checking deleted-record thresholds against an import_differ run)
+.env/bin/python3 - << 'EOF'
+from tools.import_validation.validation_config import merge_and_save_config
+merge_and_save_config(
+    "tools/import_validation/validation_config.json",
+    "statvar_imports/us_ita/economic_activity/validation_config.json",
+    "/tmp/us_ita_val",
+)
+EOF
+
+.env/bin/python3 -m tools.import_validation.runner \
+  --validation_config=/tmp/us_ita_val/merged_validation_config.json \
+  --stats_summary=statvar_imports/us_ita/economic_activity/output/dc_generated/summary_report.csv \
+  --lint_report=statvar_imports/us_ita/economic_activity/output/dc_generated/report.json \
+  --validation_output=/tmp/us_ita_val/us_ita_country_validation.json
+
+.env/bin/python3 -m tools.import_validation.runner \
+  --validation_config=/tmp/us_ita_val/merged_validation_config.json \
+  --stats_summary=statvar_imports/us_ita/economic_activity/output/dc_generated_region/summary_report.csv \
+  --lint_report=statvar_imports/us_ita/economic_activity/output/dc_generated_region/report.json \
+  --validation_output=/tmp/us_ita_val/us_ita_geo_region_validation.json
 ```
 
 *(Run `tools/import_differ/import_differ.py --runner_mode=native` when comparing against a prior `genmcf` version directory; note that legacy 2024 CNS MCFs serialized `unit: "USDollar"` instead of `unit: dcid:USDollar`, so comparing directly against the 2024 dump requires normalizing `unit` first.)*
@@ -168,4 +189,4 @@ Verify the `test_data/` processor fixtures from `statvar_imports/us_ita/economic
 ## 7. Refresh Procedure
 
 - **Automated refresh:** Executed on Cloud Batch according to `manifest.json` (`0 6 * * 1`), which downloads fresh ITA CSVs via `download.py`, runs both `stat_var_processor.py` commands, generates resolved MCF via `dc-import genmcf`, and runs `validation_config.json` merged with `tools/import_validation/validation_config.json`.
-- **Manual refresh:** From `statvar_imports/us_ita/economic_activity/`, run Stage 1 (`download.py --output_dir=source_files`), run both Stage 2 `stat_var_processor.py` commands, inspect `counters/*.csv` for zero unresolved places (`warning-svobs-missing-place`), and run `dc-import genmcf` + `tools.import_validation.runner` to verify all checks pass.
+- **Manual refresh:** From `statvar_imports/us_ita/economic_activity/`, run Stage 1 (`download.py --output_dir=source_files`), run both Stage 2 `stat_var_processor.py` commands, and generate `output/dc_generated` + `output/dc_generated_region` with `dc-import genmcf`. In `counters/*.csv`, expect `252` `1:process_input_warning-svobs-missing-place` warnings on full country data (`12` on the `test_data/` fixture; `0` for `geo_region`) and `1:process_input_ignored-svobs-pvs = 42` (`2` on the `test_data/` fixture) due to intentionally ignored `Transshipments` rows (`us_ita_places_pvmap.csv`); confirm no real places were dropped by checking `1:process_input_ignored-svobs-pvs` and the place counts in `summary_report.csv` / `counters/*.csv` (`236` places for country, `12` for geo-region). Finally, from the repository root (`data/`), merge the default and import validation configs and run `.env/bin/python3 -m tools.import_validation.runner` for both `output/dc_generated` and `output/dc_generated_region` to verify all checks pass.
