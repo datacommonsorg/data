@@ -42,14 +42,16 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
     --pv_map=pvmap.csv \
     --config_file=metadata.csv \
     --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-    --output_path=output_files/county_tier1
+    --output_path=output_files/county_tier1 \
+    --output_counters=output_files/county_tier1_counters.txt
 
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
     --input_data=input_files/county_input_file/*.csv \
     --pv_map=aggregate_pvmap.csv \
     --config_file=aggregate_metadata.csv \
     --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-    --output_path=output_files/county_tier1_aggregate
+    --output_path=output_files/county_tier1_aggregate \
+    --output_counters=output_files/county_tier1_aggregate_counters.txt
 ```
 
 ### Automation
