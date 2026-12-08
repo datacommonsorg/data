@@ -38,6 +38,7 @@ _FLAGS = flags.FLAGS
 BPS_API_BASE_URL = 'https://webapi.bps.go.id/v1/api'
 MAX_YEARS_PER_REQUEST = 3
 MIN_YEARBOOK_EDITION = 2019
+SIMDASI_NATIONAL_SUM_MAX_REL_DIFF = 0.01
 
 # BPS SIMDASI table IDs for the 9 School, Teacher, and Student tables
 SIMDASI_TABLES: tuple[tuple[str, str], ...] = (
@@ -666,6 +667,56 @@ def _count_table_year_values(
     return count
 
 
+def _find_simdasi_table_year_issue(
+    table_data: dict[tuple[str, str], dict[str, str]],
+    year_str: str,
+    code: str,
+    max_rel_diff: float = SIMDASI_NATIONAL_SUM_MAX_REL_DIFF,
+) -> str | None:
+    """Returns a reason if SIMDASI data for (code, year) is empty or inconsistent."""
+    ordered_cols = TABLE_CODE_TO_COLUMNS.get(code, ())
+    if not ordered_cols:
+        return None
+    if _count_table_year_values(table_data, year_str, set(ordered_cols)) == 0:
+        return 'no populated values'
+
+    # Verify row-level additive totals (Public + Private == Public+Private).
+    if len(ordered_cols) == 9:
+        for (place, yr), col_map in table_data.items():
+            if yr != year_str:
+                continue
+            for idx in (0, 3, 6):
+                pub = col_map.get(ordered_cols[idx])
+                priv = col_map.get(ordered_cols[idx + 1])
+                total = col_map.get(ordered_cols[idx + 2])
+                if pub and priv and total and int(pub) + int(priv) != int(
+                        total):
+                    return (f'{place} {ordered_cols[idx + 2]} mismatch '
+                            f'({pub} + {priv} != {total})')
+
+    # Verify provincial sums match the national row when INDONESIA is present.
+    national_row = table_data.get(('INDONESIA', year_str))
+    if national_row:
+        prov_rows = [
+            col_map for (place, yr), col_map in table_data.items()
+            if yr == year_str and place != 'INDONESIA'
+        ]
+        for col in ordered_cols:
+            nat_str = national_row.get(col)
+            if not nat_str:
+                continue
+            nat_val = int(nat_str)
+            if nat_val <= 0:
+                continue
+            prov_sum = sum(int(row[col]) for row in prov_rows if row.get(col))
+            rel_diff = abs(nat_val - prov_sum) / nat_val
+            if rel_diff > max_rel_diff:
+                return (f'{col} provincial sum {prov_sum} differs from '
+                        f'INDONESIA {nat_val} ({rel_diff:.1%})')
+
+    return None
+
+
 def _extract_simdasi_years(payload: Any) -> list[int]:
     """Extracts sorted list_tahun_data integers from a SIMDASI JSON response."""
     if not isinstance(payload, dict) or payload.get('status') != 'OK':
@@ -691,14 +742,15 @@ def fetch_simdasi_school_tables(
     Probes downward from the current year (or max_seed_year) to discover
     list_tahun_data without relying on a single hardcoded seed year.
 
-    Returns a mapping of table_code -> set of year strings for which SIMDASI
-    returned no populated values (e.g. when BPS returns `"variables": []`).
+    Returns a mapping of table_code -> set of year strings needing yearbook PDF
+    fallback because the year was empty (e.g. `"variables": []`), omitted from
+    list_tahun_data between min and max available years, or failed additive /
+    provincial-sum consistency checks.
     """
     start_year = (max_seed_year
                   if max_seed_year is not None else time.gmtime().tm_year)
     missing_by_code: dict[str, set[str]] = {}
     for code, table_id in tables:
-        code_cols = set(TABLE_CODE_TO_COLUMNS.get(code, ()))
         seed_year: int | None = None
         seed_resp: dict[str, Any] | None = None
         years: list[int] = []
@@ -737,9 +789,6 @@ def fetch_simdasi_school_tables(
                            seed_resp)
             _parse_simdasi_payload(seed_resp, str(seed_year), table_data)
             parsed_seed = True
-            if _count_table_year_values(table_data, str(seed_year),
-                                        code_cols) == 0:
-                missing_by_code.setdefault(code, set()).add(str(seed_year))
         for yr in years:
             if parsed_seed and yr == seed_year:
                 continue
@@ -756,8 +805,29 @@ def fetch_simdasi_school_tables(
                     f'Failed to fetch SIMDASI table {code} (id={table_id}) year {yr}: '
                     f'{redact_api_key(yr_resp)}')
             _parse_simdasi_payload(yr_resp, str(yr), table_data)
-            if _count_table_year_values(table_data, str(yr), code_cols) == 0:
-                missing_by_code.setdefault(code, set()).add(str(yr))
+        year_set = set(years)
+        for yr in range(min(years), max(years) + 1):
+            yr_str = str(yr)
+            if yr not in year_set:
+                logging.warning(
+                    'SIMDASI table %s omitted year %s from list_tahun_data; '
+                    'queuing yearbook fallback.',
+                    code,
+                    yr_str,
+                )
+                missing_by_code.setdefault(code, set()).add(yr_str)
+                continue
+            issue = _find_simdasi_table_year_issue(table_data, yr_str, code)
+            if issue:
+                if issue != 'no populated values':
+                    logging.warning(
+                        'SIMDASI table %s year %s failed consistency check '
+                        '(%s); queuing yearbook fallback.',
+                        code,
+                        yr_str,
+                        issue,
+                    )
+                missing_by_code.setdefault(code, set()).add(yr_str)
     return missing_by_code
 
 
@@ -1128,8 +1198,8 @@ def fetch_yearbook_school_tables_fallback(
 
     missing_years = {int(yr) for yrs in needed_missing.values() for yr in yrs}
     logging.warning(
-        'SIMDASI returned empty values for tables %s; falling back to BPS '
-        'Statistik Indonesia publications for years %s.',
+        'SIMDASI had missing or inconsistent values for tables %s; falling '
+        'back to BPS Statistik Indonesia publications for years %s.',
         sorted(needed_missing.keys()),
         sorted(missing_years),
     )
@@ -1215,7 +1285,43 @@ def fetch_yearbook_school_tables_fallback(
         if extra:
             _download_and_parse(extra, overwrite=False)
 
-    # Merge PDF fallback values into table_data without overwriting live SIMDASI data.
+    # Replace inconsistent SIMDASI table-years only when the yearbook PDF yields
+    # a clean replacement for that (code, year); keep intact otherwise.
+    for code, yrs in sorted(needed_missing.items()):
+        code_cols = set(TABLE_CODE_TO_COLUMNS.get(code, ()))
+        for yr in sorted(yrs):
+            issue = _find_simdasi_table_year_issue(table_data, yr, code)
+            if not issue or issue == 'no populated values':
+                continue
+            pdf_issue = _find_simdasi_table_year_issue(pdf_data, yr, code)
+            if pdf_issue:
+                logging.warning(
+                    'Keeping SIMDASI table %s year %s despite issue (%s): '
+                    'yearbook PDF replacement unusable (%s).',
+                    code,
+                    yr,
+                    issue,
+                    pdf_issue,
+                )
+                continue
+            empty_keys = []
+            for key, cell_map in table_data.items():
+                if key[1] == yr:
+                    for col in code_cols:
+                        cell_map.pop(col, None)
+                    if not cell_map:
+                        empty_keys.append(key)
+            for key in empty_keys:
+                del table_data[key]
+            logging.info(
+                'Replacing inconsistent SIMDASI table %s year %s (%s) '
+                'with BPS Statistik Indonesia yearbook data.',
+                code,
+                yr,
+                issue,
+            )
+
+    # Merge PDF fallback values into table_data without overwriting valid live SIMDASI data.
     added = 0
     for key, col_vals in pdf_data.items():
         cell_map = table_data.setdefault(key, {})
