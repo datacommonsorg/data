@@ -27,14 +27,18 @@ How to run:
 """
 
 from collections.abc import Callable, Sequence
+import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import time
 from typing import Any
 from urllib.parse import urljoin
 from urllib.parse import urlparse
+import zipfile
 
 from absl import app
 from absl import flags
@@ -51,11 +55,14 @@ REQUEST_TIMEOUT_SECS = 45
 MAX_RETRIES = 4
 RETRY_BACKOFF_SECS = 2.0
 TRANSIENT_STATUS_CODES = (429, 500, 502, 503, 504)
+PERMANENT_STATUS_CODES = (404, 410)
 BROWSER_DOWNLOAD_TIMEOUT_SECS = 60
 
 XLSX_ZIP_SIGNATURE = b'PK\x03\x04'
 XLS_OLE_SIGNATURE = b'\xd0\xcf\x11\xe0'
 PDF_SIGNATURE = b'%PDF-'
+PDF_EOF_MARKER = b'%%EOF'
+IN_PROGRESS_DOWNLOAD_SUFFIXES = ('.crdownload', '.tmp', '.part')
 
 SDP_SECTION_KEYWORD = 'STATE DOMESTIC PRODUCT'
 HANDBOOK_TITLE_KEYWORD = 'HANDBOOK OF STATISTICS ON INDIAN STATES'
@@ -65,7 +72,7 @@ VAL_RE = re.compile(r'^(?:-|-?\d[\d,]*(?:\.\d+)?)$')
 TABLE_HEADER_RE = re.compile(r'^TABLE\s+(\d+)\s*:\s*(.+)$', re.IGNORECASE)
 TOC_ENTRY_RE = re.compile(r'^(\d+)\s+.+?\s+(\d{1,4})$')
 TOC_START_ONLY_RE = re.compile(r'^(\d+)\s+\S')
-TOC_END_PAGE_RE = re.compile(r'(\d{1,4})$')
+TOC_END_PAGE_RE = re.compile(r'(?:^|\s)(\d{1,4})$')
 CONTINUATION_SUFFIX_RE = re.compile(r'\s*\((?:Contd\.|Concld\.|Continued)\)',
                                     re.IGNORECASE)
 SECTION_HEADING_RE = re.compile(r'^[A-Z][A-Z\s&/-]{4,}$')
@@ -114,6 +121,16 @@ def _define_flags() -> None:
         'Optional override for output directory (defaults to download_dir '
         'from config_file resolved relative to this script).',
     )
+
+
+class PermanentHttpError(RuntimeError):
+    """Non-retryable HTTP error (e.g. 404/410) that skips WAF fallbacks."""
+
+    def __init__(self, url: str, status_code: int):
+        self.url = url
+        self.status_code = status_code
+        super().__init__(
+            f'HTTP GET {url} failed permanently with status {status_code}')
 
 
 def create_retry_session() -> requests.Session:
@@ -177,6 +194,8 @@ def fetch_url(
                 )
                 time.sleep(delay)
                 continue
+            if status_code in PERMANENT_STATUS_CODES:
+                raise PermanentHttpError(url, status_code)
             raise RuntimeError(
                 f'HTTP GET {url} failed with status {status_code}')
         except requests.exceptions.RequestException as exc:
@@ -191,7 +210,8 @@ def fetch_url(
             if attempt < retries:
                 time.sleep(backoff_secs * (2**(attempt - 1)))
     raise RuntimeError(
-        f'HTTP GET {url} failed after {retries} attempts: {last_error}')
+        f'HTTP GET {url} failed after {retries} attempts: {last_error}'
+    ) from last_error
 
 
 def _check_not_soft_404(response: requests.Response, url: str) -> None:
@@ -261,13 +281,34 @@ def _publish_xlsx_directory(staged_dir: str, target_dir: str) -> list[str]:
     return published
 
 
+def _remove_stale_pdfs(download_dir: str,
+                       keep_filename: str | None = None) -> None:
+    """Removes obsolete *.pdf files in download_dir from prior runs."""
+    if not os.path.isdir(download_dir):
+        return
+    for existing in os.listdir(download_dir):
+        if existing.lower().endswith('.pdf') and existing != keep_filename:
+            existing_path = os.path.join(download_dir, existing)
+            if os.path.isfile(existing_path):
+                os.remove(existing_path)
+
+
+def _is_excel_href(href: str | None) -> bool:
+    """Returns True if href URL path ends with .xls or .xlsx."""
+    if not href:
+        return False
+    return urlparse(href).path.lower().endswith(('.xls', '.xlsx'))
+
+
 def find_sdp_excel_links(soup: BeautifulSoup,
                          base_url: str) -> list[tuple[int | None, str, str]]:
     """Extracts (table_number, table_name, file_url) for SDP Excel links.
 
     Scans rows immediately following the STATE DOMESTIC PRODUCT tableheader
     until the next section tableheader so future table-number shifts are
-    handled automatically.
+    handled automatically. Supports both legacy <a class="link2"> titles and
+    plain-text first-<td> titles, and raises RuntimeError if only a partial
+    subset of table rows have Excel links.
     """
     section_header = None
     for td in soup.find_all('td', class_='tableheader'):
@@ -284,6 +325,7 @@ def find_sdp_excel_links(soup: BeautifulSoup,
         return []
 
     links: list[tuple[int | None, str, str]] = []
+    total_table_rows = 0
     in_section = False
     for row in main_table.find_all('tr'):
         if row is header_row:
@@ -295,18 +337,35 @@ def find_sdp_excel_links(soup: BeautifulSoup,
             break
 
         title_link = row.find('a', class_='link2')
-        xls_link = row.find(
-            'a',
-            href=lambda href: href and any(ext in href.upper()
-                                           for ext in ('.XLS', '.XLSX')),
-        )
-        if not title_link or not xls_link:
+        table_name = ''
+        if title_link:
+            table_name = title_link.get_text(' ', strip=True)
+        else:
+            first_td = row.find('td')
+            if first_td:
+                candidate = first_td.get_text(' ', strip=True)
+                if extract_table_number(candidate) is not None:
+                    table_name = candidate
+
+        if not table_name:
             continue
 
-        table_name = title_link.get_text(' ', strip=True)
         table_number = extract_table_number(table_name)
+        if table_number is not None:
+            total_table_rows += 1
+
+        xls_link = row.find('a', href=_is_excel_href)
+        if not xls_link:
+            continue
+
         file_url = urljoin(base_url, xls_link['href'])
         links.append((table_number, table_name, file_url))
+
+    if 0 < len(links) < total_table_rows:
+        raise RuntimeError(
+            f'Partial Excel links under {SDP_SECTION_KEYWORD}: found '
+            f'{len(links)} Excel link(s) across {total_table_rows} table '
+            f'row(s); refusing to publish a partial table set.')
 
     return links
 
@@ -335,7 +394,7 @@ def find_handbook_pdf_url(soup: BeautifulSoup, base_url: str) -> str | None:
 
 
 def _validate_excel_bytes(content: bytes, url: str) -> None:
-    """Verifies downloaded bytes match the XLSX (ZIP) signature."""
+    """Verifies downloaded bytes are a valid, complete XLSX (ZIP) archive."""
     if not content:
         raise RuntimeError(f'Empty Excel file downloaded from {url}')
     if content.startswith(XLS_OLE_SIGNATURE):
@@ -345,14 +404,27 @@ def _validate_excel_bytes(content: bytes, url: str) -> None:
         snippet = content[:80].decode('utf-8', errors='replace')
         raise RuntimeError(
             f'Invalid Excel file signature from {url}: got {snippet!r}')
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            bad_member = archive.testzip()
+    except zipfile.BadZipFile as exc:
+        raise RuntimeError(
+            f'Corrupt or truncated Excel ZIP downloaded from {url}: {exc}'
+        ) from exc
+    if bad_member is not None:
+        raise RuntimeError(
+            f'Corrupt Excel ZIP member {bad_member!r} downloaded from {url}')
 
 
 def _validate_pdf_bytes(content: bytes, url: str) -> None:
-    """Verifies downloaded bytes start with the PDF magic header."""
+    """Verifies downloaded bytes have both PDF header and trailing %%EOF."""
     if not content or not content.startswith(PDF_SIGNATURE):
         snippet = content[:80].decode('utf-8', errors='replace')
         raise RuntimeError(
             f'Invalid PDF file signature from {url}: got {snippet!r}')
+    if PDF_EOF_MARKER not in content[-1024:]:
+        raise RuntimeError(
+            f'Truncated PDF downloaded from {url}: missing trailing %%EOF')
 
 
 def _fetch_via_curl_cffi(
@@ -380,17 +452,26 @@ def _fetch_via_curl_cffi(
         response.status_code,
         len(response.content),
     )
+    if response.status_code in PERMANENT_STATUS_CODES:
+        raise PermanentHttpError(url, response.status_code)
     if response.status_code != 200:
         raise RuntimeError(
             f'curl_cffi GET {url} failed with status {response.status_code}')
     return response.content
 
 
+def _is_in_progress_download(filename: str) -> bool:
+    """Returns True for hidden Chromium staging files and partial downloads."""
+    return filename.startswith('.') or filename.lower().endswith(
+        IN_PROGRESS_DOWNLOAD_SUFFIXES)
+
+
 def _read_completed_download(download_dir: str) -> bytes | None:
-    """Returns bytes of a completed file in download_dir if present."""
-    for name in sorted(os.listdir(download_dir)):
-        if name.endswith(('.crdownload', '.tmp', '.part')):
-            continue
+    """Returns bytes of a completed file in download_dir if no download is active."""
+    entries = sorted(os.listdir(download_dir))
+    if any(_is_in_progress_download(name) for name in entries):
+        return None
+    for name in entries:
         path = os.path.join(download_dir, name)
         if os.path.isfile(path) and os.path.getsize(path) > 0:
             with open(path, 'rb') as downloaded:
@@ -460,23 +541,39 @@ def _fetch_via_selenium(
             logging.info('Headless Chromium GET %s (referer=%s)', url, referer)
             driver.get(url)
 
-            deadline = time.time() + timeout_secs
+            start_time = time.monotonic()
+            deadline = start_time + timeout_secs
             retried_nav = False
             tried_cookie_fetch = False
-            start_time = time.time()
 
-            while time.time() < deadline:
+            while time.monotonic() < deadline:
                 content = _read_completed_download(tmp_dl_dir)
                 if content is not None:
-                    validator(content, url)
-                    logging.info(
-                        'Headless Chromium downloaded %s (%d bytes)',
-                        url,
-                        len(content),
-                    )
-                    return content
+                    try:
+                        validator(content, url)
+                    except (ValueError, PermanentHttpError):
+                        raise
+                    except RuntimeError as exc:
+                        logging.warning(
+                            'Headless Chromium downloaded invalid/incomplete '
+                            'payload for %s: %s; clearing staging dir and '
+                            'continuing wait.',
+                            url,
+                            exc,
+                        )
+                        for entry in os.listdir(tmp_dl_dir):
+                            entry_path = os.path.join(tmp_dl_dir, entry)
+                            if os.path.isfile(entry_path):
+                                os.remove(entry_path)
+                    else:
+                        logging.info(
+                            'Headless Chromium downloaded %s (%d bytes)',
+                            url,
+                            len(content),
+                        )
+                        return content
 
-                elapsed = time.time() - start_time
+                elapsed = time.monotonic() - start_time
                 if elapsed >= 10 and not tried_cookie_fetch:
                     tried_cookie_fetch = True
                     cookies = {
@@ -502,7 +599,7 @@ def _fetch_via_selenium(
                                 len(cookie_bytes),
                             )
                             return cookie_bytes
-                        except ValueError:
+                        except (ValueError, PermanentHttpError):
                             raise
                         except Exception as exc:  # pylint: disable=broad-except
                             logging.warning(
@@ -549,7 +646,7 @@ def fetch_binary_with_fallbacks(
         response = fetch_url(session, url)
         validator(response.content, url)
         return response.content
-    except ValueError:
+    except (ValueError, PermanentHttpError):
         raise
     except Exception as exc:  # pylint: disable=broad-except
         logging.warning(
@@ -563,7 +660,7 @@ def fetch_binary_with_fallbacks(
         content = _fetch_via_curl_cffi(url, referer=referer)
         validator(content, url)
         return content
-    except ValueError:
+    except (ValueError, PermanentHttpError):
         raise
     except Exception as exc:  # pylint: disable=broad-except
         logging.warning(
@@ -576,7 +673,7 @@ def fetch_binary_with_fallbacks(
 
     try:
         return _fetch_via_selenium(url, referer=referer, validator=validator)
-    except ValueError:
+    except (ValueError, PermanentHttpError):
         raise
     except Exception as exc:  # pylint: disable=broad-except
         errors.append(f'selenium: {exc}')
@@ -659,8 +756,25 @@ def parse_toc_sdp_tables(
             if state == 'IN_SDP':
                 if (SECTION_HEADING_RE.fullmatch(line.strip()) and
                         not any(w in upper for w in TOC_NON_SECTION_WORDS)):
+                    if SDP_SECTION_KEYWORD in upper:
+                        continue
                     pending_table_num = None
                     state = 'AFTER'
+                    continue
+                if pending_table_num is not None:
+                    match = TOC_ENTRY_RE.match(line)
+                    if match and (pending_table_num < int(match.group(1)) <=
+                                  pending_table_num + 5):
+                        sdp_tables.append(
+                            (int(match.group(1)), int(match.group(2))))
+                        pending_table_num = None
+                        continue
+                    end_match = TOC_END_PAGE_RE.search(line)
+                    if end_match:
+                        sdp_tables.append(
+                            (pending_table_num, int(end_match.group(1))))
+                        pending_table_num = None
+                        continue
                     continue
                 match = TOC_ENTRY_RE.match(line)
                 if match:
@@ -668,26 +782,19 @@ def parse_toc_sdp_tables(
                         (int(match.group(1)), int(match.group(2))))
                     pending_table_num = None
                     continue
-                if pending_table_num is not None:
-                    end_match = TOC_END_PAGE_RE.search(line)
-                    if end_match:
-                        sdp_tables.append(
-                            (pending_table_num, int(end_match.group(1))))
-                        pending_table_num = None
-                        continue
                 start_match = TOC_START_ONLY_RE.match(line)
                 if start_match:
                     pending_table_num = int(start_match.group(1))
             elif state == 'AFTER':
-                match = TOC_ENTRY_RE.match(line)
-                if match:
-                    next_section_page = int(match.group(2))
-                    return sdp_tables, next_section_page
                 if pending_table_num is not None:
                     end_match = TOC_END_PAGE_RE.search(line)
                     if end_match:
                         next_section_page = int(end_match.group(1))
                         return sdp_tables, next_section_page
+                match = TOC_ENTRY_RE.match(line)
+                if match:
+                    next_section_page = int(match.group(2))
+                    return sdp_tables, next_section_page
                 start_match = TOC_START_ONLY_RE.match(line)
                 if start_match:
                     pending_table_num = int(start_match.group(1))
@@ -832,7 +939,8 @@ def parse_split_body_rows(
             while idx < len(body):
                 next_left, next_right, next_full = body[idx]
                 if (next_full.startswith(FOOTER_PREFIXES) or
-                        re.fullmatch(r'\d+', next_full)):
+                    (re.fullmatch(r'\d+', next_full) and
+                     (len(expected_list) > 1 or bool(vals_str)))):
                     break
                 if next_right and not vals_str:
                     vals_str = next_right
@@ -931,15 +1039,59 @@ def write_table_xlsx(
     return out_path
 
 
+def _get_pdf_page_count(pdf_path: str) -> int | None:
+    """Returns total page count of pdf_path, or None if unavailable."""
+    if not os.path.isfile(pdf_path):
+        return None
+    pdfinfo_bin = shutil.which('pdfinfo')
+    if pdfinfo_bin:
+        try:
+            proc = subprocess.run(
+                [pdfinfo_bin, pdf_path],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=30,
+            )
+            match = re.search(r'^Pages:\s+(\d+)\s*$', proc.stdout, re.MULTILINE)
+            if match:
+                return int(match.group(1))
+        except (OSError, subprocess.SubprocessError) as exc:
+            logging.warning('pdfinfo failed for %s: %s', pdf_path, exc)
+    try:
+        with open(pdf_path, 'rb') as pdf_file:
+            data = pdf_file.read()
+    except OSError:
+        return None
+    counts = [
+        int(m.group(1)) for m in re.finditer(
+            rb'/Type\s*/Pages\b[^>]{0,512}?/Count\s+(\d+)', data, re.DOTALL)
+    ]
+    counts.extend(
+        int(m.group(1)) for m in re.finditer(
+            rb'/Count\s+(\d+)[^>]{0,512}?/Type\s*/Pages\b', data, re.DOTALL))
+    if counts:
+        return max(counts)
+    page_objs = re.findall(rb'/Type\s*/Page\b(?!s)', data)
+    return len(page_objs) if page_objs else None
+
+
 def _find_pdf_page_offset(
     tabula_module: Any,
     pdf_path: str,
     first_table_num: int,
     first_printed_page: int,
+    total_pdf_pages: int | None = None,
 ) -> int:
     """Finds (pdf_page - printed_page) by locating the first SDP table header."""
     start_probe = max(1, first_printed_page)
     end_probe = first_printed_page + 40
+    if total_pdf_pages is not None:
+        end_probe = min(end_probe, total_pdf_pages)
+    if end_probe < start_probe:
+        raise RuntimeError(
+            f'PDF {pdf_path} has only {total_pdf_pages} pages; cannot probe '
+            f'from page {start_probe} for TABLE {first_table_num}')
     probe_pages = tabula_module.read_pdf(
         pdf_path,
         pages=f'{start_probe}-{end_probe}',
@@ -1007,10 +1159,13 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
     """Extracts all STATE DOMESTIC PRODUCT tables from the RBI Handbook PDF."""
     import tabula  # Imported lazily so primary Excel mode does not require it.
 
-    logging.info('Reading Table of Contents from %s', pdf_path)
+    total_pdf_pages = _get_pdf_page_count(pdf_path)
+    toc_end = min(20, total_pdf_pages) if total_pdf_pages is not None else 20
+    logging.info('Reading Table of Contents from %s (pages 1-%d)', pdf_path,
+                 toc_end)
     toc_pages = tabula.read_pdf(
         pdf_path,
-        pages='1-20',
+        pages=f'1-{toc_end}',
         stream=True,
         guess=False,
         output_format='json',
@@ -1023,11 +1178,23 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
     expected_tnums = {tnum for tnum, _ in toc_tables}
     first_tnum, first_printed = toc_tables[0]
     last_tnum, last_printed = toc_tables[-1]
-    offset = _find_pdf_page_offset(tabula, pdf_path, first_tnum, first_printed)
+    offset = _find_pdf_page_offset(
+        tabula,
+        pdf_path,
+        first_tnum,
+        first_printed,
+        total_pdf_pages=total_pdf_pages,
+    )
     start_pdf = first_printed + offset
-    end_pdf = ((next_section_printed - 1) +
-               offset if next_section_printed is not None else last_printed +
-               offset + 4)
+    if next_section_printed is not None:
+        end_pdf = (next_section_printed - 1) + offset
+    else:
+        end_pdf = last_printed + offset + 4
+        if total_pdf_pages is not None:
+            end_pdf = min(end_pdf, total_pdf_pages)
+    if end_pdf < start_pdf:
+        raise RuntimeError(
+            f'Invalid PDF page range {start_pdf}-{end_pdf} for {pdf_path}')
     expected_table_by_pdf_page, expected_pages_per_table = (
         _build_expected_table_page_map(toc_tables, next_section_printed, offset,
                                        end_pdf))
@@ -1100,9 +1267,13 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
 
     for pno, raw_data, parsed in retry_pages:
         solved = False
-        last_unparsed: list[tuple[str, str]] = []
+        tried_split_x: set[float] = set()
+        attempt_errors: list[str] = []
         for ratio in SPLIT_X_RATIOS:
             split_x = compute_split_x(raw_data, ratio=ratio)
+            if split_x in tried_split_x:
+                continue
+            tried_split_x.add(split_x)
             retry_result = tabula.read_pdf(
                 pdf_path,
                 pages=str(pno),
@@ -1112,10 +1283,22 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
                 output_format='json',
             )
             if not retry_result:
+                attempt_errors.append(f'split_x={split_x:.1f}: empty result')
                 continue
-            rows, unparsed = parse_split_body_rows(
-                retry_result[0].get('data', []), parsed['years'])
-            last_unparsed = unparsed
+            try:
+                rows, unparsed = parse_split_body_rows(
+                    retry_result[0].get('data', []), parsed['years'])
+            except RuntimeError as exc:
+                logging.warning(
+                    'Split pass failed on PDF page %d (Table %d) at '
+                    'split_x=%.1f: %s',
+                    pno,
+                    parsed['table_num'],
+                    split_x,
+                    exc,
+                )
+                attempt_errors.append(f'split_x={split_x:.1f}: {exc}')
+                continue
             if rows and not unparsed:
                 logging.info(
                     'Resolved wrapped rows on PDF page %d (Table %d) using '
@@ -1131,10 +1314,11 @@ def extract_sdp_tables_from_pdf(pdf_path: str, download_dir: str) -> list[str]:
                     (pno, parsed))
                 solved = True
                 break
+            attempt_errors.append(f'split_x={split_x:.1f}: unparsed={unparsed}')
         if not solved:
             raise RuntimeError(
                 f'Failed to parse wrapped rows on PDF page {pno} '
-                f'(Table {parsed["table_num"]}): unparsed={last_unparsed}')
+                f'(Table {parsed["table_num"]}): ' + '; '.join(attempt_errors))
 
     missing_tables = sorted(expected_tnums - set(extracted))
     if missing_tables:
@@ -1196,65 +1380,76 @@ def download_state_tables(
             SCRIPT_DIR, raw_dir))
     os.makedirs(download_dir, exist_ok=True)
 
+    owns_session = session is None
     http_session = session or create_retry_session()
-    response = fetch_url(http_session, base_url)
-    _check_not_soft_404(response, base_url)
+    try:
+        response = fetch_url(http_session, base_url)
+        _check_not_soft_404(response, base_url)
 
-    html_path = os.path.join(download_dir, 'raw_html.html')
-    _write_bytes_atomically(html_path, response.content)
-    logging.info('Saved raw HTML to %s (%d bytes)', html_path,
-                 len(response.content))
+        html_path = os.path.join(download_dir, 'raw_html.html')
+        _write_bytes_atomically(html_path, response.content)
+        logging.info('Saved raw HTML to %s (%d bytes)', html_path,
+                     len(response.content))
 
-    soup = BeautifulSoup(response.content, 'html.parser')
-    excel_links = find_sdp_excel_links(soup, base_url)
-    if excel_links:
-        logging.info(
-            'Found %d direct Excel link(s) under %s; using direct XLSX mode.',
-            len(excel_links),
+        soup = BeautifulSoup(response.content, 'html.parser')
+        excel_links = find_sdp_excel_links(soup, base_url)
+        if excel_links:
+            logging.info(
+                'Found %d direct Excel link(s) under %s; using direct XLSX '
+                'mode.',
+                len(excel_links),
+                SDP_SECTION_KEYWORD,
+            )
+            published = download_excel_tables(
+                http_session,
+                excel_links,
+                download_dir,
+                referer=base_url,
+            )
+            _remove_stale_pdfs(download_dir)
+            logging.info('Published %d Excel table(s) to %s', len(published),
+                         download_dir)
+            return published
+
+        logging.warning(
+            'No direct Excel links found under %s on %s; falling back to '
+            'combined Handbook PDF extraction.',
             SDP_SECTION_KEYWORD,
+            base_url,
         )
-        published = download_excel_tables(
+        pdf_url = find_handbook_pdf_url(soup, base_url)
+        if not pdf_url:
+            raise RuntimeError(
+                f'Neither {SDP_SECTION_KEYWORD} Excel links nor a combined '
+                f'Handbook PDF link were found on {base_url}')
+
+        pdf_bytes = fetch_binary_with_fallbacks(
             http_session,
-            excel_links,
-            download_dir,
+            pdf_url,
+            validator=_validate_pdf_bytes,
             referer=base_url,
         )
-        logging.info('Published %d Excel table(s) to %s', len(published),
-                     download_dir)
+        pdf_basename = os.path.basename(
+            urlparse(pdf_url).path) or 'handbook.pdf'
+        if pdf_basename.lower().endswith('.pdf'):
+            pdf_basename = pdf_basename[:-4] + '.pdf'
+        else:
+            pdf_basename = pdf_basename + '.pdf'
+        clean_pdf_name = sanitize_filename(pdf_basename)
+        pdf_path = os.path.join(download_dir, clean_pdf_name)
+        _write_bytes_atomically(pdf_path, pdf_bytes)
+        logging.info('Saved raw Handbook PDF to %s (%d bytes)', pdf_path,
+                     len(pdf_bytes))
+
+        published = extract_sdp_tables_from_pdf(pdf_path, download_dir)
+        _remove_stale_pdfs(download_dir, keep_filename=clean_pdf_name)
+        logging.info(
+            'Extracted and published %d SDP Excel table(s) from %s to %s',
+            len(published), pdf_path, download_dir)
         return published
-
-    logging.warning(
-        'No direct Excel links found under %s on %s; falling back to combined '
-        'Handbook PDF extraction.',
-        SDP_SECTION_KEYWORD,
-        base_url,
-    )
-    pdf_url = find_handbook_pdf_url(soup, base_url)
-    if not pdf_url:
-        raise RuntimeError(
-            f'Neither {SDP_SECTION_KEYWORD} Excel links nor a combined '
-            f'Handbook PDF link were found on {base_url}')
-
-    pdf_bytes = fetch_binary_with_fallbacks(
-        http_session,
-        pdf_url,
-        validator=_validate_pdf_bytes,
-        referer=base_url,
-    )
-    pdf_basename = os.path.basename(urlparse(pdf_url).path) or 'handbook.pdf'
-    if pdf_basename.lower().endswith('.pdf'):
-        pdf_basename = pdf_basename[:-4] + '.pdf'
-    else:
-        pdf_basename = pdf_basename + '.pdf'
-    pdf_path = os.path.join(download_dir, sanitize_filename(pdf_basename))
-    _write_bytes_atomically(pdf_path, pdf_bytes)
-    logging.info('Saved raw Handbook PDF to %s (%d bytes)', pdf_path,
-                 len(pdf_bytes))
-
-    published = extract_sdp_tables_from_pdf(pdf_path, download_dir)
-    logging.info('Extracted and published %d SDP Excel table(s) from %s to %s',
-                 len(published), pdf_path, download_dir)
-    return published
+    finally:
+        if owns_session:
+            http_session.close()
 
 
 def main(argv: Sequence[str]) -> None:

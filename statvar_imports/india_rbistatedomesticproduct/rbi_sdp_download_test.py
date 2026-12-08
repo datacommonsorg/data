@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for rbi_sdp_download.py."""
 
+import io
 import itertools
 import json
 import os
@@ -21,6 +22,7 @@ import tempfile
 import types
 import unittest
 from unittest import mock
+import zipfile
 
 from bs4 import BeautifulSoup
 import openpyxl
@@ -76,6 +78,17 @@ SAMPLE_PDF_ONLY_HTML = """
 </body>
 </html>
 """
+
+
+def _make_valid_xlsx_bytes() -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr('[Content_Types].xml', '<Types/>')
+    return buf.getvalue()
+
+
+def _make_valid_pdf_bytes(body: bytes = b'1.4 fake-pdf') -> bytes:
+    return rbi_sdp_download.PDF_SIGNATURE + body + b'\n%%EOF\n'
 
 
 def _make_response(status_code: int, content: bytes) -> requests.Response:
@@ -272,7 +285,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                     f,
                 )
 
-            fake_xlsx = rbi_sdp_download.XLSX_ZIP_SIGNATURE + b'fake-xlsx'
+            fake_xlsx = _make_valid_xlsx_bytes()
             mock_session = mock.MagicMock(spec=requests.Session)
             mock_session.get.side_effect = [
                 _make_response(200, SAMPLE_EXCEL_HTML.encode('utf-8')),
@@ -304,7 +317,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                     f,
                 )
 
-            fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.4 fake-pdf'
+            fake_pdf = _make_valid_pdf_bytes(b'1.4 fake-pdf')
             mock_session = mock.MagicMock(spec=requests.Session)
             mock_session.get.side_effect = [
                 _make_response(200, SAMPLE_PDF_ONLY_HTML.encode('utf-8')),
@@ -454,7 +467,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         mock_session = mock.MagicMock(spec=requests.Session)
         mock_session.get.return_value = _make_response(
             200, b'<!DOCTYPE html><html>challenge</html>')
-        fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.5 real-pdf'
+        fake_pdf = _make_valid_pdf_bytes(b'1.5 real-pdf')
         with mock.patch.object(rbi_sdp_download,
                                '_fetch_via_curl_cffi',
                                return_value=fake_pdf) as mock_cffi:
@@ -470,7 +483,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         mock_session = mock.MagicMock(spec=requests.Session)
         mock_session.get.return_value = _make_response(
             200, b'<!DOCTYPE html><html>challenge</html>')
-        fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.5 browser-pdf'
+        fake_pdf = _make_valid_pdf_bytes(b'1.5 browser-pdf')
         with mock.patch.object(
                 rbi_sdp_download,
                 '_fetch_via_curl_cffi',
@@ -522,7 +535,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             session.close()
 
     def test_fetch_via_selenium_sets_referer_via_cdp_before_get(self):
-        fake_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.5 selenium-pdf'
+        fake_pdf = _make_valid_pdf_bytes(b'1.5 selenium-pdf')
         call_order: list[tuple] = []
         mock_driver = mock.MagicMock()
 
@@ -765,8 +778,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         )
         fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver)
 
-        # Advance time monotonically so elapsed >= 10s on the first loop
-        # iteration regardless of extra time.time() calls from logging.
+        # Advance monotonic clock so elapsed >= 10s on the first loop iteration.
         time_values = itertools.count(start=100.0, step=11.0)
         with mock.patch.dict(
                 sys.modules,
@@ -784,7 +796,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 return_value=legacy_xls,
         ), mock.patch.object(
                 rbi_sdp_download.time,
-                'time',
+                'monotonic',
                 side_effect=lambda: next(time_values),
         ), mock.patch.object(rbi_sdp_download.time, 'sleep') as mock_sleep:
             with self.assertRaises(ValueError):
@@ -796,6 +808,440 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 )
         mock_sleep.assert_not_called()
         mock_driver.quit.assert_called_once()
+
+    def test_find_sdp_excel_links_supports_plain_td_titles(self):
+        html = """
+        <table class="tablebg">
+          <tr><td class="tableheader"><b>STATE DOMESTIC PRODUCT</b></td></tr>
+          <tr>
+            <td style="word-wrap:break-word;">Table 19: Per Capita NSDP</td>
+            <td nowrap="">
+              <a href="https://rbidocs.rbi.org.in/docs/19T.XLSX?v=1">XLS</a>
+              <a href="https://example.org/view?file=19T.XLSX">Ignore</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Table 20: Gross State Domestic Product</td>
+            <td><a href="https://rbidocs.rbi.org.in/docs/20T.xlsx">XLS</a></td>
+          </tr>
+          <tr><td class="tableheader"><b>AGRICULTURE AND ALLIED</b></td></tr>
+        </table>
+        """
+        soup = BeautifulSoup(html, 'html.parser')
+        links = rbi_sdp_download.find_sdp_excel_links(
+            soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+        self.assertEqual(len(links), 2)
+        self.assertEqual(links[0][0], 19)
+        self.assertEqual(links[0][1], 'Table 19: Per Capita NSDP')
+        self.assertEqual(links[0][2],
+                         'https://rbidocs.rbi.org.in/docs/19T.XLSX?v=1')
+        self.assertEqual(links[1][0], 20)
+
+    def test_find_sdp_excel_links_returns_empty_for_plain_td_without_links(
+            self):
+        html = """
+        <table class="tablebg">
+          <tr><td class="tableheader"><b>STATE DOMESTIC PRODUCT</b></td></tr>
+          <tr><td>Table 19: Per Capita NSDP</td><td nowrap=""></td></tr>
+          <tr><td>Table 20: GSDP</td><td nowrap=""></td></tr>
+          <tr><td class="tableheader"><b>AGRICULTURE AND ALLIED</b></td></tr>
+        </table>
+        """
+        soup = BeautifulSoup(html, 'html.parser')
+        links = rbi_sdp_download.find_sdp_excel_links(
+            soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+        self.assertEqual(links, [])
+
+    def test_find_sdp_excel_links_raises_on_partial_excel_coverage(self):
+        html = """
+        <table class="tablebg">
+          <tr><td class="tableheader"><b>STATE DOMESTIC PRODUCT</b></td></tr>
+          <tr>
+            <td>Table 19: Per Capita NSDP</td>
+            <td><a href="https://rbidocs.rbi.org.in/docs/19T.XLSX">XLS</a></td>
+          </tr>
+          <tr>
+            <td>Table 20: GSDP</td>
+            <td nowrap=""></td>
+          </tr>
+          <tr><td class="tableheader"><b>AGRICULTURE AND ALLIED</b></td></tr>
+        </table>
+        """
+        soup = BeautifulSoup(html, 'html.parser')
+        with self.assertRaisesRegex(RuntimeError, 'Partial Excel links'):
+            rbi_sdp_download.find_sdp_excel_links(
+                soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+
+    def test_read_completed_download_skips_hidden_chromium_and_crdownload(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            hidden_path = os.path.join(tmpdir, '.org.chromium.Chromium.abc123')
+            with open(hidden_path, 'wb') as f:
+                f.write(_make_valid_pdf_bytes())
+            self.assertIsNone(rbi_sdp_download._read_completed_download(tmpdir))  # pylint: disable=protected-access
+            os.remove(hidden_path)
+
+            final_path = os.path.join(tmpdir, 'handbook.pdf')
+            crdownload_path = os.path.join(tmpdir, 'handbook.pdf.crdownload')
+            with open(final_path, 'wb') as f:
+                f.write(_make_valid_pdf_bytes())
+            with open(crdownload_path, 'wb') as f:
+                f.write(b'partial')
+            self.assertIsNone(rbi_sdp_download._read_completed_download(tmpdir))  # pylint: disable=protected-access
+
+            os.remove(crdownload_path)
+            self.assertEqual(
+                rbi_sdp_download._read_completed_download(tmpdir),  # pylint: disable=protected-access
+                _make_valid_pdf_bytes(),
+            )
+
+    def test_validate_excel_and_pdf_reject_truncated_payloads(self):
+        truncated_zip = rbi_sdp_download.XLSX_ZIP_SIGNATURE + b'truncated-chunk'
+        with self.assertRaisesRegex(RuntimeError, 'Corrupt or truncated Excel'):
+            rbi_sdp_download._validate_excel_bytes(  # pylint: disable=protected-access
+                truncated_zip, 'https://rbidocs.rbi.org.in/table.xlsx')
+
+        truncated_pdf = rbi_sdp_download.PDF_SIGNATURE + b'1.4\ntruncated'
+        with self.assertRaisesRegex(RuntimeError, 'missing trailing %%EOF'):
+            rbi_sdp_download._validate_pdf_bytes(  # pylint: disable=protected-access
+                truncated_pdf, 'https://rbidocs.rbi.org.in/handbook.pdf')
+
+    def test_fetch_via_selenium_continues_after_invalid_download_payload(self):
+        valid_pdf = _make_valid_pdf_bytes(b'1.5 complete')
+        mock_driver = mock.MagicMock()
+        mock_driver.get_cookies.return_value = []
+        fake_webdriver = types.SimpleNamespace(
+            ChromeOptions=mock.MagicMock,
+            ChromeService=mock.MagicMock,
+            Chrome=mock.MagicMock(return_value=mock_driver),
+        )
+        fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver)
+        time_values = itertools.count(start=100.0, step=1.0)
+        with mock.patch.dict(
+                sys.modules,
+            {
+                'selenium': fake_selenium,
+                'selenium.webdriver': fake_webdriver
+            },
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_read_completed_download',
+                side_effect=[b'<html>challenge</html>', valid_pdf],
+        ), mock.patch.object(
+                rbi_sdp_download.time,
+                'monotonic',
+                side_effect=lambda: next(time_values),
+        ), mock.patch.object(rbi_sdp_download.time, 'sleep'):
+            result = rbi_sdp_download._fetch_via_selenium(  # pylint: disable=protected-access
+                'https://rbidocs.rbi.org.in/handbook.pdf',
+                referer='https://www.rbi.org.in/',
+                validator=rbi_sdp_download._validate_pdf_bytes,  # pylint: disable=protected-access
+                timeout_secs=30,
+            )
+        self.assertEqual(result, valid_pdf)
+
+    def test_extract_sdp_tables_retries_split_x_ratios_after_header_error(self):
+        toc_json = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('20 Land Use 2011-12 2025-26 66'),
+            ]
+        }]
+        page_1 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                [_cell('State/Union Territory', left=80.0, width=70.0)],
+                [_cell('2023-24 2024-25', left=190.0, width=100.0)],
+                _row('Andaman & Nicobar'),
+                _row('26,044Islands26,565'),
+            ]
+        }
+        # First split_x (ratio=0.35 -> 164.0) clips the year header.
+        clipped_split = {
+            'data': [
+                [_cell('State/Union Territory'),
+                 _cell('')],
+                [_cell('2023'), _cell('-24 2024-25')],
+            ]
+        }
+        # Second split_x (ratio=0.25 -> 160.0) succeeds cleanly.
+        good_split = {
+            'data': [
+                [_cell('State/Union Territory'),
+                 _cell('')],
+                [_cell(''), _cell('2023-24 2024-25')],
+                [_cell('Andaman & Nicobar'),
+                 _cell('')],
+                [_cell(''), _cell('26,565 26,044')],
+                [_cell('Islands'), _cell('')],
+            ]
+        }
+        seen_columns: list[list[float]] = []
+
+        def _fake_read_pdf(pdf_path, pages, **kwargs):
+            del pdf_path
+            if pages == '1-20':
+                return toc_json
+            if pages == '65-105':
+                return [page_1]
+            if pages == '65-65':
+                return [page_1]
+            if pages == '65' and kwargs.get('columns'):
+                seen_columns.append(kwargs['columns'])
+                if len(seen_columns) == 1:
+                    return [clipped_split]
+                return [good_split]
+            raise AssertionError(f'Unexpected read_pdf call: {pages} {kwargs}')
+
+        fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
+                published = rbi_sdp_download.extract_sdp_tables_from_pdf(
+                    '/tmp/fake.pdf', tmpdir)
+            self.assertEqual(len(published), 1)
+            self.assertEqual(len(seen_columns), 2)
+            self.assertNotEqual(seen_columns[0], seen_columns[1])
+
+    def test_extract_sdp_tables_deduplicates_fallback_split_x(self):
+        toc_json = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('20 Land Use 2011-12 2025-26 66'),
+            ]
+        }]
+        # Missing left/width geometry -> compute_split_x returns 160.0 for all ratios.
+        page_1 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('2023-24 2024-25'),
+                _row('Unparseable wrapped row'),
+            ]
+        }
+        split_calls = 0
+
+        def _fake_read_pdf(pdf_path, pages, **kwargs):
+            nonlocal split_calls
+            del pdf_path
+            if pages == '1-20':
+                return toc_json
+            if pages == '65-105':
+                return [page_1]
+            if pages == '65-65':
+                return [page_1]
+            if pages == '65' and kwargs.get('columns'):
+                split_calls += 1
+                return [{'data': [[_cell('bad'), _cell('header')]]}]
+            raise AssertionError(f'Unexpected read_pdf call: {pages} {kwargs}')
+
+        fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
+                with self.assertRaisesRegex(RuntimeError, 'split_x=160.0'):
+                    rbi_sdp_download.extract_sdp_tables_from_pdf(
+                        '/tmp/fake.pdf', tmpdir)
+        self.assertEqual(split_calls, 1)
+
+    def test_parse_toc_sdp_tables_edge_cases(self):
+        toc_pages = [
+            {
+                'data': [
+                    _row('CONTENTS'),
+                    _row('STATE DOMESTIC PRODUCT'),
+                    _row('19 Per Capita Net State Domestic Product'),
+                    _row('(Current Prices) 2011-12'),
+                    _row('2025-26 65'),
+                    _row('20 Gross State Domestic Product'),
+                    _row('2011 2025 67'),
+                ]
+            },
+            {
+                'data': [
+                    _row('STATE DOMESTIC PRODUCT'),
+                    _row('21 Net State Value Added 2011-12 2025-26 69'),
+                    _row('AGRICULTURE AND ALLIED'),
+                    _row('22 Land Use 2011-12 2025-26 71'),
+                ]
+            },
+        ]
+        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(toc_pages)
+        self.assertEqual(tables, [(19, 65), (20, 67), (21, 69)])
+        self.assertEqual(next_page, 71)
+
+    def test_extract_sdp_tables_clamps_bounds_to_pdf_page_count(self):
+        toc_json = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+            ]
+        }]
+        page_1 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('State/Union Territory'),
+                _row('2023-24 2024-25'),
+                _row('Bihar 62,204 69,211'),
+            ]
+        }
+        page_2 = {
+            'data': [
+                _row('TABLE 19: PER CAPITA NET STATE DOMESTIC PRODUCT'),
+                _row('(Current Prices) (Concld.)'),
+                _row('(₹)'),
+                _row('Base: 2011-12'),
+                _row('State/Union Territory'),
+                _row('2025-26'),
+                _row('Bihar 76,300'),
+            ]
+        }
+        requested_ranges: list[str] = []
+
+        def _fake_read_pdf(pdf_path, pages, **kwargs):
+            del pdf_path, kwargs
+            requested_ranges.append(pages)
+            if pages == '1-20':
+                return toc_json
+            if pages == '65-66':
+                return [page_1, page_2]
+            raise AssertionError(f'Unexpected out-of-bounds read_pdf: {pages}')
+
+        fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(sys.modules, {'tabula': fake_tabula}), \
+                    mock.patch.object(
+                        rbi_sdp_download,
+                        '_get_pdf_page_count',
+                        return_value=66,
+                    ):
+                published = rbi_sdp_download.extract_sdp_tables_from_pdf(
+                    '/tmp/fake.pdf', tmpdir)
+            self.assertEqual(len(published), 1)
+            self.assertEqual(requested_ranges, ['1-20', '65-66', '65-66'])
+
+    def test_get_pdf_page_count_reads_minimal_pdf(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pdf_path = os.path.join(tmpdir, 'sample.pdf')
+            with open(pdf_path, 'wb') as f:
+                f.write(
+                    b'%PDF-1.4\n1 0 obj << /Type /Pages /Count 3 >> endobj\n'
+                    b'%%EOF\n')
+            with mock.patch.object(rbi_sdp_download.shutil,
+                                   'which',
+                                   return_value=None):
+                self.assertEqual(rbi_sdp_download._get_pdf_page_count(pdf_path),
+                                 3)  # pylint: disable=protected-access
+
+    def test_parse_split_body_rows_single_year_column_integer_value(self):
+        split_data = [
+            [_cell('TABLE 32:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2026-27')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell(''), _cell('244')],
+            [_cell('Islands'), _cell('')],
+            [_cell('Goa'), _cell('512')],
+            [_cell(''), _cell('80')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_data, ['2026-27'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar Islands', ['244']),
+                ('Goa', ['512']),
+            ],
+        )
+
+    def test_fetch_binary_fails_fast_on_404_and_410(self):
+        for status_code in (404, 410):
+            mock_session = mock.MagicMock(spec=requests.Session)
+            mock_session.get.return_value = _make_response(
+                status_code, b'Gone or Missing')
+            with mock.patch.object(
+                    rbi_sdp_download,
+                    '_fetch_via_curl_cffi',
+            ) as mock_cffi, mock.patch.object(
+                    rbi_sdp_download,
+                    '_fetch_via_selenium',
+            ) as mock_sel:
+                with self.assertRaises(rbi_sdp_download.PermanentHttpError):
+                    rbi_sdp_download.fetch_binary_with_fallbacks(
+                        mock_session,
+                        'https://rbidocs.rbi.org.in/missing.pdf',
+                        validator=rbi_sdp_download._validate_pdf_bytes,  # pylint: disable=protected-access
+                    )
+            mock_cffi.assert_not_called()
+            mock_sel.assert_not_called()
+
+    def test_fetch_url_chains_request_exception(self):
+        mock_session = mock.MagicMock(spec=requests.Session)
+        cause = requests.exceptions.ConnectionError('connection reset')
+        mock_session.get.side_effect = cause
+        with mock.patch.object(rbi_sdp_download.time, 'sleep'):
+            with self.assertRaises(RuntimeError) as ctx:
+                rbi_sdp_download.fetch_url(
+                    mock_session,
+                    'https://example.org/test',
+                    retries=2,
+                    backoff_secs=0.01,
+                )
+        self.assertIs(ctx.exception.__cause__, cause)
+
+    def test_download_state_tables_closes_session_and_removes_stale_pdfs(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, 'config.json')
+            out_dir = os.path.join(tmpdir, 'source_files')
+            os.makedirs(out_dir, exist_ok=True)
+            stale_pdf = os.path.join(out_dir, 'old_handbook.pdf')
+            with open(stale_pdf, 'wb') as f:
+                f.write(_make_valid_pdf_bytes())
+            with open(cfg_path, 'w', encoding='utf-8') as f:
+                json.dump(
+                    {
+                        'base_url':
+                            'https://www.rbi.org.in/Scripts/AnnualPublications.aspx',
+                        'download_dir':
+                            out_dir,
+                    },
+                    f,
+                )
+
+            fake_xlsx = _make_valid_xlsx_bytes()
+            mock_session = mock.MagicMock(spec=requests.Session)
+            mock_session.get.side_effect = [
+                _make_response(200, SAMPLE_EXCEL_HTML.encode('utf-8')),
+                _make_response(200, fake_xlsx),
+                _make_response(200, fake_xlsx),
+            ]
+            with mock.patch.object(
+                    rbi_sdp_download,
+                    'create_retry_session',
+                    return_value=mock_session,
+            ):
+                published = rbi_sdp_download.download_state_tables(
+                    config_path=cfg_path,
+                    output_dir_override=out_dir,
+                )
+            self.assertEqual(len(published), 2)
+            mock_session.close.assert_called_once()
+            self.assertFalse(os.path.exists(stale_pdf))
 
 
 if __name__ == '__main__':

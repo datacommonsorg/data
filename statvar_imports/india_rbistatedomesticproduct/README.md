@@ -13,12 +13,17 @@ years: 2011-12 onwards (2012-03 through 2026-03 in the 2025-26 edition).
 
 place_resolution: Places resolved to wikidataId in `state_domestic_product_places_resolved.csv`.
 
-Tests:
+Prerequisites (local runs):
+- Python packages from `requirements.txt` (including `tabula-py`) plus `curl_cffi` and `selenium` (for WAF fallback).
+- Java / OpenJDK (required by `tabula-py` for combined Handbook PDF extraction).
+- Chromium and `chromedriver` (only needed if the headless Selenium WAF fallback is triggered).
+
+Tests (run from the repository root):
 ```bash
 ./run_tests.sh -p statvar_imports/india_rbistatedomesticproduct/
 ```
 
-How to run:
+How to run (run from `statvar_imports/india_rbistatedomesticproduct/`):
 ```bash
 python3 rbi_sdp_download.py
 python3 ../../tools/statvar_importer/stat_var_processor.py \
