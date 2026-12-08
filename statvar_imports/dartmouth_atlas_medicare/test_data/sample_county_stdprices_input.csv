@@ -1,0 +1,7 @@
+geo_code,geo_label,population,year,cohort,eventname,adjusted_rate
+1001,COUNTY,"4,675",2019,StdPrice,stdprice_total,"11,377.40"
+6083,COUNTY,52000,2019,StdPrice,stdprice_total,NaN
+99999,NATIONAL,26707061,2019,StdPrice,stdprice_total,10100.00
+1001,COUNTY,4675,2019,Payment,pmt_dme,218.83
+6083,COUNTY,-88888,2018,StdPrice,stdprice_total,-99999
+99003,COUNTY,835,2019,StdPrice,stdprice_total,9500.00

@@ -15,43 +15,7 @@
 Testing utilities.
 """
 
-import requests.exceptions
-import google.api_core.exceptions
-
 NUM_LINES_TO_CHECK = 50
-
-
-class ResponseMock:
-    """Mock class for request.Response."""
-
-    def __init__(self, code, data=None, raw=None, headers=None):
-        self.status_code = code
-        self.data = data
-        self.raw = raw
-        self.headers = headers
-
-    def raise_for_status(self):
-        if self.status_code != 200:
-            raise requests.exceptions.HTTPError
-
-    def json(self):
-        self.raise_for_status()
-        return self.data
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        pass
-
-    def iter_content(self, chunk_size):
-        # Unused
-        del chunk_size
-        for line in self.raw:
-            yield line
-
-    def text(self):
-        return str(self.data)
 
 
 def compare_lines(expected_path, to_test_path, num_lines, reverse=False):
@@ -89,43 +53,3 @@ def compare_lines(expected_path, to_test_path, num_lines, reverse=False):
                     print('GOT:', line_to_test)
                     return False
             return True
-
-
-class SchedulerJobMock(dict):
-    """Mock class for google.cloud.scheduler.types.Job."""
-
-    @property
-    def http_target(self):
-        return SchedulerJobMock(self.__getitem__('http_target'))
-
-    @property
-    def app_engine_http_target(self):
-        return SchedulerJobMock(self.__getitem__('app_engine_http_target'))
-
-    @property
-    def body(self):
-        return self.__getitem__('body')
-
-
-class SchedulerClientMock:
-    """Mock class for google.cloud.scheduler.CloudSchedulerClient."""
-
-    def __init__(self):
-        self.jobs = {}
-
-    def create_job(self, location_path, job):
-        job = SchedulerJobMock(job)
-        self.jobs[job["name"]] = job
-        return job
-
-    def delete_job(self, job_path):
-        if job_path not in self.jobs:
-            raise google.api_core.exceptions.GoogleAPICallError(
-                'Job does not exist')
-        return self.jobs.pop(job_path)
-
-    def location_path(self, project, location):
-        return f'projects/{project}/locations/{location}'
-
-    def job_path(self, project, location, job):
-        return f'projects/{project}/locations/{location}/jobs/{job}'

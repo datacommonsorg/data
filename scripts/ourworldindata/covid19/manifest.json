@@ -6,7 +6,7 @@
                 "support@datacommons.org"
             ],
             "provenance_url": "https://ourworldindata.org/coronavirus",
-            "provenance_description": "Our World In Data maintains COVID-19 dataset, updates daily. It includes data on confirmed cases, deaths, hospitalizations, and testing, as well as other variables of potential interest.",
+            "provenance_description": "[Archived] Source stopped publishing new data to the owid/covid-19-data repository after 2024-08-19 (historical observations through 2023-04-11 retained live in Data Commons). COVID-19 dataset from Our World in Data covering confirmed cases, deaths, hospitalizations, testing, and vaccinations.",
             "scripts": [
                 "preprocess_csv.py"
             ],
@@ -19,7 +19,9 @@
             "source_files": [
                 "OurWorldInData_Covid19.csv"
             ],
-            "cron_schedule": "0 2 * * *"
+            "config_override": {
+                "disable_import_workflow": true
+            }
         }
     ]
 }

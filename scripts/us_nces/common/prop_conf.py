@@ -18,6 +18,8 @@ found in downloaded files and its corresponding SV name.
 While preprocessing files column names are changed to SV names as used in
 DC import
 """
+import pandas as pd
+
 # TMCF template for Demographics data. It changes based on import name.
 TMCF_TEMPLATE = (
     "Node: E:us_nces_demographics_{import_name}->E0\n"
@@ -121,24 +123,44 @@ _POPULATION_PROP = {
     "LEA Administrative Support Staff": "Faculty",
     "School Administrators": "Faculty",
     "School Administrative Support Staff": "Faculty",
-    "Student Support Services Staff": "Faculty",
+    # Note: "Student Support Services Staff" is intentionally matched by
+    # r"Student" to preserve backward compatibility with the existing StatVar
+    # Count_Student_StudentSupportServicesStaff in us_nces_stat_vars.mcf:573.
     "School Psychologist": "Faculty",
-    "Other Support Services Staff": "Faculty"
+    "Other Support Services Staff": "Faculty",
+    "Total Staff": "Faculty"
 }
 # One specific column comes under school grade property.
 _SCHOOL_GRADE_PROP = {"Ungraded Students": "NCESUngradedClasses"}
 # melting the columns based on sv_name column.
 MELT_VAR_COL = "sv_name"
 
-# pylint:disable=unnecessary-lambda-assignment
-# Creating property pattern and the pattern is modified if required based on column.
-_PV_FORMAT = lambda prop_val: f'"{prop_val[0]}": "dcs:{prop_val[1]}"' \
-                        if 'None' not in prop_val[1] else ""
-_UPDATE_MEASUREMENT_DENO = lambda prop: _DENOMINATOR_PROP.get(prop, prop)
-_UPDATE_POPULATION_TYPE = lambda prop: _POPULATION_PROP.get(prop, "Student")
-_UPDATE_GRADE_LEVEL = lambda prop: _SCHOOL_GRADE_PROP.get(prop, prop)
-SV_NODE_FORMAT = lambda prop_val: f'Node: dcid:{prop_val}'
-# pylint:enable=unnecessary-lambda-assignment
+
+def _PV_FORMAT(pv):
+    """Formats property-value pairs for MCF nodes; modified based on column."""
+    t = tuple(pv)
+    val = str(t[1]).strip() if not pd.isna(t[1]) else ""
+    if not val or val in ('None', 'nan', '<NA>'):
+        return ""
+    return f'"{t[0]}": "dcs:{val}"'
+
+
+def _UPDATE_MEASUREMENT_DENO(prop):
+    return _DENOMINATOR_PROP.get(prop, prop)
+
+
+def _UPDATE_POPULATION_TYPE(prop):
+    return _POPULATION_PROP.get(prop, "Student")
+
+
+def _UPDATE_GRADE_LEVEL(prop):
+    return _SCHOOL_GRADE_PROP.get(prop, prop)
+
+
+def SV_NODE_FORMAT(prop_val):
+    return f'Node: dcid:{prop_val}'
+
+
 # Default property for every node.
 DF_DEFAULT_MCF_PROP = [('statType', 'measuredValue', _PV_FORMAT),
                        ('measuredProperty', 'count', _PV_FORMAT),
@@ -167,7 +189,7 @@ _RACE_PATTERN = (r"("
                  r")")
 
 _SCHOOL_GRADE_PATTERN = (r"("
-                         r"Grade \d{,2}"
+                         r"Grade \d{1,2}"
                          r"|"
                          r"Prekindergarten and Kindergarten"
                          r"|"
@@ -227,8 +249,6 @@ _POPULATION_TYPE_PATTERN = (r"("
                             r"|"
                             r"LEA Administrative Support Staff"
                             r"|"
-                            r"Student Support Services Staff"
-                            r"|"
                             r"School Administrative Support Staff"
                             r"|"
                             r"School Administrators"
@@ -236,6 +256,8 @@ _POPULATION_TYPE_PATTERN = (r"("
                             r"School Psychologist"
                             r"|"
                             r"Other Support Services Staff"
+                            r"|"
+                            r"Total Staff"
                             r")")
 
 _GENDER_PATTERN = (r"("

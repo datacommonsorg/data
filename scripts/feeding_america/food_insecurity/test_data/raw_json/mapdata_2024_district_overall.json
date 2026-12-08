@@ -1,0 +1,59 @@
+{
+  "national": [],
+  "state": [],
+  "county": [],
+  "district": [
+    {
+      "slug": "01",
+      "fips": "101",
+      "name": "01",
+      "state_id": 1,
+      "insecurity": 0.178,
+      "population": 135050,
+      "low_threshold": 1.3,
+      "high_threshold": null,
+      "low_programs": "SNAP",
+      "high_programs": null,
+      "low_band": 0.492,
+      "mid_band": null,
+      "high_band": 0.508,
+      "money_needed": null,
+      "cost_per_meal": null
+    },
+    {
+      "slug": "99",
+      "fips": "1198",
+      "name": "99",
+      "state_id": 9,
+      "insecurity": 0.152,
+      "population": 106500,
+      "low_threshold": 2,
+      "high_threshold": null,
+      "low_programs": "SNAP",
+      "high_programs": null,
+      "low_band": 0.587,
+      "mid_band": null,
+      "high_band": 0.413,
+      "money_needed": null,
+      "cost_per_meal": null
+    },
+    {
+      "slug": "98",
+      "fips": "7298",
+      "name": "98",
+      "state_id": 52,
+      "insecurity": null,
+      "population": null,
+      "low_threshold": null,
+      "high_threshold": null,
+      "low_programs": "SNAP",
+      "high_programs": null,
+      "low_band": null,
+      "mid_band": null,
+      "high_band": null,
+      "money_needed": null,
+      "cost_per_meal": null
+    }
+  ],
+  "organization": []
+}
