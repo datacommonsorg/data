@@ -14,10 +14,10 @@
 
 import logging
 import os
+import re
 
 from clients.bigquery import BigQueryClient
 from clients.storage import StorageClient
-import config
 from dependencies import get_bigquery_client
 from dependencies import get_storage_client
 from fastapi import APIRouter
@@ -33,6 +33,42 @@ from routes.models import UpdateImportVersionResponse
 from utils import imports as import_utils
 
 router = APIRouter(prefix="/imports", tags=["imports"])
+
+_DELETE_WIPEOUT_RE = re.compile(r"(^|/)(delete|wipeout)(/|$)")
+
+
+def is_delete_wipeout_path(gcs_path: str | None) -> bool:
+    """Returns True if the GCS path represents an intentional delete/wipeout path."""
+    if not gcs_path:
+        return False
+    return bool(_DELETE_WIPEOUT_RE.search(gcs_path.strip().rstrip("/")))
+
+
+def _ensure_data_files_exist(
+    import_name: str,
+    params: dict,
+    comment_prefix: str,
+    bigquery: BigQueryClient,
+    storage: StorageClient,
+) -> None:
+    """Verifies non-empty data files exist for STAGING updates, failing fast otherwise."""
+    latest_version_path = params.get('latest_version', '')
+    if (is_delete_wipeout_path(latest_version_path) or storage.has_data_files(
+            latest_version_path, import_name=import_name)):
+        return
+
+    logging.error(
+        f"No non-empty data files found for {import_name} at "
+        f"{latest_version_path}; marking status as FAILURE and skipping updates."
+    )
+    params['status'] = ImportState.FAILURE.value
+    bigquery.update_import_summary(
+        params, comment=f"{comment_prefix} (no data files)".strip())
+    raise HTTPException(
+        status_code=400,
+        detail=(f"No non-empty data files found for import {import_name} at "
+                f"{latest_version_path}"),
+    )
 
 
 @router.post("/status", response_model=BaseResponse)
@@ -59,22 +95,28 @@ def update_import_status(
         req_dict = {k: v for k, v in import_req.items() if v is not None}
         params = import_utils.get_import_params(req_dict)
 
-        next_refresh = None
-        if config.IS_BASE_DC and config.PROJECT_ID and config.LOCATION:
-            next_refresh = import_utils.get_next_refresh(
-                config.PROJECT_ID, config.LOCATION, item.importName)
-
-        if next_refresh:
-            params['next_refresh'] = next_refresh
+        staging_version = (os.path.basename(item.latestVersion or '')
+                           if item.status == ImportState.STAGING else None)
+        if item.status == ImportState.INACTIVE:
+            params['next_refresh'] = None
+        elif req.nextRefresh is None:
+            manifest = storage.get_import_manifest(item.importName,
+                                                   version=staging_version or
+                                                   None)
+            params['next_refresh'] = import_utils.get_next_refresh(
+                item.importName, manifest=manifest)
 
         wf_id = req.workflowId or req.jobId
         comment = None
         if item.status == ImportState.STAGING:
-            version = os.path.basename(item.latestVersion or '')
+            version = staging_version
             if not version:
                 raise HTTPException(
                     status_code=400,
                     detail=f"Empty version for import {item.importName}")
+            _ensure_data_files_exist(item.importName, params,
+                                     f"import-failure:{wf_id or ''}", bigquery,
+                                     storage)
             storage.update_version_file(item.importName,
                                         version,
                                         is_staging=True)
@@ -108,6 +150,7 @@ def update_import_version(
         version = req.version
         if version == 'STAGING':
             version = storage.get_import_version(import_name, is_staging=True)
+        candidate_version = version
 
         summary = storage.get_import_summary(import_name, version)
         params = import_utils.get_import_params(summary)
@@ -124,9 +167,21 @@ def update_import_version(
         if not params.get('latest_version'):
             params['latest_version'] = version
 
+        if params.get('status') == 'INACTIVE':
+            params['next_refresh'] = None
+        else:
+            manifest = storage.get_import_manifest(import_name,
+                                                   version=candidate_version)
+            params['next_refresh'] = import_utils.get_next_refresh(
+                import_name,
+                manifest=manifest,
+                fallback=params.get('next_refresh'))
+
         return_status = params.get('status') or 'FAILURE'
 
         if params['status'] == 'STAGING':
+            _ensure_data_files_exist(import_name, params, comment or '',
+                                     bigquery, storage)
             storage.update_provenance_file(import_name, version)
             storage.update_version_file(import_name, version, is_staging=False)
             logging.info(f"Updated import {import_name} to version {version}")
