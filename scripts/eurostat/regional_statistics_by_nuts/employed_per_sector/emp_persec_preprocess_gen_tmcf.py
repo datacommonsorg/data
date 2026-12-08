@@ -24,7 +24,7 @@ from alpha2_to_dcid import COUNTRY_MAP
 import numpy as np
 from nuts_codes_names import NUTS1_CODES_NAMES
 import pandas as pd
-from six.moves import urllib
+import urllib.request
 
 _FLAGS = flags.FLAGS
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))

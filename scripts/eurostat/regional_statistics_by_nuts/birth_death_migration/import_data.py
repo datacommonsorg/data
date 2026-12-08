@@ -19,7 +19,7 @@ from absl import app
 from absl import flags
 from absl import logging
 import pandas as pd
-from six.moves import urllib
+import urllib.request
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(1, os.path.join(_MODULE_DIR, '../../../../util'))

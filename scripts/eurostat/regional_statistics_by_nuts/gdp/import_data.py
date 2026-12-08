@@ -28,7 +28,7 @@ from absl import flags
 from absl import logging
 import pandas as pd
 from preprocess_data import preprocess_df
-from six.moves import urllib
+import urllib.request
 
 _FLAGS = flags.FLAGS
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
