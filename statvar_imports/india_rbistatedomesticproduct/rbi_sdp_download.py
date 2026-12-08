@@ -325,7 +325,7 @@ def find_sdp_excel_links(soup: BeautifulSoup,
         return []
 
     links: list[tuple[int | None, str, str]] = []
-    total_table_rows = 0
+    missing_excel_rows = 0
     in_section = False
     for row in main_table.find_all('tr'):
         if row is header_row:
@@ -351,23 +351,29 @@ def find_sdp_excel_links(soup: BeautifulSoup,
             continue
 
         table_number = extract_table_number(table_name)
-        if table_number is not None:
-            total_table_rows += 1
-
         xls_link = row.find('a', href=_is_excel_href)
         if not xls_link:
+            missing_excel_rows += 1
             continue
 
         file_url = urljoin(base_url, xls_link['href'])
         links.append((table_number, table_name, file_url))
 
-    if 0 < len(links) < total_table_rows:
+    if links and missing_excel_rows > 0:
         raise RuntimeError(
             f'Partial Excel links under {SDP_SECTION_KEYWORD}: found '
-            f'{len(links)} Excel link(s) across {total_table_rows} table '
-            f'row(s); refusing to publish a partial table set.')
+            f'{len(links)} Excel link(s) with {missing_excel_rows} table '
+            f'row(s) missing Excel links; refusing to publish a partial '
+            f'table set.')
 
     return links
+
+
+def _is_pdf_href(href: str | None) -> bool:
+    """Returns True if href URL path ends with .pdf."""
+    if not href:
+        return False
+    return urlparse(href).path.lower().endswith('.pdf')
 
 
 def find_handbook_pdf_url(soup: BeautifulSoup, base_url: str) -> str | None:
@@ -378,17 +384,21 @@ def find_handbook_pdf_url(soup: BeautifulSoup, base_url: str) -> str | None:
     fallback_pdf: str | None = None
     for root in search_roots:
         for row in root.find_all('tr'):
-            pdf_link = row.find(
-                'a', href=lambda href: href and '.PDF' in href.upper())
+            pdf_link = row.find('a', href=_is_pdf_href)
             if not pdf_link:
                 continue
             href = urljoin(base_url, pdf_link['href'])
             row_text = row.get_text(' ', strip=True).upper()
-            if (HANDBOOK_TITLE_KEYWORD in row_text and
-                    'FOREWORD' not in row_text and 'CONTENTS' not in row_text):
+            if 'FOREWORD' in row_text or 'CONTENTS' in row_text:
+                continue
+            if HANDBOOK_TITLE_KEYWORD in row_text:
                 return href
-            if (fallback_pdf is None and 'FOREWORD' not in row_text and
-                    'CONTENTS' not in row_text):
+            basename = os.path.basename(urlparse(href).path)
+            is_single_table_pdf = (
+                extract_table_number(row_text) is not None or
+                bool(re.match(r'^\d+T_', basename, re.IGNORECASE)))
+            if (fallback_pdf is None and not is_single_table_pdf and
+                ('HANDBOOK' in row_text or 'HSIS' in basename.upper())):
                 fallback_pdf = href
     return fallback_pdf
 
@@ -718,6 +728,17 @@ def _flatten_page_rows(page_data: list[list[dict[str, Any]]]) -> list[str]:
     return lines
 
 
+def _extract_toc_page_number(line: str, min_page: int = 1) -> int | None:
+    """Extracts a trailing TOC printed page number, rejecting 4-digit years."""
+    end_match = TOC_END_PAGE_RE.search(line)
+    if not end_match:
+        return None
+    page_num = int(end_match.group(1))
+    if page_num < min_page or page_num >= 1900:
+        return None
+    return page_num
+
+
 def parse_toc_sdp_tables(
     toc_pages: Sequence[dict[str, Any]],
 ) -> tuple[list[tuple[int, int]], int | None]:
@@ -761,23 +782,24 @@ def parse_toc_sdp_tables(
                     pending_table_num = None
                     state = 'AFTER'
                     continue
+                min_page = (sdp_tables[-1][1] + 1) if sdp_tables else 1
                 if pending_table_num is not None:
                     match = TOC_ENTRY_RE.match(line)
-                    if match and (pending_table_num < int(match.group(1)) <=
-                                  pending_table_num + 5):
+                    if (match and (pending_table_num < int(match.group(1)) <=
+                                   pending_table_num + 5) and
+                            min_page <= int(match.group(2)) < 1900):
                         sdp_tables.append(
                             (int(match.group(1)), int(match.group(2))))
                         pending_table_num = None
                         continue
-                    end_match = TOC_END_PAGE_RE.search(line)
-                    if end_match:
-                        sdp_tables.append(
-                            (pending_table_num, int(end_match.group(1))))
+                    page_num = _extract_toc_page_number(line, min_page=min_page)
+                    if page_num is not None:
+                        sdp_tables.append((pending_table_num, page_num))
                         pending_table_num = None
                         continue
                     continue
                 match = TOC_ENTRY_RE.match(line)
-                if match:
+                if match and min_page <= int(match.group(2)) < 1900:
                     sdp_tables.append(
                         (int(match.group(1)), int(match.group(2))))
                     pending_table_num = None
@@ -786,13 +808,20 @@ def parse_toc_sdp_tables(
                 if start_match:
                     pending_table_num = int(start_match.group(1))
             elif state == 'AFTER':
+                min_after_page = (sdp_tables[-1][1] + 1) if sdp_tables else 1
                 if pending_table_num is not None:
-                    end_match = TOC_END_PAGE_RE.search(line)
-                    if end_match:
-                        next_section_page = int(end_match.group(1))
+                    match = TOC_ENTRY_RE.match(line)
+                    if (match and (pending_table_num < int(match.group(1)) <=
+                                   pending_table_num + 5)):
+                        return sdp_tables, None
+                    page_num = _extract_toc_page_number(line,
+                                                        min_page=min_after_page)
+                    if page_num is not None:
+                        next_section_page = page_num
                         return sdp_tables, next_section_page
+                    continue
                 match = TOC_ENTRY_RE.match(line)
-                if match:
+                if match and min_after_page <= int(match.group(2)) < 1900:
                     next_section_page = int(match.group(2))
                     return sdp_tables, next_section_page
                 start_match = TOC_START_ONLY_RE.match(line)
@@ -800,6 +829,15 @@ def parse_toc_sdp_tables(
                     pending_table_num = int(start_match.group(1))
 
     return sdp_tables, next_section_page
+
+
+def _is_trailing_page_number_line(lines: Sequence[str], idx: int) -> bool:
+    """Returns True if lines[idx] is a pure-digit footer with no data after."""
+    if not re.fullmatch(r'\d+', lines[idx]):
+        return False
+    return all(
+        later.startswith(FOOTER_PREFIXES) or bool(re.fullmatch(r'\d+', later))
+        for later in lines[idx + 1:])
 
 
 def parse_pdf_table_page(
@@ -849,9 +887,15 @@ def parse_pdf_table_page(
     rows: list[tuple[str, list[str]]] = []
     unparsed: list[str] = []
 
-    for line in non_empty[year_idx + 1:]:
-        if line.startswith(FOOTER_PREFIXES) or re.fullmatch(r'\d+', line):
+    body_lines = non_empty[year_idx + 1:]
+    for idx, line in enumerate(body_lines):
+        if line.startswith(FOOTER_PREFIXES):
             break
+        if re.fullmatch(r'\d+', line):
+            if len(years) > 1 or _is_trailing_page_number_line(body_lines, idx):
+                break
+            unparsed.append(line)
+            continue
         tokens = line.split()
         val_tokens = tokens[-len(years):]
         state_tokens = tokens[:-len(years)]
@@ -926,11 +970,52 @@ def parse_split_body_rows(
     rows: list[tuple[str, list[str]]] = []
     unparsed: list[tuple[str, str]] = []
     body = lines[year_idx + 1:]
+    body_fulls = [entry[2] for entry in body]
     idx = 0
     while idx < len(body):
         left, right, full = body[idx]
-        if full.startswith(FOOTER_PREFIXES) or re.fullmatch(r'\d+', full):
+        if full.startswith(FOOTER_PREFIXES):
             break
+        if re.fullmatch(r'\d+', full):
+            if (len(expected_list) > 1 or
+                    _is_trailing_page_number_line(body_fulls, idx)):
+                break
+            if (not left and right and idx + 1 < len(body) and
+                    body[idx + 1][0] and not body[idx + 1][1] and
+                    not body[idx + 1][2].startswith(FOOTER_PREFIXES) and
+                    not re.fullmatch(r'\d+', body[idx + 1][2])):
+                vals_str = right
+                name_parts: list[str] = []
+                idx += 1
+                while idx < len(body):
+                    cand_left, cand_right, cand_full = body[idx]
+                    if (cand_full.startswith(FOOTER_PREFIXES) or
+                            re.fullmatch(r'\d+', cand_full)):
+                        break
+                    if cand_left and not cand_right:
+                        if (name_parts and idx + 1 < len(body) and
+                                bool(body[idx + 1][1])):
+                            after_left = body[idx + 1][0]
+                            if (not after_left or after_left[0].islower() or
+                                    after_left.startswith(('&', '(', '-')) or
+                                    cand_left.rstrip().endswith(
+                                        ('&', 'and', '-', ','))):
+                                break
+                        name_parts.append(cand_left)
+                        idx += 1
+                    else:
+                        break
+                state = ' '.join(name_parts)
+                val_tokens = vals_str.split()
+                if state and len(val_tokens) == len(expected_list) and all(
+                        VAL_RE.match(v) for v in val_tokens):
+                    rows.append((state, val_tokens))
+                else:
+                    unparsed.append((state, vals_str))
+                continue
+            unparsed.append((left, right))
+            idx += 1
+            continue
         if left and not right:
             # Wrapped state name spanning 2+ lines around its numeric row.
             name_parts = [left]
@@ -948,17 +1033,25 @@ def parse_split_body_rows(
                         name_parts.append(next_left)
                     idx += 1
                     # Attach a trailing state-name continuation line when values
-                    # appeared on a middle line (empty left), unless the row
-                    # after it has empty left + non-empty right (which signals
-                    # body[idx] starts the next wrapped state).
+                    # appeared on a middle line (empty left), unless body[idx]
+                    # begins the next wrapped state.
                     if (not next_left and idx < len(body) and body[idx][0] and
                             not body[idx][1] and
                             not body[idx][2].startswith(FOOTER_PREFIXES) and
                             not re.fullmatch(r'\d+', body[idx][2])):
-                        next_starts_values_only = (idx + 1 < len(body) and
-                                                   not body[idx + 1][0] and
-                                                   bool(body[idx + 1][1]))
-                        if not next_starts_values_only:
+                        next_starts_wrapped_state = False
+                        if idx + 1 < len(body):
+                            after_left, after_right, _ = body[idx + 1]
+                            if bool(after_right):
+                                if not after_left:
+                                    next_starts_wrapped_state = True
+                                elif (after_left[0].islower() or
+                                      after_left.startswith(('&', '(', '-')) or
+                                      body[idx][0].rstrip().endswith(
+                                          ('&', 'and', '-', ',')) or
+                                      len(name_parts) >= 2):
+                                    next_starts_wrapped_state = True
+                        if not next_starts_wrapped_state:
                             name_parts.append(body[idx][0])
                             idx += 1
                     break

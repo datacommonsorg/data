@@ -1243,6 +1243,175 @@ class RbiSdpDownloadTest(unittest.TestCase):
             mock_session.close.assert_called_once()
             self.assertFalse(os.path.exists(stale_pdf))
 
+    def test_parse_pdf_table_page_single_year_column_no_truncation(self):
+        page_data = [
+            _row('TABLE 32: GROSS STATE VALUE ADDED'),
+            _row('(Constant Prices)'),
+            _row('(₹ Lakh)'),
+            _row('Base: 2011-12'),
+            _row('State/Union Territory'),
+            _row('2026-27'),
+            _row('Andhra Pradesh 52,04,052'),
+            _row('244'),
+            _row('Andaman & Nicobar'),
+            _row('Islands'),
+            _row('Bihar 62,204'),
+            _row('Goa 512'),
+            _row('80'),
+        ]
+        parsed = rbi_sdp_download.parse_pdf_table_page(page_data)
+        self.assertIsNotNone(parsed)
+        self.assertIn('244', parsed['unparsed'])
+        self.assertIn(('Bihar', ['62,204']), parsed['rows'])
+        self.assertIn(('Goa', ['512']), parsed['rows'])
+
+    def test_parse_split_body_rows_single_year_column_value_before_state(self):
+        split_data = [
+            [_cell('TABLE 32:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2026-27')],
+            [_cell('Andhra Pradesh'),
+             _cell('52,04,052')],
+            [_cell(''), _cell('244')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell('Islands'), _cell('')],
+            [_cell('Bihar'), _cell('62,204')],
+            [_cell('Goa'), _cell('512')],
+            [_cell(''), _cell('80')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_data, ['2026-27'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andhra Pradesh', ['52,04,052']),
+                ('Andaman & Nicobar Islands', ['244']),
+                ('Bihar', ['62,204']),
+                ('Goa', ['512']),
+            ],
+        )
+
+    def test_parse_split_body_rows_consecutive_wrapped_values_on_second_line(
+            self):
+        split_data = [
+            [_cell('TABLE 30:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2011-12 2012-13')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell(''), _cell('26,565 27,265')],
+            [_cell('Dadra & Nagar Haveli'),
+             _cell('')],
+            [_cell('and Daman & Diu'),
+             _cell('12,345 13,456')],
+            [_cell('Bihar'), _cell('62,204 69,211')],
+            [_cell('-: Not Available.'), _cell('')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_data, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar', ['26,565', '27,265']),
+                ('Dadra & Nagar Haveli and Daman & Diu', ['12,345', '13,456']),
+                ('Bihar', ['62,204', '69,211']),
+            ],
+        )
+
+    def test_parse_toc_sdp_tables_after_state_rejects_year_and_shifted_table(
+            self):
+        toc_with_year_wrap = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('52 Per Capita NSDP 2011-12 2025-26 130'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('53 Irrigated Area'),
+                _row('(2011-12 to 2024'),
+                _row('2024-25 132'),
+            ]
+        }]
+        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+            toc_with_year_wrap)
+        self.assertEqual(tables, [(52, 130)])
+        self.assertEqual(next_page, 132)
+
+        toc_with_missing_first_after_page = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('52 Per Capita NSDP 2011-12 2025-26 130'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('53 Irrigated Area'),
+                _row('54 Other Table 2011-12 2024-25 140'),
+            ]
+        }]
+        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+            toc_with_missing_first_after_page)
+        self.assertEqual(tables, [(52, 130)])
+        self.assertIsNone(next_page)
+
+    def test_find_sdp_excel_links_rejects_partial_with_unnumbered_link(self):
+        html = """
+        <table class="tablebg">
+          <tr><td class="tableheader"><b>STATE DOMESTIC PRODUCT</b></td></tr>
+          <tr>
+            <td>Table 19: Per Capita NSDP</td>
+            <td><a href="https://rbidocs.rbi.org.in/docs/19T.XLSX">XLS</a></td>
+          </tr>
+          <tr>
+            <td>Table 20: GSDP</td>
+            <td nowrap=""></td>
+          </tr>
+          <tr>
+            <td><a class="link2" href="PublicationsView.aspx?id=99">Appendix A: Explanatory Notes</a></td>
+            <td><a href="https://rbidocs.rbi.org.in/docs/appA.XLSX">XLS</a></td>
+          </tr>
+          <tr><td class="tableheader"><b>AGRICULTURE AND ALLIED</b></td></tr>
+        </table>
+        """
+        soup = BeautifulSoup(html, 'html.parser')
+        with self.assertRaisesRegex(RuntimeError, 'Partial Excel links'):
+            rbi_sdp_download.find_sdp_excel_links(
+                soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx')
+
+    def test_find_handbook_pdf_url_ignores_single_table_pdfs(self):
+        html_single_tables_only = """
+        <table class="tablebg">
+          <tr><td>Foreword</td><td><a href="https://rbidocs.rbi.org.in/PDFs/FOREWORD.PDF">PDF</a></td></tr>
+          <tr><td>Contents</td><td><a href="https://rbidocs.rbi.org.in/PDFs/CONTENTS.PDF">PDF</a></td></tr>
+          <tr>
+            <td>Table 1: Total Population</td>
+            <td><a href="https://rbidocs.rbi.org.in/PDFs/1T_HSI30112026TEST.PDF">PDF</a></td>
+          </tr>
+        </table>
+        """
+        soup = BeautifulSoup(html_single_tables_only, 'html.parser')
+        self.assertIsNone(
+            rbi_sdp_download.find_handbook_pdf_url(
+                soup, 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx'))
+
+        html_with_hsis_fallback = """
+        <table class="tablebg">
+          <tr>
+            <td>Full Publication 2025-26</td>
+            <td><a href="https://rbidocs.rbi.org.in/PDFs/0HSIS30112026_FULL.PDF">PDF</a></td>
+          </tr>
+        </table>
+        """
+        soup_hsis = BeautifulSoup(html_with_hsis_fallback, 'html.parser')
+        self.assertEqual(
+            rbi_sdp_download.find_handbook_pdf_url(
+                soup_hsis,
+                'https://www.rbi.org.in/Scripts/AnnualPublications.aspx'),
+            'https://rbidocs.rbi.org.in/PDFs/0HSIS30112026_FULL.PDF',
+        )
+
 
 if __name__ == '__main__':
     unittest.main()
