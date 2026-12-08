@@ -124,6 +124,19 @@ class DownloadTest(unittest.TestCase):
                 self.assertEqual([v for k, v in payload if k == "F_D158.V9"],
                                  ["*All*"])
 
+    def test_build_post_data_injects_all_states_when_missing_from_base(self):
+        downloader = download.CdcWonderMortalityDownloader()
+        downloader.base_post_data = [
+            ("B_1", "old"),
+            ("O_rate_per", "100000"),
+        ]
+        payload = downloader._build_post_data(
+            group_bys=["D158.V1"],
+            years=["2024"],
+            state_fips=None,
+        )
+        self.assertEqual([v for k, v in payload if k == "F_D158.V9"], ["*All*"])
+
     @mock.patch.object(download.requests, "Session")
     def test_init_session_discovers_available_years(self, mock_session_cls):
         mock_session = mock.MagicMock()
@@ -768,6 +781,23 @@ class DownloadTest(unittest.TestCase):
             years=["2021", "2022", "2023", "2024", "2025"],
         )
         self.assertEqual([lbl for lbl, _ in full_results], ["all"])
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_empty_available_years_does_not_emit_all_label(
+            self, mock_exec, mock_sleep):
+        spec = download.SLICE_SPECS_BY_NAME["country"]
+        mock_exec.return_value = (
+            "Notes\tYear\tYear Code\tICD-10 113 Cause List Code\tDeaths\n"
+            "\t2024\t2024\tGR113-010\t130\n"
+            "\t2025\t2025\tGR113-010\t140\n")
+        downloader = download.CdcWonderMortalityDownloader(delay=0.0)
+        downloader.available_years = []
+        results = downloader.download_slice_chunks(
+            slice_spec=spec,
+            years=["2024", "2025"],
+        )
+        self.assertEqual([lbl for lbl, _ in results], ["2024_2025"])
 
     @mock.patch.object(download.storage, "Client")
     def test_sync_gcs_preserves_existing_files_if_download_fails(

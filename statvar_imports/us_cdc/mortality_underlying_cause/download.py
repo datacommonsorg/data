@@ -664,8 +664,7 @@ class CdcWonderMortalityDownloader:
             if k in b_map:
                 query_data.append((k, b_map[k]))
             elif k == "F_D158.V9":
-                if not state_fips:
-                    query_data.append((k, "*All*"))
+                continue
             elif k == "F_D158.V1":
                 if not years:
                     query_data.append((k, v))
@@ -678,6 +677,8 @@ class CdcWonderMortalityDownloader:
         if state_fips:
             for fips in state_fips:
                 query_data.append(("F_D158.V9", fips))
+        else:
+            query_data.append(("F_D158.V9", "*All*"))
         if years:
             for y in years:
                 query_data.append(("F_D158.V1", y))
@@ -860,8 +861,8 @@ class CdcWonderMortalityDownloader:
             if y.isdigit() and int(y) >= D158_ACTIVE_START_YEAR
         }
         is_full_year_range = (len(years) > 1 and
-                              (not active_available_years or
-                               active_available_years.issubset(set(years))))
+                              bool(active_available_years) and
+                              active_available_years.issubset(set(years)))
         is_contiguous = (len(years) > 1 and all(y.isdigit() for y in years) and
                          int(years[-1]) - int(years[0]) + 1 == len(years))
 
