@@ -12,10 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import json
 import os
 from pathlib import Path
-import sys
 
 from absl import app
 from absl import flags
@@ -24,8 +22,11 @@ import numpy as np
 import pandas as pd
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(os.path.join(_MODULE_DIR, '../../../util/'))
-import file_util
+
+try:
+    from . import config_util
+except ImportError:
+    import config_util
 
 _FLAGS = flags.FLAGS
 
@@ -481,27 +482,6 @@ def clean_air_quality_data(configs, importname, inputpath, outputpath):
         logging.fatal(f"Error while processing the data: {e}")
 
 
-def _load_configs(config_file: str, importname: str) -> list:
-    """Loads import_configs.json, resolving script-relative paths and fallback."""
-    resolved = config_file
-    if (not resolved.startswith('gs://') and not os.path.isabs(resolved) and
-            not os.path.exists(resolved)):
-        resolved = os.path.join(_MODULE_DIR, resolved)
-    logging.info(f'Loading config: {resolved}')
-    with file_util.FileIO(resolved, 'r') as f:
-        configs = json.load(f)
-    if not any(c.get('import_name') == importname for c in configs):
-        local_cfg = os.path.join(_MODULE_DIR, 'import_configs.json')
-        if os.path.exists(local_cfg) and os.path.abspath(
-                local_cfg) != os.path.abspath(resolved):
-            logging.info(
-                f'Import {importname} not found in {resolved}; loading local '
-                f'config {local_cfg}')
-            with file_util.FileIO(local_cfg, 'r') as f:
-                configs = json.load(f)
-    return configs
-
-
 def main(argv):
     """Main function to generate the cleaned csv file."""
     if len(argv) < 2:
@@ -515,7 +495,9 @@ def main(argv):
     _OUTPUT_FILE_PATH = os.path.join(_MODULE_DIR, _FLAGS.output_file_path)
     Path(_OUTPUT_FILE_PATH).mkdir(parents=True, exist_ok=True)
     importname = argv[1]
-    config = _load_configs(_FLAGS.config_file, importname)
+    config = config_util.load_configs(_FLAGS.config_file,
+                                      importname,
+                                      module_dir=_MODULE_DIR)
     logging.info("Started processing the script...!")
     clean_air_quality_data(config, importname, _INPUT_FILE_PATH,
                            _OUTPUT_FILE_PATH)

@@ -29,10 +29,11 @@ except ImportError:
     import download_files as df
 
 
-def _mock_response(chunks=None, text="", status_error=None):
+def _mock_response(chunks=None, text="", status_error=None, status_code=200):
     resp = mock.MagicMock()
     resp.__enter__ = lambda s: s
     resp.__exit__ = lambda s, *args: False
+    resp.status_code = status_code
     if status_error is not None:
         resp.raise_for_status.side_effect = status_error
     if chunks is not None:
@@ -70,6 +71,7 @@ class TestDownloadFiles(unittest.TestCase):
     def test_stream_url_to_file_raises_on_http_error(self):
         dest = os.path.join(self.tmpdir.name, "err.csv")
         resp = _mock_response(
+            status_code=503,
             status_error=requests.exceptions.HTTPError("503 Server Error"))
         with mock.patch.object(df.requests, "get", return_value=resp):
             with self.assertRaises(requests.exceptions.HTTPError):
@@ -395,6 +397,137 @@ class TestDownloadFiles(unittest.TestCase):
                 df.download_files("CDCPM25", cfg)
 
         self.assertEqual(page_calls["n"], 1)
+
+    def test_stream_url_to_file_logs_method_status_and_outcome(self):
+        dest = os.path.join(self.tmpdir.name, "logged.csv")
+        url = "https://example.org/data.csv?$limit=10&$offset=0"
+        resp = _mock_response(chunks=[b"a,b\n1,2\n"], status_code=200)
+        with mock.patch.object(df.requests, "get", return_value=resp), \
+             mock.patch.object(df.logging, "info") as info_fn:
+            df._stream_url_to_file(url, dest)
+
+        info_msgs = [
+            call.args[0] % call.args[1:] for call in info_fn.call_args_list
+        ]
+        self.assertTrue(
+            any("method=GET" in m and url in m and "status_code=200" in m and
+                "succeeded" in m for m in info_msgs), info_msgs)
+
+        err_dest = os.path.join(self.tmpdir.name, "err_logged.csv")
+        err_resp = _mock_response(
+            status_code=503,
+            status_error=requests.exceptions.HTTPError("503 Server Error"))
+        with mock.patch.object(df.requests, "get", return_value=err_resp), \
+             mock.patch.object(df.logging, "error") as err_fn:
+            with self.assertRaises(requests.exceptions.HTTPError):
+                df._stream_url_to_file(url, err_dest)
+
+        err_msgs = [
+            call.args[0] % call.args[1:] for call in err_fn.call_args_list
+        ]
+        self.assertTrue(
+            any("method=GET" in m and url in m and "status_code=503" in m and
+                "failed" in m for m in err_msgs), err_msgs)
+
+    def test_record_count_logs_method_status_and_outcome(self):
+        cfg = [{
+            "import_name":
+                "CDC_PM25County",
+            "files": [{
+                "url": "https://example.org/county.csv",
+                "input_file_name": "county.csv"
+            }]
+        }]
+        count_url = "https://example.org/county" + df.record_count_query
+
+        def fake_get(url, stream=True, timeout=None):
+            if "COLUMN_ALIAS_GUARD__count" in url:
+                return _mock_response(
+                    text='[{"COLUMN_ALIAS_GUARD__count": "2"}]',
+                    status_code=200)
+            return _mock_response(chunks=[b"col1,col2\n1,a\n2,b\n"],
+                                  status_code=200)
+
+        with mock.patch.object(df.requests, "get", side_effect=fake_get), \
+             mock.patch.object(df.logging, "info") as info_fn:
+            df.download_files("CDC_PM25County", cfg)
+
+        info_msgs = [(call.args[0] %
+                      call.args[1:] if len(call.args) > 1 else call.args[0])
+                     for call in info_fn.call_args_list]
+        self.assertTrue(
+            any("method=GET" in m and count_url in m and
+                "status_code=200" in m and "succeeded" in m
+                for m in info_msgs), info_msgs)
+
+        err_resp = _mock_response(
+            status_code=429,
+            status_error=requests.exceptions.HTTPError("429 Too Many Requests"))
+        with mock.patch.object(df.requests, "get", return_value=err_resp), \
+             mock.patch("retry.api.time.sleep"), \
+             mock.patch.object(df.logging, "error") as err_fn, \
+             mock.patch.object(df.logging, "fatal", side_effect=RuntimeError("fatal")):
+            with self.assertRaises(RuntimeError):
+                df.download_files("CDC_PM25County", cfg)
+
+        err_msgs = [(call.args[0] %
+                     call.args[1:] if len(call.args) > 1 else call.args[0])
+                    for call in err_fn.call_args_list]
+        self.assertTrue(
+            any("method=GET" in m and count_url in m and
+                "status_code=429" in m and "failed" in m
+                for m in err_msgs), err_msgs)
+
+    def test_discover_latest_county_pm25_url_bare_path_and_null_id(self):
+        catalog_json = (
+            '{"results": ['
+            '{"resource": {"id": null, '
+            '"name": "Daily County-Level PM2.5 Concentrations 2001-2029", '
+            '"updatedAt": "2029-01-01T00:00:00Z", '
+            '"columns_field_name": ["year", "date", "statefips", '
+            '"countyfips", "pm25_mean_pred"]}},'
+            '{"resource": {"id": "53mz-4zqd", '
+            '"name": "Daily County-Level PM2.5 Concentrations 2001-2022", '
+            '"updatedAt": "2026-09-22T23:03:29Z", '
+            '"columns_field_name": ["year", "date", "statefips", '
+            '"countyfips", "pm25_mean_pred"]}}'
+            ']}')
+        resp = _mock_response(text=catalog_json, status_code=200)
+        orig_cwd = os.getcwd()
+        try:
+            os.chdir(self.tmpdir.name)
+            with mock.patch.object(df.requests, "get", return_value=resp):
+                discovered = df.discover_latest_county_pm25_url(
+                    "Daily County-Level PM2.5 Concentrations",
+                    "https://data.cdc.gov/resource/fallback.csv",
+                    raw_catalog_output_path="bare_catalog.json",
+                )
+        finally:
+            os.chdir(orig_cwd)
+
+        self.assertEqual(discovered,
+                         "https://data.cdc.gov/resource/53mz-4zqd.csv")
+        bare_saved = os.path.join(self.tmpdir.name, "bare_catalog.json")
+        self.assertTrue(os.path.exists(bare_saved))
+        with open(bare_saved, encoding="utf-8") as cf:
+            self.assertEqual(cf.read(), catalog_json)
+
+    def test_discover_latest_county_pm25_url_only_null_id_falls_back(self):
+        catalog_json = (
+            '{"results": ['
+            '{"resource": {"id": null, '
+            '"name": "Daily County-Level PM2.5 Concentrations 2001-2029", '
+            '"updatedAt": "2029-01-01T00:00:00Z", '
+            '"columns_field_name": ["year", "date", "statefips", '
+            '"countyfips", "pm25_mean_pred"]}}'
+            ']}')
+        resp = _mock_response(text=catalog_json, status_code=200)
+        fallback = "https://data.cdc.gov/resource/53mz-4zqd.csv"
+        with mock.patch.object(df.requests, "get", return_value=resp):
+            discovered = df.discover_latest_county_pm25_url(
+                "Daily County-Level PM2.5 Concentrations", fallback)
+
+        self.assertEqual(discovered, fallback)
 
 
 if __name__ == "__main__":
