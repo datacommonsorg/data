@@ -63,6 +63,10 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _FILES_TO_DOWNLOAD = None
@@ -78,9 +82,9 @@ from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import atomic_to_csv
 from us_census.pep.download_util import atomic_to_excel
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_cache
-from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 
 
 def _get_session():
@@ -197,7 +201,8 @@ def _clean_xlsx_file(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _clean_county_70_xls_file(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
+def _clean_county_70_xls_file(df: pd.DataFrame,
+                              file_path: str) -> pd.DataFrame:
     """
     This method cleans the dataframe loaded from a xls file format.
     Also, Performs transformations on the data.
@@ -231,7 +236,8 @@ def _clean_county_70_xls_file(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
     return df
 
 
-def _clean_county_80_xls_file(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
+def _clean_county_80_xls_file(df: pd.DataFrame,
+                              file_path: str) -> pd.DataFrame:
     """
     This method cleans the dataframe loaded from a xls file format.
     Also, Performs transformations on the data.
@@ -314,12 +320,12 @@ def _clean_xls2_file(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
         df[cols] = df[cols].apply(pd.to_numeric, errors='coerce')
         # All the age groups are being added up to get total value.
         age_list = [
-            'Under 5 years', '5 to 9 years', '10 to 14 years', '15 to 19 years',
-            '20 to 24 years', '25 to 29 years', '30 to 34 years',
-            '35 to 39 years', '40 to 44 years', '45 to 49 years',
-            '50 to 54 years', '55 to 59 years', '60 to 64 years',
-            '65 to 69 years', '70 to 74 years', '75 to 79 years',
-            '80 to 84 years', '85 years and over'
+            'Under 5 years', '5 to 9 years', '10 to 14 years',
+            '15 to 19 years', '20 to 24 years', '25 to 29 years',
+            '30 to 34 years', '35 to 39 years', '40 to 44 years',
+            '45 to 49 years', '50 to 54 years', '55 to 59 years',
+            '60 to 64 years', '65 to 69 years', '70 to 74 years',
+            '75 to 79 years', '80 to 84 years', '85 years and over'
         ]
 
         df['count'] = 0
@@ -374,7 +380,8 @@ def _clean_csv_file(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
             df = df.drop(["10", "11", "12"], axis=1)
         else:
             df['Non White'] = df['7']
-        df = df.drop(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], axis=1)
+        df = df.drop(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+                     axis=1)
     except Exception as e:
         logging.fatal(f"error in the method clean_csv_file,{file_path} -{e}")
     return df
@@ -429,8 +436,8 @@ def _clean_county_20_csv_file(file_path: str) -> pd.DataFrame:
             elif col == "geo_ID":
                 final_df[col] = "geoId/" + df["STATE"] + df["COUNTY"]
             else:
-                final_df[col] = df.loc[:,
-                                       cols_dict[col]].sum(axis=1).astype('int')
+                final_df[col] = df.loc[:, cols_dict[col]].sum(
+                    axis=1).astype('int')
     except Exception as e:
         logging.fatal(
             f"error in the method clean_county_20_csv_file,{file_path} -{e}")
@@ -498,8 +505,8 @@ def _clean_county_2010_csv_file(df: pd.DataFrame,
         }
         df = df.replace({"AGEGRP": conversion_of_agebracket_to_value})
         # drop unwanted columns
-        df = df.drop(columns=['SUMLEV', 'STATE', 'COUNTY', 'STNAME',
-                              'CTYNAME'],)
+        df = df.drop(
+            columns=['SUMLEV', 'STATE', 'COUNTY', 'STNAME', 'CTYNAME'], )
         df = df.loc[:, :'NAC_FEMALE']
         df['Year'] = df['YEAR']
         df = df.drop(columns=['YEAR'])
@@ -574,7 +581,8 @@ def _clean_county_2022_csv_file(df: pd.DataFrame,
         df['YEAR'] = df['YEAR'].astype(str)
         max_year = max(dt.today().year + 5, 2035)
         conversion_of_year_to_value = {
-            str(idx): str(2018 + idx) for idx in range(2, max_year - 2018 + 1)
+            str(idx): str(2018 + idx)
+            for idx in range(2, max_year - 2018 + 1)
         }
         df = df.replace({'YEAR': conversion_of_year_to_value})
         df.insert(6, 'geo_ID', 'geoId/', True)
@@ -604,8 +612,8 @@ def _clean_county_2022_csv_file(df: pd.DataFrame,
         }
         df = df.replace({"AGEGRP": conversion_of_agebracket_to_value})
         # drop unwanted columns
-        df = df.drop(columns=['SUMLEV', 'STATE', 'COUNTY', 'STNAME',
-                              'CTYNAME'],)
+        df = df.drop(
+            columns=['SUMLEV', 'STATE', 'COUNTY', 'STNAME', 'CTYNAME'], )
         df = df.loc[:, :'NAC_FEMALE']
         df['Year'] = df['YEAR']
         df = df.drop(columns=['YEAR'])
@@ -784,8 +792,8 @@ def _transform_df(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
 
         if 'Geographic Area' in df.columns:
             final_cols = [
-                col for col in df.columns if 'year' not in col.lower() and
-                'geographic area' not in col.lower()
+                col for col in df.columns if 'year' not in col.lower()
+                and 'geographic area' not in col.lower()
             ]
             missing_cols = ['Geographic Area', 'Year']
         else:
@@ -1055,7 +1063,8 @@ class CensusUSAPopulationByRace:
             else:
                 self.df = pd.concat([self.df, df], ignore_index=True)
             self.df['Year'] = pd.to_numeric(self.df['Year'])
-            self.df = self.df.sort_values(by=['Year', 'geo_ID'], ascending=True)
+            self.df = self.df.sort_values(by=['Year', 'geo_ID'],
+                                          ascending=True)
             self.df = self.df[["Year","geo_ID",
                 "Count_Person_WhiteAlone",\
                 "Count_Person_BlackOrAfricanAmericanAlone",\
@@ -1074,13 +1083,13 @@ class CensusUSAPopulationByRace:
                 "Count_Person_TwoOrMoreRaces","Count_Person_NonWhite"]]
             df_before_2000 = self.df[self.df["Year"] < 2000]
             df_county_after_2000 = self.df[
-                (self.df["Year"] >= 2000) &
-                (self.df["geo_ID"] != "country/USA") &
+                (self.df["Year"] >= 2000)
+                & (self.df["geo_ID"] != "country/USA") &
                 (self.df["geo_ID"].str.len() > 9)].drop_duplicates(
                     subset=['Year', 'geo_ID'], keep='last')
             df_national_state_2000 = self.df[(self.df["Year"] >= 2000) & (
-                (self.df["geo_ID"].str.len() <= 9) |
-                (self.df["geo_ID"] == "country/USA"))].drop_duplicates(
+                (self.df["geo_ID"].str.len() <= 9)
+                | (self.df["geo_ID"] == "country/USA"))].drop_duplicates(
                     subset=['Year', 'geo_ID'], keep='last')
             df_before_2000.to_csv(os.path.join(
                 self.cleaned_csv_file_path,
@@ -1325,19 +1334,23 @@ def add_future_yearurls():
             _FILES_TO_DOWNLOAD.append({"download_path": baseline_url})
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """
     This method allows to download the input files.
     """
     global _FILES_TO_DOWNLOAD, _SESSION
     session = _get_session()
-    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     raw_data_dir = _RAW_DATA_PATH
     os.makedirs(raw_data_dir, exist_ok=True)
     os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
     try:
         for file_to_dowload in _FILES_TO_DOWNLOAD:
             url = file_to_dowload['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                continue
             if file_to_dowload.get('file_name', '').strip():
                 source_file_name = file_to_dowload['file_name'].strip()
             else:
@@ -1347,10 +1360,7 @@ def download_files():
             raw_file_path = os.path.join(raw_data_dir, source_file_name)
             out_file_name = source_file_name
             try:
-                download_with_cache(session,
-                                    url,
-                                    raw_file_path,
-                                    cache_dir=cache_dir)
+                download_with_retry(session, url, raw_file_path)
 
                 with open(raw_file_path, 'rb') as f:
                     raw_bytes = f.read()
@@ -1414,7 +1424,8 @@ def download_files():
 
                 elif ".txt" in url and "srh" in url:
                     if "crh" in url:
-                        out_file_name = out_file_name.replace("crh", "USCounty")
+                        out_file_name = out_file_name.replace(
+                            "crh", "USCounty")
                         df = pd.read_table(StringIO(
                             raw_bytes.decode('utf-8', errors='replace')),
                                            index_col=False,
@@ -1474,7 +1485,7 @@ def main(_):
     if mode == "" or mode == "download":
         # download & process
         add_future_yearurls()
-        download_files()
+        download_files(historic_before=_FLAGS.historic_before)
     if mode == "" or mode == "process":
         loader = CensusUSAPopulationByRace(input_path, output_path, mcf_path,
                                            tmcf_path)

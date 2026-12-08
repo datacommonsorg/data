@@ -48,12 +48,11 @@ for _path_entry in (_SCRIPTS_DIR, _REPO_ROOT):
     if _path_entry not in sys.path:
         sys.path.insert(0, _path_entry)
 # pylint: disable=wrong-import-position
-from us_census.pep.download_util import PersistentDownloadCache
 from us_census.pep.download_util import TransientDownloadError
-from us_census.pep.download_util import _is_valid_cached_file
 from us_census.pep.download_util import create_retry_session as _create_retry_session
 from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 from us_census.pep.download_util import is_html_response as _is_html_response
 
 import util.alpha2_to_dcid as alpha2todcid
@@ -74,6 +73,10 @@ def _define_flags():
                         'Path to the configuration file in the GCS bucket.')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _MCF_TEMPLATE = ("Node: dcid:{pv1}\n"
@@ -219,8 +222,8 @@ def _national_1990_2000(file_path: str) -> pd.DataFrame:
             'Year', 'Age', 'Total', 'Count_Person_Male', 'Count_Person_Female'
         ]
         # total age is required as we are bring age in a seperate import
-        df = df[(df["Age"] == "All Age") &
-                (df["Year"].str.startswith("July"))].reset_index(drop=True)
+        df = df[(df["Age"] == "All Age")
+                & (df["Year"].str.startswith("July"))].reset_index(drop=True)
         df["Year"] = df["Year"].str.replace("July 1, ", "")
         # dropping unwanted columns
         df = df.drop(columns=df.columns.difference(
@@ -573,8 +576,8 @@ def _state_2010_2020(file_path: str) -> pd.DataFrame:
         df = df.drop(columns=df.columns.difference(
             ['Year', 'Count_Person_Male', 'Count_Person_Female', 'geo_ID']))
 
-        df = df[(df['Year'] != 'April2010Census') &
-                (df['Year'] != 'April2010Estimate') &
+        df = df[(df['Year'] != 'April2010Census')
+                & (df['Year'] != 'April2010Estimate') &
                 (df['Year'] != 'April2020') & (df['Year'] != '2020')]
         df['Measurement_Method'] = 'dcAggregate/CensusPEPSurvey_PartialAggregate'
         return df
@@ -895,8 +898,8 @@ def _county_2010_2020(file_path: str) -> pd.DataFrame:
         df = df.drop(columns=df.columns.difference(
             ['Year', 'Count_Person_Male', 'Count_Person_Female', 'geo_ID']))
 
-        df = df[(df['Year'] != 'April2010Census') &
-                (df['Year'] != 'April2010Estimate') &
+        df = df[(df['Year'] != 'April2010Census')
+                & (df['Year'] != 'April2010Estimate') &
                 (df['Year'] != 'April2020')]
         df['Measurement_Method'] = 'CensusPEPSurvey'
         return df
@@ -944,8 +947,8 @@ def _county_latest(file_path: str) -> pd.DataFrame:
         df = df.drop(columns=df.columns.difference(
             ['Year', 'Count_Person_Male', 'Count_Person_Female', 'geo_ID']))
 
-        df = df[(df['Year'] != 'April2020Estimate') &
-                (df['Year'] != 'July2020')]
+        df = df[(df['Year'] != 'April2020Estimate')
+                & (df['Year'] != 'July2020')]
         df['Measurement_Method'] = 'CensusPEPSurvey'
 
         return df
@@ -1168,20 +1171,6 @@ def is_valid_url(session: requests.Session, url: str) -> bool:
 _BASELINE_YEAR = 2025
 
 
-def _retain_cached_if_exists(url_to_check: str):
-    """If a cached file exists in persistent storage for url_to_check, retain it in _FILES_TO_DOWNLOAD."""
-    file_name = url_to_check.split('/')[-1]
-    cached_file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH, file_name)
-    if _is_valid_cached_file(cached_file_path, url_to_check):
-        logging.warning(
-            f"HEAD probe failed for {url_to_check}, but cached copy exists at {cached_file_path}; retaining in download list."
-        )
-        _FILES_TO_DOWNLOAD.append({
-            "download_path": url_to_check,
-            "is_historical": False
-        })
-
-
 def add_future_year_urls():
     """
     This method adds the future year urls that has to be downloaded
@@ -1210,11 +1199,11 @@ def add_future_year_urls():
 
         # Filter based on skip list + live URL check
         _FILES_TO_DOWNLOAD = [
-            url for url in _FILES_TO_DOWNLOAD
-            if (url["download_path"] not in skip_urls  # not suspicious, keep it
-                or (url["download_path"] in skip_urls and is_valid_url(
-                    session, url["download_path"]))  # suspicious, passes check
-               )
+            url for url in _FILES_TO_DOWNLOAD if
+            (url["download_path"] not in skip_urls  # not suspicious, keep it
+             or (url["download_path"] in skip_urls and is_valid_url(
+                 session, url["download_path"]))  # suspicious, passes check
+             )
         ]
         for item in _FILES_TO_DOWNLOAD:
             item["is_historical"] = True
@@ -1280,14 +1269,11 @@ def add_future_year_urls():
                                 "download_path": url_to_check,
                                 "is_historical": False
                             })
-                        else:
-                            _retain_cached_if_exists(url_to_check)
 
                     except (requests.exceptions.RequestException,
                             TransientDownloadError, ValueError) as e:
                         logging.error(
                             f"URL is not accessible {url_to_check} due to {e}")
-                        _retain_cached_if_exists(url_to_check)
 
             else:
                 url_to_check = url.format(YEAR=YEAR)
@@ -1310,13 +1296,11 @@ def add_future_year_urls():
                         logging.error(
                             f"URL returned status code {check_url.status_code}: {url_to_check}"
                         )
-                        _retain_cached_if_exists(url_to_check)
 
                 except (requests.exceptions.RequestException,
                         TransientDownloadError, ValueError) as e:
                     logging.error(
                         f"URL is not accessible {url_to_check} due to {e}")
-                    _retain_cached_if_exists(url_to_check)
     finally:
         session.close()
 
@@ -1336,14 +1320,16 @@ def cleanup():
     active_files = set()
     if _FILES_TO_DOWNLOAD:
         active_files = {
-            _get_target_file_name(item) for item in _FILES_TO_DOWNLOAD
+            _get_target_file_name(item)
+            for item in _FILES_TO_DOWNLOAD
         }
     for file_name in os.listdir(_GCS_FOLDER_PERSISTENT_PATH):
         if file_name == '_cache_metadata.json':
             continue
         file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH, file_name)
         if os.path.isfile(file_path):
-            file_age = (time.time() - os.path.getmtime(file_path)) / (24 * 3600)
+            file_age = (time.time() - os.path.getmtime(file_path)) / (24 *
+                                                                      3600)
             if file_age > _TTL_DAYS and file_name not in active_files:
                 logging.info(f"Cleaning up old file: {file_name}")
                 os.remove(file_path)
@@ -1378,87 +1364,40 @@ def _download_single_file(
         raise
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """
-    Download files from URLs listed in _FILES_TO_DOWNLOAD.
-    Skips URLs listed in skip_url.json from GCS.
+    Download files from URLs listed in _FILES_TO_DOWNLOAD directly to _INPUT_FILE_PATH.
     """
     global _FILES_TO_DOWNLOAD
     session = _create_retry_session()
 
-    os.makedirs(_GCS_FOLDER_PERSISTENT_PATH, exist_ok=True)
     os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
-    cache = PersistentDownloadCache(_GCS_FOLDER_PERSISTENT_PATH)
-
-    downloaded_files = set(os.listdir(_GCS_FOLDER_PERSISTENT_PATH))
 
     try:
         for file_to_download in _FILES_TO_DOWNLOAD:
             url = file_to_download['download_path']
-            file_name_to_save = _get_target_file_name(file_to_download)
-            cached_file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH,
-                                            file_name_to_save)
-            is_historical = file_to_download.get('is_historical', False)
-            has_valid_cache = (file_name_to_save in downloaded_files and
-                               _is_valid_cached_file(cached_file_path, url))
-
-            # Reuse cached file if it exists (historical files never expire; dynamic files use _TTL_DAYS)
-            if has_valid_cache:
-                if is_historical:
-                    logging.info(
-                        f"Skipping download, using immutable historical cached file: {file_name_to_save}"
-                    )
-                    shutil.copy(
-                        cached_file_path,
-                        os.path.join(_INPUT_FILE_PATH, file_name_to_save))
-                    file_to_download['is_downloaded'] = True
-                    continue
-                file_age = (time.time() -
-                            os.path.getmtime(cached_file_path)) / (24 * 3600)
-                if file_age <= _TTL_DAYS:
-                    logging.info(
-                        f"Skipping download, using cached file: {file_name_to_save}"
-                    )
-                    shutil.copy(
-                        cached_file_path,
-                        os.path.join(_INPUT_FILE_PATH, file_name_to_save))
-                    file_to_download['is_downloaded'] = True
-                    continue
+            if is_historic_census_url(url, historic_before=historic_before):
                 logging.info(
-                    f"Cached file {file_name_to_save} expired (age: {file_age:.1f} days); refreshing."
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
                 )
+                file_to_download['is_downloaded'] = True
+                continue
+            file_name_to_save = _get_target_file_name(file_to_download)
+            dest_path = os.path.join(_INPUT_FILE_PATH, file_name_to_save)
 
             tmp_file_path = None
             try:
                 tmp_file_path = _download_single_file(session, url)
-
-                shutil.copy(tmp_file_path,
-                            os.path.join(_INPUT_FILE_PATH, file_name_to_save))
-                shutil.move(tmp_file_path, cached_file_path)
+                shutil.move(tmp_file_path, dest_path)
                 tmp_file_path = None
-                downloaded_files.add(file_name_to_save)
-                cache.record_success(url, cached_file_path)
-
                 file_to_download['is_downloaded'] = True
                 logging.info(f"Downloaded file: {url}")
-
             except Exception as e:
                 if tmp_file_path and os.path.exists(tmp_file_path):
                     try:
                         os.remove(tmp_file_path)
                     except OSError:
                         pass
-                if has_valid_cache and cache.check_and_record_fallback(
-                        url, cached_file_path, e):
-                    logging.warning(
-                        f"Failed to refresh {url} after retries ({e}); falling back to cached file: {file_name_to_save}"
-                    )
-                    os.utime(cached_file_path, None)
-                    shutil.copy(
-                        cached_file_path,
-                        os.path.join(_INPUT_FILE_PATH, file_name_to_save))
-                    file_to_download['is_downloaded'] = True
-                    continue
                 file_to_download['is_downloaded'] = False
                 logging.error(f"Error downloading {url}: {e}")
                 raise
@@ -1504,12 +1443,14 @@ def main(_):
             return
         # download & process
         add_future_year_urls()
-        download_status = download_files()
+        download_status = download_files(
+            historic_before=_FLAGS.historic_before)
         cleanup()
     if download_status and (mode == "" or mode == "process"):
         try:
-            loader = PopulationEstimateBySex(_INPUT_FILE_PATH, cleaned_csv_path,
-                                             mcf_path, tmcf_path)
+            loader = PopulationEstimateBySex(_INPUT_FILE_PATH,
+                                             cleaned_csv_path, mcf_path,
+                                             tmcf_path)
             loader.process()
 
             # The persistent folder is intentionally kept to allow for TTL caching.

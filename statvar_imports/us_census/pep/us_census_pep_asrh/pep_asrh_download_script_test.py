@@ -94,8 +94,7 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
         session.close()
 
     @mock.patch('us_census.pep.download_util.time.sleep')
-    def test_download_files_bypasses_waf_with_cache_buster_and_caches(
-            self, mock_sleep):
+    def test_download_files_bypasses_waf_with_cache_buster(self, mock_sleep):
         session = download_util.create_retry_session(min_request_interval=0,
                                                      max_attempts=3)
         calls = []
@@ -112,7 +111,6 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
         session.get = fake_get
         with tempfile.TemporaryDirectory() as tmp_dir:
             out_dir = os.path.join(tmp_dir, 'input_files')
-            cache_dir = os.path.join(tmp_dir, 'cache')
             asrh.download_files(
                 {
                     'state': [
@@ -121,7 +119,6 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
                 },
                 out_dir,
                 session=session,
-                cache_dir=cache_dir,
             )
             dest = os.path.join(out_dir, 'state', 'sc-est2025-alldata6.csv')
             self.assertTrue(os.path.isfile(dest))

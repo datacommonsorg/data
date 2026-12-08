@@ -61,6 +61,11 @@ def _define_flags():
         flags.DEFINE_bool(
             'is_summary_levels', False,
             'Options: True for all summary_levels and False for only 162')
+    if 'historic_before' not in _FLAGS:
+        flags.DEFINE_integer(
+            'historic_before', 0,
+            'Skip downloading frozen Census URLs with start_year < historic_before '
+            '(already frozen in GCS historic/).')
 
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -377,8 +382,8 @@ def _process_nationals_1990_1999(ip_file: str) -> pd.DataFrame:
         "Count_Person_Female"
     ]
     data_df.columns = df_cols
-    data_df = data_df[(data_df["Age"] == "All Age") &
-                      (data_df["Year"].str.startswith("July"))].reset_index(
+    data_df = data_df[(data_df["Age"] == "All Age")
+                      & (data_df["Year"].str.startswith("July"))].reset_index(
                           drop=True)
     data_df["Year"] = data_df["Year"].str.replace("July 1, ", "")
     data_df = data_df.drop(
@@ -879,7 +884,8 @@ def _process_city_1990_1999(file_path: str) -> pd.DataFrame:
                         data[1] = "06000"
                     loc = "geoId/" + f"{int(data[0]):02d}" \
                                    + f"{int(data[1]):05d}"
-                    for year, val in dict(zip(cols, data[-len(cols):])).items():
+                    for year, val in dict(zip(cols,
+                                              data[-len(cols):])).items():
                         outfile.write(f"{year},{loc},{val}\n")
         data_df = pd.read_csv("out.csv", header=0)
         os.remove("out.csv")
@@ -1065,7 +1071,7 @@ def process(input_path, cleaned_csv_file_path: str, mcf_file_path: str,
                 county_df = _process_counties(file)
                 data_df = pd.concat([nat_df, county_df])
             elif file_name in ["e7079co.txt", "99c8_00.txt"
-                              ] or "co-est" in file_name:
+                               ] or "co-est" in file_name:
                 data_df = _process_counties(file)
             elif file_name in [
                     'su-99-7_us.txt', "sub-est2010-alt.csv",
@@ -1103,8 +1109,8 @@ def process(input_path, cleaned_csv_file_path: str, mcf_file_path: str,
     )
     final_df = final_df.dropna(subset=["Count_Person"])
     final_df["Count_Person"] = final_df["Count_Person"].round().astype("int64")
-    final_df[["Year", "Location", "Count_Person"]].to_csv(cleaned_csv_file_path,
-                                                          index=False)
+    final_df[["Year", "Location",
+              "Count_Person"]].to_csv(cleaned_csv_file_path, index=False)
     _generate_mcf(mcf_file_path)
     _generate_tmcf(tmcf_file_path)
 
@@ -1116,10 +1122,9 @@ for path_entry in (_SCRIPTS_DIR, _PEP_DIR):
         sys.path.insert(0, path_entry)
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_cache
 from us_census.pep.download_util import download_with_retry as download_with_retry
-from us_census.pep.download_util import get_gcs_cache_dir
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 
 
 def add_future_year_urls():
@@ -1163,7 +1168,8 @@ def add_future_year_urls():
                             {"download_path": url_to_check})
                         found = True
                         break
-                except (requests.RequestException, TransientDownloadError) as e:
+                except (requests.RequestException,
+                        TransientDownloadError) as e:
                     logging.error(f"URL is not accessible {url_to_check}: {e}")
             if not found:
                 fallback_url = url.format(YEAR=baseline_year)
@@ -1175,22 +1181,28 @@ def add_future_year_urls():
         session.close()
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """ This method will download data from the URLs specified in the input_url.json file.
         If any download attempt fails, the script will terminate.
 
-        Args: None
+        Args:
+            historic_before: Skip frozen URLs with start_year < historic_before.
         Returns: None
     """
     global _FILES_TO_DOWNLOAD
     if not os.path.exists(_INPUT_FILE_PATH):
         os.makedirs(_INPUT_FILE_PATH)
-    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     session = _create_retry_session()
     try:
         for file_to_download in _FILES_TO_DOWNLOAD:
             file_name_to_save = None
             url = file_to_download['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                file_to_download['is_downloaded'] = True
+                continue
             if file_to_download.get('file_name', '').strip():
                 file_name_to_save = file_to_download['file_name'].strip()
             else:
@@ -1205,10 +1217,7 @@ def download_files():
 
             dest_path = os.path.join(_INPUT_FILE_PATH, file_name_to_save)
             try:
-                download_with_cache(session,
-                                    url,
-                                    dest_path,
-                                    cache_dir=cache_dir)
+                download_with_retry(session, url, dest_path)
                 file_to_download['is_downloaded'] = True
             except Exception as e:
                 logging.error(f"Failed to download {url}: {e}")
@@ -1242,13 +1251,14 @@ def main(_):
     # Defining Output file names
     data_file_path = os.path.join(_MODULE_DIR, OUTPUT_DIR)
     os.makedirs(data_file_path, exist_ok=True)
-    cleaned_csv_path = os.path.join(data_file_path, "usa_annual_population.csv")
+    cleaned_csv_path = os.path.join(data_file_path,
+                                    "usa_annual_population.csv")
     mcf_path = os.path.join(data_file_path, "usa_annual_population.mcf")
     tmcf_path = os.path.join(data_file_path, "usa_annual_population.tmcf")
 
     if mode == "" or mode == "download":
         add_future_year_urls()
-        download_files()
+        download_files(historic_before=_FLAGS.historic_before)
 
     if mode == "" or mode == "process":
         process(_INPUT_FILE_PATH, cleaned_csv_path, mcf_path, tmcf_path,

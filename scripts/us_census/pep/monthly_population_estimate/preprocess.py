@@ -48,6 +48,10 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _HEADER = 1
@@ -63,9 +67,9 @@ for path_entry in (_SCRIPTS_DIR, _PEP_DIR):
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import atomic_to_excel
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_cache
-from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 
 
 def _get_session():
@@ -80,8 +84,8 @@ def parse_nat_total_txt(text_or_file_path: str) -> pd.DataFrame:
     """Parses nat-total.txt content or file path into a DataFrame, filtering notes and prose."""
     cols = [
         "Year and Month", "Date", "Resident Population",
-        "Resident Population Plus Armed Forces Overseas", "Civilian Population",
-        "Civilian NonInstitutionalized Population"
+        "Resident Population Plus Armed Forces Overseas",
+        "Civilian Population", "Civilian NonInstitutionalized Population"
     ]
     months = {
         'january', 'february', 'march', 'april', 'may', 'june', 'july',
@@ -101,8 +105,8 @@ def parse_nat_total_txt(text_or_file_path: str) -> pd.DataFrame:
         if re.match(r'^\d{4}$', tokens[0]):
             rows.append([tokens[0], np.nan, np.nan, np.nan, np.nan, np.nan])
             continue
-        if (tokens[0].lower() in months and len(tokens) >= 4 and
-                tokens[1].isdigit()):
+        if (tokens[0].lower() in months and len(tokens) >= 4
+                and tokens[1].isdigit()):
             data_tokens = tokens[2:]
             if data_tokens[0].lower() == '(census)':
                 data_tokens = data_tokens[1:]
@@ -596,8 +600,8 @@ def _clean_csv_file(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(axis=1, how='all')
     cols = [
         "Year and Month", "Resident Population",
-        "Resident Population Plus Armed Forces Overseas", "Civilian Population",
-        "Civilian NonInstitutionalized Population"
+        "Resident Population Plus Armed Forces Overseas",
+        "Civilian Population", "Civilian NonInstitutionalized Population"
     ]
     df.columns = cols
     for col in df.columns:
@@ -635,8 +639,8 @@ def _clean_txt_file(df: pd.DataFrame) -> pd.DataFrame:
     idx = df[df['Resident Population'] == "(census)"].index
     df.iloc[idx, resident_population] = df.iloc[idx][
         "Resident Population Plus Armed Forces Overseas"]
-    df.iloc[idx, resident_population_plus_armed_forces_overseas] = df.iloc[idx][
-        "Civilian Population"]
+    df.iloc[idx, resident_population_plus_armed_forces_overseas] = df.iloc[
+        idx]["Civilian Population"]
     df.iloc[idx, civilian_population] = df.iloc[idx][
         "Civilian NonInstitutionalized Population"]
     df.iloc[idx, civilian_noninstitutionalized_population] = np.nan
@@ -678,18 +682,22 @@ def _concat_cols(col: pd.Series) -> pd.Series:
     return res
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """
     This method allows to download the input files.
     """
     global _FILES_TO_DOWNLOAD, _SESSION
     session = _get_session()
-    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     os.makedirs(raw_data_path, exist_ok=True)
     os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
     try:
         for file_to_dowload in _FILES_TO_DOWNLOAD:
             url = file_to_dowload['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                continue
             if file_to_dowload.get('file_name', '').strip():
                 file_name = file_to_dowload['file_name'].strip()
             else:
@@ -697,10 +705,7 @@ def download_files():
 
             raw_file_dest = os.path.join(raw_data_path, file_name)
             try:
-                download_with_cache(session,
-                                    url,
-                                    raw_file_dest,
-                                    cache_dir=cache_dir)
+                download_with_retry(session, url, raw_file_dest)
 
                 if ".xls" in url:
                     df = pd.read_excel(raw_file_dest, header=_HEADER)
@@ -758,7 +763,7 @@ def main(_):
     download_status = True
     if mode == "" or mode == "download":
         add_future_year_urls()
-        download_status = download_files()
+        download_status = download_files(historic_before=FLAGS.historic_before)
     if download_status and (mode == "" or mode == "process"):
         loader = CensusUSACountryPopulation(FLAGS.input_path, cleaned_csv_path,
                                             mcf_path, tmcf_path)

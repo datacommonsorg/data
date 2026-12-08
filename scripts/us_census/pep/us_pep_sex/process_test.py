@@ -262,60 +262,28 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         self.assertEqual(len(created_files), 1)
         self.assertFalse(os.path.exists(created_files[0]))
 
-    def test_download_files_cache_fallback_and_historical_ttl_exemption(self):
-        """Tests that historical files bypass TTL and expired dynamic files update mtime on fallback."""
+    def test_download_files_fails_loudly_without_silent_cache_fallback(self):
+        """Tests that download_files fails loudly on network errors rather than silently serving stale cache."""
         with tempfile.TemporaryDirectory() as tmp_dir:
-            gcs_persistent = os.path.join(tmp_dir, 'gcs_persistent')
             input_dir = os.path.join(tmp_dir, 'input_files')
-            os.makedirs(gcs_persistent)
             os.makedirs(input_dir)
-
-            hist_cached = os.path.join(gcs_persistent, 'pe-19.csv')
-            with open(hist_cached, 'w') as f:
-                f.write('historical_content')
-            os.utime(hist_cached, (0, 0))
-
-            dyn_cached = os.path.join(gcs_persistent,
-                                      'nc-est2025-agesex-res.csv')
-            with open(dyn_cached, 'w') as f:
-                f.write('cached_content')
-            os.utime(dyn_cached, (0, 0))
-
             files_to_download = [
                 {
-                    'download_path': 'https://census.gov/pe-19.csv',
-                    'is_historical': True,
-                },
-                {
                     'download_path':
-                        'https://census.gov/nc-est2025-agesex-res.csv',
-                    'is_historical':
-                        False,
+                    'https://census.gov/nc-est2025-agesex-res.csv',
+                    'is_historical': False,
                 },
             ]
-
-            with patch.object(sex_proc, '_GCS_FOLDER_PERSISTENT_PATH', gcs_persistent), \
-                 patch.object(sex_proc, '_INPUT_FILE_PATH', input_dir), \
+            with patch.object(sex_proc, '_INPUT_FILE_PATH', input_dir), \
                  patch.object(sex_proc, '_FILES_TO_DOWNLOAD', files_to_download), \
-                 patch.object(sex_proc, '_download_single_file', side_effect=IOError('Network error')) as mock_dl, \
-                 patch('time.sleep'):
-                sex_proc.download_files()
-                # Only the expired non-historical file should have attempted a network download
+                 patch.object(sex_proc, '_download_single_file', side_effect=IOError('Network error')) as mock_dl:
+                with self.assertRaises(IOError):
+                    sex_proc.download_files()
                 self.assertEqual(mock_dl.call_count, 1)
+            self.assertFalse(files_to_download[0]['is_downloaded'])
 
-            dest_hist = os.path.join(input_dir, 'pe-19.csv')
-            self.assertTrue(os.path.exists(dest_hist))
-            dest_file = os.path.join(input_dir, 'nc-est2025-agesex-res.csv')
-            self.assertTrue(os.path.exists(dest_file))
-            with open(dest_file) as f:
-                self.assertEqual(f.read(), 'cached_content')
-            self.assertTrue(files_to_download[0]['is_downloaded'])
-            self.assertTrue(files_to_download[1]['is_downloaded'])
-            # Verify mtime of fallback cached file was refreshed
-            self.assertGreater(os.path.getmtime(dyn_cached), 0)
-
-    def test_add_future_year_urls_gatekeeper_break_and_cache_retention(self):
-        """Tests that add_future_year_urls breaks at first valid year, bounds at baseline, and retains cached files on HEAD failure."""
+    def test_add_future_year_urls_gatekeeper_break(self):
+        """Tests that add_future_year_urls breaks at first valid year and skips 404 URLs."""
         session = MagicMock()
         head_calls = []
 
@@ -332,28 +300,21 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
 
         session.head = mock_head
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            # Create a cached file for sc-est2026-syasex-01.xlsx whose HEAD probe will fail
-            cached_state = os.path.join(tmp_dir, 'sc-est2026-syasex-01.xlsx')
-            with open(cached_state, 'w') as f:
-                f.write('cached')
-
-            with patch.object(sex_proc, '_FILES_TO_DOWNLOAD', []), \
-                 patch.object(sex_proc, '_GCS_FOLDER_PERSISTENT_PATH', tmp_dir), \
-                 patch.object(sex_proc, 'extract_gcs_info', return_value=('bucket', 'path')), \
-                 patch.object(sex_proc, 'fetch_skip_urls_from_gcs', return_value=set()), \
-                 patch.object(sex_proc, '_create_retry_session', return_value=session), \
-                 patch('time.sleep'):
-                sex_proc.add_future_year_urls()
-                downloaded_paths = [
-                    item['download_path']
-                    for item in sex_proc._FILES_TO_DOWNLOAD
-                ]
+        with patch.object(sex_proc, '_FILES_TO_DOWNLOAD', []), \
+             patch.object(sex_proc, 'extract_gcs_info', return_value=('bucket', 'path')), \
+             patch.object(sex_proc, 'fetch_skip_urls_from_gcs', return_value=set()), \
+             patch.object(sex_proc, '_create_retry_session', return_value=session), \
+             patch('time.sleep'):
+            sex_proc.add_future_year_urls()
+            downloaded_paths = [
+                item['download_path'] for item in sex_proc._FILES_TO_DOWNLOAD
+            ]
 
         self.assertTrue(any('2026' in url for url in head_calls))
         self.assertFalse(any('2025' in url for url in head_calls))
-        self.assertTrue(
-            any('sc-est2026-syasex-01.xlsx' in url for url in downloaded_paths))
+        self.assertFalse(
+            any('sc-est2026-syasex-01.xlsx' in url
+                for url in downloaded_paths))
 
 
 if __name__ == "__main__":

@@ -23,14 +23,14 @@ from absl import logging
 import requests
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-_SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../../scripts'))
+_SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR,
+                                            '../../../../scripts'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session
-from us_census.pep.download_util import download_with_cache
-from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry
 from us_census.pep.download_util import is_html_response
 
@@ -57,15 +57,15 @@ def _define_flags() -> None:
 
 
 _URLS_TO_SCAN = {
-    "national": (
-        "https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/national/asrh/nc-est{YEAR}-alldata-r-file{i}.csv"
-    ),
-    "county": (
-        "https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/counties/asrh/cc-est{YEAR}-alldata.csv"
-    ),
-    "state": (
-        "https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/state/asrh/sc-est{YEAR}-alldata6.csv"
-    ),
+    "national":
+    ("https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/national/asrh/nc-est{YEAR}-alldata-r-file{i}.csv"
+     ),
+    "county":
+    ("https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/counties/asrh/cc-est{YEAR}-alldata.csv"
+     ),
+    "state":
+    ("https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/state/asrh/sc-est{YEAR}-alldata6.csv"
+     ),
 }
 
 
@@ -147,28 +147,23 @@ def add_future_year_urls(start_year: int, end_year: int,
     return files_to_download
 
 
-def download_files(files_to_download_dict: dict,
-                   download_base_path: str,
-                   session: requests.Session,
-                   cache_dir: str = None) -> None:
-    """Downloads identified ASRH files with WAF detection, cache-busting retry, and fallback."""
-    effective_cache_dir = (cache_dir if cache_dir is not None else
-                           get_gcs_cache_dir(_MODULE_DIR))
+def download_files(files_to_download_dict: dict, download_base_path: str,
+                   session: requests.Session) -> None:
+    """Downloads identified ASRH files with WAF detection and cache-busting retry."""
     for key, value in files_to_download_dict.items():
         download_folder = os.path.join(download_base_path, key)
         os.makedirs(download_folder, exist_ok=True)
         for url in value:
             output_file_name = url.split("/")[-1]
             output_file_path = os.path.join(download_folder, output_file_name)
-            download_with_cache(
+            download_with_retry(
                 session,
                 url,
                 output_file_path,
-                cache_dir=effective_cache_dir,
-                is_historical=False,
             )
             logging.info(
-                f"File downloaded successfully and saved as {output_file_path}")
+                f"File downloaded successfully and saved as {output_file_path}"
+            )
 
 
 def main(_):

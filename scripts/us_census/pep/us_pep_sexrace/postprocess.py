@@ -55,8 +55,9 @@ def process_national_before_2000(df: pd.DataFrame):
         df['Year'] = df['Year'].astype(float).astype(int)
 
         # dropping unwanted column
-        df = df.drop(columns=['Unnamed: 0','Count_Person_Male',\
-            'Count_Person_Female'])
+        df = df.drop(
+            columns=['Unnamed: 0', 'Count_Person_Male', 'Count_Person_Female'],
+            errors='ignore')
 
         # making geoid uniform
         df['geo_ID'] = df['geo_ID'].str.strip()
@@ -76,7 +77,8 @@ def process_national_before_2000(df: pd.DataFrame):
         return columns_of_national_before_2000
 
     except Exception as e:
-        logging.fatal(f"Error while processing process_national_before_2000{e}")
+        logging.fatal(
+            f"Error while processing process_national_before_2000{e}")
 
 
 def process_state_county_before_2000(df: pd.DataFrame):
@@ -131,8 +133,9 @@ def process_state_county_after_2000(df: pd.DataFrame):
     df['Year'] = df['Year'].astype(float).astype(int)
     try:
         # dropping unwanted column
-        df = df.drop(columns=['Unnamed: 0','Count_Person_Male',\
-            'Count_Person_Female'])
+        df = df.drop(
+            columns=['Unnamed: 0', 'Count_Person_Male', 'Count_Person_Female'],
+            errors='ignore')
 
         # making geoid uniform
         df['geo_ID'] = df['geo_ID'].str.strip()
@@ -171,8 +174,9 @@ def process_national_after_2000(df: pd.DataFrame):
         df = df.sort_values(by=['Year', 'geo_ID'], ascending=True)
 
         # dropping unwanted column
-        df = df.drop(columns=['Unnamed: 0','Count_Person_Male',\
-            'Count_Person_Female'])
+        df = df.drop(
+            columns=['Unnamed: 0', 'Count_Person_Male', 'Count_Person_Female'],
+            errors='ignore')
 
         #Added to resolve 2020 inconsistent data remove
         df = df.drop_duplicates(subset=['geo_ID', 'Year'], keep='last')
@@ -231,7 +235,8 @@ def create_single_csv(output_files_names: list):
         if len(national_before_2000) > 0:
             for i in national_before_2000:
                 #os.path.join(_CODEDIR, _OUTPUTFINAL, "national_after_2000.csv")
-                df = pd.read_csv(os.path.join(_CODEDIR, _OUTPUTINTERMEDIATE, i),
+                df = pd.read_csv(os.path.join(_CODEDIR, _OUTPUTINTERMEDIATE,
+                                              i),
                                  header=0)
                 for col in df.columns:
                     df[col] = df[col].astype("str")

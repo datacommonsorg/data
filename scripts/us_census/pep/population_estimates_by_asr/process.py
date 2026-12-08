@@ -34,8 +34,7 @@ if _SCRIPTS_DIR not in sys.path:
 
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import fetch_url_bytes_with_cache
-from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import fetch_url_bytes
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_html_response as _is_html_response
 
@@ -65,14 +64,10 @@ def _get_session():
 
 
 def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
-    """Fetches URL content with shared politeness, WAF bypass, and persistent gcs_folder cache."""
+    """Fetches URL content with shared politeness and WAF bypass."""
     if session is None:
         session = _get_session()
-    return fetch_url_bytes_with_cache(
-        session,
-        url,
-        cache_dir=get_gcs_cache_dir(_MODULE_DIR),
-    )
+    return fetch_url_bytes(session, url)
 
 
 def load_url_or_path(url_or_path: str):
@@ -99,6 +94,10 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
     flags.DEFINE_string("input_path", DEFAULT_INPUT_PATH,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census vintages before historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _INPUT_FILE_PATH = os.path.join(_MODULE_DIR, 'input_files')
@@ -149,14 +148,15 @@ MCF_TEMPLATE = ("Node: dcid:{pv1}\n"
                 "statType: dcs:measuredValue\n"
                 "measuredProperty: dcs:count\n")
 
-TMCF_TEMPLATE = ("Node: E:usa_population_asr->E0\n"
-                 "typeOf: dcs:StatVarObservation\n"
-                 "variableMeasured: C:usa_population_asr->SVs\n"
-                 "measurementMethod: C:usa_population_asr->Measurement_Method\n"
-                 "observationAbout: C:usa_population_asr->geo_ID\n"
-                 "observationDate: C:usa_population_asr->Year\n"
-                 "observationPeriod: \"P1Y\"\n"
-                 "value: C:usa_population_asr->observation\n")
+TMCF_TEMPLATE = (
+    "Node: E:usa_population_asr->E0\n"
+    "typeOf: dcs:StatVarObservation\n"
+    "variableMeasured: C:usa_population_asr->SVs\n"
+    "measurementMethod: C:usa_population_asr->Measurement_Method\n"
+    "observationAbout: C:usa_population_asr->geo_ID\n"
+    "observationDate: C:usa_population_asr->Year\n"
+    "observationPeriod: \"P1Y\"\n"
+    "value: C:usa_population_asr->observation\n")
 
 
 def _measurement_conditions(x: str, y: str) -> str:
@@ -254,8 +254,8 @@ class USCensusPEPByASR:
                     continue
                 if "Years" in prop:
                     if "OrMoreYears" in prop:
-                        age = "\nage: [" + prop.replace("OrMoreYears",
-                                                        "") + " - Years]" + "\n"
+                        age = "\nage: [" + prop.replace(
+                            "OrMoreYears", "") + " - Years]" + "\n"
                     elif "To" in prop:
                         age = "\nage: [" + prop.replace("Years", "").replace(
                             "To", " ") + " Years]" + "\n"
@@ -360,7 +360,7 @@ class USCensusPEPByASR:
             )
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """
     This method calls the download functions for state, county and country for each year
     Returns:
@@ -391,21 +391,36 @@ def download_files():
         from us_census.pep.population_estimates_by_asr.state_2020_2029 import state2029
 
         add_future_year_urls()
-        national1900(output_folder)
-        national1960(output_folder)
-        national1980(national_url_file, output_folder)
-        national2000(national_url_file, output_folder)
+        if historic_before < 2010:
+            national1900(output_folder)
+            national1960(output_folder)
+            national1980(national_url_file, output_folder)
+            national2000(national_url_file, output_folder)
+        else:
+            logging.info(
+                f"Skipping frozen pre-{historic_before} national vintages (served from historic/)."
+            )
         national2010(national_url_file, output_folder)
 
-        state1970(state_url_file, output_folder)
-        state1990(state_url_file, output_folder)
-        state2000(state_url_file, output_folder)
+        if historic_before < 2010:
+            state1970(state_url_file, output_folder)
+            state1990(state_url_file, output_folder)
+            state2000(state_url_file, output_folder)
+        else:
+            logging.info(
+                f"Skipping frozen pre-{historic_before} state vintages (served from historic/)."
+            )
         state2010(state_url_file, output_folder)
 
-        county1970(county_url_file, output_folder)
-        county1980(county_url_file, output_folder)
-        county1990(output_folder)
-        county2000(output_folder)
+        if historic_before < 2010:
+            county1970(county_url_file, output_folder)
+            county1980(county_url_file, output_folder)
+            county1990(output_folder)
+            county2000(output_folder)
+        else:
+            logging.info(
+                f"Skipping frozen pre-{historic_before} county vintages (served from historic/)."
+            )
         county2010(county_url_file, output_folder)
 
         global _FILES_TO_DOWNLOAD
@@ -435,11 +450,11 @@ def main(_):
     # Running the fuctions in individual files by Year and Area
     if mode == "" or mode == "download":
         #Creating folder to store the raw data from source
-        raw_data_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                     "raw_data")
+        raw_data_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "raw_data")
         if not os.path.exists(raw_data_path):
             os.mkdir(raw_data_path)
-        download_files()
+        download_files(historic_before=FLAGS.historic_before)
     if mode == "" or mode == "process":
         ip_files = os.listdir(input_path)
         ip_files = [input_path + os.sep + file for file in ip_files]

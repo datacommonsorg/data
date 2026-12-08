@@ -36,8 +36,7 @@ if _SCRIPTS_DIR not in sys.path:
 
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import fetch_url_bytes_with_cache
-from us_census.pep.download_util import get_gcs_cache_dir
+from us_census.pep.download_util import fetch_url_bytes
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_html_response as _is_html_response
 
@@ -60,14 +59,10 @@ def _get_session():
 
 
 def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
-    """Fetches URL content with shared politeness, WAF bypass, and persistent gcs_folder cache."""
+    """Fetches URL content with shared politeness and WAF bypass."""
     if session is None:
         session = _get_session()
-    return fetch_url_bytes_with_cache(
-        session,
-        url,
-        cache_dir=get_gcs_cache_dir(_MODULE_DIR),
-    )
+    return fetch_url_bytes(session, url)
 
 
 def load_url_or_path(url_or_path: str):
@@ -127,6 +122,10 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census vintages before historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _INPUT_FILE_PATH = os.path.join(_MODULE_DIR, 'output_files/intermediate')
@@ -202,7 +201,23 @@ def _config_sort_key(config_file, test):
         return (str(config_file), str(config_file))
 
 
-def downloadFiles(config_files: list, test=False):
+_PRE_2010_CONFIG_MARKERS = (
+    "national_1900_1970.json",
+    "national_1980_1990.json",
+    "national_1990_2000.json",
+    "national_2000_2010.json",
+    "state_1970_1979.json",
+    "state_1980_1990.json",
+    "state_1990_2000.json",
+    "state_2000_2010.json",
+    "county_1970_1979.json",
+    "county_1980_1989.json",
+    "county_1990_2000.json",
+    "county_2000_2009.json",
+)
+
+
+def downloadFiles(config_files: list, test=False, historic_before: int = 0):
     #This method is use to download the file from URL
     '''
     arguments
@@ -216,6 +231,13 @@ def downloadFiles(config_files: list, test=False):
                           key=lambda cf: _config_sort_key(cf, test))
     try:
         for config_file in config_files:
+            if historic_before >= 2010 and any(
+                    marker in config_file
+                    for marker in _PRE_2010_CONFIG_MARKERS):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} config (served from historic/): {config_file}"
+                )
+                continue
             try:
                 files = _get_urls(config_file, "urls", test)
                 if "national_1980_1990.json" in config_file:
@@ -292,7 +314,7 @@ def downloadFiles(config_files: list, test=False):
         _LAST_FETCHED_URL = (None, None)
 
 
-def process(config_files: list, test=False):
+def process(config_files: list, test=False, historic_before: int = 0):
     """
     This method calls the required methods
     and generate final csv, mcf and tmcf.
@@ -344,12 +366,28 @@ def process(config_files: list, test=False):
         "nationals_result_2020_2022.csv", "nationals_result_2020_2029.csv"
     ]
 
-    output_files_names = {
-        Outputfiles.NationalBefore2000.value: national_before_2000,
-        Outputfiles.StateCountyBefore2000.value: state_county_before_2000,
-        Outputfiles.StateCountyAfter2000.value: state_county_after_2000,
-        Outputfiles.NationalAfter2000.value: national_after_2000
-    }
+    if historic_before >= 2010:
+        output_files_names = {
+            Outputfiles.NationalBefore2000.value: [],
+            Outputfiles.StateCountyBefore2000.value: [],
+            Outputfiles.StateCountyAfter2000.value: [
+                "state_result_2010_2020.csv", "county_result_2010_2020.csv",
+                "state_result_2020_2022.csv", "state_result_2020_2029.csv",
+                "county_result_2020_2022.csv", "county_result_2020_2029.csv"
+            ],
+            Outputfiles.NationalAfter2000.value: [
+                "nationals_result_2010_2020.csv",
+                "nationals_result_2020_2022.csv",
+                "nationals_result_2020_2029.csv"
+            ],
+        }
+    else:
+        output_files_names = {
+            Outputfiles.NationalBefore2000.value: national_before_2000,
+            Outputfiles.StateCountyBefore2000.value: state_county_before_2000,
+            Outputfiles.StateCountyAfter2000.value: state_county_after_2000,
+            Outputfiles.NationalAfter2000.value: national_after_2000
+        }
     try:
         column_names = create_single_csv(output_files_names)
         for flag, columns in column_names.items():
@@ -373,10 +411,10 @@ def main(_):
     if mode == "" or mode == "download":
         # download & process
         add_future_year_urls()
-        downloadFiles(ip_files)
+        downloadFiles(ip_files, historic_before=FLAGS.historic_before)
 
     if mode == "" or mode == "process":
-        process(ip_files)
+        process(ip_files, historic_before=FLAGS.historic_before)
 
 
 if __name__ == "__main__":

@@ -11,17 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Shared download, politeness, WAF-bypass, and persistent-cache utilities for Census PEP."""
+"""Shared download, politeness, WAF-bypass, and historic-URL utilities for Census PEP."""
 
 import datetime
 import email.utils
 import enum
-import hashlib
-import json
 import os
 import random
 import re
-import shutil
 import tempfile
 import time
 from typing import Optional
@@ -43,14 +40,10 @@ DEFAULT_BASE_BACKOFF_SECS = 2.0
 DEFAULT_MAX_BACKOFF_SECS = 120.0
 DEFAULT_MAX_RETRY_AFTER_SECS = 900.0
 DEFAULT_CIRCUIT_BREAKER_THRESHOLD = 3
-DEFAULT_MIN_SIZE_RATIO = 0.5
-DEFAULT_MIN_SIZE_CHECK_BYTES = 1024
-DEFAULT_MAX_FALLBACK_RUNS = 2
-DEFAULT_MAX_FALLBACK_DAYS = 30.0
+DEFAULT_HISTORIC_BEFORE_YEAR = 2010
 
 _HISTORICAL_YEAR_SEGMENT_RE = re.compile(
     r'/popest/(?:datasets|tables)/(\d{4})-(\d{4})/', re.IGNORECASE)
-_CACHE_METADATA_FILENAME = '_cache_metadata.json'
 
 
 class FailureClass(str, enum.Enum):
@@ -123,27 +116,31 @@ def is_html_response(response_or_content_type='',
         return True
     if first_bytes:
         head = first_bytes[:512].lstrip().lower()
-        if (head.startswith(b'<html') or head.startswith(b'<!doctype html') or
-                b'<title>request rejected</title>' in head or
-                b'the requested url was rejected' in head or
-                head.startswith(b'<head') or head.startswith(b'<body')):
+        if (head.startswith(b'<html') or head.startswith(b'<!doctype html')
+                or b'<title>request rejected</title>' in head
+                or b'the requested url was rejected' in head
+                or head.startswith(b'<head') or head.startswith(b'<body')):
             return True
     return False
 
 
-def is_historical_census_url(url: str) -> bool:
-    """Returns True if a Census PEP URL belongs to a frozen pre-2020 vintage.
+def is_historic_census_url(
+    url: str,
+    historic_before: int = DEFAULT_HISTORIC_BEFORE_YEAR,
+) -> bool:
+    """Returns True if a Census PEP URL belongs to a frozen vintage before `historic_before`.
 
-    Frozen pre-2020 directories (e.g. 1900-1980, 1980-1990, 1990-2000,
-    2000-2009, 2000-2010, 2010-2019, 2010-2020) never change upstream and can
-    be served indefinitely from persistent cache once validated. Active 2020+
-    vintages (e.g. 2020-2025) return False so they are refreshed on each run.
+    For `historic_before=2010`, decade folders `1900-1980`, `1980-1990`,
+    `1990-2000`, and `2000-2010` (all frozen upstream) return True, while
+    `2010-2020` and `2020-2025+` return False so they are fetched live.
     """
+    if not historic_before or historic_before <= 0:
+        return False
     match = _HISTORICAL_YEAR_SEGMENT_RE.search(url or '')
     if not match:
         return False
     start_year = int(match.group(1))
-    return start_year < 2020
+    return start_year < historic_before
 
 
 def append_cache_buster(url: str, token: Optional[str] = None) -> str:
@@ -238,8 +235,9 @@ class DownloadCircuitBreaker:
 
     def check(self, url: str) -> None:
         if self.tripped:
-            detail = (f'Circuit breaker open after {self.consecutive_blocks} '
-                      f'consecutive block responses (last: {self.last_reason})')
+            detail = (
+                f'Circuit breaker open after {self.consecutive_blocks} '
+                f'consecutive block responses (last: {self.last_reason})')
             _log_structured_event('warning', FailureClass.SOURCE_TRANSIENT,
                                   'CIRCUIT_BREAKER_OPEN', url, detail)
             raise CircuitBreakerOpenError(detail)
@@ -398,8 +396,9 @@ def head_with_html_retry(
             if status in BLOCK_STATUS_CODES and breaker is not None:
                 breaker.record_block(url, reason)
             _log_structured_event(
-                'warning', FailureClass.SOURCE_TRANSIENT, f'HEAD_HTTP_{status}',
-                url, f'attempt={attempt}/{attempts} retry_after={retry_after}')
+                'warning', FailureClass.SOURCE_TRANSIENT,
+                f'HEAD_HTTP_{status}', url,
+                f'attempt={attempt}/{attempts} retry_after={retry_after}')
             last_error = TransientDownloadError(
                 reason, is_block=(status in BLOCK_STATUS_CODES))
             if attempt < attempts:
@@ -491,8 +490,9 @@ def download_with_retry(
                     raise TransientDownloadError(reason, is_block=True)
 
                 if status in TRANSIENT_STATUS_CODES:
-                    reason = (f'Server returned transient status code {status} '
-                              f'for URL: {url}')
+                    reason = (
+                        f'Server returned transient status code {status} '
+                        f'for URL: {url}')
                     if status in BLOCK_STATUS_CODES and breaker is not None:
                         breaker.record_block(url, reason)
                     _log_structured_event(
@@ -598,8 +598,8 @@ def download_with_retry(
                         continue
                     raise last_error
 
-                if (expected_min_bytes is not None and
-                        total_bytes < expected_min_bytes):
+                if (expected_min_bytes is not None
+                        and total_bytes < expected_min_bytes):
                     reason = (
                         f'Downloaded file appears truncated ({total_bytes} bytes '
                         f'< expected minimum {expected_min_bytes} bytes) for URL: {url}'
@@ -666,345 +666,6 @@ def fetch_url_bytes(
         )
         with open(tmp_dest, 'rb') as f:
             return f.read()
-
-
-def get_gcs_cache_dir(
-    module_dir: str,
-    subdir: str = 'pep_download_cache',
-) -> Optional[str]:
-    """Returns a subdirectory under `<module_dir>/gcs_folder` when mounted, else None.
-
-    In Cloud Batch, the import executor mounts `datcom-volume-mount` and symlinks
-    `<import_dir>/gcs_folder` before running user scripts. Checking for the mount
-    directory ensures Cloud Batch always gets persistent caching while local unit
-    tests do not litter the repository tree.
-    """
-    gcs_root = os.path.join(module_dir, 'gcs_folder')
-    if not os.path.isdir(gcs_root):
-        return None
-    cache_dir = os.path.join(gcs_root, subdir)
-    os.makedirs(cache_dir, exist_ok=True)
-    return cache_dir
-
-
-def _atomic_copy_file(src_path: str, dest_path: str) -> None:
-    """Copies src_path to dest_path atomically within dest_path's directory."""
-    dest_dir = os.path.dirname(os.path.abspath(dest_path)) or '.'
-    os.makedirs(dest_dir, exist_ok=True)
-    suffix = os.path.splitext(dest_path)[1] or '.tmp'
-    fd, tmp_path = tempfile.mkstemp(dir=dest_dir, suffix=suffix)
-    os.close(fd)
-    try:
-        shutil.copyfile(src_path, tmp_path)
-        os.replace(tmp_path, dest_path)
-        tmp_path = None
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            try:
-                os.remove(tmp_path)
-            except OSError:
-                pass
-
-
-def _is_valid_cached_file(file_path: str, url: str) -> bool:
-    """Returns True if file_path exists, is non-empty, and is not a cached HTML error page."""
-    if not os.path.isfile(file_path):
-        return False
-    try:
-        if os.path.getsize(file_path) == 0:
-            return False
-        if not url.lower().endswith(('.html', '.htm')):
-            with open(file_path, 'rb') as f:
-                head = f.read(512)
-            if is_html_response('', head):
-                return False
-        return True
-    except OSError:
-        return False
-
-
-class PersistentDownloadCache:
-    """Persistent GCS-backed cache for frozen pre-2020 inputs and 2020+ fallback.
-
-    - Frozen pre-2020 URLs (`is_historical=True`) are served from cache
-      indefinitely after one validated download, eliminating >95% of Census
-      requests.
-    - Active 2020+ URLs (`is_historical=False`) are refreshed each run with
-      integrity + size-drop verification. If a refresh fails due to a transient
-      source block, the last-known-good cached copy is reused up to
-      `max_fallback_runs` consecutive runs and `max_fallback_days` days before
-      escalating loudly.
-    """
-
-    def __init__(
-        self,
-        cache_dir: str,
-        max_fallback_runs: int = DEFAULT_MAX_FALLBACK_RUNS,
-        max_fallback_days: float = DEFAULT_MAX_FALLBACK_DAYS,
-        min_size_ratio: float = DEFAULT_MIN_SIZE_RATIO,
-    ):
-        self.cache_dir = cache_dir
-        self.max_fallback_runs = max(0, int(max_fallback_runs))
-        self.max_fallback_days = max(0.0, float(max_fallback_days))
-        self.min_size_ratio = max(0.0, float(min_size_ratio))
-        self._metadata_path = os.path.join(cache_dir, _CACHE_METADATA_FILENAME)
-        os.makedirs(self.cache_dir, exist_ok=True)
-
-    def _load_metadata(self) -> dict:
-        if not os.path.isfile(self._metadata_path):
-            return {}
-        try:
-            with open(self._metadata_path, 'r', encoding='utf-8') as f:
-                data = json.load(f)
-            return data if isinstance(data, dict) else {}
-        except (OSError, json.JSONDecodeError) as exc:
-            logging.warning(
-                f'Could not read cache metadata {self._metadata_path}: {exc}')
-            return {}
-
-    def _save_metadata(self, metadata: dict) -> None:
-        fd, tmp_path = tempfile.mkstemp(dir=self.cache_dir, suffix='.json')
-        try:
-            with os.fdopen(fd, 'w', encoding='utf-8') as f:
-                json.dump(metadata, f, indent=2, sort_keys=True)
-            os.replace(tmp_path, self._metadata_path)
-            tmp_path = None
-        finally:
-            if tmp_path and os.path.exists(tmp_path):
-                try:
-                    os.remove(tmp_path)
-                except OSError:
-                    pass
-
-    def get_cached_path(self, url: str, cache_key: Optional[str] = None) -> str:
-        """Returns the collision-safe cache path for a URL (or explicit cache_key)."""
-        if cache_key:
-            safe_key = os.path.basename(cache_key)
-            return os.path.join(self.cache_dir, safe_key)
-        digest = hashlib.sha256(url.encode('utf-8')).hexdigest()[:12]
-        basename = os.path.basename(urlparse.urlsplit(url).path) or 'file.dat'
-        safe_name = re.sub(r'[^A-Za-z0-9._-]', '_', basename)
-        return os.path.join(self.cache_dir, f'{digest}_{safe_name}')
-
-    def record_success(self, url: str, cached_path: str) -> None:
-        """Updates metadata after a fresh validated download succeeds."""
-        metadata = self._load_metadata()
-        size = os.path.getsize(cached_path) if os.path.isfile(
-            cached_path) else 0
-        metadata[url] = {
-            'cached_file': os.path.basename(cached_path),
-            'size': size,
-            'last_success_ts': time.time(),
-            'fallback_runs': 0,
-            'fallback_since_ts': None,
-        }
-        self._save_metadata(metadata)
-
-    def check_and_record_fallback(
-        self,
-        url: str,
-        cached_path: str,
-        error: Exception,
-    ) -> bool:
-        """Records a fallback event and returns True if within staleness budget.
-
-        Returns False (caller should escalate loudly) if the URL has been stuck
-        in fallback longer than `max_fallback_runs` or `max_fallback_days`.
-        """
-        if not _is_valid_cached_file(cached_path, url):
-            return False
-
-        now = time.time()
-        metadata = self._load_metadata()
-        entry = metadata.get(url, {})
-        fallback_runs = int(entry.get('fallback_runs') or 0) + 1
-        fallback_since = entry.get('fallback_since_ts')
-        if fallback_since is None:
-            fallback_since = now
-        fallback_age_days = max(0.0, (now - float(fallback_since)) / 86400.0)
-
-        entry.update({
-            'cached_file': os.path.basename(cached_path),
-            'size': os.path.getsize(cached_path),
-            'fallback_runs': fallback_runs,
-            'fallback_since_ts': fallback_since,
-            'last_fallback_ts': now,
-            'last_error': str(error),
-        })
-        metadata[url] = entry
-        self._save_metadata(metadata)
-
-        if (fallback_runs <= self.max_fallback_runs and
-                fallback_age_days <= self.max_fallback_days):
-            _log_structured_event(
-                'warning',
-                FailureClass.SOURCE_TRANSIENT,
-                'FALLBACK_TO_CACHE',
-                url,
-                f'Using last-known-good cached copy {cached_path} '
-                f'(fallback_runs={fallback_runs}/{self.max_fallback_runs}, '
-                f'fallback_age_days={fallback_age_days:.1f}/{self.max_fallback_days:.1f}, '
-                f'err={error})',
-            )
-            return True
-
-        _log_structured_event(
-            'error',
-            FailureClass.SOURCE_TRANSIENT,
-            'ESCALATE_FALLBACK_EXHAUSTED',
-            url,
-            f'Fallback staleness budget exhausted '
-            f'(fallback_runs={fallback_runs}/{self.max_fallback_runs}, '
-            f'fallback_age_days={fallback_age_days:.1f}/{self.max_fallback_days:.1f}, '
-            f'err={error}); manual or semi-automated intervention required',
-        )
-        return False
-
-    def download_to_path(
-        self,
-        session: requests.Session,
-        url: str,
-        dest_path: str,
-        is_historical: Optional[bool] = None,
-        cache_key: Optional[str] = None,
-        timeout: int = 120,
-        max_attempts: Optional[int] = None,
-    ) -> str:
-        """Downloads url to dest_path using persistent cache and staleness-bounded fallback."""
-        historical = (is_historical_census_url(url)
-                      if is_historical is None else bool(is_historical))
-        cached_path = self.get_cached_path(url, cache_key=cache_key)
-        has_valid_cache = _is_valid_cached_file(cached_path, url)
-
-        if historical and has_valid_cache:
-            logging.info(
-                f'Cache hit for immutable pre-2020 file: {url} -> {cached_path}'
-            )
-            _atomic_copy_file(cached_path, dest_path)
-            return dest_path
-
-        expected_min_bytes = None
-        if has_valid_cache and self.min_size_ratio > 0:
-            prev_size = os.path.getsize(cached_path)
-            if prev_size >= DEFAULT_MIN_SIZE_CHECK_BYTES:
-                expected_min_bytes = int(prev_size * self.min_size_ratio)
-
-        try:
-            download_with_retry(
-                session,
-                url,
-                dest_path,
-                timeout=timeout,
-                max_attempts=max_attempts,
-                expected_min_bytes=expected_min_bytes,
-            )
-            _atomic_copy_file(dest_path, cached_path)
-            self.record_success(url, cached_path)
-            return dest_path
-        except (TransientDownloadError, requests.exceptions.RequestException,
-                OSError) as exc:
-            if has_valid_cache and self.check_and_record_fallback(
-                    url, cached_path, exc):
-                _atomic_copy_file(cached_path, dest_path)
-                return dest_path
-            raise
-
-    def fetch_bytes(
-        self,
-        session: requests.Session,
-        url: str,
-        is_historical: Optional[bool] = None,
-        cache_key: Optional[str] = None,
-        timeout: int = 120,
-        max_attempts: Optional[int] = None,
-    ) -> bytes:
-        """Fetches url bytes using persistent cache and staleness-bounded fallback."""
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            basename = os.path.basename(
-                urlparse.urlsplit(url).path) or 'payload.bin'
-            tmp_dest = os.path.join(tmp_dir, basename)
-            self.download_to_path(
-                session,
-                url,
-                tmp_dest,
-                is_historical=is_historical,
-                cache_key=cache_key,
-                timeout=timeout,
-                max_attempts=max_attempts,
-            )
-            with open(tmp_dest, 'rb') as f:
-                return f.read()
-
-
-def download_with_cache(
-    session: requests.Session,
-    url: str,
-    dest_path: str,
-    cache_dir: Optional[str] = None,
-    is_historical: Optional[bool] = None,
-    cache_key: Optional[str] = None,
-    timeout: int = 120,
-    max_attempts: Optional[int] = None,
-    max_fallback_runs: int = DEFAULT_MAX_FALLBACK_RUNS,
-    max_fallback_days: float = DEFAULT_MAX_FALLBACK_DAYS,
-) -> str:
-    """Downloads url to dest_path, using PersistentDownloadCache when cache_dir is set."""
-    if not cache_dir:
-        return download_with_retry(
-            session,
-            url,
-            dest_path,
-            timeout=timeout,
-            max_attempts=max_attempts,
-        )
-    cache = PersistentDownloadCache(
-        cache_dir=cache_dir,
-        max_fallback_runs=max_fallback_runs,
-        max_fallback_days=max_fallback_days,
-    )
-    return cache.download_to_path(
-        session,
-        url,
-        dest_path,
-        is_historical=is_historical,
-        cache_key=cache_key,
-        timeout=timeout,
-        max_attempts=max_attempts,
-    )
-
-
-def fetch_url_bytes_with_cache(
-    session: requests.Session,
-    url: str,
-    cache_dir: Optional[str] = None,
-    is_historical: Optional[bool] = None,
-    cache_key: Optional[str] = None,
-    timeout: int = 120,
-    max_attempts: Optional[int] = None,
-    max_fallback_runs: int = DEFAULT_MAX_FALLBACK_RUNS,
-    max_fallback_days: float = DEFAULT_MAX_FALLBACK_DAYS,
-) -> bytes:
-    """Fetches url bytes, using PersistentDownloadCache when cache_dir is set."""
-    if not cache_dir:
-        return fetch_url_bytes(
-            session,
-            url,
-            timeout=timeout,
-            max_attempts=max_attempts,
-        )
-    cache = PersistentDownloadCache(
-        cache_dir=cache_dir,
-        max_fallback_runs=max_fallback_runs,
-        max_fallback_days=max_fallback_days,
-    )
-    return cache.fetch_bytes(
-        session,
-        url,
-        is_historical=is_historical,
-        cache_key=cache_key,
-        timeout=timeout,
-        max_attempts=max_attempts,
-    )
 
 
 def atomic_to_csv(df, target_path: str, **kwargs):

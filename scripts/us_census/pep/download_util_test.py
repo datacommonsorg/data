@@ -16,7 +16,6 @@
 import os
 import sys
 import tempfile
-import time
 import unittest
 from unittest import mock
 
@@ -69,27 +68,35 @@ class TestDownloadUtil(unittest.TestCase):
         finally:
             session.close()
 
-    def test_is_historical_census_url(self):
-        historical_urls = [
+    def test_is_historic_census_url(self):
+        pre_2010_urls = [
             'https://www2.census.gov/programs-surveys/popest/tables/1900-1980/national/asrh/pe-11-1962.csv',
             'https://www2.census.gov/programs-surveys/popest/datasets/1980-1990/counties/asrh/pe-02.csv',
             'https://www2.census.gov/programs-surveys/popest/datasets/1990-2000/intercensal/national/us-est90int-07.csv',
             'https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-alldata-10.csv',
             'https://www2.census.gov/programs-surveys/popest/tables/2000-2009/state/totals/na-est2009-01.csv',
+        ]
+        for url in pre_2010_urls:
+            self.assertTrue(
+                download_util.is_historic_census_url(url,
+                                                     historic_before=2010),
+                url)
+            self.assertFalse(
+                download_util.is_historic_census_url(url, historic_before=0),
+                url)
+
+        live_urls = [
             'https://www2.census.gov/programs-surveys/popest/tables/2010-2019/national/totals/na-est2019-01.xlsx',
             'https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/asrh/CC-EST2020-ALLDATA.csv',
-        ]
-        for url in historical_urls:
-            self.assertTrue(download_util.is_historical_census_url(url), url)
-
-        active_urls = [
             'https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/asrh/cc-est2025-alldata.csv',
             'https://www2.census.gov/programs-surveys/popest/tables/2020-2026/national/totals/NA-EST2026-POP.xlsx',
-            'https://www2.census.gov/programs-surveys/popest/datasets/2020-2021/national/asrh/nc-est2021-agesex-res.csv',
             'https://example.com/other.csv',
         ]
-        for url in active_urls:
-            self.assertFalse(download_util.is_historical_census_url(url), url)
+        for url in live_urls:
+            self.assertFalse(
+                download_util.is_historic_census_url(url,
+                                                     historic_before=2010),
+                url)
 
     def test_is_html_response_supports_strings_responses_and_waf_body(self):
         self.assertTrue(download_util.is_html_response('text/html'))
@@ -245,145 +252,6 @@ class TestDownloadUtil(unittest.TestCase):
             self.assertEqual(session.get.call_count, 3)
         mock_sleep.assert_not_called()
         session.close()
-
-    @mock.patch('us_census.pep.download_util.time.sleep')
-    def test_persistent_cache_skips_network_for_pre_2020_urls(self, mock_sleep):
-        session = download_util.create_retry_session(min_request_interval=0)
-        url = ('https://www2.census.gov/programs-surveys/popest/datasets/'
-               '2000-2010/intercensal/county/co-est00int-alldata-10.csv')
-        session.get = mock.MagicMock(return_value=_make_mock_response(
-            200, {'Content-Type': 'text/csv'}, [b'STATE,COUNTY\n10,1\n']))
-
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            cache_dir = os.path.join(tmp_dir, 'cache')
-            dest1 = os.path.join(tmp_dir, 'run1.csv')
-            dest2 = os.path.join(tmp_dir, 'run2.csv')
-
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest1,
-                                              cache_dir=cache_dir)
-            self.assertEqual(session.get.call_count, 1)
-
-            # Second run must serve straight from cache without hitting network.
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest2,
-                                              cache_dir=cache_dir)
-            self.assertEqual(session.get.call_count, 1)
-            with open(dest2, 'rb') as f:
-                self.assertEqual(f.read(), b'STATE,COUNTY\n10,1\n')
-        session.close()
-
-    @mock.patch('us_census.pep.download_util.time.sleep')
-    def test_active_2020_fallback_budget_and_escalation(self, mock_sleep):
-        session = download_util.create_retry_session(
-            min_request_interval=0,
-            max_attempts=1,
-            circuit_breaker_threshold=10)
-        url = ('https://www2.census.gov/programs-surveys/popest/datasets/'
-               '2020-2025/counties/asrh/cc-est2025-alldata.csv')
-        good_payload = b'SUMLEV,STATE,COUNTY,POP\n' + (b'50,01,001,1000\n' *
-                                                       100)
-
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            cache_dir = os.path.join(tmp_dir, 'cache')
-            dest = os.path.join(tmp_dir, 'active.csv')
-
-            # Run 0: healthy download populates cache.
-            session.get = mock.MagicMock(return_value=_make_mock_response(
-                200, {'Content-Type': 'text/csv'}, [good_payload]))
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest,
-                                              cache_dir=cache_dir,
-                                              max_fallback_runs=2)
-
-            # Truncated response (< 50% size) must be rejected and trigger fallback #1.
-            session.get = mock.MagicMock(return_value=_make_mock_response(
-                200, {'Content-Type': 'text/csv'}, [b'SUMLEV\n50\n']))
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest,
-                                              cache_dir=cache_dir,
-                                              max_fallback_runs=2)
-            with open(dest, 'rb') as f:
-                self.assertEqual(f.read(), good_payload)
-
-            # Blocked response triggers fallback #2 (still within budget=2).
-            session.get = mock.MagicMock(return_value=_make_mock_response(403))
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest,
-                                              cache_dir=cache_dir,
-                                              max_fallback_runs=2)
-
-            # Blocked response on run #3 exhausts budget and escalates loudly.
-            with self.assertRaises(download_util.TransientDownloadError):
-                download_util.download_with_cache(
-                    session,
-                    url,
-                    dest,
-                    cache_dir=cache_dir,
-                    max_fallback_runs=2,
-                )
-
-            # Recovery resets fallback counter so future hiccups get a fresh budget.
-            session.get = mock.MagicMock(return_value=_make_mock_response(
-                200, {'Content-Type': 'text/csv'}, [good_payload]))
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest,
-                                              cache_dir=cache_dir,
-                                              max_fallback_runs=2)
-            session.get = mock.MagicMock(return_value=_make_mock_response(403))
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest,
-                                              cache_dir=cache_dir,
-                                              max_fallback_runs=2)
-        session.close()
-
-    @mock.patch('us_census.pep.download_util.time.sleep')
-    def test_active_2020_fallback_escalates_after_max_days(self, mock_sleep):
-        session = download_util.create_retry_session(
-            min_request_interval=0,
-            max_attempts=1,
-            circuit_breaker_threshold=10)
-        url = ('https://www2.census.gov/programs-surveys/popest/datasets/'
-               '2020-2025/state/asrh/sc-est2025-alldata6.csv')
-        payload = b'STATE,POP\n01,5000\n'
-
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            cache_dir = os.path.join(tmp_dir, 'cache')
-            dest = os.path.join(tmp_dir, 'state.csv')
-            session.get = mock.MagicMock(return_value=_make_mock_response(
-                200, {'Content-Type': 'text/csv'}, [payload]))
-            download_util.download_with_cache(session,
-                                              url,
-                                              dest,
-                                              cache_dir=cache_dir)
-
-            # Seed fallback_since_ts 31 days in the past.
-            cache = download_util.PersistentDownloadCache(
-                cache_dir, max_fallback_runs=5, max_fallback_days=30.0)
-            meta = cache._load_metadata()
-            meta[url]['fallback_runs'] = 1
-            meta[url]['fallback_since_ts'] = time.time() - (31 * 86400)
-            cache._save_metadata(meta)
-
-            session.get = mock.MagicMock(return_value=_make_mock_response(403))
-            with self.assertRaises(download_util.TransientDownloadError):
-                cache.download_to_path(session, url, dest)
-        session.close()
-
-    def test_get_gcs_cache_dir_only_activates_when_gcs_folder_exists(self):
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            self.assertIsNone(download_util.get_gcs_cache_dir(tmp_dir))
-            os.makedirs(os.path.join(tmp_dir, 'gcs_folder'))
-            cache_dir = download_util.get_gcs_cache_dir(tmp_dir)
-            self.assertIsNotNone(cache_dir)
-            self.assertTrue(os.path.isdir(cache_dir))
 
 
 if __name__ == '__main__':

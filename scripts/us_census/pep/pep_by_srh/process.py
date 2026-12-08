@@ -71,10 +71,9 @@ if _SCRIPTS_DIR not in sys.path:
 
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_cache
 from us_census.pep.download_util import download_with_retry as download_with_retry
-from us_census.pep.download_util import get_gcs_cache_dir
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 from us_census.pep.download_util import is_html_response as _is_html_response
 from us_census.pep.pep_by_srh.constants import DOWNLOAD_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AGG_DIR
@@ -100,6 +99,10 @@ def _define_flags() -> None:
     flags.DEFINE_string(
         "data_directory", DOWNLOAD_DIR,
         "Folder consisting of all input files required for processing")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 # Columns with single race(SR) or combination(SR CMBN) with one or more race
@@ -192,8 +195,9 @@ def _calculate_asis_measure_method(year, sv):
     return 'dcs:CensusPEPSurvey'
 
 
-def _process_geo_aggregation(input_file_path, input_file_name, output_file_path,
-                             output_file_name, geo_aggregation_level):
+def _process_geo_aggregation(input_file_path, input_file_name,
+                             output_file_path, output_file_name,
+                             geo_aggregation_level):
     """
     This method aggregates data from lower geo to higher geo level.
     E.g., from county level to state level; state level to national level.
@@ -217,7 +221,7 @@ def _process_geo_aggregation(input_file_path, input_file_name, output_file_path,
     df.to_csv(output_file_path + output_file_name, index=False)
 
 
-def _process_geo_level_aggregation():
+def _process_geo_level_aggregation(historic_before: int = 0):
     """
     This method aggregates county and state level data to upper geography level.
     
@@ -283,6 +287,10 @@ def _process_geo_level_aggregation():
     try:
         # Loop through the files for aggregation based on geographical level
         for geo_agg_file, details in file_process_details.items():
+            if historic_before >= 2010 and any(
+                    yr in geo_agg_file
+                    for yr in ('1980_1990', '1990_2000', '2000_2010')):
+                continue
             for measurement_method in ['as-is', 'aggregate']:
                 if measurement_method == 'as-is':
                     input_file_path = _CODEDIR + PROCESS_AS_IS_DIR + details[0]
@@ -420,7 +428,8 @@ def _process_state_files_1980_1990(download_dir):
 
                 # Map the old column names to the new column names
                 column_mapping = {
-                    old: new for old, new in zip(df.columns, column_header)
+                    old: new
+                    for old, new in zip(df.columns, column_header)
                 }
 
                 # Use df.rename() to rename columns
@@ -601,7 +610,7 @@ def _process_state_files_1990_2000(download_dir):
         return
 
 
-def _process_state_files(download_dir):
+def _process_state_files(download_dir, historic_before: int = 0):
     """
     A helper function to invoke state level file processing from one place.
     Process state files from 1980 - 2020
@@ -609,6 +618,8 @@ def _process_state_files(download_dir):
     Args:
       download_dir: download directory - input files are saved here.
     """
+    if historic_before >= 2010:
+        return
     _process_state_files_1980_1990(download_dir)
     _process_state_files_1990_2000(download_dir)
 
@@ -640,7 +651,8 @@ def _process_county_files_1990_2000(download_dir):
 
         files_list = os.listdir(input_file_path)
         if not files_list:
-            logging.fatal(f"No files found in the directory: {input_file_path}")
+            logging.fatal(
+                f"No files found in the directory: {input_file_path}")
             return
 
         files_list.sort()
@@ -710,7 +722,8 @@ def _process_county_files_1990_2000(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 1990-2000: {e}")
+            f"Fatal error during the processing of county files 1990-2000: {e}"
+        )
         return
 
 
@@ -753,21 +766,21 @@ def _process_county_files_2000_2010(download_dir):
 
                 # Dynamically select columns to keep
                 columns_to_keep = ['YEAR', 'LOCATION'
-                                  ]  # Retain YEAR and LOCATION columns
+                                   ]  # Retain YEAR and LOCATION columns
 
                 # Population columns (male and female for various racial/ethnic groups)
                 population_columns = [
-                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE', 'WA_FEMALE',
-                    'BA_MALE', 'BA_FEMALE', 'IA_MALE', 'IA_FEMALE', 'AA_MALE',
-                    'AA_FEMALE', 'NA_MALE', 'NA_FEMALE', 'TOM_MALE',
-                    'TOM_FEMALE', 'NH_MALE', 'NH_FEMALE', 'NHWA_MALE',
-                    'NHWA_FEMALE', 'NHBA_MALE', 'NHBA_FEMALE', 'NHIA_MALE',
-                    'NHIA_FEMALE', 'NHAA_MALE', 'NHAA_FEMALE', 'NHNA_MALE',
-                    'NHNA_FEMALE', 'NHTOM_MALE', 'NHTOM_FEMALE', 'H_MALE',
-                    'H_FEMALE', 'HWA_MALE', 'HWA_FEMALE', 'HBA_MALE',
-                    'HBA_FEMALE', 'HIA_MALE', 'HIA_FEMALE', 'HAA_MALE',
-                    'HAA_FEMALE', 'HNA_MALE', 'HNA_FEMALE', 'HTOM_MALE',
-                    'HTOM_FEMALE'
+                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE',
+                    'WA_FEMALE', 'BA_MALE', 'BA_FEMALE', 'IA_MALE',
+                    'IA_FEMALE', 'AA_MALE', 'AA_FEMALE', 'NA_MALE',
+                    'NA_FEMALE', 'TOM_MALE', 'TOM_FEMALE', 'NH_MALE',
+                    'NH_FEMALE', 'NHWA_MALE', 'NHWA_FEMALE', 'NHBA_MALE',
+                    'NHBA_FEMALE', 'NHIA_MALE', 'NHIA_FEMALE', 'NHAA_MALE',
+                    'NHAA_FEMALE', 'NHNA_MALE', 'NHNA_FEMALE', 'NHTOM_MALE',
+                    'NHTOM_FEMALE', 'H_MALE', 'H_FEMALE', 'HWA_MALE',
+                    'HWA_FEMALE', 'HBA_MALE', 'HBA_FEMALE', 'HIA_MALE',
+                    'HIA_FEMALE', 'HAA_MALE', 'HAA_FEMALE', 'HNA_MALE',
+                    'HNA_FEMALE', 'HTOM_MALE', 'HTOM_FEMALE'
                 ]
 
                 # Add population columns to columns_to_keep
@@ -828,7 +841,8 @@ def _process_county_files_2000_2010(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 2000-2010: {e}")
+            f"Fatal error during the processing of county files 2000-2010: {e}"
+        )
         return
 
 
@@ -860,7 +874,8 @@ def _process_county_files_2010_2020(download_dir):
 
         files_list = os.listdir(input_file_path)
         if not files_list:
-            logging.fatal(f"No files found in the directory: {input_file_path}")
+            logging.fatal(
+                f"No files found in the directory: {input_file_path}")
             return
 
         files_list.sort()
@@ -886,28 +901,29 @@ def _process_county_files_2010_2020(download_dir):
 
                 # Dynamically select columns to keep
                 columns_to_keep = ['YEAR', 'LOCATION'
-                                  ]  # Retain YEAR and LOCATION columns
+                                   ]  # Retain YEAR and LOCATION columns
 
                 # Population columns (male and female for various racial/ethnic groups)
                 population_columns = [
-                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE', 'WA_FEMALE',
-                    'BA_MALE', 'BA_FEMALE', 'IA_MALE', 'IA_FEMALE', 'AA_MALE',
-                    'AA_FEMALE', 'NA_MALE', 'NA_FEMALE', 'TOM_MALE',
-                    'TOM_FEMALE', 'WAC_MALE', 'WAC_FEMALE', 'BAC_MALE',
-                    'BAC_FEMALE', 'IAC_MALE', 'IAC_FEMALE', 'AAC_MALE',
-                    'AAC_FEMALE', 'NAC_MALE', 'NAC_FEMALE', 'NH_MALE',
-                    'NH_FEMALE', 'NHWA_MALE', 'NHWA_FEMALE', 'NHBA_MALE',
-                    'NHBA_FEMALE', 'NHIA_MALE', 'NHIA_FEMALE', 'NHAA_MALE',
-                    'NHAA_FEMALE', 'NHNA_MALE', 'NHNA_FEMALE', 'NHTOM_MALE',
-                    'NHTOM_FEMALE', 'NHWAC_MALE', 'NHWAC_FEMALE', 'NHBAC_MALE',
-                    'NHBAC_FEMALE', 'NHIAC_MALE', 'NHIAC_FEMALE', 'NHAAC_MALE',
-                    'NHAAC_FEMALE', 'NHNAC_MALE', 'NHNAC_FEMALE', 'H_MALE',
-                    'H_FEMALE', 'HWA_MALE', 'HWA_FEMALE', 'HBA_MALE',
-                    'HBA_FEMALE', 'HIA_MALE', 'HIA_FEMALE', 'HAA_MALE',
-                    'HAA_FEMALE', 'HNA_MALE', 'HNA_FEMALE', 'HTOM_MALE',
-                    'HTOM_FEMALE', 'HWAC_MALE', 'HWAC_FEMALE', 'HBAC_MALE',
-                    'HBAC_FEMALE', 'HIAC_MALE', 'HIAC_FEMALE', 'HAAC_MALE',
-                    'HAAC_FEMALE', 'HNAC_MALE', 'HNAC_FEMALE'
+                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE',
+                    'WA_FEMALE', 'BA_MALE', 'BA_FEMALE', 'IA_MALE',
+                    'IA_FEMALE', 'AA_MALE', 'AA_FEMALE', 'NA_MALE',
+                    'NA_FEMALE', 'TOM_MALE', 'TOM_FEMALE', 'WAC_MALE',
+                    'WAC_FEMALE', 'BAC_MALE', 'BAC_FEMALE', 'IAC_MALE',
+                    'IAC_FEMALE', 'AAC_MALE', 'AAC_FEMALE', 'NAC_MALE',
+                    'NAC_FEMALE', 'NH_MALE', 'NH_FEMALE', 'NHWA_MALE',
+                    'NHWA_FEMALE', 'NHBA_MALE', 'NHBA_FEMALE', 'NHIA_MALE',
+                    'NHIA_FEMALE', 'NHAA_MALE', 'NHAA_FEMALE', 'NHNA_MALE',
+                    'NHNA_FEMALE', 'NHTOM_MALE', 'NHTOM_FEMALE', 'NHWAC_MALE',
+                    'NHWAC_FEMALE', 'NHBAC_MALE', 'NHBAC_FEMALE', 'NHIAC_MALE',
+                    'NHIAC_FEMALE', 'NHAAC_MALE', 'NHAAC_FEMALE', 'NHNAC_MALE',
+                    'NHNAC_FEMALE', 'H_MALE', 'H_FEMALE', 'HWA_MALE',
+                    'HWA_FEMALE', 'HBA_MALE', 'HBA_FEMALE', 'HIA_MALE',
+                    'HIA_FEMALE', 'HAA_MALE', 'HAA_FEMALE', 'HNA_MALE',
+                    'HNA_FEMALE', 'HTOM_MALE', 'HTOM_FEMALE', 'HWAC_MALE',
+                    'HWAC_FEMALE', 'HBAC_MALE', 'HBAC_FEMALE', 'HIAC_MALE',
+                    'HIAC_FEMALE', 'HAAC_MALE', 'HAAC_FEMALE', 'HNAC_MALE',
+                    'HNAC_FEMALE'
                 ]
 
                 # Add population columns to columns_to_keep
@@ -970,7 +986,8 @@ def _process_county_files_2010_2020(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 2010-2020: {e}")
+            f"Fatal error during the processing of county files 2010-2020: {e}"
+        )
         return
 
 
@@ -1002,7 +1019,8 @@ def _process_county_files_2020_2029(download_dir):
 
         files_list = os.listdir(input_file_path)
         if not files_list:
-            logging.fatal(f"No files found in the directory: {input_file_path}")
+            logging.fatal(
+                f"No files found in the directory: {input_file_path}")
             return
 
         files_list.sort()
@@ -1029,28 +1047,29 @@ def _process_county_files_2020_2029(download_dir):
 
                 # Dynamically select columns to retain
                 columns_to_keep = ['YEAR', 'LOCATION'
-                                  ]  # Retain YEAR and LOCATION columns
+                                   ]  # Retain YEAR and LOCATION columns
 
                 # Include population columns (male and female)
                 population_columns = [
-                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE', 'WA_FEMALE',
-                    'BA_MALE', 'BA_FEMALE', 'IA_MALE', 'IA_FEMALE', 'AA_MALE',
-                    'AA_FEMALE', 'NA_MALE', 'NA_FEMALE', 'TOM_MALE',
-                    'TOM_FEMALE', 'WAC_MALE', 'WAC_FEMALE', 'BAC_MALE',
-                    'BAC_FEMALE', 'IAC_MALE', 'IAC_FEMALE', 'AAC_MALE',
-                    'AAC_FEMALE', 'NAC_MALE', 'NAC_FEMALE', 'NH_MALE',
-                    'NH_FEMALE', 'NHWA_MALE', 'NHWA_FEMALE', 'NHBA_MALE',
-                    'NHBA_FEMALE', 'NHIA_MALE', 'NHIA_FEMALE', 'NHAA_MALE',
-                    'NHAA_FEMALE', 'NHNA_MALE', 'NHNA_FEMALE', 'NHTOM_MALE',
-                    'NHTOM_FEMALE', 'NHWAC_MALE', 'NHWAC_FEMALE', 'NHBAC_MALE',
-                    'NHBAC_FEMALE', 'NHIAC_MALE', 'NHIAC_FEMALE', 'NHAAC_MALE',
-                    'NHAAC_FEMALE', 'NHNAC_MALE', 'NHNAC_FEMALE', 'H_MALE',
-                    'H_FEMALE', 'HWA_MALE', 'HWA_FEMALE', 'HBA_MALE',
-                    'HBA_FEMALE', 'HIA_MALE', 'HIA_FEMALE', 'HAA_MALE',
-                    'HAA_FEMALE', 'HNA_MALE', 'HNA_FEMALE', 'HTOM_MALE',
-                    'HTOM_FEMALE', 'HWAC_MALE', 'HWAC_FEMALE', 'HBAC_MALE',
-                    'HBAC_FEMALE', 'HIAC_MALE', 'HIAC_FEMALE', 'HAAC_MALE',
-                    'HAAC_FEMALE', 'HNAC_MALE', 'HNAC_FEMALE'
+                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE',
+                    'WA_FEMALE', 'BA_MALE', 'BA_FEMALE', 'IA_MALE',
+                    'IA_FEMALE', 'AA_MALE', 'AA_FEMALE', 'NA_MALE',
+                    'NA_FEMALE', 'TOM_MALE', 'TOM_FEMALE', 'WAC_MALE',
+                    'WAC_FEMALE', 'BAC_MALE', 'BAC_FEMALE', 'IAC_MALE',
+                    'IAC_FEMALE', 'AAC_MALE', 'AAC_FEMALE', 'NAC_MALE',
+                    'NAC_FEMALE', 'NH_MALE', 'NH_FEMALE', 'NHWA_MALE',
+                    'NHWA_FEMALE', 'NHBA_MALE', 'NHBA_FEMALE', 'NHIA_MALE',
+                    'NHIA_FEMALE', 'NHAA_MALE', 'NHAA_FEMALE', 'NHNA_MALE',
+                    'NHNA_FEMALE', 'NHTOM_MALE', 'NHTOM_FEMALE', 'NHWAC_MALE',
+                    'NHWAC_FEMALE', 'NHBAC_MALE', 'NHBAC_FEMALE', 'NHIAC_MALE',
+                    'NHIAC_FEMALE', 'NHAAC_MALE', 'NHAAC_FEMALE', 'NHNAC_MALE',
+                    'NHNAC_FEMALE', 'H_MALE', 'H_FEMALE', 'HWA_MALE',
+                    'HWA_FEMALE', 'HBA_MALE', 'HBA_FEMALE', 'HIA_MALE',
+                    'HIA_FEMALE', 'HAA_MALE', 'HAA_FEMALE', 'HNA_MALE',
+                    'HNA_FEMALE', 'HTOM_MALE', 'HTOM_FEMALE', 'HWAC_MALE',
+                    'HWAC_FEMALE', 'HBAC_MALE', 'HBAC_FEMALE', 'HIAC_MALE',
+                    'HIAC_FEMALE', 'HAAC_MALE', 'HAAC_FEMALE', 'HNAC_MALE',
+                    'HNAC_FEMALE'
                 ]
 
                 # Add population columns to columns_to_keep
@@ -1113,11 +1132,12 @@ def _process_county_files_2020_2029(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 2020-2029: {e}")
+            f"Fatal error during the processing of county files 2020-2029: {e}"
+        )
         return
 
 
-def _process_county_files(download_dir):
+def _process_county_files(download_dir, historic_before: int = 0):
     """
     Process county files from 1990 - 2020
     Helper function - invokes county_process_file methods for individual decades.
@@ -1125,8 +1145,9 @@ def _process_county_files(download_dir):
     Args:
       download_dir: download directory - input files are saved here.
     """
-    _process_county_files_1990_2000(download_dir)
-    _process_county_files_2000_2010(download_dir)
+    if historic_before < 2010:
+        _process_county_files_1990_2000(download_dir)
+        _process_county_files_2000_2010(download_dir)
     _process_county_files_2010_2020(download_dir)
     _process_county_files_2020_2029(download_dir)
 
@@ -1146,7 +1167,10 @@ def _consolidate_national_files():
             ['1980_1990', '1990_2000', '2000_2010', '2010_2020', '2020_2029']
         ]
 
+        wrote_header = False
         for file in national_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
 
@@ -1174,11 +1198,12 @@ def _consolidate_national_files():
                     axis=1)
 
                 # Write to temp file (append)
-                if file == national_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'national_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'national_consolidated_temp.csv',
@@ -1216,7 +1241,10 @@ def _consolidate_national_files():
             ['1980_1990', '1990_2000', '2000_2010', '2010_2020', '2020_2029']
         ]
 
+        wrote_header = False
         for file in national_agg_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
                 df = df.melt(id_vars=['YEAR', 'LOCATION'],
@@ -1226,11 +1254,12 @@ def _consolidate_national_files():
                 df["SV"] = 'dcid:' + df["SV"]
 
                 # Write to temp file (append)
-                if file == national_agg_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'national_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'national_consolidated_temp.csv',
@@ -1288,7 +1317,10 @@ def _consolidate_state_files():
         ]
 
         # Processing As-Is Files
+        wrote_header = False
         for file in state_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
 
@@ -1315,11 +1347,12 @@ def _consolidate_state_files():
                     axis=1)
 
                 # Writing to temp file (appending)
-                if file == state_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'state_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'state_consolidated_temp.csv',
@@ -1358,7 +1391,10 @@ def _consolidate_state_files():
         ]
 
         # Processing Agg Data Files
+        wrote_header = False
         for file in state_agg_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
                 df = df.melt(id_vars=['YEAR', 'LOCATION'],
@@ -1368,11 +1404,12 @@ def _consolidate_state_files():
                 df["SV"] = 'dcid:' + df["SV"]
 
                 # Writing to temp file (appending)
-                if file == state_agg_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'state_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'state_consolidated_temp.csv',
@@ -1430,7 +1467,10 @@ def _consolidate_county_files():
         ]
 
         # Processing As-Is Files
+        wrote_header = False
         for file in county_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
 
@@ -1457,11 +1497,12 @@ def _consolidate_county_files():
                     axis=1)
 
                 # Writing to temp file (appending)
-                if file == county_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'county_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'county_consolidated_temp.csv',
@@ -1500,10 +1541,14 @@ def _consolidate_county_files():
             _CODEDIR + PROCESS_AGG_DIR +
             '2000_2010/county/county_2000_2010.csv', _CODEDIR +
             PROCESS_AGG_DIR + '2010_2020/county/county_2010_2020.csv',
-            _CODEDIR + PROCESS_AGG_DIR + '2020_2029/county/county_2020_2029.csv'
+            _CODEDIR + PROCESS_AGG_DIR +
+            '2020_2029/county/county_2020_2029.csv'
         ]
 
+        wrote_header = False
         for file in county_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
                 df = df.melt(id_vars=['YEAR', 'LOCATION'],
@@ -1513,11 +1558,12 @@ def _consolidate_county_files():
                 df["SV"] = 'dcid:' + df["SV"]
 
                 # Writing to temp file (appending)
-                if file == county_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'county_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'county_consolidated_temp.csv',
@@ -1599,7 +1645,8 @@ def _consolidate_all_geo_files(output_path):
 
         # Process agg files
         for file in [
-                _CODEDIR + PROCESS_AGG_DIR + geo + '_consolidated_agg_final.csv'
+                _CODEDIR + PROCESS_AGG_DIR + geo +
+                '_consolidated_agg_final.csv'
                 for geo in ['national', 'state', 'county']
         ]:
             try:
@@ -1695,11 +1742,11 @@ def add_future_year_urls():
             })
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """Downloads files from the provided URLs.
 
   This function iterates through a list of files to download (`_FILES_TO_DOWNLOAD`)
-  and attempts to download each file with retries and persistent caching.
+  and attempts to download each file with polite retries.
 
   Returns:
       bool: True if all files were downloaded successfully, False otherwise.
@@ -1707,10 +1754,15 @@ def download_files():
 
     global _FILES_TO_DOWNLOAD, _SESSION
     session = _get_session()
-    cache_dir = get_gcs_cache_dir(_MODULE_DIR)
     try:
         for file_to_download in _FILES_TO_DOWNLOAD:
             url = file_to_download['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                file_to_download['is_downloaded'] = True
+                continue
 
             # Determine the filename to save the downloaded file
             if 'file_name' in file_to_download:
@@ -1725,10 +1777,7 @@ def download_files():
 
             dest_path = os.path.join(_INPUT_FILE_PATH, file_name_to_save)
             try:
-                download_with_cache(session,
-                                    url,
-                                    dest_path,
-                                    cache_dir=cache_dir)
+                download_with_retry(session, url, dest_path)
                 file_to_download['is_downloaded'] = True
                 logging.info(f"Downloaded file: {url}")
             except Exception as e:
@@ -1740,7 +1789,7 @@ def download_files():
         _SESSION = None
 
 
-def _process_files(download_dir):
+def _process_files(download_dir, historic_before: int = 0):
     """
     Process county, state and national files.
     This is helper method which will give call to geo level file processing 
@@ -1749,14 +1798,14 @@ def _process_files(download_dir):
     Args:
       download_dir: download directory - input files are saved here.
     """
-    _process_county_files(download_dir)
-    _process_state_files(download_dir)
+    _process_county_files(download_dir, historic_before=historic_before)
+    _process_state_files(download_dir, historic_before=historic_before)
     # _process_geo_level_aggregations will process state 2000 - 2020, 2020 - 2029 data
     # and national 1980 - 2020, 2020 - 2029 data
     # The national-level data is generated through aggregation because the aggregated data and the national files are similar in content
     # It simplifies the dataset for broader use, while maintaining consistency across national, state, and county levels.
     # Although the source has national files, they may be in a different format or require additional processing compared to the state and county data.
-    _process_geo_level_aggregation()
+    _process_geo_level_aggregation(historic_before=historic_before)
 
 
 def _create_output_n_process_folders():
@@ -1767,7 +1816,7 @@ def _create_output_n_process_folders():
         os.system("mkdir -p " + _CODEDIR + d)
 
 
-def process(data_directory, output_path):
+def process(data_directory, output_path, historic_before: int = 0):
     """
     Produce As Is and Agg output files for National, State and County
     Produce MCF and tMCF files for both As-Is and Agg output files
@@ -1788,7 +1837,7 @@ def process(data_directory, output_path):
     logging.info(f"No of files to be processed {total_files_to_process}")
 
     _create_output_n_process_folders()
-    _process_files(data_directory)
+    _process_files(data_directory, historic_before=historic_before)
     _consolidate_files(output_path)
     generate_mcf(output_path)
     generate_tmcf(output_path)
@@ -1804,9 +1853,12 @@ def main(_):
     if mode == "" or mode == "download":
         _create_output_n_process_folders()
         add_future_year_urls()
-        download_status = download_files()
+        download_status = download_files(
+            historic_before=_FLAGS.historic_before)
     if download_status and (mode == "" or mode == "process"):
-        process(_FLAGS.data_directory, output_path)
+        process(_FLAGS.data_directory,
+                output_path,
+                historic_before=_FLAGS.historic_before)
 
 
 if __name__ == '__main__':

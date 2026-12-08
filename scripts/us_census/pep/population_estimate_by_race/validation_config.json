@@ -9,7 +9,7 @@
     },
     {
       "rule_id": "check_goldens_national",
-      "description": "Validates national and state-level 2000+ data against its golden summary report.",
+      "description": "Validates national and state-level 2010+ data against its golden summary report.",
       "validator": "GOLDENS_CHECK",
       "params": {
         "golden_files": "../../../../golden_data/golden_summary_report_national.csv",
@@ -17,30 +17,12 @@
       }
     },
     {
-      "rule_id": "check_goldens_before_2000",
-      "description": "Validates data before 2000 against its golden summary report.",
-      "validator": "GOLDENS_CHECK",
-      "params": {
-        "golden_files": "../../../../golden_data/golden_summary_report_before_2000.csv",
-        "input_files": "../../input1/genmcf/summary_report.csv"
-      }
-    },
-    {
       "rule_id": "check_goldens_after_2000",
-      "description": "Validates county-level 2000+ data against its golden summary report.",
+      "description": "Validates county-level 2010+ data against its golden summary report.",
       "validator": "GOLDENS_CHECK",
       "params": {
         "golden_files": "../../../../golden_data/golden_summary_report_after_2000.csv",
-        "input_files": "../../input2/genmcf/summary_report.csv"
-      }
-    },
-    {
-      "rule_id": "Check_goldens_output_csv_before_2000",
-      "description": "Verifies the generated output CSV data matches established critical golden records",
-      "validator": "GOLDENS_CHECK",
-      "params": {
-        "golden_files": "../../../../golden_data/golden_observations_before_2000.csv",
-        "input_files": "../../../../output/USA_Population_Count_by_Race_before_2000.csv"
+        "input_files": "../../input1/genmcf/summary_report.csv"
       }
     },
     {
