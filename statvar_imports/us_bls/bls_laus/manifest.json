@@ -1,0 +1,40 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "BLS_LAUS",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.bls.gov/lau/",
+            "provenance_description": "Local Area Unemployment Statistics (LAUS) providing monthly employment and unemployment data for local regions.",
+            "scripts": [
+                "download.py",
+                "run_processor.sh"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output_files/bls_laus.tmcf",
+                    "node_mcf": "output_files/*.mcf",
+                    "cleaned_csv": "output_files/bls_laus_shard_*.csv"
+                }
+            ],
+            "source_files": [
+                "input_files/raw/*",
+                "input_files/staged/*",
+                "bls_laus_pvmap.csv",
+                "bls_laus_metadata.csv",
+                "bls_laus_places_override.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "resource_limits": {
+                "cpu": 16,
+                "memory": 64,
+                "disk": 100
+            },
+            "cron_schedule": "0 16 20 * *",
+            "_comment": "Schedule: Monthly on the 20th at 16:00 UTC",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}
