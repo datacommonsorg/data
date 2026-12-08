@@ -2,6 +2,14 @@
     "schema_version": "1.0",
     "rules": [
         {
+            "rule_id": "check_deleted_entity_count",
+            "description": "Ensures no emitted S2CellLevel13 place nodes are silently deleted across refreshes.",
+            "validator": "DELETED_ENTITY_COUNT",
+            "params": {
+                "threshold": 0
+            }
+        },
+        {
             "rule_id": "check_max_date_consistent",
             "description": "Checks that MaxDate is consistent across statistical variables.",
             "validator": "MAX_DATE_CONSISTENT",

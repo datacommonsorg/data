@@ -58,6 +58,8 @@ _DW_COLLECTION_ID = 'GOOGLE/DYNAMICWORLD/V1'
 _DEFAULT_LAND_MASK_ASSET = 'UMD/hansen/global_forest_change_2025_v1_13'
 _DEFAULT_BOUNDS = '-60,-180,75,180'
 _DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
+_DEFAULT_PLACES_MCF = os.path.join(_SCRIPT_DIR, 'output',
+                                   'dynamic_world_flood_s2_places.mcf')
 _DEFAULT_GCS_MOUNT_DIR = os.path.join(_SCRIPT_DIR, 'gcs_folder')
 _DEFAULT_LEGACY_RASTER_GCS_PREFIX = (
     'gs://datcom-prod-imports/scripts/floods/raster_csv')
@@ -159,6 +161,13 @@ def _define_flags():
         'consolidated_csv',
         _CONSOLIDATED_FILENAME,
         'Filename inside --output_dir for the consolidated S2 SVObs CSV.',
+    )
+    flags.DEFINE_string(
+        'places_mcf',
+        _DEFAULT_PLACES_MCF,
+        'Output path for the S2 Level-13 place node MCF (declares observed '
+        'S2 cells and their Level-10 parent so import-tool existence checks '
+        'pass). Set empty to disable.',
     )
     flags.DEFINE_bool(
         'convert_to_csv',
@@ -610,16 +619,60 @@ def _normalize_s2_dcid(place_id: str) -> str:
     return cleaned
 
 
+def _write_s2_places_mcf(
+    s2_cell_dcids: List[str],
+    output_mcf: str,
+) -> int:
+    """Writes S2 cell place nodes with Level-10 containedInPlace atomically."""
+    import s2sphere  # pylint: disable=import-outside-toplevel
+
+    unique_dcids = sorted({_normalize_s2_dcid(d) for d in s2_cell_dcids if d})
+    out_dir = os.path.dirname(output_mcf)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    tmp_path = f'{output_mcf}.tmp.{os.getpid()}'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8') as fh:
+            for dcid in unique_dcids:
+                token = dcid.removeprefix('dcid:').removeprefix('s2CellId/')
+                try:
+                    cell_id = s2sphere.CellId(int(token, 16))
+                except ValueError as exc:
+                    raise ValueError(f'Invalid S2 cell DCID: {dcid!r}') from exc
+                if not cell_id.is_valid():
+                    raise ValueError(f'Invalid S2 cell DCID: {dcid!r}')
+                level = cell_id.level()
+                cell_hex = f'{cell_id.id():#018x}'
+                lines = [
+                    f'Node: dcid:s2CellId/{cell_hex}',
+                    f'typeOf: dcid:S2CellLevel{level}',
+                ]
+                if level > 10:
+                    parent_hex = f'{cell_id.parent(10).id():#018x}'
+                    lines.append(
+                        f'containedInPlace: dcid:s2CellId/{parent_hex}')
+                lines.append(f'name: "Level {level} S2 Cell {cell_hex}"')
+                fh.write('\n'.join(lines) + '\n\n')
+        os.replace(tmp_path, output_mcf)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+    return len(unique_dcids)
+
+
 def _consolidate_s2_svobs_csvs(
     csv_files: List[str],
     output_csv: str,
+    places_mcf: str = '',
 ) -> int:
     """Merges monthly S2 Level-13 raster CSVs and annual SVObs CSVs deterministically.
 
     Accepts either raw raster_to_csv.py CSVs (`s2CellId`, `date`, `area`) or
     already-consolidated annual SVObs CSVs (`observationAbout`, `observationDate`,
     `observationPeriod`, `area`). Logs a warning on identical duplicates and
-    raises ValueError on conflicting duplicates.
+    raises ValueError on conflicting duplicates. When `places_mcf` is provided,
+    also writes `S2CellLevel13` place nodes for all unique observed S2 cells.
     """
     os.makedirs(os.path.dirname(output_csv), exist_ok=True)
     seen_rows: Dict[Tuple[str, str, str], str] = {}
@@ -673,6 +726,12 @@ def _consolidate_s2_svobs_csvs(
         writer.writerow(_S2_SVOBS_HEADER)
         writer.writerows(rows_out)
     os.replace(tmp_path, output_csv)
+
+    if places_mcf and rows_out:
+        place_count = _write_s2_places_mcf([k[0] for k in seen_rows],
+                                           places_mcf)
+        logging.info('Wrote %d unique S2 place nodes to %s', place_count,
+                     places_mcf)
     return len(rows_out)
 
 
@@ -784,13 +843,19 @@ def _resolve_effective_cache_dir(explicit_cache_dir: str) -> str:
     return ''
 
 
-def _clean_local_intermediates(output_dir: str) -> None:
-    """Removes stale local intermediate directories before a fresh run."""
+def _clean_local_intermediates(
+    output_dir: str,
+    places_mcf: str = '',
+) -> None:
+    """Removes stale local intermediate directories and place MCF before a fresh run."""
     for subdir in ('geotiff', 'raster_csv', 'events'):
         path = os.path.join(output_dir, subdir)
         if os.path.isdir(path):
             logging.info('Cleaning stale intermediate directory: %s', path)
             shutil.rmtree(path)
+    if places_mcf and os.path.isfile(places_mcf):
+        logging.info('Cleaning stale S2 places MCF: %s', places_mcf)
+        os.remove(places_mcf)
 
 
 def resolve_or_download_month_raster_csv(
@@ -899,29 +964,45 @@ def _collect_prior_year_s2_svobs_csvs(
     cache_dir: str,
     active_years: List[str],
 ) -> List[str]:
-    """Returns cached annual S2 SVObs CSVs for years not in active_years."""
+    """Returns cached prior-year annual CSVs (or monthly raster CSV fallback)."""
     if not cache_dir:
-        return []
-    cache_annual_dir = os.path.join(cache_dir, 'annual_svobs')
-    if not os.path.isdir(cache_annual_dir):
         return []
     active_set = set(active_years)
     carried: List[str] = []
-    for path in sorted(
-            glob.glob(os.path.join(cache_annual_dir, 'dw_flood_s2_*.csv'))):
-        basename = os.path.basename(path)
-        year = basename.removeprefix('dw_flood_s2_').removesuffix('.csv')
-        if year and year not in active_set and _csv_has_data_rows(path):
-            carried.append(path)
+    covered_years = set(active_set)
+    cache_annual_dir = os.path.join(cache_dir, 'annual_svobs')
+    if os.path.isdir(cache_annual_dir):
+        for path in sorted(
+                glob.glob(os.path.join(cache_annual_dir, 'dw_flood_s2_*.csv'))):
+            basename = os.path.basename(path)
+            year = basename.removeprefix('dw_flood_s2_').removesuffix('.csv')
+            if year and year not in active_set and _csv_has_data_rows(path):
+                carried.append(path)
+                covered_years.add(year)
+
+    # Fall back to cached monthly raster CSVs for any prior year whose
+    # consolidated annual_svobs CSV has not been persisted yet.
+    cache_raster_dir = os.path.join(cache_dir, 'raster_csv')
+    if os.path.isdir(cache_raster_dir):
+        for path in sorted(
+                glob.glob(os.path.join(cache_raster_dir,
+                                       'dw_flood_????-??.csv'))):
+            basename = os.path.basename(path)
+            year = basename.removeprefix('dw_flood_')[:4]
+            if (year.isdigit() and year not in covered_years and
+                    _csv_has_data_rows(path)):
+                carried.append(path)
     return carried
 
 
 def main(_):
     start_default, end_default = default_ytd_date_range()
+    is_default_ytd = not _FLAGS.start_date and not _FLAGS.end_date
     start_date = _FLAGS.start_date or start_default
     end_date = _FLAGS.end_date or end_default
     output_dir = os.path.abspath(_FLAGS.output_dir)
     consolidated_path = os.path.join(output_dir, _FLAGS.consolidated_csv)
+    places_mcf = os.path.abspath(_FLAGS.places_mcf) if _FLAGS.places_mcf else ''
     cache_dir = _resolve_effective_cache_dir(_FLAGS.cache_dir)
     use_global_cache = _FLAGS.use_gcs_cache and _is_default_global_bounds(
         _FLAGS.bounds)
@@ -929,10 +1010,11 @@ def main(_):
     month_ranges = iter_month_ranges(start_date, end_date)
     os.makedirs(output_dir, exist_ok=True)
     if not _FLAGS.skip_existing:
-        _clean_local_intermediates(output_dir)
+        _clean_local_intermediates(output_dir, places_mcf=places_mcf)
     logging.info(
         'DynamicWorld_Floods download: start=%s, end=%s (%d months), '
-        'bounds=%s, cache_dir=%s, use_gcs_cache=%s, skip_existing=%s, out=%s',
+        'bounds=%s, cache_dir=%s, use_gcs_cache=%s, skip_existing=%s, '
+        'places_mcf=%s, out=%s',
         start_date,
         end_date,
         len(month_ranges),
@@ -940,6 +1022,7 @@ def main(_):
         cache_dir or '<none>',
         _FLAGS.use_gcs_cache,
         _FLAGS.skip_existing,
+        places_mcf or '<disabled>',
         output_dir,
     )
 
@@ -979,7 +1062,8 @@ def main(_):
             is_ytd_for_year = any(
                 os.path.basename(p) == f'dw_flood_{year}-01.csv'
                 for p in csv_list)
-            if use_global_cache and cache_dir and is_ytd_for_year:
+            if (use_global_cache and cache_dir and is_default_ytd and
+                    is_ytd_for_year):
                 _persist_annual_s2_svobs(year, csv_list, cache_dir)
 
         if (_FLAGS.carry_forward_prior_years and use_global_cache and
@@ -991,8 +1075,11 @@ def main(_):
                              len(prior_csvs), prior_csvs)
                 all_svobs_csvs = prior_csvs + all_svobs_csvs
 
-        row_count = _consolidate_s2_svobs_csvs(all_svobs_csvs,
-                                               consolidated_path)
+        row_count = _consolidate_s2_svobs_csvs(
+            all_svobs_csvs,
+            consolidated_path,
+            places_mcf=places_mcf,
+        )
         if row_count == 0:
             raise RuntimeError(
                 f'Consolidated S2 SVObs CSV {consolidated_path} has 0 rows')

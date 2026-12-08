@@ -424,6 +424,65 @@ class DownloadScriptTest(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(out_dir,
                                                          'raster_csv')))
 
+            # Fallback to cached monthly raster CSVs when annual_svobs is absent.
+            raster_2025 = os.path.join(cache_dir, 'raster_csv',
+                                       'dw_flood_2025-12.csv')
+            with open(raster_2025, 'w', encoding='utf-8') as fh:
+                fh.write(
+                    'area,date,s2CellId\n0.750000,2025-12,dcid:s2CellId/0x5b267c8c00000000\n'
+                )
+            self.assertEqual(
+                download_script._collect_prior_year_s2_svobs_csvs(
+                    cache_dir, ['2027']),
+                [persisted, raster_2025],
+            )
+
+    def test_write_s2_places_mcf_and_consolidate_places_mcf(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raster_csv = os.path.join(tmp_dir, 'dw_flood_2026-10.csv')
+            out_csv = os.path.join(tmp_dir, 'consolidated.csv')
+            places_mcf = os.path.join(tmp_dir, 'output', 's2_places.mcf')
+            with open(raster_csv, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(['area', 'date', 's2CellId'])
+                w.writerow(
+                    ['0.214031', '2026-10', 'dcid:s2CellId/0x5b267cec00000000'])
+                w.writerow(
+                    ['0.512345', '2026-10', 's2CellId/0x5b267c8c00000000'])
+
+            count = download_script._consolidate_s2_svobs_csvs(
+                [raster_csv], out_csv, places_mcf=places_mcf)
+            self.assertEqual(count, 2)
+            self.assertTrue(os.path.exists(places_mcf))
+            with open(places_mcf, 'r', encoding='utf-8') as fh:
+                mcf_text = fh.read()
+            self.assertIn(
+                'Node: dcid:s2CellId/0x5b267c8c00000000\n'
+                'typeOf: dcid:S2CellLevel13\n'
+                'containedInPlace: dcid:s2CellId/0x5b267d0000000000\n'
+                'name: "Level 13 S2 Cell 0x5b267c8c00000000"',
+                mcf_text,
+            )
+            self.assertIn(
+                'Node: dcid:s2CellId/0x5b267cec00000000\n'
+                'typeOf: dcid:S2CellLevel13\n'
+                'containedInPlace: dcid:s2CellId/0x5b267d0000000000\n'
+                'name: "Level 13 S2 Cell 0x5b267cec00000000"',
+                mcf_text,
+            )
+            self.assertLess(
+                mcf_text.index('0x5b267c8c00000000'),
+                mcf_text.index('0x5b267cec00000000'),
+            )
+
+            download_script._clean_local_intermediates(tmp_dir,
+                                                       places_mcf=places_mcf)
+            self.assertFalse(os.path.exists(places_mcf))
+
+            with self.assertRaises(ValueError):
+                download_script._write_s2_places_mcf(['dcid:s2CellId/not_hex'],
+                                                     places_mcf)
+
 
 if __name__ == '__main__':
     unittest.main()
