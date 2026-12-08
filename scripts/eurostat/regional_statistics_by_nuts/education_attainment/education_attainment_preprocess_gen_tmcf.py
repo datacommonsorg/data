@@ -17,6 +17,7 @@ import sys
 sys.path.insert(1, '../../../../util')
 import csv
 import os
+import urllib.request
 
 from absl import app
 from absl import flags
@@ -25,7 +26,6 @@ from alpha2_to_dcid import COUNTRY_MAP
 import numpy as np
 from nuts_codes_names import NUTS1_CODES_NAMES
 import pandas as pd
-import urllib.request
 
 _FLAGS = flags.FLAGS
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))

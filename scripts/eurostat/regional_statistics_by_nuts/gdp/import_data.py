@@ -22,13 +22,13 @@ Downloads and cleans GDP data from the Eurostat database.
 import json
 import os
 import sys
+import urllib.request
 
 from absl import app
 from absl import flags
 from absl import logging
 import pandas as pd
 from preprocess_data import preprocess_df
-import urllib.request
 
 _FLAGS = flags.FLAGS
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
