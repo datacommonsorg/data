@@ -665,7 +665,14 @@ def _build_events_config(
     place_cache_file: str = _DEFAULT_PLACE_CACHE_FILE,
     pipeline_config_path: str = _DEFAULT_PIPELINE_CONFIG,
 ) -> Dict:
-    """Builds process_events config matching scripts/floods/flood_events_pipeline_config.py."""
+    """Builds process_events config matching scripts/floods/flood_events_pipeline_config.py.
+
+    Mirrors EventsRunner (process_events._DEFAULT_CONFIG overlaid with the
+    `events` stage from flood_events_pipeline_config.py) without loading
+    scripts/earthengine/event_config.py, which would otherwise inject
+    max_event_duration_days=90 and max_event_places=10000 and split long-lived
+    or large-basin flood events differently from production.
+    """
     from config_map import ConfigMap  # pylint: disable=import-outside-toplevel
 
     pipeline_cfg = ConfigMap(filename=pipeline_config_path)
@@ -679,6 +686,15 @@ def _build_events_config(
     return {
         'event_type':
             events_stage.get('event_type', 'FloodEvent'),
+        'data_columns':
+            events_stage.get('data_columns', ['area']),
+        'input_rename_columns':
+            events_stage.get('input_rename_columns',
+                             {'date': 'observationDate'}),
+        'date_column':
+            events_stage.get('date_column', 'observationDate'),
+        'place_column':
+            events_stage.get('place_column', 's2CellId'),
         'max_overlap_distance_km':
             events_stage.get('max_overlap_distance_km', 0),
         'max_overlap_place_hop':
@@ -708,6 +724,8 @@ def _build_events_config(
             place_cache_file or '',
         'aggregate_by_contained_in_place':
             has_place_cache,
+        'output_delimiter':
+            events_stage.get('output_delimiter', ','),
         'output_events':
             False,
         'output_svobs':
@@ -888,7 +906,6 @@ def generate_place_svobs_for_year(
 
     resolved_cache = _resolve_place_cache_file(place_cache_file, output_dir)
     events_script = os.path.join(_EE_SCRIPTS_DIR, 'process_events.py')
-    base_config = os.path.join(_EE_SCRIPTS_DIR, 'event_config.py')
     event_cfg = _build_events_config(place_cache_file=resolved_cache)
     event_prefix = os.path.join(events_dir,
                                 f'DynamicWorldFloods-events-{year}-')
@@ -898,7 +915,6 @@ def generate_place_svobs_for_year(
             events_script,
             f'--input_csv={",".join(non_empty_csvs)}',
             f'--output_path={event_prefix}',
-            f'--config={base_config}',
             f'--config_string={repr(event_cfg)}',
         ],
         check=True,

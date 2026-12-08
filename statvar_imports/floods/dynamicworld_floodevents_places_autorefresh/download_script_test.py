@@ -163,10 +163,18 @@ class DownloadScriptTest(unittest.TestCase):
             'gs://datcom-prod-imports/place_cache/place_properties_cache_with_s2_10.pkl'
         )
         self.assertEqual(cfg['event_type'], 'FloodEvent')
+        self.assertEqual(cfg['data_columns'], ['area'])
+        self.assertEqual(cfg['input_rename_columns'],
+                         {'date': 'observationDate'})
+        self.assertEqual(cfg['date_column'], 'observationDate')
+        self.assertEqual(cfg['place_column'], 's2CellId')
+        self.assertEqual(cfg['output_delimiter'], ',')
         self.assertEqual(cfg['s2_level'], 10)
         self.assertEqual(cfg['max_overlap_distance_km'], 0)
         self.assertEqual(cfg['max_overlap_place_hop'], 2)
         self.assertEqual(cfg['max_event_interval_days'], 45)
+        self.assertNotIn('max_event_duration_days', cfg)
+        self.assertNotIn('max_event_places', cfg)
         self.assertTrue(cfg['aggregate_by_contained_in_place'])
         self.assertTrue(cfg['output_place_svobs'])
         self.assertEqual(cfg['output_place_svobs_properties'],
@@ -367,6 +375,10 @@ class DownloadScriptTest(unittest.TestCase):
             mock_run.assert_called_once()
             cmd_args = mock_run.call_args[0][0]
             self.assertIn(f'--input_csv={valid_csv}', cmd_args)
+            self.assertFalse(
+                any(a.startswith('--config=') for a in cmd_args),
+                msg='Must not pass event_config.py (breaks prod parity)',
+            )
             self.assertEqual(mock_run.call_args[1]['timeout'], 123)
 
     def test_tile_has_flood_pixels(self):
