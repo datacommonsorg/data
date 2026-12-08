@@ -508,33 +508,51 @@ class DownloadScriptTest(unittest.TestCase):
             ) as fh:
                 self.assertEqual(fh.read(), 'GLOBAL_CACHE_DATA\n')
 
-    def test_persist_and_collect_prior_year_place_svobs_csvs(self):
+    def test_persist_and_prior_year_completeness_helpers(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             cache_dir = os.path.join(tmp_dir, 'gcs_cache')
-            csv_2026 = os.path.join(tmp_dir, '2026.csv')
-            with open(csv_2026, 'w', encoding='utf-8', newline='') as fh:
+            csv_2026_partial = os.path.join(tmp_dir, '2026_partial.csv')
+            with open(csv_2026_partial, 'w', encoding='utf-8',
+                      newline='') as fh:
                 w = csv.writer(fh)
-                w.writerow([
-                    'observationAbout', 'observationDate', 'observationPeriod',
-                    'area', 'count'
-                ])
+                w.writerow(download_script._PLACE_SVOBS_HEADER)
+                w.writerow(['country/IND', '2026-11', 'P1M', '100.0', '5'])
                 w.writerow(['country/IND', '2026', 'P1Y', '100.0', '5'])
 
             persisted = download_script._persist_annual_place_svobs(
-                '2026', [csv_2026], cache_dir)
+                '2026', [csv_2026_partial], cache_dir)
             self.assertTrue(os.path.exists(persisted))
-            # Running 2026 again should NOT duplicate 2026 from prior-year cache.
-            self.assertEqual(
-                download_script._collect_prior_year_place_svobs_csvs(
-                    cache_dir, ['2026']),
-                [],
-            )
-            # Rolling over into 2027 carries forward 2026 automatically.
-            self.assertEqual(
-                download_script._collect_prior_year_place_svobs_csvs(
-                    cache_dir, ['2027']),
-                [persisted],
-            )
+            self.assertTrue(
+                download_script._place_svobs_csv_has_date(persisted, '2026-11'))
+            self.assertFalse(
+                download_script._is_place_svobs_year_complete([persisted],
+                                                              2026))
+            with self.assertRaisesRegex(RuntimeError, '2026.*2026-12'):
+                download_script._verify_prior_years_complete(
+                    {2026: [persisted]}, 2026, 2027)
+
+            # Quoted legacy 2025 CSV complete through 2025-10 passes; 2026
+            # requires 2026-12.
+            csv_2025 = os.path.join(tmp_dir, '2025.csv')
+            with open(csv_2025, 'w', encoding='utf-8', newline='') as fh:
+                fh.write(
+                    '"observationAbout","observationDate","observationPeriod",'
+                    '"area","count"\n'
+                    '"country/IND","2025-10","P1M",10.0,1\n')
+            self.assertTrue(
+                download_script._is_place_svobs_year_complete([csv_2025], 2025))
+
+            csv_2026_full = os.path.join(tmp_dir, '2026_full.csv')
+            with open(csv_2026_full, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(download_script._PLACE_SVOBS_HEADER)
+                w.writerow(['country/IND', '2026-12', 'P1M', '100.0', '5'])
+                w.writerow(['country/IND', '2026', 'P1Y', '100.0', '5'])
+            download_script._verify_prior_years_complete(
+                {
+                    2025: [csv_2025],
+                    2026: [csv_2026_full],
+                }, 2025, 2027)
 
     def test_download_earthengine_tiles_propagates_url_and_http_failures(self):
         fake_ee = mock.MagicMock()
@@ -638,15 +656,26 @@ class DownloadScriptTest(unittest.TestCase):
             with open(cached_2015, 'w', encoding='utf-8', newline='') as fh:
                 w = csv.writer(fh)
                 w.writerow(download_script._PLACE_SVOBS_HEADER)
-                w.writerow(['country/IND', '2015', 'P1Y', '10.0', '1'])
+                w.writerow(['country/IND', '2015-12', 'P1M', '10.0', '1'])
+
+            # Incomplete cached 2016 (missing 2016-12) must be re-bootstrapped.
+            cached_2016 = os.path.join(
+                cache_dir, 'place_svobs',
+                'DynamicWorldFloods-events-2016-place_svobs.csv')
+            with open(cached_2016, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(download_script._PLACE_SVOBS_HEADER)
+                w.writerow(['country/IND', '2016-11', 'P1M', '10.0', '1'])
 
             def _fake_download(gcs_uri, local_path):
-                year = os.path.basename(gcs_uri).split('-')[2]
+                year = int(os.path.basename(gcs_uri).split('-')[2])
+                terminal = download_script._expected_completed_month_for_year(
+                    year)
                 os.makedirs(os.path.dirname(local_path), exist_ok=True)
                 with open(local_path, 'w', encoding='utf-8', newline='') as fh:
                     w = csv.writer(fh)
                     w.writerow(download_script._PLACE_SVOBS_HEADER)
-                    w.writerow(['country/IND', year, 'P1Y', '20.0', '2'])
+                    w.writerow(['country/IND', terminal, 'P1M', '20.0', '2'])
                 return True
 
             with mock.patch.object(download_script,
@@ -695,7 +724,8 @@ class DownloadScriptTest(unittest.TestCase):
             with mock.patch.object(download_script,
                                    '_try_download_gcs_object',
                                    return_value=False):
-                with self.assertRaisesRegex(RuntimeError, 'Missing historical'):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'Missing or incomplete historical'):
                     download_script._bootstrap_legacy_place_svobs_csvs(
                         output_dir=out_dir,
                         cache_dir='',
@@ -741,9 +771,12 @@ class DownloadScriptTest(unittest.TestCase):
                 p = os.path.join(
                     cache_dir, 'place_svobs',
                     f'DynamicWorldFloods-events-{yr}-place_svobs.csv')
+                terminal = download_script._expected_completed_month_for_year(
+                    yr)
                 with open(p, 'w', encoding='utf-8', newline='') as fh:
                     w = csv.writer(fh)
                     w.writerow(download_script._PLACE_SVOBS_HEADER)
+                    w.writerow(['Earth', terminal, 'P1M', '10.0', '1'])
                     w.writerow(['Earth', str(yr), 'P1Y', '10.0', '1'])
 
             fake_flags = self._make_fake_flags(output_dir=out_dir,
@@ -862,6 +895,215 @@ class DownloadScriptTest(unittest.TestCase):
                                    'resolve_or_download_month_raster_csv',
                                    return_value=(None, None)):
                 with self.assertRaisesRegex(RuntimeError, 'has 0 rows'):
+                    download_script.main([])
+
+    def _seed_legacy_cache(self, cache_dir: str) -> None:
+        place_dir = os.path.join(cache_dir, 'place_svobs')
+        os.makedirs(place_dir, exist_ok=True)
+        for yr in range(2015, 2026):
+            p = os.path.join(place_dir,
+                             f'DynamicWorldFloods-events-{yr}-place_svobs.csv')
+            terminal = download_script._expected_completed_month_for_year(yr)
+            with open(p, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(download_script._PLACE_SVOBS_HEADER)
+                w.writerow(['Earth', terminal, 'P1M', '10.0', '1'])
+                w.writerow(['Earth', str(yr), 'P1Y', '10.0', '1'])
+
+    def test_main_2027_rollover_reuses_complete_cached_2026(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_dir = os.path.join(tmp_dir, 'out')
+            cache_dir = os.path.join(tmp_dir, 'cache')
+            self._seed_legacy_cache(cache_dir)
+            cached_2026 = os.path.join(
+                cache_dir, 'place_svobs',
+                'DynamicWorldFloods-events-2026-place_svobs.csv')
+            with open(cached_2026, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(download_script._PLACE_SVOBS_HEADER)
+                w.writerow(['Earth', '2026-12', 'P1M', '12.0', '2'])
+                w.writerow(['Earth', '2026', 'P1Y', '12.0', '2'])
+
+            fake_flags = self._make_fake_flags(output_dir=out_dir,
+                                               cache_dir=cache_dir)
+            resolved_months = []
+
+            def _fake_resolve(output_dir, start_date, **_kwargs):
+                resolved_months.append(start_date[:7])
+                m_csv = os.path.join(output_dir, 'raster_csv',
+                                     f'dw_flood_{start_date[:7]}.csv')
+                os.makedirs(os.path.dirname(m_csv), exist_ok=True)
+                with open(m_csv, 'w', encoding='utf-8') as fh:
+                    fh.write(
+                        f'area,date,s2CellId\n1.0,{start_date[:7]},dcid:s2CellId/0x1\n'
+                    )
+                return m_csv, None
+
+            def _fake_gen_events(output_dir, year, **_kwargs):
+                p = os.path.join(
+                    output_dir, 'events',
+                    f'DynamicWorldFloods-events-{year}-place_svobs.csv')
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, 'w', encoding='utf-8', newline='') as fh:
+                    w = csv.writer(fh)
+                    w.writerow(download_script._PLACE_SVOBS_HEADER)
+                    w.writerow(['Earth', f'{year}-01', 'P1M', '5.0', '1'])
+                    w.writerow(['Earth', year, 'P1Y', '5.0', '1'])
+                return [p]
+
+            with mock.patch.object(download_script, '_FLAGS', fake_flags), \
+                 mock.patch.object(download_script,
+                                   'default_ytd_date_range',
+                                   return_value=('2027-01-01', '2027-02-01')), \
+                 mock.patch.object(download_script,
+                                   'resolve_or_download_month_raster_csv',
+                                   side_effect=_fake_resolve), \
+                 mock.patch.object(download_script,
+                                   'generate_place_svobs_for_year',
+                                   side_effect=_fake_gen_events) as mock_gen:
+                download_script.main([])
+
+            # Complete cached 2026 is reused without recomputing 2026 months.
+            self.assertEqual(resolved_months, ['2027-01'])
+            self.assertEqual(mock_gen.call_count, 1)
+            split_2026 = os.path.join(
+                out_dir, 'dynamicworld_floodevents_places_2026_onwards.csv')
+            with open(split_2026, 'r', encoding='utf-8') as fh:
+                dates = {r['observationDate'] for r in csv.DictReader(fh)}
+            self.assertIn('2026-12', dates)
+            self.assertIn('2027-01', dates)
+
+    def test_main_2027_rollover_recomputes_partial_or_missing_2026(self):
+        for scenario in ('missing', 'partial'):
+            with self.subTest(scenario=scenario):
+                with tempfile.TemporaryDirectory() as tmp_dir:
+                    out_dir = os.path.join(tmp_dir, 'out')
+                    cache_dir = os.path.join(tmp_dir, 'cache')
+                    self._seed_legacy_cache(cache_dir)
+                    cached_2026 = os.path.join(
+                        cache_dir, 'place_svobs',
+                        'DynamicWorldFloods-events-2026-place_svobs.csv')
+                    if scenario == 'partial':
+                        # Missing 2026-12 must trigger full-year 2026 recompute.
+                        with open(cached_2026,
+                                  'w',
+                                  encoding='utf-8',
+                                  newline='') as fh:
+                            w = csv.writer(fh)
+                            w.writerow(download_script._PLACE_SVOBS_HEADER)
+                            w.writerow(['Earth', '2026-11', 'P1M', '11.0', '1'])
+
+                    fake_flags = self._make_fake_flags(output_dir=out_dir,
+                                                       cache_dir=cache_dir)
+                    resolved_months = []
+
+                    def _fake_resolve(output_dir,
+                                      start_date,
+                                      resolved=resolved_months,
+                                      **_kwargs):
+                        resolved.append(start_date[:7])
+                        m_csv = os.path.join(output_dir, 'raster_csv',
+                                             f'dw_flood_{start_date[:7]}.csv')
+                        os.makedirs(os.path.dirname(m_csv), exist_ok=True)
+                        with open(m_csv, 'w', encoding='utf-8') as fh:
+                            fh.write(
+                                f'area,date,s2CellId\n1.0,{start_date[:7]},dcid:s2CellId/0x1\n'
+                            )
+                        return m_csv, None
+
+                    def _fake_gen_events(output_dir, year, raster_csvs,
+                                         **_kwargs):
+                        p = os.path.join(
+                            output_dir, 'events',
+                            f'DynamicWorldFloods-events-{year}-place_svobs.csv')
+                        os.makedirs(os.path.dirname(p), exist_ok=True)
+                        with open(p, 'w', encoding='utf-8', newline='') as fh:
+                            w = csv.writer(fh)
+                            w.writerow(download_script._PLACE_SVOBS_HEADER)
+                            for rc in raster_csvs:
+                                month = os.path.basename(rc).replace(
+                                    'dw_flood_', '').replace('.csv', '')
+                                w.writerow(['Earth', month, 'P1M', '5.0', '1'])
+                            w.writerow(['Earth', year, 'P1Y', '5.0', '1'])
+                        return [p]
+
+                    with mock.patch.object(download_script, '_FLAGS',
+                                           fake_flags), \
+                         mock.patch.object(
+                             download_script,
+                             'default_ytd_date_range',
+                             return_value=('2027-01-01', '2027-02-01')), \
+                         mock.patch.object(
+                             download_script,
+                             'resolve_or_download_month_raster_csv',
+                             side_effect=_fake_resolve), \
+                         mock.patch.object(
+                             download_script,
+                             'generate_place_svobs_for_year',
+                             side_effect=_fake_gen_events):
+                        download_script.main([])
+
+                    # Active 2027-01 plus all 12 recomputed 2026 months.
+                    self.assertEqual(
+                        resolved_months,
+                        ['2027-01'] + [f'2026-{m:02d}' for m in range(1, 13)],
+                    )
+                    self.assertTrue(
+                        download_script._is_place_svobs_year_complete(
+                            [cached_2026], 2026))
+                    split_2026 = os.path.join(
+                        out_dir,
+                        'dynamicworld_floodevents_places_2026_onwards.csv')
+                    with open(split_2026, 'r', encoding='utf-8') as fh:
+                        dates = {
+                            r['observationDate'] for r in csv.DictReader(fh)
+                        }
+                    self.assertIn('2026-01', dates)
+                    self.assertIn('2026-12', dates)
+                    self.assertIn('2027-01', dates)
+
+    def test_main_2027_rollover_raises_when_recomputed_2026_still_incomplete(
+            self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_dir = os.path.join(tmp_dir, 'out')
+            cache_dir = os.path.join(tmp_dir, 'cache')
+            self._seed_legacy_cache(cache_dir)
+            fake_flags = self._make_fake_flags(output_dir=out_dir,
+                                               cache_dir=cache_dir)
+
+            def _fake_resolve(output_dir, start_date, **_kwargs):
+                m_csv = os.path.join(output_dir, 'raster_csv',
+                                     f'dw_flood_{start_date[:7]}.csv')
+                os.makedirs(os.path.dirname(m_csv), exist_ok=True)
+                with open(m_csv, 'w', encoding='utf-8') as fh:
+                    fh.write(
+                        f'area,date,s2CellId\n1.0,{start_date[:7]},dcid:s2CellId/0x1\n'
+                    )
+                return m_csv, None
+
+            def _fake_gen_incomplete(output_dir, year, **_kwargs):
+                p = os.path.join(
+                    output_dir, 'events',
+                    f'DynamicWorldFloods-events-{year}-place_svobs.csv')
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, 'w', encoding='utf-8', newline='') as fh:
+                    w = csv.writer(fh)
+                    w.writerow(download_script._PLACE_SVOBS_HEADER)
+                    # Deliberately omit 2026-12 to simulate incomplete recompute.
+                    w.writerow(['Earth', f'{year}-11', 'P1M', '5.0', '1'])
+                return [p]
+
+            with mock.patch.object(download_script, '_FLAGS', fake_flags), \
+                 mock.patch.object(download_script,
+                                   'default_ytd_date_range',
+                                   return_value=('2027-01-01', '2027-02-01')), \
+                 mock.patch.object(download_script,
+                                   'resolve_or_download_month_raster_csv',
+                                   side_effect=_fake_resolve), \
+                 mock.patch.object(download_script,
+                                   'generate_place_svobs_for_year',
+                                   side_effect=_fake_gen_incomplete):
+                with self.assertRaisesRegex(RuntimeError, '2026.*2026-12'):
                     download_script.main([])
 
 

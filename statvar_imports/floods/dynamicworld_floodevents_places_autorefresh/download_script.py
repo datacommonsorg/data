@@ -1105,36 +1105,43 @@ def _persist_annual_place_svobs(
     return dest
 
 
-def _extract_year_from_place_svobs_filename(path: str) -> Optional[int]:
-    """Parses the 4-digit year from DynamicWorldFloods-events-<YYYY>-place_svobs.csv."""
-    basename = os.path.basename(path)
-    parts = basename.split('-')
-    if len(parts) >= 4 and len(parts[2]) == 4 and parts[2].isdigit():
-        return int(parts[2])
-    return None
+def _expected_completed_month_for_year(year: int) -> str:
+    """Returns the required terminal YYYY-MM observationDate for a prior year.
+
+    Legacy production 2025 history ends at 2025-10; all other completed
+    calendar years (2015-2024 and 2026+) must be complete through YYYY-12.
+    """
+    if year == 2025:
+        return '2025-10'
+    return f'{year}-12'
 
 
-def _collect_prior_year_place_svobs_csvs(
-    cache_dir: str,
-    active_years: List[str],
-) -> List[str]:
-    """Returns cached annual place_svobs CSVs for years not in active_years."""
-    if not cache_dir:
-        return []
-    cache_place_dir = os.path.join(cache_dir, 'place_svobs')
-    if not os.path.isdir(cache_place_dir):
-        return []
-    active_set = {str(y) for y in active_years}
-    carried: List[str] = []
-    for path in sorted(
-            glob.glob(
-                os.path.join(cache_place_dir,
-                             'DynamicWorldFloods-events-*-place_svobs.csv'))):
-        year = _extract_year_from_place_svobs_filename(path)
-        if year is not None and str(year) not in active_set and os.path.getsize(
-                path) > 0:
-            carried.append(path)
-    return carried
+def _place_svobs_csv_has_date(csv_path: str, target_date: str) -> bool:
+    """Returns True if csv_path has a row with observationDate == target_date."""
+    if (not csv_path or not os.path.isfile(csv_path) or
+            os.path.getsize(csv_path) == 0):
+        return False
+    with open(csv_path, 'r', encoding='utf-8', newline='') as fh:
+        reader = csv.reader(fh)
+        header = next(reader, None)
+        if not header:
+            return False
+        try:
+            date_idx = header.index('observationDate')
+        except ValueError:
+            return False
+        for row in reader:
+            if len(row) > date_idx and row[date_idx].strip() == target_date:
+                return True
+    return False
+
+
+def _is_place_svobs_year_complete(csv_paths: List[str], year: int) -> bool:
+    """Returns True if any CSV in csv_paths has rows through year's final month."""
+    expected_month = _expected_completed_month_for_year(year)
+    return any(
+        _csv_has_data_rows(p) and _place_svobs_csv_has_date(p, expected_month)
+        for p in csv_paths)
 
 
 def _bootstrap_legacy_place_svobs_csvs(
@@ -1147,9 +1154,11 @@ def _bootstrap_legacy_place_svobs_csvs(
 ) -> Dict[int, str]:
     """Ensures historical annual place_svobs CSVs exist for [history_start_year, before_year).
 
-    Checks persistent `<cache_dir>/place_svobs/` first, then bootstraps missing
-    years via object-only GCS reads from `legacy_place_svobs_gcs_prefix` and
-    writes them through to `cache_dir` when available.
+    Checks persistent `<cache_dir>/place_svobs/` first, verifying each file is
+    complete through its expected terminal month (`YYYY-12`, or `2025-10` for
+    legacy 2025). Bootstraps missing or incomplete years via object-only GCS
+    reads from `legacy_place_svobs_gcs_prefix` and writes them through to
+    `cache_dir` when available.
     """
     if history_start_year >= before_year:
         return {}
@@ -1160,13 +1169,15 @@ def _bootstrap_legacy_place_svobs_csvs(
 
     for year in range(history_start_year, before_year):
         filename = _LEGACY_PLACE_SVOBS_FILENAME_TEMPLATE.format(year=year)
+        expected_month = _expected_completed_month_for_year(year)
         cached_path = (os.path.join(cache_dir, 'place_svobs', filename) if
                        (use_gcs_cache and cache_dir) else '')
         local_path = os.path.join(local_place_dir, filename)
 
-        if cached_path and _csv_has_data_rows(cached_path):
-            logging.info('Reusing cached historical place_svobs CSV for %d: %s',
-                         year, cached_path)
+        if cached_path and _is_place_svobs_year_complete([cached_path], year):
+            logging.info(
+                'Reusing cached historical place_svobs CSV for %d (verified %s): %s',
+                year, expected_month, cached_path)
             resolved[year] = cached_path
             continue
 
@@ -1174,24 +1185,143 @@ def _bootstrap_legacy_place_svobs_csvs(
             legacy_uri = (
                 f'{legacy_place_svobs_gcs_prefix.rstrip("/")}/{filename}')
             if _try_download_gcs_object(legacy_uri, local_path):
-                if _csv_has_data_rows(local_path):
+                if _is_place_svobs_year_complete([local_path], year):
                     logging.info(
-                        'Bootstrapped historical place_svobs CSV for %d from %s',
-                        year, legacy_uri)
+                        'Bootstrapped historical place_svobs CSV for %d '
+                        '(verified %s) from %s', year, expected_month,
+                        legacy_uri)
                     if cached_path:
                         _copy_file_atomic(local_path, cached_path)
                     resolved[year] = local_path
                     continue
+                logging.warning(
+                    'Legacy place_svobs CSV %s is incomplete (missing %s)',
+                    legacy_uri, expected_month)
                 os.remove(local_path)
 
         missing_years.append(year)
 
     if missing_years:
         raise RuntimeError(
-            f'Missing historical place_svobs CSVs for year(s) {missing_years} '
-            f'(checked cache_dir={cache_dir!r} and '
+            f'Missing or incomplete historical place_svobs CSVs for year(s) '
+            f'{missing_years} (checked cache_dir={cache_dir!r} and '
             f'legacy_place_svobs_gcs_prefix={legacy_place_svobs_gcs_prefix!r})')
     return resolved
+
+
+def _ensure_post_legacy_prior_years(
+    csvs_by_year: Dict[int, List[str]],
+    output_dir: str,
+    cache_dir: str,
+    start_year: int,
+    min_active_year: int,
+    bounds_str: str,
+    tile_size_deg: float,
+    scale: int,
+    water_threshold: float,
+    land_mask_asset: str,
+    ee_project: str,
+    skip_existing: bool,
+    use_gcs_cache: bool,
+    max_workers: int,
+    legacy_raster_gcs_prefix: str,
+    place_cache_file: str,
+    subprocess_timeout: int,
+    ee_module=None,
+) -> object:
+    """Ensures every 2026+ prior year in [start_year, min_active_year) is complete.
+
+    Reuses cached `<cache_dir>/place_svobs/DynamicWorldFloods-events-<YYYY>-place_svobs.csv`
+    only if it has data rows and covers `<YYYY>-12`. Otherwise recomputes the
+    full calendar year `[YYYY-01-01, (YYYY+1)-01-01)`, persists it to `cache_dir`
+    if available, and raises `RuntimeError` if still missing or incomplete.
+    """
+    for yr in range(start_year, min_active_year):
+        expected_month = _expected_completed_month_for_year(yr)
+        filename = _LEGACY_PLACE_SVOBS_FILENAME_TEMPLATE.format(year=yr)
+        cached_path = (os.path.join(cache_dir, 'place_svobs', filename) if
+                       (use_gcs_cache and cache_dir) else '')
+        if cached_path and _is_place_svobs_year_complete([cached_path], yr):
+            logging.info(
+                'Carrying forward complete cached place_svobs CSV for %d '
+                '(verified %s): %s', yr, expected_month, cached_path)
+            csvs_by_year[yr] = [cached_path]
+            continue
+
+        if cached_path and os.path.isfile(cached_path):
+            logging.warning(
+                'Cached place_svobs CSV for %d (%s) is incomplete (missing '
+                '%s); recomputing full calendar year %d.', yr, cached_path,
+                expected_month, yr)
+        else:
+            logging.warning(
+                'Missing cached place_svobs CSV for prior year %d '
+                '(cache_dir=%r); recomputing full calendar year %d.', yr,
+                cache_dir or '<none>', yr)
+
+        yr_raster_csvs: List[str] = []
+        for m_start, m_end in iter_month_ranges(f'{yr}-01-01',
+                                                f'{yr + 1}-01-01'):
+            raster_csv, ee_module = resolve_or_download_month_raster_csv(
+                output_dir=output_dir,
+                start_date=m_start,
+                end_date=m_end,
+                bounds_str=bounds_str,
+                tile_size_deg=tile_size_deg,
+                scale=scale,
+                water_threshold=water_threshold,
+                land_mask_asset=land_mask_asset,
+                ee_project=ee_project,
+                skip_existing=skip_existing,
+                use_gcs_cache=use_gcs_cache,
+                max_workers=max_workers,
+                convert_to_csv=True,
+                cache_dir=cache_dir,
+                legacy_raster_gcs_prefix=legacy_raster_gcs_prefix,
+                subprocess_timeout=subprocess_timeout,
+                ee_module=ee_module,
+            )
+            if raster_csv:
+                yr_raster_csvs.append(raster_csv)
+
+        yr_place_csvs = generate_place_svobs_for_year(
+            raster_csvs=yr_raster_csvs,
+            output_dir=output_dir,
+            year=str(yr),
+            place_cache_file=place_cache_file,
+            subprocess_timeout=subprocess_timeout,
+        )
+        if not _is_place_svobs_year_complete(yr_place_csvs, yr):
+            raise RuntimeError(
+                f'Prior-year place_svobs CSV for {yr} is missing or incomplete '
+                f'after recomputation (expected observationDate={expected_month})'
+            )
+        if use_gcs_cache and cache_dir:
+            persisted = _persist_annual_place_svobs(str(yr), yr_place_csvs,
+                                                    cache_dir)
+            csvs_by_year[yr] = [persisted] if persisted else yr_place_csvs
+        else:
+            csvs_by_year[yr] = yr_place_csvs
+
+    return ee_module
+
+
+def _verify_prior_years_complete(
+    csvs_by_year: Dict[int, List[str]],
+    history_start_year: int,
+    min_active_year: int,
+) -> None:
+    """Raises RuntimeError if any year in [history_start_year, min_active_year) is missing or incomplete."""
+    incomplete: List[str] = []
+    for yr in range(history_start_year, min_active_year):
+        paths = csvs_by_year.get(yr, [])
+        if not _is_place_svobs_year_complete(paths, yr):
+            incomplete.append(
+                f'{yr} (expected {_expected_completed_month_for_year(yr)})')
+    if incomplete:
+        raise RuntimeError(
+            f'Missing or incomplete prior-year place_svobs CSVs: '
+            f'{", ".join(incomplete)}')
 
 
 def _write_year_split_csvs(
@@ -1318,15 +1448,36 @@ def main(_):
             for yr, path in sorted(bootstrapped.items()):
                 csvs_by_year[yr] = [path]
 
-            # Also carry forward any cached 2026+ completed prior years across
-            # February year rollovers.
-            if cache_dir:
-                prior_csvs = _collect_prior_year_place_svobs_csvs(
-                    cache_dir, active_years)
-                for path in prior_csvs:
-                    yr = _extract_year_from_place_svobs_filename(path)
-                    if yr is not None and yr not in csvs_by_year:
-                        csvs_by_year[yr] = [path]
+            # Ensure every 2026+ prior year up to min_active_year is present
+            # and complete through YYYY-12 across February year rollovers,
+            # recomputing missing or partial years instead of silently dropping.
+            post_legacy_start_year = max(_FLAGS.history_start_year, 2026)
+            ee_module = _ensure_post_legacy_prior_years(
+                csvs_by_year=csvs_by_year,
+                output_dir=output_dir,
+                cache_dir=cache_dir,
+                start_year=post_legacy_start_year,
+                min_active_year=min_active_year,
+                bounds_str=_FLAGS.bounds,
+                tile_size_deg=_FLAGS.tile_size_deg,
+                scale=_FLAGS.scale,
+                water_threshold=_FLAGS.water_threshold,
+                land_mask_asset=_FLAGS.land_mask_asset,
+                ee_project=_FLAGS.ee_project,
+                skip_existing=_FLAGS.skip_existing,
+                use_gcs_cache=_FLAGS.use_gcs_cache,
+                max_workers=_FLAGS.max_workers,
+                legacy_raster_gcs_prefix=_FLAGS.legacy_raster_gcs_prefix,
+                place_cache_file=_FLAGS.place_cache_file,
+                subprocess_timeout=_FLAGS.subprocess_timeout_secs,
+                ee_module=ee_module,
+            )
+
+            _verify_prior_years_complete(
+                csvs_by_year=csvs_by_year,
+                history_start_year=_FLAGS.history_start_year,
+                min_active_year=min_active_year,
+            )
 
             all_place_svobs_csvs = [
                 p for yr in sorted(csvs_by_year) for p in csvs_by_year[yr]
