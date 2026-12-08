@@ -143,6 +143,7 @@ def _atomic_write_bytes(dest_path: str, payload: bytes) -> None:
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(payload)
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, dest_path)
     except Exception:
         if os.path.exists(tmp_path):
@@ -183,21 +184,26 @@ def _canonical_region_name(raw_name: str) -> str:
 
 def _extract_pdf_pages_text(pdf_path: str, first_page: int,
                             last_page: int) -> str:
-    proc = subprocess.run(
-        [
-            "pdftotext",
-            "-f",
-            str(first_page),
-            "-l",
-            str(last_page),
-            "-layout",
-            pdf_path,
-            "-",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        proc = subprocess.run(
+            [
+                "pdftotext",
+                "-f",
+                str(first_page),
+                "-l",
+                str(last_page),
+                "-layout",
+                pdf_path,
+                "-",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError as e:
+        raise RuntimeError(
+            "pdftotext command not found. Please ensure poppler-utils is "
+            "installed and pdftotext is in your PATH.") from e
     return proc.stdout
 
 
@@ -281,6 +287,7 @@ def _write_csv_atomic(out_csv_path: str, rows: List[Dict[str, str]]) -> int:
                                     lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, out_csv_path)
     except Exception:
         if os.path.exists(tmp_path):
