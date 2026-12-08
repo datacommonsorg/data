@@ -1,0 +1,9 @@
+Node: E:dynamic_world_flood_output->E0
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Area_FloodEvent
+observationAbout: C:dynamic_world_flood_output->observationAbout
+observationDate: C:dynamic_world_flood_output->observationDate
+observationPeriod: C:dynamic_world_flood_output->observationPeriod
+value: C:dynamic_world_flood_output->area
+unit: dcs:SquareKilometer
+measurementMethod: dcs:DataCommonsAggregate

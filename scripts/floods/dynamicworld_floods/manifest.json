@@ -1,0 +1,34 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "DynamicWorld_Floods",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1",
+            "provenance_description": "Monthly S2 Level-13 flood event area observations derived from Google Earth Engine Dynamic World V1 near-real-time land cover water probability bands masked against permanent water.",
+            "scripts": [
+                "download_script.py"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "dynamic_world_flood_output.tmcf",
+                    "cleaned_csv": "output/dynamic_world_flood_output.csv",
+                    "node_mcf": "output/dynamic_world_flood_s2_places.mcf"
+                }
+            ],
+            "source_files": [
+                "input_files/raster_csv/*.csv",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 8 2 * *",
+            "user_script_timeout": 21600,
+            "resource_limits": {
+                "cpu": 8,
+                "memory": 32,
+                "disk": 100
+            }
+        }
+    ]
+}

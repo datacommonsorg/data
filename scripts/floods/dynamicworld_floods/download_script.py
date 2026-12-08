@@ -19,7 +19,10 @@ water (`UMD/hansen/global_forest_change_2025_v1_13`), converts rasters into S2
 Level-13 monthly CSVs (`scripts/earthengine/raster_to_csv.py`), caches monthly
 rasters and completed annual SVObs in `gcs_folder/` to preserve prior years
 across February year rollovers, and publishes a deterministic S2 Level-13 CSV
-for `stat_var_processor.py` matching the production `Area_FloodEvent` schema.
+(`output/dynamic_world_flood_output.csv`) mapped directly by the static
+`dynamic_world_flood_output.tmcf` matching the production `Area_FloodEvent`
+schema, alongside `output/dynamic_world_flood_s2_places.mcf` for Spanner
+`genmcf` place-existence validation.
 """
 
 from concurrent import futures
@@ -33,7 +36,7 @@ import sys
 import tempfile
 import threading
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 from urllib.parse import urlparse
 
 from absl import app
@@ -58,6 +61,8 @@ _DW_COLLECTION_ID = 'GOOGLE/DYNAMICWORLD/V1'
 _DEFAULT_LAND_MASK_ASSET = 'UMD/hansen/global_forest_change_2025_v1_13'
 _DEFAULT_BOUNDS = '-60,-180,75,180'
 _DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
+_DEFAULT_OUTPUT_CSV = os.path.join(_SCRIPT_DIR, 'output',
+                                   'dynamic_world_flood_output.csv')
 _DEFAULT_PLACES_MCF = os.path.join(_SCRIPT_DIR, 'output',
                                    'dynamic_world_flood_s2_places.mcf')
 _DEFAULT_GCS_MOUNT_DIR = os.path.join(_SCRIPT_DIR, 'gcs_folder')
@@ -66,7 +71,6 @@ _DEFAULT_LEGACY_RASTER_GCS_PREFIX = (
 _LEGACY_RASTER_FILENAME_TEMPLATE = (
     'ee_image_dynamic_world-band_water-r_max-mask_land-s_1000-from_'
     '{month}-01-raster_csv.csv')
-_CONSOLIDATED_FILENAME = 'dynamic_world_flood_s2_svobs.csv'
 _S2_SVOBS_HEADER = [
     'observationAbout',
     'observationDate',
@@ -159,8 +163,10 @@ def _define_flags():
     )
     flags.DEFINE_string(
         'consolidated_csv',
-        _CONSOLIDATED_FILENAME,
-        'Filename inside --output_dir for the consolidated S2 SVObs CSV.',
+        _DEFAULT_OUTPUT_CSV,
+        'Output path for the consolidated S2 SVObs CSV mapped by '
+        'dynamic_world_flood_output.tmcf (relative paths resolve under '
+        '--output_dir).',
     )
     flags.DEFINE_string(
         'places_mcf',
@@ -674,7 +680,9 @@ def _consolidate_s2_svobs_csvs(
     raises ValueError on conflicting duplicates. When `places_mcf` is provided,
     also writes `S2CellLevel13` place nodes for all unique observed S2 cells.
     """
-    os.makedirs(os.path.dirname(output_csv), exist_ok=True)
+    out_dir = os.path.dirname(output_csv)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     seen_rows: Dict[Tuple[str, str, str], str] = {}
     rows_out: List[List[str]] = []
     duplicate_count = 0
@@ -720,12 +728,17 @@ def _consolidate_s2_svobs_csvs(
         )
 
     rows_out.sort(key=lambda r: (r[1], r[0], r[2]))
-    tmp_path = f'{output_csv}.tmp'
-    with open(tmp_path, 'w', encoding='utf-8', newline='') as fh:
-        writer = csv.writer(fh)
-        writer.writerow(_S2_SVOBS_HEADER)
-        writer.writerows(rows_out)
-    os.replace(tmp_path, output_csv)
+    tmp_path = f'{output_csv}.tmp.{os.getpid()}'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8', newline='') as fh:
+            writer = csv.writer(fh)
+            writer.writerow(_S2_SVOBS_HEADER)
+            writer.writerows(rows_out)
+        os.replace(tmp_path, output_csv)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
 
     if places_mcf and rows_out:
         place_count = _write_s2_places_mcf([k[0] for k in seen_rows],
@@ -846,8 +859,9 @@ def _resolve_effective_cache_dir(explicit_cache_dir: str) -> str:
 def _clean_local_intermediates(
     output_dir: str,
     places_mcf: str = '',
+    output_csv: str = '',
 ) -> None:
-    """Removes stale local intermediate directories and place MCF before a fresh run."""
+    """Removes stale local intermediates and output artifacts before a fresh run."""
     for subdir in ('geotiff', 'raster_csv', 'events'):
         path = os.path.join(output_dir, subdir)
         if os.path.isdir(path):
@@ -856,6 +870,9 @@ def _clean_local_intermediates(
     if places_mcf and os.path.isfile(places_mcf):
         logging.info('Cleaning stale S2 places MCF: %s', places_mcf)
         os.remove(places_mcf)
+    if output_csv and os.path.isfile(output_csv):
+        logging.info('Cleaning stale consolidated SVObs CSV: %s', output_csv)
+        os.remove(output_csv)
 
 
 def resolve_or_download_month_raster_csv(
@@ -960,36 +977,72 @@ def _persist_annual_s2_svobs(
     return dest
 
 
+def _extract_months_from_csv(csv_path: str) -> Set[str]:
+    """Returns the set of YYYY-MM observation months present in csv_path."""
+    if not csv_path or not os.path.exists(csv_path) or os.path.getsize(
+            csv_path) == 0:
+        return set()
+    months: Set[str] = set()
+    with open(csv_path, 'r', encoding='utf-8', newline='') as fh:
+        reader = csv.reader(fh)
+        header = next(reader, None)
+        if not header:
+            return set()
+        date_idx = None
+        for col_name in ('observationDate', 'date'):
+            if col_name in header:
+                date_idx = header.index(col_name)
+                break
+        if date_idx is None:
+            return set()
+        for row in reader:
+            if len(row) > date_idx:
+                month = row[date_idx].strip()[:7]
+                if len(month) == 7 and month[4] == '-':
+                    months.add(month)
+    return months
+
+
 def _collect_prior_year_s2_svobs_csvs(
     cache_dir: str,
     active_years: List[str],
 ) -> List[str]:
-    """Returns cached prior-year annual CSVs (or monthly raster CSV fallback)."""
+    """Returns cached prior-year annual CSVs plus any uncovered monthly raster CSVs.
+
+    Inspects the actual YYYY-MM months present in each annual_svobs CSV so a
+    partial annual snapshot (e.g., Jan-Nov if a January run failed after caching
+    December's raster CSV) does not shadow uncovered months in raster_csv/.
+    """
     if not cache_dir:
         return []
     active_set = set(active_years)
     carried: List[str] = []
-    covered_years = set(active_set)
+    covered_months: Set[str] = set()
     cache_annual_dir = os.path.join(cache_dir, 'annual_svobs')
     if os.path.isdir(cache_annual_dir):
         for path in sorted(
                 glob.glob(os.path.join(cache_annual_dir, 'dw_flood_s2_*.csv'))):
             basename = os.path.basename(path)
             year = basename.removeprefix('dw_flood_s2_').removesuffix('.csv')
-            if year and year not in active_set and _csv_has_data_rows(path):
-                carried.append(path)
-                covered_years.add(year)
+            if year and year not in active_set:
+                months = _extract_months_from_csv(path)
+                if months:
+                    carried.append(path)
+                    covered_months.update(months)
 
-    # Fall back to cached monthly raster CSVs for any prior year whose
-    # consolidated annual_svobs CSV has not been persisted yet.
+    # Include any prior-year cached monthly raster CSV whose month is not
+    # already covered by annual_svobs (handles both missing annual_svobs and
+    # partial annual snapshots such as a failed January rollover).
     cache_raster_dir = os.path.join(cache_dir, 'raster_csv')
     if os.path.isdir(cache_raster_dir):
         for path in sorted(
                 glob.glob(os.path.join(cache_raster_dir,
                                        'dw_flood_????-??.csv'))):
             basename = os.path.basename(path)
-            year = basename.removeprefix('dw_flood_')[:4]
-            if (year.isdigit() and year not in covered_years and
+            obs_month = basename.removeprefix('dw_flood_').removesuffix('.csv')
+            year = obs_month[:4]
+            if (year.isdigit() and year not in active_set and
+                    obs_month not in covered_months and
                     _csv_has_data_rows(path)):
                 carried.append(path)
     return carried
@@ -1001,7 +1054,9 @@ def main(_):
     start_date = _FLAGS.start_date or start_default
     end_date = _FLAGS.end_date or end_default
     output_dir = os.path.abspath(_FLAGS.output_dir)
-    consolidated_path = os.path.join(output_dir, _FLAGS.consolidated_csv)
+    consolidated_path = (os.path.abspath(_FLAGS.consolidated_csv)
+                         if os.path.isabs(_FLAGS.consolidated_csv) else
+                         os.path.join(output_dir, _FLAGS.consolidated_csv))
     places_mcf = os.path.abspath(_FLAGS.places_mcf) if _FLAGS.places_mcf else ''
     cache_dir = _resolve_effective_cache_dir(_FLAGS.cache_dir)
     use_global_cache = _FLAGS.use_gcs_cache and _is_default_global_bounds(
@@ -1010,7 +1065,11 @@ def main(_):
     month_ranges = iter_month_ranges(start_date, end_date)
     os.makedirs(output_dir, exist_ok=True)
     if not _FLAGS.skip_existing:
-        _clean_local_intermediates(output_dir, places_mcf=places_mcf)
+        _clean_local_intermediates(
+            output_dir,
+            places_mcf=places_mcf,
+            output_csv=consolidated_path,
+        )
     logging.info(
         'DynamicWorld_Floods download: start=%s, end=%s (%d months), '
         'bounds=%s, cache_dir=%s, use_gcs_cache=%s, skip_existing=%s, '

@@ -24,9 +24,9 @@ from unittest import mock
 import requests
 
 _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
-_STATVAR_IMPORTS_DIR = os.path.dirname(os.path.dirname(_TEST_DIR))
-_REPO_ROOT = os.path.dirname(_STATVAR_IMPORTS_DIR)
-for _path in (_STATVAR_IMPORTS_DIR, os.path.join(_REPO_ROOT, 'util')):
+_SCRIPTS_DIR = os.path.dirname(os.path.dirname(_TEST_DIR))
+_REPO_ROOT = os.path.dirname(_SCRIPTS_DIR)
+for _path in (_SCRIPTS_DIR, os.path.join(_REPO_ROOT, 'util')):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
@@ -475,13 +475,121 @@ class DownloadScriptTest(unittest.TestCase):
                 mcf_text.index('0x5b267cec00000000'),
             )
 
-            download_script._clean_local_intermediates(tmp_dir,
-                                                       places_mcf=places_mcf)
+            download_script._clean_local_intermediates(
+                tmp_dir,
+                places_mcf=places_mcf,
+                output_csv=out_csv,
+            )
             self.assertFalse(os.path.exists(places_mcf))
+            self.assertFalse(os.path.exists(out_csv))
 
             with self.assertRaises(ValueError):
                 download_script._write_s2_places_mcf(['dcid:s2CellId/not_hex'],
                                                      places_mcf)
+
+    def test_partial_annual_svobs_does_not_shadow_uncovered_raster_month(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            cache_dir = os.path.join(tmp_dir, 'gcs_cache')
+            annual_dir = os.path.join(cache_dir, 'annual_svobs')
+            raster_dir = os.path.join(cache_dir, 'raster_csv')
+            os.makedirs(annual_dir, exist_ok=True)
+            os.makedirs(raster_dir, exist_ok=True)
+
+            annual_2026 = os.path.join(annual_dir, 'dw_flood_s2_2026.csv')
+            with open(annual_2026, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow([
+                    'observationAbout',
+                    'observationDate',
+                    'observationPeriod',
+                    'area',
+                ])
+                w.writerow([
+                    'dcid:s2CellId/0x5b267c8c00000000', '2026-01', 'P1M', '0.5'
+                ])
+                w.writerow([
+                    'dcid:s2CellId/0x5b267c8c00000000', '2026-11', 'P1M', '0.6'
+                ])
+
+            raster_jan = os.path.join(raster_dir, 'dw_flood_2026-01.csv')
+            with open(raster_jan, 'w', encoding='utf-8') as fh:
+                fh.write(
+                    'area,date,s2CellId\n0.5,2026-01,dcid:s2CellId/0x5b267c8c00000000\n'
+                )
+
+            raster_dec = os.path.join(raster_dir, 'dw_flood_2026-12.csv')
+            with open(raster_dec, 'w', encoding='utf-8') as fh:
+                fh.write(
+                    'area,date,s2CellId\n0.8,2026-12,dcid:s2CellId/0x5b267cec00000000\n'
+                )
+
+            collected = download_script._collect_prior_year_s2_svobs_csvs(
+                cache_dir, ['2027'])
+            self.assertEqual(collected, [annual_2026, raster_dec])
+
+            out_csv = os.path.join(tmp_dir, 'consolidated.csv')
+            count = download_script._consolidate_s2_svobs_csvs(
+                collected, out_csv)
+            self.assertEqual(count, 3)
+
+    def test_consolidate_s2_svobs_csvs_cleans_up_pid_temp_file_on_error(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raster_csv = os.path.join(tmp_dir, 'dw_flood_2026-10.csv')
+            out_csv = os.path.join(tmp_dir, 'dynamic_world_flood_output.csv')
+            with open(raster_csv, 'w', encoding='utf-8') as fh:
+                fh.write(
+                    'area,date,s2CellId\n0.214031,2026-10,dcid:s2CellId/0x5b267c8c00000000\n'
+                )
+
+            with mock.patch.object(
+                    download_script.os,
+                    'replace',
+                    side_effect=OSError('simulated replace error'),
+            ):
+                with self.assertRaises(OSError):
+                    download_script._consolidate_s2_svobs_csvs([raster_csv],
+                                                               out_csv)
+
+            leftover = [f for f in os.listdir(tmp_dir) if '.tmp.' in f]
+            self.assertEqual(leftover, [])
+            self.assertFalse(os.path.exists(out_csv))
+
+    def test_static_tmcf_and_test_data_fixture_parity(self):
+        self.assertTrue(
+            download_script._DEFAULT_OUTPUT_CSV.endswith(
+                os.path.join('output', 'dynamic_world_flood_output.csv')))
+        tmcf_path = os.path.join(_TEST_DIR, 'dynamic_world_flood_output.tmcf')
+        with open(tmcf_path, 'r', encoding='utf-8') as fh:
+            tmcf_text = fh.read()
+        self.assertIn('Node: E:dynamic_world_flood_output->E0', tmcf_text)
+        self.assertIn('variableMeasured: dcs:Area_FloodEvent', tmcf_text)
+        self.assertIn('unit: dcs:SquareKilometer', tmcf_text)
+        self.assertIn('measurementMethod: dcs:DataCommonsAggregate', tmcf_text)
+        for col in download_script._S2_SVOBS_HEADER:
+            self.assertIn(f'C:dynamic_world_flood_output->{col}', tmcf_text)
+
+        sample_csv = os.path.join(_TEST_DIR, 'test_data',
+                                  'sample_raster_2026_10.csv')
+        expected_csv = os.path.join(_TEST_DIR, 'test_data',
+                                    'expected_output.csv')
+        expected_mcf = os.path.join(_TEST_DIR, 'test_data',
+                                    'expected_places.mcf')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_csv = os.path.join(tmp_dir, 'dynamic_world_flood_output.csv')
+            out_mcf = os.path.join(tmp_dir, 'dynamic_world_flood_s2_places.mcf')
+            count = download_script._consolidate_s2_svobs_csvs(
+                [sample_csv], out_csv, places_mcf=out_mcf)
+            self.assertEqual(count, 3)
+            with open(out_csv, 'r',
+                      encoding='utf-8') as got, open(expected_csv,
+                                                     'r',
+                                                     encoding='utf-8') as want:
+                self.assertEqual(got.read(), want.read())
+            with open(out_mcf, 'r',
+                      encoding='utf-8') as got, open(expected_mcf,
+                                                     'r',
+                                                     encoding='utf-8') as want:
+                self.assertEqual(got.read(), want.read())
 
 
 if __name__ == '__main__':
