@@ -107,10 +107,10 @@ repository contracts and instructions take precedence.
 ### Preprocessing
 
 - [rule-svp-no-preprocess] Do every step that `stat_var_processor` supports in
-  the PV map and config rather than in a preprocessing script: the steps in
-  [Advanced processing](../../../../tools/statvar_importer/docs/advanced_processing.md),
-  and reading Excel and JSON ([rule-statvar-imports-dir]) files passed to
-  `--input_data`.
+  the PV map and config rather than in a preprocessing script. Supported steps
+  include those in
+  [Advanced processing](../../../../tools/statvar_importer/docs/advanced_processing.md)
+  and reading Excel and JSON files passed to `--input_data`.
 - When the processor cannot do a step, require a comment in the script naming
   the step and the reason.
 
