@@ -23,6 +23,7 @@ import types
 import unittest
 from unittest import mock
 import zipfile
+import zlib
 
 from bs4 import BeautifulSoup
 import openpyxl
@@ -84,6 +85,7 @@ def _make_valid_xlsx_bytes() -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr('[Content_Types].xml', '<Types/>')
+        zf.writestr('xl/workbook.xml', '<workbook/>')
     return buf.getvalue()
 
 
@@ -566,7 +568,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         ), mock.patch.object(
                 rbi_sdp_download,
                 '_read_completed_download',
-                return_value=fake_pdf,
+                return_value=('/tmp/test.pdf', fake_pdf),
         ):
             result = rbi_sdp_download._fetch_via_selenium(  # pylint: disable=protected-access
                 target_url,
@@ -891,7 +893,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             os.remove(crdownload_path)
             self.assertEqual(
                 rbi_sdp_download._read_completed_download(tmpdir),  # pylint: disable=protected-access
-                _make_valid_pdf_bytes(),
+                (final_path, _make_valid_pdf_bytes()),
             )
 
     def test_validate_excel_and_pdf_reject_truncated_payloads(self):
@@ -925,7 +927,10 @@ class RbiSdpDownloadTest(unittest.TestCase):
         ), mock.patch.object(
                 rbi_sdp_download,
                 '_read_completed_download',
-                side_effect=[b'<html>challenge</html>', valid_pdf],
+                side_effect=[
+                    ('/tmp/challenge.html', b'<html>challenge</html>'),
+                    ('/tmp/handbook.pdf', valid_pdf),
+                ],
         ), mock.patch.object(
                 rbi_sdp_download.time,
                 'monotonic',
@@ -1136,12 +1141,12 @@ class RbiSdpDownloadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             pdf_path = os.path.join(tmpdir, 'sample.pdf')
             with open(pdf_path, 'wb') as f:
-                f.write(
-                    b'%PDF-1.4\n1 0 obj << /Type /Pages /Count 3 >> endobj\n'
-                    b'%%EOF\n')
-            with mock.patch.object(rbi_sdp_download.shutil,
-                                   'which',
-                                   return_value=None):
+                f.write(_make_valid_pdf_bytes())
+            fake_reader = mock.MagicMock()
+            fake_reader.pages = [object(), object(), object()]
+            fake_pypdf = types.SimpleNamespace(PdfReader=mock.MagicMock(
+                return_value=fake_reader))
+            with mock.patch.dict(sys.modules, {'pypdf': fake_pypdf}):
                 self.assertEqual(rbi_sdp_download._get_pdf_page_count(pdf_path),
                                  3)  # pylint: disable=protected-access
 
@@ -1411,6 +1416,219 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 'https://www.rbi.org.in/Scripts/AnnualPublications.aspx'),
             'https://rbidocs.rbi.org.in/PDFs/0HSIS30112026_FULL.PDF',
         )
+
+    def test_validate_excel_rejects_non_xlsx_zip_and_zlib_error(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr('error.txt', 'not an xlsx workbook')
+        with self.assertRaisesRegex(RuntimeError, 'missing required XLSX'):
+            rbi_sdp_download._validate_excel_bytes(  # pylint: disable=protected-access
+                buf.getvalue(), 'https://rbidocs.rbi.org.in/table.xlsx')
+
+        valid_xlsx = _make_valid_xlsx_bytes()
+        with mock.patch.object(
+                zipfile.ZipFile,
+                'testzip',
+                side_effect=zlib.error('corrupt deflate stream'),
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'Corrupt or truncated'):
+                rbi_sdp_download._validate_excel_bytes(  # pylint: disable=protected-access
+                    valid_xlsx, 'https://rbidocs.rbi.org.in/table.xlsx')
+
+    def test_fetch_via_selenium_skips_renav_while_downloading_and_retries_cookies(
+            self):
+        valid_pdf = _make_valid_pdf_bytes(b'1.5 delayed-cookie-pdf')
+        mock_driver = mock.MagicMock()
+        # Cookies empty at t=11s, available at t=13s.
+        mock_driver.get_cookies.side_effect = [
+            [],
+            [{
+                'name': 'waf',
+                'value': 'ok'
+            }],
+        ]
+        mock_driver.execute_script.return_value = 'Mozilla/5.0 Test'
+        fake_webdriver = types.SimpleNamespace(
+            ChromeOptions=mock.MagicMock,
+            ChromeService=mock.MagicMock,
+            Chrome=mock.MagicMock(return_value=mock_driver),
+        )
+        fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver)
+        # Step 1: in-progress at t=16s (skip cookie + skip re-nav).
+        # Step 2: no download at t=17s, cookies empty (do NOT disable cookies).
+        # Step 3: no download at t=18s, cookies arrive -> cookie fetch succeeds.
+        time_values = iter([100.0, 116.0, 116.0, 117.0, 117.0, 118.0, 118.0])
+        with mock.patch.dict(
+                sys.modules,
+            {
+                'selenium': fake_selenium,
+                'selenium.webdriver': fake_webdriver
+            },
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_read_completed_download',
+                return_value=None,
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_has_in_progress_download',
+                side_effect=[True, False, False],
+        ), mock.patch.object(
+                rbi_sdp_download,
+                '_fetch_via_curl_cffi',
+                return_value=valid_pdf,
+        ) as mock_cffi, mock.patch.object(
+                rbi_sdp_download.time,
+                'monotonic',
+                side_effect=lambda: next(time_values),
+        ), mock.patch.object(rbi_sdp_download.time, 'sleep'):
+            result = rbi_sdp_download._fetch_via_selenium(  # pylint: disable=protected-access
+                'https://rbidocs.rbi.org.in/handbook.pdf',
+                referer='https://www.rbi.org.in/',
+                validator=rbi_sdp_download._validate_pdf_bytes,  # pylint: disable=protected-access
+                timeout_secs=60,
+            )
+        self.assertEqual(result, valid_pdf)
+        mock_cffi.assert_called_once()
+        # Only initial get + 1 re-nav (at step 2 when download was not active).
+        self.assertEqual(mock_driver.get.call_count, 2)
+
+    def test_parse_toc_sdp_tables_raises_on_unresolved_pending_table(self):
+        toc_before_next_table = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita Net State Domestic Product'),
+                _row('20 Gross State Domestic Product 2011-12 2025-26 67'),
+            ]
+        }]
+        with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
+            rbi_sdp_download.parse_toc_sdp_tables(toc_before_next_table)
+
+        toc_before_section = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita Net State Domestic Product'),
+                _row('AGRICULTURE AND ALLIED'),
+            ]
+        }]
+        with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
+            rbi_sdp_download.parse_toc_sdp_tables(toc_before_section)
+
+        toc_at_eof = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita Net State Domestic Product'),
+            ]
+        }]
+        with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
+            rbi_sdp_download.parse_toc_sdp_tables(toc_at_eof)
+
+    def test_parse_toc_sdp_tables_rejects_year_leading_lines_and_after_wrap(
+            self):
+        toc_pages = [{
+            'data': [
+                _row('CONTENTS'),
+                _row('STATE DOMESTIC PRODUCT'),
+                _row('19 Per Capita NSDP 2011-12 2025-26 65'),
+                _row('2011 Base Year Revision Note 70'),
+                _row('20 GSDP 2011-12 2025-26 67'),
+                _row('AGRICULTURE AND ALLIED'),
+                _row('2011 Base Year Revision Note 133'),
+                _row('21 Land Use'),
+                _row('22 Revision Note 2024'),
+                _row('2024-25 69'),
+            ]
+        }]
+        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(toc_pages)
+        self.assertEqual(tables, [(19, 65), (20, 67)])
+        self.assertEqual(next_page, 69)
+
+    def test_parse_split_body_rows_footer_lookahead_3line_and_word_boundary(
+            self):
+        # 1. Trailing continuation followed by '(Continued)' and page number.
+        split_with_footer = [
+            [_cell('TABLE 30:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2011-12 2012-13')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell(''), _cell('26,565 27,265')],
+            [_cell('Islands'), _cell('')],
+            [_cell(''), _cell('(Continued)')],
+            [_cell(''), _cell('87')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_with_footer, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(rows,
+                         [('Andaman & Nicobar Islands', ['26,565', '27,265'])])
+
+        # 2. 3-line wrapped state followed by single-line state.
+        split_3line = [
+            [_cell('TABLE 30:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2011-12 2012-13')],
+            [_cell('Dadra &'), _cell('')],
+            [_cell('Nagar Haveli'), _cell('')],
+            [_cell(''), _cell('12,345 13,456')],
+            [_cell('& Diu'), _cell('')],
+            [_cell('Goa'), _cell('512 612')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_3line, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Dadra & Nagar Haveli & Diu', ['12,345', '13,456']),
+                ('Goa', ['512', '612']),
+            ],
+        )
+
+        # 3. Word-boundary check: 'Island' ending in 'and' stays attached.
+        split_island = [
+            [_cell('TABLE 30:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2011-12 2012-13')],
+            [_cell('Andaman & Nicobar'), _cell('')],
+            [_cell(''), _cell('26,565 27,265')],
+            [_cell('Island'), _cell('')],
+            [_cell('Goa'), _cell('512 612')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_island, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar Island', ['26,565', '27,265']),
+                ('Goa', ['512', '612']),
+            ],
+        )
+
+        # 4. 1-year-column terminal page number after wrapped state does not
+        # fabricate a fake value row.
+        split_1col_terminal_footer = [
+            [_cell('TABLE 32:'),
+             _cell('GROSS STATE VALUE ADDED')],
+            [_cell('State/Union Territory'),
+             _cell('')],
+            [_cell(''), _cell('2026-27')],
+            [_cell('Goa'), _cell('512')],
+            [_cell('Islands'), _cell('')],
+            [_cell(''), _cell('80')],
+        ]
+        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+            split_1col_terminal_footer, ['2026-27'])
+        self.assertEqual(rows, [('Goa', ['512'])])
+        self.assertEqual(unparsed, [('Islands', '')])
 
 
 if __name__ == '__main__':

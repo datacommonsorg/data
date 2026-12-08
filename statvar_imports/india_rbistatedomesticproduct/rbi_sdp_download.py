@@ -39,6 +39,7 @@ from typing import Any
 from urllib.parse import urljoin
 from urllib.parse import urlparse
 import zipfile
+import zlib
 
 from absl import app
 from absl import flags
@@ -76,6 +77,8 @@ TOC_END_PAGE_RE = re.compile(r'(?:^|\s)(\d{1,4})$')
 CONTINUATION_SUFFIX_RE = re.compile(r'\s*\((?:Contd\.|Concld\.|Continued)\)',
                                     re.IGNORECASE)
 SECTION_HEADING_RE = re.compile(r'^[A-Z][A-Z\s&/-]{4,}$')
+TRAILING_CONJUNCTION_RE = re.compile(r'(?:[&,-]|\band)\s*$', re.IGNORECASE)
+REQUIRED_XLSX_ZIP_MEMBERS = ('[Content_Types].xml', 'xl/workbook.xml')
 
 FOOTER_PREFIXES = (
     'Note',
@@ -404,7 +407,7 @@ def find_handbook_pdf_url(soup: BeautifulSoup, base_url: str) -> str | None:
 
 
 def _validate_excel_bytes(content: bytes, url: str) -> None:
-    """Verifies downloaded bytes are a valid, complete XLSX (ZIP) archive."""
+    """Verifies downloaded bytes are a valid, complete XLSX (ZIP) workbook."""
     if not content:
         raise RuntimeError(f'Empty Excel file downloaded from {url}')
     if content.startswith(XLS_OLE_SIGNATURE):
@@ -416,8 +419,18 @@ def _validate_excel_bytes(content: bytes, url: str) -> None:
             f'Invalid Excel file signature from {url}: got {snippet!r}')
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            names = set(archive.namelist())
+            missing_members = [
+                member for member in REQUIRED_XLSX_ZIP_MEMBERS
+                if member not in names
+            ]
+            if missing_members:
+                raise RuntimeError(
+                    f'ZIP downloaded from {url} is missing required XLSX '
+                    f'entries: {missing_members}')
             bad_member = archive.testzip()
-    except zipfile.BadZipFile as exc:
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error, EOFError,
+            NotImplementedError) as exc:
         raise RuntimeError(
             f'Corrupt or truncated Excel ZIP downloaded from {url}: {exc}'
         ) from exc
@@ -476,8 +489,14 @@ def _is_in_progress_download(filename: str) -> bool:
         IN_PROGRESS_DOWNLOAD_SUFFIXES)
 
 
-def _read_completed_download(download_dir: str) -> bytes | None:
-    """Returns bytes of a completed file in download_dir if no download is active."""
+def _has_in_progress_download(download_dir: str) -> bool:
+    """Returns True if any Chromium download is still staging in download_dir."""
+    return any(
+        _is_in_progress_download(name) for name in os.listdir(download_dir))
+
+
+def _read_completed_download(download_dir: str) -> tuple[str, bytes] | None:
+    """Returns (path, bytes) of a completed file if no download is active."""
     entries = sorted(os.listdir(download_dir))
     if any(_is_in_progress_download(name) for name in entries):
         return None
@@ -485,7 +504,7 @@ def _read_completed_download(download_dir: str) -> bytes | None:
         path = os.path.join(download_dir, name)
         if os.path.isfile(path) and os.path.getsize(path) > 0:
             with open(path, 'rb') as downloaded:
-                return downloaded.read()
+                return path, downloaded.read()
     return None
 
 
@@ -557,8 +576,9 @@ def _fetch_via_selenium(
             tried_cookie_fetch = False
 
             while time.monotonic() < deadline:
-                content = _read_completed_download(tmp_dl_dir)
-                if content is not None:
+                download_result = _read_completed_download(tmp_dl_dir)
+                if download_result is not None:
+                    downloaded_path, content = download_result
                     try:
                         validator(content, url)
                     except (ValueError, PermanentHttpError):
@@ -566,15 +586,15 @@ def _fetch_via_selenium(
                     except RuntimeError as exc:
                         logging.warning(
                             'Headless Chromium downloaded invalid/incomplete '
-                            'payload for %s: %s; clearing staging dir and '
+                            'payload for %s: %s; removing rejected file and '
                             'continuing wait.',
                             url,
                             exc,
                         )
-                        for entry in os.listdir(tmp_dl_dir):
-                            entry_path = os.path.join(tmp_dl_dir, entry)
-                            if os.path.isfile(entry_path):
-                                os.remove(entry_path)
+                        try:
+                            os.remove(downloaded_path)
+                        except FileNotFoundError:
+                            pass
                     else:
                         logging.info(
                             'Headless Chromium downloaded %s (%d bytes)',
@@ -584,14 +604,16 @@ def _fetch_via_selenium(
                         return content
 
                 elapsed = time.monotonic() - start_time
-                if elapsed >= 10 and not tried_cookie_fetch:
-                    tried_cookie_fetch = True
+                download_in_progress = _has_in_progress_download(tmp_dl_dir)
+                if (elapsed >= 10 and not tried_cookie_fetch and
+                        not download_in_progress):
                     cookies = {
                         c['name']: c['value']
                         for c in driver.get_cookies()
                         if 'name' in c and 'value' in c
                     }
                     if cookies:
+                        tried_cookie_fetch = True
                         try:
                             ua = driver.execute_script(
                                 'return navigator.userAgent;')
@@ -618,7 +640,8 @@ def _fetch_via_selenium(
                                 exc,
                             )
 
-                if elapsed >= 15 and not retried_nav:
+                if (elapsed >= 15 and not retried_nav and
+                        not download_in_progress):
                     retried_nav = True
                     logging.info(
                         'Re-navigating headless Chromium to %s after '
@@ -728,6 +751,15 @@ def _flatten_page_rows(page_data: list[list[dict[str, Any]]]) -> list[str]:
     return lines
 
 
+def _is_valid_toc_table_num(table_num: int, prev_table_num: int | None) -> bool:
+    """Validates a TOC table number against year bounds and monotonic order."""
+    if not 1 <= table_num < 1900:
+        return False
+    if prev_table_num is not None:
+        return prev_table_num < table_num <= prev_table_num + 5
+    return True
+
+
 def _extract_toc_page_number(line: str, min_page: int = 1) -> int | None:
     """Extracts a trailing TOC printed page number, rejecting 4-digit years."""
     end_match = TOC_END_PAGE_RE.search(line)
@@ -779,19 +811,24 @@ def parse_toc_sdp_tables(
                         not any(w in upper for w in TOC_NON_SECTION_WORDS)):
                     if SDP_SECTION_KEYWORD in upper:
                         continue
-                    pending_table_num = None
+                    if pending_table_num is not None:
+                        raise RuntimeError(
+                            f'Unresolved TOC entry for SDP Table '
+                            f'{pending_table_num} before section heading '
+                            f'{line!r}.')
                     state = 'AFTER'
                     continue
+                prev_tnum = sdp_tables[-1][0] if sdp_tables else None
                 min_page = (sdp_tables[-1][1] + 1) if sdp_tables else 1
                 if pending_table_num is not None:
                     match = TOC_ENTRY_RE.match(line)
-                    if (match and (pending_table_num < int(match.group(1)) <=
-                                   pending_table_num + 5) and
+                    if (match and _is_valid_toc_table_num(
+                            int(match.group(1)), pending_table_num) and
                             min_page <= int(match.group(2)) < 1900):
-                        sdp_tables.append(
-                            (int(match.group(1)), int(match.group(2))))
-                        pending_table_num = None
-                        continue
+                        raise RuntimeError(
+                            f'Unresolved TOC entry for SDP Table '
+                            f'{pending_table_num} before Table '
+                            f'{match.group(1)} ({line!r}).')
                     page_num = _extract_toc_page_number(line, min_page=min_page)
                     if page_num is not None:
                         sdp_tables.append((pending_table_num, page_num))
@@ -799,20 +836,25 @@ def parse_toc_sdp_tables(
                         continue
                     continue
                 match = TOC_ENTRY_RE.match(line)
-                if match and min_page <= int(match.group(2)) < 1900:
+                if (match and _is_valid_toc_table_num(int(match.group(1)),
+                                                      prev_tnum) and
+                        min_page <= int(match.group(2)) < 1900):
                     sdp_tables.append(
                         (int(match.group(1)), int(match.group(2))))
                     pending_table_num = None
                     continue
                 start_match = TOC_START_ONLY_RE.match(line)
-                if start_match:
+                if start_match and _is_valid_toc_table_num(
+                        int(start_match.group(1)), prev_tnum):
                     pending_table_num = int(start_match.group(1))
             elif state == 'AFTER':
+                prev_tnum = sdp_tables[-1][0] if sdp_tables else None
                 min_after_page = (sdp_tables[-1][1] + 1) if sdp_tables else 1
                 if pending_table_num is not None:
                     match = TOC_ENTRY_RE.match(line)
-                    if (match and (pending_table_num < int(match.group(1)) <=
-                                   pending_table_num + 5)):
+                    if (match and _is_valid_toc_table_num(
+                            int(match.group(1)), pending_table_num) and
+                            min_after_page <= int(match.group(2)) < 1900):
                         return sdp_tables, None
                     page_num = _extract_toc_page_number(line,
                                                         min_page=min_after_page)
@@ -821,12 +863,20 @@ def parse_toc_sdp_tables(
                         return sdp_tables, next_section_page
                     continue
                 match = TOC_ENTRY_RE.match(line)
-                if match and min_after_page <= int(match.group(2)) < 1900:
+                if (match and _is_valid_toc_table_num(int(match.group(1)),
+                                                      prev_tnum) and
+                        min_after_page <= int(match.group(2)) < 1900):
                     next_section_page = int(match.group(2))
                     return sdp_tables, next_section_page
                 start_match = TOC_START_ONLY_RE.match(line)
-                if start_match:
+                if start_match and _is_valid_toc_table_num(
+                        int(start_match.group(1)), prev_tnum):
                     pending_table_num = int(start_match.group(1))
+
+    if state == 'IN_SDP' and pending_table_num is not None:
+        raise RuntimeError(
+            f'Unresolved TOC entry for SDP Table {pending_table_num}: '
+            f'missing printed start page before end of TOC.')
 
     return sdp_tables, next_section_page
 
@@ -941,6 +991,34 @@ def compute_split_x(
     return 160.0
 
 
+def _is_data_values_str(text: str, expected_count: int) -> bool:
+    """Returns True if text contains exactly expected_count valid data values."""
+    tokens = text.split()
+    return len(tokens) == expected_count and all(
+        VAL_RE.match(v) for v in tokens)
+
+
+def _next_row_starts_wrapped_state(
+    body: Sequence[tuple[str, str, str]],
+    body_fulls: Sequence[str],
+    cand_idx: int,
+    expected_count: int,
+) -> bool:
+    """Returns True if body[cand_idx] begins the next wrapped state row."""
+    if cand_idx + 1 >= len(body):
+        return False
+    after_left, after_right, after_full = body[cand_idx + 1]
+    if (after_full.startswith(FOOTER_PREFIXES) or
+            _is_trailing_page_number_line(body_fulls, cand_idx + 1)):
+        return False
+    if not _is_data_values_str(after_right, expected_count):
+        return False
+    if not after_left:
+        return True
+    return (after_left[0].islower() or after_left.startswith(('&', '(', '-')) or
+            bool(TRAILING_CONJUNCTION_RE.search(body[cand_idx][0])))
+
+
 def parse_split_body_rows(
     split_page_data: list[list[dict[str, Any]]],
     expected_years: Sequence[str],
@@ -993,22 +1071,16 @@ def parse_split_body_rows(
                             re.fullmatch(r'\d+', cand_full)):
                         break
                     if cand_left and not cand_right:
-                        if (name_parts and idx + 1 < len(body) and
-                                bool(body[idx + 1][1])):
-                            after_left = body[idx + 1][0]
-                            if (not after_left or after_left[0].islower() or
-                                    after_left.startswith(('&', '(', '-')) or
-                                    cand_left.rstrip().endswith(
-                                        ('&', 'and', '-', ','))):
-                                break
+                        if (name_parts and _next_row_starts_wrapped_state(
+                                body, body_fulls, idx, len(expected_list))):
+                            break
                         name_parts.append(cand_left)
                         idx += 1
                     else:
                         break
                 state = ' '.join(name_parts)
                 val_tokens = vals_str.split()
-                if state and len(val_tokens) == len(expected_list) and all(
-                        VAL_RE.match(v) for v in val_tokens):
+                if state and _is_data_values_str(vals_str, len(expected_list)):
                     rows.append((state, val_tokens))
                 else:
                     unparsed.append((state, vals_str))
@@ -1025,7 +1097,8 @@ def parse_split_body_rows(
                 next_left, next_right, next_full = body[idx]
                 if (next_full.startswith(FOOTER_PREFIXES) or
                     (re.fullmatch(r'\d+', next_full) and
-                     (len(expected_list) > 1 or bool(vals_str)))):
+                     (len(expected_list) > 1 or bool(vals_str) or
+                      _is_trailing_page_number_line(body_fulls, idx)))):
                     break
                 if next_right and not vals_str:
                     vals_str = next_right
@@ -1039,19 +1112,8 @@ def parse_split_body_rows(
                             not body[idx][1] and
                             not body[idx][2].startswith(FOOTER_PREFIXES) and
                             not re.fullmatch(r'\d+', body[idx][2])):
-                        next_starts_wrapped_state = False
-                        if idx + 1 < len(body):
-                            after_left, after_right, _ = body[idx + 1]
-                            if bool(after_right):
-                                if not after_left:
-                                    next_starts_wrapped_state = True
-                                elif (after_left[0].islower() or
-                                      after_left.startswith(('&', '(', '-')) or
-                                      body[idx][0].rstrip().endswith(
-                                          ('&', 'and', '-', ',')) or
-                                      len(name_parts) >= 2):
-                                    next_starts_wrapped_state = True
-                        if not next_starts_wrapped_state:
+                        if not _next_row_starts_wrapped_state(
+                                body, body_fulls, idx, len(expected_list)):
                             name_parts.append(body[idx][0])
                             idx += 1
                     break
@@ -1062,15 +1124,13 @@ def parse_split_body_rows(
                     break
             state = ' '.join(name_parts)
             val_tokens = vals_str.split()
-            if len(val_tokens) == len(expected_list) and all(
-                    VAL_RE.match(v) for v in val_tokens):
+            if _is_data_values_str(vals_str, len(expected_list)):
                 rows.append((state, val_tokens))
             else:
                 unparsed.append((state, vals_str))
         else:
             val_tokens = right.split()
-            if left and len(val_tokens) == len(expected_list) and all(
-                    VAL_RE.match(v) for v in val_tokens):
+            if left and _is_data_values_str(right, len(expected_list)):
                 rows.append((left, val_tokens))
             else:
                 unparsed.append((left, right))
@@ -1133,9 +1193,19 @@ def write_table_xlsx(
 
 
 def _get_pdf_page_count(pdf_path: str) -> int | None:
-    """Returns total page count of pdf_path, or None if unavailable."""
+    """Returns total page count of pdf_path via pypdf or pdfinfo, or None."""
     if not os.path.isfile(pdf_path):
         return None
+    try:
+        import pypdf
+
+        reader = pypdf.PdfReader(pdf_path)
+        return len(reader.pages)
+    except ImportError:
+        pass
+    except Exception as exc:  # pylint: disable=broad-except
+        logging.warning('pypdf failed to read page count for %s: %s', pdf_path,
+                        exc)
     pdfinfo_bin = shutil.which('pdfinfo')
     if pdfinfo_bin:
         try:
@@ -1151,22 +1221,7 @@ def _get_pdf_page_count(pdf_path: str) -> int | None:
                 return int(match.group(1))
         except (OSError, subprocess.SubprocessError) as exc:
             logging.warning('pdfinfo failed for %s: %s', pdf_path, exc)
-    try:
-        with open(pdf_path, 'rb') as pdf_file:
-            data = pdf_file.read()
-    except OSError:
-        return None
-    counts = [
-        int(m.group(1)) for m in re.finditer(
-            rb'/Type\s*/Pages\b[^>]{0,512}?/Count\s+(\d+)', data, re.DOTALL)
-    ]
-    counts.extend(
-        int(m.group(1)) for m in re.finditer(
-            rb'/Count\s+(\d+)[^>]{0,512}?/Type\s*/Pages\b', data, re.DOTALL))
-    if counts:
-        return max(counts)
-    page_objs = re.findall(rb'/Type\s*/Page\b(?!s)', data)
-    return len(page_objs) if page_objs else None
+    return None
 
 
 def _find_pdf_page_offset(
