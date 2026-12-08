@@ -382,8 +382,8 @@ def _process_nationals_1990_1999(ip_file: str) -> pd.DataFrame:
         "Count_Person_Female"
     ]
     data_df.columns = df_cols
-    data_df = data_df[(data_df["Age"] == "All Age")
-                      & (data_df["Year"].str.startswith("July"))].reset_index(
+    data_df = data_df[(data_df["Age"] == "All Age") &
+                      (data_df["Year"].str.startswith("July"))].reset_index(
                           drop=True)
     data_df["Year"] = data_df["Year"].str.replace("July 1, ", "")
     data_df = data_df.drop(
@@ -884,8 +884,7 @@ def _process_city_1990_1999(file_path: str) -> pd.DataFrame:
                         data[1] = "06000"
                     loc = "geoId/" + f"{int(data[0]):02d}" \
                                    + f"{int(data[1]):05d}"
-                    for year, val in dict(zip(cols,
-                                              data[-len(cols):])).items():
+                    for year, val in dict(zip(cols, data[-len(cols):])).items():
                         outfile.write(f"{year},{loc},{val}\n")
         data_df = pd.read_csv("out.csv", header=0)
         os.remove("out.csv")
@@ -1071,7 +1070,7 @@ def process(input_path, cleaned_csv_file_path: str, mcf_file_path: str,
                 county_df = _process_counties(file)
                 data_df = pd.concat([nat_df, county_df])
             elif file_name in ["e7079co.txt", "99c8_00.txt"
-                               ] or "co-est" in file_name:
+                              ] or "co-est" in file_name:
                 data_df = _process_counties(file)
             elif file_name in [
                     'su-99-7_us.txt', "sub-est2010-alt.csv",
@@ -1109,8 +1108,8 @@ def process(input_path, cleaned_csv_file_path: str, mcf_file_path: str,
     )
     final_df = final_df.dropna(subset=["Count_Person"])
     final_df["Count_Person"] = final_df["Count_Person"].round().astype("int64")
-    final_df[["Year", "Location",
-              "Count_Person"]].to_csv(cleaned_csv_file_path, index=False)
+    final_df[["Year", "Location", "Count_Person"]].to_csv(cleaned_csv_file_path,
+                                                          index=False)
     _generate_mcf(mcf_file_path)
     _generate_tmcf(tmcf_file_path)
 
@@ -1168,8 +1167,7 @@ def add_future_year_urls():
                             {"download_path": url_to_check})
                         found = True
                         break
-                except (requests.RequestException,
-                        TransientDownloadError) as e:
+                except (requests.RequestException, TransientDownloadError) as e:
                     logging.error(f"URL is not accessible {url_to_check}: {e}")
             if not found:
                 fallback_url = url.format(YEAR=baseline_year)
@@ -1251,8 +1249,7 @@ def main(_):
     # Defining Output file names
     data_file_path = os.path.join(_MODULE_DIR, OUTPUT_DIR)
     os.makedirs(data_file_path, exist_ok=True)
-    cleaned_csv_path = os.path.join(data_file_path,
-                                    "usa_annual_population.csv")
+    cleaned_csv_path = os.path.join(data_file_path, "usa_annual_population.csv")
     mcf_path = os.path.join(data_file_path, "usa_annual_population.mcf")
     tmcf_path = os.path.join(data_file_path, "usa_annual_population.tmcf")
 

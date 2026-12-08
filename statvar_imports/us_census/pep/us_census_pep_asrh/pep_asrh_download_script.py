@@ -23,8 +23,7 @@ from absl import logging
 import requests
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-_SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR,
-                                            '../../../../scripts'))
+_SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../../scripts'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
@@ -57,15 +56,15 @@ def _define_flags() -> None:
 
 
 _URLS_TO_SCAN = {
-    "national":
-    ("https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/national/asrh/nc-est{YEAR}-alldata-r-file{i}.csv"
-     ),
-    "county":
-    ("https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/counties/asrh/cc-est{YEAR}-alldata.csv"
-     ),
-    "state":
-    ("https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/state/asrh/sc-est{YEAR}-alldata6.csv"
-     ),
+    "national": (
+        "https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/national/asrh/nc-est{YEAR}-alldata-r-file{i}.csv"
+    ),
+    "county": (
+        "https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/counties/asrh/cc-est{YEAR}-alldata.csv"
+    ),
+    "state": (
+        "https://www2.census.gov/programs-surveys/popest/datasets/{URL_PATH_BASE_YEAR}-{YEAR}/state/asrh/sc-est{YEAR}-alldata6.csv"
+    ),
 }
 
 
@@ -162,8 +161,7 @@ def download_files(files_to_download_dict: dict, download_base_path: str,
                 output_file_path,
             )
             logging.info(
-                f"File downloaded successfully and saved as {output_file_path}"
-            )
+                f"File downloaded successfully and saved as {output_file_path}")
 
 
 def main(_):

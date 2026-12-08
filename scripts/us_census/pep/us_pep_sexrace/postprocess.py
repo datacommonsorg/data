@@ -77,8 +77,7 @@ def process_national_before_2000(df: pd.DataFrame):
         return columns_of_national_before_2000
 
     except Exception as e:
-        logging.fatal(
-            f"Error while processing process_national_before_2000{e}")
+        logging.fatal(f"Error while processing process_national_before_2000{e}")
 
 
 def process_state_county_before_2000(df: pd.DataFrame):
@@ -235,8 +234,7 @@ def create_single_csv(output_files_names: list):
         if len(national_before_2000) > 0:
             for i in national_before_2000:
                 #os.path.join(_CODEDIR, _OUTPUTFINAL, "national_after_2000.csv")
-                df = pd.read_csv(os.path.join(_CODEDIR, _OUTPUTINTERMEDIATE,
-                                              i),
+                df = pd.read_csv(os.path.join(_CODEDIR, _OUTPUTINTERMEDIATE, i),
                                  header=0)
                 for col in df.columns:
                     df[col] = df[col].astype("str")

@@ -270,8 +270,9 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
             files_to_download = [
                 {
                     'download_path':
-                    'https://census.gov/nc-est2025-agesex-res.csv',
-                    'is_historical': False,
+                        'https://census.gov/nc-est2025-agesex-res.csv',
+                    'is_historical':
+                        False,
                 },
             ]
             with patch.object(sex_proc, '_INPUT_FILE_PATH', input_dir), \
@@ -313,8 +314,7 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         self.assertTrue(any('2026' in url for url in head_calls))
         self.assertFalse(any('2025' in url for url in head_calls))
         self.assertFalse(
-            any('sc-est2026-syasex-01.xlsx' in url
-                for url in downloaded_paths))
+            any('sc-est2026-syasex-01.xlsx' in url for url in downloaded_paths))
 
 
 if __name__ == "__main__":

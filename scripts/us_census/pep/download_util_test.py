@@ -78,8 +78,7 @@ class TestDownloadUtil(unittest.TestCase):
         ]
         for url in pre_2010_urls:
             self.assertTrue(
-                download_util.is_historic_census_url(url,
-                                                     historic_before=2010),
+                download_util.is_historic_census_url(url, historic_before=2010),
                 url)
             self.assertFalse(
                 download_util.is_historic_census_url(url, historic_before=0),
@@ -94,8 +93,7 @@ class TestDownloadUtil(unittest.TestCase):
         ]
         for url in live_urls:
             self.assertFalse(
-                download_util.is_historic_census_url(url,
-                                                     historic_before=2010),
+                download_util.is_historic_census_url(url, historic_before=2010),
                 url)
 
     def test_is_html_response_supports_strings_responses_and_waf_body(self):

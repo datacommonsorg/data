@@ -116,10 +116,10 @@ def is_html_response(response_or_content_type='',
         return True
     if first_bytes:
         head = first_bytes[:512].lstrip().lower()
-        if (head.startswith(b'<html') or head.startswith(b'<!doctype html')
-                or b'<title>request rejected</title>' in head
-                or b'the requested url was rejected' in head
-                or head.startswith(b'<head') or head.startswith(b'<body')):
+        if (head.startswith(b'<html') or head.startswith(b'<!doctype html') or
+                b'<title>request rejected</title>' in head or
+                b'the requested url was rejected' in head or
+                head.startswith(b'<head') or head.startswith(b'<body')):
             return True
     return False
 
@@ -235,9 +235,8 @@ class DownloadCircuitBreaker:
 
     def check(self, url: str) -> None:
         if self.tripped:
-            detail = (
-                f'Circuit breaker open after {self.consecutive_blocks} '
-                f'consecutive block responses (last: {self.last_reason})')
+            detail = (f'Circuit breaker open after {self.consecutive_blocks} '
+                      f'consecutive block responses (last: {self.last_reason})')
             _log_structured_event('warning', FailureClass.SOURCE_TRANSIENT,
                                   'CIRCUIT_BREAKER_OPEN', url, detail)
             raise CircuitBreakerOpenError(detail)
@@ -396,9 +395,8 @@ def head_with_html_retry(
             if status in BLOCK_STATUS_CODES and breaker is not None:
                 breaker.record_block(url, reason)
             _log_structured_event(
-                'warning', FailureClass.SOURCE_TRANSIENT,
-                f'HEAD_HTTP_{status}', url,
-                f'attempt={attempt}/{attempts} retry_after={retry_after}')
+                'warning', FailureClass.SOURCE_TRANSIENT, f'HEAD_HTTP_{status}',
+                url, f'attempt={attempt}/{attempts} retry_after={retry_after}')
             last_error = TransientDownloadError(
                 reason, is_block=(status in BLOCK_STATUS_CODES))
             if attempt < attempts:
@@ -490,9 +488,8 @@ def download_with_retry(
                     raise TransientDownloadError(reason, is_block=True)
 
                 if status in TRANSIENT_STATUS_CODES:
-                    reason = (
-                        f'Server returned transient status code {status} '
-                        f'for URL: {url}')
+                    reason = (f'Server returned transient status code {status} '
+                              f'for URL: {url}')
                     if status in BLOCK_STATUS_CODES and breaker is not None:
                         breaker.record_block(url, reason)
                     _log_structured_event(
@@ -598,8 +595,8 @@ def download_with_retry(
                         continue
                     raise last_error
 
-                if (expected_min_bytes is not None
-                        and total_bytes < expected_min_bytes):
+                if (expected_min_bytes is not None and
+                        total_bytes < expected_min_bytes):
                     reason = (
                         f'Downloaded file appears truncated ({total_bytes} bytes '
                         f'< expected minimum {expected_min_bytes} bytes) for URL: {url}'

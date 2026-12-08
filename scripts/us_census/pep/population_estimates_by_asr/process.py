@@ -148,15 +148,14 @@ MCF_TEMPLATE = ("Node: dcid:{pv1}\n"
                 "statType: dcs:measuredValue\n"
                 "measuredProperty: dcs:count\n")
 
-TMCF_TEMPLATE = (
-    "Node: E:usa_population_asr->E0\n"
-    "typeOf: dcs:StatVarObservation\n"
-    "variableMeasured: C:usa_population_asr->SVs\n"
-    "measurementMethod: C:usa_population_asr->Measurement_Method\n"
-    "observationAbout: C:usa_population_asr->geo_ID\n"
-    "observationDate: C:usa_population_asr->Year\n"
-    "observationPeriod: \"P1Y\"\n"
-    "value: C:usa_population_asr->observation\n")
+TMCF_TEMPLATE = ("Node: E:usa_population_asr->E0\n"
+                 "typeOf: dcs:StatVarObservation\n"
+                 "variableMeasured: C:usa_population_asr->SVs\n"
+                 "measurementMethod: C:usa_population_asr->Measurement_Method\n"
+                 "observationAbout: C:usa_population_asr->geo_ID\n"
+                 "observationDate: C:usa_population_asr->Year\n"
+                 "observationPeriod: \"P1Y\"\n"
+                 "value: C:usa_population_asr->observation\n")
 
 
 def _measurement_conditions(x: str, y: str) -> str:
@@ -254,8 +253,8 @@ class USCensusPEPByASR:
                     continue
                 if "Years" in prop:
                     if "OrMoreYears" in prop:
-                        age = "\nage: [" + prop.replace(
-                            "OrMoreYears", "") + " - Years]" + "\n"
+                        age = "\nage: [" + prop.replace("OrMoreYears",
+                                                        "") + " - Years]" + "\n"
                     elif "To" in prop:
                         age = "\nage: [" + prop.replace("Years", "").replace(
                             "To", " ") + " Years]" + "\n"
@@ -450,8 +449,8 @@ def main(_):
     # Running the fuctions in individual files by Year and Area
     if mode == "" or mode == "download":
         #Creating folder to store the raw data from source
-        raw_data_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "raw_data")
+        raw_data_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                     "raw_data")
         if not os.path.exists(raw_data_path):
             os.mkdir(raw_data_path)
         download_files(historic_before=FLAGS.historic_before)

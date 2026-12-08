@@ -195,9 +195,8 @@ def _calculate_asis_measure_method(year, sv):
     return 'dcs:CensusPEPSurvey'
 
 
-def _process_geo_aggregation(input_file_path, input_file_name,
-                             output_file_path, output_file_name,
-                             geo_aggregation_level):
+def _process_geo_aggregation(input_file_path, input_file_name, output_file_path,
+                             output_file_name, geo_aggregation_level):
     """
     This method aggregates data from lower geo to higher geo level.
     E.g., from county level to state level; state level to national level.
@@ -428,8 +427,7 @@ def _process_state_files_1980_1990(download_dir):
 
                 # Map the old column names to the new column names
                 column_mapping = {
-                    old: new
-                    for old, new in zip(df.columns, column_header)
+                    old: new for old, new in zip(df.columns, column_header)
                 }
 
                 # Use df.rename() to rename columns
@@ -651,8 +649,7 @@ def _process_county_files_1990_2000(download_dir):
 
         files_list = os.listdir(input_file_path)
         if not files_list:
-            logging.fatal(
-                f"No files found in the directory: {input_file_path}")
+            logging.fatal(f"No files found in the directory: {input_file_path}")
             return
 
         files_list.sort()
@@ -722,8 +719,7 @@ def _process_county_files_1990_2000(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 1990-2000: {e}"
-        )
+            f"Fatal error during the processing of county files 1990-2000: {e}")
         return
 
 
@@ -766,21 +762,21 @@ def _process_county_files_2000_2010(download_dir):
 
                 # Dynamically select columns to keep
                 columns_to_keep = ['YEAR', 'LOCATION'
-                                   ]  # Retain YEAR and LOCATION columns
+                                  ]  # Retain YEAR and LOCATION columns
 
                 # Population columns (male and female for various racial/ethnic groups)
                 population_columns = [
-                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE',
-                    'WA_FEMALE', 'BA_MALE', 'BA_FEMALE', 'IA_MALE',
-                    'IA_FEMALE', 'AA_MALE', 'AA_FEMALE', 'NA_MALE',
-                    'NA_FEMALE', 'TOM_MALE', 'TOM_FEMALE', 'NH_MALE',
-                    'NH_FEMALE', 'NHWA_MALE', 'NHWA_FEMALE', 'NHBA_MALE',
-                    'NHBA_FEMALE', 'NHIA_MALE', 'NHIA_FEMALE', 'NHAA_MALE',
-                    'NHAA_FEMALE', 'NHNA_MALE', 'NHNA_FEMALE', 'NHTOM_MALE',
-                    'NHTOM_FEMALE', 'H_MALE', 'H_FEMALE', 'HWA_MALE',
-                    'HWA_FEMALE', 'HBA_MALE', 'HBA_FEMALE', 'HIA_MALE',
-                    'HIA_FEMALE', 'HAA_MALE', 'HAA_FEMALE', 'HNA_MALE',
-                    'HNA_FEMALE', 'HTOM_MALE', 'HTOM_FEMALE'
+                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE', 'WA_FEMALE',
+                    'BA_MALE', 'BA_FEMALE', 'IA_MALE', 'IA_FEMALE', 'AA_MALE',
+                    'AA_FEMALE', 'NA_MALE', 'NA_FEMALE', 'TOM_MALE',
+                    'TOM_FEMALE', 'NH_MALE', 'NH_FEMALE', 'NHWA_MALE',
+                    'NHWA_FEMALE', 'NHBA_MALE', 'NHBA_FEMALE', 'NHIA_MALE',
+                    'NHIA_FEMALE', 'NHAA_MALE', 'NHAA_FEMALE', 'NHNA_MALE',
+                    'NHNA_FEMALE', 'NHTOM_MALE', 'NHTOM_FEMALE', 'H_MALE',
+                    'H_FEMALE', 'HWA_MALE', 'HWA_FEMALE', 'HBA_MALE',
+                    'HBA_FEMALE', 'HIA_MALE', 'HIA_FEMALE', 'HAA_MALE',
+                    'HAA_FEMALE', 'HNA_MALE', 'HNA_FEMALE', 'HTOM_MALE',
+                    'HTOM_FEMALE'
                 ]
 
                 # Add population columns to columns_to_keep
@@ -841,8 +837,7 @@ def _process_county_files_2000_2010(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 2000-2010: {e}"
-        )
+            f"Fatal error during the processing of county files 2000-2010: {e}")
         return
 
 
@@ -874,8 +869,7 @@ def _process_county_files_2010_2020(download_dir):
 
         files_list = os.listdir(input_file_path)
         if not files_list:
-            logging.fatal(
-                f"No files found in the directory: {input_file_path}")
+            logging.fatal(f"No files found in the directory: {input_file_path}")
             return
 
         files_list.sort()
@@ -901,29 +895,28 @@ def _process_county_files_2010_2020(download_dir):
 
                 # Dynamically select columns to keep
                 columns_to_keep = ['YEAR', 'LOCATION'
-                                   ]  # Retain YEAR and LOCATION columns
+                                  ]  # Retain YEAR and LOCATION columns
 
                 # Population columns (male and female for various racial/ethnic groups)
                 population_columns = [
-                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE',
-                    'WA_FEMALE', 'BA_MALE', 'BA_FEMALE', 'IA_MALE',
-                    'IA_FEMALE', 'AA_MALE', 'AA_FEMALE', 'NA_MALE',
-                    'NA_FEMALE', 'TOM_MALE', 'TOM_FEMALE', 'WAC_MALE',
-                    'WAC_FEMALE', 'BAC_MALE', 'BAC_FEMALE', 'IAC_MALE',
-                    'IAC_FEMALE', 'AAC_MALE', 'AAC_FEMALE', 'NAC_MALE',
-                    'NAC_FEMALE', 'NH_MALE', 'NH_FEMALE', 'NHWA_MALE',
-                    'NHWA_FEMALE', 'NHBA_MALE', 'NHBA_FEMALE', 'NHIA_MALE',
-                    'NHIA_FEMALE', 'NHAA_MALE', 'NHAA_FEMALE', 'NHNA_MALE',
-                    'NHNA_FEMALE', 'NHTOM_MALE', 'NHTOM_FEMALE', 'NHWAC_MALE',
-                    'NHWAC_FEMALE', 'NHBAC_MALE', 'NHBAC_FEMALE', 'NHIAC_MALE',
-                    'NHIAC_FEMALE', 'NHAAC_MALE', 'NHAAC_FEMALE', 'NHNAC_MALE',
-                    'NHNAC_FEMALE', 'H_MALE', 'H_FEMALE', 'HWA_MALE',
-                    'HWA_FEMALE', 'HBA_MALE', 'HBA_FEMALE', 'HIA_MALE',
-                    'HIA_FEMALE', 'HAA_MALE', 'HAA_FEMALE', 'HNA_MALE',
-                    'HNA_FEMALE', 'HTOM_MALE', 'HTOM_FEMALE', 'HWAC_MALE',
-                    'HWAC_FEMALE', 'HBAC_MALE', 'HBAC_FEMALE', 'HIAC_MALE',
-                    'HIAC_FEMALE', 'HAAC_MALE', 'HAAC_FEMALE', 'HNAC_MALE',
-                    'HNAC_FEMALE'
+                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE', 'WA_FEMALE',
+                    'BA_MALE', 'BA_FEMALE', 'IA_MALE', 'IA_FEMALE', 'AA_MALE',
+                    'AA_FEMALE', 'NA_MALE', 'NA_FEMALE', 'TOM_MALE',
+                    'TOM_FEMALE', 'WAC_MALE', 'WAC_FEMALE', 'BAC_MALE',
+                    'BAC_FEMALE', 'IAC_MALE', 'IAC_FEMALE', 'AAC_MALE',
+                    'AAC_FEMALE', 'NAC_MALE', 'NAC_FEMALE', 'NH_MALE',
+                    'NH_FEMALE', 'NHWA_MALE', 'NHWA_FEMALE', 'NHBA_MALE',
+                    'NHBA_FEMALE', 'NHIA_MALE', 'NHIA_FEMALE', 'NHAA_MALE',
+                    'NHAA_FEMALE', 'NHNA_MALE', 'NHNA_FEMALE', 'NHTOM_MALE',
+                    'NHTOM_FEMALE', 'NHWAC_MALE', 'NHWAC_FEMALE', 'NHBAC_MALE',
+                    'NHBAC_FEMALE', 'NHIAC_MALE', 'NHIAC_FEMALE', 'NHAAC_MALE',
+                    'NHAAC_FEMALE', 'NHNAC_MALE', 'NHNAC_FEMALE', 'H_MALE',
+                    'H_FEMALE', 'HWA_MALE', 'HWA_FEMALE', 'HBA_MALE',
+                    'HBA_FEMALE', 'HIA_MALE', 'HIA_FEMALE', 'HAA_MALE',
+                    'HAA_FEMALE', 'HNA_MALE', 'HNA_FEMALE', 'HTOM_MALE',
+                    'HTOM_FEMALE', 'HWAC_MALE', 'HWAC_FEMALE', 'HBAC_MALE',
+                    'HBAC_FEMALE', 'HIAC_MALE', 'HIAC_FEMALE', 'HAAC_MALE',
+                    'HAAC_FEMALE', 'HNAC_MALE', 'HNAC_FEMALE'
                 ]
 
                 # Add population columns to columns_to_keep
@@ -986,8 +979,7 @@ def _process_county_files_2010_2020(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 2010-2020: {e}"
-        )
+            f"Fatal error during the processing of county files 2010-2020: {e}")
         return
 
 
@@ -1019,8 +1011,7 @@ def _process_county_files_2020_2029(download_dir):
 
         files_list = os.listdir(input_file_path)
         if not files_list:
-            logging.fatal(
-                f"No files found in the directory: {input_file_path}")
+            logging.fatal(f"No files found in the directory: {input_file_path}")
             return
 
         files_list.sort()
@@ -1047,29 +1038,28 @@ def _process_county_files_2020_2029(download_dir):
 
                 # Dynamically select columns to retain
                 columns_to_keep = ['YEAR', 'LOCATION'
-                                   ]  # Retain YEAR and LOCATION columns
+                                  ]  # Retain YEAR and LOCATION columns
 
                 # Include population columns (male and female)
                 population_columns = [
-                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE',
-                    'WA_FEMALE', 'BA_MALE', 'BA_FEMALE', 'IA_MALE',
-                    'IA_FEMALE', 'AA_MALE', 'AA_FEMALE', 'NA_MALE',
-                    'NA_FEMALE', 'TOM_MALE', 'TOM_FEMALE', 'WAC_MALE',
-                    'WAC_FEMALE', 'BAC_MALE', 'BAC_FEMALE', 'IAC_MALE',
-                    'IAC_FEMALE', 'AAC_MALE', 'AAC_FEMALE', 'NAC_MALE',
-                    'NAC_FEMALE', 'NH_MALE', 'NH_FEMALE', 'NHWA_MALE',
-                    'NHWA_FEMALE', 'NHBA_MALE', 'NHBA_FEMALE', 'NHIA_MALE',
-                    'NHIA_FEMALE', 'NHAA_MALE', 'NHAA_FEMALE', 'NHNA_MALE',
-                    'NHNA_FEMALE', 'NHTOM_MALE', 'NHTOM_FEMALE', 'NHWAC_MALE',
-                    'NHWAC_FEMALE', 'NHBAC_MALE', 'NHBAC_FEMALE', 'NHIAC_MALE',
-                    'NHIAC_FEMALE', 'NHAAC_MALE', 'NHAAC_FEMALE', 'NHNAC_MALE',
-                    'NHNAC_FEMALE', 'H_MALE', 'H_FEMALE', 'HWA_MALE',
-                    'HWA_FEMALE', 'HBA_MALE', 'HBA_FEMALE', 'HIA_MALE',
-                    'HIA_FEMALE', 'HAA_MALE', 'HAA_FEMALE', 'HNA_MALE',
-                    'HNA_FEMALE', 'HTOM_MALE', 'HTOM_FEMALE', 'HWAC_MALE',
-                    'HWAC_FEMALE', 'HBAC_MALE', 'HBAC_FEMALE', 'HIAC_MALE',
-                    'HIAC_FEMALE', 'HAAC_MALE', 'HAAC_FEMALE', 'HNAC_MALE',
-                    'HNAC_FEMALE'
+                    'TOT_POP', 'TOT_MALE', 'TOT_FEMALE', 'WA_MALE', 'WA_FEMALE',
+                    'BA_MALE', 'BA_FEMALE', 'IA_MALE', 'IA_FEMALE', 'AA_MALE',
+                    'AA_FEMALE', 'NA_MALE', 'NA_FEMALE', 'TOM_MALE',
+                    'TOM_FEMALE', 'WAC_MALE', 'WAC_FEMALE', 'BAC_MALE',
+                    'BAC_FEMALE', 'IAC_MALE', 'IAC_FEMALE', 'AAC_MALE',
+                    'AAC_FEMALE', 'NAC_MALE', 'NAC_FEMALE', 'NH_MALE',
+                    'NH_FEMALE', 'NHWA_MALE', 'NHWA_FEMALE', 'NHBA_MALE',
+                    'NHBA_FEMALE', 'NHIA_MALE', 'NHIA_FEMALE', 'NHAA_MALE',
+                    'NHAA_FEMALE', 'NHNA_MALE', 'NHNA_FEMALE', 'NHTOM_MALE',
+                    'NHTOM_FEMALE', 'NHWAC_MALE', 'NHWAC_FEMALE', 'NHBAC_MALE',
+                    'NHBAC_FEMALE', 'NHIAC_MALE', 'NHIAC_FEMALE', 'NHAAC_MALE',
+                    'NHAAC_FEMALE', 'NHNAC_MALE', 'NHNAC_FEMALE', 'H_MALE',
+                    'H_FEMALE', 'HWA_MALE', 'HWA_FEMALE', 'HBA_MALE',
+                    'HBA_FEMALE', 'HIA_MALE', 'HIA_FEMALE', 'HAA_MALE',
+                    'HAA_FEMALE', 'HNA_MALE', 'HNA_FEMALE', 'HTOM_MALE',
+                    'HTOM_FEMALE', 'HWAC_MALE', 'HWAC_FEMALE', 'HBAC_MALE',
+                    'HBAC_FEMALE', 'HIAC_MALE', 'HIAC_FEMALE', 'HAAC_MALE',
+                    'HAAC_FEMALE', 'HNAC_MALE', 'HNAC_FEMALE'
                 ]
 
                 # Add population columns to columns_to_keep
@@ -1132,8 +1122,7 @@ def _process_county_files_2020_2029(download_dir):
 
     except Exception as e:
         logging.fatal(
-            f"Fatal error during the processing of county files 2020-2029: {e}"
-        )
+            f"Fatal error during the processing of county files 2020-2029: {e}")
         return
 
 
@@ -1541,8 +1530,7 @@ def _consolidate_county_files():
             _CODEDIR + PROCESS_AGG_DIR +
             '2000_2010/county/county_2000_2010.csv', _CODEDIR +
             PROCESS_AGG_DIR + '2010_2020/county/county_2010_2020.csv',
-            _CODEDIR + PROCESS_AGG_DIR +
-            '2020_2029/county/county_2020_2029.csv'
+            _CODEDIR + PROCESS_AGG_DIR + '2020_2029/county/county_2020_2029.csv'
         ]
 
         wrote_header = False
@@ -1645,8 +1633,7 @@ def _consolidate_all_geo_files(output_path):
 
         # Process agg files
         for file in [
-                _CODEDIR + PROCESS_AGG_DIR + geo +
-                '_consolidated_agg_final.csv'
+                _CODEDIR + PROCESS_AGG_DIR + geo + '_consolidated_agg_final.csv'
                 for geo in ['national', 'state', 'county']
         ]:
             try:
@@ -1853,8 +1840,7 @@ def main(_):
     if mode == "" or mode == "download":
         _create_output_n_process_folders()
         add_future_year_urls()
-        download_status = download_files(
-            historic_before=_FLAGS.historic_before)
+        download_status = download_files(historic_before=_FLAGS.historic_before)
     if download_status and (mode == "" or mode == "process"):
         process(_FLAGS.data_directory,
                 output_path,
