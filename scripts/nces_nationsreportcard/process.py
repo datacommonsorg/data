@@ -37,6 +37,7 @@ if REPO_ROOT not in sys.path:
 
 # pylint:disable=wrong-import-position,import-error
 from scripts.nces_nationsreportcard.config.conf import denominator_ignore_prop
+
 # pylint:enable=wrong-import-position,import-error
 
 _FLAGS = flags.FLAGS
@@ -265,7 +266,8 @@ def _load_processor_runtime() -> tuple:
     _ensure_processor_paths()
     # pylint:disable=import-outside-toplevel,import-error,too-few-public-methods,protected-access
     from mcf_file_util import get_numeric_value
-    from stat_var_processor import StatVarDataProcessor, process
+    from stat_var_processor import StatVarDataProcessor
+    from stat_var_processor import process
 
     class NaepEduPerformance(StatVarDataProcessor):
         """Custom StatVarDataProcessor for NCES Nation's Report Card (NAEP)."""

@@ -51,25 +51,30 @@ MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 FLAGS = flags.FLAGS
 
-flags.DEFINE_string('output_dir',
-                    os.path.join(MODULE_DIR, 'input_files'),
-                    'Directory where downloaded NAEP CSV files will be saved.',
-                    allow_override=True)
-flags.DEFINE_list('files',
-                  None,
-                  'Optional comma-separated list of CSV filenames to download '
-                  '(e.g. "naep_national_civ.csv,naep_state_wri.csv"). '
-                  'If omitted, downloads all 16 files.',
-                  allow_override=True)
-flags.DEFINE_integer(
-    'max_workers',
-    8,
-    'Maximum number of concurrent HTTP worker threads for NAEP API requests.',
-    allow_override=True)
-flags.DEFINE_integer('read_timeout',
-                     120,
-                     'HTTP read timeout in seconds per NAEP API request.',
-                     allow_override=True)
+
+def _define_flags():
+    """Defines CLI flags when executed as a script."""
+    flags.DEFINE_string(
+        'output_dir',
+        os.path.join(MODULE_DIR, 'input_files'),
+        'Directory where downloaded NAEP CSV files will be saved.',
+        allow_override=True)
+    flags.DEFINE_list(
+        'files',
+        None, 'Optional comma-separated list of CSV filenames to download '
+        '(e.g. "naep_national_civ.csv,naep_state_wri.csv"). '
+        'If omitted, downloads all 16 files.',
+        allow_override=True)
+    flags.DEFINE_integer(
+        'max_workers',
+        8, 'Maximum number of concurrent HTTP worker threads for NAEP API '
+        'requests.',
+        allow_override=True)
+    flags.DEFINE_integer('read_timeout',
+                         120,
+                         'HTTP read timeout in seconds per NAEP API request.',
+                         allow_override=True)
+
 
 NAEP_API_URL = 'https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx'
 
@@ -642,7 +647,8 @@ def fetch_naep_rows(subject: str,
                     read_timeout: Optional[int] = None) -> List[Dict]:
     """Queries the NAEP API for all years with smart multi-state fallbacks."""
     timeout_secs = read_timeout if read_timeout is not None else (
-        FLAGS.read_timeout if FLAGS.is_parsed() else 120)
+        FLAGS.read_timeout
+        if FLAGS.is_parsed() and 'read_timeout' in FLAGS else 120)
     params = {
         'type': 'data',
         'subject': subject,
@@ -882,9 +888,11 @@ def download_file(filename: str,
     tasks = build_query_tasks(spec_list)
     workers = max(
         1, max_workers if max_workers is not None else
-        (FLAGS.max_workers if FLAGS.is_parsed() else 8))
+        (FLAGS.max_workers
+         if FLAGS.is_parsed() and 'max_workers' in FLAGS else 8))
     timeout_secs = read_timeout if read_timeout is not None else (
-        FLAGS.read_timeout if FLAGS.is_parsed() else 120)
+        FLAGS.read_timeout
+        if FLAGS.is_parsed() and 'read_timeout' in FLAGS else 120)
 
     start_time = time.monotonic()
     logging.info(
@@ -944,4 +952,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
