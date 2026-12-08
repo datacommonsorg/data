@@ -1,5 +1,7 @@
 # UN Stats Sustainable Development Goals
 
+> **[Archived]** This legacy manual import (`UN_SDG`) is archived with historical data (`1959`–`2024`) retained live in Data Commons and no future scheduled updates. Archived source files and metadata snapshots are available in the [public archive](https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/scripts/un/sdg/UN_SDG/2026_11_30/source_files).
+
 This import includes data from the [UN SDG Global Database](https://unstats.un.org/sdgs/dataportal). Data is read from the submodule `sdg-dataset` which is managed by UN Stats. Geography mappings are read from the submodule `sssom-mappings` which is also managed by UN Stats. Please ensure the submodules stay up to date.
 
 ## One-time Setup

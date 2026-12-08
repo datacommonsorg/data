@@ -402,26 +402,6 @@ resource "google_cloud_run_v2_job" "aggregation_helper" {
 
 # --- Cloud Workflows ---
 
-resource "google_workflows_workflow" "import_automation_workflow" {
-  name            = "import-automation-workflow"
-  region          = var.region
-  project         = var.project_id
-  description     = "Orchestrates the import automation process"
-  service_account = google_service_account.automation_sa.id
-  source_contents = file("${path.module}/../workflow/import-automation-workflow.yaml")
-
-  user_env_vars = {
-    LOCATION                 = var.region
-    GCS_BUCKET_ID            = google_storage_bucket.import_bucket.name
-    GCS_MOUNT_BUCKET         = google_storage_bucket.mount_bucket.name
-    PROJECT_NUMBER           = data.google_project.project.number
-    IMPORT_HELPER_SERVICE    = google_cloud_run_v2_service.import_helper.name
-    INGESTION_HELPER_SERVICE = google_cloud_run_v2_service.ingestion_helper.name
-  }
-
-  depends_on = [google_project_service.services]
-}
-
 resource "google_workflows_workflow" "spanner_ingestion_workflow" {
   name            = "spanner-ingestion-workflow"
   region          = var.region

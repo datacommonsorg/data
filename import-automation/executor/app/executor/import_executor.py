@@ -11,10 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Import executor that downloads GitHub repositories and executes data imports
-
-based on manifests.
-"""
+"""Import executor that executes data imports based on manifests."""
 
 import dataclasses
 import datetime
@@ -43,13 +40,9 @@ sys.path.append(os.path.join(REPO_DIR, 'util'))
 
 from app import configs
 from app import utils
-from app.executor import cloud_run_simple_import
 from app.executor import import_target
 from app.executor import manifest_utils
-from app.service import email_notifier
 from app.service import file_uploader
-from app.service import github_api
-from app.service import import_service
 from counters import Counters
 import file_util
 from google.cloud import storage
@@ -62,14 +55,6 @@ from tools.import_validation.result import ValidationResult
 from tools.import_validation.result import ValidationStatus
 from tools.import_validation.runner import ValidationRunner
 from tools.import_validation.validation_config import merge_and_save_config
-
-# Email address for status messages.
-_DEBUG_EMAIL_ADDR = 'datacommons-debug+imports@google.com'
-_ALERT_EMAIL_ADDR = 'datacommons-test-alerts+imports@google.com'
-
-_SEE_LOGS_MESSAGE = (
-    'Please find logs in the Logs Explorer of the GCP project associated with'
-    ' Import Automation.')
 
 _IMPORT_METADATA_MCF_TEMPLATE = """
 Node: dcid:dc/base/{import_name}
@@ -144,39 +129,25 @@ class ImportStatusSummary:
 
 
 class ImportExecutor:
-    """Import executor that downloads GitHub repositories and executes
-
-  data imports based on manifests.
+    """Import executor that executes data imports based on manifests.
 
   Attributes:
       uploader: FileUploader object for uploading the generated data files to
         some place.
-      github: GitHubRepoAPI object for communicating with GitHUB API.
       config: ExecutorConfig object containing configurations for the execution.
-      notifier: EmailNotifier object for sending notificaiton emails.
-      importer: ImportServiceClient object for invoking the Data Commons
-        importer.
-      local_repo_dir: (Only applies to Updates) The full path to the GitHub
-        repository on local. If provided, the local_repo_dir is used for Update
-        related operations instead of cloning a fresh version (latest master
-        branch) of the repo on GitHub. The path shoud be provided to the root
-        directory of the repo, e.g. `<base_path_on_disk>/data`.
+      local_repo_dir: Full path to the local data repository root directory,
+        e.g. `<base_path_on_disk>/data`. Defaults to `config.local_repo_dir`
+        if not provided.
   """
 
     def __init__(
         self,
         uploader: file_uploader.FileUploader,
-        github: github_api.GitHubRepoAPI,
         config: configs.ExecutorConfig,
-        notifier: email_notifier.EmailNotifier = None,
-        importer: import_service.ImportServiceClient = None,
         local_repo_dir: str = '',
     ):
         self.uploader = uploader
-        self.github = github
         self.config = config
-        self.notifier = notifier
-        self.importer = importer
         self.local_repo_dir: str = local_repo_dir
         self.counters = Counters()
 
@@ -213,56 +184,45 @@ class ImportExecutor:
         ExecutionError: The execution of an import failed for any reason.
     """
         logging.info('%s: BEGIN', absolute_import_name)
-        with tempfile.TemporaryDirectory() as tmpdir:
-            repo_dir = ''
-            if self.local_repo_dir:
-                # Do not clone/download from GitHub. Instead, use the
-                # provided local path to the repo's root directory.
-                logging.info(
-                    '%s: using local repo at: %s',
-                    absolute_import_name,
-                    self.local_repo_dir,
-                )
-                repo_dir = self.local_repo_dir
-            else:
-                # Clone/download from GitHub.
-                logging.info('%s: downloading repo', absolute_import_name)
-                repo_dir = self.github.download_repo(
-                    tmpdir, timeout=self.config.repo_download_timeout)
-                logging.info('%s: downloaded repo %s', absolute_import_name,
-                             repo_dir)
-                self.local_repo_dir = repo_dir
+        repo_dir = self.local_repo_dir or self.config.local_repo_dir
+        if not repo_dir:
+            raise ValueError('local_repo_dir must be specified.')
+        self.local_repo_dir = repo_dir
+        logging.info(
+            '%s: using local repo at: %s',
+            absolute_import_name,
+            repo_dir,
+        )
 
-            executed_imports = []
+        executed_imports = []
 
-            # An example import_dir is 'scripts/us_fed/treasury'
-            import_dir, import_name = import_target.split_absolute_import_name(
-                absolute_import_name)
-            absolute_import_dir = os.path.join(repo_dir, import_dir)
-            manifest_path = os.path.join(absolute_import_dir,
-                                         self.config.manifest_filename)
-            manifest = manifest_utils.parse_manifest(manifest_path)
-            logging.info('%s: loaded manifest %s', absolute_import_name,
-                         manifest_path)
+        # An example import_dir is 'scripts/us_fed/treasury'
+        import_dir, import_name = import_target.split_absolute_import_name(
+            absolute_import_name)
+        absolute_import_dir = os.path.join(repo_dir, import_dir)
+        manifest_path = os.path.join(absolute_import_dir,
+                                     self.config.manifest_filename)
+        manifest = manifest_utils.parse_manifest(manifest_path)
+        logging.info('%s: loaded manifest %s', absolute_import_name,
+                     manifest_path)
 
-            for spec in manifest['import_specifications']:
-                import_name_in_spec = spec['import_name']
-                if import_name in ('all', import_name_in_spec):
-                    try:
-                        self._import_one(
-                            repo_dir=repo_dir,
-                            relative_import_dir=import_dir,
-                            absolute_import_dir=absolute_import_dir,
-                            import_spec=spec,
-                        )
-                    except Exception as e:
-                        raise ExecutionError(
-                            ExecutionResult(ImportStatus.FAILURE,
-                                            executed_imports,
-                                            traceback.format_exc())) from e
-                    executed_imports.append(
-                        import_target.get_absolute_import_name(
-                            import_dir, import_name_in_spec))
+        for spec in manifest['import_specifications']:
+            import_name_in_spec = spec['import_name']
+            if import_name in ('all', import_name_in_spec):
+                try:
+                    self._import_one(
+                        repo_dir=repo_dir,
+                        relative_import_dir=import_dir,
+                        absolute_import_dir=absolute_import_dir,
+                        import_spec=spec,
+                    )
+                except Exception as e:
+                    raise ExecutionError(
+                        ExecutionResult(ImportStatus.FAILURE, executed_imports,
+                                        traceback.format_exc())) from e
+                executed_imports.append(
+                    import_target.get_absolute_import_name(
+                        import_dir, import_name_in_spec))
 
         logging.info('%s: END', absolute_import_name)
         return ExecutionResult(ImportStatus.SUCCESS, executed_imports,
@@ -287,31 +247,13 @@ class ImportExecutor:
         import_spec: Specification of the import as a dict.
     """
         import_name = import_spec['import_name']
-        absolute_import_name = import_target.get_absolute_import_name(
-            relative_import_dir, import_name)
-        curator_emails = import_spec['curator_emails']
-        dc_email_aliases = [_ALERT_EMAIL_ADDR, _DEBUG_EMAIL_ADDR]
-        try:
-            self._import_one_helper(
-                repo_dir=repo_dir,
-                relative_import_dir=relative_import_dir,
-                absolute_import_dir=absolute_import_dir,
-                import_spec=import_spec,
-            )
-            logging.info(f'Import Automation Success - {import_name}')
-
-        except Exception as exc:
-            if self.notifier and not self.config.disable_email_notifications:
-                msg = f'Failed Import: {import_name} ({absolute_import_name})\n\n'
-                msg += f'{_SEE_LOGS_MESSAGE}\n\n'
-                msg += 'Stack Trace: \n'
-                msg += f'{exc}'
-                self.notifier.send(
-                    subject=f'Import Automation Failure - {import_name}',
-                    body=msg,
-                    receiver_addresses=dc_email_aliases + curator_emails,
-                )
-            raise exc
+        self._import_one_helper(
+            repo_dir=repo_dir,
+            relative_import_dir=relative_import_dir,
+            absolute_import_dir=absolute_import_dir,
+            import_spec=import_spec,
+        )
+        logging.info(f'Import Automation Success - {import_name}')
 
     def _get_blob_content(self, gcs_path: str) -> str:
         """Returns the file content for the file in GCS path.
@@ -690,43 +632,30 @@ class ImportExecutor:
             script_index += 1
             self.counters.add_counter('user-scripts-run', 1)
             script_path = os.path.join(absolute_import_dir, path)
-            simple_job = cloud_run_simple_import.get_simple_import_job_id(
-                import_spec, script_path)
-            if simple_job:
-                # Running simple import as cloud run job.
-                cloud_run_simple_import.cloud_run_simple_import_job(
-                    import_spec=import_spec,
-                    config_file=script_path,
-                    env=self.config.user_script_env,
-                    version=version,
-                    image=import_spec.get('image'),
-                )
-            else:
-                # Run import script locally.
-                script_interpreter = _get_script_interpreter(
-                    script_path, interpreter_path)
-                script_env = os.environ.copy()
-                if self.config.user_script_env:
-                    script_env.update(self.config.user_script_env)
-                timer = Timer()
-                process = _run_user_script(
-                    interpreter_path=script_interpreter,
-                    script_path=script_path,
-                    timeout=self.config.user_script_timeout,
-                    args=self.config.user_script_args,
-                    cwd=absolute_import_dir,
-                    env=script_env,
-                )
-                _log_process(process=process,
-                             import_name=import_name,
-                             metrics={
-                                 "stage": import_stage.name,
-                                 "latency_secs": timer.time(),
-                                 "script_index": script_index,
-                                 "script_path": path,
-                             },
-                             skip_stream_logging=True)
-                process.check_returncode()
+            script_interpreter = _get_script_interpreter(
+                script_path, interpreter_path)
+            script_env = os.environ.copy()
+            if self.config.user_script_env:
+                script_env.update(self.config.user_script_env)
+            timer = Timer()
+            process = _run_user_script(
+                interpreter_path=script_interpreter,
+                script_path=script_path,
+                timeout=self.config.user_script_timeout,
+                args=self.config.user_script_args,
+                cwd=absolute_import_dir,
+                env=script_env,
+            )
+            _log_process(process=process,
+                         import_name=import_name,
+                         metrics={
+                             "stage": import_stage.name,
+                             "latency_secs": timer.time(),
+                             "script_index": script_index,
+                             "script_path": path,
+                         },
+                         skip_stream_logging=True)
+            process.check_returncode()
 
         import_summary.import_stats['script_execution_time'] = start_timer.time(
         )
@@ -925,30 +854,6 @@ class ImportExecutor:
             self._update_latest_version(version, output_dir, import_spec,
                                         import_summary)
 
-        if self.importer:
-            self.importer.delete_previous_output(relative_import_dir,
-                                                 import_spec)
-            try:
-                self.importer.delete_import(
-                    relative_import_dir,
-                    import_spec,
-                    block=True,
-                    timeout=self.config.importer_delete_timeout,
-                )
-            except import_service.ImportNotFoundError as exc:
-                # If this is the first time executing this import,
-                # there will be no previous import
-                logging.warning(str(exc))
-
-            # TODO: populate inputs for smart imports
-            inputs = import_service.ImportInputs()
-            self.importer.smart_import(
-                relative_import_dir,
-                inputs,
-                import_spec,
-                block=True,
-                timeout=self.config.importer_import_timeout,
-            )
         logging.info(f'Import status summary: {import_summary}')
         logging.info('Import workflow completed successfully!')
 
@@ -1142,7 +1047,7 @@ def _run_with_timeout_async(args: List[str],
   """
     try:
         logging.info(f'Launching async command for {name}: {args} '
-                     f'with timeout {timeout} in {cwd}, env: {env}')
+                     f'with timeout {timeout} in {cwd}')
         start_time = time.time()
         stdout = []
         stderr = []
@@ -1223,14 +1128,14 @@ def _run_with_timeout(args: List[str],
   """
     try:
         logging.info(
-            f'Running command: {args} with timeout {timeout} in dir:{cwd} with'
-            f' Env:{env}')
+            f'Running command: {args} with timeout {timeout} in dir:{cwd}')
         process = subprocess.run(args,
                                  capture_output=True,
                                  text=True,
                                  timeout=timeout,
                                  cwd=cwd,
-                                 env=env)
+                                 env=env,
+                                 check=False)
         logging.info(
             f'Completed command: {args}, retcode: {process.returncode}')
 

@@ -1,0 +1,7 @@
+observationDate,observationAbout,variableMeasured,value,observationPeriod
+2019,dcid:geoId/06,dcid:Count_MedicareEnrollee,2313885,P1Y
+2019,dcid:geoId/06,dcid:dc/rn90czcrqcv06,9500.5,P1Y
+2019,dcid:geoId/56,dcid:Count_MedicareEnrollee,66500,P1Y
+2019,dcid:geoId/56,dcid:dc/rn90czcrqcv06,8900.25,P1Y
+2019,dcid:country/USA,dcid:Count_MedicareEnrollee,26707061,P1Y
+2019,dcid:country/USA,dcid:dc/rn90czcrqcv06,10100,P1Y
