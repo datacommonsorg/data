@@ -15,12 +15,13 @@
 This script downloads historical minimum wage data from the U.S. Department of Labor website.
 '''
 # Import necessary libraries
-import os
 import csv
-import requests
-import pandas as pd
+import os
+
 from absl import logging
 from bs4 import BeautifulSoup
+import pandas as pd
+import requests
 from retry import retry
 
 # URL of the data source
@@ -86,7 +87,7 @@ def extract_all_table_data(url):
             # Initialize a list to hold all table data
             table_data = []
             # Iterate over each found table
-            for index, table in enumerate(all_tables):
+            for table in all_tables:
                 rows = table.find_all('tr')
                 table_rows = []
                 for row in rows:
@@ -98,7 +99,7 @@ def extract_all_table_data(url):
             # Write the extracted table data to a CSV file
             with open(file_path2, 'w', newline='') as csvfile:
                 writer = csv.writer(csvfile)
-                for index, table in enumerate(table_data):
+                for table in table_data:
                     writer.writerows(table)
                     writer.writerow([])
             logging.info("Downloaded files")
@@ -121,7 +122,6 @@ def main():
 
     # Check if table data was successfully extracted
     if all_tables_data:
-        all_dfs = []
         for index, table in enumerate(all_tables_data):
             if index == 0:
                 df = pd.DataFrame(table[1:], columns=table[0])

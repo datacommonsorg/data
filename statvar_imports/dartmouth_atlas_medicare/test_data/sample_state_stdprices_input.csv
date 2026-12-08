@@ -1,0 +1,6 @@
+geo_code,geo_label,population,year,cohort,eventname,adjusted_rate
+05,STATE,2313885,2019,StdPrice,stdprice_total,9500.50
+53,STATE,66500,2019,StdPrice,stdprice_total,8900.25
+99,STATE,26707061,2019,StdPrice,stdprice_total,10100.00
+40,STATE,100,2019,StdPrice,stdprice_total,9000.00
+05,STATE,2313885,2019,StdPrice,stdprice_inpatient,3200.00
