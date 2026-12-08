@@ -1012,6 +1012,43 @@ class DownloadTest(unittest.TestCase):
             '',
         )
 
+        # Non-integer counts return an issue instead of raising ValueError.
+        bad_non_int_triple = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151.5',
+                'Jumlah Sekolah SMK (Swasta)': '66',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+        }
+        self.assertIn(
+            'non-integer',
+            download._find_simdasi_table_year_issue(bad_non_int_triple, '2020',
+                                                    'SMK') or '',
+        )
+        bad_non_int_nat = {
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '100²',
+            },
+        }
+        self.assertIn(
+            'non-integer',
+            download._find_simdasi_table_year_issue(bad_non_int_nat, '2020',
+                                                    'RA') or '',
+        )
+        bad_non_int_prov = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '-5',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '100',
+            },
+        }
+        self.assertIn(
+            'non-integer',
+            download._find_simdasi_table_year_issue(bad_non_int_prov, '2020',
+                                                    'RA') or '',
+        )
+
     def test_fetch_simdasi_queues_interior_gap_and_national_only_year(self):
         api_key = 'test_key'
         table_id = 'MU90V01YZ0RxenhmbFdsU21iUHh2Zz09'

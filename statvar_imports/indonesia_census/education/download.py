@@ -689,10 +689,14 @@ def _find_simdasi_table_year_issue(
                 pub = col_map.get(ordered_cols[idx])
                 priv = col_map.get(ordered_cols[idx + 1])
                 total = col_map.get(ordered_cols[idx + 2])
-                if pub and priv and total and int(pub) + int(priv) != int(
-                        total):
-                    return (f'{place} {ordered_cols[idx + 2]} mismatch '
-                            f'({pub} + {priv} != {total})')
+                if pub and priv and total:
+                    if not all(v.isascii() and v.isdigit()
+                               for v in (pub, priv, total)):
+                        return (f'{place} {ordered_cols[idx + 2]} has '
+                                f'non-integer values ({pub}, {priv}, {total})')
+                    if int(pub) + int(priv) != int(total):
+                        return (f'{place} {ordered_cols[idx + 2]} mismatch '
+                                f'({pub} + {priv} != {total})')
 
     # Verify provincial sums match the national row when INDONESIA is present.
     national_row = table_data.get(('INDONESIA', year_str))
@@ -705,10 +709,19 @@ def _find_simdasi_table_year_issue(
             nat_str = national_row.get(col)
             if not nat_str:
                 continue
+            if not (nat_str.isascii() and nat_str.isdigit()):
+                return f'{col} has non-integer INDONESIA value ({nat_str})'
             nat_val = int(nat_str)
             if nat_val <= 0:
                 continue
-            prov_sum = sum(int(row[col]) for row in prov_rows if row.get(col))
+            prov_sum = 0
+            for row in prov_rows:
+                val_str = row.get(col)
+                if not val_str:
+                    continue
+                if not (val_str.isascii() and val_str.isdigit()):
+                    return f'{col} has non-integer provincial value ({val_str})'
+                prov_sum += int(val_str)
             rel_diff = abs(nat_val - prov_sum) / nat_val
             if rel_diff > max_rel_diff:
                 return (f'{col} provincial sum {prov_sum} differs from '
