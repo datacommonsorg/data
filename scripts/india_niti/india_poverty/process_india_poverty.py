@@ -155,23 +155,29 @@ def download_pdf(url: str,
                  dest_path: str,
                  session: Optional[requests.Session] = None) -> str:
     """Downloads the upstream PDF with status and content validation."""
-    sess = session or _create_http_session()
-    logging.info("Requesting GET %s", url)
-    response = sess.get(url, timeout=60)
-    logging.info(
-        "HTTP GET %s -> status=%s, content_type=%s, bytes=%d",
-        url,
-        response.status_code,
-        response.headers.get("Content-Type", ""),
-        len(response.content),
-    )
-    response.raise_for_status()
-    if not response.content.startswith(b"%PDF"):
-        raise ValueError(
-            f"Response from {url} did not start with %PDF magic bytes "
-            f"(got content-type={response.headers.get('Content-Type', '')!r})")
-    _atomic_write_bytes(dest_path, response.content)
-    return dest_path
+    own_session = session is None
+    sess = _create_http_session() if own_session else session
+    try:
+        logging.info("Requesting GET %s", url)
+        response = sess.get(url, timeout=60)
+        logging.info(
+            "HTTP GET %s -> status=%s, content_type=%s, bytes=%d",
+            url,
+            response.status_code,
+            response.headers.get("Content-Type", ""),
+            len(response.content),
+        )
+        response.raise_for_status()
+        if not response.content.startswith(b"%PDF"):
+            raise ValueError(
+                f"Response from {url} did not start with %PDF magic bytes "
+                f"(got content-type={response.headers.get('Content-Type', '')!r})"
+            )
+        _atomic_write_bytes(dest_path, response.content)
+        return dest_path
+    finally:
+        if own_session:
+            sess.close()
 
 
 def _canonical_region_name(raw_name: str) -> str:
@@ -236,6 +242,8 @@ def parse_2023_mpi_tables(
         if not match:
             continue
         region = _canonical_region_name(match.group(1))
+        if region in p36_rows:
+            raise ValueError(f"Duplicate region parsed on page 36: {region!r}")
         p36_rows[region] = (match.group(2), match.group(4))
 
     p37_rows: List[MpiRow] = []

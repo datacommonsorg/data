@@ -63,14 +63,18 @@ Prerequisites: Python 3.11+ with `requests`/`urllib3`, and Poppler `pdftotext` i
    ./run_tests.sh -p scripts/india_niti/india_poverty/
    ```
 3. **Validate with Data Commons Import Tool (`dc-import`):**
+   - With `-e=true` (existence checks against the Data Commons API), export `DC_API_KEY` first (`export DC_API_KEY="<your-key>"`). Use `-e=false` for offline generation without an API key.
+   - Until `PlanningCommission_Lakdawala` and `NITI_NationalMPI` in `measurement_methods.mcf` are ingested into the Data Commons KG, include that schema `.mcf` file in the `genmcf` inputs so `-e=true` resolves them locally:
    ```bash
+   export DC_API_KEY="<your-key>"
    import-automation/executor/scripts/run_import_tool.sh \
      -o=scripts/india_niti/india_poverty/output/genmcf \
      -r=LOCAL \
      -e=true \
      genmcf \
      scripts/india_niti/india_poverty/India_Poverty1.tmcf \
-     scripts/india_niti/india_poverty/output/India_Poverty*.csv
+     scripts/india_niti/india_poverty/output/India_Poverty*.csv \
+     <path-to-schema>/measurement_methods.mcf
    ```
 
 ---
