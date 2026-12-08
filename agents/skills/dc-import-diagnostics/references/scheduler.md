@@ -61,8 +61,3 @@ schedule, and observation time.
 Missing or paused job, permission denied, missing body, body decoding failure,
 name-only match, non-Workflow target, or target/configuration drift. Invalid
 Base64 or JSON remains a decoding failure rather than being converted to null.
-
-### Related repository sources
-
-`import-automation/executor/app/executor/cloud_scheduler.py` and
-`import-automation/executor/app/executor/scheduler_job_manager.py`.
