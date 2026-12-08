@@ -100,6 +100,7 @@ class FileDictIO(ABC):
                  start_offset: int = 0,
                  end_offset: int = None,
                  use_tempfile: bool = None,
+                 errors: str = None,
                  **kwargs):
         """Initializes a FileDictIO instance.
 
@@ -117,6 +118,8 @@ class FileDictIO(ABC):
             When `None` (default), uncompressed `gs://` files stream directly
             via `BlobReader`/`BlobWriter` (`use_tempfile=False`) while local
             files and spreadsheets keep `use_tempfile=True`.
+          errors: Optional error handling scheme for text decoding/encoding
+            (defaults to Python's strict handling).
           **kwargs: Optional format-specific keyword arguments.
         """
         if 'seek' in kwargs and not start_offset:
@@ -129,6 +132,7 @@ class FileDictIO(ABC):
         self._filename = filename
         self._mode = mode
         self._encoding = encoding
+        self._errors = errors
         self._use_tempfile = use_tempfile
         self._headers = list(headers) if headers else []
         self._start_offset = int(
@@ -264,6 +268,15 @@ class FileDictIO(ABC):
             return lower.endswith(tuple(_NON_STREAMING_GCS_EXTS))
         return True
 
+    def _gcs_read_chunk_size(self) -> int | None:
+        """Returns the GCS `BlobReader` chunk size for this handle, or `None` for default."""
+        if (not self.is_read_mode() or
+                not file_util.file_is_gcs(self._filename) or
+                self._end_offset is None):
+            return None
+        slice_bytes = max(0, self._end_offset - max(0, self._start_offset))
+        return min(1 * 1024 * 1024, max(64 * 1024, slice_bytes // 8))
+
     def open(self):
         """Opens the underlying file for reading or writing using `FileIO`.
 
@@ -278,10 +291,14 @@ class FileDictIO(ABC):
         if not self.is_read_mode():
             # Open the file for write, creating the output path as needed.
             file_util.file_makedirs(self._filename)
-        self._fp = file_util.FileIO(filename=self._filename,
-                                    mode=self._mode,
-                                    encoding=self._encoding,
-                                    use_tempfile=self._should_use_tempfile())
+        self._fp = file_util.FileIO(
+            filename=self._filename,
+            mode=self._mode,
+            encoding=self._encoding,
+            use_tempfile=self._should_use_tempfile(),
+            errors=self._errors,
+            gcs_chunk_size=self._gcs_read_chunk_size(),
+        )
         self._record_index = 0
         self._header_written = False
 

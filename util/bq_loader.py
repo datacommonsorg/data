@@ -18,6 +18,17 @@ newline-delimited JSON (`.jsonl`) with a unified schema (`dcid STRING`,
 `typeOf STRING`, `properties JSON`) and loads local or `gs://` shards into
 BigQuery tables with configurable expiration (TTL).
 
+MCF Input Assumptions:
+  - Each node is defined once. A node split across two definitions becomes two
+    rows with the same `dcid` (whereas `mcf_file_util.load_mcf_nodes` merges
+    them into one node, so native and BigQuery differ modes can disagree on
+    split node definitions).
+  - One property per line, with nodes separated by a blank line or an
+    unindented `Node:` line.
+  - An indented `Node:` line with no preceding blank line is not treated as a
+    node boundary and overwrites the previous node's id (matching
+    `mcf_file_util.load_mcf_nodes`).
+
 Standalone CLI Usage:
   $ python3 util/bq_loader.py \\
       --input_files="gs://bucket/import/genmcf/*.mcf" \\
@@ -141,6 +152,66 @@ def _is_observation_type(type_of: Any) -> bool:
     return 'StatVarObservation' in str(type_of)
 
 
+def _mcf_node_to_bq_record(
+    record: Dict[str, Any],
+    stats: Optional[Dict[str, int]] = None,
+    *,
+    normalize: bool = True,
+) -> Dict[str, Any]:
+    """Converts a parsed MCF node dict into a unified `MCF_BQ_SCHEMA` row."""
+    raw_type_of = record.get('typeOf', '')
+    is_obs = _is_observation_type(raw_type_of)
+    if stats is not None:
+        key = 'bq-obs-count' if is_obs else 'bq-schema-count'
+        stats[key] = stats.get(key, 0) + 1
+
+    if not normalize:
+        dcid = _format_raw_prop(record.get('dcid') or record.get('Node', ''))
+        props = {
+            k: _format_raw_prop(record[k])
+            for k in sorted(record.keys())
+            if k and k not in ('Node', 'dcid',
+                               'typeOf') and not str(k).startswith('#')
+        }
+        return {
+            'dcid': dcid,
+            'typeOf': _format_raw_prop(raw_type_of),
+            'properties': props,
+        }
+
+    norm_type_of = normalize_prop_val(raw_type_of)
+    if is_obs:
+        dcid = _format_raw_prop(record.get('Node') or record.get('dcid', ''))
+        props = {}
+        for k, v in record.items():
+            if not k or k in ('Node', 'dcid',
+                              'typeOf') or str(k).startswith('#'):
+                continue
+            if k == 'value':
+                props['value'] = _format_raw_prop(v)
+            else:
+                norm_v = normalize_prop_val(v)
+                if norm_v:
+                    props[k] = norm_v
+    else:
+        raw_id = record.get('dcid') or record.get('Node', '')
+        dcid = normalize_prop_val(raw_id)
+        if dcid and not dcid.startswith('dcid:'):
+            dcid = f'dcid:{dcid}'
+        props = {
+            k: normalize_prop_val(record[k])
+            for k in sorted(record.keys())
+            if k and k not in ('Node', 'dcid',
+                               'typeOf') and not str(k).startswith('#')
+        }
+
+    return {
+        'dcid': dcid,
+        'typeOf': norm_type_of,
+        'properties': props,
+    }
+
+
 def mcf_node_to_bq_record(
     record: Dict[str, Any],
     stats: Optional[Dict[str, int]] = None,
@@ -157,44 +228,7 @@ def mcf_node_to_bq_record(
     - For non-observation (schema/entity) nodes, `dcid` is normalized with a
       `dcid:` prefix and all non-ID properties are normalized.
     """
-    raw_type_of = record.get('typeOf', '')
-    is_obs = _is_observation_type(raw_type_of)
-    norm_type_of = normalize_prop_val(raw_type_of)
-
-    if is_obs:
-        if stats is not None:
-            stats['bq-obs-count'] = stats.get('bq-obs-count', 0) + 1
-        dcid = _format_raw_prop(record.get('Node') or record.get('dcid', ''))
-        props: Dict[str, str] = {}
-        for k, v in record.items():
-            if not k or k in ('Node', 'dcid',
-                              'typeOf') or str(k).startswith('#'):
-                continue
-            if k == 'value':
-                props['value'] = _format_raw_prop(v)
-            else:
-                norm_v = normalize_prop_val(v)
-                if norm_v:
-                    props[k] = norm_v
-    else:
-        if stats is not None:
-            stats['bq-schema-count'] = stats.get('bq-schema-count', 0) + 1
-        raw_id = record.get('dcid') or record.get('Node', '')
-        dcid = normalize_prop_val(raw_id)
-        if dcid and not dcid.startswith('dcid:'):
-            dcid = f'dcid:{dcid}'
-        props = {}
-        for k in sorted(record.keys()):
-            if not k or k in ('Node', 'dcid',
-                              'typeOf') or str(k).startswith('#'):
-                continue
-            props[k] = normalize_prop_val(record[k])
-
-    return {
-        'dcid': dcid,
-        'typeOf': norm_type_of,
-        'properties': props,
-    }
+    return _mcf_node_to_bq_record(record, stats, normalize=True)
 
 
 def mcf_node_to_raw_bq_record(
@@ -202,23 +236,7 @@ def mcf_node_to_raw_bq_record(
     stats: Optional[Dict[str, int]] = None,
 ) -> Dict[str, Any]:
     """Transforms a parsed MCF node dict into a unified BigQuery row without normalization."""
-    raw_type_of = _format_raw_prop(record.get('typeOf', ''))
-    is_obs = _is_observation_type(raw_type_of)
-    if stats is not None:
-        key = 'bq-obs-count' if is_obs else 'bq-schema-count'
-        stats[key] = stats.get(key, 0) + 1
-    dcid = _format_raw_prop(record.get('dcid') or record.get('Node', ''))
-    props = {
-        k: _format_raw_prop(record[k])
-        for k in sorted(record.keys())
-        if k and k not in ('Node', 'dcid',
-                           'typeOf') and not str(k).startswith('#')
-    }
-    return {
-        'dcid': dcid,
-        'typeOf': raw_type_of,
-        'properties': props,
-    }
+    return _mcf_node_to_bq_record(record, stats, normalize=False)
 
 
 def ensure_bq_dataset(
@@ -269,15 +287,17 @@ def _remove_files_parallel(paths: Sequence[str]) -> None:
 
 
 class _ChainedLocalFileReader(io.RawIOBase):
-    """Seekable binary reader chaining multiple local JSONL or CSV shard files."""
+    """Seekable binary reader chaining multiple local JSONL or CSV shard files.
+
+    Inserts a synthetic `b'\\n'` separator after any non-final non-empty segment
+    that does not already end with a newline so concatenated lines never merge.
+    """
 
     mode = 'rb'
 
     def __init__(self, paths: Sequence[str], skip_subsequent_headers: bool):
         super().__init__()
-        self._segments: List[Tuple[str, int, int]] = []
-        self._cum_ends: List[int] = []
-        total = 0
+        raw_segments: List[Tuple[str, int, int]] = []
         for idx, path in enumerate(paths):
             file_size = os.path.getsize(path)
             header_skip = 0
@@ -286,9 +306,26 @@ class _ChainedLocalFileReader(io.RawIOBase):
                     header_skip = len(fh.readline())
             seg_len = max(0, file_size - header_skip)
             if seg_len > 0 or idx == 0:
-                self._segments.append((path, header_skip, seg_len))
-                total += seg_len
-                self._cum_ends.append(total)
+                raw_segments.append((path, header_skip, seg_len))
+
+        last_nonempty_idx = -1
+        for i, (_, _, seg_len) in enumerate(raw_segments):
+            if seg_len > 0:
+                last_nonempty_idx = i
+
+        self._segments: List[Tuple[str, int, int, bool]] = []
+        self._cum_ends: List[int] = []
+        total = 0
+        for i, (path, header_skip, seg_len) in enumerate(raw_segments):
+            append_nl = False
+            if seg_len > 0 and i < last_nonempty_idx:
+                with open(path, 'rb') as fh:
+                    fh.seek(header_skip + seg_len - 1)
+                    append_nl = fh.read(1) != b'\n'
+            self._segments.append((path, header_skip, seg_len, append_nl))
+            total += seg_len + (1 if append_nl else 0)
+            self._cum_ends.append(total)
+
         self._total_size = total
         self._pos = 0
         self._cur_idx: Optional[int] = None
@@ -340,24 +377,31 @@ class _ChainedLocalFileReader(io.RawIOBase):
             if seg_idx >= len(self._segments):
                 break
             seg_start = 0 if seg_idx == 0 else self._cum_ends[seg_idx - 1]
-            _, header_skip, seg_len = self._segments[seg_idx]
+            _, header_skip, file_seg_len, append_nl = self._segments[seg_idx]
             within_seg = self._pos - seg_start
-            to_read = min(remaining, seg_len - within_seg)
-            fh = self._open_segment(seg_idx)
-            fh.seek(header_skip + within_seg)
-            data = fh.read(to_read)
-            if not data:
+            if within_seg < file_seg_len:
+                to_read = min(remaining, file_seg_len - within_seg)
+                fh = self._open_segment(seg_idx)
+                fh.seek(header_skip + within_seg)
+                data = fh.read(to_read)
+                if not data:
+                    break
+                chunks.append(data)
+                read_len = len(data)
+                self._pos += read_len
+                remaining -= read_len
+            elif append_nl and within_seg == file_seg_len:
+                chunks.append(b'\n')
+                self._pos += 1
+                remaining -= 1
+            else:
                 break
-            chunks.append(data)
-            read_len = len(data)
-            self._pos += read_len
-            remaining -= read_len
         if not chunks:
             return b''
         return chunks[0] if len(chunks) == 1 else b''.join(chunks)
 
     def close(self) -> None:
-        if self._cur_fh is not None:
+        if getattr(self, '_cur_fh', None) is not None:
             self._cur_fh.close()
             self._cur_fh = None
             self._cur_idx = None
@@ -442,49 +486,60 @@ def load_files_to_bq_table(
         set_bq_table_ttl(bq_client, table_ref, expiration_hours)
         return
 
-    fmt = source_format or _infer_bq_source_format(paths[0])
-    field_delimiter = ('\t' if get_file_extension(paths[0]) == '.tsv' else None)
+    gcs_flags = {file_util.file_is_gcs(p) for p in paths}
+    if len(gcs_flags) > 1:
+        raise ValueError(
+            'Cannot mix local and GCS (gs://) paths in a single BigQuery load.')
+    is_gcs = next(iter(gcs_flags))
 
-    if file_util.file_is_gcs(paths[0]):
+    if source_format is None:
+        inferred_formats = {_infer_bq_source_format(p) for p in paths}
+        if len(inferred_formats) > 1:
+            raise ValueError(
+                f'Cannot mix file formats in a single BigQuery load: '
+                f'{sorted(inferred_formats)}')
+        fmt = next(iter(inferred_formats))
+    else:
+        fmt = source_format
+
+    field_delimiter: Optional[str] = None
+    if fmt == bigquery.SourceFormat.CSV:
+        delimiters = {
+            '\t' if get_file_extension(p) == '.tsv' else None for p in paths
+        }
+        if len(delimiters) > 1:
+            raise ValueError(
+                'Cannot mix CSV and TSV files in a single BigQuery load.')
+        field_delimiter = next(iter(delimiters))
+
+    def _job_config(
+            disposition: str = write_disposition) -> bigquery.LoadJobConfig:
+        return _make_load_job_config(
+            source_format=fmt,
+            schema=schema,
+            write_disposition=disposition,
+            skip_leading_rows=skip_leading_rows,
+            field_delimiter=field_delimiter,
+        )
+
+    if is_gcs:
         for batch_start in range(0, len(paths), _BQ_MAX_URIS_PER_LOAD):
             uri_batch = paths[batch_start:batch_start + _BQ_MAX_URIS_PER_LOAD]
             disposition = (write_disposition if batch_start == 0 else
                            bigquery.WriteDisposition.WRITE_APPEND)
-            job_config = _make_load_job_config(
-                source_format=fmt,
-                schema=schema,
-                write_disposition=disposition,
-                skip_leading_rows=skip_leading_rows,
-                field_delimiter=field_delimiter,
-            )
             source_arg: Union[str, List[str]] = (uri_batch[0] if len(uri_batch)
                                                  == 1 else uri_batch)
-            load_job = bq_client.load_table_from_uri(source_arg,
-                                                     table_ref,
-                                                     job_config=job_config)
+            load_job = bq_client.load_table_from_uri(
+                source_arg, table_ref, job_config=_job_config(disposition))
             load_job.result()
     elif len(paths) == 1:
-        job_config = _make_load_job_config(
-            source_format=fmt,
-            schema=schema,
-            write_disposition=write_disposition,
-            skip_leading_rows=skip_leading_rows,
-            field_delimiter=field_delimiter,
-        )
         with open(paths[0], 'rb') as fh:
             load_job = bq_client.load_table_from_file(fh,
                                                       table_ref,
-                                                      job_config=job_config)
+                                                      job_config=_job_config())
         load_job.result()
     elif fmt in (bigquery.SourceFormat.NEWLINE_DELIMITED_JSON,
                  bigquery.SourceFormat.CSV):
-        job_config = _make_load_job_config(
-            source_format=fmt,
-            schema=schema,
-            write_disposition=write_disposition,
-            skip_leading_rows=skip_leading_rows,
-            field_delimiter=field_delimiter,
-        )
         skip_headers = (fmt == bigquery.SourceFormat.CSV and
                         (skip_leading_rows is None or skip_leading_rows > 0))
         with _ChainedLocalFileReader(
@@ -493,24 +548,16 @@ def load_files_to_bq_table(
                 chained_fh,
                 table_ref,
                 size=chained_fh.total_size,
-                job_config=job_config,
+                job_config=_job_config(),
             )
         load_job.result()
     else:
         for idx, path in enumerate(paths):
             disposition = (write_disposition if idx == 0 else
                            bigquery.WriteDisposition.WRITE_APPEND)
-            job_config = _make_load_job_config(
-                source_format=fmt,
-                schema=schema,
-                write_disposition=disposition,
-                skip_leading_rows=skip_leading_rows,
-                field_delimiter=field_delimiter,
-            )
             with open(path, 'rb') as fh:
-                load_job = bq_client.load_table_from_file(fh,
-                                                          table_ref,
-                                                          job_config=job_config)
+                load_job = bq_client.load_table_from_file(
+                    fh, table_ref, job_config=_job_config(disposition))
             load_job.result()
 
     set_bq_table_ttl(bq_client, table_ref, expiration_hours)
@@ -635,6 +682,11 @@ def load_mcf_to_bq_table(
 def get_mp_context():
     """Returns the multiprocessing context used by `file_sharder`."""
     return file_sharder._get_mp_context()
+
+
+def create_process_pool(max_workers: int):
+    """Returns a context manager yielding a `ProcessPoolExecutor` with scoped `PYTHONPATH`."""
+    return file_sharder.create_process_pool(max_workers)
 
 
 def _define_cli_flags():

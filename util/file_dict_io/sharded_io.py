@@ -103,6 +103,136 @@ def _hash_key_to_shard(key: str, shard_count: int) -> int:
     return str_to_int_hash(key) % shard_count
 
 
+def _split_dir_base(path: str) -> tuple[str, str, bool]:
+    """Splits a local or `gs://` path into `(dirname, basename, is_gcs)`."""
+    if file_util.file_is_gcs(path):
+        dirname, basename = path.rsplit('/', 1)
+        return dirname, basename, True
+    return os.path.dirname(path), os.path.basename(path), False
+
+
+def _join_dir_base(dirname: str, basename: str, is_gcs: bool) -> str:
+    """Rejoins `(dirname, basename)` preserving `gs://` separators."""
+    if not dirname:
+        return basename
+    if is_gcs:
+        return f'{dirname}/{basename}'
+    return os.path.join(dirname, basename)
+
+
+def parse_output_shard_pattern(filename: str,
+                               shard_count: int = 0) -> tuple[str, int]:
+    """Parses `@<N>` or `*` in `filename` into a `{index}/{shard_count}` template.
+
+    Returns `(output_pattern, resolved_shard_count)`.
+    """
+    dirname, basename, is_gcs = _split_dir_base(filename)
+    resolved_count = shard_count
+
+    if '@' in basename:
+        prefix, shard_spec = basename.rsplit('@', 1)
+        suffix = ''
+        if '.' in shard_spec:
+            shard_count_str, suffix_part = shard_spec.split('.', 1)
+            suffix = '.' + suffix_part
+        else:
+            shard_count_str = shard_spec
+        if shard_count_str.isdigit():
+            resolved_count = int(shard_count_str)
+        basename = f'{prefix}-{{index:05d}}-of-{{shard_count:05d}}{suffix}'
+
+    if '*' in basename:
+        prefix, suffix = basename.split('*', 1)
+        basename = f'{prefix}{{index:05d}}-of-{{shard_count:05d}}{suffix}'
+
+    return _join_dir_base(dirname, basename, is_gcs), resolved_count
+
+
+def format_output_shard_filename(
+    output_pattern: str,
+    index: int | str,
+    shard_count: int = 0,
+    shard_key: str = '',
+) -> str:
+    """Formats `output_pattern` for shard `index` out of `shard_count`."""
+    dirname, basename, is_gcs = _split_dir_base(output_pattern)
+    if '{' not in basename:
+        base, suffix = os.path.splitext(basename)
+        if not suffix:
+            suffix = '.csv' if is_csv_file(basename) else '.mcf'
+        if not base:
+            base = 'shard'
+        basename = f'{base}-{{index:05d}}-of-{{shard_count:05d}}{suffix}'
+
+    formatted_index = index
+    pattern_to_format = basename
+    if not isinstance(index, int):
+        if str(index).isdigit() and re.search(r'\{index:[^}]*[dioxX][^}]*\}',
+                                              pattern_to_format):
+            formatted_index = int(index)
+        else:
+            pattern_to_format = re.sub(r'\{index:[^}]+\}', '{index}',
+                                       pattern_to_format)
+
+    format_vars = {
+        'index': formatted_index,
+        'shard_count': shard_count,
+    }
+    if shard_key:
+        clean_key = shard_key.strip('{}')
+        format_vars[clean_key] = str(index)
+        format_vars[shard_key] = str(index)
+
+    for placeholder in re.findall(r'\{([a-zA-Z_][a-zA-Z0-9_]*)(?::[^}]*)?\}',
+                                  pattern_to_format):
+        if placeholder not in format_vars:
+            format_vars[placeholder] = str(index)
+
+    formatted_base = pattern_to_format.format(**format_vars)
+    return _join_dir_base(dirname, formatted_base, is_gcs)
+
+
+def infer_default_shard_key(filename: str,
+                            candidate_keys: list[str]) -> str | None:
+    """Infers the default shard key from `filename` and available column names."""
+    if is_mcf_file(filename):
+        return 'Node'
+    if candidate_keys:
+        if 'dcid' in candidate_keys:
+            return 'dcid'
+        if 'Node' in candidate_keys:
+            return 'Node'
+        return candidate_keys[0]
+    return None
+
+
+def extract_record_key(record: dict,
+                       shard_key: str | None,
+                       prefix_length: int = 0) -> str:
+    """Extracts the routing/sampling key string from `record`."""
+    key = None
+    if shard_key:
+        if '{' in shard_key:
+            try:
+                key = shard_key.format(**record)
+            except KeyError:
+                key = ''
+        elif shard_key in NODE_ID_PROPS:
+            key = get_record_dcid(record)
+            if not key:
+                val = record.get(shard_key)
+                key = None if val is None else str(val)
+        else:
+            val = record.get(shard_key)
+            if val is not None:
+                key = str(val)
+    if key is None:
+        key = record_to_canonical_str(record)
+    if prefix_length > 0:
+        key = key[:prefix_length]
+    return key
+
+
 _ZERO_NUMERIC_RE = re.compile(r'^[+-]?(?:0+(?:\.0*)?|\.0+)$')
 
 
@@ -560,8 +690,7 @@ class ShardedFileDictIO(FileDictIO):
             self._parse_output_pattern()
             output_pattern = self._output_pattern
 
-        dirname = os.path.dirname(output_pattern)
-        basename = os.path.basename(output_pattern)
+        dirname, basename, is_gcs = _split_dir_base(output_pattern)
         if '{' not in basename:
             base, suffix = os.path.splitext(basename)
             if not suffix:
@@ -569,41 +698,19 @@ class ShardedFileDictIO(FileDictIO):
             if not base:
                 base = 'shard'
             basename = f'{base}-{{index:05d}}-of-{{shard_count:05d}}{suffix}'
-            output_pattern = os.path.join(dirname,
-                                          basename) if dirname else basename
+            output_pattern = _join_dir_base(dirname, basename, is_gcs)
             self._output_pattern = output_pattern
 
         effective_shard_count = self._shard_count
         if not self._shard_by_column_value and effective_shard_count <= 0:
             effective_shard_count = self._estimate_shard_count()
 
-        formatted_index = index
-        pattern_to_format = basename
-        if not isinstance(index, int):
-            if str(index).isdigit() and re.search(
-                    r'\{index:[^}]*[dioxX][^}]*\}', pattern_to_format):
-                formatted_index = int(index)
-            else:
-                pattern_to_format = re.sub(r'\{index:[^}]+\}', '{index}',
-                                           pattern_to_format)
-
-        format_vars = {
-            'index': formatted_index,
-            'shard_count': effective_shard_count,
-        }
-        if self._shard_key:
-            clean_key = self._shard_key.strip('{}')
-            format_vars[clean_key] = str(index)
-            format_vars[self._shard_key] = str(index)
-
-        for placeholder in re.findall(
-                r'\{([a-zA-Z_][a-zA-Z0-9_]*)(?::[^}]*)?\}', pattern_to_format):
-            if placeholder not in format_vars:
-                format_vars[placeholder] = str(index)
-
-        formatted_base = pattern_to_format.format(**format_vars)
-        return os.path.join(dirname,
-                            formatted_base) if dirname else formatted_base
+        return format_output_shard_filename(
+            output_pattern,
+            index,
+            shard_count=effective_shard_count,
+            shard_key=self._shard_key or '',
+        )
 
     def get_shard_file_handle(self, index: int | str) -> FileDictIO:
         """Returns (and lazily opens) the `FileDictIO` writer for shard `index`.
@@ -658,29 +765,8 @@ class ShardedFileDictIO(FileDictIO):
                         if k is not None and not str(k).startswith('#')
                     ])
 
-        key = None
-        if self._shard_key:
-            if '{' in self._shard_key:
-                try:
-                    key = self._shard_key.format(**record)
-                except KeyError:
-                    key = ''
-            elif self._shard_key in NODE_ID_PROPS:
-                key = get_record_dcid(record)
-                if not key:
-                    # No dcid or Node value: use the shard key value as is.
-                    val = record.get(self._shard_key)
-                    key = None if val is None else str(val)
-            else:
-                val = record.get(self._shard_key)
-                if val is not None:
-                    key = str(val)
-        if key is None:
-            key = record_to_canonical_str(record)
-
-        if self._shard_key_prefix_length > 0:
-            key = key[:self._shard_key_prefix_length]
-        return key
+        return extract_record_key(record, self._shard_key,
+                                  self._shard_key_prefix_length)
 
     def get_shard_for_key(self, key: str) -> int | str:
         """Returns the target shard index (or string key if uncounted) for `key`."""
@@ -909,30 +995,8 @@ class ShardedFileDictIO(FileDictIO):
         when `shard_count` is not yet known at `open()` time so it can be
         resolved later in `_prepare_output_shards()`.
         """
-        output_pattern = self._filename
-        dirname = os.path.dirname(output_pattern)
-        basename = os.path.basename(output_pattern)
-        shard_count = self._shard_count
-
-        if '@' in basename:
-            prefix, shard_spec = basename.rsplit('@', 1)
-            suffix = ''
-            if '.' in shard_spec:
-                shard_count_str, suffix_part = shard_spec.split('.', 1)
-                suffix = '.' + suffix_part
-            else:
-                shard_count_str = shard_spec
-            if shard_count_str.isdigit():
-                shard_count = int(shard_count_str)
-                self._shard_count = shard_count
-            basename = f'{prefix}-{{index:05d}}-of-{{shard_count:05d}}{suffix}'
-
-        if '*' in basename:
-            prefix, suffix = basename.split('*', 1)
-            basename = f'{prefix}{{index:05d}}-of-{{shard_count:05d}}{suffix}'
-
-        self._output_pattern = (os.path.join(dirname, basename)
-                                if dirname else basename)
+        self._output_pattern, self._shard_count = parse_output_shard_pattern(
+            self._filename, self._shard_count)
         self._detect_column_value_pattern()
 
     def _detect_column_value_pattern(self):
@@ -1014,12 +1078,5 @@ class ShardedFileDictIO(FileDictIO):
     def _infer_default_shard_key(self, candidate_keys: list[str]):
         """Infers `self._shard_key` from `dcid`, `Node`, or the first available key."""
         if self._shard_key is None:
-            if is_mcf_file(self._filename):
-                self._shard_key = 'Node'
-            elif candidate_keys:
-                if 'dcid' in candidate_keys:
-                    self._shard_key = 'dcid'
-                elif 'Node' in candidate_keys:
-                    self._shard_key = 'Node'
-                else:
-                    self._shard_key = candidate_keys[0]
+            self._shard_key = infer_default_shard_key(self._filename,
+                                                      candidate_keys)

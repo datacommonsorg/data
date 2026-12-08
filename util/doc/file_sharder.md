@@ -109,7 +109,7 @@ The table below lists all configuration options. Each option can be passed as a 
 | `shard_generate_dcid` | `--shard_generate_dcid` | `bool` | `False` | When True (or automatically when writing `.mcf` outputs or when an output record has an empty `dcid`/`Node` column), generates deterministic DCIDs via `util/dcid_generator.py` (`DcidGenerator.java` FarmHash64 `dc/o/<id>` for `StatVarObservation`, assignable IDs for `Place`, human-readable `statvar_dcid_generator` DCIDs for `StatisticalVariable`, and SHA-256 base32 `dc/<id>` for general nodes). |
 | `shard_dcid_ignore_props`| `--shard_dcid_ignore_props` | `list` | `[]` | Extra property names to exclude when building node DCID keys (e.g. `'value'` to compute value-independent observation DCIDs). |
 | `shard_encoding` | `--shard_encoding` | `str` | `None` | Optional character encoding when reading text-based input files. |
-| `shard_routing` | `--shard_routing` | `str` | `'hash'` | Output routing strategy: `'hash'` partitions records by key hash across shared shards; `'task'` writes each parallel work unit directly to its own shard without cross-worker locks or key hashing. |
+| `shard_routing` | `--shard_routing` | `str` | `'key'` | Output routing strategy: `'key'` routes records by shard key (hash or `{column}` value) across shared shards; `'task'` writes each parallel work unit directly to its own shard without cross-worker locks or key hashing (`@N` sets the maximum/target work-unit count, and tasks that emit no records write no file so shard numbering may be sparse). |
 | `shard_use_processes` | `--shard_use_processes` | `bool` | `False` | When `True` with `shard_routing='task'`, runs parallel work units in a `ProcessPoolExecutor` (`forkserver`/`spawn`) to bypass the Python GIL. |
 | `shard_record_transform` | Python config only | `callable \| str` | `None` | Optional per-record transform `fn(record) -> dict \| None` or `fn(record, stats) -> dict \| None` (or `'module:func'` string) executed in workers before writing. |
 
@@ -300,7 +300,7 @@ Completion: Counter `shard-sampled-dropped` reflects excluded keys. Kept records
 
 ## Limitations
 
-- **Compressed files process with a single worker per file.** Compressed formats (`.gz`, `.bz2`, `.zst`, `.zip`, `.tgz`, `.tar`) do not support random byte seeking. The sharder allocates one worker thread per compressed file.
+- **Compressed files are not decompressed.** Compressed formats (`.gz`, `.bz2`, `.zst`, `.zip`, `.tgz`, `.tar`) are not automatically decompressed by `file_dict_io` and do not support random byte seeking. Decompress inputs before sharding.
 - **JSON Lists process as single files.** Standard `.json` containing a single root array or object does not support line-based byte seeking. Convert inputs to JSON Lines (`.jsonl`, `.ndjson`) to enable multi-threaded byte-range chunking.
 - **Shard output order is hash-partitioned.** Records route to shards by key hash. Within each output shard, records appear in arrival order rather than sorted key order.
 - **Output expressions use a restricted `eval()` environment.** Expressions in `shard_output_columns` and `shard_add_columns` run through `eval_functions.evaluate_statement` with input columns as variables, standard Python builtins (`int`, `float`, `round`, `str`, `len`), and `eval_functions` helpers (`format_date`, `str_to_camel_case`, `datetime_strptime`, `relativedelta`, `re_sub`, `generate_node_dcid`, `generate_statvar_obs_dcid`, `generate_place_dcid`, `get_statvar_dcid`).

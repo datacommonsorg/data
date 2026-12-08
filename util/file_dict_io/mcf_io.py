@@ -25,9 +25,11 @@ from io import UnsupportedOperation
 from absl import logging
 from file_dict_io.base import FileDictIO
 from file_dict_io.base import get_file_extension
+import file_util
 import mcf_file_util
 
 _READ_CHUNK_BYTES = 8 * 1024 * 1024  # 8 MiB raw read buffer
+_TAIL_READ_BYTES = 64 * 1024  # 64 KiB tail buffer for slice-boundary nodes
 _BINARY_SUPPORTED_ENCODINGS = frozenset(
     {'utf-8', 'utf8', 'utf-8-sig', 'ascii', 'latin-1', 'latin1'})
 _UTF8_BOM_BYTES = b'\xef\xbb\xbf'
@@ -98,18 +100,37 @@ def _add_mcf_line_to_node(line: str, node: dict) -> None:
 
 def _iter_raw_line_blocks(raw_buf,
                           start_offset: int,
+                          end_offset: int | None = None,
                           chunk_bytes: int = _READ_CHUNK_BYTES):
-    """Yields `(block_start_offset, block_end_offset, lines)` from a binary stream."""
+    """Yields `(block_start_offset, block_end_offset, lines)` from a binary stream.
+
+    When `end_offset` is set, read sizes are capped to cover `[start_offset,
+    end_offset)` plus `_TAIL_READ_BYTES` (and `_TAIL_READ_BYTES` thereafter) so
+    bounded GCS byte-range slices do not over-fetch past the slice end.
+    """
     seek_pos = start_offset - 1 if start_offset > 0 else 0
     raw_buf.seek(seek_pos)
     discard_partial = start_offset > 0
     pos = seek_pos
+    read_pos = seek_pos
     carryover = b''
 
     while True:
-        chunk = raw_buf.read(chunk_bytes)
+        if end_offset is None:
+            to_read = chunk_bytes
+        elif read_pos < end_offset:
+            remaining = end_offset - read_pos
+            if remaining <= chunk_bytes + _TAIL_READ_BYTES:
+                to_read = remaining + _TAIL_READ_BYTES
+            else:
+                to_read = chunk_bytes
+        else:
+            to_read = _TAIL_READ_BYTES
+
+        chunk = raw_buf.read(to_read)
         if not chunk:
             break
+        read_pos += len(chunk)
         if discard_partial:
             nl_idx = chunk.find(b'\n')
             if nl_idx < 0:
@@ -139,8 +160,11 @@ def _iter_raw_line_blocks(raw_buf,
         yield pos, pos + len(carryover), [carryover]
 
 
-def _iter_binary_mcf_nodes(raw_buf, start_offset: int, end_offset: int | None,
-                           decode_enc: str):
+def _iter_binary_mcf_nodes(raw_buf,
+                           start_offset: int,
+                           end_offset: int | None,
+                           decode_enc: str,
+                           decode_errors: str = 'strict'):
     """Streams `(node_start_offset, node_dict)` in deterministic `[B(start), B(end))`.
 
     `B(offset)` is the first non-blank, non-comment line at position `p >= offset`
@@ -161,51 +185,24 @@ def _iter_binary_mcf_nodes(raw_buf, start_offset: int, end_offset: int | None,
     current_node_start: int | None = None
 
     for block_start, block_end, lines in _iter_raw_line_blocks(
-            raw_buf, start_offset):
+            raw_buf, start_offset, end_offset=end_offset):
+        check_end = (end_offset is not None and not past_end and
+                     block_end > end_offset)
         line_pos = block_start
-
-        # Fast interior loop when we are past the start boundary and the entire
-        # block ends at or before `end_offset`.
-        if (not skipping and not past_end and
-            (end_offset is None or block_end <= end_offset)):
-            for raw_line in lines:
-                line_offset = line_pos
-                line_pos += len(raw_line) + 1
-                stripped_b = raw_line.strip()
-                if line_offset == 0 and stripped_b.startswith(_UTF8_BOM_BYTES):
-                    stripped_b = stripped_b[len(_UTF8_BOM_BYTES):].strip()
-                if not stripped_b:
-                    if current_node:
-                        yield current_node_start, current_node
-                        current_node = {}
-                        current_node_start = None
-                    continue
-                if stripped_b[0] == 35 and not current_node:  # '#'
-                    continue
-                if stripped_b[0] == 78 and _is_node_line_bytes(
-                        raw_line) and current_node:  # 'N'
-                    yield current_node_start, current_node
-                    current_node = {}
-                    current_node_start = None
-                if not current_node:
-                    current_node_start = line_offset
-                _add_mcf_line_to_node(stripped_b.decode(decode_enc, 'replace'),
-                                      current_node)
-            continue
-
         for raw_line in lines:
             line_offset = line_pos
             line_pos += len(raw_line) + 1
             stripped_b = raw_line.strip()
-            if line_offset == 0 and stripped_b.startswith(_UTF8_BOM_BYTES):
+            if (line_offset == 0 and decode_enc == 'utf-8' and
+                    stripped_b.startswith(_UTF8_BOM_BYTES)):
                 stripped_b = stripped_b[len(_UTF8_BOM_BYTES):].strip()
             is_blank = not stripped_b
             is_comment = (not is_blank) and (stripped_b[0] == 35)
             is_node = ((not is_blank) and (not is_comment) and
-                       _is_node_line_bytes(raw_line))
+                       stripped_b[0] == 78 and _is_node_line_bytes(raw_line))
 
             if skipping:
-                if end_offset is not None and line_offset >= end_offset:
+                if check_end and line_offset >= end_offset:
                     if is_blank or (not after_sep) or is_node:
                         return
                     if is_comment:
@@ -224,8 +221,7 @@ def _iter_binary_mcf_nodes(raw_buf, start_offset: int, end_offset: int | None,
                     else:
                         continue
 
-            if (end_offset is not None and not past_end and
-                    line_offset >= end_offset):
+            if check_end and not past_end and line_offset >= end_offset:
                 past_end = True
                 after_sep_since_end = False
 
@@ -244,8 +240,6 @@ def _iter_binary_mcf_nodes(raw_buf, start_offset: int, end_offset: int | None,
             if past_end and (after_sep_since_end or is_node):
                 if current_node:
                     yield current_node_start, current_node
-                    current_node = {}
-                    current_node_start = None
                 return
 
             if is_node and current_node:
@@ -255,7 +249,7 @@ def _iter_binary_mcf_nodes(raw_buf, start_offset: int, end_offset: int | None,
 
             if not current_node:
                 current_node_start = line_offset
-            _add_mcf_line_to_node(stripped_b.decode(decode_enc, 'replace'),
+            _add_mcf_line_to_node(stripped_b.decode(decode_enc, decode_errors),
                                   current_node)
 
     if current_node:
@@ -349,12 +343,25 @@ class McfFileDictIO(FileDictIO):
         self._peeked_node = None
         self._use_binary_reader = False
         self._decode_enc = 'utf-8'
+        self._decode_errors = 'strict'
         self.open()
+
+    def _gcs_read_chunk_size(self) -> int | None:
+        """Uses a small tail chunk on bounded GCS slices while interior reads request 8 MiB."""
+        if (not self.is_read_mode() or
+                not file_util.file_is_gcs(self._filename) or
+                self._end_offset is None):
+            return None
+        enc = (self._encoding or 'utf-8').lower().replace('_', '-')
+        if enc in _BINARY_SUPPORTED_ENCODINGS:
+            return _TAIL_READ_BYTES
+        return super()._gcs_read_chunk_size()
 
     def _detect_binary_reader(self) -> None:
         """Configures fast buffered binary reading when the stream supports it."""
         self._use_binary_reader = False
         self._decode_enc = 'utf-8'
+        self._decode_errors = 'strict'
         if not self.is_read_mode():
             return
         fp = self.get_file_handle()
@@ -367,8 +374,14 @@ class McfFileDictIO(FileDictIO):
                'utf-8').lower().replace('_', '-')
         if enc in _BINARY_SUPPORTED_ENCODINGS:
             self._use_binary_reader = True
-            self._decode_enc = ('latin-1' if enc in ('latin-1',
-                                                     'latin1') else 'utf-8')
+            if enc in ('latin-1', 'latin1'):
+                self._decode_enc = 'latin-1'
+            elif enc == 'ascii':
+                self._decode_enc = 'ascii'
+            else:
+                self._decode_enc = 'utf-8'
+            self._decode_errors = (getattr(fp, 'errors', None) or
+                                   self._errors or 'strict')
 
     def open(self):
         """Opens the MCF file and writes any configured header comments."""
@@ -472,6 +485,7 @@ class McfFileDictIO(FileDictIO):
                 start_offset=offset,
                 end_offset=self._end_offset,
                 decode_enc=self._decode_enc,
+                decode_errors=self._decode_errors,
             )
             first = next(self._node_iter, None)
             if first is None:
@@ -529,6 +543,7 @@ class McfFileDictIO(FileDictIO):
                     start_offset=self._start_offset,
                     end_offset=self._end_offset,
                     decode_enc=self._decode_enc,
+                    decode_errors=self._decode_errors,
                 )
             item = next(self._node_iter, None)
             if item is None:
