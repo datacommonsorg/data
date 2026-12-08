@@ -764,6 +764,8 @@ def fetch_simdasi_school_tables(
     raw_output_dir: str | None = None,
     max_seed_year: int | None = None,
     min_seed_year: int = 2016,
+    year_retries: int = 3,
+    year_retry_secs: float = 5.0,
 ) -> dict[str, set[str]]:
     """Downloads available academic years across the 9 BPS SIMDASI school tables.
 
@@ -817,6 +819,7 @@ def fetch_simdasi_school_tables(
                            seed_resp)
             _parse_simdasi_payload(seed_resp, str(seed_year), table_data)
             parsed_seed = True
+        attempts = max(1, year_retries)
         for yr in years:
             if parsed_seed and yr == seed_year:
                 continue
@@ -826,7 +829,25 @@ def fetch_simdasi_school_tables(
                 f'{BPS_API_BASE_URL}/interoperabilitas/datasource/simdasi/id/25/'
                 f'tahun/{yr}/id_tabel/{table_id}/wilayah/0000000/key/{api_key}/'
             )
-            yr_resp = request_bps_json(yr_url)
+            yr_resp: Any = None
+            for attempt in range(attempts):
+                yr_resp = request_bps_json(yr_url)
+                if isinstance(yr_resp, dict) and yr_resp.get('status') == 'OK':
+                    break
+                # BPS SIMDASI intermittently returns HTTP 200 with
+                # status='list-not-available' on backend timeouts for years it
+                # just advertised in list_tahun_data.
+                logging.warning(
+                    'SIMDASI table %s year %d returned non-OK status '
+                    '(attempt %d/%d): %s',
+                    code,
+                    yr,
+                    attempt + 1,
+                    attempts,
+                    redact_api_key(yr_resp),
+                )
+                if attempt + 1 < attempts and year_retry_secs > 0:
+                    time.sleep(year_retry_secs)
             _save_raw_json(raw_output_dir, f'simdasi_{code}_{yr}.json', yr_resp)
             if not isinstance(yr_resp, dict) or yr_resp.get('status') != 'OK':
                 raise RuntimeError(

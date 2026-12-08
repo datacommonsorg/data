@@ -1417,6 +1417,88 @@ class DownloadTest(unittest.TestCase):
         mock_pubs.assert_not_called()
         self.assertTrue(any('Univ' in msg for msg in fb_logs.output))
 
+    def test_fetch_simdasi_retries_transient_non_ok_year(self):
+        api_key = 'test_key'
+        table_id = 'UE1YYmk0TnR5TnoycHlYbzNnbkFIZz09'
+        url_2025 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2025/id_tabel/{table_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        url_2024 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2024/id_tabel/{table_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        kolom = {'c1': {'nama_variabel': 'Jumlah Sekolah MA (Negeri)'}}
+        ok_rows = [
+            {
+                'label_raw': 'Aceh',
+                'variables': {
+                    'c1': {
+                        'value_raw': '10'
+                    }
+                }
+            },
+            {
+                'label_raw': 'Indonesia',
+                'variables': {
+                    'c1': {
+                        'value_raw': '10'
+                    }
+                }
+            },
+        ]
+        calls_2024 = {'count': 0}
+
+        def _mock_get(url, timeout=30):
+            del timeout
+            resp = mock.MagicMock(ok=True, status_code=200)
+            if url == url_2025:
+                resp.json.return_value = {
+                    'status':
+                        'OK',
+                    'data': [{}, {
+                        'list_tahun_data': [2024, 2025],
+                        'kolom': kolom,
+                        'data': ok_rows,
+                    }],
+                }
+            elif url == url_2024:
+                calls_2024['count'] += 1
+                if calls_2024['count'] == 1:
+                    resp.json.return_value = {
+                        'status': 'list-not-available',
+                        'data': '',
+                    }
+                else:
+                    resp.json.return_value = {
+                        'status':
+                            'OK',
+                        'data': [{}, {
+                            'list_tahun_data': [2024, 2025],
+                            'kolom': kolom,
+                            'data': ok_rows,
+                        }],
+                    }
+            else:
+                raise AssertionError(f'Unexpected URL: {url}')
+            return resp
+
+        table_data = {}
+        with mock.patch.object(download.requests, 'get', side_effect=_mock_get):
+            missing = download.fetch_simdasi_school_tables(
+                api_key=api_key,
+                table_data=table_data,
+                tables=(('MA', table_id),),
+                max_seed_year=2025,
+                min_seed_year=2025,
+                year_retries=2,
+                year_retry_secs=0.0,
+            )
+        self.assertEqual(calls_2024['count'], 2)
+        self.assertEqual(missing, {})
+        self.assertEqual(
+            table_data[('ACEH', '2024')]['Jumlah Sekolah MA (Negeri)'], '10')
+
 
 if __name__ == '__main__':
     unittest.main()
