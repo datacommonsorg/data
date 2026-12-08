@@ -41,6 +41,11 @@ import openpyxl
 from openpyxl.utils.exceptions import InvalidFileException
 import requests
 
+try:
+    from lxml import etree as lxml_etree
+except ImportError:
+    lxml_etree = None
+
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 EDA_PPC_XLSX_URL = (
@@ -60,6 +65,16 @@ HTTP_HEADERS = {
     "User-Agent": "DataCommons-Import/1.0 (+https://datacommons.org)",
     "Accept": "*/*",
 }
+
+XLSX_PARSE_ERRORS = (
+    zipfile.BadZipFile,
+    KeyError,
+    InvalidFileException,
+    ET.ParseError,
+    zlib.error,
+) + ((lxml_etree.XMLSyntaxError,) if lxml_etree is not None else ())
+
+_FAILOVER_ERRORS = (RuntimeError, ValueError, OSError) + XLSX_PARSE_ERRORS
 
 FLAGS = flags.FLAGS
 
@@ -296,13 +311,7 @@ def extract_sheet_to_csv(
                                         data_only=True)
         else:
             wb = openpyxl.load_workbook(excel_source, data_only=True)
-    except (
-            zipfile.BadZipFile,
-            KeyError,
-            InvalidFileException,
-            ET.ParseError,
-            zlib.error,
-    ) as e:
+    except XLSX_PARSE_ERRORS as e:
         raise ValueError(
             f"Invalid or corrupted XLSX workbook ({source_desc}): {e}") from e
 
@@ -357,13 +366,7 @@ def extract_sheet_to_csv(
 
             os.replace(tmp_path, csv_output_path)
             tmp_path = None
-        except (
-                zipfile.BadZipFile,
-                KeyError,
-                InvalidFileException,
-                ET.ParseError,
-                zlib.error,
-        ) as e:
+        except XLSX_PARSE_ERRORS as e:
             raise ValueError(
                 f"Failed to parse worksheet '{selected_sheet}' from "
                 f"{source_desc}: {e}") from e
@@ -480,16 +483,7 @@ def download_poverty_dataset(
                     url,
                 )
                 break
-            except (
-                    RuntimeError,
-                    ValueError,
-                    OSError,
-                    zipfile.BadZipFile,
-                    KeyError,
-                    InvalidFileException,
-                    ET.ParseError,
-                    zlib.error,
-            ) as e:
+            except _FAILOVER_ERRORS as e:
                 last_err = e
                 logging.warning("Failed to download or process from %s: %s",
                                 url, e)

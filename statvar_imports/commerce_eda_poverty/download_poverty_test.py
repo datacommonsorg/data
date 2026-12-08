@@ -614,6 +614,44 @@ class TestDownloadPoverty(unittest.TestCase):
             self.assertIn("Appendix", str(ctx.exception))
             self.assertFalse(os.path.exists(csv_path))
 
+    def test_download_poverty_dataset_malformed_xml_zip_triggers_mirror_failover(
+        self,):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            dst_xlsx = os.path.join(tmpdir, "EDA_FY23_PPCs.xlsx")
+            dst_csv = os.path.join(tmpdir, "Poverty.csv")
+            direct_csv = os.path.join(tmpdir, "direct.csv")
+            excel_bytes = _create_mock_eda_workbook()
+
+            malformed_buf = io.BytesIO()
+            with zipfile.ZipFile(malformed_buf, "w") as zf:
+                zf.writestr("[Content_Types].xml", "<broken><xml")
+            malformed_zip = malformed_buf.getvalue()
+            self.assertTrue(malformed_zip.startswith(b"PK\x03\x04"))
+
+            with self.assertRaises(ValueError) as ctx:
+                extract_sheet_to_csv(malformed_zip, direct_csv)
+            self.assertIn("in-memory bytes", str(ctx.exception))
+            self.assertFalse(os.path.exists(direct_csv))
+
+            def mock_get(url, **kwargs):
+                if parse.urlparse(url).netloc == "www.eda.gov":
+                    return _make_response(content=malformed_zip,
+                                          status_code=200)
+                return _make_response(content=excel_bytes, status_code=200)
+
+            with mock.patch("requests.Session.get", side_effect=mock_get):
+                res = download_poverty_dataset(
+                    source_url=EDA_PPC_XLSX_URL,
+                    mirror_url=EDA_PPC_MIRROR_URL,
+                    output_xlsx_path=dst_xlsx,
+                    output_csv_path=dst_csv,
+                    max_retries=1,
+                )
+
+            self.assertEqual(res, dst_csv)
+            df = pd.read_csv(dst_csv, skiprows=2, dtype=str)
+            self.assertEqual(len(df), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
