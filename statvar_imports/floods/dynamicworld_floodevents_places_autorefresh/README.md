@@ -5,11 +5,13 @@ This import extracts monthly (`P1M`) and annual (`P1Y`) flood event area (`Area_
 
 - **Dataset Catalog**: [GOOGLE/DYNAMICWORLD/V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1)
 - **Earth Engine Collection ID**: `GOOGLE/DYNAMICWORLD/V1`
-- **Land Mask Asset**: `UMD/hansen/global_forest_change_2025_v1_13` (`datamask == 1`)
-- **Temporal Coverage**: Complete calendar months YTD by default (`YYYY-01-01` through first day of current month; full prior calendar year in January), with automatic carry-forward of prior cached years across February year rollovers (`P1M` and `P1Y` rollups; configurable `--start_date` / `--end_date` for custom windows)
-- **Spatial Coverage**: Global (`-60,-180,75,180`) with `place_properties_cache_with_s2_10.pkl` place rollups matching `scripts/floods/flood_events_pipeline_config.py`
-- **Statistical Variables**: Canonical `Area_FloodEvent` (`SquareKilometer`) and `Count_FloodEvent` (reused from `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`)
-- **Refresh Schedule**: Monthly on the 1st at 05:00 UTC (`0 5 1 * *`)
+- **Land Mask Boundary**:
+  - Historical `2015`–`2025` annual `place_svobs` CSVs (legacy `2025` ends at `2025-10`) and legacy `2026-01`..`2026-09` monthly raster CSVs are bootstrapped from `gs://datcom-prod-imports/scripts/floods/` and were originally generated with `UMD/hansen/global_forest_change_2015` (preserved verbatim for production parity).
+  - Newly downloaded `2026-10+` monthly rasters use `UMD/hansen/global_forest_change_2025_v1_13` (`datamask == 1`).
+- **Temporal Coverage**: Full historical series from `2015` through the latest complete calendar month (`P1M` and `P1Y` rollups), partitioned into 6 chronological splits (`2015_2017`, `2018_2019`, `2020_2021`, `2022_2023`, `2024_2025`, `2026_onwards`).
+- **Spatial Coverage**: Global (`-60,-180,75,180`) with `place_properties_cache_with_s2_10.pkl` place rollups matching `scripts/floods/flood_events_pipeline_config.py`.
+- **Statistical Variables**: Canonical `Area_FloodEvent` (`SquareKilometer`) and `Count_FloodEvent` (reused from `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`).
+- **Refresh Schedule**: Monthly on the 1st at 05:00 UTC (`0 5 1 * *`).
 
 ---
 
@@ -20,43 +22,52 @@ This import extracts monthly (`P1M`) and annual (`P1Y`) flood event area (`Area_
 3. ADC default quota/billing project
 4. Fallback `datcom-import-automation-prod`
 
-The executing user or Cloud Run service account must have Earth Engine API access (`roles/earthengine.viewer` and `roles/serviceusage.serviceUsageConsumer`) on the resolved project, plus read access to `gs://datcom-prod-imports/place_cache/place_properties_cache_with_s2_10.pkl` and `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`.
+The executing user or Cloud Batch service account must have Earth Engine API access (`roles/earthengine.viewer` and `roles/serviceusage.serviceUsageConsumer`) on the resolved project, plus read access to:
+- `gs://datcom-prod-imports/place_cache/place_properties_cache_with_s2_10.pkl`
+- `gs://datcom-prod-imports/scripts/floods/events/place_svobs/DynamicWorldFloods-events-{2015..2025}-place_svobs.csv`
+- `gs://datcom-prod-imports/scripts/floods/raster_csv/`
+- `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`
 
 ---
 
 ## Data Acquisition & Processing Architecture
 
-1. **Direct Earth Engine Download, Monthly Raster Caching & Pipeline Event Aggregation (`download_script.py`)**:
-   - Cleans stale local intermediate directories (`geotiff/`, `raster_csv/`, `events/`) on startup unless `--skip_existing=True` is passed.
-   - Defaults to all complete calendar months YTD (`default_ytd_date_range()`) so every monthly refresh preserves all prior months (`P1M`) and produces accurate cumulative annual rollups (`P1Y`) with zero unintended deletions.
-   - Resolves each month's S2 Level-13 raster CSV (`dw_flood_YYYY-MM.csv`) in order: (1) local `input_files/raster_csv/` (when `--skip_existing=True`), (2) persistent executor-mounted cache `gcs_folder/raster_csv/` (`import_cache/DynamicWorld_FloodEvents_Places_AutoRefresh`, when `--use_gcs_cache=True` and global bounds), (3) object-only bootstrap from legacy production raster CSVs (`gs://datcom-prod-imports/scripts/floods/raster_csv/`), and (4) direct Google Earth Engine download (`ee.ImageCollection('GOOGLE/DYNAMICWORLD/V1')`, `water >= 0.7`, monthly `max()`, masked against `UMD/hansen/global_forest_change_2025_v1_13`, unmasked to `0`, skipping dry 4°×4° tiles) via parallel `getDownloadURL()` + `util/download_util_script.download_file()` (with per-thread `requests.Session` reuse) and `scripts/earthengine/raster_to_csv.py`. Newly generated monthly raster CSVs are written through to `gcs_folder/raster_csv/` so subsequent runs only download the newly completed month.
-   - Runs `scripts/earthengine/process_events.py` across non-empty YTD monthly raster CSVs per year with the settings from `scripts/floods/flood_events_pipeline_config.py` (`s2_level=10`, `max_overlap_place_hop=2`, `max_event_interval_days=45`, `output_place_svobs_dates=['YYYY-MM-DD', 'YYYY-MM', 'YYYY']`, `aggregate_by_contained_in_place=True`).
-   - Persists full-YTD annual `place_svobs` CSVs to `gcs_folder/place_svobs/` and carries forward prior completed years automatically across February year rollovers, consolidating deterministic output at `input_files/dynamicworld_floodevents_places_svobs.csv` (raising an error on conflicting duplicate keys).
-2. **StatVar Processing (`tools/statvar_importer/stat_var_processor.py`)**:
-   - Reads `input_files/dynamicworld_floodevents_places_svobs.csv` with `dynamicworld_floodevents_places_pvmap.csv`, `dynamicworld_floodevents_places_metadata.csv`, and `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` (reusing canonical StatVar definitions without emitting duplicate node MCFs; `import_inputs.node_mcf` is `"output/*.mcf"`).
-   - Emits `output/dynamicworld_floodevents_places_output.csv`, `output/dynamicworld_floodevents_places_output.tmcf`, and counters `counters/dynamicworld_floodevents_places_counters.csv`.
+1. **Direct Earth Engine Download, Historical Bootstrap & Pipeline Event Aggregation (`download_script.py`)**:
+   - Cleans stale local intermediate directories (`geotiff/`, `raster_csv/`, `events/`, `place_svobs/`) and prior split CSVs on startup unless `--skip_existing=True` is passed.
+   - Defaults to all complete calendar months YTD (`default_ytd_date_range()`) so every monthly refresh preserves prior months (`P1M`) and recomputes accurate cumulative annual rollups (`P1Y`) with zero unintended deletions.
+   - Resolves each active month's S2 Level-13 raster CSV (`dw_flood_YYYY-MM.csv`) in order: (1) local `input_files/raster_csv/` (when `--skip_existing=True`), (2) persistent executor-mounted cache `gcs_folder/raster_csv/` (`import_cache/DynamicWorld_FloodEvents_Places_AutoRefresh`, when `--use_gcs_cache=True` and global default bounds), (3) object-only bootstrap from legacy production raster CSVs (`gs://datcom-prod-imports/scripts/floods/raster_csv/`), and (4) direct Google Earth Engine download (`ee.ImageCollection('GOOGLE/DYNAMICWORLD/V1')`, `water >= 0.7`, monthly `max()`, masked against `UMD/hansen/global_forest_change_2025_v1_13`, unmasked to `0`, skipping dry 4°×4° tiles) via parallel `getDownloadURL()` + `util/download_util_script.download_file()` (with per-thread `requests.Session` reuse).
+   - Converts downloaded GeoTIFFs via `scripts/earthengine/raster_to_csv.py` using an isolated temporary symlink staging directory containing only the exact downloaded tile list (preventing stale GeoTIFF pickup while avoiding Linux `ARG_MAX` limits).
+   - Runs `scripts/earthengine/process_events.py` across non-empty YTD monthly raster CSVs per active year with the settings from `scripts/floods/flood_events_pipeline_config.py` (`s2_level=10`, `max_overlap_place_hop=2`, `max_event_interval_days=45`, `output_place_svobs_dates=['YYYY-MM-DD', 'YYYY-MM', 'YYYY']`, `aggregate_by_contained_in_place=True`).
+   - On default global YTD runs (`--start_date` and `--end_date` unset, global default bounds):
+     - Persists full-YTD annual `place_svobs` CSVs to `gcs_folder/place_svobs/`.
+     - Bootstraps historical `2015`–`2025` annual CSVs from `gcs_folder/place_svobs/` or `gs://datcom-prod-imports/scripts/floods/events/place_svobs/DynamicWorldFloods-events-{2015..2025}-place_svobs.csv` (writing through to `gcs_folder/place_svobs/`), and carries forward cached `2026+` completed prior years across February year rollovers.
+     - Consolidates deterministic output into 6 chronological split CSVs under `input_files/` (`dynamicworld_floodevents_places_{2015_2017,2018_2019,2020_2021,2022_2023,2024_2025,2026_onwards}.csv`), raising an error on conflicting duplicate keys or empty splits.
+   - Custom `--start_date` / `--end_date` or regional `--bounds` runs skip historical bootstrap, prior-year carry-forward, and annual cache writes, writing only the single `--consolidated_csv`.
+2. **Parallel StatVar Processing (`process_svobs.py` -> `tools/statvar_importer/stat_var_processor.py`)**:
+   - Downloads `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` once locally and invokes `stat_var_processor.py` concurrently across all 6 split CSVs with `dynamicworld_floodevents_places_pvmap.csv` and `dynamicworld_floodevents_places_metadata.csv`.
+   - Emits per-split `output/dynamicworld_floodevents_places_<split>.csv`, `output/dynamicworld_floodevents_places_<split>.tmcf`, and `counters/dynamicworld_floodevents_places_<split>_counters.csv` without creating duplicate StatVar schema MCFs.
 3. **Validation (`validation_config.json`)**:
-   - Configures import-specific `check_max_date_consistent` and month-level `check_flood_data_freshness` (`MaxDate` within 2 calendar months of `CURRENT_DATE`), merged with the global default validation rules (`check_deleted_records_percent` at `0.1%`, `check_empty_import`, `check_missing_refs_count`, `check_lint_error_count`).
+   - Configures import-specific `check_max_date_consistent` and `check_flood_data_freshness_and_history` (verifying `MinDate <= '2015'` on the `2015_2017` split, expected historical bounds across `2015`–`2025`, and month-level `MaxDate` freshness within 2 calendar months of `CURRENT_DATE` on the `2026_onwards` split), merged with global default validation rules (`check_deleted_records_percent` at `0.1%`, `check_empty_import`, `check_missing_refs_count`, `check_lint_error_count`).
 
 ---
 
-## Consolidated CSV Schema
+## Consolidated Input CSV Schema
 
-`input_files/dynamicworld_floodevents_places_svobs.csv`:
+`input_files/dynamicworld_floodevents_places_<split>.csv`:
 
 | Column | Description | Example |
 | --- | --- | --- |
 | `observationAbout` | Place or S2 Level-10 cell DCID | `country/IND`, `s2CellId/0x39ed540000000000` |
-| `observationDate` | Month (`YYYY-MM`) or Year (`YYYY`) | `2026-10`, `2026` |
+| `observationDate` | Month (`YYYY-MM`) or Year (`YYYY`) | `2026-11`, `2026` |
 | `observationPeriod` | ISO-8601 observation period | `P1M`, `P1Y` |
 | `area` | Flooded area in `SquareKilometer` (`Area_FloodEvent`) | `142.35` |
 | `count` | Number of flood events (`Count_FloodEvent`) | `3` |
 
 ---
 
-## Historical Table Handling
+## Chronological Split Layout & Resource Sizing
 
-In Google3 (`DynamicWorld_FloodEvents_Places_AutoRefresh.textproto`), historical observations for `2015`–`2025` are preserved in a dedicated static historical `table` + `mcf_proto_url` block (`DynamicWorldFloods-events-2015`..`2025`), while the automated `auto2w` Cloud Run table serves `2026+` observations via `src_latest_version_file`. Completed automated years (`2026`, `2027`, …) are cached under `gcs_folder/place_svobs/` and carried forward automatically across February year rollovers so prior years are never deleted.
+Because the full `2015`–`2026+` dataset contains ~28.6M+ observations across 12+ years, `manifest.json` partitions `import_inputs` into 6 bounded chronological splits (`2015_2017`, `2018_2019`, `2020_2021`, `2022_2023`, `2024_2025`, `2026_onwards`, ~2.8M–5.6M observations per split) and requests `resource_limits: {"cpu": 16, "memory": 128, "disk": 300}` (`n2-highmem-16` on Cloud Batch) with `user_script_timeout: 14400`. Each split stays well within local `ImportDiffer` and `genmcf` memory budgets while retaining 100% of `2015`–present observations under automated refresh.
 
 ---
 
@@ -68,10 +79,11 @@ Run from the repository root (`data/`):
 # 1. Run unit tests (auto-discovered via __init__.py)
 ./run_tests.sh -u -p statvar_imports/floods/dynamicworld_floodevents_places_autorefresh
 
-# 2. Download/refresh YTD globally (reusing cached monthly raster CSVs where available)
+# 2. Download/refresh full 2015-present splits globally (reusing cached rasters & annual CSVs)
 python3 statvar_imports/floods/dynamicworld_floodevents_places_autorefresh/download_script.py
+python3 statvar_imports/floods/dynamicworld_floodevents_places_autorefresh/process_svobs.py
 
-# 3. Custom regional / single-month test run
+# 3. Custom regional / single-month test run (no historical bootstrap or cache writes)
 python3 statvar_imports/floods/dynamicworld_floodevents_places_autorefresh/download_script.py \
   --start_date=2026-10-01 \
   --end_date=2026-11-01 \
