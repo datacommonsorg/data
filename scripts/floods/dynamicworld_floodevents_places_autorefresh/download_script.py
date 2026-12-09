@@ -67,7 +67,8 @@ _DW_COLLECTION_ID = 'GOOGLE/DYNAMICWORLD/V1'
 # UMD/hansen/global_forest_change_2015 (preserved verbatim for prod parity).
 _DEFAULT_LAND_MASK_ASSET = 'UMD/hansen/global_forest_change_2025_v1_13'
 _DEFAULT_BOUNDS = '-60,-180,75,180'
-_DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
+_DEFAULT_INPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
+_DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, 'output')
 _DEFAULT_GCS_MOUNT_DIR = os.path.join(_SCRIPT_DIR, 'gcs_folder')
 _DEFAULT_PLACE_CACHE_FILE = (
     'gs://datcom-prod-imports/place_cache/place_properties_cache_with_s2_10.pkl'
@@ -161,9 +162,16 @@ def _define_flags():
         'GOOGLE_CLOUD_PROJECT, ADC project, or datcom-import-automation-prod.',
     )
     flags.DEFINE_string(
+        'input_dir',
+        _DEFAULT_INPUT_DIR,
+        'Local working directory for downloaded GeoTIFFs, S2 raster CSVs, '
+        'place cache, and per-year intermediate place SVObs CSVs.',
+    )
+    flags.DEFINE_string(
         'output_dir',
         _DEFAULT_OUTPUT_DIR,
-        'Local output directory where downloaded files and CSVs are saved.',
+        'Local output directory where final consolidated place SVObs CSVs '
+        'are written.',
     )
     flags.DEFINE_string(
         'cache_dir',
@@ -205,7 +213,7 @@ def _define_flags():
         True,
         'Write 6 chronological split CSVs (2015_2017 .. 2026_onwards) under '
         '--output_dir on default global YTD runs for bounded-memory '
-        'StatVarProcessor, genmcf, and ImportDiffer execution.',
+        'genmcf and ImportDiffer execution.',
     )
     flags.DEFINE_string(
         'consolidated_csv',
@@ -234,7 +242,7 @@ def _define_flags():
         'skip_existing',
         False,
         'Reuse existing local intermediate GeoTIFF/raster_csv files in '
-        '--output_dir instead of cleaning them at startup.',
+        '--input_dir instead of cleaning them at startup.',
     )
     flags.DEFINE_integer(
         'subprocess_timeout_secs',
@@ -1005,16 +1013,20 @@ def _resolve_effective_cache_dir(explicit_cache_dir: str) -> str:
     return ''
 
 
-def _clean_local_intermediates(output_dir: str) -> None:
-    """Removes stale local intermediate directories before a fresh run."""
+def _clean_local_intermediates(
+    input_dir: str,
+    output_dir: Optional[str] = None,
+) -> None:
+    """Removes stale local intermediate directories and prior split CSVs."""
     for subdir in ('geotiff', 'raster_csv', 'events', 'place_svobs'):
-        path = os.path.join(output_dir, subdir)
+        path = os.path.join(input_dir, subdir)
         if os.path.isdir(path):
             logging.info('Cleaning stale intermediate directory: %s', path)
             shutil.rmtree(path)
+    split_dir = output_dir or input_dir
     for split_name, _, _ in _YEAR_SPLITS:
         split_csv = os.path.join(
-            output_dir, _SPLIT_FILENAME_TEMPLATE.format(split_name=split_name))
+            split_dir, _SPLIT_FILENAME_TEMPLATE.format(split_name=split_name))
         if os.path.isfile(split_csv):
             os.remove(split_csv)
 
@@ -1380,19 +1392,22 @@ def main(_):
     start_date = _FLAGS.start_date or start_default
     end_date = _FLAGS.end_date or end_default
     output_dir = os.path.abspath(_FLAGS.output_dir)
+    input_dir = (os.path.abspath(_FLAGS.input_dir)
+                 if _FLAGS.input_dir else output_dir)
     consolidated_path = os.path.join(output_dir, _FLAGS.consolidated_csv)
     cache_dir = _resolve_effective_cache_dir(_FLAGS.cache_dir)
     use_global_cache = _is_default_global_bounds(_FLAGS.bounds)
 
     month_ranges = iter_month_ranges(start_date, end_date)
+    os.makedirs(input_dir, exist_ok=True)
     os.makedirs(output_dir, exist_ok=True)
     if not _FLAGS.skip_existing:
-        _clean_local_intermediates(output_dir)
+        _clean_local_intermediates(input_dir, output_dir)
     logging.info(
         'DynamicWorld_FloodEvents_Places_AutoRefresh download: '
         'start=%s, end=%s (%d months, default_ytd=%s), bounds=%s, '
         'cache_dir=%s, use_gcs_cache=%s, skip_existing=%s, place_cache=%s, '
-        'out=%s',
+        'in=%s, out=%s',
         start_date,
         end_date,
         len(month_ranges),
@@ -1402,6 +1417,7 @@ def main(_):
         _FLAGS.use_gcs_cache,
         _FLAGS.skip_existing,
         _FLAGS.place_cache_file,
+        input_dir,
         output_dir,
     )
 
@@ -1411,7 +1427,7 @@ def main(_):
     for m_start, m_end in month_ranges:
         logging.info('Processing month window [%s, %s)', m_start, m_end)
         raster_csv, ee_module = resolve_or_download_month_raster_csv(
-            output_dir=output_dir,
+            output_dir=input_dir,
             start_date=m_start,
             end_date=m_end,
             bounds_str=_FLAGS.bounds,
@@ -1440,7 +1456,7 @@ def main(_):
             csv_list = raster_csvs_by_year[year]
             year_place_csvs = generate_place_svobs_for_year(
                 raster_csvs=csv_list,
-                output_dir=output_dir,
+                output_dir=input_dir,
                 year=year,
                 place_cache_file=_FLAGS.place_cache_file,
                 subprocess_timeout=_FLAGS.subprocess_timeout_secs,
@@ -1463,7 +1479,7 @@ def main(_):
             # from persistent cache / prod GCS so history is never dropped.
             bootstrap_end_year = min(min_active_year, 2026)
             bootstrapped = _bootstrap_legacy_place_svobs_csvs(
-                output_dir=output_dir,
+                output_dir=input_dir,
                 cache_dir=cache_dir,
                 legacy_place_svobs_gcs_prefix=(
                     _FLAGS.legacy_place_svobs_gcs_prefix),
@@ -1480,7 +1496,7 @@ def main(_):
             post_legacy_start_year = max(_FLAGS.history_start_year, 2026)
             ee_module = _ensure_post_legacy_prior_years(
                 csvs_by_year=csvs_by_year,
-                output_dir=output_dir,
+                output_dir=input_dir,
                 cache_dir=cache_dir,
                 start_year=post_legacy_start_year,
                 min_active_year=min_active_year,

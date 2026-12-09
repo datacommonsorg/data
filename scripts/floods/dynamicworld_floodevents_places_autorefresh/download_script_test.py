@@ -15,7 +15,9 @@
 
 import csv
 import datetime
+import json
 import os
+import re
 import sys
 import tempfile
 import types
@@ -25,13 +27,12 @@ from unittest import mock
 import requests
 
 _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
-_STATVAR_IMPORTS_DIR = os.path.dirname(os.path.dirname(_TEST_DIR))
-_REPO_ROOT = os.path.dirname(_STATVAR_IMPORTS_DIR)
-for _path in (_STATVAR_IMPORTS_DIR, os.path.join(_REPO_ROOT, 'util')):
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_TEST_DIR)))
+for _path in (_REPO_ROOT, os.path.join(_REPO_ROOT, 'util')):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from floods.dynamicworld_floodevents_places_autorefresh import download_script  # pylint: disable=wrong-import-position
+from scripts.floods.dynamicworld_floodevents_places_autorefresh import download_script  # pylint: disable=wrong-import-position
 
 
 class _FakeEEChain:
@@ -757,6 +758,7 @@ class DownloadScriptTest(unittest.TestCase):
             'water_threshold': 0.7,
             'land_mask_asset': download_script._DEFAULT_LAND_MASK_ASSET,
             'ee_project': '',
+            'input_dir': '',
             'output_dir': '',
             'cache_dir': '',
             'legacy_raster_gcs_prefix': 'gs://bucket/raster_csv',
@@ -776,6 +778,7 @@ class DownloadScriptTest(unittest.TestCase):
 
     def test_main_default_ytd_bootstraps_history_and_writes_splits(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
+            in_dir = os.path.join(tmp_dir, 'in')
             out_dir = os.path.join(tmp_dir, 'out')
             cache_dir = os.path.join(tmp_dir, 'cache')
             os.makedirs(os.path.join(cache_dir, 'place_svobs'), exist_ok=True)
@@ -791,7 +794,8 @@ class DownloadScriptTest(unittest.TestCase):
                     w.writerow(['Earth', terminal, 'P1M', '10.0', '1'])
                     w.writerow(['Earth', str(yr), 'P1Y', '10.0', '1'])
 
-            fake_flags = self._make_fake_flags(output_dir=out_dir,
+            fake_flags = self._make_fake_flags(input_dir=in_dir,
+                                               output_dir=out_dir,
                                                cache_dir=cache_dir)
 
             def _fake_resolve(output_dir, start_date, **_kwargs):
@@ -834,6 +838,10 @@ class DownloadScriptTest(unittest.TestCase):
                     download_script._SPLIT_FILENAME_TEMPLATE.format(
                         split_name=split_name))
                 self.assertTrue(os.path.exists(split_path), msg=split_name)
+            # Raw/intermediate files must stay in input_dir, separate from output_dir.
+            self.assertTrue(os.path.isdir(os.path.join(in_dir, 'raster_csv')))
+            self.assertFalse(os.path.exists(os.path.join(out_dir,
+                                                         'raster_csv')))
             # 2026 annual cache must be persisted on default YTD run.
             self.assertTrue(
                 os.path.exists(
@@ -1157,6 +1165,75 @@ class DownloadScriptTest(unittest.TestCase):
                     )
             cache_dir = os.path.join(tmp_dir, 'cache')
             self.assertEqual(os.listdir(cache_dir), [])
+
+    def test_consolidate_matches_expected_fixture_all_place_types(self):
+        sample_csv = os.path.join(_TEST_DIR, 'test_data',
+                                  'sample_place_svobs.csv')
+        expected_csv = os.path.join(_TEST_DIR, 'test_data',
+                                    'expected_place_svobs.csv')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_csv = os.path.join(tmp_dir, 'consolidated.csv')
+            row_count = download_script._consolidate_place_svobs_csvs(
+                [sample_csv], out_csv)
+            self.assertEqual(row_count, 13)
+            with open(out_csv, 'r', encoding='utf-8') as got_fh, \
+                 open(expected_csv, 'r', encoding='utf-8') as exp_fh:
+                got_text = got_fh.read()
+                exp_text = exp_fh.read()
+            self.assertEqual(got_text, exp_text)
+
+            with open(out_csv, 'r', encoding='utf-8', newline='') as fh:
+                places = {r['observationAbout'] for r in csv.DictReader(fh)}
+            for expected_place in (
+                    'Earth',
+                    'asia',
+                    'country/IND',
+                    's2CellId/0x39f1070000000000',
+                    'wikidataId/Q1000437',
+                    'nuts/AL0',
+                    'usc/EastNorthCentralDivision',
+                    'geoId/01',
+                    'zip/00612',
+            ):
+                self.assertIn(expected_place, places)
+
+    def test_static_tmcf_matches_header_and_canonical_statvars(self):
+        tmcf_path = os.path.join(_TEST_DIR,
+                                 'dynamicworld_floodevents_places.tmcf')
+        with open(tmcf_path, 'r', encoding='utf-8') as fh:
+            content = fh.read()
+        referenced_cols = set(
+            re.findall(r'C:EventPlaces->([A-Za-z0-9_]+)', content))
+        self.assertEqual(referenced_cols,
+                         set(download_script._PLACE_SVOBS_HEADER))
+        self.assertIn('typeOf: dcs:StatVarObservation', content)
+        self.assertIn('variableMeasured: dcs:Area_FloodEvent', content)
+        self.assertIn('unit: dcs:SquareKilometer', content)
+        self.assertIn('variableMeasured: dcs:Count_FloodEvent', content)
+
+    def test_manifest_uses_static_tmcf_without_node_mcf(self):
+        manifest_path = os.path.join(_TEST_DIR, 'manifest.json')
+        with open(manifest_path, 'r', encoding='utf-8') as fh:
+            manifest = json.load(fh)
+        specs = manifest['import_specifications']
+        self.assertEqual(len(specs), 1)
+        spec = specs[0]
+        self.assertEqual(spec['import_name'],
+                         'DynamicWorld_FloodEvents_Places_AutoRefresh')
+        self.assertEqual(spec['scripts'], ['download_script.py'])
+        self.assertEqual(spec['validation_config_file'],
+                         'validation_config.json')
+        self.assertEqual(len(spec['import_inputs']),
+                         len(download_script._YEAR_SPLITS))
+        for entry, (split_name, _, _) in zip(spec['import_inputs'],
+                                             download_script._YEAR_SPLITS):
+            self.assertEqual(entry['template_mcf'],
+                             'dynamicworld_floodevents_places.tmcf')
+            self.assertEqual(
+                entry['cleaned_csv'],
+                f'output/dynamicworld_floodevents_places_{split_name}.csv',
+            )
+            self.assertNotIn('node_mcf', entry)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,54 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "DynamicWorld_FloodEvents_Places_AutoRefresh",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1",
+            "provenance_description": "Statistics for places with flood events inferred from areas marked with high probability of water outside the permanent water bodies.",
+            "scripts": [
+                "download_script.py"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "dynamicworld_floodevents_places.tmcf",
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2015_2017.csv"
+                },
+                {
+                    "template_mcf": "dynamicworld_floodevents_places.tmcf",
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2018_2019.csv"
+                },
+                {
+                    "template_mcf": "dynamicworld_floodevents_places.tmcf",
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2020_2021.csv"
+                },
+                {
+                    "template_mcf": "dynamicworld_floodevents_places.tmcf",
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2022_2023.csv"
+                },
+                {
+                    "template_mcf": "dynamicworld_floodevents_places.tmcf",
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2024_2025.csv"
+                },
+                {
+                    "template_mcf": "dynamicworld_floodevents_places.tmcf",
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2026_onwards.csv"
+                }
+            ],
+            "source_files": [
+                "input_files/geotiff/*.tif",
+                "input_files/raster_csv/dw_flood_*.csv",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 5 1 * *",
+            "user_script_timeout": 14400,
+            "resource_limits": {
+                "cpu": 16,
+                "memory": 128,
+                "disk": 300
+            }
+        }
+    ]
+}

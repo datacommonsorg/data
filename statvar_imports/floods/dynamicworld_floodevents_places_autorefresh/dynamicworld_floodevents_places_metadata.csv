@@ -1,6 +1,0 @@
-parameter,value
-header_rows,1
-output_columns,"observationAbout,observationDate,observationPeriod,variableMeasured,value,unit"
-# Disabled to avoid DC API 429 quota errors when reconciling ~270K+ places/S2 cells across 2015+; canonical Area_FloodEvent and Count_FloodEvent are matched via --existing_statvar_mcf.
-reconcile_nodes,False
-recon_lookup_api,False
