@@ -30,6 +30,7 @@ import openpyxl
 import requests
 
 from statvar_imports.india_rbistatedomesticproduct import rbi_sdp_download
+from statvar_imports.india_rbistatedomesticproduct import rbi_sdp_preprocess
 
 SAMPLE_EXCEL_HTML = """
 <html>
@@ -100,13 +101,19 @@ def _make_response(status_code: int, content: bytes) -> requests.Response:
     return response
 
 
-def _cell(text: str, left: float = 0.0, width: float = 50.0) -> dict:
+def _cell(
+    text: str,
+    left: float = 0.0,
+    width: float = 50.0,
+    top: float = 0.0,
+    height: float = 10.0,
+) -> dict:
     return {
         'text': text,
         'left': left,
         'width': width,
-        'top': 0.0,
-        'height': 10.0
+        'top': top,
+        'height': height,
     }
 
 
@@ -162,7 +169,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 ]
             },
         ]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(toc_pages)
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(toc_pages)
         self.assertEqual(tables, [(19, 65), (20, 67)])
         self.assertEqual(next_page, 69)
 
@@ -179,7 +186,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             _row('-: Not Available.'),
             _row('Source: NSO.'),
         ]
-        parsed = rbi_sdp_download.parse_pdf_table_page(page_data)
+        parsed = rbi_sdp_preprocess.parse_pdf_table_page(page_data)
         self.assertIsNotNone(parsed)
         self.assertEqual(parsed['table_num'], 19)
         self.assertEqual(parsed['years'], ['2023-24', '2024-25', '2025-26'])
@@ -207,7 +214,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
              _cell('52,04,052 52,56,943')],
             [_cell('-: Not Available.'), _cell('')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_data, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -258,7 +265,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                     },
                 ),
             ]
-            out_path = rbi_sdp_download.write_table_xlsx(19, entries, tmpdir)
+            out_path = rbi_sdp_preprocess.write_table_xlsx(19, entries, tmpdir)
             wb = openpyxl.load_workbook(out_path)
             self.assertEqual(wb.sheetnames, ['T_19(i)', 'T_19(ii)'])
             ws1 = wb['T_19(i)']
@@ -397,16 +404,30 @@ class RbiSdpDownloadTest(unittest.TestCase):
 
             fake_tabula.read_pdf = _fake_read_pdf
 
+            os.makedirs(out_dir, exist_ok=True)
+            stale_xlsx = os.path.join(out_dir, 'stale_prior.xlsx')
+            with open(stale_xlsx, 'wb') as f:
+                f.write(_make_valid_xlsx_bytes())
+
+            downloaded = rbi_sdp_download.download_state_tables(
+                config_path=cfg_path,
+                output_dir_override=out_dir,
+                session=mock_session,
+            )
+            expected_pdf = os.path.join(out_dir, '0HSIS30112026_TEST.pdf')
+            self.assertEqual(downloaded, [expected_pdf])
+            self.assertTrue(os.path.exists(expected_pdf))
+            self.assertFalse(os.path.exists(stale_xlsx))
+
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
-                published = rbi_sdp_download.download_state_tables(
+                published = rbi_sdp_preprocess.preprocess_state_tables(
                     config_path=cfg_path,
+                    input_dir_override=out_dir,
                     output_dir_override=out_dir,
-                    session=mock_session,
                 )
 
             self.assertEqual(len(published), 1)
-            self.assertTrue(
-                os.path.exists(os.path.join(out_dir, '0HSIS30112026_TEST.pdf')))
+            self.assertTrue(os.path.exists(expected_pdf))
             wb = openpyxl.load_workbook(published[0])
             self.assertEqual(wb.sheetnames, ['T_19(i)', 'T_19(ii)'])
             self.assertEqual(wb['T_19(i)']['B7'].value,
@@ -637,7 +658,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
                 with self.assertRaisesRegex(RuntimeError,
                                             'Failed to parse PDF page 66'):
-                    rbi_sdp_download.extract_sdp_tables_from_pdf(
+                    rbi_sdp_preprocess.extract_sdp_tables_from_pdf(
                         '/tmp/fake.pdf', tmpdir)
 
     def test_extract_sdp_tables_raises_on_page_count_mismatch(self):
@@ -677,7 +698,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
                 with self.assertRaisesRegex(RuntimeError,
                                             'page extraction count mismatch'):
-                    rbi_sdp_download.extract_sdp_tables_from_pdf(
+                    rbi_sdp_preprocess.extract_sdp_tables_from_pdf(
                         '/tmp/fake.pdf', tmpdir)
 
     def test_extract_sdp_tables_allows_trailing_section_divider_and_blank(self):
@@ -728,7 +749,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
         with tempfile.TemporaryDirectory() as tmpdir:
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
-                published = rbi_sdp_download.extract_sdp_tables_from_pdf(
+                published = rbi_sdp_preprocess.extract_sdp_tables_from_pdf(
                     '/tmp/fake.pdf', tmpdir)
             self.assertEqual(len(published), 1)
             wb = openpyxl.load_workbook(published[0])
@@ -752,7 +773,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Bihar'), _cell('62,204 69,211')],
             [_cell('-: Not Available.'), _cell('')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_data, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1006,7 +1027,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         fake_tabula = types.SimpleNamespace(read_pdf=_fake_read_pdf)
         with tempfile.TemporaryDirectory() as tmpdir:
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
-                published = rbi_sdp_download.extract_sdp_tables_from_pdf(
+                published = rbi_sdp_preprocess.extract_sdp_tables_from_pdf(
                     '/tmp/fake.pdf', tmpdir)
             self.assertEqual(len(published), 1)
             self.assertEqual(len(seen_columns), 2)
@@ -1053,7 +1074,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}):
                 with self.assertRaisesRegex(RuntimeError, 'split_x=160.0'):
-                    rbi_sdp_download.extract_sdp_tables_from_pdf(
+                    rbi_sdp_preprocess.extract_sdp_tables_from_pdf(
                         '/tmp/fake.pdf', tmpdir)
         self.assertEqual(split_calls, 1)
 
@@ -1079,7 +1100,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 ]
             },
         ]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(toc_pages)
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(toc_pages)
         self.assertEqual(tables, [(19, 65), (20, 67), (21, 69)])
         self.assertEqual(next_page, 71)
 
@@ -1128,11 +1149,11 @@ class RbiSdpDownloadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             with mock.patch.dict(sys.modules, {'tabula': fake_tabula}), \
                     mock.patch.object(
-                        rbi_sdp_download,
+                        rbi_sdp_preprocess,
                         '_get_pdf_page_count',
                         return_value=66,
                     ):
-                published = rbi_sdp_download.extract_sdp_tables_from_pdf(
+                published = rbi_sdp_preprocess.extract_sdp_tables_from_pdf(
                     '/tmp/fake.pdf', tmpdir)
             self.assertEqual(len(published), 1)
             self.assertEqual(requested_ranges, ['1-20', '65-66', '65-66'])
@@ -1147,8 +1168,8 @@ class RbiSdpDownloadTest(unittest.TestCase):
             fake_pypdf = types.SimpleNamespace(PdfReader=mock.MagicMock(
                 return_value=fake_reader))
             with mock.patch.dict(sys.modules, {'pypdf': fake_pypdf}):
-                self.assertEqual(rbi_sdp_download._get_pdf_page_count(pdf_path),
-                                 3)  # pylint: disable=protected-access
+                self.assertEqual(
+                    rbi_sdp_preprocess._get_pdf_page_count(pdf_path), 3)  # pylint: disable=protected-access
 
     def test_parse_split_body_rows_single_year_column_integer_value(self):
         split_data = [
@@ -1163,7 +1184,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Goa'), _cell('512')],
             [_cell(''), _cell('80')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_data, ['2026-27'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1264,7 +1285,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             _row('Goa 512'),
             _row('80'),
         ]
-        parsed = rbi_sdp_download.parse_pdf_table_page(page_data)
+        parsed = rbi_sdp_preprocess.parse_pdf_table_page(page_data)
         self.assertIsNotNone(parsed)
         self.assertIn('244', parsed['unparsed'])
         self.assertIn(('Bihar', ['62,204']), parsed['rows'])
@@ -1286,7 +1307,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Goa'), _cell('512')],
             [_cell(''), _cell('80')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_data, ['2026-27'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1316,7 +1337,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Bihar'), _cell('62,204 69,211')],
             [_cell('-: Not Available.'), _cell('')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_data, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1341,7 +1362,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 _row('2024-25 132'),
             ]
         }]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(
             toc_with_year_wrap)
         self.assertEqual(tables, [(52, 130)])
         self.assertEqual(next_page, 132)
@@ -1356,7 +1377,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 _row('54 Other Table 2011-12 2024-25 140'),
             ]
         }]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(
             toc_with_missing_first_after_page)
         self.assertEqual(tables, [(52, 130)])
         self.assertIsNone(next_page)
@@ -1502,7 +1523,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             ]
         }]
         with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
-            rbi_sdp_download.parse_toc_sdp_tables(toc_before_next_table)
+            rbi_sdp_preprocess.parse_toc_sdp_tables(toc_before_next_table)
 
         toc_before_section = [{
             'data': [
@@ -1513,7 +1534,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             ]
         }]
         with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
-            rbi_sdp_download.parse_toc_sdp_tables(toc_before_section)
+            rbi_sdp_preprocess.parse_toc_sdp_tables(toc_before_section)
 
         toc_at_eof = [{
             'data': [
@@ -1523,7 +1544,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             ]
         }]
         with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
-            rbi_sdp_download.parse_toc_sdp_tables(toc_at_eof)
+            rbi_sdp_preprocess.parse_toc_sdp_tables(toc_at_eof)
 
     def test_parse_toc_sdp_tables_rejects_year_leading_lines_and_after_wrap(
             self):
@@ -1541,7 +1562,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 _row('2024-25 69'),
             ]
         }]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(toc_pages)
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(toc_pages)
         self.assertEqual(tables, [(19, 65), (20, 67)])
         self.assertEqual(next_page, 69)
 
@@ -1560,7 +1581,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell(''), _cell('(Continued)')],
             [_cell(''), _cell('87')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_with_footer, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(rows,
@@ -1579,7 +1600,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('& Diu'), _cell('')],
             [_cell('Goa'), _cell('512 612')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_3line, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1602,7 +1623,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Island'), _cell('')],
             [_cell('Goa'), _cell('512 612')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_island, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1625,7 +1646,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Islands'), _cell('')],
             [_cell(''), _cell('80')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_1col_terminal_footer, ['2026-27'])
         self.assertEqual(rows, [('Goa', ['512'])])
         self.assertEqual(unparsed, [('Islands', '')])
@@ -1643,7 +1664,8 @@ class RbiSdpDownloadTest(unittest.TestCase):
         # must be wrapped as retryable RuntimeError, not leak ValueError.
         for zip_exc in (
                 ValueError('negative seek value -8'),
-                UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'invalid start byte'),
+                UnicodeDecodeError('utf-8', b'\xff', 0, 1,
+                                   'invalid start byte'),
         ):
             with mock.patch.object(
                     zipfile,
@@ -1659,20 +1681,20 @@ class RbiSdpDownloadTest(unittest.TestCase):
         # ValueError instead of fast-failing like legacy .xls.
         mock_session = mock.MagicMock()
         bad_resp = mock.MagicMock(status_code=200, content=valid_xlsx)
-        with mock.patch.object(
-                rbi_sdp_download, 'fetch_url', return_value=bad_resp
-        ), mock.patch.object(
-                rbi_sdp_download,
-                '_fetch_via_curl_cffi',
-                return_value=valid_xlsx,
-        ) as mock_cffi, mock.patch.object(
-                zipfile,
-                'ZipFile',
-                side_effect=[
-                    ValueError('negative seek value -8'),
-                    zipfile.ZipFile(io.BytesIO(valid_xlsx)),
-                ],
-        ):
+        with mock.patch.object(rbi_sdp_download,
+                               'fetch_url',
+                               return_value=bad_resp), mock.patch.object(
+                                   rbi_sdp_download,
+                                   '_fetch_via_curl_cffi',
+                                   return_value=valid_xlsx,
+                               ) as mock_cffi, mock.patch.object(
+                                   zipfile,
+                                   'ZipFile',
+                                   side_effect=[
+                                       ValueError('negative seek value -8'),
+                                       zipfile.ZipFile(io.BytesIO(valid_xlsx)),
+                                   ],
+                               ):
             result = rbi_sdp_download.fetch_binary_with_fallbacks(
                 mock_session,
                 'https://rbidocs.rbi.org.in/table.xlsx',
@@ -1687,12 +1709,12 @@ class RbiSdpDownloadTest(unittest.TestCase):
             content=rbi_sdp_download.XLS_OLE_SIGNATURE + b'\x00' * 16,
         )
         with mock.patch.object(
-                rbi_sdp_download, 'fetch_url', return_value=xls_resp
-        ), mock.patch.object(
-                rbi_sdp_download, '_fetch_via_curl_cffi'
-        ) as mock_cffi_xls, mock.patch.object(
-                rbi_sdp_download, '_fetch_via_selenium'
-        ) as mock_sel_xls:
+                rbi_sdp_download, 'fetch_url',
+                return_value=xls_resp), mock.patch.object(
+                    rbi_sdp_download,
+                    '_fetch_via_curl_cffi') as mock_cffi_xls, mock.patch.object(
+                        rbi_sdp_download,
+                        '_fetch_via_selenium') as mock_sel_xls:
             with self.assertRaises(
                     rbi_sdp_download.UnsupportedExcelFormatError):
                 rbi_sdp_download.fetch_binary_with_fallbacks(
@@ -1715,7 +1737,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             ]
         }]
         with self.assertRaisesRegex(RuntimeError, 'Unresolved TOC entry'):
-            rbi_sdp_download.parse_toc_sdp_tables(toc_in_sdp_wrapped)
+            rbi_sdp_preprocess.parse_toc_sdp_tables(toc_in_sdp_wrapped)
 
         # In AFTER, unresolved Table 53 before wrapped Table 54 returns None.
         toc_after_wrapped = [{
@@ -1729,7 +1751,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 _row('2011-12 2024-25 137'),
             ]
         }]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(
             toc_after_wrapped)
         self.assertEqual(tables, [(52, 130)])
         self.assertIsNone(next_page)
@@ -1746,7 +1768,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 _row('60 Forest Cover 2011-12 2024-25 160'),
             ]
         }]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(
             toc_after_section)
         self.assertEqual(tables, [(52, 130)])
         self.assertIsNone(next_page)
@@ -1763,7 +1785,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 _row('53 Irrigated Area 2011-12 2024-25 135'),
             ]
         }]
-        tables, next_page = rbi_sdp_download.parse_toc_sdp_tables(
+        tables, next_page = rbi_sdp_preprocess.parse_toc_sdp_tables(
             toc_after_wrapped_heading)
         self.assertEqual(tables, [(52, 130)])
         self.assertEqual(next_page, 135)
@@ -1786,7 +1808,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell(''), _cell('100 200')],
             [_cell('Kashmir'), _cell('')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_1above_2below, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1821,7 +1843,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell('Sikkim'), _cell('')],
             [_cell(''), _cell('104')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_1col_vbf, ['2025-26'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1851,7 +1873,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell(''), _cell('12,345 13,456')],
             [_cell('& Diu'), _cell('')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_multi_adjacent, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1876,7 +1898,7 @@ class RbiSdpDownloadTest(unittest.TestCase):
             [_cell(''), _cell('244')],
             [_cell('Islands'), _cell('')],
         ]
-        rows, unparsed = rbi_sdp_download.parse_split_body_rows(
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
             split_1col_adjacent, ['2025-26'])
         self.assertEqual(unparsed, [])
         self.assertEqual(
@@ -1937,6 +1959,162 @@ class RbiSdpDownloadTest(unittest.TestCase):
         mock_cffi.assert_called_once()
         # Only the initial driver.get(url); no stale re-navigation after failure.
         self.assertEqual(mock_driver.get.call_count, 1)
+
+    def test_parse_split_body_rows_vertical_coords_1col_and_1above_2below(self):
+        # 1. 1-col value-before-state followed by capitalized wrapped state
+        #    (no trailing conjunction, capitalized third line).
+        split_1col_vbf_then_wrapped = [
+            [
+                _cell('TABLE 32:', top=10.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0)
+            ],
+            [_cell('State/Union Territory', top=25.0),
+             _cell('', top=25.0)],
+            [_cell('', top=40.0),
+             _cell('2025-26', top=40.0)],
+            [_cell('', top=100.0),
+             _cell('100', top=100.0)],
+            [_cell('Goa', top=102.0),
+             _cell('', top=102.0)],
+            [_cell('Andaman & Nicobar', top=120.0),
+             _cell('', top=120.0)],
+            [_cell('', top=125.0),
+             _cell('244', top=125.0)],
+            [_cell('Islands', top=130.0),
+             _cell('', top=130.0)],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_1col_vbf_then_wrapped, ['2025-26'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Goa', ['100']),
+                ('Andaman & Nicobar Islands', ['244']),
+            ],
+        )
+
+        # 2. 1-col 1-above-0-below followed by capitalized wrapped state.
+        split_1col_1above_then_wrapped = [
+            [
+                _cell('TABLE 32:', top=10.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0)
+            ],
+            [_cell('State/Union Territory', top=25.0),
+             _cell('', top=25.0)],
+            [_cell('', top=40.0),
+             _cell('2025-26', top=40.0)],
+            [_cell('Goa', top=100.0),
+             _cell('', top=100.0)],
+            [_cell('', top=102.0),
+             _cell('100', top=102.0)],
+            [_cell('Andaman & Nicobar', top=120.0),
+             _cell('', top=120.0)],
+            [_cell('', top=125.0),
+             _cell('244', top=125.0)],
+            [_cell('Islands', top=130.0),
+             _cell('', top=130.0)],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_1col_1above_then_wrapped, ['2025-26'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Goa', ['100']),
+                ('Andaman & Nicobar Islands', ['244']),
+            ],
+        )
+
+        # 3. Multi-column 1-above-2-below 3-line wrap with capitalized second
+        #    trailing line and no trailing conjunction on the first trailing
+        #    line.
+        split_multi_1above_2below_cap = [
+            [
+                _cell('TABLE 30:', top=10.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0)
+            ],
+            [_cell('State/Union Territory', top=25.0),
+             _cell('', top=25.0)],
+            [_cell('', top=40.0),
+             _cell('2011-12 2012-13', top=40.0)],
+            [_cell('Andaman &', top=100.0),
+             _cell('', top=100.0)],
+            [_cell('', top=105.0),
+             _cell('100 200', top=105.0)],
+            [_cell('Nicobar', top=110.0),
+             _cell('', top=110.0)],
+            [_cell('Islands', top=119.0),
+             _cell('', top=119.0)],
+            [_cell('Goa', top=137.0),
+             _cell('512 612', top=137.0)],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_multi_1above_2below_cap, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar Islands', ['100', '200']),
+                ('Goa', ['512', '612']),
+            ],
+        )
+
+        # 4. Orphan state line separated by inter-row gaps from two complete
+        #    single-line rows stays unparsed rather than silently merging.
+        split_orphan_between_complete = [
+            [
+                _cell('TABLE 30:', top=10.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0)
+            ],
+            [_cell('State/Union Territory', top=25.0),
+             _cell('', top=25.0)],
+            [_cell('', top=40.0),
+             _cell('2011-12 2012-13', top=40.0)],
+            [_cell('Goa', top=100.0),
+             _cell('512 612', top=100.0)],
+            [_cell('Orphan State', top=120.0),
+             _cell('', top=120.0)],
+            [_cell('Kerala', top=140.0),
+             _cell('900 950', top=140.0)],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_orphan_between_complete, ['2011-12', '2012-13'])
+        self.assertEqual(
+            rows,
+            [
+                ('Goa', ['512', '612']),
+                ('Kerala', ['900', '950']),
+            ],
+        )
+        self.assertEqual(unparsed, [('Orphan State', '')])
+
+    def test_preprocess_state_tables_passthrough_and_missing_inputs(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, 'config.json')
+            src_dir = os.path.join(tmpdir, 'source_files')
+            os.makedirs(src_dir, exist_ok=True)
+            with open(cfg_path, 'w', encoding='utf-8') as f:
+                json.dump({'download_dir': src_dir}, f)
+
+            # Empty directory raises RuntimeError.
+            with self.assertRaisesRegex(RuntimeError, 'Neither Handbook PDF'):
+                rbi_sdp_preprocess.preprocess_state_tables(
+                    config_path=cfg_path,
+                    input_dir_override=src_dir,
+                    output_dir_override=src_dir,
+                )
+
+            # Direct .xlsx files without a PDF pass through unchanged.
+            direct_xlsx = os.path.join(src_dir, 'Table 19.xlsx')
+            with open(direct_xlsx, 'wb') as f:
+                f.write(_make_valid_xlsx_bytes())
+            result = rbi_sdp_preprocess.preprocess_state_tables(
+                config_path=cfg_path,
+                input_dir_override=src_dir,
+                output_dir_override=src_dir,
+            )
+            self.assertEqual(result, [direct_xlsx])
 
 
 if __name__ == '__main__':
