@@ -251,6 +251,26 @@ class TestDownloadUtil(unittest.TestCase):
         mock_sleep.assert_not_called()
         session.close()
 
+    @mock.patch('us_census.pep.download_util.time.sleep')
+    def test_circuit_breaker_not_double_counted_on_final_waf_attempt(
+            self, mock_sleep):
+        """A single failed URL with max_attempts=2 must increment consecutive_blocks only once."""
+        session = download_util.create_retry_session(
+            min_request_interval=0, max_attempts=2, circuit_breaker_threshold=3)
+        session.head = mock.MagicMock(return_value=_make_mock_response(
+            200, {'Content-Type': 'text/html'}))
+
+        with self.assertRaises(download_util.TransientDownloadError):
+            download_util.head_with_html_retry(
+                session,
+                'https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/test.csv',
+                max_attempts=2)
+
+        breaker = download_util._get_session_circuit_breaker(session)
+        self.assertEqual(breaker.consecutive_blocks, 1)
+        self.assertFalse(breaker.tripped)
+        session.close()
+
 
 if __name__ == '__main__':
     unittest.main()

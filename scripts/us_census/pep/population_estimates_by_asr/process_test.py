@@ -178,6 +178,36 @@ class TestPreprocess(unittest.TestCase):
         self.assertTrue(
             all(f'2020-{_BASELINE_YEAR}' in url for url in downloaded_urls))
 
+    def test_measurement_method_preserves_partial_aggregate_with_historic_before(
+            self):
+        """Regression test: country/USA 85+ Race rows keep PartialAggregate when pre-2010 is skipped."""
+        import pandas as pd
+        df = pd.DataFrame({
+            'Year': [2010, 2015, 2010],
+            'geo_ID': ['country/USA', 'country/USA', 'geoId/06'],
+            'SVs': [
+                'Count_Person_85OrMoreYears_WhiteAlone',
+                'Count_Person_85OrMoreYears_AsianAlone',
+                'Count_Person_85OrMoreYears_WhiteAlone',
+            ],
+            'Measurement_Method': [
+                'CensusPEPSurvey',
+                'CensusPEPSurvey',
+                'CensusPEPSurvey',
+            ],
+            'observation': [100, 200, 300],
+        })
+        result = process_module._measurement_method(df.copy(),
+                                                    historic_before=2010)
+        self.assertEqual(
+            result.loc[0, 'Measurement_Method'],
+            'dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards')
+        self.assertEqual(
+            result.loc[1, 'Measurement_Method'],
+            'dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards')
+        self.assertEqual(result.loc[2, 'Measurement_Method'],
+                         'CensusPEPSurvey_Race2000Onwards')
+
 
 if __name__ == '__main__':
     unittest.main()

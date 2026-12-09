@@ -42,6 +42,15 @@
         "golden_files": "../../../../golden_data/golden_observations_national.csv",
         "input_files": "../../../../output/USA_Population_Count_by_Race_National_state_2000.csv"
       }
+    },
+    {
+      "rule_id": "check_date_freshness",
+      "description": "Verifies that all StatVars meet freshness requirements (within 2 years of current year).",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MaxDate FROM stats",
+        "condition": "MaxDate IS NOT NULL AND CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INT) >= YEAR(CURRENT_DATE) - 2"
+      }
     }
   ]
 }

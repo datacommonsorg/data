@@ -129,6 +129,31 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
         self.assertIn('_cb=', calls[1])
         session.close()
 
+    @mock.patch('us_census.pep.download_util.time.sleep')
+    def test_national_shards_02_to_10_not_dropped_when_shard_01_succeeds(
+            self, mock_sleep):
+        """Once shard 01 confirms a vintage, all 10 national shards must be enqueued."""
+        session = download_util.create_retry_session(
+            min_request_interval=0,
+            max_attempts=1,
+            circuit_breaker_threshold=20)
+
+        def fake_head(url, **kwargs):
+            # Shard 01 succeeds for 2025, while shards 02..10 would return 503 if probed.
+            if '2020-2025' in url and ('file01.csv' in url or 'alldata6.csv'
+                                       in url or 'alldata.csv' in url):
+                return _mock_resp(200, {'Content-Type': 'text/csv'})
+            return _mock_resp(503, {'Content-Type': 'text/plain'})
+
+        session.head = fake_head
+        urls = asrh.add_future_year_urls(2025, 2022, 2020, session=session)
+        self.assertEqual(len(urls['national']), 10)
+        for i in range(1, 11):
+            self.assertTrue(
+                any(f'file{i:02}.csv' in u for u in urls['national']),
+                f'Missing national shard {i:02}')
+        session.close()
+
 
 if __name__ == '__main__':
     unittest.main()

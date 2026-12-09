@@ -411,11 +411,12 @@ def head_with_html_retry(
             content_type = response.headers.get('Content-Type', '')
             reason = (f'Server returned HTML (Content-Type: {content_type}) '
                       f'for non-HTML URL: {url}')
-            if use_cache_buster and breaker is not None:
+            was_cache_busted = use_cache_buster
+            if was_cache_busted and breaker is not None:
                 breaker.record_block(url, reason)
             _log_structured_event(
                 'warning', FailureClass.SOURCE_TRANSIENT, 'HEAD_WAF_HTML', url,
-                f'attempt={attempt}/{attempts} cache_busted={use_cache_buster} '
+                f'attempt={attempt}/{attempts} cache_busted={was_cache_busted} '
                 f'content_type={content_type}')
             last_error = TransientDownloadError(reason, is_block=True)
             use_cache_buster = True
@@ -424,7 +425,7 @@ def head_with_html_retry(
                     breaker.check(url)
                 time.sleep(_compute_backoff(attempt))
                 continue
-            if breaker is not None and not breaker.tripped:
+            if not was_cache_busted and breaker is not None and not breaker.tripped:
                 breaker.record_block(url, reason)
             raise last_error
 
@@ -525,13 +526,14 @@ def download_with_retry(
                         f'Server returned HTML error page '
                         f'(Content-Type: {content_type}) for non-HTML URL: {url}'
                     )
-                    if use_cache_buster and breaker is not None:
+                    was_cache_busted = use_cache_buster
+                    if was_cache_busted and breaker is not None:
                         breaker.record_block(url, reason)
                     _log_structured_event(
                         'warning', FailureClass.SOURCE_TRANSIENT,
                         'GET_WAF_HTML_HEADER', url,
                         f'attempt={attempt}/{attempts} '
-                        f'cache_busted={use_cache_buster} '
+                        f'cache_busted={was_cache_busted} '
                         f'content_type={content_type}')
                     last_error = TransientDownloadError(reason, is_block=True)
                     use_cache_buster = True
@@ -540,7 +542,7 @@ def download_with_retry(
                             breaker.check(url)
                         time.sleep(_compute_backoff(attempt))
                         continue
-                    if breaker is not None and not breaker.tripped:
+                    if not was_cache_busted and breaker is not None and not breaker.tripped:
                         breaker.record_block(url, reason)
                     raise last_error
 
@@ -565,13 +567,14 @@ def download_with_retry(
                         f'Server returned HTML error page '
                         f'(Content-Type: {content_type}) for non-HTML URL: {url}'
                     )
-                    if use_cache_buster and breaker is not None:
+                    was_cache_busted = use_cache_buster
+                    if was_cache_busted and breaker is not None:
                         breaker.record_block(url, reason)
                     _log_structured_event(
                         'warning', FailureClass.SOURCE_TRANSIENT,
                         'GET_WAF_HTML_BODY', url,
                         f'attempt={attempt}/{attempts} '
-                        f'cache_busted={use_cache_buster}')
+                        f'cache_busted={was_cache_busted}')
                     last_error = TransientDownloadError(reason, is_block=True)
                     use_cache_buster = True
                     if attempt < attempts:
@@ -579,7 +582,7 @@ def download_with_retry(
                             breaker.check(url)
                         time.sleep(_compute_backoff(attempt))
                         continue
-                    if breaker is not None and not breaker.tripped:
+                    if not was_cache_busted and breaker is not None and not breaker.tripped:
                         breaker.record_block(url, reason)
                     raise last_error
 

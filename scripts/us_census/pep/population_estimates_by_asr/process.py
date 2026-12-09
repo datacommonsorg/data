@@ -177,18 +177,36 @@ def _measurement_conditions(x: str, y: str) -> str:
         return ""
 
 
-def _measurement_aggregate(df: pd.DataFrame) -> list:
+# When --historic_before=2010 skips national2000 (2000-2009), these 6 StatVars
+# on country/USA still had dcAggregate rows in 2000-2009 (now served from
+# historic/). Preserve PartialAggregate on their 2010+ live rows so the
+# country/USA series does not split across measurementMethod at 2010.
+_PRE_2010_NATIONAL_DCAGGREGATE_SVS = (
+    'Count_Person_85OrMoreYears_AmericanIndianAndAlaskaNativeAlone',
+    'Count_Person_85OrMoreYears_AsianAlone',
+    'Count_Person_85OrMoreYears_BlackOrAfricanAmericanAlone',
+    'Count_Person_85OrMoreYears_NativeHawaiianAndOtherPacificIslanderAlone',
+    'Count_Person_85OrMoreYears_TwoOrMoreRaces',
+    'Count_Person_85OrMoreYears_WhiteAlone',
+)
+
+
+def _measurement_aggregate(df: pd.DataFrame, historic_before: int = 0) -> list:
     """
     Checks for aggregations done and makes all the years of that race and area
     as Aggregated
 
     Args:
         df (Pandas Dataframe) : Divided Dataframe to check
+        historic_before (int) : Pre-historic cutoff year (e.g. 2010).
     Returns:
         list
     """
     derived_df = df[df['Measurement_Method'].str.contains('dcAggregate')]
-    aggregated_rows = list(derived_df['SVs'] + derived_df['geo_ID'])
+    aggregated_rows = set(derived_df['SVs'] + derived_df['geo_ID'])
+    if historic_before >= 2010:
+        for sv in _PRE_2010_NATIONAL_DCAGGREGATE_SVS:
+            aggregated_rows.add(f'{sv}country/USA')
     info = df['SVs'] + df['geo_ID']
     aggregate_list = np.where(info.isin(aggregated_rows),
                               'dcAggregate/CensusPEPSurvey_PartialAggregate',
@@ -196,19 +214,22 @@ def _measurement_aggregate(df: pd.DataFrame) -> list:
     return aggregate_list.tolist()
 
 
-def _measurement_method(df: pd.DataFrame) -> pd.DataFrame:
+def _measurement_method(df: pd.DataFrame,
+                        historic_before: int = 0) -> pd.DataFrame:
     """
     Generates measurement method based on provided guidelines.
 
     Args:
         df (Pandas Dataframe) : Dataframe to add columns
+        historic_before (int) : Pre-historic cutoff year (e.g. 2010).
     Returns:
         df (Pandas Dataframe) : Dataframe with added columns
     """
     df_lt_2000 = df[df['Year'] < 2000]
     df_gt_2000 = df[df['Year'] >= 2000]
     aggregate_list = _measurement_aggregate(df_lt_2000)
-    aggregate_list = aggregate_list + _measurement_aggregate(df_gt_2000)
+    aggregate_list = aggregate_list + _measurement_aggregate(
+        df_gt_2000, historic_before=historic_before)
     func = np.vectorize(_measurement_conditions)
     race_year = func(df['SVs'], df['Year'])
     df['Measurement_Method'] = aggregate_list
@@ -223,12 +244,17 @@ class USCensusPEPByASR:
     MCF and TMCF Files.
     """
 
-    def __init__(self, input_files: list, csv_file_path: str,
-                 mcf_file_path: str, tmcf_file_path: str) -> None:
+    def __init__(self,
+                 input_files: list,
+                 csv_file_path: str,
+                 mcf_file_path: str,
+                 tmcf_file_path: str,
+                 historic_before: int = 0) -> None:
         self._input_files = input_files
         self._cleaned_csv_file_path = csv_file_path
         self._mcf_file_path = mcf_file_path
         self._tmcf_file_path = tmcf_file_path
+        self._historic_before = historic_before
 
     def _generate_mcf(self, sv_list) -> None:
         """
@@ -342,7 +368,8 @@ class USCensusPEPByASR:
             logging.info(f"Sorting data {final_df.shape} by year, geo-id")
             final_df = final_df.sort_values(by=['Year', 'geo_ID'])
             logging.info("Setting measurement method")
-            final_df = _measurement_method(final_df)
+            final_df = _measurement_method(
+                final_df, historic_before=self._historic_before)
             logging.info(
                 f"Writing data {final_df.shape} to {self._cleaned_csv_file_path}"
             )
@@ -457,8 +484,11 @@ def main(_):
     if mode == "" or mode == "process":
         ip_files = os.listdir(input_path)
         ip_files = [input_path + os.sep + file for file in ip_files]
-        loader = USCensusPEPByASR(ip_files, cleaned_csv_path, mcf_path,
-                                  tmcf_path)
+        loader = USCensusPEPByASR(ip_files,
+                                  cleaned_csv_path,
+                                  mcf_path,
+                                  tmcf_path,
+                                  historic_before=FLAGS.historic_before)
         loader.process()
     logging.info("Task completed!")
 

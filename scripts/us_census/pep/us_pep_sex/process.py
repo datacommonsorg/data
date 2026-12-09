@@ -22,7 +22,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 
 from absl import app
 from absl import flags
@@ -38,9 +37,6 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _INPUT_FILE_PATH = os.path.join(_MODULE_DIR, 'input_files')
 _INPUT_URL_JSON = "input_url.json"
 _FILES_TO_DOWNLOAD = None
-_GCS_FOLDER_PERSISTENT_PATH = os.path.join(
-    _MODULE_DIR, 'gcs_folder/us_pep_sex_source_files')
-_TTL_DAYS = 30  # Time-to-live for downloaded files in days
 
 _REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '../../../../'))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
@@ -1313,26 +1309,6 @@ def _get_target_file_name(file_to_download: dict) -> str:
     return file_to_download['download_path'].split('/')[-1]
 
 
-def cleanup():
-    """Delete unreferenced or expired files in gcs_folder after downloads complete."""
-    if not os.path.exists(_GCS_FOLDER_PERSISTENT_PATH):
-        return
-    active_files = set()
-    if _FILES_TO_DOWNLOAD:
-        active_files = {
-            _get_target_file_name(item) for item in _FILES_TO_DOWNLOAD
-        }
-    for file_name in os.listdir(_GCS_FOLDER_PERSISTENT_PATH):
-        if file_name == '_cache_metadata.json':
-            continue
-        file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH, file_name)
-        if os.path.isfile(file_path):
-            file_age = (time.time() - os.path.getmtime(file_path)) / (24 * 3600)
-            if file_age > _TTL_DAYS and file_name not in active_files:
-                logging.info(f"Cleaning up old file: {file_name}")
-                os.remove(file_path)
-
-
 def _download_single_file(
     session: requests.Session,
     url: str,
@@ -1423,8 +1399,6 @@ def main(_):
         os.makedirs(data_file_path, exist_ok=True)
     if not (os.path.exists(_INPUT_FILE_PATH)):
         os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
-    if not (os.path.exists(_GCS_FOLDER_PERSISTENT_PATH)):
-        os.makedirs(_GCS_FOLDER_PERSISTENT_PATH, exist_ok=True)
 
     cleaned_csv_path = data_file_path + os.sep + csv_name
     mcf_path = data_file_path + os.sep + mcf_name
@@ -1442,14 +1416,11 @@ def main(_):
         # download & process
         add_future_year_urls()
         download_status = download_files(historic_before=_FLAGS.historic_before)
-        cleanup()
     if download_status and (mode == "" or mode == "process"):
         try:
             loader = PopulationEstimateBySex(_INPUT_FILE_PATH, cleaned_csv_path,
                                              mcf_path, tmcf_path)
             loader.process()
-
-            # The persistent folder is intentionally kept to allow for TTL caching.
         except Exception as e:
             logging.fatal(f"The processing is failed due to the error: {e}")
 

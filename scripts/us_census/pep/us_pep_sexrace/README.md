@@ -124,3 +124,9 @@ Execute the 'preprocess.py' script by using the following commands:
   - if you want to perform "only download", run the below command:
 
        python3 preprocess.py --mode=download
+
+## Historic Data Split & Refresh Verification
+
+- **Frozen pre-2010 data (`--historic_before=2010`):** Automated runs pass `--historic_before=2010` in `manifest.json` so frozen pre-2010 Census decade buckets (`1900-2009`) are skipped during download/processing and served from the import's GCS `historic/` MCF folder (`<import_gcs_dir>/historic/*.mcf`). Years `2010+` are always fetched live with polite retries, WAF HTML detection, and retry-only `?_cb=` cache-busting (no raw CSV/TSV cache or silent fallback). Pass `--historic_before=0` to run a full historical download locally.
+- **Input split change:** The `before_2000` `import_inputs` entry was removed from `manifest.json` because 100% of pre-2000 observations are served from `historic/`.
+- **Combined `ImportDiffer` verification:** When changing the historic cutoff or input split, run `tools/import_differ/import_differ.py` comparing combined current (`input*` + `historic/`) against the previous prod baseline (`input*` + any prior `historic/`) to confirm `deleted_obs_count == 0` and verify any modified observations before promoting.

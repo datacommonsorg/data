@@ -112,14 +112,17 @@ def add_future_year_urls(start_year: int, end_year: int,
                                           session):
                     continue
                 found_url_for_key = True
+                # Once shard 01 confirms this vintage exists, enqueue all
+                # remaining shards 02..10 directly so download_with_retry
+                # fetches every shard and fails loudly if any shard is missing
+                # or blocked (preventing silent partial national shard drops).
                 for i in range(2, _NATIONAL_SHARD_COUNT + 1):
                     formatted_i = f"{i:02}"
-                    url_to_check = value.format(
+                    url_to_add = value.format(
                         YEAR=current_year,
                         i=formatted_i,
                         URL_PATH_BASE_YEAR=url_path_base_year)
-                    _check_and_add_url(url_to_check, key, files_to_download,
-                                       session)
+                    files_to_download[key].append(url_to_add)
             else:
                 url_to_check = value.format(
                     YEAR=current_year, URL_PATH_BASE_YEAR=url_path_base_year)
