@@ -346,8 +346,7 @@ class USEducation:
             data_df["sv_name"], data_df["sv_name"].str.replace("Count",
                                                                "Percent",
                                                                n=1))
-        data_df['sv_name'] = data_df['sv_name'].replace(
-            _STATVAR_DCID_OVERRIDES)
+        data_df['sv_name'] = data_df['sv_name'].replace(_STATVAR_DCID_OVERRIDES)
         data_df[sv_node_column] = data_df['sv_name'].apply(SV_NODE_FORMAT)
 
         stat_var_with_dcs = dict(
