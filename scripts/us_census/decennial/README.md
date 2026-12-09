@@ -1,5 +1,7 @@
 # Decennnial Census - Redistricting Files
 
+> **[Archived]**: This import is no longer refreshed because no new Decennial Census P.L. 94-171 Redistricting Data has been published since 2020 (next release expected in 2030/2031). Historical data through 2020 remains live in Data Commons.
+
 Includes cleaning scripts to process the 2000, 2010 and 2020 Decennial Census'
 Redistricting Files. This is a preliminary release before the full Summary Files
 are released and before the data is available on https://data.census.gov.
