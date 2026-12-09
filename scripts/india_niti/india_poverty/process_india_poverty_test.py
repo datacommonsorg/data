@@ -19,8 +19,6 @@ import tempfile
 import unittest
 from unittest import mock
 
-import requests
-
 from scripts.india_niti.india_poverty import process_india_poverty as proc
 
 _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -81,40 +79,6 @@ class ProcessIndiaPovertyTest(unittest.TestCase):
                                            expected_subnational=7,
                                            expected_total=8)
 
-    def test_download_pdf_rejects_non_pdf_payload(self):
-        fake_resp = mock.MagicMock()
-        fake_resp.status_code = 200
-        fake_resp.headers = {"Content-Type": "text/html"}
-        fake_resp.content = b"<html>404 Not Found</html>"
-        fake_session = mock.MagicMock()
-        fake_session.get.return_value = fake_resp
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            dest = os.path.join(tmpdir, "out.pdf")
-            with self.assertRaisesRegex(ValueError, "%PDF magic bytes"):
-                proc.download_pdf(proc.MPI_2023_PDF_URL,
-                                  dest,
-                                  session=fake_session)
-            self.assertFalse(os.path.exists(dest))
-            fake_session.close.assert_not_called()
-
-    def test_download_pdf_closes_owned_session(self):
-        fake_resp = mock.MagicMock()
-        fake_resp.status_code = 200
-        fake_resp.headers = {"Content-Type": "application/pdf"}
-        fake_resp.content = b"%PDF-1.7\n"
-        fake_session = mock.MagicMock()
-        fake_session.get.return_value = fake_resp
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            dest = os.path.join(tmpdir, "out.pdf")
-            with mock.patch.object(proc,
-                                   "_create_http_session",
-                                   return_value=fake_session):
-                proc.download_pdf(proc.MPI_2023_PDF_URL, dest)
-            self.assertTrue(os.path.exists(dest))
-            fake_session.close.assert_called_once()
-
     def test_duplicate_page_36_region_raises(self):
         sample_text = self._read_text(_SAMPLE_MPI_TEXT_PATH)
         dup_line = (
@@ -149,27 +113,6 @@ class ProcessIndiaPovertyTest(unittest.TestCase):
                         expected_total=8,
                     )
             self.assertFalse(os.path.exists(out_dir))
-
-    def test_download_pdf_propagates_http_error(self):
-        fake_resp = mock.MagicMock()
-        fake_resp.status_code = 503
-        fake_resp.headers = {"Content-Type": "text/html"}
-        fake_resp.content = b""
-        fake_resp.raise_for_status.side_effect = requests.HTTPError(
-            "503 Server Error")
-        fake_session = mock.MagicMock()
-        fake_session.get.return_value = fake_resp
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            dest = os.path.join(tmpdir, "out.pdf")
-            with mock.patch.object(proc,
-                                   "_create_http_session",
-                                   return_value=fake_session):
-                with self.assertRaisesRegex(requests.HTTPError,
-                                            "503 Server Error"):
-                    proc.download_pdf(proc.MPI_2023_PDF_URL, dest)
-            self.assertFalse(os.path.exists(dest))
-            fake_session.close.assert_called_once()
 
     def test_extract_pdf_pages_text_missing_binary_raises(self):
         with mock.patch.object(subprocess,
@@ -241,6 +184,12 @@ class ProcessIndiaPovertyTest(unittest.TestCase):
                 proc.parse_2023_mpi_tables("dummy.pdf",
                                            expected_subnational=9,
                                            expected_total=10)
+
+    def test_main_missing_pdf_raises_file_not_found(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            missing_pdf = os.path.join(tmpdir, "missing.pdf")
+            with self.assertRaisesRegex(FileNotFoundError, "download\\.py"):
+                proc.main(["--pdf_path", missing_pdf])
 
 
 if __name__ == "__main__":
