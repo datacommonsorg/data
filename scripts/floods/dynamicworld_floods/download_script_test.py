@@ -15,6 +15,7 @@
 
 import csv
 import datetime
+import json
 import os
 import sys
 import tempfile
@@ -131,19 +132,19 @@ class DownloadScriptTest(unittest.TestCase):
             download_script.iter_month_ranges('2026-11-01', '2026-11-01')
 
     def test_parse_bounds_and_global_tiles(self):
-        self.assertEqual(download_script._DEFAULT_BOUNDS, '-60,-180,75,180')
-        bounds = download_script.parse_bounds('-60,-180,75,180')
-        self.assertEqual(bounds, (-60.0, -180.0, 75.0, 180.0))
+        self.assertEqual(download_script._DEFAULT_BOUNDS, '-60,-180,84,180')
+        bounds = download_script.parse_bounds('-60,-180,84,180')
+        self.assertEqual(bounds, (-60.0, -180.0, 84.0, 180.0))
         tiles = download_script.generate_tiles(*bounds, tile_size_deg=4.0)
-        self.assertEqual(len(tiles), 34 * 90)
+        self.assertEqual(len(tiles), 36 * 90)
         self.assertEqual(tiles[0], (-60.0, -180.0, -56.0, -176.0))
-        self.assertEqual(tiles[-1], (72.0, 176.0, 75.0, 180.0))
+        self.assertEqual(tiles[-1], (80.0, 176.0, 84.0, 180.0))
 
         for bad_bounds in (
-                '-91,-180,75,180',
+                '-91,-180,84,180',
                 '-60,-180,91,180',
-                '-60,-181,75,180',
-                '-60,-180,75,181',
+                '-60,-181,84,180',
+                '-60,-180,84,181',
                 '30.0,83.0,24.0,89.0',
                 '24.0,89.0,30.0,83.0',
                 '24.0,83.0,30.0',
@@ -590,6 +591,154 @@ class DownloadScriptTest(unittest.TestCase):
                                                      'r',
                                                      encoding='utf-8') as want:
                 self.assertEqual(got.read(), want.read())
+
+    def test_filter_missing_kg_s2_dcids_skips_existing_keeps_own_and_uses_cache(
+            self):
+        existing_place = 's2CellId/0x5b267c8c00000000'
+        own_prov_only = 's2CellId/0x5b267cec00000000'
+        missing_cell = 's2CellId/0x07054dbc00000000'
+
+        queried_batches = []
+
+        class _FakeResponse:
+
+            def __init__(self, payload):
+                self._payload = payload
+
+            def to_dict(self):
+                return self._payload
+
+        class _FakeClient:
+
+            class _Node:
+
+                @staticmethod
+                def fetch(node_dcids, expression, all_pages=True):
+                    del expression, all_pages
+                    queried_batches.append(list(node_dcids))
+                    data = {}
+                    for d in node_dcids:
+                        if d == existing_place:
+                            data[d] = {
+                                'arcs': {
+                                    'typeOf': {
+                                        'nodes': [{
+                                            'dcid': 'S2CellLevel13',
+                                            'provenanceId': 'dc/base/Place',
+                                        }]
+                                    }
+                                }
+                            }
+                        elif d == own_prov_only:
+                            data[d] = {
+                                'arcs': {
+                                    'typeOf': {
+                                        'nodes': [{
+                                            'dcid':
+                                                'S2CellLevel13',
+                                            'provenanceId':
+                                                'dc/base/DynamicWorld_Floods',
+                                        }]
+                                    }
+                                }
+                            }
+                        else:
+                            data[d] = {}
+                    return _FakeResponse({'data': data})
+
+            node = _Node()
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            cache_dir = os.path.join(tmp_dir, 'cache')
+            with mock.patch.object(
+                    download_script,
+                    '_get_dc_client',
+                    return_value=_FakeClient(),
+            ):
+                missing = download_script._filter_missing_kg_s2_dcids(
+                    [
+                        f'dcid:{existing_place}',
+                        f'dcid:{own_prov_only}',
+                        missing_cell,
+                    ],
+                    cache_dir=cache_dir,
+                    batch_size=10,
+                    max_workers=1,
+                )
+                self.assertEqual(
+                    missing,
+                    [f'dcid:{missing_cell}', f'dcid:{own_prov_only}'],
+                )
+                self.assertEqual(len(queried_batches), 1)
+                self.assertIn(existing_place, queried_batches[0])
+
+                # Second run should reuse cached known external-KG cells.
+                queried_batches.clear()
+                missing_second = download_script._filter_missing_kg_s2_dcids(
+                    [f'dcid:{existing_place}', f'dcid:{missing_cell}'],
+                    cache_dir=cache_dir,
+                    batch_size=10,
+                    max_workers=1,
+                )
+                self.assertEqual(missing_second, [f'dcid:{missing_cell}'])
+                self.assertEqual(queried_batches, [[missing_cell]])
+
+                # Consolidation with filter_existing_kg_places emits only missing.
+                raster_csv = os.path.join(tmp_dir, 'dw_flood_2026-10.csv')
+                out_csv = os.path.join(tmp_dir,
+                                       'dynamic_world_flood_output.csv')
+                out_mcf = os.path.join(tmp_dir,
+                                       'dynamic_world_flood_s2_places.mcf')
+                with open(raster_csv, 'w', encoding='utf-8', newline='') as fh:
+                    w = csv.writer(fh)
+                    w.writerow(['area', 'date', 's2CellId'])
+                    w.writerow(['0.214031', '2026-10', existing_place])
+                    w.writerow(['0.439754', '2026-10', missing_cell])
+                count = download_script._consolidate_s2_svobs_csvs(
+                    [raster_csv],
+                    out_csv,
+                    places_mcf=out_mcf,
+                    filter_existing_kg_places=True,
+                    cache_dir=cache_dir,
+                    kg_check_batch_size=10,
+                    kg_check_workers=1,
+                )
+                self.assertEqual(count, 2)
+                with open(out_mcf, 'r', encoding='utf-8') as fh:
+                    mcf_text = fh.read()
+                self.assertIn(f'Node: dcid:{missing_cell}', mcf_text)
+                self.assertNotIn(existing_place, mcf_text)
+
+    def test_validation_config_and_golden_s2_places(self):
+        cfg_path = os.path.join(_TEST_DIR, 'validation_config.json')
+        with open(cfg_path, 'r', encoding='utf-8') as fh:
+            cfg = json.load(fh)
+        rules_by_id = {r['rule_id']: r for r in cfg['rules']}
+        self.assertIn('check_deleted_entity_count', rules_by_id)
+        self.assertIn('check_golden_s2_places', rules_by_id)
+        golden_rule = rules_by_id['check_golden_s2_places']
+        self.assertEqual(golden_rule['validator'], 'GOLDENS_CHECK')
+        self.assertEqual(
+            golden_rule['params']['golden_files'],
+            '../../../../golden_data/golden_s2_places.mcf',
+        )
+        self.assertEqual(
+            golden_rule['params']['input_files'],
+            '../../../../output/dynamic_world_flood_s2_places.mcf',
+        )
+        freshness_cond = rules_by_id['check_flood_data_freshness']['params'][
+            'condition']
+        self.assertNotIn('CAST(SUBSTR(', freshness_cond)
+        self.assertIn('SUBSTR(CAST(MaxDate AS VARCHAR), 1, 7)', freshness_cond)
+
+        golden_mcf = os.path.join(_TEST_DIR, 'golden_data',
+                                  'golden_s2_places.mcf')
+        self.assertTrue(os.path.isfile(golden_mcf))
+        with open(golden_mcf, 'r', encoding='utf-8') as fh:
+            node_count = sum(
+                1 for line in fh if line.startswith('Node: dcid:s2CellId/'))
+        self.assertGreaterEqual(node_count, 20)
+        self.assertLessEqual(node_count, 200)
 
 
 if __name__ == '__main__':

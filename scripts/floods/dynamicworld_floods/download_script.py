@@ -59,7 +59,7 @@ import download_util_script  # pylint: disable=wrong-import-position
 
 _DW_COLLECTION_ID = 'GOOGLE/DYNAMICWORLD/V1'
 _DEFAULT_LAND_MASK_ASSET = 'UMD/hansen/global_forest_change_2025_v1_13'
-_DEFAULT_BOUNDS = '-60,-180,75,180'
+_DEFAULT_BOUNDS = '-60,-180,84,180'
 _DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
 _DEFAULT_OUTPUT_CSV = os.path.join(_SCRIPT_DIR, 'output',
                                    'dynamic_world_flood_output.csv')
@@ -71,6 +71,10 @@ _DEFAULT_LEGACY_RASTER_GCS_PREFIX = (
 _LEGACY_RASTER_FILENAME_TEMPLATE = (
     'ee_image_dynamic_world-band_water-r_max-mask_land-s_1000-from_'
     '{month}-01-raster_csv.csv')
+_PROVENANCE_DCID = 'dc/base/DynamicWorld_Floods'
+_KG_CACHE_FILENAME = 'known_kg_s2_cells.txt'
+_DEFAULT_KG_CHECK_BATCH_SIZE = 1000
+_DEFAULT_KG_CHECK_WORKERS = 8
 _S2_SVOBS_HEADER = [
     'observationAbout',
     'observationDate',
@@ -171,9 +175,26 @@ def _define_flags():
     flags.DEFINE_string(
         'places_mcf',
         _DEFAULT_PLACES_MCF,
-        'Output path for the S2 Level-13 place node MCF (declares observed '
+        'Output path for the S2 Level-13 place node MCF (declares missing '
         'S2 cells and their Level-10 parent so import-tool existence checks '
-        'pass). Set empty to disable.',
+        'pass without double-ingesting existing KG nodes). Set empty to disable.',
+    )
+    flags.DEFINE_bool(
+        'filter_existing_kg_places',
+        True,
+        'Query Data Commons KG before writing --places_mcf so only '
+        'S2CellLevel13 cells missing from other KG provenances (such as '
+        'dc/base/Place) are emitted.',
+    )
+    flags.DEFINE_integer(
+        'kg_check_batch_size',
+        _DEFAULT_KG_CHECK_BATCH_SIZE,
+        'Number of S2 cell DCIDs per Data Commons v2 node API existence batch.',
+    )
+    flags.DEFINE_integer(
+        'kg_check_workers',
+        _DEFAULT_KG_CHECK_WORKERS,
+        'Maximum concurrent workers for Data Commons KG existence lookups.',
     )
     flags.DEFINE_bool(
         'convert_to_csv',
@@ -625,6 +646,148 @@ def _normalize_s2_dcid(place_id: str) -> str:
     return cleaned
 
 
+def _get_dc_client():
+    """Returns a reusable per-thread DataCommonsClient for KG lookups."""
+    import dc_api_wrapper  # pylint: disable=import-outside-toplevel
+
+    client = getattr(_THREAD_LOCAL, 'dc_client', None)
+    if client is None:
+        client = dc_api_wrapper.get_datacommons_client()
+        _THREAD_LOCAL.dc_client = client
+    return client
+
+
+def _load_known_kg_s2_cells(cache_dir: str) -> Set[str]:
+    """Loads cached external-KG S2 cell DCIDs from cache_dir if present."""
+    if not cache_dir:
+        return set()
+    cache_path = os.path.join(cache_dir, _KG_CACHE_FILENAME)
+    if not os.path.isfile(cache_path):
+        return set()
+    known: Set[str] = set()
+    with open(cache_path, 'r', encoding='utf-8') as fh:
+        for line in fh:
+            dcid = _normalize_s2_dcid(line)
+            if dcid:
+                known.add(dcid)
+    return known
+
+
+def _save_known_kg_s2_cells(cache_dir: str, known_dcids: Set[str]) -> None:
+    """Persists external-KG S2 cell DCIDs atomically to cache_dir."""
+    if not cache_dir:
+        return
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, _KG_CACHE_FILENAME)
+    tmp_path = f'{cache_path}.tmp.{os.getpid()}'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8') as fh:
+            for dcid in sorted(known_dcids):
+                fh.write(f'{dcid}\n')
+        os.replace(tmp_path, cache_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+
+
+def _query_kg_existing_s2_batch(
+    batch_bare_dcids: List[str],
+    retry_tries: int = 4,
+    retry_delay: int = 2,
+    retry_backoff: int = 2,
+) -> Set[str]:
+    """Returns normalized DCIDs in batch already defined in external KG provenances."""
+    current_delay = retry_delay
+    last_error = None
+    for attempt in range(1, retry_tries + 1):
+        try:
+            client = _get_dc_client()
+            resp = client.node.fetch(
+                node_dcids=batch_bare_dcids,
+                expression='->typeOf',
+                all_pages=True,
+            )
+            data = resp.to_dict().get('data', {})
+            existing: Set[str] = set()
+            for bare_dcid in batch_bare_dcids:
+                nodes = (data.get(bare_dcid,
+                                  {}).get('arcs', {}).get('typeOf',
+                                                          {}).get('nodes', []))
+                if any(
+                        node.get('provenanceId') != _PROVENANCE_DCID
+                        for node in nodes):
+                    existing.add(_normalize_s2_dcid(bare_dcid))
+            return existing
+        except Exception as exc:  # pylint: disable=broad-except
+            last_error = exc
+            logging.warning(
+                'KG existence lookup batch (%d dcids) attempt %d/%d failed: %s',
+                len(batch_bare_dcids),
+                attempt,
+                retry_tries,
+                exc,
+            )
+            if attempt < retry_tries:
+                time.sleep(current_delay)
+                current_delay *= retry_backoff
+    raise RuntimeError(
+        f'Failed KG existence lookup after {retry_tries} attempts: {last_error}'
+    ) from last_error
+
+
+def _filter_missing_kg_s2_dcids(
+    s2_cell_dcids: List[str],
+    cache_dir: str = '',
+    batch_size: int = _DEFAULT_KG_CHECK_BATCH_SIZE,
+    max_workers: int = _DEFAULT_KG_CHECK_WORKERS,
+) -> List[str]:
+    """Filters out S2 cells already present in other Data Commons KG provenances."""
+    unique_dcids = sorted({_normalize_s2_dcid(d) for d in s2_cell_dcids if d})
+    if not unique_dcids:
+        return []
+
+    known_existing = _load_known_kg_s2_cells(cache_dir)
+    cached_hits = sum(1 for d in unique_dcids if d in known_existing)
+    to_query = [
+        d.removeprefix('dcid:') for d in unique_dcids if d not in known_existing
+    ]
+
+    newly_existing: Set[str] = set()
+    if to_query:
+        size = max(1, batch_size)
+        batches = [to_query[i:i + size] for i in range(0, len(to_query), size)]
+        workers = max(1, min(max_workers, len(batches)))
+        if workers == 1:
+            for batch in batches:
+                newly_existing.update(_query_kg_existing_s2_batch(batch))
+        else:
+            with futures.ThreadPoolExecutor(max_workers=workers) as executor:
+                futs = [
+                    executor.submit(_query_kg_existing_s2_batch, batch)
+                    for batch in batches
+                ]
+                for fut in futures.as_completed(futs):
+                    newly_existing.update(fut.result())
+
+    if newly_existing:
+        known_existing.update(newly_existing)
+        if cache_dir:
+            _save_known_kg_s2_cells(cache_dir, known_existing)
+
+    missing = [d for d in unique_dcids if d not in known_existing]
+    logging.info(
+        'Filtered S2 place nodes against KG: total=%d, existing_in_kg=%d '
+        '(cached=%d, queried_existing=%d), emitting_missing=%d',
+        len(unique_dcids),
+        len(unique_dcids) - len(missing),
+        cached_hits,
+        len(newly_existing),
+        len(missing),
+    )
+    return missing
+
+
 def _write_s2_places_mcf(
     s2_cell_dcids: List[str],
     output_mcf: str,
@@ -671,6 +834,10 @@ def _consolidate_s2_svobs_csvs(
     csv_files: List[str],
     output_csv: str,
     places_mcf: str = '',
+    filter_existing_kg_places: bool = False,
+    cache_dir: str = '',
+    kg_check_batch_size: int = _DEFAULT_KG_CHECK_BATCH_SIZE,
+    kg_check_workers: int = _DEFAULT_KG_CHECK_WORKERS,
 ) -> int:
     """Merges monthly S2 Level-13 raster CSVs and annual SVObs CSVs deterministically.
 
@@ -741,8 +908,15 @@ def _consolidate_s2_svobs_csvs(
         raise
 
     if places_mcf and rows_out:
-        place_count = _write_s2_places_mcf([k[0] for k in seen_rows],
-                                           places_mcf)
+        place_dcids = [k[0] for k in seen_rows]
+        if filter_existing_kg_places:
+            place_dcids = _filter_missing_kg_s2_dcids(
+                place_dcids,
+                cache_dir=cache_dir,
+                batch_size=kg_check_batch_size,
+                max_workers=kg_check_workers,
+            )
+        place_count = _write_s2_places_mcf(place_dcids, places_mcf)
         logging.info('Wrote %d unique S2 place nodes to %s', place_count,
                      places_mcf)
     return len(rows_out)
@@ -1138,6 +1312,10 @@ def main(_):
             all_svobs_csvs,
             consolidated_path,
             places_mcf=places_mcf,
+            filter_existing_kg_places=_FLAGS.filter_existing_kg_places,
+            cache_dir=cache_dir if use_global_cache else '',
+            kg_check_batch_size=_FLAGS.kg_check_batch_size,
+            kg_check_workers=_FLAGS.kg_check_workers,
         )
         if row_count == 0:
             raise RuntimeError(

@@ -19,6 +19,7 @@
             ],
             "source_files": [
                 "input_files/raster_csv/*.csv",
+                "golden_data/*.mcf",
                 "validation_config.json"
             ],
             "validation_config_file": "validation_config.json",
