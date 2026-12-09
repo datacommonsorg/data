@@ -35,6 +35,8 @@ To run the tests for a single import or a folder of imports:
     --test_root=statvar_imports/<import>
 """
 
+from __future__ import annotations
+
 import argparse
 from concurrent import futures
 import fnmatch
