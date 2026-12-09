@@ -149,21 +149,27 @@ bash statvar_imports/opendataforafrica/southafrica_census/run.sh
 # Python lint and formatting checks
 ./run_tests.sh -l
 
+# Generate observation MCFs & summary_report.csv from TMCF + CSV (using datacommons-import-tool)
+java -jar datacommons-import-tool.jar genmcf \
+  -o statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg \
+  statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.tmcf \
+  statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.csv
+
 # Validate each generated summary_report.csv against validation_config.json
 .env/bin/python tools/import_validation/runner.py \
   --validation_config=statvar_imports/opendataforafrica/southafrica_census/validation_config.json \
   --stats_summary=statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg/summary_report.csv \
   --validation_output=statvar_imports/opendataforafrica/southafrica_census/output/validation_alndfrg.csv
 
-# Generate observation MCFs from TMCF + CSV (using datacommons-import-tool) and run Import Differ
-java -jar datacommons-import-tool.jar genmcf \
-  -o statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg \
-  statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.tmcf \
-  statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.csv
+# Stage baseline MCFs from GCS and run Import Differ (example: input0 / alndfrg)
+mkdir -p statvar_imports/opendataforafrica/southafrica_census/output/prod_baseline_mcf/alndfrg
+gcloud storage cp \
+  "gs://datcom-import-test/statvar_imports/opendataforafrica/southafrica_census/SouthAfrica_Census/baseline/input0/genmcf/*.mcf" \
+  statvar_imports/opendataforafrica/southafrica_census/output/prod_baseline_mcf/alndfrg/
 
 .env/bin/python tools/import_differ/import_differ.py \
-  --current_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/genmcf/*/*.mcf" \
-  --previous_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/prod_baseline_mcf/*.mcf" \
-  --output_location="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/differ_vs_prod" \
+  --current_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg/*.mcf" \
+  --previous_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/prod_baseline_mcf/alndfrg/*.mcf" \
+  --output_location="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/differ_vs_prod/alndfrg" \
   --runner_mode=native
 ```
