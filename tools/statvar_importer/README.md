@@ -520,9 +520,10 @@ To create the test data, follow these steps:
 1. **Regenerate the output** whenever you change the PV map or the config, and
    review its diff in the pull request.
 
-NOTE: If the test files have more than about 1,000 lines, store them with Git
-LFS. Run `git lfs track "<import-dir>/test_data/*.csv"` from the repository
-root, and commit the updated `.gitattributes`.
+NOTE: Keep test files in `test_data/` small—target under 100 KB and ~100 rows
+(hard cap 500 KB)—and commit them as regular Git files (not Git LFS, which CI
+checkouts may not fetch). See
+[Keep test data small](docs/import_tests.md#keep-test-data-small).
 
 To check that the test data of an import without a test is current, write a new
 output to a temporary folder and compare it with the committed files:

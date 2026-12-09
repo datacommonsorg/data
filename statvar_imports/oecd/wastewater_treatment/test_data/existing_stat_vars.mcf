@@ -14,6 +14,19 @@ statType: dcid:measuredValue
 wasteTreatmentType: dcid:WasteWaterTreatment
 waterTreatmentSystem: dcid:PublicSewerage
 
+Node: dcid:Count_Person_WasteWaterTreatment_PrimaryTreatment_WasteWaterTreated_PublicSewerage_WasteWaterTreatmentPlant_AsAFractionOf_Count_Person_WasteWaterTreatment_PublicSewerage
+typeOf: dcid:StatisticalVariable
+name: "Percentage of population connected to the primary treatment"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_WasteWaterTreatment_PublicSewerage
+wasteTreatmentType: dcid:WasteWaterTreatment
+waterTreatmentLevel: dcid:PrimaryTreatment
+waterTreatmentStatus: dcid:WasteWaterTreated
+waterTreatmentSystem: dcid:PublicSewerage
+waterTreatmentType: dcid:WasteWaterTreatmentPlant
+
 Node: dcid:Count_Person_WasteWaterTreatment_PublicSewerage_AsAFractionOf_Count_Person
 typeOf: dcid:StatisticalVariable
 name: "Percentage of population connected to the total public sewerage"

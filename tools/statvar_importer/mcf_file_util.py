@@ -426,7 +426,10 @@ def add_mcf_node(
         return False
     dcid = get_node_dcid(pvs)
     if dcid == '':
-        logging.warning(f'Ignoring node without a dcid: {pvs}')
+        if all(k.startswith('#') for k in pvs):
+            logging.debug(f'Ignoring comment-only block without a dcid: {pvs}')
+        else:
+            logging.warning(f'Ignoring node without a dcid: {pvs}')
     if strip_namespaces:
         dcid = strip_namespace(dcid)
     else:
@@ -548,9 +551,9 @@ def load_mcf_nodes(
             # Load nodes from CSV
             file_nodes = file_util.file_load_csv_dict(file, key_index=True)
             for _, pvs in file_nodes.items():
-                if not pvs.get('dcid'):
+                if not str(pvs.get('dcid', '')).strip(' "'):
                     pvs.pop('dcid', None)
-                if not pvs.get('Node'):
+                if not str(pvs.get('Node', '')).strip(' "'):
                     dcid = get_node_dcid(pvs)
                     if not dcid:
                         dcid = str(len(nodes))

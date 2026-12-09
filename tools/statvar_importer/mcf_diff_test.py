@@ -203,3 +203,51 @@ class TestMCFDiff(unittest.TestCase):
         }, counters)
         self.assertEqual(diff_str, '')
         self.assertEqual(counters.get_counter('nodes-matched'), 3)
+
+        # String compare_property is normalized instead of split into chars,
+        # and empty compare_property compares all properties.
+        counters = Counters()
+        diff_str = mcf_diff.diff_mcf_files(csv_file1, csv_file3,
+                                           {'compare_property': 'value'},
+                                           counters)
+        self.assertIn('999', diff_str)
+        self.assertEqual(counters.get_counter('nodes-with-diff'), 1)
+
+        counters = Counters()
+        diff_str = mcf_diff.diff_mcf_files(csv_file1, csv_file3,
+                                           {'compare_property': ''}, counters)
+        self.assertIn('999', diff_str)
+        self.assertEqual(counters.get_counter('nodes-with-diff'), 1)
+
+        # Duplicate SVObs rows trigger a fingerprint collision and diff.
+        csv_dup = os.path.join(self._tmp_dir, 'rows_dup.csv')
+        with open(csv_dup, 'w') as file:
+            file.write(header + 'country/ARE,Count_Person,2000,999999\n' +
+                       ''.join(rows))
+        counters = Counters()
+        diff_str = mcf_diff.diff_mcf_files(csv_dup, csv_file1, {}, counters)
+        self.assertTrue(diff_str)
+        self.assertEqual(counters.get_counter('error-mcf-node-merge'), 1)
+
+    def test_diff_mcf_files_does_not_auto_fingerprint_tmcf(self):
+        tmcf1 = os.path.join(self._tmp_dir, 'a.tmcf')
+        tmcf2 = os.path.join(self._tmp_dir, 'b.tmcf')
+        with open(tmcf1, 'w') as file:
+            file.write('Node: E:table_a->E0\n'
+                       'typeOf: dcs:StatVarObservation\n'
+                       'variableMeasured: C:table_a->var\n'
+                       'observationAbout: C:table_a->place\n'
+                       'observationDate: C:table_a->date\n'
+                       'value: C:table_a->value\n')
+        with open(tmcf2, 'w') as file:
+            file.write('Node: E:table_b->E0\n'
+                       'typeOf: dcs:StatVarObservation\n'
+                       'variableMeasured: C:table_a->var\n'
+                       'observationAbout: C:table_a->place\n'
+                       'observationDate: C:table_a->date\n'
+                       'value: C:table_a->value\n')
+        counters = Counters()
+        diff_str = mcf_diff.diff_mcf_files(tmcf1, tmcf2, {}, counters)
+        self.assertTrue(diff_str)
+        self.assertEqual(counters.get_counter('dcid-missing-in-nodes1'), 1)
+        self.assertEqual(counters.get_counter('dcid-missing-in-nodes2'), 1)

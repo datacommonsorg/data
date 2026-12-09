@@ -141,16 +141,19 @@ def request_url(url: str,
         f'Downloading URL: {url} with params: {params}, method: {method}')
     if not retries or retries <= 0:
         retries = 1
-    # Setup request cache
-    if use_cache and not requests_cache.is_installed():
-        tmp_dir = os.environ.get('TMPDIR', '')
-        cache_name = os.path.join(tmp_dir,
-                                  'http_cache') if tmp_dir else 'http_cache'
-        if tmp_dir:
-            os.makedirs(tmp_dir, exist_ok=True)
-        requests_cache.install_cache(cache_name=cache_name, expires_after=300)
+    # Setup scoped request cache (preferring DC_HTTP_CACHE_DIR if set).
     if use_cache:
-        cache_context = contextlib.nullcontext()
+        if requests_cache.is_installed():
+            cache_context = contextlib.nullcontext()
+        else:
+            cache_dir = os.environ.get('DC_HTTP_CACHE_DIR', '')
+            if cache_dir:
+                os.makedirs(cache_dir, exist_ok=True)
+                cache_name = os.path.join(cache_dir, 'http_cache')
+            else:
+                cache_name = 'http_cache'
+            cache_context = requests_cache.enabled(cache_name=cache_name,
+                                                   expire_after=300)
         logging.debug(f'Using requests_cache for URL {url}')
     else:
         cache_context = requests_cache.disabled()

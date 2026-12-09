@@ -398,12 +398,17 @@ class PlaceResolverLocalOnlyTest(unittest.TestCase):
                                 'Mountain View,geoId/0649670,City\n')
             with open(cache_file, 'w') as f:
                 f.write(original_content)
+            places_csv = os.path.join(temp_dir, 'places.csv')
+            with open(places_csv, 'w') as f:
+                f.write('name,dcid,typeOf,containedInPlace\n'
+                        'Sunnyvale,geoId/0677000,City,country/USA\n')
 
             with PlaceResolver(
                     maps_api_key='fake_maps_key',
                     config_dict={
                         'dc_api_key': 'fake_dc_key',
                         'places_resolved_csv': cache_file,
+                        'places_csv': [places_csv],
                         'place_type': ['City'],
                         'places_within': ['country/USA'],
                         'place_resolver_local_only': True,
@@ -421,6 +426,13 @@ class PlaceResolverLocalOnlyTest(unittest.TestCase):
                 })
                 self.assertEqual(res['p1']['dcid'], 'geoId/0649670')
                 self.assertNotIn('dcid', res.get('p2', {}))
+                # Matching from places_csv updates in-memory cache without
+                # overwriting places_resolved_csv on disk during GC.
+                matched = resolver.lookup_names(
+                    {'p4': {
+                        'place_name': 'Sunnyvale'
+                    }})
+                self.assertEqual(matched['p4']['dcid'], 'geoId/0677000')
 
                 # Direct API entry points are also blocked.
                 self.assertEqual(
@@ -428,6 +440,8 @@ class PlaceResolverLocalOnlyTest(unittest.TestCase):
                         {'p2': {
                             'place_name': 'Uncached City'
                         }}), {})
+                self.assertEqual(
+                    resolver.resolve_name_dc_api_batch(['Uncached City']), {})
                 self.assertEqual(resolver.get_maps_placeid('Uncached City'), {})
                 self.assertEqual(
                     resolver.resolve_name_wiki_search(
@@ -440,6 +454,7 @@ class PlaceResolverLocalOnlyTest(unittest.TestCase):
                         'longitude': '-122.0839'
                     }})
                 self.assertNotIn('placeDcids', latlng_res['p3'])
+            del resolver
 
             mock_request.assert_not_called()
             mock_batched.assert_not_called()

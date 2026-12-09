@@ -483,7 +483,7 @@ class TestAddPVToNode(unittest.TestCase):
             with open(csv1, 'w') as f:
                 f.write('dcid,observationAbout,value\n'
                         ',country/USA,10\n'
-                        ',country/CAN,20\n')
+                        '   ,country/CAN,20\n')
             with open(csv2, 'w') as f:
                 f.write('dcid,observationAbout,value\n'
                         ',country/MEX,30\n')

@@ -44,7 +44,6 @@ from absl import app
 from absl import flags
 from absl import logging
 import process_http_server
-import requests_cache
 
 # uncomment to run pprof
 # os.environ['PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION'] = 'python'
@@ -2969,13 +2968,10 @@ def process(
         f' {log_config}...')
     intermediate_dir = config_dict.get('intermediate_dir', '')
     if intermediate_dir and file_util.file_is_local(intermediate_dir):
-        # Save the http request cache in the folder for intermediate files
-        # instead of the current folder.
+        # Direct optional HTTP request caches to intermediate_dir instead of
+        # CWD without globally monkey-patching requests when unused.
         os.makedirs(intermediate_dir, exist_ok=True)
-        if not requests_cache.is_installed():
-            requests_cache.install_cache(cache_name=os.path.join(
-                intermediate_dir, 'http_cache'),
-                                         expires_after=3600)
+        os.environ['DC_HTTP_CACHE_DIR'] = intermediate_dir
     input_data = prepare_input_data(config_dict)
     input_files = file_util.file_get_matching(input_data)
     if file_util.file_is_local(output_path):

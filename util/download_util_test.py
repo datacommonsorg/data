@@ -40,9 +40,9 @@ class DownloadUtilTest(unittest.TestCase):
     def tearDown(self):
         download_util._PREFILLED_RESPONSE.clear()
 
-    @mock.patch('download_util.requests_cache.install_cache')
+    @mock.patch('download_util.requests_cache.enabled')
     @mock.patch('download_util.requests.get')
-    def test_request_url(self, mock_get, mock_install_cache):
+    def test_request_url(self, mock_get, mock_cache_enabled):
         mock_response = mock.MagicMock()
         mock_response.ok = True
         mock_response.json.return_value = {
@@ -90,6 +90,31 @@ class DownloadUtilTest(unittest.TestCase):
             with open(filename) as fp:
                 contents = fp.read()
                 self.assertEqual('{"param": "value"}', contents)
+
+    def test_request_url_scopes_http_cache_to_env_dir(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            mock_response = mock.MagicMock()
+            mock_response.ok = True
+            mock_response.text = 'ok'
+            seen_installed = []
+
+            def fake_get(*args, **kwargs):
+                seen_installed.append(
+                    download_util.requests_cache.is_installed())
+                return mock_response
+
+            with mock.patch.dict(os.environ, {'DC_HTTP_CACHE_DIR': tmp_dir}):
+                with mock.patch('download_util.requests.get',
+                                side_effect=fake_get):
+                    result = download_util.request_url(
+                        url='https://example.com/data.txt',
+                        use_cache=True,
+                    )
+            self.assertEqual(result, 'ok')
+            self.assertEqual(seen_installed, [True])
+            self.assertFalse(download_util.requests_cache.is_installed())
+            self.assertTrue(
+                os.path.exists(os.path.join(tmp_dir, 'http_cache.sqlite')))
 
 
 if __name__ == '__main__':

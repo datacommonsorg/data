@@ -390,6 +390,8 @@ class PlaceResolver:
 
     def resolve_name_dc_api_batch(self, place_names: list) -> dict:
         """Returns resolved places names in batches."""
+        if self._local_only:
+            return {}
         url = self._config.get('resolve_api_url')
         key = self._config.get('dc_api_key')
         if not url or not key:
@@ -1033,13 +1035,19 @@ class PlaceResolver:
         """Load cache from file."""
         # Dictionary { <place>: <dcid> }
         self._cache_save_timestamp = time.perf_counter()
-        # Persistent cache of place name to dcids.
+        # Persistent cache of place name to dcids. In local-only mode, load
+        # from places_resolved_csv without attaching a filename so
+        # PropertyValueCache.__del__() cannot overwrite the file on disk.
+        cache_file = self._config.get('places_resolved_csv')
         self._cache = PropertyValueCache(
             key_props=['place_name', 'dcid', 'placeId', 'wikidataId'],
             props=['name', 'alternateName', 'typeOf', 'containedInPlace'],
-            filename=self._config.get('places_resolved_csv'),
+            filename='' if self._local_only else cache_file,
             normalize_key=self._config.get('resolver_normalize_key', True),
         )
+        if self._local_only and cache_file:
+            self._cache.load_cache_file(cache_file)
+            self._cache._is_modified = False
         # In-memory cache of failed lookups to avoid retries.
         self._failure_cache = PropertyValueCache(
             key_props=['place_name', 'dcid', 'placeId', 'wikidataId'],

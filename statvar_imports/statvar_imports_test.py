@@ -21,13 +21,14 @@ with tools/statvar_importer/stat_var_test_runner.py.
 
 Each config is run in its own child process as the test runner changes the
 current directory, which is process wide. Child processes run in parallel.
-A test also fails if it leaves new files in the import folder.
+A test also fails if it leaves new, modified, or deleted files in the import
+folder.
 
 Environment variables:
   STATVAR_IMPORTS_TEST_WORKERS: number of test configs to run in parallel.
     Defaults to 80% of the CPUs to leave capacity for other processing.
   STATVAR_IMPORTS_TEST_TIMEOUT: seconds to wait for the tests of one config.
-    Defaults to 1800.
+    Defaults to 300.
 
 To run the tests for a single import or a folder of imports:
   python3 statvar_imports/statvar_imports_test.py \
@@ -43,6 +44,8 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -57,7 +60,7 @@ _ENV_WORKERS = 'STATVAR_IMPORTS_TEST_WORKERS'
 _ENV_TIMEOUT = 'STATVAR_IMPORTS_TEST_TIMEOUT'
 # Fraction of CPUs used by default to run tests in parallel.
 _DEFAULT_CPU_FRACTION = 0.8
-_DEFAULT_TIMEOUT_SECS = 1800
+_DEFAULT_TIMEOUT_SECS = 300
 # Number of trailing log lines of a failed test shown in the failure message.
 _LOG_TAIL_LINES = 20
 _LOG_LINE_CHARS = 300
@@ -105,15 +108,46 @@ def find_test_configs(root_dir: str) -> list[str]:
     return sorted(configs)
 
 
-def _list_files(root_dir: str) -> set[str]:
-    """Returns the files in all folders under root_dir, except python caches."""
-    files = set()
+def _snapshot_files(root_dir: str) -> dict[str, tuple[int, int]]:
+    """Returns {relpath: (mtime_ns, size)} for files under root_dir."""
+    files = {}
     for dirpath, dirnames, filenames in os.walk(root_dir):
         dirnames[:] = [d for d in dirnames if d != '__pycache__']
         for filename in filenames:
-            files.add(os.path.relpath(os.path.join(dirpath, filename),
-                                      root_dir))
+            full_path = os.path.join(dirpath, filename)
+            rel_path = os.path.relpath(full_path, root_dir)
+            try:
+                st = os.lstat(full_path)
+            except OSError:
+                continue
+            files[rel_path] = (st.st_mtime_ns, st.st_size)
     return files
+
+
+def _group_configs_by_dir(test_configs: list[str]) -> list[list[str]]:
+    """Groups configs sharing the same or ancestor/descendant import folders."""
+    configs_by_dir: dict[str, list[str]] = {}
+    for config in test_configs:
+        import_dir = os.path.abspath(os.path.dirname(os.path.abspath(config)))
+        configs_by_dir.setdefault(import_dir, []).append(config)
+
+    # Sort directories shallowest-first so nested import directories merge into
+    # their ancestor's sequential group and never race on _snapshot_files().
+    sorted_dirs = sorted(configs_by_dir.keys(),
+                         key=lambda d: (len(d.split(os.sep)), d))
+    group_roots: list[str] = []
+    groups: list[list[str]] = []
+    for import_dir in sorted_dirs:
+        merged = False
+        for idx, root in enumerate(group_roots):
+            if os.path.commonpath([root, import_dir]) == root:
+                groups[idx].extend(configs_by_dir[import_dir])
+                merged = True
+                break
+        if not merged:
+            group_roots.append(import_dir)
+            groups.append(list(configs_by_dir[import_dir]))
+    return groups
 
 
 def _kill_process_group(process: subprocess.Popen):
@@ -125,27 +159,56 @@ def _kill_process_group(process: subprocess.Popen):
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError):
-        process.kill()
+        try:
+            process.kill()
+        except ProcessLookupError:
+            pass
 
 
-def run_test_config(test_config: str, timeout: float = None) -> dict:
+def _log_progress(message: str):
+    """Writes a progress line to stderr so CI shows live test activity."""
+    sys.stderr.write(f'[statvar_imports_test] {message}\n')
+    sys.stderr.flush()
+
+
+def run_test_config(
+    test_config: str,
+    timeout: float | None = None,
+    active_procs: set[subprocess.Popen] | None = None,
+    active_procs_lock: threading.Lock | None = None,
+    stop_event: threading.Event | None = None,
+) -> dict:
     """Runs the tests in a test config in a child process.
 
     Args:
       test_config: path to the statvar_test_config.json file.
       timeout: seconds to wait for the test to complete.
+      active_procs: optional set tracking live child Popen instances.
+      active_procs_lock: optional lock guarding active_procs.
+      stop_event: optional Event signaling cancellation.
 
     Returns:
       dictionary with the test summary from the test runner with the keys:
         status: 'PASS' if all tests in the config passed,
-          'FAIL' if a test failed, 'TIMEOUT' if the tests did not complete or
-          'ERROR' if the test runner failed without a test summary.
+          'FAIL' if a test failed, 'TIMEOUT' if the tests did not complete,
+          'CANCELLED' if cancelled before starting, or 'ERROR' if the test
+          runner failed without a test summary.
         returncode: exit code of the test runner.
         log: tail of the test runner log if status is not PASS.
         new_files: files left in the import folder by the test, if any.
+        modified_files: existing files modified in the import folder, if any.
+        deleted_files: existing files deleted from the import folder, if any.
     """
+    if stop_event is not None and stop_event.is_set():
+        return {'status': 'CANCELLED', 'error': 'Test run cancelled'}
+
     import_dir = os.path.dirname(os.path.abspath(test_config))
-    files_before = _list_files(import_dir)
+    abs_config = os.path.abspath(test_config)
+    rel_config = (os.path.relpath(abs_config, _REPO_DIR) if os.path.commonpath(
+        [_REPO_DIR, abs_config]) == _REPO_DIR else abs_config)
+    files_before = _snapshot_files(import_dir)
+    start_time = time.perf_counter()
+    _log_progress(f'START {rel_config}')
     with tempfile.TemporaryDirectory(prefix='statvar_imports_test_') as tmp_dir:
         test_output = os.path.join(tmp_dir, 'test_output.json')
         log_file = os.path.join(tmp_dir, 'test_runner.log')
@@ -156,16 +219,30 @@ def run_test_config(test_config: str, timeout: float = None) -> dict:
             f'--test_output={test_output}',
             '--quiet',
         ]
+        # Direct child temp dirs inside tmp_dir so SIGKILL cannot leak them.
+        child_env = dict(os.environ)
+        child_env['TMPDIR'] = tmp_dir
+        child_env['TEMP'] = tmp_dir
+        child_env['TMP'] = tmp_dir
+
         timed_out = False
         with open(log_file, 'wb') as log:
             # Run in a new session to kill the test runner along with the
-            # statvar processor it started on a timeout.
+            # statvar processor it started on a timeout or interrupt.
             process = subprocess.Popen(command,
                                        cwd=_REPO_DIR,
+                                       env=child_env,
                                        stdin=subprocess.DEVNULL,
                                        stdout=log,
                                        stderr=subprocess.STDOUT,
                                        start_new_session=True)
+            if active_procs is not None and active_procs_lock is not None:
+                with active_procs_lock:
+                    active_procs.add(process)
+                    cancelled_during_spawn = (stop_event is not None and
+                                              stop_event.is_set())
+                if cancelled_during_spawn:
+                    _kill_process_group(process)
             try:
                 process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
@@ -176,6 +253,10 @@ def run_test_config(test_config: str, timeout: float = None) -> dict:
                 _kill_process_group(process)
                 process.wait()
                 raise
+            finally:
+                if active_procs is not None and active_procs_lock is not None:
+                    with active_procs_lock:
+                        active_procs.discard(process)
 
         result = {}
         if os.path.exists(test_output):
@@ -196,23 +277,35 @@ def run_test_config(test_config: str, timeout: float = None) -> dict:
         elif result['status'] == 'PASS' and process.returncode != 0:
             # Test runner exits with a non-zero code for any failure.
             result['status'] = 'ERROR'
-        new_files = sorted(_list_files(import_dir) - files_before)
+        files_after = _snapshot_files(import_dir)
+        new_files = sorted(k for k in files_after if k not in files_before)
+        modified_files = sorted(
+            k for k in files_after
+            if k in files_before and files_after[k] != files_before[k])
+        deleted_files = sorted(k for k in files_before if k not in files_after)
         if new_files:
             # Tests should save all files in a temp folder.
             result['new_files'] = new_files
-            if result['status'] == 'PASS':
-                result['status'] = 'FAIL'
+        if modified_files:
+            result['modified_files'] = modified_files
+        if deleted_files:
+            result['deleted_files'] = deleted_files
+        if (new_files or modified_files or
+                deleted_files) and result['status'] == 'PASS':
+            result['status'] = 'FAIL'
         if result['status'] != 'PASS':
             with open(log_file, errors='replace') as log:
                 lines = log.read().splitlines()
             result['log'] = '\n'.join(
                 line[:_LOG_LINE_CHARS] for line in lines[-_LOG_TAIL_LINES:])
+        elapsed = time.perf_counter() - start_time
+        _log_progress(f'{result["status"]} {rel_config} ({elapsed:.1f}s)')
         return result
 
 
 def run_test_configs(test_configs: list[str],
-                     num_workers: int = None,
-                     timeout: float = None) -> dict:
+                     num_workers: int | None = None,
+                     timeout: float | None = None) -> dict:
     """Runs the test configs in parallel.
 
     Args:
@@ -226,21 +319,29 @@ def run_test_configs(test_configs: list[str],
     """
     if not test_configs:
         return {}
-    # Group configs by import directory so multiple configs in the same folder
-    # run sequentially and don't race on the _list_files(import_dir) check.
-    configs_by_dir = {}
-    for config in test_configs:
-        import_dir = os.path.dirname(os.path.abspath(config))
-        configs_by_dir.setdefault(import_dir, []).append(config)
-    groups = list(configs_by_dir.values())
+    # Group configs sharing an import directory (or ancestor/descendant folders)
+    # so they run sequentially and don't race on _snapshot_files(import_dir).
+    groups = _group_configs_by_dir(test_configs)
     if not num_workers:
         num_workers = get_num_workers(len(groups))
+
+    active_procs: set[subprocess.Popen] = set()
+    active_procs_lock = threading.Lock()
+    stop_event = threading.Event()
 
     def _run_group(group: list[str]) -> dict:
         group_results = {}
         for config in group:
+            if stop_event.is_set():
+                break
             try:
-                group_results[config] = run_test_config(config, timeout)
+                group_results[config] = run_test_config(
+                    config,
+                    timeout,
+                    active_procs=active_procs,
+                    active_procs_lock=active_procs_lock,
+                    stop_event=stop_event,
+                )
             except Exception as e:
                 group_results[config] = {
                     'status': 'ERROR',
@@ -249,11 +350,24 @@ def run_test_configs(test_configs: list[str],
         return group_results
 
     results = {}
-    # Threads only wait for child processes that run the tests.
-    with futures.ThreadPoolExecutor(max_workers=num_workers) as executor:
+    # Threads only wait for child processes that run the tests. Manage shutdown
+    # explicitly so Ctrl+C kills all active child process groups immediately
+    # instead of blocking in ThreadPoolExecutor.__exit__(wait=True).
+    executor = futures.ThreadPoolExecutor(max_workers=num_workers)
+    try:
         group_futures = [executor.submit(_run_group, group) for group in groups]
         for future in futures.as_completed(group_futures):
             results.update(future.result())
+    except BaseException:
+        stop_event.set()
+        with active_procs_lock:
+            procs_to_kill = list(active_procs)
+        for proc in procs_to_kill:
+            _kill_process_group(proc)
+        executor.shutdown(wait=False, cancel_futures=True)
+        raise
+    else:
+        executor.shutdown(wait=True)
     return {config: results[config] for config in test_configs}
 
 
@@ -271,6 +385,12 @@ def get_failure_message(test_config: str, result: dict, root_dir: str) -> str:
     if result.get('new_files'):
         lines.append('  new files left in the import folder:'
                      f' {result["new_files"]}')
+    if result.get('modified_files'):
+        lines.append('  files modified in the import folder:'
+                     f' {result["modified_files"]}')
+    if result.get('deleted_files'):
+        lines.append('  files deleted from the import folder:'
+                     f' {result["deleted_files"]}')
     for test_name, test_status in result.items():
         if not isinstance(test_status, dict):
             continue
@@ -293,10 +413,16 @@ def get_failure_message(test_config: str, result: dict, root_dir: str) -> str:
                 diff_status = diff.get('diff_status')
                 counts = ''
                 if diff_status != 'MATCHED' and any(
-                        k in diff for k in ('added', 'missing', 'modified')):
-                    counts = (f' (added={diff.get("added", 0)},'
-                              f' missing={diff.get("missing", 0)},'
-                              f' modified={diff.get("modified", 0)})')
+                        k in diff
+                        for k in ('added', 'missing', 'modified', 'conflicts')):
+                    parts = [
+                        f'added={diff.get("added", 0)}',
+                        f'missing={diff.get("missing", 0)}',
+                        f'modified={diff.get("modified", 0)}',
+                    ]
+                    if diff.get('conflicts'):
+                        parts.append(f'conflicts={diff["conflicts"]}')
+                    counts = f' ({", ".join(parts)})'
                 lines.append(f'    output: {output_name}:'
                              f' {diff_status}{counts}')
                 if diff_status != 'MATCHED' and diff.get('diff_sample'):

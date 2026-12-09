@@ -32,9 +32,19 @@ Follow these steps. Each step ends with a check that tells you it is done:
    [A test input that covers every StatVar](data_sampler.md#a-test-input-that-covers-every-statvar)
    and save the sample in `<import-dir>/test_data/` with an `_input` suffix,
    such as `<name>_input.csv`. An import that runs the processor several times
-   needs one input for each command. *Done when* the sample's output has the
-   same StatVars and property combinations as the full output, and the sample
-   meets the limit in [Keep test data small](#keep-test-data-small).
+   needs one input for each command. Because output-driven sampling drops rows
+   that emit no observations, also verify your sample includes boundary and
+   negative cases relevant to the import:
+   - at least one row mapped to `#ignore` (if the PV map ignores rows or
+     categories),
+   - missing/placeholder values (such as blank cells or `NA`/`..`) when present
+     in source data,
+   - boundary numeric values (`0`, decimals, or negatives if applicable), and
+   - multiple places and dates (covering each place type the import emits).
+
+   *Done when* the sample's output has the same StatVars and property
+   combinations as the full output, and the sample meets the limit in
+   [Keep test data small](#keep-test-data-small).
 
 1. **Write the test config.** Create `<import-dir>/statvar_test_config.json`
    with one entry for each `stat_var_processor.py` command in the import's
@@ -112,16 +122,19 @@ Use the command for the task:
 | Run the tests of all imports            | `./run_tests.sh -p statvar_imports/`                                                                         |
 
 `statvar_imports_test.py` runs every `statvar_test_config*.json` under the
-folder, each in its own process. It also fails a test that leaves new files in
-the import folder.
+folder, each in its own process. It also fails a test that leaves new,
+modified, or deleted files in the import folder.
 
 `stat_var_test_runner.py` exits with code 0 only when every output matches. It
 has these options:
 
-- `--quiet` hides the processor's log.
+- `--quiet` hides the processor's info/debug log while keeping warnings and
+  errors visible.
 - `--keep_temp_dir` keeps the output, the counters, and the processor's logs
   after the run, and prints the folder.
 - `--test_output=<file>` saves the result as JSON.
+- `--allow_remote_paths` allows `gs://` or `http(s)://` paths for ad-hoc local
+  debugging (rejected by default in hermetic test runs).
 
 ## Test config reference
 
@@ -130,8 +143,7 @@ the file `statvar_test_config.json`. For a second config in the same folder,
 add a suffix, such as `statvar_test_config_states.json`.
 
 This example is from
-[`uae_population`](../../../statvar_imports/uae_bayanat/uae_population/statvar_test_config.json),
-with an entry added for the StatVar MCF:
+[`uae_population`](../../../statvar_imports/uae_bayanat/uae_population/statvar_test_config.json):
 
 ```json
 [
@@ -190,12 +202,11 @@ changes:
   `<name>_input.<ext>` (such as `test_data/<name>_input.csv`). An Excel file
   works. The test writes the CSV files converted from it outside the import
   folder.
-- **`output_path`.** Use a relative path ending in `_output`, such as
-  `output/<name>_output`, so the expected files copied to `test_data/` are
-  clearly outputs (`<name>_output.csv`, `<name>_output.tmcf`,
-  `<name>_output_stat_vars.mcf`). The test writes the output to a temporary
-  folder. It uses an absolute path or a `gs://` path as given, so keep the path
-  relative.
+- **`output_path`.** Use a relative path ending in `_output` (such as
+  `output/<name>_output`), or match the basename in `manifest.json` if you want
+  the generated `.tmcf` table name to match production. The test writes the
+  output to a temporary folder and rejects `gs://`/`http(s)://` or paths that
+  escape the temporary folder (such as `..` or absolute paths).
 - **`existing_statvar_mcf`.** Replace a `gs://` path with a local file in
   `test_data/`; see [Existing StatVars](#existing-statvars). A test reads only
   files in the repository.
@@ -271,7 +282,8 @@ expected file:
 | `diff_config`          | Settings for the comparison.                                                                |
 
 Compare the CSV, the TMCF, and the StatVar MCF. The comparison reads each file
-as a set of nodes and ignores comments and the order of nodes and properties.
+as a set of nodes and ignores comments (including `#input` debug columns in
+CSVs) and the order of nodes and properties.
 
 For `StatVarObservation` outputs (including SVObs CSVs), the diff tool enables
 `fingerprint_dcid` automatically when it is not specified, pairing each row
@@ -282,7 +294,10 @@ number. Do **not** enable `fingerprint_dcid` on `_stat_vars.mcf`, `.tmcf`, or
 entity CSVs with a `dcid` column, because `fingerprint_dcid` ignores `Node` and
 `dcid` during comparison.
 
-To ignore a property, list it in `"ignore_property"`. `diff_mcf_files()` in
+To ignore a property, list it in `"ignore_property"`. To allow an output file
+that intentionally contains 0 nodes or rows (for example, an empty `_stat_vars.mcf`
+when `output_only_new_statvars` is overridden to `true`), set
+`"allow_empty_output": true` in `diff_config`. `diff_mcf_files()` in
 [`mcf_diff.py`](../mcf_diff.py) lists the other settings.
 
 ### Diff status
@@ -290,26 +305,30 @@ To ignore a property, list it in `"ignore_property"`. `diff_mcf_files()` in
 The result of a comparison has one of these statuses, or several joined with
 `|`, such as `ADDED|DELETED`:
 
-| Status             | Meaning                                                           |
-| ------------------ | ----------------------------------------------------------------- |
-| `MATCHED`          | The output is the same as the expected file.                      |
-| `ADDED`            | The output has nodes that the expected file doesn't have.         |
-| `DELETED`          | The expected file has nodes that the output doesn't have.         |
-| `MODIFIED`         | A node has different properties, such as a different `value`.     |
-| `CONFLICT`         | Conflicting duplicate nodes failed to merge while loading MCF.    |
-| `MISSING_EXPECTED` | The expected file doesn't exist.                                  |
-| `MISSING_ACTUAL`   | The processor didn't write the output file.                       |
+| Status             | Meaning                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `MATCHED`          | The output is the same as the expected file.                                        |
+| `ADDED`            | The output has nodes that the expected file doesn't have.                           |
+| `DELETED`          | The expected file has nodes that the output doesn't have.                           |
+| `MODIFIED`         | A node has different properties, such as a different `value`.                       |
+| `CONFLICT`         | Conflicting duplicate nodes or duplicate SVObs fingerprints failed to merge.        |
+| `EMPTY_OUTPUT`     | Both actual and expected outputs have 0 nodes/rows (unless `allow_empty_output`).   |
+| `MISSING_EXPECTED` | The expected file doesn't exist.                                                    |
+| `MISSING_ACTUAL`   | The processor didn't write the output file.                                         |
+| `INVALID_OUTPUT`   | Reserved/duplicate `output_name` or disallowed remote path in the output config.    |
 
 A test passes only when every output is `MATCHED`.
 
 ### Error counters
 
 The processor counts problems that it continues past in counters named
-`error-*`, such as `error-unresolved-place`. A test fails when a run has an
-error counter above 0, even if every output matches. A test also fails on
-`dropped-svobs-unresolved-place`, which counts observations dropped for a place
-that the processor can't resolve. The result lists the counters in
-`error_counters`.
+`error-*` / `error_*`, such as `error-unresolved-place`. A test fails when a run
+has an error counter above 0, even if every output matches. A test also fails on
+dropped observation/row counters: `dropped-svobs-unresolved-place`,
+`dropped-svobs-unresolved-date`, `dropped-svobs-invalid`,
+`dropped-svobs-with-invalid-statvar`, `dropped-invalid-statvars`,
+`dropped-invalid-svobs`, and `input-rows-ignored-too-few-columns`. The result
+lists the counters in `error_counters`.
 
 Fix the PV map or the config to remove the error. For a place or other source
 text that the import leaves out on purpose, map it to `#ignore` in the PV map;
@@ -327,24 +346,30 @@ counters file adds:
 ### Processor settings for tests
 
 A test runs the processor without lookups in the Data Commons API, so that the
-result is the same on every run. The test sets these processor settings to
-false, whatever the import's config file has:
+result is the same on every run. The test runner overrides these processor
+settings for hermetic runs, whatever the import's config file has:
 
-| Setting                    | Effect in a test                                                                  |
-| -------------------------- | --------------------------------------------------------------------------------- |
-| `reconcile_nodes`          | `false`: keeps generated nodes as they are, without a schema lookup.              |
-| `recon_lookup_api`         | `false`: skips the API lookup for replaced schema.                                |
-| `resolve_places`            | `false`: resolves places only with the import's `places_resolved_csv`.                 |
-| `place_resolver_local_only` | `true`: blocks all external API calls in `PlaceResolver` and uses only local files.    |
-| `output_only_new_statvars` | `false`: writes every generated StatVar to `_stat_vars.mcf`, without an API call. |
-| `generate_schema_mcf`      | `false`: writes no schema MCF.                                                    |
-| `check_url`                | `false`: skips live HTTP checks on URLs in StatVars.                              |
-| `parallelism`              | `0`: runs single-process; `statvar_imports_test.py` parallelizes across imports.  |
+| Setting                                   | Effect in a test                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| `reconcile_nodes`                         | `false`: keeps generated nodes as they are, without a schema lookup.                    |
+| `recon_lookup_api`                        | `false`: skips the API lookup for replaced schema.                                      |
+| `resolve_places`                          | `false`: resolves places only with the import's local place files.                      |
+| `place_resolver_local_only`               | `true`: blocks all external API calls in `PlaceResolver` and uses only local files.     |
+| `output_only_new_statvars`                | `false`: writes every generated StatVar to `_stat_vars.mcf`, without an API call.       |
+| `generate_schema_mcf`                     | `false`: writes no schema MCF.                                                          |
+| `check_url`                               | `false`: skips live HTTP checks on URLs in StatVars.                                    |
+| `schemaless_statvar_comment_undefined_pvs`| `false`: skips DC API checks for undefined PVs on schemaless StatVars.                  |
+| `pv_map_drop_undefined_nodes`             | `false`: skips DC API checks when filtering undefined PVMap nodes.                      |
+| `data_url`                                | `""`: disables downloading remote input data if a local input is missing.               |
+| `parallelism`                             | `0`: runs single-process; `statvar_imports_test.py` parallelizes across imports.        |
 
 The test also removes `DC_API_KEY`, `MAPS_API_KEY`, and `GOOGLE_GENAI_KEY` from
-the processor's environment, and copies input files (including
-`places_resolved_csv`) into a temporary directory so committed files are never
-modified in place.
+the processor's environment, rejects `gs://` and `http(s)://` paths by default
+(unless `--allow_remote_paths` is passed), and stages input files (such as
+`input_data`, `places_resolved_csv`, `places_csv`, and `existing_statvar_mcf`,
+whether set on the CLI or inside `config_file`) into a temporary directory so
+committed files are never modified in place and `config_file` cannot override
+staged test inputs or temp output paths.
 
 To override a setting from `config_file` or the test defaults for one test, set
 it in `statvar_processor_config_override`:
@@ -360,15 +385,15 @@ API. Turn a setting on only when the import's output is wrong without it.
 
 ## Keep test data small
 
-Keep each file in `test_data/` under about 1,000 lines. Most existing test
-inputs have about 100 lines or fewer.
+Keep each file in `test_data/` representative and small: target under **100 KB**
+and **~100 rows**, with a hard cap of **500 KB** per file.
 
 If the sample that covers every StatVar is larger, split the import's commands
-into separate entries, each with its own input. If a file is still larger, say
-why in the pull request.
+into separate entries, each with its own input. If a file still needs to be
+larger, explain why in the pull request.
 
-Commit test files as regular Git files. The repository stores other large files
-with Git LFS, and nobody has checked that the CI checkout fetches them.
+Commit test files as regular Git files (not Git LFS). The repository stores
+other large files with Git LFS, and CI checkouts may not fetch LFS objects.
 
 ## Limits
 
@@ -376,14 +401,14 @@ with Git LFS, and nobody has checked that the CI checkout fetches them.
   `statvar_imports/`.
 - **Expected files.** No command rewrites the expected files. Repeat steps 3 to
   5 of [Add a test](#add-a-test).
-- **Counters.** A test fails on an error counter; see
-  [Error counters](#error-counters). It doesn't check other counters, such as
-  `dropped-*` and `warning-*`, so read `statvar_counters.csv` in the temporary
-  folder when you review the output.
+- **Counters.** A test fails on `error-*`/`error_*` counters and key dropped
+  observation/row counters; see [Error counters](#error-counters). It doesn't
+  fail on `warning-*` or other counters, so read `statvar_counters.csv` in the
+  temporary folder when you review the output.
 - **Existing StatVars.** The local file from
   [Existing StatVars](#existing-statvars) is a copy made when the test was
   created. A test doesn't show a StatVar that Data Commons added or renamed
   later.
 - **API lookups.** If a test fails with `429 Too Many Requests` or a network
-  error (for example, from `schemaless: true` schema checks), report the lookup
-  instead of adding an API key.
+  error from an unhandled API path, report the lookup instead of adding an API
+  key.

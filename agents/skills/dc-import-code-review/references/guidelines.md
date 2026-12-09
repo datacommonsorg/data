@@ -355,7 +355,8 @@ Then apply these rules:
   with representative fixtures.
 - Keep test fixture files (under `test_data/` or test directories)
   representative and strictly limited in size—target < 100 KB (hard cap of
-  500 KB) and under 100 rows; never check in full raw downloads or
+  500 KB) and under 100 rows; commit them as regular Git files (not Git LFS,
+  which CI checkouts may not fetch) and never check in full raw downloads or
   multi-megabyte production dumps as test fixtures (for golden files, see
   "Golden files").
 - Include a small raw sample of downloaded source data, such as raw JSON or CSV
@@ -366,14 +367,18 @@ Then apply these rules:
 - [rule-svp-unit-tests] For imports using `stat_var_processor`, ensure
   `test_data/` fixtures with sample inputs and expected outputs exist. Each
   input must have the same format as the files the import passes to
-  `--input_data`, and each expected output must be the `.csv` and `.tmcf`
-  files `stat_var_processor` writes for that input, so the fixtures can be fed
-  to the processor and compared directly. Expected `.mcf` outputs are
-  optional. Keep `stat_var_processor` out of unit tests; test the PV map and
-  config through these fixtures as
+  `--input_data`, and each expected output must be the `.csv`, `.tmcf`, and
+  (when tested) `_stat_vars.mcf` files `stat_var_processor` writes for that
+  input, so the fixtures can be fed to the processor and compared directly.
+  Test the PV map and config through `statvar_test_config.json` (run by
+  `statvar_imports/statvar_imports_test.py`) as
+  [Import tests](../../../../tools/statvar_importer/docs/import_tests.md)
+  describes (and
   [Create test data](../../../../tools/statvar_importer/README.md#create-test-data)
-  describes. Report as P1 any `*_test.py` that runs it, whether by import or
-  subprocess and even when hermetic.
+  for creating fixtures). Keep `stat_var_processor` out of per-import
+  `*_test.py` unit tests: report as P1 any per-import `*_test.py` that invokes
+  `stat_var_processor` (whether by import or subprocess and even when hermetic)
+  instead of using `statvar_test_config.json`.
 - Keep each test input paired with its expected CSV or TMCF output.
   `stat_var_processor` imports use `test_data/` per [rule-svp-unit-tests];
   other imports may use any layout.
