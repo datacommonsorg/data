@@ -136,6 +136,10 @@ class PermanentHttpError(RuntimeError):
             f'HTTP GET {url} failed permanently with status {status_code}')
 
 
+class UnsupportedExcelFormatError(ValueError):
+    """Non-retryable unsupported Excel format (e.g. legacy .xls)."""
+
+
 def create_retry_session() -> requests.Session:
     """Creates a pooled requests.Session; retries/backoff live in fetch_url."""
     session = requests.Session()
@@ -411,7 +415,7 @@ def _validate_excel_bytes(content: bytes, url: str) -> None:
     if not content:
         raise RuntimeError(f'Empty Excel file downloaded from {url}')
     if content.startswith(XLS_OLE_SIGNATURE):
-        raise ValueError(
+        raise UnsupportedExcelFormatError(
             f'Legacy XLS format is not supported by openpyxl: {url}')
     if not content.startswith(XLSX_ZIP_SIGNATURE):
         snippet = content[:80].decode('utf-8', errors='replace')
@@ -430,7 +434,7 @@ def _validate_excel_bytes(content: bytes, url: str) -> None:
                     f'entries: {missing_members}')
             bad_member = archive.testzip()
     except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error, EOFError,
-            NotImplementedError) as exc:
+            NotImplementedError, ValueError) as exc:
         raise RuntimeError(
             f'Corrupt or truncated Excel ZIP downloaded from {url}: {exc}'
         ) from exc
@@ -581,7 +585,7 @@ def _fetch_via_selenium(
                     downloaded_path, content = download_result
                     try:
                         validator(content, url)
-                    except (ValueError, PermanentHttpError):
+                    except (UnsupportedExcelFormatError, PermanentHttpError):
                         raise
                     except RuntimeError as exc:
                         logging.warning(
@@ -631,7 +635,8 @@ def _fetch_via_selenium(
                                 len(cookie_bytes),
                             )
                             return cookie_bytes
-                        except (ValueError, PermanentHttpError):
+                        except (UnsupportedExcelFormatError,
+                                PermanentHttpError):
                             raise
                         except Exception as exc:  # pylint: disable=broad-except
                             logging.warning(
@@ -639,6 +644,7 @@ def _fetch_via_selenium(
                                 url,
                                 exc,
                             )
+                        continue
 
                 if (elapsed >= 15 and not retried_nav and
                         not download_in_progress):
@@ -679,7 +685,7 @@ def fetch_binary_with_fallbacks(
         response = fetch_url(session, url)
         validator(response.content, url)
         return response.content
-    except (ValueError, PermanentHttpError):
+    except (UnsupportedExcelFormatError, PermanentHttpError):
         raise
     except Exception as exc:  # pylint: disable=broad-except
         logging.warning(
@@ -693,7 +699,7 @@ def fetch_binary_with_fallbacks(
         content = _fetch_via_curl_cffi(url, referer=referer)
         validator(content, url)
         return content
-    except (ValueError, PermanentHttpError):
+    except (UnsupportedExcelFormatError, PermanentHttpError):
         raise
     except Exception as exc:  # pylint: disable=broad-except
         logging.warning(
@@ -706,7 +712,7 @@ def fetch_binary_with_fallbacks(
 
     try:
         return _fetch_via_selenium(url, referer=referer, validator=validator)
-    except (ValueError, PermanentHttpError):
+    except (UnsupportedExcelFormatError, PermanentHttpError):
         raise
     except Exception as exc:  # pylint: disable=broad-except
         errors.append(f'selenium: {exc}')
@@ -821,14 +827,13 @@ def parse_toc_sdp_tables(
                 prev_tnum = sdp_tables[-1][0] if sdp_tables else None
                 min_page = (sdp_tables[-1][1] + 1) if sdp_tables else 1
                 if pending_table_num is not None:
-                    match = TOC_ENTRY_RE.match(line)
-                    if (match and _is_valid_toc_table_num(
-                            int(match.group(1)), pending_table_num) and
-                            min_page <= int(match.group(2)) < 1900):
+                    start_match = TOC_START_ONLY_RE.match(line)
+                    if (start_match and _is_valid_toc_table_num(
+                            int(start_match.group(1)), pending_table_num)):
                         raise RuntimeError(
                             f'Unresolved TOC entry for SDP Table '
                             f'{pending_table_num} before Table '
-                            f'{match.group(1)} ({line!r}).')
+                            f'{start_match.group(1)} ({line!r}).')
                     page_num = _extract_toc_page_number(line, min_page=min_page)
                     if page_num is not None:
                         sdp_tables.append((pending_table_num, page_num))
@@ -848,13 +853,17 @@ def parse_toc_sdp_tables(
                         int(start_match.group(1)), prev_tnum):
                     pending_table_num = int(start_match.group(1))
             elif state == 'AFTER':
+                if (SECTION_HEADING_RE.fullmatch(line.strip()) and
+                        not any(w in upper for w in TOC_NON_SECTION_WORDS)):
+                    if pending_table_num is not None:
+                        return sdp_tables, None
+                    continue
                 prev_tnum = sdp_tables[-1][0] if sdp_tables else None
                 min_after_page = (sdp_tables[-1][1] + 1) if sdp_tables else 1
                 if pending_table_num is not None:
-                    match = TOC_ENTRY_RE.match(line)
-                    if (match and _is_valid_toc_table_num(
-                            int(match.group(1)), pending_table_num) and
-                            min_after_page <= int(match.group(2)) < 1900):
+                    start_match = TOC_START_ONLY_RE.match(line)
+                    if (start_match and _is_valid_toc_table_num(
+                            int(start_match.group(1)), pending_table_num)):
                         return sdp_tables, None
                     page_num = _extract_toc_page_number(line,
                                                         min_page=min_after_page)
@@ -998,6 +1007,12 @@ def _is_data_values_str(text: str, expected_count: int) -> bool:
         VAL_RE.match(v) for v in tokens)
 
 
+def _is_continuation_text(prev_text: str, next_text: str) -> bool:
+    """Returns True if next_text clearly continues prev_text."""
+    return (next_text[0].islower() or next_text.startswith(('&', '(', '-')) or
+            bool(TRAILING_CONJUNCTION_RE.search(prev_text)))
+
+
 def _next_row_starts_wrapped_state(
     body: Sequence[tuple[str, str, str]],
     body_fulls: Sequence[str],
@@ -1005,18 +1020,42 @@ def _next_row_starts_wrapped_state(
     expected_count: int,
 ) -> bool:
     """Returns True if body[cand_idx] begins the next wrapped state row."""
-    if cand_idx + 1 >= len(body):
+    # Advance past any left-only lines that clearly continue body[cand_idx]
+    # (e.g. a 2-above wrapped state like 'Dadra &' / 'Nagar Haveli' / values).
+    last_name_idx = cand_idx
+    while last_name_idx + 1 < len(body):
+        nxt_left, nxt_right, nxt_full = body[last_name_idx + 1]
+        if (nxt_left and not nxt_right and
+                not nxt_full.startswith(FOOTER_PREFIXES) and
+                not re.fullmatch(r'\d+', nxt_full) and
+                _is_continuation_text(body[last_name_idx][0], nxt_left)):
+            last_name_idx += 1
+        else:
+            break
+    val_idx = last_name_idx + 1
+    if val_idx >= len(body):
         return False
-    after_left, after_right, after_full = body[cand_idx + 1]
+    after_left, after_right, after_full = body[val_idx]
     if (after_full.startswith(FOOTER_PREFIXES) or
-            _is_trailing_page_number_line(body_fulls, cand_idx + 1)):
+            _is_trailing_page_number_line(body_fulls, val_idx)):
         return False
     if not _is_data_values_str(after_right, expected_count):
         return False
     if not after_left:
-        return True
-    return (after_left[0].islower() or after_left.startswith(('&', '(', '-')) or
-            bool(TRAILING_CONJUNCTION_RE.search(body[cand_idx][0])))
+        if expected_count > 1:
+            return True
+        if TRAILING_CONJUNCTION_RE.search(body[last_name_idx][0]):
+            return True
+        if val_idx + 1 < len(body):
+            third_left, third_right, third_full = body[val_idx + 1]
+            if (third_left and not third_right and
+                    not third_full.startswith(FOOTER_PREFIXES) and
+                    not re.fullmatch(r'\d+', third_full) and
+                    (third_left[0].islower() or
+                     third_left.startswith(('&', '(', '-')))):
+                return True
+        return False
+    return _is_continuation_text(body[last_name_idx][0], after_left)
 
 
 def parse_split_body_rows(
@@ -1058,8 +1097,14 @@ def parse_split_body_rows(
             if (len(expected_list) > 1 or
                     _is_trailing_page_number_line(body_fulls, idx)):
                 break
-            if (not left and right and idx + 1 < len(body) and
-                    body[idx + 1][0] and not body[idx + 1][1] and
+            if left or not right:
+                unparsed.append((left, right))
+                idx += 1
+                continue
+        if (len(expected_list) == 1 and not left and right and
+                _is_data_values_str(right, 1)):
+            if (idx + 1 < len(body) and body[idx + 1][0] and
+                    not body[idx + 1][1] and
                     not body[idx + 1][2].startswith(FOOTER_PREFIXES) and
                     not re.fullmatch(r'\d+', body[idx + 1][2])):
                 vals_str = right
@@ -1105,16 +1150,25 @@ def parse_split_body_rows(
                     if next_left:
                         name_parts.append(next_left)
                     idx += 1
-                    # Attach a trailing state-name continuation line when values
-                    # appeared on a middle line (empty left), unless body[idx]
-                    # begins the next wrapped state.
-                    if (not next_left and idx < len(body) and body[idx][0] and
-                            not body[idx][1] and
-                            not body[idx][2].startswith(FOOTER_PREFIXES) and
-                            not re.fullmatch(r'\d+', body[idx][2])):
-                        if not _next_row_starts_wrapped_state(
-                                body, body_fulls, idx, len(expected_list)):
+                    # Attach trailing state-name continuation lines when values
+                    # appeared on a middle line (empty left), stopping before
+                    # any line that begins the next wrapped state. After the
+                    # first trailing line, only attach further lines that
+                    # clearly continue the current state name.
+                    if not next_left:
+                        attached_trailing = False
+                        while (idx < len(body) and body[idx][0] and
+                               not body[idx][1] and
+                               not body[idx][2].startswith(FOOTER_PREFIXES) and
+                               not re.fullmatch(r'\d+', body[idx][2])):
+                            if (attached_trailing and not _is_continuation_text(
+                                    name_parts[-1], body[idx][0])):
+                                break
+                            if _next_row_starts_wrapped_state(
+                                    body, body_fulls, idx, len(expected_list)):
+                                break
                             name_parts.append(body[idx][0])
+                            attached_trailing = True
                             idx += 1
                     break
                 if next_left and not next_right:
