@@ -32,7 +32,7 @@ Example:
 
 - **Rely on Context**: Synthesize the post-mortem exclusively from facts, logs, exit codes, and infrastructure identifiers surfaced during the current conversation session.
 - **No Extra Cloud Queries**: Do not run additional cloud commands during documentation generation.
-- **Explicit Unresolved Values**: If a particular piece of metadata was not queried or discovered (e.g., source commit, workflow ID), record it explicitly as `null` or `not_discovered`. Never invent or guess values.
+- **Explicit Unresolved Values**: If a particular piece of metadata was not queried or discovered (e.g., source commit, DAG run ID), record it explicitly as `null` or `not_discovered`. Never invent or guess values.
 - **Null Value Formatting**: When values are null or unresolved, write unquoted `null` in the YAML metadata block (not `"null"`) so YAML parsers treat them as true null values rather than literal strings.
 - **Use Repository-Relative Paths**: Do NOT use local machine-specific absolute filesystem paths (e.g. `/usr/local/google/home/...`). Always cite files relative to the repository root (e.g. `scripts/us_census/pep/us_pep_sex/process.py`) so documents remain portable across environments.
 - **Handle Partial or Unresolved Sessions**: Troubleshooting sessions do not always conclude with a fix or definitive root cause.
@@ -54,7 +54,7 @@ Populate `failure_category` in the YAML metadata block with one of the standard 
 | `upstream_source_error` | External data source unavailable, download 404/500, format changed | `download_url_404` |
 | `schema_mismatch` | MCF/TMCF syntax errors, unknown StatVar properties or nodes | `unresolved_statvar_property` |
 | `code_logic_error` | Python syntax error, unhandled exception, regex mismatch, parsing bug | `index_out_of_range` |
-| `infra_timeout` | Batch job or workflow exceeded maximum allotted execution duration | `batch_timeout_exceeded` |
+| `infra_timeout` | Batch job or DAG run exceeded maximum allotted execution duration | `batch_timeout_exceeded` |
 | `unknown` | Cause could not be definitively determined from available evidence | `unresolved_crash` |
 
 ---
@@ -82,7 +82,7 @@ job_uid: <BATCH_JOB_UID_OR_NULL>
 exit_code: <INTEGER_OR_NULL>
 image_uri: <DOCKER_IMAGE_URI_OR_NULL>
 source_commit: <GIT_COMMIT_OR_NULL>
-workflow_id: <WORKFLOW_EXECUTION_ID_OR_NULL>
+dag_run_id: <AIRFLOW_DAG_RUN_ID_OR_NULL>
 gcs_latest_version: <GCS_VERSION_URI_OR_NULL>
 execution_start_time: <UTC_TIMESTAMP_OR_NULL>
 execution_end_time: <UTC_TIMESTAMP_OR_NULL>
@@ -90,7 +90,7 @@ execution_end_time: <UTC_TIMESTAMP_OR_NULL>
 
 ## 1. Executive Summary & Impact
 * **Incident Description**: High-level summary of what happened.
-* **Impact**: Affected import output, state in Cloud Spanner `ImportStatus`, and downstream implications.
+* **Impact**: Affected import output, ET status in BigQuery `ImportSummary`, and downstream implications.
 
 ## 2. Root Cause Analysis
 Detailed technical breakdown of why the failure occurred, citing specific error messages, tracebacks, or system constraints.
@@ -98,7 +98,7 @@ Detailed technical breakdown of why the failure occurred, citing specific error 
 ## 3. Debugging Trail & Evidence
 Step-by-step narrative of the investigation:
 1. **Initial Discovery**: How the failed state was identified.
-2. **Infrastructure Tracing**: Navigating from Spanner record to Batch job and Task list.
+2. **Infrastructure Tracing**: Navigating from the status event or DAG run to the Batch job and task list.
 3. **Log Extraction**: Key log lines and stack traces retrieved from Cloud Logging.
 4. **Environment Audit**: Any package version, resource limit, or configuration checks performed.
 
