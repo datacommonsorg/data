@@ -34,7 +34,7 @@ Example:
 - **No Extra Cloud Queries**: Do not run additional cloud commands during documentation generation.
 - **Explicit Unresolved Values**: If a particular piece of metadata was not queried or discovered (e.g., source commit, DAG run ID), record it explicitly as `null` or `not_discovered`. Never invent or guess values.
 - **Null Value Formatting**: When values are null or unresolved, write unquoted `null` in the YAML metadata block (not `"null"`) so YAML parsers treat them as true null values rather than literal strings.
-- **Use Repository-Relative Paths**: Do NOT use local machine-specific absolute filesystem paths (e.g. `/usr/local/google/home/...`). Always cite files relative to the repository root (e.g. `scripts/us_census/pep/us_pep_sex/process.py`) so documents remain portable across environments.
+- **Use Repository-Relative Paths**: Do NOT use local machine-specific absolute filesystem paths (e.g. `/home/<user>/...`). Always cite files relative to the repository root (e.g. `scripts/us_census/pep/us_pep_sex/process.py`) so documents remain portable across environments.
 - **Handle Partial or Unresolved Sessions**: Troubleshooting sessions do not always conclude with a fix or definitive root cause.
   - Set `resolution_status: "RESOLVED"`, `"UNRESOLVED"`, or `"IN_PROGRESS"` in the metadata block.
   - Capture all sections for which evidence was found.
