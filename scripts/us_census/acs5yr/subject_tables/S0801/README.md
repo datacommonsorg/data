@@ -13,15 +13,17 @@ Table `S0801` covers:
 
 ## Dataset Coverage
 
-- **Geography**: Country, State, County, County Subdivision, Place, Census Tract, ZIP Code Tabulation Area (ZCTA), Congressional District, Metropolitan/Micropolitan Statistical Area, and American Indian/Alaska Native/Native Hawaiian Areas (`155,630` to `205,875` unique geographies per vintage)
+- **Geography**: Country, State, County, County Subdivision, Place, Census Tract, ZIP Code Tabulation Area (ZCTA), Congressional District, Metropolitan/Micropolitan Statistical Area (MSA), Census Division, and School District (Elementary, Secondary, and Unified) (`155,630` to `205,875` unique geographies per vintage)
 - **Temporal Coverage**: `2010` to `Present` (latest ACS 5-Year release: `2024`, annual refresh cycle)
 - **Statistical Variables**: `288` StatVars defined in `S0801_output.mcf` (`282` active StatVars with observations per vintage across `2010`–`2024`)
 
 ## Prerequisites & Working Directory
 
-Run all commands from the `scripts/us_census/acs5yr/subject_tables` directory using Python 3.10+ with repository dependencies installed (`pip install -r requirements.txt`):
+From the repository root, install Python dependencies into `.env` (via `requirements_all.txt`) and activate the virtual environment:
 
 ```bash
+./run_tests.sh -r
+source .env/bin/activate
 cd scripts/us_census/acs5yr/subject_tables
 ```
 
