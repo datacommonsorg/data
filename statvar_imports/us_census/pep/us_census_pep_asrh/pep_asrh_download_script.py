@@ -23,15 +23,15 @@ from absl import logging
 import requests
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-_SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../../scripts'))
-if _SCRIPTS_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPTS_DIR)
+_REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '../../../..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-from us_census.pep.download_util import TransientDownloadError
-from us_census.pep.download_util import create_retry_session
-from us_census.pep.download_util import download_with_retry
-from us_census.pep.download_util import head_with_html_retry
-from us_census.pep.download_util import is_html_response
+from scripts.us_census.pep.download_util import TransientDownloadError
+from scripts.us_census.pep.download_util import create_retry_session
+from scripts.us_census.pep.download_util import download_with_retry
+from scripts.us_census.pep.download_util import head_with_html_retry
+from scripts.us_census.pep.download_util import is_html_response
 
 # Define command-line flags
 FLAGS = flags.FLAGS

@@ -21,13 +21,10 @@ from unittest import mock
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '../../../..'))
-_SCRIPTS_DIR = os.path.join(_REPO_ROOT, 'scripts')
-for _path_entry in (_SCRIPTS_DIR, _REPO_ROOT):
-    if _path_entry not in sys.path:
-        sys.path.insert(0, _path_entry)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-from us_census.pep import download_util
-
+from scripts.us_census.pep import download_util
 from statvar_imports.us_census.pep.us_census_pep_asrh import pep_asrh_download_script as asrh
 
 
@@ -45,7 +42,7 @@ def _mock_resp(status_code: int, headers: dict, chunks: list = None):
 class TestPepAsrhDownloadScript(unittest.TestCase):
     """Tests WAF block-page rejection on probes, baseline fallback, and downloads."""
 
-    @mock.patch('us_census.pep.download_util.time.sleep')
+    @mock.patch('scripts.us_census.pep.download_util.time.sleep')
     def test_waf_200_html_on_future_year_does_not_skip_real_2025_files(
             self, mock_sleep):
         """Regression test for Nov 29 incident: a 200 text/html WAF page on a future year must not be treated as valid."""
@@ -76,7 +73,7 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
         self.assertIn('2020-2025', urls['state'][0])
         session.close()
 
-    @mock.patch('us_census.pep.download_util.time.sleep')
+    @mock.patch('scripts.us_census.pep.download_util.time.sleep')
     def test_all_probes_failing_falls_back_to_baseline_2025(self, mock_sleep):
         session = download_util.create_retry_session(
             min_request_interval=0,
@@ -93,7 +90,7 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
         self.assertEqual(len(urls['state']), 1)
         session.close()
 
-    @mock.patch('us_census.pep.download_util.time.sleep')
+    @mock.patch('scripts.us_census.pep.download_util.time.sleep')
     def test_download_files_bypasses_waf_with_cache_buster(self, mock_sleep):
         session = download_util.create_retry_session(min_request_interval=0,
                                                      max_attempts=3)
@@ -129,7 +126,7 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
         self.assertIn('_cb=', calls[1])
         session.close()
 
-    @mock.patch('us_census.pep.download_util.time.sleep')
+    @mock.patch('scripts.us_census.pep.download_util.time.sleep')
     def test_national_shards_02_to_10_not_dropped_when_shard_01_succeeds(
             self, mock_sleep):
         """Once shard 01 confirms a vintage, all 10 national shards must be enqueued."""
