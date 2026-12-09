@@ -9,7 +9,7 @@
             "provenance_description": "County-level mortality death counts by ICD-10 chapter, ten-year age group, and sex across all US counties from CDC WONDER.",
             "scripts": [
                 "download.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=cdc_mortality_pvmap.csv --config_file=cdc_mortality_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/cdc_mortality --output_counters=counters/cdc_mortality_counters.csv"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=cdc_mortality_pvmap.csv --config_file=cdc_mortality_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --statvar_dcid_remap_csv=statvar_dcid_remap.csv --output_path=output/cdc_mortality --output_counters=counters/cdc_mortality_counters.csv"
             ],
             "import_inputs": [
                 {

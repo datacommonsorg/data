@@ -20,7 +20,7 @@ frozen `1999–2017` historical `StatVarObservation` shards in GCS `historic/`.
 | :--- | :--- |
 | `download.py` | Default Cloud Batch mode (`--refresh_live=False`) atomically syncs operator-staged `2018+` cleaned `D158` CSVs from GCS (`gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/`, direct children only via `delimiter="/"`) with stale-file cleanup and zero WONDER network calls. Operator mode (`--refresh_live=True`) scrapes all 8 `D158` county slices across 51 jurisdictions with multi-tier fallback (full range → 2-year → 1-year → 4 multi-value `V_D158.V5` age buckets `a1..a4`, excluding `NS`) and stateful session renewal after `400`/timeouts. |
 | `cdc_mortality_pvmap.csv` | Column-scoped PV map mapping `County Code` (`{Number:0>5}`), `Year Code` (`P1Y`), `Deaths`, 18 ICD-10 chapters, 12 Ten-Year Age Groups (`85+ years` → `Years85`, `Not Stated` → `USC_AgeNotStated`), and `Sex` (`Female`/`Male`), while ignoring `H00-H57`, `H60-H93`, `Population`, `Crude Rate` / CIs, and `Notes:Total`. |
-| `cdc_mortality_metadata.csv` | StatVar Processor config (`output_columns`, `header_rows=1`, `spell_check=False`, `statvar_dcid_remap_csv=statvar_dcid_remap.csv`). |
+| `cdc_mortality_metadata.csv` | StatVar Processor config (`output_columns`, `header_rows=1`, `spell_check=False`). |
 | `statvar_dcid_remap.csv` | Remaps the 17 newly observed `Count_MortalityEvent_*` DCIDs from auto-generated `ICD10<code>` suffixes to full ICD-10 chapter names. |
 | `manifest.json` | Semi-automated Cloud Batch refresh specification (`cron_schedule: "0 6 * * 6"`, `node_mcf: "output/*.mcf"`, `user_script_timeout: 14400`, `resource_limits: 8 vCPU / 64 GiB RAM / 100 GB disk`). |
 | `validation_config.json` | Fail-closed aggregate `SQL_VALIDATOR` rules scoped to active `2018+` non-race `input0` (active SV count `>= 450`, zero `Count_Person*`/race leaks, `2018` start boundary, 3-year rolling freshness on all 11 headline/landing-page StatVars, and `>= 2500` counties coverage). |
@@ -63,6 +63,7 @@ Run all commands below from `statvar_imports/us_cdc/cdc_mortality/` (except `./r
      --pv_map=cdc_mortality_pvmap.csv \
      --config_file=cdc_mortality_metadata.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+     --statvar_dcid_remap_csv=statvar_dcid_remap.csv \
      --output_path=output/cdc_mortality \
      --output_counters=counters/cdc_mortality_counters.csv
    ```
