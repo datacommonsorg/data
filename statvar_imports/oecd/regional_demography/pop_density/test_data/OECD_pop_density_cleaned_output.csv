@@ -1,0 +1,13 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod,#input
+nuts/DE256,2001,dcid:Count_Person_PerArea,92.95,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:2:23
+nuts/DE256,2002,dcid:Count_Person_PerArea,93.19,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:3:23
+wikidataId/Q318102,2003,dcid:Count_Person_PerArea,418.28,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:4:23
+wikidataId/Q318102,2002,dcid:Count_Person_PerArea,400.37,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:5:23
+nuts/UKJ46,2007,dcid:Count_Person_PerArea,358.69,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:7:23
+nuts/UKJ46,2006,dcid:Count_Person_PerArea,353.97,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:8:23
+geoId/06,1991,dcid:Count_Person_PerArea,75.44,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:10:23
+geoId/06,1990,dcid:Count_Person_PerArea,74.17,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:11:23
+wikidataId/Q1815566,1997,dcid:Count_Person_PerArea,4.19,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:15:23
+wikidataId/Q1815566,1996,dcid:Count_Person_PerArea,4.17,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:16:23
+country/USA,2012,dcid:Count_Person_PerArea,34.25,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:18:23
+country/USA,2017,dcid:Count_Person_PerArea,35.47,PersonPerSquareKilometer,OECDRegionalStatistics,P1Y,test_data/OECD_pop_density_cleaned_input.csv:19:23

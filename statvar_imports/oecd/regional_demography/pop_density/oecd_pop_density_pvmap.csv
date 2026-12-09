@@ -1,0 +1,7 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+DEFAULT_PV,measurementMethod,OECDRegionalStatistics,observationPeriod,P1Y,unit,PersonPerSquareKilometer
+TIME_PERIOD,observationDate,{Number}
+UNIT_MEASURE,UnitMeasure,{Data}
+UNIT_MEASURE:PS,#IgnoreRow,True
+MEASURE,MeasureCode,{Data}
+OBS_VALUE,value,{Number},populationType,Person,measuredProperty,count,measurementDenominator,dcs:area,#Filter,"Allow=UnitMeasure == 'PS_KM2' and MeasureCode == 'POP'"

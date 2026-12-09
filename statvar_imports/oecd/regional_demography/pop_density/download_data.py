@@ -1,0 +1,81 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Downloads the raw OECD regional population density CSV."""
+
+import os
+import sys
+
+from absl import app
+from absl import flags
+from absl import logging
+
+_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '..', '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from statvar_imports.oecd.regional_demography import download
+
+_FLAGS = flags.FLAGS
+
+_DATA_URL = ('https://sdmx.oecd.org/public/rest/data/'
+             'OECD.CFE.EDS,DSD_REG_DEMO@DF_DENSITY,2.0/all'
+             '?dimensionAtObservation=AllDimensions&format=csvfilewithlabels')
+_OUTPUT_FILENAME = 'REGION_DEMOGR_pop_density.csv'
+_DEFAULT_OUTPUT_DIR = os.path.join('artifacts',
+                                   'OECDRegionalDemography_PopulationDensity',
+                                   'input_files')
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'output_dir',
+        _DEFAULT_OUTPUT_DIR,
+        'Directory where the downloaded CSV is written.',
+    )
+
+
+def download_pop_density(output_dir: str, url: str = _DATA_URL) -> str:
+    """Downloads the OECD population density CSV into output_dir.
+
+    Args:
+        output_dir: Destination directory (relative paths resolve from this
+            script's directory).
+        url: OECD SDMX CSV endpoint URL.
+
+    Returns:
+        Path to the downloaded CSV file.
+    """
+    resolved_dir = (output_dir if os.path.isabs(output_dir) else os.path.join(
+        _MODULE_DIR, output_dir))
+    os.makedirs(resolved_dir, exist_ok=True)
+    output_path = os.path.join(resolved_dir, _OUTPUT_FILENAME)
+    logging.info(f'Downloading OECD population density data to {output_path}')
+    download.download_data_to_file_and_df(
+        url,
+        filename=output_path,
+        is_download_required=True,
+        csv_filepath=None,
+    )
+    return output_path
+
+
+def main(_):
+    download_pop_density(_FLAGS.output_dir)
+
+
+if __name__ == '__main__':
+    _define_flags()
+    app.run(main)

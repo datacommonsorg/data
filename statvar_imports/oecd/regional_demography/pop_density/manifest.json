@@ -1,0 +1,33 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "OECDRegionalDemography_PopulationDensity",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://data-explorer.oecd.org/vis?pg=0&snb=1&tm=pop%20density&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DENSITY&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb",
+            "provenance_description": "Population density statistics measured by OECD (Organisation for Economic Co-operation and Development).",
+            "scripts": [
+                "download_data.py --output_dir=artifacts/OECDRegionalDemography_PopulationDensity/input_files",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/OECDRegionalDemography_PopulationDensity/input_files/REGION_DEMOGR_pop_density.csv --pv_map=oecd_pop_density_pvmap.csv,REF_AREA:oecd_places_pvmap.csv --config_file=oecd_pop_density_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/OECDRegionalDemography_PopulationDensity/output/OECD_pop_density_cleaned --output_counters=artifacts/OECDRegionalDemography_PopulationDensity/counters/OECD_pop_density_cleaned_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/OECDRegionalDemography_PopulationDensity/output/OECD_pop_density_cleaned.tmcf",
+                    "cleaned_csv": "artifacts/OECDRegionalDemography_PopulationDensity/output/OECD_pop_density_cleaned.csv",
+                    "node_mcf": "artifacts/OECDRegionalDemography_PopulationDensity/output/*.mcf"
+                }
+            ],
+            "source_files": [
+                "artifacts/OECDRegionalDemography_PopulationDensity/input_files/REGION_DEMOGR_pop_density.csv",
+                "artifacts/OECDRegionalDemography_PopulationDensity/counters/OECD_pop_density_cleaned_counters.csv",
+                "oecd_pop_density_pvmap.csv",
+                "oecd_places_pvmap.csv",
+                "oecd_pop_density_statvar_processor_config.csv"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 2 * * 3",
+            "_comment": "Schedule: Weekly on Wednesday at 02:00 UTC"
+        }
+    ]
+}
