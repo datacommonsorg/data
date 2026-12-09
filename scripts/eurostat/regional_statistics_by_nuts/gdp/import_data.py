@@ -21,6 +21,7 @@ Downloads and cleans GDP data from the Eurostat database.
 
 import json
 import os
+import pathlib
 import sys
 import urllib.request
 
@@ -28,7 +29,11 @@ from absl import app
 from absl import flags
 from absl import logging
 import pandas as pd
-from preprocess_data import preprocess_df
+
+if __package__:
+    from .preprocess_data import preprocess_df
+else:
+    from preprocess_data import preprocess_df
 
 _FLAGS = flags.FLAGS
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +46,7 @@ def _define_flags() -> None:
 
 
 # Imports country mapping alpha2 country codes to country DCIDs.
-sys.path.insert(1, '../../../../util')
+sys.path.insert(1, os.path.join(_MODULE_DIR, '../../../../util'))
 from alpha2_to_dcid import COUNTRY_MAP
 from nuts_codes_names import NUTS1_CODES_NAMES
 
@@ -75,7 +80,10 @@ class EurostatGDPImporter:
     }
     DESIRED_COLUMNS = ['geo', 'time'] + list(UNIT_CODES.keys())
     # TODO (fpernice): Add a human-readable description of the codes to statVarObs
-    REGION_CODES = dict(json.loads(open('region_codes.json').read()))
+    REGION_CODES = dict(
+        json.loads(
+            pathlib.Path(_MODULE_DIR,
+                         'region_codes.json').read_text(encoding='utf-8')))
 
     NUM_INVALID_GEOS_TO_PRINT = 10
 
@@ -125,7 +133,7 @@ class EurostatGDPImporter:
         except Exception as e:
             logging.fatal(f'Processing error {e}')
 
-    def clean_data(self):
+    def clean_data(self, ignore_geos_path='ignore_geos.csv'):
         """Drops unnecessary columns that are not needed for data import.
         Returns:
             A cleaned DataFrame."""
@@ -165,7 +173,7 @@ class EurostatGDPImporter:
               f"{len(invalid_geos)} total instances.")
         print(f"Below is a sample of {num_to_print} ignored geos: \n")
         print(self.clean_df[invalid_geos].sample(num_to_print))
-        self.clean_df[invalid_geos].to_csv('ignore_geos.csv')
+        self.clean_df[invalid_geos].to_csv(ignore_geos_path)
 
         self.clean_df = self.clean_df[~invalid_geos]
 
