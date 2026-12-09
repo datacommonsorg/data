@@ -91,6 +91,58 @@ class DownloadUtilTest(unittest.TestCase):
                 contents = fp.read()
                 self.assertEqual('{"param": "value"}', contents)
 
+    @mock.patch('download_util.time.sleep')
+    @mock.patch('download_util.logging.warning')
+    @mock.patch('download_util.requests_cache.install_cache')
+    @mock.patch('download_util.requests.post')
+    def test_request_url_logs_warning_on_http_error(self, mock_post,
+                                                    mock_install_cache,
+                                                    mock_warning, mock_sleep):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 503
+        mock_response.reason = 'Service Unavailable'
+        mock_post.return_value = mock_response
+
+        url = 'https://example.com/api'
+        result = download_util.request_url(url=url,
+                                           params={'k': 'v'},
+                                           method='POST',
+                                           retries=2,
+                                           retry_secs=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_warning.call_count, 2)
+        first_msg = mock_warning.call_args_list[0][0][0]
+        self.assertIn('503', first_msg)
+        self.assertIn('Service Unavailable', first_msg)
+        self.assertIn('1/2', first_msg)
+        self.assertIn(url, first_msg)
+
+    @mock.patch('download_util.time.sleep')
+    @mock.patch('download_util.logging.warning')
+    @mock.patch('download_util.requests_cache.install_cache')
+    @mock.patch('download_util.requests.post')
+    def test_request_url_logs_warning_on_connection_exception(
+            self, mock_post, mock_install_cache, mock_warning, mock_sleep):
+        mock_post.side_effect = download_util.requests.exceptions.SSLError(
+            'certificate has expired')
+
+        url = 'https://example.com/api'
+        result = download_util.request_url(url=url,
+                                           params={'k': 'v'},
+                                           method='POST',
+                                           retries=2,
+                                           retry_secs=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_warning.call_count, 2)
+        first_msg = mock_warning.call_args_list[0][0][0]
+        self.assertIn('SSLError', first_msg)
+        self.assertIn('certificate has expired', first_msg)
+        self.assertIn('1/2', first_msg)
+        self.assertIn(url, first_msg)
+
 
 if __name__ == '__main__':
     unittest.main()

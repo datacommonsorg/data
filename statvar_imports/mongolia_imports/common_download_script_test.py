@@ -13,11 +13,14 @@
 # limitations under the License.
 """Unit tests for common_download_script.py."""
 
+import json
 import os
 import sys
 import tempfile
 import unittest
 from unittest import mock
+
+from absl import flags
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -239,6 +242,67 @@ class CommonDownloadScriptTest(unittest.TestCase):
         self.assertEqual(query[0]['code'], 'Бүс')
         self.assertNotIn('511', query[0]['selection']['values'])
         self.assertNotIn('6', query[0]['selection']['values'])
+
+    @mock.patch('common_download_script.fetch_and_save_data')
+    @mock.patch('os.makedirs')
+    def test_download_datasets_filters_by_domain(self, mock_makedirs,
+                                                 mock_fetch):
+        """Verifies download_datasets downloads only the requested domain."""
+        expected = {
+            'demographics': ('mongolia_demographics', 7),
+            'education': ('mongolia_education', 6),
+            'health': ('mongolia_health', 6),
+            'employment': ('mongolia_employment', 6),
+        }
+        for dataset, (expected_dir, expected_count) in expected.items():
+            with self.subTest(dataset=dataset):
+                mock_fetch.reset_mock()
+                mock_makedirs.reset_mock()
+                common_download_script.download_datasets(dataset)
+                self.assertEqual(mock_fetch.call_count, expected_count)
+                for call in mock_fetch.call_args_list:
+                    filepath = call[0][1]
+                    self.assertIn(os.path.join(expected_dir, 'input_files'),
+                                  filepath)
+
+    def test_download_datasets_invalid_raises_value_error(self):
+        """Verifies unknown dataset name raises ValueError."""
+        with self.assertRaises(ValueError):
+            common_download_script.download_datasets('unknown')
+
+    def test_define_flags_and_main_respects_dataset_flag(self):
+        """Verifies _define_flags registers --dataset and main() uses it."""
+        local_flags = flags.FlagValues()
+        common_download_script._define_flags(flag_values=local_flags)
+        local_flags(['common_download_script.py', '--dataset=education'])
+        self.assertEqual(local_flags.dataset, 'education')
+
+        with mock.patch.object(common_download_script, 'FLAGS', local_flags), \
+             mock.patch('common_download_script.fetch_and_save_data') as mock_fetch, \
+             mock.patch('os.makedirs'):
+            common_download_script.main(None)
+            self.assertEqual(mock_fetch.call_count, 6)
+            for call in mock_fetch.call_args_list:
+                self.assertIn(os.path.join('mongolia_education', 'input_files'),
+                              call[0][1])
+
+        bad_flags = flags.FlagValues()
+        common_download_script._define_flags(flag_values=bad_flags)
+        with self.assertRaises(flags.IllegalFlagValueError):
+            bad_flags(['common_download_script.py', '--dataset=invalid'])
+
+    def test_manifests_pass_matching_dataset_flag(self):
+        """Verifies each Mongolia manifest scopes common_download_script.py."""
+        for dataset, (subdir,
+                      _) in (common_download_script.DATASET_CONFIGS.items()):
+            manifest_path = os.path.join(_SCRIPT_DIR, subdir, 'manifest.json')
+            with open(manifest_path, encoding='utf-8') as f:
+                manifest = json.load(f)
+            scripts = manifest['import_specifications'][0]['scripts']
+            self.assertEqual(
+                scripts[0],
+                f'../common_download_script.py --dataset={dataset}',
+            )
 
 
 if __name__ == '__main__':
