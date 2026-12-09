@@ -15,3 +15,13 @@ s2CellId/0x39f1070000000000,2026-10,P1M,dcs:Area_FloodEvent,3.614,dcs:SquareKilo
 s2CellId/0x39f1070000000000,2026-10,P1M,dcs:Count_FloodEvent,1,
 s2CellId/0x39f1070000000000,2026,P1Y,dcs:Area_FloodEvent,3.614,dcs:SquareKilometer
 s2CellId/0x39f1070000000000,2026,P1Y,dcs:Count_FloodEvent,1,
+wikidataId/Q1000437,2026-10,P1M,dcs:Area_FloodEvent,1.889,dcs:SquareKilometer
+wikidataId/Q1000437,2026-10,P1M,dcs:Count_FloodEvent,1,
+nuts/AL0,2026-10,P1M,dcs:Area_FloodEvent,4.567,dcs:SquareKilometer
+nuts/AL0,2026-10,P1M,dcs:Count_FloodEvent,1,
+usc/EastNorthCentralDivision,2026-10,P1M,dcs:Area_FloodEvent,856.134,dcs:SquareKilometer
+usc/EastNorthCentralDivision,2026-10,P1M,dcs:Count_FloodEvent,61,
+geoId/01,2026-10,P1M,dcs:Area_FloodEvent,63.602,dcs:SquareKilometer
+geoId/01,2026-10,P1M,dcs:Count_FloodEvent,9,
+zip/00612,2026-10,P1M,dcs:Area_FloodEvent,1.887,dcs:SquareKilometer
+zip/00612,2026-10,P1M,dcs:Count_FloodEvent,1,

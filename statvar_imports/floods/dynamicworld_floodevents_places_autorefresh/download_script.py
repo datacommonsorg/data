@@ -799,12 +799,17 @@ def _consolidate_place_svobs_csvs(
         )
 
     rows_out.sort(key=lambda r: (r[1], r[0], r[2]))
-    tmp_path = f'{output_csv}.tmp'
-    with open(tmp_path, 'w', encoding='utf-8', newline='') as fh:
-        writer = csv.writer(fh)
-        writer.writerow(_PLACE_SVOBS_HEADER)
-        writer.writerows(rows_out)
-    os.replace(tmp_path, output_csv)
+    tmp_path = f'{output_csv}.tmp.{os.getpid()}'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8', newline='') as fh:
+            writer = csv.writer(fh)
+            writer.writerow(_PLACE_SVOBS_HEADER)
+            writer.writerows(rows_out)
+        os.replace(tmp_path, output_csv)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
     return len(rows_out)
 
 
@@ -882,11 +887,16 @@ def _resolve_place_cache_file(
 
     client = storage.Client()
     blob = client.bucket(bucket_name).blob(blob_name)
-    tmp_path = f'{local_path}.tmp'
+    tmp_path = f'{local_path}.tmp.{os.getpid()}'
     logging.info('Downloading place cache %s to %s', place_cache_file,
                  local_path)
-    blob.download_to_filename(tmp_path)
-    os.replace(tmp_path, local_path)
+    try:
+        blob.download_to_filename(tmp_path)
+        os.replace(tmp_path, local_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
     return local_path
 
 

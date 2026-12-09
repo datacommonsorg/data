@@ -1118,6 +1118,46 @@ class DownloadScriptTest(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, '2026.*2026-12'):
                     download_script.main([])
 
+    def test_consolidate_place_svobs_cleans_tmp_on_replace_failure(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            src_csv = os.path.join(tmp_dir, 'in.csv')
+            with open(src_csv, 'w', encoding='utf-8', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(download_script._PLACE_SVOBS_HEADER)
+                w.writerow(['Earth', '2026-10', 'P1M', '1.5', '1'])
+            out_csv = os.path.join(tmp_dir, 'out.csv')
+            with mock.patch.object(download_script.os,
+                                   'replace',
+                                   side_effect=OSError('disk full')):
+                with self.assertRaisesRegex(OSError, 'disk full'):
+                    download_script._consolidate_place_svobs_csvs([src_csv],
+                                                                  out_csv)
+            leftovers = [f for f in os.listdir(tmp_dir) if '.tmp' in f]
+            self.assertEqual(leftovers, [])
+            self.assertFalse(os.path.exists(out_csv))
+
+    def test_resolve_place_cache_cleans_tmp_on_download_failure(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            mock_blob = mock.MagicMock()
+
+            def _partial_download(dest):
+                with open(dest, 'wb') as fh:
+                    fh.write(b'partial')
+                raise RuntimeError('network error')
+
+            mock_blob.download_to_filename.side_effect = _partial_download
+            mock_client = mock.MagicMock()
+            mock_client.bucket.return_value.blob.return_value = mock_blob
+            with mock.patch('google.cloud.storage.Client',
+                            return_value=mock_client):
+                with self.assertRaisesRegex(RuntimeError, 'network error'):
+                    download_script._resolve_place_cache_file(
+                        'gs://bucket/place_cache/cache.pkl',
+                        tmp_dir,
+                    )
+            cache_dir = os.path.join(tmp_dir, 'cache')
+            self.assertEqual(os.listdir(cache_dir), [])
+
 
 if __name__ == '__main__':
     unittest.main()
