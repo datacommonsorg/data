@@ -82,8 +82,8 @@ pre-processing script):
 ## Important files
 
 - `manifest.json`: Auto-refresh manifest (`cron_schedule: "0 2 * * 3"`).
-- `download_data.py` / `download_data_test.py`: Download entry script and unit
-  tests (uses shared `../download.py`).
+- `download_data.py` / `download_data_test.py`: Download entry script (uses
+  shared `util/download_util.py`) and unit tests.
 - `oecd_pop_density_pvmap.csv`: Main PV map (StatVar properties, `#IgnoreRow`,
   `#Filter`, and observation defaults).
 - `oecd_places_pvmap.csv`: Column-scoped `REF_AREA` code-to-DCID map.
@@ -100,8 +100,8 @@ pre-processing script):
 From the repository root:
 
 ```bash
-# Unit tests for this import and its shared downloader
-./run_tests.sh -p statvar_imports/oecd/regional_demography
+# Unit tests for this import
+./run_tests.sh -p statvar_imports/oecd/regional_demography/pop_density
 
 # Lint check
 ./run_tests.sh -l

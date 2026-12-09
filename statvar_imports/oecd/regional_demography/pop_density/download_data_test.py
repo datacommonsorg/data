@@ -31,22 +31,33 @@ class DownloadDataTest(unittest.TestCase):
     def test_download_pop_density_creates_dir_and_invokes_downloader(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             target_dir = os.path.join(tmp_dir, 'nested', 'input_files')
-            with mock.patch.object(
-                    download_data.download,
-                    'download_data_to_file_and_df') as mock_download:
+            expected_path = os.path.join(target_dir,
+                                         'REGION_DEMOGR_pop_density.csv')
+            with mock.patch.object(download_data.download_util,
+                                   'download_file_from_url',
+                                   return_value=expected_path) as mock_download:
                 result = download_data.download_pop_density(
                     target_dir, url='https://example.org/oecd.csv')
 
             self.assertTrue(os.path.isdir(target_dir))
-            expected_path = os.path.join(target_dir,
-                                         'REGION_DEMOGR_pop_density.csv')
             self.assertEqual(result, expected_path)
             mock_download.assert_called_once_with(
                 'https://example.org/oecd.csv',
-                filename=expected_path,
-                is_download_required=True,
-                csv_filepath=None,
+                timeout=120,
+                retries=5,
+                retry_secs=5,
+                output_file=expected_path,
+                overwrite=True,
             )
+
+    def test_download_pop_density_raises_on_download_failure(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_data.download_util,
+                                   'download_file_from_url',
+                                   return_value=None):
+                with self.assertRaisesRegex(RuntimeError, 'Failed to download'):
+                    download_data.download_pop_density(
+                        tmp_dir, url='https://example.org/oecd.csv')
 
 
 if __name__ == '__main__':

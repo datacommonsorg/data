@@ -25,7 +25,7 @@ _REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '..', '..', '..', '..'))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from statvar_imports.oecd.regional_demography import download
+from util import download_util
 
 _FLAGS = flags.FLAGS
 
@@ -36,6 +36,9 @@ _OUTPUT_FILENAME = 'REGION_DEMOGR_pop_density.csv'
 _DEFAULT_OUTPUT_DIR = os.path.join('artifacts',
                                    'OECDRegionalDemography_PopulationDensity',
                                    'input_files')
+_DOWNLOAD_TIMEOUT_SECS = 120
+_DOWNLOAD_RETRIES = 5
+_DOWNLOAD_RETRY_SECS = 5
 
 
 def _define_flags() -> None:
@@ -57,19 +60,28 @@ def download_pop_density(output_dir: str, url: str = _DATA_URL) -> str:
 
     Returns:
         Path to the downloaded CSV file.
+
+    Raises:
+        RuntimeError: If downloading the source CSV fails.
     """
     resolved_dir = (output_dir if os.path.isabs(output_dir) else os.path.join(
         _MODULE_DIR, output_dir))
     os.makedirs(resolved_dir, exist_ok=True)
     output_path = os.path.join(resolved_dir, _OUTPUT_FILENAME)
     logging.info(f'Downloading OECD population density data to {output_path}')
-    download.download_data_to_file_and_df(
+    downloaded_path = download_util.download_file_from_url(
         url,
-        filename=output_path,
-        is_download_required=True,
-        csv_filepath=None,
+        timeout=_DOWNLOAD_TIMEOUT_SECS,
+        retries=_DOWNLOAD_RETRIES,
+        retry_secs=_DOWNLOAD_RETRY_SECS,
+        output_file=output_path,
+        overwrite=True,
     )
-    return output_path
+    if not downloaded_path:
+        raise RuntimeError(
+            f'Failed to download OECD population density data from {url} to '
+            f'{output_path}')
+    return downloaded_path
 
 
 def main(_):
