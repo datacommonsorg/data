@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_statvar_count_non_empty",
+            "description": "Verify each input table generates at least one active StatVar.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) AS total_svs FROM stats",
+                "condition": "total_svs > 0"
+            }
+        },
+        {
+            "rule_id": "check_all_statvars_freshness",
+            "description": "Verify all active StatVars meet scoped MaxDate freshness boundaries across alndfrg, topryig, laxzswd, cyaiujd, and uylwxab.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, CAST(MaxDate AS VARCHAR) AS max_date FROM stats",
+                "condition": "CASE WHEN regexp_matches(StatVar, '^(Count_Person_(15To64Years|InLaborForce|Unemployed)|Count_Person_.*Employed($|_Female$|_Male$)|UnemploymentRate_Person($|_Female$|_Male$))') THEN max_date >= '2018-09' WHEN regexp_matches(StatVar, '^Count_Person_[0-9]+(To[0-9]+|OrMore)Years_') OR (StatVar = 'Count_Person' AND EXISTS (SELECT 1 FROM stats s2 WHERE s2.StatVar LIKE 'Count_Person_0To4Years%')) THEN max_date >= '2018' WHEN StatVar IN ('FertilityRate_Person_Female', 'LifeExpectancy_Person_Female', 'LifeExpectancy_Person_Male') THEN max_date >= '2011' WHEN StatVar IN ('Count_BirthEvent', 'Count_MortalityEvent_AIDS', 'Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth', 'Count_Person', 'Count_Person_18OrLessYears_Female', 'Count_Person_18OrLessYears_Male', 'Count_Person_Employed_AsAFractionOf_Count_Person', 'Count_Person_Employed_Female_AsAFractionOf_Count_Person', 'Count_Person_Employed_Male_AsAFractionOf_Count_Person', 'Count_Person_Female', 'Count_Person_Male', 'Count_Person_Upto18Years', 'Count_Person_Upto5Years', 'Count_Person_Upto5Years_Female', 'Count_Person_Upto5Years_Male', 'Count_Student_SouthAfricaGradeR', 'Count_Student_SouthAfricaGradeR_Female', 'Count_Student_SouthAfricaGradeR_Male', 'Count_Student_SouthAfricaPreGradeR', 'Count_Student_SouthAfricaPreGradeR_Male', 'GrowthRate_Count_Person', 'GrowthRate_Count_Person_Female', 'GrowthRate_Count_Person_Male', 'Percent_Student_AsAFractionOf_Count_Teacher', 'UnemploymentRate_Person_15To24Years', 'UnemploymentRate_Person_15To65Years', 'UnemploymentRate_Person_15To65Years_Female', 'UnemploymentRate_Person_15To65Years_Male') THEN max_date >= '2010' WHEN StatVar IN ('Count_BirthEvent_StillBirth_AsAFractionOf_Count_BirthEvent', 'Count_MortalityEvent_5OrLessYears_AsAFractionOf_Count_BirthEvent_LiveBirth', 'Count_Person_SlumArea', 'Count_Student_PrimaryEducation', 'Count_Student_PrimaryEducation_Female', 'Count_Student_PrimaryEducation_Male', 'Count_Student_SecondaryEducation', 'Count_Student_SecondaryEducation_Female', 'Count_Student_SecondaryEducation_Male') THEN max_date >= '2009' WHEN StatVar IN ('Count_MaternalMortalityEvent_AsAFractionOf_Count_BirthEvent_LiveBirth', 'Count_MortalityEvent_5OrLessYears', 'Count_Person_1Years_VaccineAdministered_BCG_AsAFractionOf_Count_Person_1Years', 'Count_Person_1Years_VaccineAdministered_DPT3_AsAFractionOf_Count_Person_1Years', 'Count_Person_1Years_VaccineAdministered_HaemophilusInfluenzaeTypeB_AsAFractionOf_Count_Person_1Years', 'Count_Person_1Years_VaccineAdministered_Measles_AsAFractionOf_Count_Person_1Years', 'Count_Person_1Years_VaccineAdministered_Polio_AsAFractionOf_Count_Person_1Years') THEN max_date >= '2008' WHEN StatVar IN ('Count_Death_AsAFractionOfCount_Person', 'Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person', 'Count_MedicalConditionIncident_ConditionTuberculosis_AsAFractionOf_Count_Person', 'Count_MortalityEvent_Malaria_AsAFractionOf_Count_Death', 'Count_MortalityEvent_Tuberculosis_AsAFractionOf_Count_Person', 'Count_Person_Urban') THEN max_date >= '2007' WHEN StatVar = 'Count_BirthEvent_AsAFractionOfCount_Person' THEN max_date >= '2006' ELSE max_date >= '2003' END"
+            }
+        }
+    ]
+}

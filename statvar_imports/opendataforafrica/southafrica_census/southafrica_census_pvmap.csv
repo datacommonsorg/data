@@ -27,10 +27,10 @@ indicator.name:Postneonatal mortality rate (1-11 months),age,Month1To11,measurem
 indicator.name:AIDS deaths,causeOfDeath,AIDS,populationType,MortalityEvent,measuredProperty,count
 indicator.name:Under-five mortality rate (U5MR),age,[- 5 Years],measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000,measuredProperty,count,populationType,MortalityEvent
 indicator.name:Infant mortality rate (IMR),ageGroupClassification,Infant,measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000,measuredProperty,count,populationType,MortalityEvent
-indicator.name:Incidences of malaria,medicalCondition,Malaria,measuredProperty,count,populationType,MedicalConditionIncident
+indicator.name:Incidences of malaria,medicalCondition,Malaria,measuredProperty,count,populationType,MedicalConditionIncident,#Filter_denom,"measurementDenominator='dcid:Count_Person' if observationDate not in ('1999', '2000', '2003') else None",#Filter_scale,"scalingFactor='100000' if observationDate not in ('1999', '2000', '2003') else None"
 indicator.name:Death rate associated with malaria,measuredProperty,count,populationType,MortalityEvent,causeOfDeath,Malaria,measurementDenominator,-causeOfDeath,scalingFactor,100,unit,Percent
-indicator.name:Incidences of tuberculosis,medicalCondition,Tuberculosis,measuredProperty,count,populationType,MedicalConditionIncident,scalingFactor,100000
-indicator.name:Death rate associated with tuberculosis,measuredProperty,count,populationType,MortalityEvent,causeOfDeath,Tuberculosis,measurementDenominator,-causeOfDeath,scalingFactor,100000
+indicator.name:Incidences of tuberculosis,medicalCondition,Tuberculosis,measuredProperty,count,populationType,MedicalConditionIncident,measurementDenominator,dcid:Count_Person,scalingFactor,100000
+indicator.name:Death rate associated with tuberculosis,measuredProperty,count,populationType,MortalityEvent,causeOfDeath,Tuberculosis,measurementDenominator,dcid:Count_Person,scalingFactor,100000
 indicator.name:Annual number of under-five deaths,age,[- 5 Years],measuredProperty,count,populationType,MortalityEvent
 indicator.name:Stillbirth rate,measuredProperty,count,populationType,BirthEvent,statType,measuredValue,scalingFactor,1000,measurementDenominator,dcid:Count_BirthEvent,medicalStatus,StillBirth
 indicator.name:Proportion of 1-year old children immunised against tuberculosis (BCG),age,[1 Years],measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,BCG,measurementDenominator,"-vaccineStatus, -vaccineType",scalingFactor,100,unit,Percent
@@ -221,25 +221,10 @@ ID_LOCATION:KN.L20,#IgnoreRow,True
 ID_LOCATION:KN.L21,observationAbout,wikidataId/Q326891
 ID_LOCATION:KN.L22,observationAbout,wikidataId/Q2346838
 ID_LOCATION:KN.L23,observationAbout,wikidataId/Q1094207
-ID_REGION:KN.A1,#IgnoreRow,True
-ID_REGION:KN.A10,#IgnoreRow,True
-ID_REGION:KN.A12,#IgnoreRow,True
-ID_REGION:KN.A42,#IgnoreRow,True
-ID_REGION:KN.A63,#IgnoreRow,True
-ID_REGION:KN.A80,#IgnoreRow,True
-ID_REGION:KN.MRA,#IgnoreRow,True
-ID_REGION:KN.A91,#IgnoreRow,True
-ID_REGION:KN.A92,#IgnoreRow,True
-ID_REGION:KN.A93,#IgnoreRow,True
-ID_REGION:KN.A94,#IgnoreRow,True
-ID_REGION:KN.A95,#IgnoreRow,True
-ID_REGION:KN.A96,#IgnoreRow,True
-ID_REGION:KN.A97,#IgnoreRow,True
-ID_REGION:KN.A98,#IgnoreRow,True
+ID_REGION,observationAbout,country/ZAF,RegionId,{Data},#Filter_region,"Allow=RegionId == 'KN.A35'"
 ID_INDICATOR:KN.A1,populationType,Person,measuredProperty,count,placeOfResidenceClassification,Urban,#Multiply,1000
 ID_INDICATOR:KN.A2,#IgnoreRow,True
 ID_INDICATOR:KN.A3,placeOfResidenceClassification,SlumArea,populationType,Person,measuredProperty,count,#Multiply,1000
 ID_INDICATOR:KN.A4,populationType,Person,measuredProperty,count,placeOfResidenceClassification,Urban,measurementDenominator,Count_Person,unit,Percent
-REGION,observationAbout,{Data}
 TIME_PERIOD,#Eval,"observationDate=f'{Data[:4]}-{int(Data[6:])*3:02d}' if re.match('^[0-9][0-9][0-9][0-9]-Q[1-4]$', Data) else (Data if re.match('^[0-9][0-9][0-9][0-9]$', Data) else None)"
 OBS_VALUE,value,{Number}

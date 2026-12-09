@@ -9,18 +9,19 @@
 - **Schedule**: `30 05 * * 1` (Mondays at 05:30 UTC; weekly Cloud Batch schedule)
 - **Coverage**: Demographics, Health, Education, Labor, and Urban/Slum indicators (`1983` – `2018-09` baseline; dynamically extensible to future years and quarters)
 - **Entity Resolution**:
-  - National: `country/ZAF` (plus global urban/slum comparison countries in `uylwxab`, resolved via `places_resolved.csv`)
+  - National: `country/ZAF` (all 5 dataset families, including `uylwxab` strictly filtered to `ID_REGION == 'KN.A35'`).
   - Sub-national: `9` South African provinces (`AdministrativeArea1`), `51` district/metropolitan municipalities (`AdministrativeArea2`), `1` historical district (`wikidataId/Q385802`, Motheo), and `1` city (`wikidataId/Q37701`, Bloemfontein), resolved via `places_resolved.csv` and `southafrica_census_pvmap.csv`.
 
 ## 2. Directory Layout & Artifacts
 
 | File / Directory | Purpose |
 | :--- | :--- |
-| `manifest.json` | Import manifest declaring `run.sh`, 5 wildcard `stat_var_processor.py` runs, `import_inputs`, `source_files`, and `cron_schedule` |
+| `manifest.json` | Import manifest declaring `run.sh`, 5 wildcard `stat_var_processor.py` runs, `import_inputs`, `source_files`, `validation_config_file`, and `cron_schedule` |
 | `run.sh` | Semi-automation staging fetch script copying all CSVs from `gs://unresolved_mcf/opendataforafrica/southafrica_census/semi_automation_input_files/*` into `input_files/` |
-| `places_resolved.csv` | Unified place resolution table across all South Africa sub-national places and `uylwxab` country codes |
+| `places_resolved.csv` | Unified place resolution table across all South Africa sub-national places and `country/ZAF` (`South Africa`, `KN.A35`) |
 | `southafrica_census_pvmap.csv` | Single unified PVMap covering all 8 input datasets across the 5 dataset families (`alndfrg_1..4`, `topryig`, `laxzswd`, `cyaiujd`, `uylwxab`) with column-scoped keys (`COLUMN:value`) to prevent cross-dataset collisions |
 | `southafrica_census_metadata.csv` | Single unified StatVar processor config (`url`, `description`, `output_columns`, `header_rows=1`, `mapped_rows=1`, `mapped_columns=13`) shared across all 5 dataset families |
+| `validation_config.json` | SQL validation rules enforcing non-empty StatVar counts and scoped `MaxDate` freshness floors across all 5 dataset families |
 | `test_data/` | Compact paired `*_input.csv`, `*_output.csv`, and `*_output.tmcf` fixtures for all 5 dataset families |
 | `input_files/`, `output/`, `counters/` | Runtime directories (git-ignored; uploaded to GCS via `manifest.json`) |
 
@@ -29,12 +30,16 @@
 All 8 constituent tables from both historical production table sets (`output_files_20230719` and `20250317`) are bundled so zero historical series or StatVars are lost:
 
 1. `alndfrg_1` .. `alndfrg_4` (Knoema `alndfrg`, 4 pages): Socio-economic, demographic, health, and education indicators (vital statistics, fertility, child/maternal mortality, tuberculosis, malaria, immunization, school enrollment, and employment ratios) by country, province, and district (`1983` – `2011`).
-   - *Filtering note*: Continental `Africa` rows (`location.id:AFR`) and sub-national district grouping rows (`Metropolitan districts`, `ISRDP districts`) on `Stillbirth rate` are skipped. National `Count_Person` in `alndfrg_1` is retained for `2001` and deferred to `topryig` for `2002+` to prevent conflicting national population values on `country/ZAF`.
+   - *Filtering & indicator notes*:
+     - Continental `Africa` rows (`location.id:AFR`) and sub-national district grouping rows (`Metropolitan districts`, `ISRDP districts`) on `Stillbirth rate` are skipped.
+     - National `Count_Person` in `alndfrg_1` is retained for `2001` and deferred to `topryig` for `2002+` to prevent conflicting national population values on `country/ZAF`.
+     - `Incidences of malaria` (`1999`–`2007`) is dynamically split by `observationDate`: raw case count years (`1999`, `2000`, `2003`) map to `Count_MedicalConditionIncident_ConditionMalaria`, while per-100,000 incidence rate years (`2001`, `2002`, `2004`–`2007`) map to `Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person` (`measurementDenominator=dcid:Count_Person`, `scalingFactor=100000`).
+     - `Incidences of tuberculosis` and `Death rate associated with tuberculosis` (`1990`–`2007`) both use `measurementDenominator=dcid:Count_Person` and `scalingFactor=100000` (`Count_MedicalConditionIncident_ConditionTuberculosis_AsAFractionOf_Count_Person` and `Count_MortalityEvent_Tuberculosis_AsAFractionOf_Count_Person`).
 2. `topryig` (Knoema `topryig`): Mid-year population estimates (MYPE) by province, sex, and 5-year age group (`2002` – `2018`, dynamically extensible via `startDate`).
 3. `laxzswd` (Knoema `laxzswd`): National mid-year population estimates by population group (`BlackAfrican`, `SouthAfrica_Coloured`, `Indian__Asian`, `White`), sex, and 5-year age group (`2002` – `2018`, dynamically extensible via `startDate`).
    - *Deduplication note*: The `GRAND TOTAL` row (`Count_Person` on `country/ZAF` for `2002+`) is skipped via `#IgnoreRow` because `topryig` already emits the identical national series.
 4. `cyaiujd` (Knoema `cyaiujd`): Quarterly Labour Force Survey (QLFS) working-age population, labor force, employment, unemployment, unemployment rate, and sector employment (`2008-Q1` – `2018-Q3` as `P3M`, dynamically extensible to any `YYYY-QN` via `TIME_PERIOD`).
-5. `uylwxab` (Knoema `uylwxab`): Country-level urban population (`Count_Person_Urban`) and slum-area population (`Count_Person_SlumArea`) (`1990` – `2009`, scaled by `#Multiply,1000` per source `unit=thousands`, with `KN.A19 -> country/GIN` and `KN.A20 -> country/GNB` disambiguated).
+5. `uylwxab` (Knoema `uylwxab`): National urban population (`Count_Person_Urban`, `1990`–`2007`) and slum-area population (`Count_Person_SlumArea`, `1990`–`2009`), scaled by `#Multiply,1000` per source `unit=thousands`. Strictly scoped to `country/ZAF` (`#Filter_region` requiring `ID_REGION == 'KN.A35'`), dropping all non-South-African country and regional aggregate rows cleanly (`11` observations total).
 
 ## 4. Manual Data Download & Semi-Automated Staging Guide
 
@@ -118,7 +123,17 @@ To reproduce locally from the repository root:
 # 1. Fetch staged CSVs from GCS semi_automation_input_files
 bash statvar_imports/opendataforafrica/southafrica_census/run.sh
 
-# 2. Run StatVar Processor (example: cyaiujd; see manifest.json for all 5 wildcard runs)
+# 2. Run StatVar Processor for place-resolved datasets (alndfrg, topryig)
+.env/bin/python tools/statvar_importer/stat_var_processor.py \
+  --input_data="statvar_imports/opendataforafrica/southafrica_census/input_files/alndfrg*.csv" \
+  --pv_map=statvar_imports/opendataforafrica/southafrica_census/southafrica_census_pvmap.csv \
+  --config_file=statvar_imports/opendataforafrica/southafrica_census/southafrica_census_metadata.csv \
+  --places_resolved_csv=statvar_imports/opendataforafrica/southafrica_census/places_resolved.csv \
+  --output_path=statvar_imports/opendataforafrica/southafrica_census/output/alndfrg \
+  --output_counters=statvar_imports/opendataforafrica/southafrica_census/counters/alndfrg_counters.csv \
+  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
+
+# 3. Run StatVar Processor for direct-DCID datasets (laxzswd, cyaiujd, uylwxab; see manifest.json for all 5 runs)
 .env/bin/python tools/statvar_importer/stat_var_processor.py \
   --input_data="statvar_imports/opendataforafrica/southafrica_census/input_files/cyaiujd*.csv" \
   --pv_map=statvar_imports/opendataforafrica/southafrica_census/southafrica_census_pvmap.csv \
@@ -134,12 +149,21 @@ bash statvar_imports/opendataforafrica/southafrica_census/run.sh
 # Python lint and formatting checks
 ./run_tests.sh -l
 
-# Run Import Differ against persisted baseline MCFs
+# Validate each generated summary_report.csv against validation_config.json
+.env/bin/python tools/import_validation/runner.py \
+  --validation_config=statvar_imports/opendataforafrica/southafrica_census/validation_config.json \
+  --stats_summary=statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg/summary_report.csv \
+  --validation_output=statvar_imports/opendataforafrica/southafrica_census/output/validation_alndfrg.csv
+
+# Generate observation MCFs from TMCF + CSV (using datacommons-import-tool) and run Import Differ
+java -jar datacommons-import-tool.jar genmcf \
+  -o statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg \
+  statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.tmcf \
+  statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.csv
+
 .env/bin/python tools/import_differ/import_differ.py \
-  --current_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/genmcf/input*/*.mcf" \
+  --current_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/genmcf/*/*.mcf" \
   --previous_data="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/prod_baseline_mcf/*.mcf" \
   --output_location="$(pwd)/statvar_imports/opendataforafrica/southafrica_census/output/differ_vs_prod" \
   --runner_mode=native
-rmdir statvar_imports/opendataforafrica/southafrica_census/output/differ_vs_prod/differ 2>/dev/null || true
-chmod 0644 statvar_imports/opendataforafrica/southafrica_census/output/differ_vs_prod/*
 ```

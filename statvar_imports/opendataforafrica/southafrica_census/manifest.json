@@ -13,7 +13,7 @@
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/topryig*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/topryig --output_counters=counters/topryig_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/laxzswd*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --output_path=output/laxzswd --output_counters=counters/laxzswd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/cyaiujd*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --output_path=output/cyaiujd --output_counters=counters/cyaiujd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/uylwxab*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/uylwxab --output_counters=counters/uylwxab_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/uylwxab*.csv --pv_map=southafrica_census_pvmap.csv --config_file=southafrica_census_metadata.csv --output_path=output/uylwxab --output_counters=counters/uylwxab_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
             ],
             "import_inputs": [
                 {
@@ -47,8 +47,10 @@
                 "counters/*",
                 "southafrica_census_pvmap.csv",
                 "southafrica_census_metadata.csv",
-                "places_resolved.csv"
+                "places_resolved.csv",
+                "validation_config.json"
             ],
+            "validation_config_file": "validation_config.json",
             "cron_schedule": "30 05 * * 1"
         }
     ]
