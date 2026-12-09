@@ -9,29 +9,29 @@
     },
     {
       "rule_id": "check_statvars_freshness",
-      "description": "Verifies all four BLS LAUS StatVars include recent observations within a 3-month publication lag.",
+      "description": "Verifies exactly the four expected BLS LAUS StatVars are present and include recent observations within a 3-month publication lag.",
       "validator": "SQL_VALIDATOR",
       "params": {
-        "query": "SELECT COUNT(*) AS num_svs, MIN(MaxDate) AS min_max_date FROM stats WHERE StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce')",
-        "condition": "num_svs = 4 AND min_max_date >= strftime(current_date - INTERVAL 3 MONTH, '%Y-%m')"
+        "query": "SELECT COUNT(*) AS total_svs, SUM(CASE WHEN StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce') THEN 1 ELSE 0 END) AS matched_svs, MIN(MaxDate) AS min_max_date FROM stats",
+        "condition": "total_svs = 4 AND matched_svs = 4 AND min_max_date >= strftime(current_date - INTERVAL 3 MONTH, '%Y-%m')"
       }
     },
     {
       "rule_id": "check_statvars_coverage",
-      "description": "Verifies all four BLS LAUS StatVars start at 2021 (1976-2020 and prior suppressed nodes are carried via GCS historic/) and cover >= 7000 places uniformly.",
+      "description": "Verifies exactly the four expected BLS LAUS StatVars start at 2021 (1976-2020 and prior suppressed nodes are carried via GCS historic/) and cover >= 7000 places uniformly.",
       "validator": "SQL_VALIDATOR",
       "params": {
-        "query": "SELECT COUNT(*) AS num_svs, MIN(NumPlaces) AS min_places, MAX(NumPlaces) AS max_places, MAX(MinDate) AS latest_min_date FROM stats WHERE StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce')",
-        "condition": "num_svs = 4 AND min_places >= 7000 AND max_places = min_places AND latest_min_date <= '2021'"
+        "query": "SELECT COUNT(*) AS total_svs, SUM(CASE WHEN StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce') THEN 1 ELSE 0 END) AS matched_svs, MIN(NumPlaces) AS min_places, MAX(NumPlaces) AS max_places, MAX(MinDate) AS latest_min_date FROM stats",
+        "condition": "total_svs = 4 AND matched_svs = 4 AND min_places >= 7000 AND max_places = min_places AND latest_min_date <= '2021'"
       }
     },
     {
       "rule_id": "check_numeric_value_bounds",
-      "description": "Verifies all four BLS LAUS StatVars have non-negative values and UnemploymentRate_Person stays within [0, 100].",
+      "description": "Verifies exactly the four expected BLS LAUS StatVars have non-null non-negative values and UnemploymentRate_Person stays within [0, 100].",
       "validator": "SQL_VALIDATOR",
       "params": {
-        "query": "SELECT COUNT(*) AS num_svs, MIN(MinValue) AS min_val, MAX(CASE WHEN StatVar = 'UnemploymentRate_Person' THEN MaxValue ELSE 0 END) AS max_rate FROM stats WHERE StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce')",
-        "condition": "num_svs = 4 AND min_val >= 0 AND max_rate <= 100"
+        "query": "SELECT COUNT(*) AS total_svs, SUM(CASE WHEN StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce') THEN 1 ELSE 0 END) AS matched_svs, MIN(MinValue) AS min_val, MAX(CASE WHEN StatVar = 'UnemploymentRate_Person' THEN MaxValue ELSE NULL END) AS max_rate FROM stats",
+        "condition": "total_svs = 4 AND matched_svs = 4 AND min_val IS NOT NULL AND min_val >= 0 AND max_rate IS NOT NULL AND max_rate <= 100"
       }
     }
   ]

@@ -224,6 +224,7 @@ def download_bls_file(
     last_error: Optional[Exception] = None
     last_status: Optional[int] = None
     for attempt in range(1, max_attempts + 1):
+        last_status = None
         try:
             logging.info(
                 'Download attempt %d/%d: GET %s (params=None, body=None, '
@@ -263,8 +264,7 @@ def download_bls_file(
                 bytes_written = 0
                 try:
                     with open(tmp_path, 'wb') as out_fh:
-                        for chunk in response.iter_content(chunk_size=1024 *
-                                                           1024):
+                        for chunk in response.iter_content():
                             if chunk:
                                 out_fh.write(chunk)
                                 bytes_written += len(chunk)
@@ -339,6 +339,9 @@ def load_places_override(override_csv_path: Optional[str]) -> Dict[str, str]:
             area_code = (row.get('area_code') or '').strip().upper()
             if not area_code or area_code.startswith('#'):
                 continue
+            if area_code in overrides:
+                raise ValueError(
+                    f'Duplicate area_code {area_code!r} in {override_csv_path}')
             overrides[area_code] = (row.get('dcid') or '').strip()
     logging.info('Loaded %d place overrides from %s.', len(overrides),
                  override_csv_path)
@@ -566,7 +569,7 @@ def stage_observations(
                 len(file_rows),
             )
             file_rows.clear()
-    except Exception:
+    except BaseException:
         for fh in shard_handles:
             fh.close()
         for tmp_path in shard_tmp_paths:
