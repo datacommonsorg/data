@@ -38,6 +38,9 @@ repository contracts and instructions take precedence.
   the import's `README.md`, and update it when the change alters these steps.
 - Preserve downloaded source files unchanged, and write transformed data to
   separate files.
+- [rule-separate-download] Keep download and preprocessing code in separate
+  scripts. The download script only fetches, saves, and extracts source files;
+  format conversion, filtering, and merging are preprocessing.
 - Use consistent, descriptive names for new import files; prefer lowercase
   unless source naming or an established import convention requires otherwise.
 - [rule-statvar-imports-dir] Put an import under `statvar_imports/` only when
@@ -100,6 +103,16 @@ repository contracts and instructions take precedence.
   check only strings needed to process the data.
 
 ## StatVar processor imports
+
+### Preprocessing
+
+- [rule-svp-no-preprocess] Do every step that `stat_var_processor` supports in
+  the PV map and config rather than in a preprocessing script. Supported steps
+  include those in
+  [Advanced processing](../../../../tools/statvar_importer/docs/advanced_processing.md)
+  and reading Excel and JSON files passed to `--input_data`.
+- When the processor cannot do a step, require a comment in the script naming
+  the step and the reason.
 
 ### Manifest and schema declaration
 
