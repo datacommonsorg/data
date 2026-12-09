@@ -1,0 +1,7 @@
+Node: E:sample_county_hedis_output->E0
+observationDate: C:sample_county_hedis_output->observationDate
+observationAbout: C:sample_county_hedis_output->observationAbout
+variableMeasured: C:sample_county_hedis_output->variableMeasured
+value: C:sample_county_hedis_output->value
+observationPeriod: C:sample_county_hedis_output->observationPeriod
+typeOf: dcs:StatVarObservation
