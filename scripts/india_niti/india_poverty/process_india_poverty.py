@@ -48,6 +48,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MPI_2023_PDF_URL = ("https://www.niti.gov.in/sites/default/files/2023-08/"
                     "India-National-Multidimentional-Poverty-Index-2023.pdf")
 MPI_2023_PDF_FILENAME = "India-National-Multidimentional-Poverty-Index-2023.pdf"
+PDFTOTEXT_TIMEOUT_SECS = 60
 
 CSV_HEADER = [
     "observationAbout",
@@ -188,8 +189,10 @@ def _canonical_region_name(raw_name: str) -> str:
     return cleaned
 
 
-def _extract_pdf_pages_text(pdf_path: str, first_page: int,
-                            last_page: int) -> str:
+def _extract_pdf_pages_text(pdf_path: str,
+                            first_page: int,
+                            last_page: int,
+                            timeout: int = PDFTOTEXT_TIMEOUT_SECS) -> str:
     try:
         proc = subprocess.run(
             [
@@ -205,11 +208,21 @@ def _extract_pdf_pages_text(pdf_path: str, first_page: int,
             check=True,
             capture_output=True,
             text=True,
+            timeout=timeout,
         )
     except FileNotFoundError as e:
         raise RuntimeError(
             "pdftotext command not found. Please ensure poppler-utils is "
             "installed and pdftotext is in your PATH.") from e
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(
+            f"pdftotext timed out after {timeout}s for {pdf_path} "
+            f"(pages {first_page}-{last_page})") from e
+    except subprocess.CalledProcessError as e:
+        stderr = (e.stderr or "").strip()
+        raise RuntimeError(
+            f"pdftotext failed (exit {e.returncode}) for {pdf_path} "
+            f"(pages {first_page}-{last_page}): {stderr}") from e
     return proc.stdout
 
 
@@ -304,9 +317,9 @@ def _write_csv_atomic(out_csv_path: str, rows: List[Dict[str, str]]) -> int:
     return len(rows)
 
 
-def _remediate_historical_csv(in_csv_path: str, out_csv_path: str,
-                              dcid_fixes: Dict[str, str]) -> int:
-    """Copies a historical Lakdawala CSV while applying place fixes and measurementMethod."""
+def _load_remediated_historical_rows(
+        in_csv_path: str, dcid_fixes: Dict[str, str]) -> List[Dict[str, str]]:
+    """Loads a historical Lakdawala CSV, applying place fixes and measurementMethod."""
     out_rows: List[Dict[str, str]] = []
     with open(in_csv_path, newline="", encoding="utf-8") as fin:
         reader = csv.DictReader(fin)
@@ -319,11 +332,11 @@ def _remediate_historical_csv(in_csv_path: str, out_csv_path: str,
                                                      row["observationAbout"])
             row["measurementMethod"] = METHOD_LAKDAWALA
             out_rows.append(row)
-    return _write_csv_atomic(out_csv_path, out_rows)
+    return out_rows
 
 
-def _write_table3_csv(mpi_rows: List[MpiRow], out_csv_path: str) -> int:
-    """Writes Table 3 CSV from validated 2023 Progress Review MPI rows."""
+def _build_table3_rows(mpi_rows: List[MpiRow]) -> List[Dict[str, str]]:
+    """Builds Table 3 observation rows from validated 2023 Progress Review MPI rows."""
     out_rows: List[Dict[str, str]] = []
     for entry in mpi_rows:
         for obs_date, val in (("2016", entry.nfhs4_2016), ("2021",
@@ -337,7 +350,7 @@ def _write_table3_csv(mpi_rows: List[MpiRow], out_csv_path: str) -> int:
                 "scalingFactor": "100",
                 "measurementMethod": METHOD_NITI_MPI,
             })
-    return _write_csv_atomic(out_csv_path, out_rows)
+    return out_rows
 
 
 def remediate_all(
@@ -347,16 +360,13 @@ def remediate_all(
     expected_subnational: int = 36,
     expected_total: int = 37,
 ) -> Tuple[int, int, int]:
-    """Generates all remediated CSVs into output_dir."""
-    os.makedirs(output_dir, exist_ok=True)
-    t1_count = _remediate_historical_csv(
+    """Validates all inputs in memory before writing remediated CSVs into output_dir."""
+    t1_rows = _load_remediated_historical_rows(
         os.path.join(historical_dir, "India_Poverty1.csv"),
-        os.path.join(output_dir, "India_Poverty1.csv"),
         dcid_fixes={},
     )
-    t2_count = _remediate_historical_csv(
+    t2_rows = _load_remediated_historical_rows(
         os.path.join(historical_dir, "India_Poverty2.csv"),
-        os.path.join(output_dir, "India_Poverty2.csv"),
         dcid_fixes=PLACE_DCID_FIXES,
     )
     mpi_rows = parse_2023_mpi_tables(
@@ -364,8 +374,15 @@ def remediate_all(
         expected_subnational=expected_subnational,
         expected_total=expected_total,
     )
-    t3_count = _write_table3_csv(mpi_rows,
-                                 os.path.join(output_dir, "India_Poverty3.csv"))
+    t3_rows = _build_table3_rows(mpi_rows)
+
+    os.makedirs(output_dir, exist_ok=True)
+    t1_count = _write_csv_atomic(os.path.join(output_dir, "India_Poverty1.csv"),
+                                 t1_rows)
+    t2_count = _write_csv_atomic(os.path.join(output_dir, "India_Poverty2.csv"),
+                                 t2_rows)
+    t3_count = _write_csv_atomic(os.path.join(output_dir, "India_Poverty3.csv"),
+                                 t3_rows)
     return t1_count, t2_count, t3_count
 
 
