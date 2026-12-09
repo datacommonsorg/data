@@ -44,9 +44,10 @@ class _FakeResponse:
         self._body = body
         self.closed = False
 
-    def iter_content(self, chunk_size: int = 1024):
-        for i in range(0, len(self._body), chunk_size):
-            yield self._body[i:i + chunk_size]
+    def iter_content(self, chunk_size: int = None):
+        step = chunk_size or 1024
+        for i in range(0, len(self._body), step):
+            yield self._body[i:i + step]
 
     def close(self) -> None:
         self.closed = True
@@ -120,8 +121,13 @@ class DownloadTest(unittest.TestCase):
                 ['G', 'CT0644000000000', 'Los Angeles city, CA'],
                 ['G', 'CS0934250000000', 'Groton town, CT'],
                 [
-                    'G', 'CT4752006000000',
-                    'Nashville-Davidson metropolitan government (balance), TN'
+                    'G', 'CT0947500000000',
+                    'Milford (consolidated) city/town, CT'
+                ],
+                ['G', 'CT1516999000000', 'Honolulu County/city, HI'],
+                [
+                    'G', 'CT4752004000000',
+                    'Nashville-Davidson (consolidated) city, TN'
                 ],
                 [
                     'G', 'CT1836000000000',
@@ -138,10 +144,18 @@ class DownloadTest(unittest.TestCase):
                     'CN0100100000000': 'geoId/01001',
                     'CT0644000000000': 'geoId/0644000',
                     'CS0934250000000': 'geoId/0918034250',
-                    'CT4752006000000': 'geoId/4752006',
+                    'CT0947500000000': 'geoId/0917047535',
                     'CT2507000000000': 'geoId/2507000',
                 },
             )
+
+            dup_override_path = os.path.join(tmpdir, 'dup_override.csv')
+            with open(dup_override_path, 'w', encoding='utf-8') as fh:
+                fh.write('area_code,dcid,area_text\n'
+                         'CS0934250000000,geoId/0918034250,Groton\n'
+                         'CS0934250000000,geoId/0918034250,Groton dup\n')
+            with self.assertRaises(ValueError):
+                download.load_places_override(dup_override_path)
 
             empty_path = os.path.join(tmpdir, 'empty.area')
             with open(empty_path, 'w', encoding='utf-8'):
@@ -392,6 +406,17 @@ class DownloadTest(unittest.TestCase):
         overrides = download.load_places_override(
             download.DEFAULT_PLACES_OVERRIDE_CSV)
         self.assertGreaterEqual(len(overrides), 250)
+        self.assertEqual(overrides['CT0947500000000'], 'geoId/0917047535')
+        for skipped_code in (
+                'CT1303436000000',
+                'CT1304200000000',
+                'CT1516999000000',
+                'CT1836000000000',
+                'CT2148003000000',
+                'CT3011390000000',
+                'CT4752004000000',
+        ):
+            self.assertEqual(overrides[skipped_code], '')
         non_empty_targets = [v for v in overrides.values() if v]
         self.assertEqual(len(non_empty_targets), len(set(non_empty_targets)))
 
@@ -401,19 +426,26 @@ class DownloadTest(unittest.TestCase):
             val_cfg = json.load(fh)
         for rule in val_cfg.get('rules', []):
             self.assertNotEqual(rule.get('rule_id'), 'check_lint_error_count')
+            if rule.get('validator') == 'SQL_VALIDATOR':
+                self.assertIn('total_svs = 4', rule['params']['condition'])
 
-        # Verify manifest.json contract and executable run_processor.sh.
+        # Verify manifest.json contract, executable run_processor.sh, and helper.
         manifest_path = os.path.join(_SCRIPT_DIR, 'manifest.json')
         with open(manifest_path, 'r', encoding='utf-8') as fh:
             manifest = json.load(fh)
         spec = manifest['import_specifications'][0]
         self.assertEqual(spec['import_name'], 'BLS_LAUS')
+        self.assertEqual(spec['cron_schedule'], '0 16 * * 1')
         self.assertIn('node_mcf', spec['import_inputs'][0])
         self.assertIn('*', spec['import_inputs'][0]['node_mcf'])
         self.assertEqual(spec['validation_config_file'],
                          'validation_config.json')
         run_sh = os.path.join(_SCRIPT_DIR, 'run_processor.sh')
         self.assertTrue(os.access(run_sh, os.X_OK))
+        mcf_util_path = os.path.normpath(
+            os.path.join(_SCRIPT_DIR, '..', '..', '..', 'tools',
+                         'statvar_importer', 'mcf_file_util.py'))
+        self.assertTrue(os.path.exists(mcf_util_path))
 
     def test_stage_matches_test_data_fixture(self):
         test_data_dir = os.path.join(_SCRIPT_DIR, 'test_data')
