@@ -531,7 +531,14 @@ class DownloadTest(unittest.TestCase):
             resp.json.return_value = mock_json[url]
             return resp
 
-        table_data = {('ACEH', '2022'): {'Jumlah Guru MTs (Negeri)': '9999',}}
+        table_data = {
+            ('ACEH', '2022'): {
+                'Jumlah Guru MTs (Negeri)': '9999',
+            },
+            ('INDONESIA', '2022'): {
+                'Jumlah Guru MTs (Negeri)': '9999',
+            },
+        }
         with mock.patch.object(download.requests, 'get', side_effect=_mock_get):
             missing = download.fetch_simdasi_school_tables(
                 api_key=api_key,
@@ -558,7 +565,11 @@ class DownloadTest(unittest.TestCase):
                             ('ACEH', '2022'): {
                                 'Jumlah Sekolah MTs (Negeri)': '109',
                                 'Jumlah Guru MTs (Negeri)': '4478',
-                            }
+                            },
+                            ('INDONESIA', '2022'): {
+                                'Jumlah Sekolah MTs (Negeri)': '109',
+                                'Jumlah Guru MTs (Negeri)': '4478',
+                            },
                         },
                 ):
                     download.fetch_yearbook_school_tables_fallback(
@@ -620,14 +631,24 @@ class DownloadTest(unittest.TestCase):
                                 'nama_variabel': 'Jumlah Sekolah SD (Negeri)'
                             },
                         },
-                        'data': [{
-                            'label_raw': 'Aceh',
-                            'variables': {
-                                'c1': {
-                                    'value_raw': '3.336'
-                                }
+                        'data': [
+                            {
+                                'label_raw': 'Aceh',
+                                'variables': {
+                                    'c1': {
+                                        'value_raw': '3.336'
+                                    }
+                                },
                             },
-                        }],
+                            {
+                                'label_raw': 'Indonesia',
+                                'variables': {
+                                    'c1': {
+                                        'value_raw': '3.336'
+                                    }
+                                },
+                            },
+                        ],
                     },
                 ],
             },
@@ -643,14 +664,24 @@ class DownloadTest(unittest.TestCase):
                                 'nama_variabel': 'Jumlah Sekolah SD (Negeri)'
                             },
                         },
-                        'data': [{
-                            'label_raw': 'Aceh',
-                            'variables': {
-                                'c1': {
-                                    'value_raw': '3.300'
-                                }
+                        'data': [
+                            {
+                                'label_raw': 'Aceh',
+                                'variables': {
+                                    'c1': {
+                                        'value_raw': '3.300'
+                                    }
+                                },
                             },
-                        }],
+                            {
+                                'label_raw': 'Indonesia',
+                                'variables': {
+                                    'c1': {
+                                        'value_raw': '3.300'
+                                    }
+                                },
+                            },
+                        ],
                     },
                 ],
             },
@@ -943,6 +974,530 @@ class DownloadTest(unittest.TestCase):
         self.assertIn('ACEH', valid_places)
         self.assertIn('DI YOGYAKARTA', valid_places)
         self.assertIn('PAPUA BARAT DAYA', valid_places)
+
+    def test_find_simdasi_table_year_issue(self):
+        # Clean table-year passes both additive and provincial-sum checks.
+        clean = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '66',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '66',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+        }
+        self.assertIsNone(
+            download._find_simdasi_table_year_issue(clean, '2020', 'SMK'))
+
+        # Public + Private != Total (e.g. BPS SMK 2020 duplicating Total into Private).
+        bad_additive = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '217',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+        }
+        self.assertIn(
+            'mismatch',
+            download._find_simdasi_table_year_issue(bad_additive, '2020', 'SMK')
+            or '',
+        )
+
+        # National-only row with missing provinces (e.g. BPS SD/SMP/SMA/SMK 2019).
+        national_only = {
+            ('INDONESIA', '2019'): {
+                'Jumlah Sekolah SD (Negeri)': '131879',
+            },
+        }
+        self.assertIn(
+            'provincial sum',
+            download._find_simdasi_table_year_issue(national_only, '2019', 'SD')
+            or '',
+        )
+
+        # Provincial sum within 1% passes; deviation above 1% is flagged (e.g. 2017 madrasah).
+        minor_diff = {
+            ('ACEH', '2018'): {
+                'Jumlah Sekolah Raudatul Athfal': '995',
+            },
+            ('INDONESIA', '2018'): {
+                'Jumlah Sekolah Raudatul Athfal': '1000',
+            },
+        }
+        self.assertIsNone(
+            download._find_simdasi_table_year_issue(minor_diff, '2018', 'RA'))
+        major_diff = {
+            ('ACEH', '2017'): {
+                'Jumlah Sekolah Raudatul Athfal': '950',
+            },
+            ('INDONESIA', '2017'): {
+                'Jumlah Sekolah Raudatul Athfal': '1000',
+            },
+        }
+        self.assertIn(
+            'provincial sum',
+            download._find_simdasi_table_year_issue(major_diff, '2017', 'RA') or
+            '',
+        )
+
+        # Non-integer counts return an issue instead of raising ValueError.
+        bad_non_int_triple = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151.5',
+                'Jumlah Sekolah SMK (Swasta)': '66',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+        }
+        self.assertIn(
+            'non-integer',
+            download._find_simdasi_table_year_issue(bad_non_int_triple, '2020',
+                                                    'SMK') or '',
+        )
+        bad_non_int_nat = {
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '100²',
+            },
+        }
+        self.assertIn(
+            'non-integer',
+            download._find_simdasi_table_year_issue(bad_non_int_nat, '2020',
+                                                    'RA') or '',
+        )
+        bad_non_int_prov = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '-5',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '100',
+            },
+        }
+        self.assertIn(
+            'non-integer',
+            download._find_simdasi_table_year_issue(bad_non_int_prov, '2020',
+                                                    'RA') or '',
+        )
+
+    def test_fetch_simdasi_queues_interior_gap_and_national_only_year(self):
+        api_key = 'test_key'
+        table_id = 'MU90V01YZ0RxenhmbFdsU21iUHh2Zz09'
+        url_2017 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2017/id_tabel/{table_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        url_2019 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2019/id_tabel/{table_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        kolom = {'c1': {'nama_variabel': 'Jumlah Sekolah SMK (Negeri)'}}
+        mock_responses = {
+            url_2019: {
+                'status':
+                    'OK',
+                'data': [{}, {
+                    'list_tahun_data': [2017, 2019],
+                    'kolom':
+                        kolom,
+                    'data': [
+                        {
+                            'label_raw': 'Aceh',
+                            'variables': []
+                        },
+                        {
+                            'label_raw': 'Indonesia',
+                            'variables': {
+                                'c1': {
+                                    'value_raw': '3622'
+                                }
+                            }
+                        },
+                    ],
+                }],
+            },
+            url_2017: {
+                'status':
+                    'OK',
+                'data': [{}, {
+                    'list_tahun_data': [2017, 2019],
+                    'kolom':
+                        kolom,
+                    'data': [
+                        {
+                            'label_raw': 'Aceh',
+                            'variables': {
+                                'c1': {
+                                    'value_raw': '145'
+                                }
+                            }
+                        },
+                        {
+                            'label_raw': 'Indonesia',
+                            'variables': {
+                                'c1': {
+                                    'value_raw': '145'
+                                }
+                            }
+                        },
+                    ],
+                }],
+            },
+        }
+        table_data = {}
+        with mock.patch.object(download.requests,
+                               'get',
+                               side_effect=_make_mock_get(mock_responses)):
+            missing = download.fetch_simdasi_school_tables(
+                api_key=api_key,
+                table_data=table_data,
+                tables=(('SMK', table_id),),
+                max_seed_year=2019,
+                min_seed_year=2019,
+            )
+        self.assertEqual(missing, {'SMK': {'2018', '2019'}})
+
+    def test_fallback_replaces_inconsistent_simdasi_only_when_pdf_is_valid(
+        self,):
+        table_data = {
+            ('ACEH', '2020'): {
+                'Literacy Rate (Total)': '98.0',
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '217',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '217',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+            ('STALE_PROV', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '9',
+            },
+            ('ACEH', '2021'): {
+                'Jumlah Sekolah SMK (Swasta)': '70',
+            },
+        }
+        valid_pdf = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '66',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+                'Jumlah Sekolah SMK (Swasta)': '66',
+                'Jumlah Sekolah SMK (Negeri+Swasta)': '217',
+            },
+            # Clean unflagged year from the same PDF must not overwrite live SIMDASI.
+            ('ACEH', '2021'): {
+                'Jumlah Sekolah SMK (Swasta)': '999',
+            },
+        }
+        pub_view = {
+            'status': 'OK',
+            'data': {
+                'pdf': 'https://example.org/p.pdf'
+            }
+        }
+        with mock.patch.object(download,
+                               'fetch_yearbook_publications',
+                               return_value=[(2022, 'pub2022')]), \
+             mock.patch.object(download, 'request_bps_json',
+                               return_value=pub_view), \
+             mock.patch.object(download, 'request_bps_bytes',
+                               return_value=b'%PDF'):
+            # Invalid/empty PDF leaves existing SIMDASI rows intact.
+            with mock.patch.object(download,
+                                   'extract_yearbook_pdf_tables',
+                                   return_value={}):
+                download.fetch_yearbook_school_tables_fallback(
+                    domain='0000',
+                    api_key='test_key',
+                    missing_by_code={'SMK': {'2020'}},
+                    table_data=table_data,
+                )
+            self.assertEqual(
+                table_data[('ACEH', '2020')]['Jumlah Sekolah SMK (Swasta)'],
+                '217')
+
+            # Valid PDF replaces inconsistent 2020 SMK rows, prunes empty stale row,
+            # and preserves unrelated literacy column and unflagged 2021 data.
+            with mock.patch.object(download,
+                                   'extract_yearbook_pdf_tables',
+                                   return_value=valid_pdf):
+                download.fetch_yearbook_school_tables_fallback(
+                    domain='0000',
+                    api_key='test_key',
+                    missing_by_code={'SMK': {'2020'}},
+                    table_data=table_data,
+                )
+        self.assertEqual(
+            table_data[('ACEH', '2020')]['Jumlah Sekolah SMK (Swasta)'], '66')
+        self.assertEqual(table_data[('ACEH', '2020')]['Literacy Rate (Total)'],
+                         '98.0')
+        self.assertNotIn(('STALE_PROV', '2020'), table_data)
+        self.assertEqual(
+            table_data[('ACEH', '2021')]['Jumlah Sekolah SMK (Swasta)'], '70')
+
+    def test_find_simdasi_table_year_issue_flags_missing_indonesia_row(self):
+        missing_row = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '50',
+            },
+        }
+        self.assertIn(
+            'missing INDONESIA',
+            download._find_simdasi_table_year_issue(missing_row, '2020', 'RA')
+            or '',
+        )
+        missing_col_total = {
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '50',
+                'Jumlah Guru Raudatul Athfal': '200',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah Raudatul Athfal': '50',
+            },
+        }
+        self.assertIn(
+            'missing INDONESIA',
+            download._find_simdasi_table_year_issue(missing_col_total, '2020',
+                                                    'RA') or '',
+        )
+
+    def test_fallback_skips_invalid_pdf_and_does_not_mutate_unflagged_or_partial(
+        self,):
+        table_data = {
+            # National-only partial 2019 row (should stay untouched if PDF fails check).
+            ('INDONESIA', '2019'): {
+                'Jumlah Sekolah SMK (Negeri)': '3622',
+            },
+            # Unflagged clean 2021 row with an intentionally absent Private cell.
+            ('ACEH', '2021'): {
+                'Jumlah Sekolah SMK (Negeri)': '150',
+            },
+            ('INDONESIA', '2021'): {
+                'Jumlah Sekolah SMK (Negeri)': '150',
+            },
+        }
+        pdf_data = {
+            # Empty/omitted 2018 year whose PDF extraction is inconsistent.
+            ('ACEH', '2018'): {
+                'Jumlah Sekolah SMK (Negeri)': '100',
+            },
+            ('INDONESIA', '2018'): {
+                'Jumlah Sekolah SMK (Negeri)': '500',
+            },
+            # Rejected replacement for partial 2019 row (sum mismatch vs INDONESIA).
+            ('ACEH', '2019'): {
+                'Jumlah Sekolah SMK (Negeri)': '100',
+            },
+            ('INDONESIA', '2019'): {
+                'Jumlah Sekolah SMK (Negeri)': '3622',
+            },
+            # Valid 2020 flagged gap.
+            ('ACEH', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+            },
+            ('INDONESIA', '2020'): {
+                'Jumlah Sekolah SMK (Negeri)': '151',
+            },
+            # Unflagged 2021 empty cell must not be filled from PDF.
+            ('ACEH', '2021'): {
+                'Jumlah Sekolah SMK (Negeri)': '150',
+                'Jumlah Sekolah SMK (Swasta)': '999',
+            },
+        }
+        pub_view = {
+            'status': 'OK',
+            'data': {
+                'pdf': 'https://example.org/p.pdf',
+            },
+        }
+        with mock.patch.object(
+                download,
+                'fetch_yearbook_publications',
+                return_value=[(2020, 'p2020'), (2022, 'p2022')],
+        ), mock.patch.object(
+                download,
+                'request_bps_json',
+                return_value=pub_view,
+        ), mock.patch.object(
+                download,
+                'request_bps_bytes',
+                return_value=b'%PDF',
+        ), mock.patch.object(
+                download,
+                'extract_yearbook_pdf_tables',
+                return_value=pdf_data,
+        ):
+            download.fetch_yearbook_school_tables_fallback(
+                domain='0000',
+                api_key='test_key',
+                missing_by_code={'SMK': {'2018', '2019', '2020'}},
+                table_data=table_data,
+            )
+        # Invalid empty-year PDF (2018) was rejected completely.
+        self.assertNotIn(('ACEH', '2018'), table_data)
+        self.assertNotIn(('INDONESIA', '2018'), table_data)
+        # Invalid replacement PDF (2019) did not leak provincial rows into partial SIMDASI year.
+        self.assertNotIn(('ACEH', '2019'), table_data)
+        self.assertEqual(
+            table_data[('INDONESIA', '2019')]['Jumlah Sekolah SMK (Negeri)'],
+            '3622',
+        )
+        # Valid flagged year (2020) was merged.
+        self.assertEqual(
+            table_data[('ACEH', '2020')]['Jumlah Sekolah SMK (Negeri)'],
+            '151',
+        )
+        # Unflagged live year (2021) did not have its absent Private cell backfilled.
+        self.assertNotIn('Jumlah Sekolah SMK (Swasta)',
+                         table_data[('ACEH', '2021')])
+
+    def test_unsupported_univ_table_logs_warnings_without_fetching_pdfs(self):
+        api_key = 'test_key'
+        univ_id = 'cmdTdG5vU0IwKzBFR20rQnpuZEYzdz09'
+        url_2020 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2020/id_tabel/{univ_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        col = download.TABLE_CODE_TO_COLUMNS['Univ'][0]
+        mock_responses = {
+            url_2020: {
+                'status':
+                    'OK',
+                'data': [{}, {
+                    'list_tahun_data': [2020],
+                    'kolom': {
+                        'c1': {
+                            'nama_variabel': col,
+                        },
+                    },
+                    'data': [{
+                        'label_raw': 'Indonesia',
+                        'variables': {
+                            'c1': {
+                                'value_raw': '100',
+                            },
+                        },
+                    }],
+                }],
+            },
+        }
+        table_data = {}
+        with mock.patch.object(
+                download.requests,
+                'get',
+                side_effect=_make_mock_get(mock_responses),
+        ), self.assertLogs(level='WARNING') as fetch_logs:
+            missing = download.fetch_simdasi_school_tables(
+                api_key=api_key,
+                table_data=table_data,
+                tables=(('Univ', univ_id),),
+                max_seed_year=2020,
+                min_seed_year=2020,
+            )
+        self.assertEqual(missing, {'Univ': {'2020'}})
+        self.assertTrue(
+            any('no yearbook PDF fallback configured' in msg
+                for msg in fetch_logs.output))
+
+        with mock.patch.object(
+                download,
+                'fetch_yearbook_publications',
+        ) as mock_pubs, self.assertLogs(level='WARNING') as fb_logs:
+            download.fetch_yearbook_school_tables_fallback(
+                domain='0000',
+                api_key=api_key,
+                missing_by_code=missing,
+                table_data=table_data,
+            )
+        mock_pubs.assert_not_called()
+        self.assertTrue(any('Univ' in msg for msg in fb_logs.output))
+
+    def test_fetch_simdasi_retries_transient_non_ok_year(self):
+        api_key = 'test_key'
+        table_id = 'UE1YYmk0TnR5TnoycHlYbzNnbkFIZz09'
+        url_2025 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2025/id_tabel/{table_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        url_2024 = (
+            'https://webapi.bps.go.id/v1/api/interoperabilitas/datasource/'
+            f'simdasi/id/25/tahun/2024/id_tabel/{table_id}/'
+            f'wilayah/0000000/key/{api_key}/')
+        kolom = {'c1': {'nama_variabel': 'Jumlah Sekolah MA (Negeri)'}}
+        ok_rows = [
+            {
+                'label_raw': 'Aceh',
+                'variables': {
+                    'c1': {
+                        'value_raw': '10'
+                    }
+                }
+            },
+            {
+                'label_raw': 'Indonesia',
+                'variables': {
+                    'c1': {
+                        'value_raw': '10'
+                    }
+                }
+            },
+        ]
+        calls_2024 = {'count': 0}
+
+        def _mock_get(url, timeout=30):
+            del timeout
+            resp = mock.MagicMock(ok=True, status_code=200)
+            if url == url_2025:
+                resp.json.return_value = {
+                    'status':
+                        'OK',
+                    'data': [{}, {
+                        'list_tahun_data': [2024, 2025],
+                        'kolom': kolom,
+                        'data': ok_rows,
+                    }],
+                }
+            elif url == url_2024:
+                calls_2024['count'] += 1
+                if calls_2024['count'] == 1:
+                    resp.json.return_value = {
+                        'status': 'list-not-available',
+                        'data': '',
+                    }
+                else:
+                    resp.json.return_value = {
+                        'status':
+                            'OK',
+                        'data': [{}, {
+                            'list_tahun_data': [2024, 2025],
+                            'kolom': kolom,
+                            'data': ok_rows,
+                        }],
+                    }
+            else:
+                raise AssertionError(f'Unexpected URL: {url}')
+            return resp
+
+        table_data = {}
+        with mock.patch.object(download.requests, 'get', side_effect=_mock_get):
+            missing = download.fetch_simdasi_school_tables(
+                api_key=api_key,
+                table_data=table_data,
+                tables=(('MA', table_id),),
+                max_seed_year=2025,
+                min_seed_year=2025,
+                year_retries=2,
+                year_retry_secs=0.0,
+            )
+        self.assertEqual(calls_2024['count'], 2)
+        self.assertEqual(missing, {})
+        self.assertEqual(
+            table_data[('ACEH', '2024')]['Jumlah Sekolah MA (Negeri)'], '10')
 
 
 if __name__ == '__main__':
