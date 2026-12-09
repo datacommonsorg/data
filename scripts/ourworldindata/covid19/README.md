@@ -1,5 +1,7 @@
 # Importing OurWorldInData Covid19 Data
 
+> **[Archived]**: This import is no longer refreshed because the upstream repository (`owid/covid-19-data`) stopped publishing updates after 2024-08-19 (COVID-19 testing updates ceased after 2022-06-23). Historical data (`2020-01-01` through `2023-04-11`) remains live in Data Commons. Archived source files and metadata snapshots are available in the [public archive](https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/scripts/ourworldindata/covid19/OWID_COVID19/2026_12_02/source_files).
+
 This directory imports [OurWorldInData Covid19 Data](https://github.com/owid/covid-19-data/tree/master/public/data)
 into Data Commons. 
 
