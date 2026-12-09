@@ -9,6 +9,7 @@ from typing import Optional
 import zipfile
 
 from bs4 import BeautifulSoup
+import openpyxl
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -26,12 +27,44 @@ COUNTY_OUTPUT_DIR = os.path.join(OUTPUT_DIR, _COUNTY_SUBFOLDER)
 _BASE_URL = "https://gaftp.epa.gov/air/nei"
 _START_YEAR = 2008
 _CYCLE_YEARS = 3
-_LAST_KNOWN_HISTORICAL_YEAR = 2020
+_TIER_SUMMARIES_LAST_YEAR = 2020
+_LAST_KNOWN_HISTORICAL_YEAR = 2023
 _REQUIRED_HISTORICAL_YEARS = tuple(
     range(_START_YEAR, _LAST_KNOWN_HISTORICAL_YEAR + 1, _CYCLE_YEARS))
 _CURRENT_YEAR = datetime.datetime.now().year
 _RETRY_STATUS_FORCELIST = (429, 500, 502, 503, 504)
 _DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+
+# Matches tier1 summaries (including prefixed names like 2011neiv2_tier1_summary.zip)
+_TIER_SUMMARY_PATTERN = re.compile(r".*tier1_summary.*?\.(zip|accdb|mdb)$",
+                                   re.IGNORECASE)
+# Matches data_summaries regional tier archives (e.g. 2023NEI_Tiers_CAPs_EC_OC.zip).
+# Regional StCty CTY_TIER1 sheets already include tribal Tier 1 rows with 88xxx
+# FIPS codes, so the standalone tribal_tier1 workbook is not merged again.
+_DATA_SUMMARY_TIERS_PATTERN = re.compile(r".*tiers_caps.*?\.zip$",
+                                         re.IGNORECASE)
+_STCTY_XLSX_PATTERN = re.compile(r".*stcty.*\.xlsx$", re.IGNORECASE)
+_EMISSIONS_COL_PATTERN = re.compile(r"nei\s+emissions$", re.IGNORECASE)
+_CTY_TIER1_SHEET = "CTY_TIER1"
+_REQUIRED_CTY_TIER1_COLS = (
+    "fips code",
+    "tier 1 description",
+    "pollutant",
+    "unit of measure",
+)
+_TARGET_POLLUTANTS = frozenset(
+    {"CO", "NH3", "NOX", "PM10-PRI", "PM25-PRI", "SO2", "VOC"})
+_NORMALIZED_CSV_HEADER = [
+    "year",
+    "state_and_county_fips_code",
+    "tribal_name",
+    "county_name",
+    "tier1",
+    "tier1name",
+    "pollutant_cd",
+    "description",
+    "total_emissions",
+]
 
 
 def check_and_create_dir(dir_path: str):
@@ -65,36 +98,70 @@ def create_http_session() -> requests.Session:
     return session
 
 
-def resolve_file_url(year: int, session: Optional[requests.Session] = None):
-    """Scrapes the EPA directory listing for NEI tier summary files."""
-    dir_url = f"{_BASE_URL}/{year}/tier_summaries/"
+def _fetch_directory_html(
+    dir_url: str,
+    http_session: requests.Session,
+    allow_404: bool,
+) -> Optional[str]:
+    """Fetches an EPA directory HTML listing, optionally allowing HTTP 404."""
     headers = {"User-Agent": _DEFAULT_USER_AGENT}
+    try:
+        resp = http_session.get(dir_url, headers=headers, timeout=20)
+    except requests.RequestException as e:
+        logging.error(f"Network error accessing {dir_url}: {e}")
+        raise
+
+    if resp.status_code == 404 and allow_404:
+        logging.info(f"Directory {dir_url} returned HTTP 404.")
+        return None
+
+    if resp.status_code != 200:
+        logging.error(
+            f"Could not open directory {dir_url} (HTTP status: {resp.status_code})"
+        )
+        resp.raise_for_status()
+        raise requests.HTTPError(
+            f"Unexpected HTTP status {resp.status_code} for {dir_url}",
+            response=resp,
+        )
+    return resp.text
+
+
+def resolve_file_url(year: int, session: Optional[requests.Session] = None):
+    """Scrapes the EPA directory listing for NEI tier summary files.
+
+    Checks ``<year>/tier_summaries/`` first. For cycles after 2020 where
+    ``tier_summaries/`` returns HTTP 404, falls back to
+    ``<year>/data_summaries/``.
+    """
+    tier_dir_url = f"{_BASE_URL}/{year}/tier_summaries/"
+    data_dir_url = f"{_BASE_URL}/{year}/data_summaries/"
     owns_session = session is None
     http_session = create_http_session() if owns_session else session
 
     try:
-        try:
-            resp = http_session.get(dir_url, headers=headers, timeout=20)
-        except requests.RequestException as e:
-            logging.error(f"Network error accessing {dir_url}: {e}")
-            raise
-
-        if resp.status_code == 404 and year > _LAST_KNOWN_HISTORICAL_YEAR:
-            logging.info(
-                f"Directory {dir_url} returned HTTP 404 for cycle > "
-                f"{_LAST_KNOWN_HISTORICAL_YEAR}; cycle not yet published.")
-            return None, None
-
-        if resp.status_code != 200:
-            logging.error(
-                f"Could not open directory {dir_url} (HTTP status: {resp.status_code})"
+        html_text = _fetch_directory_html(
+            tier_dir_url,
+            http_session,
+            allow_404=year > _TIER_SUMMARIES_LAST_YEAR,
+        )
+        if html_text is not None:
+            dir_url = tier_dir_url
+            pattern = _TIER_SUMMARY_PATTERN
+        else:
+            html_text = _fetch_directory_html(
+                data_dir_url,
+                http_session,
+                allow_404=year > _LAST_KNOWN_HISTORICAL_YEAR,
             )
-            resp.raise_for_status()
-            raise requests.HTTPError(
-                f"Unexpected HTTP status {resp.status_code} for {dir_url}",
-                response=resp,
-            )
-        html_text = resp.text
+            if html_text is None:
+                logging.info(
+                    f"Neither {tier_dir_url} nor {data_dir_url} exists for "
+                    f"cycle > {_LAST_KNOWN_HISTORICAL_YEAR}; cycle not yet "
+                    "published.")
+                return None, None
+            dir_url = data_dir_url
+            pattern = _DATA_SUMMARY_TIERS_PATTERN
     finally:
         if owns_session:
             http_session.close()
@@ -102,9 +169,6 @@ def resolve_file_url(year: int, session: Optional[requests.Session] = None):
     soup = BeautifulSoup(html_text, "html.parser")
     all_files = []
     candidates = []
-
-    # Matches tier1 summaries (including prefixed names like 2011neiv2_tier1_summary.zip)
-    pattern = re.compile(r".*tier1_summary.*?\.(zip|accdb|mdb)$", re.IGNORECASE)
 
     for link in soup.find_all("a", href=True):
         raw_href = link["href"].split("?")[0].strip("/")
@@ -118,8 +182,9 @@ def resolve_file_url(year: int, session: Optional[requests.Session] = None):
         logging.warning(f"No matching tier summary found in {dir_url}")
         # Log available archive files to debug naming conventions
         sample_files = [
-            f for f in all_files if any(
-                ext in f.lower() for ext in [".zip", ".accdb", ".mdb", ".csv"])
+            f for f in all_files
+            if any(ext in f.lower()
+                   for ext in [".zip", ".accdb", ".mdb", ".csv", ".xlsx"])
         ]
         if sample_files:
             logging.info(
@@ -283,6 +348,151 @@ def export_db_to_csv(db_path: str, year: int):
                     pass
 
 
+def _cell_str(row: tuple, idx: Optional[int]) -> str:
+    if idx is None or idx >= len(row) or row[idx] is None:
+        return ""
+    return str(row[idx]).strip()
+
+
+def export_tiers_zip_to_csv(zip_path: str, year: int) -> None:
+    """Exports regional StCty CTY_TIER1 Excel sheets from a data_summaries zip."""
+    stem = os.path.splitext(os.path.basename(zip_path))[0]
+    parent_dir = os.path.dirname(zip_path)
+    csv_filename = f"{stem}_county_tier1.csv"
+    out_file = os.path.join(parent_dir, csv_filename)
+    county_out_file = os.path.join(COUNTY_OUTPUT_DIR, csv_filename)
+
+    if os.path.exists(out_file):
+        logging.info(f"CSV already exists: {out_file}. Skipping.")
+        return
+    if os.path.exists(county_out_file):
+        logging.info(f"County CSV already exists: {county_out_file}. Skipping.")
+        return
+
+    temp_csv_path = out_file + ".tmp"
+    temp_xlsx_path = out_file + ".tmp.xlsx"
+    rows_written = 0
+    try:
+        with zipfile.ZipFile(zip_path, "r") as archive:
+            stcty_members = sorted(
+                (info for info in archive.infolist() if not info.is_dir() and
+                 not os.path.basename(info.filename).startswith((".", "~$")) and
+                 _STCTY_XLSX_PATTERN.match(os.path.basename(info.filename))),
+                key=lambda info: info.filename,
+            )
+            if not stcty_members:
+                raise RuntimeError(
+                    f"No regional StCty .xlsx workbooks found in {zip_path}")
+
+            with open(temp_csv_path, "w", newline="",
+                      encoding="utf-8") as f_out:
+                writer = csv.writer(f_out)
+                writer.writerow(_NORMALIZED_CSV_HEADER)
+
+                for file_info in stcty_members:
+                    member_name = os.path.basename(file_info.filename)
+                    logging.info(
+                        f"Exporting '{_CTY_TIER1_SHEET}' from {member_name} "
+                        f"(year={year})")
+                    with archive.open(file_info) as source, open(
+                            temp_xlsx_path, "wb") as dest:
+                        shutil.copyfileobj(source, dest)
+
+                    wb = openpyxl.load_workbook(temp_xlsx_path,
+                                                read_only=True,
+                                                data_only=True)
+                    try:
+                        if _CTY_TIER1_SHEET not in wb.sheetnames:
+                            raise RuntimeError(
+                                f"Sheet '{_CTY_TIER1_SHEET}' not found in "
+                                f"{member_name} within {zip_path}")
+                        rows = wb[_CTY_TIER1_SHEET].iter_rows(values_only=True)
+                        header = next(rows, None)
+                        if not header:
+                            raise RuntimeError(
+                                f"Sheet '{_CTY_TIER1_SHEET}' is empty in "
+                                f"{member_name} within {zip_path}")
+
+                        header_map = {
+                            str(col).strip().lower(): idx
+                            for idx, col in enumerate(header)
+                            if col is not None
+                        }
+                        missing_cols = [
+                            col for col in _REQUIRED_CTY_TIER1_COLS
+                            if col not in header_map
+                        ]
+                        emissions_cols = [
+                            idx for name, idx in header_map.items()
+                            if _EMISSIONS_COL_PATTERN.search(name)
+                        ]
+                        if missing_cols or len(emissions_cols) != 1:
+                            raise RuntimeError(
+                                f"Unexpected header in {member_name} "
+                                f"'{_CTY_TIER1_SHEET}': missing={missing_cols}, "
+                                f"emissions_col_matches={len(emissions_cols)}")
+
+                        fips_idx = header_map["fips code"]
+                        tribe_idx = header_map.get("tribal name")
+                        county_idx = header_map.get("county")
+                        tier1_idx = header_map.get("tier 1")
+                        tier1_desc_idx = header_map["tier 1 description"]
+                        pollutant_idx = header_map["pollutant"]
+                        pollutant_desc_idx = header_map.get(
+                            "pollutant description")
+                        unit_idx = header_map["unit of measure"]
+                        emissions_idx = emissions_cols[0]
+
+                        for row in rows:
+                            pollutant = _cell_str(row, pollutant_idx).upper()
+                            if pollutant not in _TARGET_POLLUTANTS:
+                                continue
+                            unit = _cell_str(row, unit_idx).upper()
+                            if unit != "TON":
+                                logging.warning(
+                                    f"Skipping {pollutant} row with unexpected "
+                                    f"unit '{unit}' in {member_name} "
+                                    f"(year={year}).")
+                                continue
+                            fips = _cell_str(row, fips_idx)
+                            if fips.isdigit():
+                                fips = fips.zfill(5)
+                            tribal_name = _cell_str(row, tribe_idx)
+                            tier1name = _cell_str(row, tier1_desc_idx)
+                            emissions = _cell_str(row, emissions_idx)
+                            if (not fips and not tribal_name) or (
+                                    not tier1name) or not emissions:
+                                continue
+                            writer.writerow([
+                                year,
+                                fips,
+                                tribal_name,
+                                _cell_str(row, county_idx),
+                                _cell_str(row, tier1_idx),
+                                tier1name,
+                                pollutant,
+                                _cell_str(row, pollutant_desc_idx),
+                                emissions,
+                            ])
+                            rows_written += 1
+                    finally:
+                        wb.close()
+                        if os.path.exists(temp_xlsx_path):
+                            os.remove(temp_xlsx_path)
+
+        if rows_written == 0:
+            raise RuntimeError(
+                f"No target Tier 1 emission rows exported from {zip_path}")
+        os.replace(temp_csv_path, out_file)
+    finally:
+        for path in (temp_xlsx_path, temp_csv_path):
+            if os.path.exists(path):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+
+
 def verify_historical_county_csvs(
     county_output_dir: str,
     required_years: tuple[int, ...] = _REQUIRED_HISTORICAL_YEARS,
@@ -350,18 +560,18 @@ def main():
                         os.remove(local_file)
                     raise
 
-            # 2. Extract or Identify DB files
-            db_files_to_process = []
+            # 2. Extract and export to CSV
             if local_file.lower().endswith(".zip"):
                 db_files_to_process = extract_databases_from_zip(local_file)
+                if db_files_to_process:
+                    for db_file in db_files_to_process:
+                        export_db_to_csv(db_file, year)
+                else:
+                    export_tiers_zip_to_csv(local_file, year)
             elif local_file.lower().endswith((".accdb", ".mdb")):
-                db_files_to_process = [local_file]
+                export_db_to_csv(local_file, year)
 
-            # 3. Export to CSV
-            for db_file in db_files_to_process:
-                export_db_to_csv(db_file, year)
-
-    # 4. Move all county CSV files to county_input_file subfolder
+    # 3. Move all county CSV files to county_input_file subfolder
     check_and_create_dir(COUNTY_OUTPUT_DIR)
     for fname in os.listdir(OUTPUT_DIR):
         src_path = os.path.join(OUTPUT_DIR, fname)
@@ -371,7 +581,7 @@ def main():
             logging.info(f"Moving county CSV: {fname} -> {dest_path}")
             shutil.move(src_path, dest_path)
 
-    # 5. Ensure all historical cycles (2008-2020) produced county CSVs
+    # 4. Ensure all required historical cycles produced county CSVs
     verify_historical_county_csvs(COUNTY_OUTPUT_DIR)
 
 
