@@ -39,15 +39,10 @@ import subprocess
 import tempfile
 from typing import Dict, List, Optional, Tuple
 
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MPI_2023_PDF_URL = ("https://www.niti.gov.in/sites/default/files/2023-08/"
-                    "India-National-Multidimentional-Poverty-Index-2023.pdf")
 MPI_2023_PDF_FILENAME = "India-National-Multidimentional-Poverty-Index-2023.pdf"
+DEFAULT_PDF_PATH = os.path.join(SCRIPT_DIR, "raw_data", MPI_2023_PDF_FILENAME)
 PDFTOTEXT_TIMEOUT_SECS = 60
 
 CSV_HEADER = [
@@ -118,67 +113,6 @@ class MpiRow:
     dcid: str
     nfhs4_2016: str
     nfhs5_2021: str
-
-
-def _create_http_session() -> requests.Session:
-    """Builds a requests Session with bounded retries for transient errors."""
-    session = requests.Session()
-    retry = Retry(
-        total=3,
-        backoff_factor=1.0,
-        status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=frozenset(["GET", "HEAD"]),
-    )
-    adapter = HTTPAdapter(max_retries=retry)
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
-    return session
-
-
-def _atomic_write_bytes(dest_path: str, payload: bytes) -> None:
-    dest_dir = os.path.dirname(os.path.abspath(dest_path))
-    os.makedirs(dest_dir, exist_ok=True)
-    fd, tmp_path = tempfile.mkstemp(dir=dest_dir,
-                                    prefix=".tmp_",
-                                    suffix=".part")
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(payload)
-        os.chmod(tmp_path, 0o644)
-        os.replace(tmp_path, dest_path)
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.unlink(tmp_path)
-        raise
-
-
-def download_pdf(url: str,
-                 dest_path: str,
-                 session: Optional[requests.Session] = None) -> str:
-    """Downloads the upstream PDF with status and content validation."""
-    own_session = session is None
-    sess = _create_http_session() if own_session else session
-    try:
-        logging.info("Requesting GET %s", url)
-        response = sess.get(url, timeout=60)
-        logging.info(
-            "HTTP GET %s -> status=%s, content_type=%s, bytes=%d",
-            url,
-            response.status_code,
-            response.headers.get("Content-Type", ""),
-            len(response.content),
-        )
-        response.raise_for_status()
-        if not response.content.startswith(b"%PDF"):
-            raise ValueError(
-                f"Response from {url} did not start with %PDF magic bytes "
-                f"(got content-type={response.headers.get('Content-Type', '')!r})"
-            )
-        _atomic_write_bytes(dest_path, response.content)
-        return dest_path
-    finally:
-        if own_session:
-            sess.close()
 
 
 def _canonical_region_name(raw_name: str) -> str:
@@ -386,7 +320,7 @@ def remediate_all(
     return t1_count, t2_count, t3_count
 
 
-def main() -> None:
+def main(argv: Optional[List[str]] = None) -> None:
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -396,15 +330,9 @@ def main() -> None:
         help="Directory containing India_Poverty1.csv and India_Poverty2.csv.",
     )
     parser.add_argument(
-        "--raw_data_dir",
-        default=os.path.join(SCRIPT_DIR, "raw_data"),
-        help="Directory where downloaded upstream PDF is archived.",
-    )
-    parser.add_argument(
         "--pdf_path",
-        default=None,
-        help=
-        "Optional path to an already downloaded 2023 MPI Progress Review PDF.",
+        default=DEFAULT_PDF_PATH,
+        help="Path to the locally downloaded 2023 MPI Progress Review PDF.",
     )
     parser.add_argument(
         "--output_dir",
@@ -412,14 +340,16 @@ def main() -> None:
         help=
         "Directory where cleaned India_Poverty{1,2,3}.csv outputs are written.",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    pdf_path = args.pdf_path
-    if not pdf_path:
-        pdf_path = os.path.join(args.raw_data_dir, MPI_2023_PDF_FILENAME)
-        download_pdf(MPI_2023_PDF_URL, pdf_path)
+    if not os.path.isfile(args.pdf_path):
+        raise FileNotFoundError(
+            f"Input PDF not found: {args.pdf_path}. "
+            "Run download.py first or pass --pdf_path to an existing local PDF."
+        )
 
-    c1, c2, c3 = remediate_all(args.historical_dir, pdf_path, args.output_dir)
+    c1, c2, c3 = remediate_all(args.historical_dir, args.pdf_path,
+                               args.output_dir)
     logging.info(
         "Generated IndiaPoverty outputs: Table1=%d, Table2=%d, Table3=%d, Total=%d",
         c1,
