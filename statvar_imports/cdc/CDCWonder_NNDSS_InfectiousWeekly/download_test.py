@@ -373,17 +373,17 @@ class DownloadTest(unittest.TestCase):
                     7,
                     f"nndss_weekly_pvmap.csv:{lineno} has {len(row)} columns",
                 )
-                key = row[0]
+                key = row[0].lower()
                 self.assertNotIn(
                     key,
                     pvmap_rows,
-                    f"Duplicate PV map key {key!r} at line {lineno}",
+                    f"Duplicate PV map key {row[0]!r} at line {lineno}",
                 )
                 pvs = tuple(
                     (row[i], row[i + 1]) for i in range(1, 7, 2) if row[i])
                 pvmap_rows[key] = pvs
 
-        places_keys = set()
+        places_rows = {}
         with open(places_path, "r", encoding="utf-8", newline="") as f:
             reader = csv.reader(f)
             header = next(reader)
@@ -394,9 +394,15 @@ class DownloadTest(unittest.TestCase):
                     5,
                     f"nndss_weekly_places_pvmap.csv:{lineno} has {len(row)} cols",
                 )
-                key = row[0]
-                self.assertNotIn(key, places_keys)
-                places_keys.add(key)
+                key = row[0].lower()
+                self.assertNotIn(
+                    key,
+                    places_rows,
+                    f"Duplicate place PV map key {row[0]!r} at line {lineno}",
+                )
+                pvs = tuple(
+                    (row[i], row[i + 1]) for i in range(1, 5, 2) if row[i])
+                places_rows[key] = pvs
 
         expected_mappings = {
             "candida auris, clinical": (
@@ -452,14 +458,36 @@ class DownloadTest(unittest.TestCase):
                 "observationPeriod",
             ],
         )
-        for label in in_df["Label"].str.lower().unique():
-            self.assertIn(label, pvmap_rows)
-            self.assertNotIn("#ignore", dict(pvmap_rows[label]))
-        for area in in_df["Reporting Area"].str.lower().unique():
-            self.assertIn(area, places_keys)
-        self.assertIn(
+        for idx, (in_row, out_row) in enumerate(
+                zip(in_df.to_dict("records"), out_df.to_dict("records"))):
+            label = in_row["Label"].lower()
+            area = in_row["Reporting Area"].lower()
+            self.assertIn(label, pvmap_rows, f"Row {idx} label {label!r}")
+            self.assertNotIn("#ignore", dict(pvmap_rows[label]), label)
+            self.assertIn(area, places_rows, f"Row {idx} area {area!r}")
+            place_pvs = dict(places_rows[area])
+            self.assertNotIn("#ignore", place_pvs, area)
+            self.assertEqual(out_row["observationAbout"],
+                             place_pvs["observationAbout"], f"Row {idx}")
+            self.assertEqual(out_row["observationDate"],
+                             in_row["observationDate"], f"Row {idx}")
+            self.assertEqual(out_row["value"], in_row["Current week"],
+                             f"Row {idx}")
+            self.assertEqual(out_row["measurementMethod"],
+                             in_row["measurementMethod"], f"Row {idx}")
+            self.assertEqual(out_row["observationPeriod"], "P1W", f"Row {idx}")
+
+        expected_new_svs = {
+            "dcid:Count_MedicalConditionIncident_ConditionHepatitisA_ConfirmedCase",
+            "dcid:Count_MedicalConditionIncident_ConditionAcuteConditionOrHepatitisB_ConfirmedCase_USResident",
+            "dcid:Count_MedicalConditionIncident_ConditionAcuteConditionOrHepatitisB_ProbableCase_NonUSResident",
+            "dcid:Count_MedicalConditionIncident_ConditionPerinatalInfectionOrHepatitisB_ConfirmedCase",
+            "dcid:Count_MedicalConditionIncident_ConditionHepatitisCOrPerinatalInfection_ConfirmedCase_USResident",
             "dcid:Count_MedicalConditionIncident_ConditionCandidaAuris_Screening",
-            set(out_df["variableMeasured"]),
+        }
+        self.assertTrue(
+            expected_new_svs.issubset(set(out_df["variableMeasured"])),
+            expected_new_svs - set(out_df["variableMeasured"]),
         )
 
 
