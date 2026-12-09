@@ -32,10 +32,10 @@ noted otherwise.
 | `scripts` | List of strings; required by the normal executor path | Import-relative Python or shell script entries, including arguments, run sequentially to generate inputs. |
 | `import_inputs` | List of objects; required for normal data import | Mappings from input labels to import-relative paths, globs, or lists of them. Common, non-exhaustive labels include `cleaned_csv`, `template_mcf`, `node_mcf`, and `stat_var_mcf`; read every key present. |
 | `source_files` | Optional list of strings | Import-relative files or globs uploaded under the version's `source_files/` artifacts. These are not necessarily import-tool inputs. |
-| `cron_schedule` | Optional string | Repository-configured cron intent. It does not prove that a Scheduler job exists or uses this value. |
+| `cron_schedule` | Optional string | Repository-configured cron intent. It becomes the import's Airflow DAG schedule when the catalog is deployed. It does not prove that a DAG exists, is unpaused, or uses this value. |
 | `validation_config_file` | Optional string | Import-relative validation override merged with the executor's repository-level base validation configuration. |
-| `user_script_timeout` | Optional number | Overall Cloud Run scheduled-job timeout in seconds. It does not override script subprocess timeouts in the default Cloud Batch path. |
-| `resource_limits` | Optional object | Requested `cpu`, `memory`, and `disk` overrides. Effective fields depend on the configured executor type. |
+| `user_script_timeout` | Optional number | Not read from the import specification by the current in-repository executor. The script subprocess timeout is `ExecutorConfig.user_script_timeout`, set per import through `config_override`. |
+| `resource_limits` | Optional object | Requested Cloud Batch `cpu` (vCPUs), `memory` (GiB), and `disk` (GB) overrides, and an optional `machine` type. |
 | `config_override` | Optional object | Overrides of executor configuration fields for this import specification. Interpret individual keys using `ExecutorConfig`. |
 
 ## Generated files and upload intent
@@ -73,8 +73,8 @@ are applied through `config_override` when used as per-import overrides.
   imports.
 - Read referenced scripts and inputs only when the question requires their
   behavior. Do not rely on a helper-generated interpretation of their content.
-- Verify Scheduler, Workflow, Batch, artifact, or Spanner state with the
-  corresponding bounded operational reference before making live claims.
+- Verify Airflow, ET status, Batch, or artifact state with the corresponding
+  bounded operational reference before making live claims.
 
 ## Implementation evidence
 
@@ -84,7 +84,7 @@ are applied through `config_override` when used as per-import overrides.
   consumes scripts, import inputs, source files, and validation overrides.
 - [Import workflow](../../../../import-automation/workflow/import_automation_workflow.py)
   and [manifest catalog builder](../../../../import-automation/workflow/build_manifest_catalog.py)
-  consume cron schedules, timeout overrides, and resource limits.
+  consume cron schedules, `config_override`, and resource limits.
 - [Executor startup](../../../../import-automation/executor/main.py) applies
   `config_override` to `ExecutorConfig`.
 - [Import target handling](../../../../import-automation/executor/app/executor/import_target.py)
