@@ -66,7 +66,7 @@ def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
 
 
 def load_url_or_path(url_or_path: str):
-    """Returns a BytesIO buffer for HTTP/HTTPS URLs (with retries, WAF checks, and persistent cache) or the local path."""
+    """Returns a BytesIO buffer for HTTP/HTTPS URLs (live fetch with retries and WAF checks) or the local path."""
     global _LAST_FETCHED_URL
     if isinstance(url_or_path, str):
         if url_or_path.lower().startswith(('http://', 'https://')):

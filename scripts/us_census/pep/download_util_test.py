@@ -49,7 +49,7 @@ def _make_mock_response(
 
 
 class TestDownloadUtil(unittest.TestCase):
-    """Tests for shared PEP download politeness, WAF bypass, and persistent caching."""
+    """Tests for shared PEP download politeness, WAF bypass, and historic-URL filtering."""
 
     def test_create_retry_session_is_polite_and_single_layer(self):
         session = download_util.create_retry_session()
@@ -252,11 +252,10 @@ class TestDownloadUtil(unittest.TestCase):
         session.close()
 
     @mock.patch('us_census.pep.download_util.time.sleep')
-    def test_circuit_breaker_not_double_counted_on_final_waf_attempt(
+    def test_single_waf_url_does_not_trip_default_circuit_breaker(
             self, mock_sleep):
-        """A single failed URL with max_attempts=2 must increment consecutive_blocks only once."""
-        session = download_util.create_retry_session(
-            min_request_interval=0, max_attempts=2, circuit_breaker_threshold=3)
+        """A single WAF-blocked URL under default retries (4) must increment breaker once, not trip threshold (3)."""
+        session = download_util.create_retry_session(min_request_interval=0)
         session.head = mock.MagicMock(return_value=_make_mock_response(
             200, {'Content-Type': 'text/html'}))
 
@@ -264,8 +263,34 @@ class TestDownloadUtil(unittest.TestCase):
             download_util.head_with_html_retry(
                 session,
                 'https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/test.csv',
-                max_attempts=2)
+            )
 
+        self.assertEqual(session.head.call_count,
+                         download_util.DEFAULT_MAX_ATTEMPTS)
+        breaker = download_util._get_session_circuit_breaker(session)
+        self.assertEqual(breaker.consecutive_blocks, 1)
+        self.assertFalse(breaker.tripped)
+        session.close()
+
+    @mock.patch('us_census.pep.download_util.time.sleep')
+    def test_single_429_url_does_not_trip_default_circuit_breaker(
+            self, mock_sleep):
+        """A single HTTP 429 URL under default retries (4) must exhaust all 4 attempts and increment breaker once."""
+        session = download_util.create_retry_session(min_request_interval=0)
+        session.get = mock.MagicMock(
+            return_value=_make_mock_response(429, {'Retry-After': '1'}))
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'out.csv')
+            with self.assertRaises(download_util.TransientDownloadError):
+                download_util.download_with_retry(
+                    session,
+                    'https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/test.csv',
+                    dest,
+                )
+
+        self.assertEqual(session.get.call_count,
+                         download_util.DEFAULT_MAX_ATTEMPTS)
         breaker = download_util._get_session_circuit_breaker(session)
         self.assertEqual(breaker.consecutive_blocks, 1)
         self.assertFalse(breaker.tripped)

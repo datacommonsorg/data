@@ -79,14 +79,6 @@ class CircuitBreakerOpenError(TransientDownloadError):
         )
 
 
-class SourceChangedError(Exception):
-    """Raised when an expected upstream Census file or format appears changed."""
-
-    def __init__(self, message: str):
-        super().__init__(message)
-        self.failure_class = FailureClass.SOURCE_CHANGED
-
-
 def _log_structured_event(
     level: str,
     failure_class: FailureClass,
@@ -380,6 +372,7 @@ def head_with_html_retry(
         if status == 404:
             if breaker is not None:
                 breaker.record_success()
+            logging.info(f'HEAD completed (status={status}) for URL: {url}')
             return response
 
         if status == 403:
@@ -392,19 +385,17 @@ def head_with_html_retry(
 
         if status in TRANSIENT_STATUS_CODES:
             reason = f'HTTP {status} on HEAD for {url}'
-            if status in BLOCK_STATUS_CODES and breaker is not None:
-                breaker.record_block(url, reason)
             _log_structured_event(
                 'warning', FailureClass.SOURCE_TRANSIENT, f'HEAD_HTTP_{status}',
                 url, f'attempt={attempt}/{attempts} retry_after={retry_after}')
             last_error = TransientDownloadError(
                 reason, is_block=(status in BLOCK_STATUS_CODES))
             if attempt < attempts:
-                if breaker is not None:
-                    breaker.check(url)
                 time.sleep(
                     _compute_backoff(attempt, retry_after_header=retry_after))
                 continue
+            if status in BLOCK_STATUS_CODES and breaker is not None:
+                breaker.record_block(url, reason)
             raise last_error
 
         if status == 200 and not is_html_url and is_html_response(response):
@@ -412,8 +403,6 @@ def head_with_html_retry(
             reason = (f'Server returned HTML (Content-Type: {content_type}) '
                       f'for non-HTML URL: {url}')
             was_cache_busted = use_cache_buster
-            if was_cache_busted and breaker is not None:
-                breaker.record_block(url, reason)
             _log_structured_event(
                 'warning', FailureClass.SOURCE_TRANSIENT, 'HEAD_WAF_HTML', url,
                 f'attempt={attempt}/{attempts} cache_busted={was_cache_busted} '
@@ -421,16 +410,15 @@ def head_with_html_retry(
             last_error = TransientDownloadError(reason, is_block=True)
             use_cache_buster = True
             if attempt < attempts:
-                if breaker is not None:
-                    breaker.check(url)
                 time.sleep(_compute_backoff(attempt))
                 continue
-            if not was_cache_busted and breaker is not None and not breaker.tripped:
+            if breaker is not None:
                 breaker.record_block(url, reason)
             raise last_error
 
         if breaker is not None:
             breaker.record_success()
+        logging.info(f'HEAD completed (status={status}) for URL: {url}')
         return response
 
     raise last_error or TransientDownloadError(
@@ -491,8 +479,6 @@ def download_with_retry(
                 if status in TRANSIENT_STATUS_CODES:
                     reason = (f'Server returned transient status code {status} '
                               f'for URL: {url}')
-                    if status in BLOCK_STATUS_CODES and breaker is not None:
-                        breaker.record_block(url, reason)
                     _log_structured_event(
                         'warning', FailureClass.SOURCE_TRANSIENT,
                         f'GET_HTTP_{status}', url,
@@ -501,21 +487,20 @@ def download_with_retry(
                     last_error = TransientDownloadError(
                         reason, is_block=(status in BLOCK_STATUS_CODES))
                     if attempt < attempts:
-                        if breaker is not None:
-                            breaker.check(url)
                         time.sleep(
                             _compute_backoff(attempt,
                                              retry_after_header=retry_after))
                         continue
+                    if status in BLOCK_STATUS_CODES and breaker is not None:
+                        breaker.record_block(url, reason)
                     raise last_error
 
                 if status == 404:
                     if breaker is not None:
                         breaker.record_success()
-                    _log_structured_event('warning',
-                                          FailureClass.SOURCE_CHANGED,
-                                          'GET_HTTP_404', url,
-                                          'Upstream file returned 404')
+                    _log_structured_event(
+                        'warning', FailureClass.SOURCE_CHANGED, 'GET_HTTP_404',
+                        url, f'status={status} Upstream file returned 404')
                     response.raise_for_status()
 
                 response.raise_for_status()
@@ -527,8 +512,6 @@ def download_with_retry(
                         f'(Content-Type: {content_type}) for non-HTML URL: {url}'
                     )
                     was_cache_busted = use_cache_buster
-                    if was_cache_busted and breaker is not None:
-                        breaker.record_block(url, reason)
                     _log_structured_event(
                         'warning', FailureClass.SOURCE_TRANSIENT,
                         'GET_WAF_HTML_HEADER', url,
@@ -538,11 +521,9 @@ def download_with_retry(
                     last_error = TransientDownloadError(reason, is_block=True)
                     use_cache_buster = True
                     if attempt < attempts:
-                        if breaker is not None:
-                            breaker.check(url)
                         time.sleep(_compute_backoff(attempt))
                         continue
-                    if not was_cache_busted and breaker is not None and not breaker.tripped:
+                    if breaker is not None:
                         breaker.record_block(url, reason)
                     raise last_error
 
@@ -568,8 +549,6 @@ def download_with_retry(
                         f'(Content-Type: {content_type}) for non-HTML URL: {url}'
                     )
                     was_cache_busted = use_cache_buster
-                    if was_cache_busted and breaker is not None:
-                        breaker.record_block(url, reason)
                     _log_structured_event(
                         'warning', FailureClass.SOURCE_TRANSIENT,
                         'GET_WAF_HTML_BODY', url,
@@ -578,11 +557,9 @@ def download_with_retry(
                     last_error = TransientDownloadError(reason, is_block=True)
                     use_cache_buster = True
                     if attempt < attempts:
-                        if breaker is not None:
-                            breaker.check(url)
                         time.sleep(_compute_backoff(attempt))
                         continue
-                    if not was_cache_busted and breaker is not None and not breaker.tripped:
+                    if breaker is not None:
                         breaker.record_block(url, reason)
                     raise last_error
 
@@ -617,8 +594,8 @@ def download_with_retry(
                 tmp_path = None
                 if breaker is not None:
                     breaker.record_success()
-                logging.info(
-                    f'Downloaded file: {dest_path} ({total_bytes} bytes)')
+                logging.info(f'Downloaded file (status={status}): {dest_path} '
+                             f'({total_bytes} bytes)')
                 return dest_path
 
         except (requests.exceptions.Timeout,

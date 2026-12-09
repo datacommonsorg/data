@@ -1247,7 +1247,10 @@ def add_future_year_urls():
             selected_year = _BASELINE_YEAR
 
         YEAR = selected_year
-        # Loop through URLs for the selected vintage year
+        # Loop through URLs for the selected vintage year. Once the gatekeeper
+        # confirms the vintage, skip only confirmed 404s (unused FIPS codes) and
+        # fail loudly on transient WAF/network errors so active files are never
+        # silently dropped.
         for url in urls_to_scan:
             if "{i}" in url:
                 for i in range(1, 57):
@@ -1255,21 +1258,23 @@ def add_future_year_urls():
                     url_to_check = url.format(YEAR=YEAR, i=formatted_i)
                     logging.info(f"checking url: {url_to_check}")
 
-                    try:
-                        check_url = _head_with_html_retry(session,
-                                                          url_to_check,
-                                                          timeout=15)
-                        if check_url.status_code == 200 and not _is_html_response(
-                                check_url):
-                            _FILES_TO_DOWNLOAD.append({
-                                "download_path": url_to_check,
-                                "is_historical": False
-                            })
-
-                    except (requests.exceptions.RequestException,
-                            TransientDownloadError, ValueError) as e:
-                        logging.error(
-                            f"URL is not accessible {url_to_check} due to {e}")
+                    check_url = _head_with_html_retry(session,
+                                                      url_to_check,
+                                                      timeout=15)
+                    if check_url.status_code == 404:
+                        logging.info(
+                            f"Skipping unused FIPS URL (404): {url_to_check}")
+                        continue
+                    if check_url.status_code == 200 and not _is_html_response(
+                            check_url):
+                        _FILES_TO_DOWNLOAD.append({
+                            "download_path": url_to_check,
+                            "is_historical": False
+                        })
+                    else:
+                        raise TransientDownloadError(
+                            f"Unexpected HEAD response (status={check_url.status_code}) "
+                            f"for active state URL: {url_to_check}")
 
             else:
                 url_to_check = url.format(YEAR=YEAR)
@@ -1277,26 +1282,20 @@ def add_future_year_urls():
                 if url_to_check in downloaded_year_urls:
                     continue
 
-                try:
-                    check_url = _head_with_html_retry(session,
-                                                      url_to_check,
-                                                      timeout=15)
-                    if check_url.status_code == 200 and not _is_html_response(
-                            check_url):
-                        _FILES_TO_DOWNLOAD.append({
-                            "download_path": url_to_check,
-                            "is_historical": False
-                        })
-                        downloaded_year_urls.add(url_to_check)
-                    else:
-                        logging.error(
-                            f"URL returned status code {check_url.status_code}: {url_to_check}"
-                        )
-
-                except (requests.exceptions.RequestException,
-                        TransientDownloadError, ValueError) as e:
-                    logging.error(
-                        f"URL is not accessible {url_to_check} due to {e}")
+                check_url = _head_with_html_retry(session,
+                                                  url_to_check,
+                                                  timeout=15)
+                if check_url.status_code == 200 and not _is_html_response(
+                        check_url):
+                    _FILES_TO_DOWNLOAD.append({
+                        "download_path": url_to_check,
+                        "is_historical": False
+                    })
+                    downloaded_year_urls.add(url_to_check)
+                else:
+                    raise TransientDownloadError(
+                        f"Unexpected HEAD response (status={check_url.status_code}) "
+                        f"for active county URL: {url_to_check}")
     finally:
         session.close()
 

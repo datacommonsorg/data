@@ -316,6 +316,32 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         self.assertFalse(
             any('sc-est2026-syasex-01.xlsx' in url for url in downloaded_paths))
 
+    def test_add_future_year_urls_fails_loudly_on_transient_state_probe_error(
+            self):
+        """Tests that transient WAF/network errors on active state probes raise instead of silently dropping files."""
+        from us_census.pep.download_util import TransientDownloadError
+        session = MagicMock()
+
+        def mock_head_retry(sess, url, timeout=15):
+            resp = MagicMock()
+            if 'nc-est' in url and '2026' in url:
+                resp.status_code = 200
+                resp.headers = {'Content-Type': 'text/csv'}
+                return resp
+            if 'syasex-01' in url:
+                raise TransientDownloadError('WAF HTML block', is_block=True)
+            resp.status_code = 200
+            resp.headers = {'Content-Type': 'text/csv'}
+            return resp
+
+        with patch.object(sex_proc, '_FILES_TO_DOWNLOAD', []), \
+             patch.object(sex_proc, 'extract_gcs_info', return_value=('bucket', 'path')), \
+             patch.object(sex_proc, 'fetch_skip_urls_from_gcs', return_value=set()), \
+             patch.object(sex_proc, '_create_retry_session', return_value=session), \
+             patch.object(sex_proc, '_head_with_html_retry', side_effect=mock_head_retry):
+            with self.assertRaises(TransientDownloadError):
+                sex_proc.add_future_year_urls()
+
 
 if __name__ == "__main__":
     unittest.main()
