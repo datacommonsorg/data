@@ -13,6 +13,7 @@
 # limitations under the License.
 """Tests for ibtracs_entity_csv2mcf."""
 
+import csv
 import os
 import sys
 import tempfile
@@ -61,6 +62,126 @@ class IbtracsEntityCsv2McfTest(unittest.TestCase):
                 expected_mcf = exp.read()
                 actual_mcf = out.read()
                 self.assertEqual(expected_mcf, actual_mcf)
+
+    def test_longitude_wrap_zero_coords_and_missing_pressure(self):
+        agency_cols = [
+            f"{a}_{suffix}" for a in ibtracs_utils._AGENCIES
+            for suffix in ("WIND", "PRES")
+        ]
+        fieldnames = [
+            "SID",
+            "BASIN",
+            "SUBBASIN",
+            "NAME",
+            "ISO_TIME",
+            "NATURE",
+            "LAT",
+            "LON",
+            "TRACK_TYPE",
+            "DIST2LAND",
+        ] + agency_cols
+
+        def make_row(**overrides):
+            row = {col: "" for col in fieldnames}
+            row.update(overrides)
+            return row
+
+        rows = [
+            # Units row (skipped by Processor)
+            make_row(SID=" "),
+            # Storm 1: first storm with missing pressure, equator/antimeridian
+            # first recorded coord (0.0, 190.0 -> -170.0), and equator landfall
+            # (0.0, 0.0) followed by another landfall (5.0, 10.0).
+            make_row(
+                SID="2020001S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="ALPHA",
+                ISO_TIME="2020-01-01 00:00:00",
+                NATURE="TS",
+                LAT="0.0",
+                LON="190.0",
+                TRACK_TYPE="main",
+                DIST2LAND="100",
+                WMO_WIND="40",
+            ),
+            make_row(
+                SID="2020001S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="ALPHA",
+                ISO_TIME="2020-01-01 06:00:00",
+                NATURE="TS",
+                LAT="0.0",
+                LON="0.0",
+                TRACK_TYPE="main",
+                DIST2LAND="0",
+                WMO_WIND="50",
+            ),
+            make_row(
+                SID="2020001S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="ALPHA",
+                ISO_TIME="2020-01-01 12:00:00",
+                NATURE="TS",
+                LAT="5.0",
+                LON="10.0",
+                TRACK_TYPE="main",
+                DIST2LAND="0",
+                WMO_WIND="45",
+            ),
+            # Storm 2: no landfall; first recorded at (0.0, 190.0 -> -170.0)
+            # must not be overwritten by second point (12.0, 195.0).
+            make_row(
+                SID="2020002S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="BETA",
+                ISO_TIME="2020-02-01 00:00:00",
+                NATURE="TS",
+                LAT="0.0",
+                LON="190.0",
+                TRACK_TYPE="main",
+                DIST2LAND="200",
+                WMO_WIND="35",
+                WMO_PRES="995",
+            ),
+            make_row(
+                SID="2020002S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="BETA",
+                ISO_TIME="2020-02-01 06:00:00",
+                NATURE="TS",
+                LAT="12.0",
+                LON="195.0",
+                TRACK_TYPE="main",
+                DIST2LAND="150",
+                WMO_WIND="45",
+                WMO_PRES="990",
+            ),
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            in_path = os.path.join(tmp_dir, "edge_cases.csv")
+            out_path = os.path.join(tmp_dir, "actual.mcf")
+            with open(in_path, "w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+
+            with ibtracs_entity_csv2mcf.Processor(in_path, out_path,
+                                                  self.resolver) as proc:
+                proc.process_file()
+
+            with open(out_path, "r", encoding="utf-8") as f:
+                actual_mcf = f.read()
+
+        self.assertNotIn("minPressure: [Millibar 1000000]", actual_mcf)
+        self.assertIn("location: [LatLong 0.0 0.0]", actual_mcf)
+        self.assertIn("location: [LatLong 0.0 -170.0]", actual_mcf)
+        self.assertIn("minPressure: [Millibar 990]", actual_mcf)
 
 
 if __name__ == "__main__":

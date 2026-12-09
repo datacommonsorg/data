@@ -13,6 +13,7 @@
 # limitations under the License.
 """Tests for ibtracs_stats_csv2mcf."""
 
+import csv
 import os
 import sys
 import tempfile
@@ -63,6 +64,79 @@ class IbtracsStatsCsv2McfTest(unittest.TestCase):
                 expected_mcf = exp.read()
                 actual_mcf = out.read()
                 self.assertEqual(expected_mcf, actual_mcf)
+
+    def test_longitude_wrap_and_zero_coords(self):
+        agency_cols = [
+            f"{a}_{suffix}" for a in ibtracs_utils._AGENCIES
+            for suffix in ("WIND", "PRES")
+        ]
+        fieldnames = [
+            "SID",
+            "BASIN",
+            "SUBBASIN",
+            "NAME",
+            "ISO_TIME",
+            "NATURE",
+            "LAT",
+            "LON",
+            "TRACK_TYPE",
+            "DIST2LAND",
+        ] + agency_cols
+
+        def make_row(**overrides):
+            row = {col: "" for col in fieldnames}
+            row.update(overrides)
+            return row
+
+        rows = [
+            make_row(SID=" "),
+            make_row(
+                SID="2020001S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="ALPHA",
+                ISO_TIME="2020-01-01 00:00:00",
+                NATURE="TS",
+                LAT="0.0",
+                LON="190.0",
+                TRACK_TYPE="main",
+                DIST2LAND="100",
+                WMO_WIND="40",
+            ),
+            make_row(
+                SID="2020001S00190",
+                BASIN="SP",
+                SUBBASIN="MM",
+                NAME="ALPHA",
+                ISO_TIME="2020-01-01 06:00:00",
+                NATURE="TS",
+                LAT="0.0",
+                LON="0.0",
+                TRACK_TYPE="main",
+                DIST2LAND="0",
+                WMO_WIND="50",
+            ),
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            in_path = os.path.join(tmp_dir, "edge_cases.csv")
+            out_path = os.path.join(tmp_dir, "actual.mcf")
+            with open(in_path, "w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+
+            with ibtracs_stats_csv2mcf.Processor(in_path, out_path,
+                                                 self.resolver) as proc:
+                proc.process_file()
+                proc.weather_event_yearly_counts()
+                proc.weather_event_monthly_counts()
+
+            with open(out_path, "r", encoding="utf-8") as f:
+                actual_mcf = f.read()
+
+        self.assertIn("value: [LatLong 0.0 -170.0]", actual_mcf)
+        self.assertIn("value: [LatLong 0.0 0.0]", actual_mcf)
 
 
 if __name__ == "__main__":
