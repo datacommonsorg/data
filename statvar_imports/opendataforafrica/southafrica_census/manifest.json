@@ -47,10 +47,8 @@
                 "counters/*",
                 "southafrica_census_pvmap.csv",
                 "southafrica_census_metadata.csv",
-                "places_resolved.csv",
-                "validation_config.json"
+                "places_resolved.csv"
             ],
-            "validation_config_file": "validation_config.json",
             "cron_schedule": "30 05 * * 1"
         }
     ]

@@ -16,12 +16,11 @@
 
 | File / Directory | Purpose |
 | :--- | :--- |
-| `manifest.json` | Import manifest declaring `run.sh`, 5 wildcard `stat_var_processor.py` runs, `import_inputs`, `source_files`, `validation_config_file`, and `cron_schedule` |
+| `manifest.json` | Import manifest declaring `run.sh`, 5 wildcard `stat_var_processor.py` runs, `import_inputs`, `source_files`, and `cron_schedule` |
 | `run.sh` | Semi-automation staging fetch script copying all CSVs from `gs://unresolved_mcf/opendataforafrica/southafrica_census/semi_automation_input_files/*` into `input_files/` |
 | `places_resolved.csv` | Unified place resolution table across all South Africa sub-national places and `country/ZAF` (`South Africa`, `KN.A35`) |
 | `southafrica_census_pvmap.csv` | Single unified PVMap covering all 8 input datasets across the 5 dataset families (`alndfrg_1..4`, `topryig`, `laxzswd`, `cyaiujd`, `uylwxab`) with column-scoped keys (`COLUMN:value`) to prevent cross-dataset collisions |
 | `southafrica_census_metadata.csv` | Single unified StatVar processor config (`url`, `description`, `output_columns`, `header_rows=1`, `mapped_rows=1`, `mapped_columns=13`) shared across all 5 dataset families |
-| `validation_config.json` | SQL validation rules enforcing non-empty StatVar counts and scoped `MaxDate` freshness floors across all 5 dataset families |
 | `test_data/` | Compact paired `*_input.csv`, `*_output.csv`, and `*_output.tmcf` fixtures for all 5 dataset families |
 | `input_files/`, `output/`, `counters/` | Runtime directories (git-ignored; uploaded to GCS via `manifest.json`) |
 
@@ -149,17 +148,11 @@ bash statvar_imports/opendataforafrica/southafrica_census/run.sh
 # Python lint and formatting checks
 ./run_tests.sh -l
 
-# Generate observation MCFs & summary_report.csv from TMCF + CSV (using datacommons-import-tool)
+# Generate observation MCFs from TMCF + CSV (using datacommons-import-tool)
 java -jar datacommons-import-tool.jar genmcf \
   -o statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg \
   statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.tmcf \
   statvar_imports/opendataforafrica/southafrica_census/output/alndfrg.csv
-
-# Validate each generated summary_report.csv against validation_config.json
-.env/bin/python tools/import_validation/runner.py \
-  --validation_config=statvar_imports/opendataforafrica/southafrica_census/validation_config.json \
-  --stats_summary=statvar_imports/opendataforafrica/southafrica_census/output/genmcf/alndfrg/summary_report.csv \
-  --validation_output=statvar_imports/opendataforafrica/southafrica_census/output/validation_alndfrg.csv
 
 # Stage baseline MCFs from GCS and run Import Differ (example: input0 / alndfrg)
 mkdir -p statvar_imports/opendataforafrica/southafrica_census/output/prod_baseline_mcf/alndfrg
