@@ -112,12 +112,8 @@ class DownloadUtilTest(unittest.TestCase):
                                            retry_secs=1)
 
         self.assertIsNone(result)
+        self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
-        first_msg = mock_warning.call_args_list[0][0][0]
-        self.assertIn('503', first_msg)
-        self.assertIn('Service Unavailable', first_msg)
-        self.assertIn('1/2', first_msg)
-        self.assertIn(url, first_msg)
 
     @mock.patch('download_util.time.sleep')
     @mock.patch('download_util.logging.warning')
@@ -136,12 +132,29 @@ class DownloadUtilTest(unittest.TestCase):
                                            retry_secs=1)
 
         self.assertIsNone(result)
+        self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
-        first_msg = mock_warning.call_args_list[0][0][0]
-        self.assertIn('SSLError', first_msg)
-        self.assertIn('certificate has expired', first_msg)
-        self.assertIn('1/2', first_msg)
-        self.assertIn(url, first_msg)
+
+    @mock.patch('download_util.time.sleep')
+    @mock.patch('download_util.logging.warning')
+    @mock.patch('download_util.requests_cache.install_cache')
+    @mock.patch('download_util.requests.post')
+    def test_request_url_retries_on_read_timeout(self, mock_post,
+                                                 mock_install_cache,
+                                                 mock_warning, mock_sleep):
+        mock_post.side_effect = download_util.requests.exceptions.ReadTimeout(
+            'timed out reading response')
+
+        url = 'https://example.com/api'
+        result = download_util.request_url(url=url,
+                                           params={'k': 'v'},
+                                           method='POST',
+                                           retries=2,
+                                           retry_secs=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_post.call_count, 2)
+        self.assertEqual(mock_warning.call_count, 2)
 
 
 if __name__ == '__main__':

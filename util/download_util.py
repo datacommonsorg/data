@@ -181,7 +181,7 @@ def request_url(url: str,
             except KeyError:
                 # Exception in case of API error.
                 return None
-            except (requests.exceptions.ConnectTimeout,
+            except (requests.exceptions.Timeout,
                     requests.exceptions.ConnectionError, urllib.error.URLError,
                     urllib.error.HTTPError) as e:
                 logging.warning(
