@@ -1,0 +1,45 @@
+{
+  "import_specifications": [
+    {
+      "import_name": "WikidataPlaces",
+      "curator_emails": [
+        "support@datacommons.org"
+      ],
+      "provenance_url": "https://www.wikidata.org/wiki/Wikidata:Main_Page",
+      "provenance_description": "Reconciled WikidataGeos, WikidataI18nNames, and WikidataOtherIdGeos MCFs generated from Stage 1 snapshot.",
+      "scripts": [
+        "reconcile_places.py --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=reconcile_out",
+        "emit_place_mcfs.py --reconciled_places_jsonl_gz=reconcile_out/reconciled_places.jsonl.gz --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=output"
+      ],
+      "import_inputs": [
+        {
+          "node_mcf": "provenance_static.mcf"
+        },
+        {
+          "node_mcf": "output/provenance_dynamic.mcf"
+        },
+        {
+          "node_mcf": "output/WikidataGeos/wikidata_geos.mcf"
+        },
+        {
+          "node_mcf": "output/WikidataI18nNames/wikidata_i18n_names.mcf"
+        },
+        {
+          "node_mcf": "output/WikidataOtherIdGeos/wikidata_other_id_geos.mcf"
+        }
+      ],
+      "source_files": [
+        "provenance_static.mcf"
+      ],
+      "resource_limits": {
+        "cpu": 8,
+        "memory": 16,
+        "disk": 30
+      },
+      "config_override": {
+        "disable_import_workflow": true,
+        "skip_prod_ingestion": true
+      }
+    }
+  ]
+}

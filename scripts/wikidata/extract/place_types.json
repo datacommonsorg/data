@@ -1,0 +1,35 @@
+{
+  "description": "Curated P31 base place types and exclusion list for Stage 1 Wikidata extraction (seeded from google3/datacommons/mcf/wikidata/magic_query.sql).",
+  "base_types": {
+    "Q5107": "Continent",
+    "Q6256": "Country",
+    "Q10864048": "AdministrativeArea1",
+    "Q13220204": "AdministrativeArea2",
+    "Q28575": "County",
+    "Q13221722": "AdministrativeArea3",
+    "Q14757767": "AdministrativeArea4",
+    "Q15640612": "AdministrativeArea5",
+    "Q15916867": "AdministrativeArea",
+    "Q15284": "Municipality",
+    "Q149621": "District",
+    "Q2198484": "MunicipalDistrict",
+    "Q7930989": "City",
+    "Q19610511": "Township",
+    "Q3389680": "CensusDesignatedPlace",
+    "Q532": "Village",
+    "Q123705": "Neighborhood",
+    "Q486972": "HumanSettlement"
+  },
+  "excluded_types": {
+    "Q473972": "Protected Area",
+    "Q3024240": "Historical Country",
+    "Q19832712": "Historical Administrative Division",
+    "Q52551684": "Historical Geographic Location",
+    "Q1620908": "Historical Region",
+    "Q398141": "School District",
+    "Q17166756": "US Congressional District",
+    "Q28864179": "Proposed Country"
+  },
+  "exclude_dissolved_property": "P576",
+  "subclass_property": "P279"
+}

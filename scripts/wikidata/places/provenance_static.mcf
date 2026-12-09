@@ -1,0 +1,10 @@
+Node: dcid:dc/base/WikidataPlaces
+typeOf: dcs:Provenance
+name: "Wikidata Places"
+description: "Geographic places, multilingual labels, containment hierarchy, coordinates, and external identifiers extracted from Wikidata JSON dumps."
+url: "https://www.wikidata.org/"
+sourceDataUrl: "https://dumps.wikimedia.org/wikidatawiki/entities/"
+license: "https://creativecommons.org/publicdomain/zero/1.0/"
+licenseType: dcid:CreativeCommons0
+sourceReleaseFrequency: "P30D"
+provenanceCategory: dcid:PlaceProvenance
