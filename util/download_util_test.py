@@ -114,6 +114,57 @@ class DownloadUtilTest(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
+        self.assertEqual(mock_sleep.call_count, 1)
+
+    @mock.patch('download_util.time.sleep')
+    @mock.patch('download_util.logging.warning')
+    @mock.patch('download_util.requests_cache.install_cache')
+    @mock.patch('download_util.requests.post')
+    def test_request_url_does_not_retry_on_client_error(self, mock_post,
+                                                        mock_install_cache,
+                                                        mock_warning,
+                                                        mock_sleep):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 404
+        mock_response.reason = 'Not Found'
+        mock_post.return_value = mock_response
+
+        url = 'https://example.com/api'
+        result = download_util.request_url(url=url,
+                                           params={'k': 'v'},
+                                           method='POST',
+                                           retries=3,
+                                           retry_secs=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_post.call_count, 1)
+        self.assertEqual(mock_warning.call_count, 1)
+        self.assertEqual(mock_sleep.call_count, 0)
+
+    @mock.patch('download_util.time.sleep')
+    @mock.patch('download_util.logging.warning')
+    @mock.patch('download_util.requests_cache.install_cache')
+    @mock.patch('download_util.requests.post')
+    def test_request_url_retries_on_429(self, mock_post, mock_install_cache,
+                                        mock_warning, mock_sleep):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 429
+        mock_response.reason = 'Too Many Requests'
+        mock_post.return_value = mock_response
+
+        url = 'https://example.com/api'
+        result = download_util.request_url(url=url,
+                                           params={'k': 'v'},
+                                           method='POST',
+                                           retries=2,
+                                           retry_secs=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(mock_post.call_count, 2)
+        self.assertEqual(mock_warning.call_count, 2)
+        self.assertEqual(mock_sleep.call_count, 1)
 
     @mock.patch('download_util.time.sleep')
     @mock.patch('download_util.logging.warning')
@@ -134,6 +185,7 @@ class DownloadUtilTest(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
+        self.assertEqual(mock_sleep.call_count, 1)
 
     @mock.patch('download_util.time.sleep')
     @mock.patch('download_util.logging.warning')
@@ -155,6 +207,7 @@ class DownloadUtilTest(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
+        self.assertEqual(mock_sleep.call_count, 1)
 
 
 if __name__ == '__main__':
