@@ -11,30 +11,37 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Automated download and place-rollup script for DynamicWorld_FloodEvents_Places_AutoRefresh.
+"""Source download script for DynamicWorld_FloodEvents_Places_AutoRefresh.
 
-Downloads monthly flood extent GeoTIFF tiles directly from Google Earth Engine's
-Dynamic World V1 catalog (`GOOGLE/DYNAMICWORLD/V1`) masked against permanent
-water (`UMD/hansen/global_forest_change_2025_v1_13`), converts rasters to S2
-Level-13 CSVs (`scripts/earthengine/raster_to_csv.py`), and aggregates flood
-events & place-level SVObs (`s2CellId/*`, `country/*`, `Earth`, continents, and
-administrative areas for `P1M` and `P1Y`) via `scripts/earthengine/process_events.py`
-using the parameters from `scripts/floods/flood_events_pipeline_config.py`.
+Fetches and caches source data under `--input_dir` (`input_files/` by default)
+for downstream processing by `preprocess.py`:
+  - Monthly flood extent GeoTIFF tiles directly from Google Earth Engine's
+    Dynamic World V1 catalog (`GOOGLE/DYNAMICWORLD/V1`) masked against
+    permanent water (`UMD/hansen/global_forest_change_2025_v1_13`), saved under
+    `<input_dir>/geotiff/<YYYY-MM>/*.tif` when no cached/legacy raster CSV is
+    available.
+  - Persistent cached or legacy production monthly S2-13 raster CSVs
+    (`gs://datcom-prod-imports/scripts/floods/raster_csv/`) copied to
+    `<input_dir>/raster_csv/dw_flood_<YYYY-MM>.csv`.
+  - Historical `2015`–`2025` (and complete cached `2026+` prior-year) annual
+    `place_svobs` CSVs bootstrapped from
+    `gs://datcom-prod-imports/scripts/floods/events/place_svobs/` into
+    `<input_dir>/place_svobs/`.
+  - The S2 place-properties cache (`place_properties_cache_with_s2_10.pkl`)
+    saved under `<input_dir>/cache/`.
 
 Historical 2015-2025 annual `place_svobs` CSVs (2025 through `2025-10`) and
-legacy `2026-01`..`2026-09` monthly raster CSVs are bootstrapped from
-`gs://datcom-prod-imports/scripts/floods/` (originally generated with
-`UMD/hansen/global_forest_change_2015`), while newly downloaded `2026-10+`
-months use `UMD/hansen/global_forest_change_2025_v1_13`.
+legacy `2026-01`..`2026-09` monthly raster CSVs were originally generated with
+`UMD/hansen/global_forest_change_2015` (preserved verbatim for prod parity),
+while newly downloaded `2026-10+` months use
+`UMD/hansen/global_forest_change_2025_v1_13`.
 """
 
 from concurrent import futures
 import csv
 import datetime
-import glob
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -52,10 +59,8 @@ import requests
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 _UTIL_DIR = os.path.join(_REPO_ROOT, 'util')
-_EE_SCRIPTS_DIR = os.path.join(_REPO_ROOT, 'scripts', 'earthengine')
-_FLOODS_SCRIPTS_DIR = os.path.join(_REPO_ROOT, 'scripts', 'floods')
 
-for _path in (_REPO_ROOT, _UTIL_DIR, _EE_SCRIPTS_DIR):
+for _path in (_REPO_ROOT, _UTIL_DIR):
     if _path not in sys.path:
         sys.path.append(_path)
 
@@ -68,7 +73,6 @@ _DW_COLLECTION_ID = 'GOOGLE/DYNAMICWORLD/V1'
 _DEFAULT_LAND_MASK_ASSET = 'UMD/hansen/global_forest_change_2025_v1_13'
 _DEFAULT_BOUNDS = '-60,-180,75,180'
 _DEFAULT_INPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
-_DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, 'output')
 _DEFAULT_GCS_MOUNT_DIR = os.path.join(_SCRIPT_DIR, 'gcs_folder')
 _DEFAULT_PLACE_CACHE_FILE = (
     'gs://datcom-prod-imports/place_cache/place_properties_cache_with_s2_10.pkl'
@@ -83,27 +87,6 @@ _DEFAULT_LEGACY_PLACE_SVOBS_GCS_PREFIX = (
 _LEGACY_PLACE_SVOBS_FILENAME_TEMPLATE = (
     'DynamicWorldFloods-events-{year}-place_svobs.csv')
 _DEFAULT_HISTORY_START_YEAR = 2015
-_YEAR_SPLITS: Tuple[Tuple[str, int, Optional[int]], ...] = (
-    ('2015_2017', 2015, 2017),
-    ('2018_2019', 2018, 2019),
-    ('2020_2021', 2020, 2021),
-    ('2022_2023', 2022, 2023),
-    ('2024_2025', 2024, 2025),
-    ('2026_onwards', 2026, None),
-)
-_SPLIT_FILENAME_TEMPLATE = 'dynamicworld_floodevents_places_{split_name}.csv'
-_DEFAULT_PIPELINE_CONFIG = os.path.join(_FLOODS_SCRIPTS_DIR,
-                                        'flood_events_pipeline_config.py')
-_CONSOLIDATED_FILENAME = 'dynamicworld_floodevents_places_svobs.csv'
-_PLACE_SVOBS_HEADER = [
-    'observationAbout',
-    'observationDate',
-    'observationPeriod',
-    'area',
-    'count',
-]
-
-_DEFAULT_SUBPROCESS_TIMEOUT_SECS = 10800
 
 _FLAGS = flags.FLAGS
 _EE_INIT_LOCK = threading.Lock()
@@ -164,14 +147,8 @@ def _define_flags():
     flags.DEFINE_string(
         'input_dir',
         _DEFAULT_INPUT_DIR,
-        'Local working directory for downloaded GeoTIFFs, S2 raster CSVs, '
-        'place cache, and per-year intermediate place SVObs CSVs.',
-    )
-    flags.DEFINE_string(
-        'output_dir',
-        _DEFAULT_OUTPUT_DIR,
-        'Local output directory where final consolidated place SVObs CSVs '
-        'are written.',
+        'Local directory where downloaded GeoTIFFs, cached/legacy raster CSVs, '
+        'historical annual place_svobs CSVs, and place cache files are saved.',
     )
     flags.DEFINE_string(
         'cache_dir',
@@ -208,29 +185,11 @@ def _define_flags():
         'place_svobs CSVs on default global YTD runs so history (2015+) and '
         'completed years across February rollovers are preserved.',
     )
-    flags.DEFINE_bool(
-        'write_year_splits',
-        True,
-        'Write 6 chronological split CSVs (2015_2017 .. 2026_onwards) under '
-        '--output_dir on default global YTD runs for bounded-memory '
-        'genmcf and ImportDiffer execution.',
-    )
-    flags.DEFINE_string(
-        'consolidated_csv',
-        _CONSOLIDATED_FILENAME,
-        'Filename inside --output_dir for the single consolidated place SVObs '
-        'CSV used on custom date/bounds runs or when --nowrite_year_splits.',
-    )
     flags.DEFINE_string(
         'place_cache_file',
         _DEFAULT_PLACE_CACHE_FILE,
         'Path (local or gs://) to place_properties_cache_with_s2_10.pkl '
-        'for parent administrative/country/Earth rollups during event processing.',
-    )
-    flags.DEFINE_bool(
-        'convert_to_csv',
-        True,
-        'Convert downloaded GeoTIFFs locally into S2 cell CSVs and place SVObs CSVs.',
+        'downloaded into <input_dir>/cache/ for parent place rollups.',
     )
     flags.DEFINE_bool(
         'use_gcs_cache',
@@ -241,13 +200,8 @@ def _define_flags():
     flags.DEFINE_bool(
         'skip_existing',
         False,
-        'Reuse existing local intermediate GeoTIFF/raster_csv files in '
-        '--input_dir instead of cleaning them at startup.',
-    )
-    flags.DEFINE_integer(
-        'subprocess_timeout_secs',
-        _DEFAULT_SUBPROCESS_TIMEOUT_SECS,
-        'Timeout in seconds for raster_to_csv.py and process_events.py subprocesses.',
+        'Reuse existing local downloaded files in --input_dir instead of '
+        'cleaning them at startup.',
     )
 
 
@@ -398,7 +352,11 @@ def build_dynamic_world_flood_image(
 
 
 def _tile_has_flood_pixels(tif_path: str) -> bool:
-    """Returns True if a GeoTIFF tile contains at least one flood pixel (>= 1)."""
+    """Returns True if a GeoTIFF tile contains at least one flood pixel (>= 1).
+
+    Used during download to discard completely empty ocean/desert tiles from
+    the 4x4 degree global grid (analogous to skipping empty/no-bands responses).
+    """
     import numpy as np
     import rasterio
 
@@ -610,7 +568,8 @@ def download_earthengine_tiles(
     """Downloads GeoTIFF flood tiles directly from GOOGLE/DYNAMICWORLD/V1."""
     south, west, north, east = parse_bounds(bounds_str)
     tiles = generate_tiles(south, west, north, east, tile_size_deg)
-    geotiff_dir = os.path.join(output_dir, 'geotiff')
+    obs_month = start_date[:7]
+    geotiff_dir = os.path.join(output_dir, 'geotiff', obs_month)
     os.makedirs(geotiff_dir, exist_ok=True)
 
     if ee_module is None:
@@ -669,212 +628,9 @@ def download_earthengine_tiles(
     return [results[idx] for idx in sorted(results)]
 
 
-def _build_events_config(
-    place_cache_file: str = _DEFAULT_PLACE_CACHE_FILE,
-    pipeline_config_path: str = _DEFAULT_PIPELINE_CONFIG,
-) -> Dict:
-    """Builds process_events config matching scripts/floods/flood_events_pipeline_config.py.
-
-    Mirrors EventsRunner (process_events._DEFAULT_CONFIG overlaid with the
-    `events` stage from flood_events_pipeline_config.py) without loading
-    scripts/earthengine/event_config.py, which would otherwise inject
-    max_event_duration_days=90 and max_event_places=10000 and split long-lived
-    or large-basin flood events differently from production.
-    """
-    from config_map import ConfigMap  # pylint: disable=import-outside-toplevel
-
-    pipeline_cfg = ConfigMap(filename=pipeline_config_path)
-    events_stage = {}
-    for stage_cfg in pipeline_cfg.get('stages', []):
-        if stage_cfg.get('stage') == 'events':
-            events_stage = dict(stage_cfg)
-            break
-
-    has_place_cache = bool(place_cache_file)
-    return {
-        'event_type':
-            events_stage.get('event_type', 'FloodEvent'),
-        'data_columns':
-            events_stage.get('data_columns', ['area']),
-        'input_rename_columns':
-            events_stage.get('input_rename_columns',
-                             {'date': 'observationDate'}),
-        'date_column':
-            events_stage.get('date_column', 'observationDate'),
-        'place_column':
-            events_stage.get('place_column', 's2CellId'),
-        'max_overlap_distance_km':
-            events_stage.get('max_overlap_distance_km', 0),
-        'max_overlap_place_hop':
-            events_stage.get('max_overlap_place_hop', 2),
-        's2_level':
-            events_stage.get('s2_level', 10),
-        'aggregate':
-            events_stage.get('aggregate', 'sum'),
-        'property_config':
-            events_stage.get(
-                'property_config',
-                {
-                    'area': {
-                        'aggregate': 'sum',
-                        'unit': 'SquareKilometer',
-                    },
-                    'affectedPlace': {
-                        'aggregate': 'list',
-                    },
-                },
-            ),
-        'max_event_interval_days':
-            events_stage.get('max_event_interval_days', 45),
-        'dc_api_enabled':
-            False,
-        'place_property_cache_file':
-            place_cache_file or '',
-        'aggregate_by_contained_in_place':
-            has_place_cache,
-        'output_delimiter':
-            events_stage.get('output_delimiter', ','),
-        'output_events':
-            False,
-        'output_svobs':
-            False,
-        'output_active_svobs':
-            False,
-        'output_place_svobs':
-            True,
-        'output_place_svobs_properties':
-            events_stage.get('output_place_svobs_properties',
-                             ['area', 'count']),
-        'output_place_svobs_dates':
-            events_stage.get('output_place_svobs_dates',
-                             ['YYYY-MM-DD', 'YYYY-MM', 'YYYY']),
-    }
-
-
-def _consolidate_place_svobs_csvs(
-    csv_files: List[str],
-    output_csv: str,
-) -> int:
-    """Merges place SVObs CSVs into a deterministic CSV with header."""
-    os.makedirs(os.path.dirname(output_csv), exist_ok=True)
-    seen_rows: Dict[Tuple[str, str, str], Tuple[str, str]] = {}
-    rows_out: List[List[str]] = []
-    duplicate_count = 0
-
-    for csv_file in sorted(csv_files):
-        if not os.path.exists(csv_file) or os.path.getsize(csv_file) == 0:
-            continue
-        with open(csv_file, 'r', encoding='utf-8', newline='') as fh:
-            reader = csv.DictReader(fh)
-            for row in reader:
-                key = (
-                    row.get('observationAbout', ''),
-                    row.get('observationDate', ''),
-                    row.get('observationPeriod', ''),
-                )
-                if not key[0]:
-                    continue
-                values = (row.get('area', ''), row.get('count', ''))
-                if key in seen_rows:
-                    if seen_rows[key] != values:
-                        logging.error(
-                            'Conflicting duplicate SVObs key %s in %s: '
-                            'existing=%s vs new=%s',
-                            key,
-                            csv_file,
-                            seen_rows[key],
-                            values,
-                        )
-                        raise ValueError(
-                            f'Conflicting duplicate SVObs for key {key}: '
-                            f'{seen_rows[key]} vs {values}')
-                    duplicate_count += 1
-                    continue
-                seen_rows[key] = values
-                rows_out.append([
-                    key[0],
-                    key[1],
-                    key[2],
-                    values[0],
-                    values[1],
-                ])
-
-    if duplicate_count:
-        logging.warning(
-            'Skipped %d identical duplicate SVObs row(s) while consolidating %s',
-            duplicate_count,
-            output_csv,
-        )
-
-    rows_out.sort(key=lambda r: (r[1], r[0], r[2]))
-    tmp_path = f'{output_csv}.tmp.{os.getpid()}'
-    try:
-        with open(tmp_path, 'w', encoding='utf-8', newline='') as fh:
-            writer = csv.writer(fh)
-            writer.writerow(_PLACE_SVOBS_HEADER)
-            writer.writerows(rows_out)
-        os.replace(tmp_path, output_csv)
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        raise
-    return len(rows_out)
-
-
-def convert_geotiffs_to_raster_csv(
-    geotiff_files: List[str],
-    output_dir: str,
-    start_date: str,
-    subprocess_timeout: int = _DEFAULT_SUBPROCESS_TIMEOUT_SECS,
-) -> Optional[str]:
-    """Converts one month of GeoTIFF tiles into a single S2 Level-13 raster CSV."""
-    if not geotiff_files:
-        return None
-    raster_dir = os.path.join(output_dir, 'raster_csv')
-    os.makedirs(raster_dir, exist_ok=True)
-
-    obs_month = start_date[:7]
-    raster_script = os.path.join(_EE_SCRIPTS_DIR, 'raster_to_csv.py')
-    raster_config_path = os.path.join(raster_dir, 'raster_filter_config.py')
-    with open(raster_config_path, 'w', encoding='utf-8') as fh:
-        fh.write(
-            "{\n    'input_data_filter': {\n        'area': {'aggregate': 'max'},\n"
-            "        'water': {'min': 1.0},\n    }\n}\n")
-
-    raster_csv = os.path.join(raster_dir, f'dw_flood_{obs_month}.csv')
-    # Stage only the explicit geotiff_files via symlinks inside an isolated
-    # per-run temp directory so raster_to_csv.py never picks up stale GeoTIFFs
-    # from prior runs while keeping the CLI argument short (avoiding ARG_MAX).
-    with tempfile.TemporaryDirectory(
-            dir=raster_dir, prefix=f'.dw_tifs_{obs_month}_') as stage_dir:
-        for idx, tif_path in enumerate(geotiff_files):
-            link_name = f'{idx:05d}_{os.path.basename(tif_path)}'
-            os.symlink(os.path.abspath(tif_path),
-                       os.path.join(stage_dir, link_name))
-        geotiff_glob = os.path.join(stage_dir, '*.tif')
-        subprocess.run(
-            [
-                sys.executable,
-                raster_script,
-                f'--input_geotiff={geotiff_glob}',
-                f'--output_csv={raster_csv}',
-                f'--output_date={obs_month}',
-                f'--config={raster_config_path}',
-                '--s2_level=13',
-                '--output_mode=w',
-            ],
-            check=True,
-            timeout=subprocess_timeout,
-        )
-    if _csv_has_data_rows(raster_csv):
-        return raster_csv
-    logging.info('Skipping header-only or empty raster CSV: %s', raster_csv)
-    return None
-
-
 def _resolve_place_cache_file(
     place_cache_file: str,
-    output_dir: str,
+    input_dir: str,
 ) -> str:
     """Downloads a gs:// place cache pickle locally using object-only read."""
     if not place_cache_file or not place_cache_file.startswith('gs://'):
@@ -883,7 +639,7 @@ def _resolve_place_cache_file(
     parsed = urlparse(place_cache_file)
     bucket_name = parsed.netloc
     blob_name = parsed.path.lstrip('/')
-    cache_dir = os.path.join(output_dir, 'cache')
+    cache_dir = os.path.join(input_dir, 'cache')
     os.makedirs(cache_dir, exist_ok=True)
     local_path = os.path.join(cache_dir, os.path.basename(blob_name))
 
@@ -906,44 +662,6 @@ def _resolve_place_cache_file(
             os.remove(tmp_path)
         raise
     return local_path
-
-
-def generate_place_svobs_for_year(
-    raster_csvs: List[str],
-    output_dir: str,
-    year: str,
-    place_cache_file: str = _DEFAULT_PLACE_CACHE_FILE,
-    subprocess_timeout: int = _DEFAULT_SUBPROCESS_TIMEOUT_SECS,
-) -> List[str]:
-    """Runs process_events.py across a year's raster CSVs to produce P1M + P1Y place SVObs."""
-    non_empty_csvs = [p for p in sorted(raster_csvs) if _csv_has_data_rows(p)]
-    if not non_empty_csvs:
-        return []
-    events_dir = os.path.join(output_dir, 'events')
-    os.makedirs(events_dir, exist_ok=True)
-
-    resolved_cache = _resolve_place_cache_file(place_cache_file, output_dir)
-    events_script = os.path.join(_EE_SCRIPTS_DIR, 'process_events.py')
-    event_cfg = _build_events_config(place_cache_file=resolved_cache)
-    event_prefix = os.path.join(events_dir,
-                                f'DynamicWorldFloods-events-{year}-')
-    subprocess.run(
-        [
-            sys.executable,
-            events_script,
-            f'--input_csv={",".join(non_empty_csvs)}',
-            f'--output_path={event_prefix}',
-            f'--config_string={repr(event_cfg)}',
-        ],
-        check=True,
-        timeout=subprocess_timeout,
-    )
-    return sorted(
-        glob.glob(
-            os.path.join(events_dir, '**',
-                         f'DynamicWorldFloods-events-{year}-*place_svobs.csv'),
-            recursive=True,
-        ))
 
 
 def _copy_file_atomic(src_path: str, dst_path: str) -> None:
@@ -993,14 +711,12 @@ def _try_download_gcs_object(gcs_uri: str, local_path: str) -> bool:
     except gcp_exceptions.NotFound:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
-        logging.info('Legacy GCS raster CSV not found: %s', gcs_uri)
+        logging.info('Legacy GCS object not found: %s', gcs_uri)
         return False
     except Exception as exc:  # pylint: disable=broad-except
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
-        logging.warning(
-            'Could not download legacy GCS raster CSV %s (%s); will download '
-            'from Earth Engine.', gcs_uri, exc)
+        logging.warning('Could not download GCS object %s (%s).', gcs_uri, exc)
         return False
 
 
@@ -1013,134 +729,13 @@ def _resolve_effective_cache_dir(explicit_cache_dir: str) -> str:
     return ''
 
 
-def _clean_local_intermediates(
-    input_dir: str,
-    output_dir: Optional[str] = None,
-) -> None:
-    """Removes stale local intermediate directories and prior split CSVs."""
-    for subdir in ('geotiff', 'raster_csv', 'events', 'place_svobs'):
+def _clean_local_downloads(input_dir: str) -> None:
+    """Removes stale local download directories before a fresh fetch."""
+    for subdir in ('geotiff', 'raster_csv', 'place_svobs'):
         path = os.path.join(input_dir, subdir)
         if os.path.isdir(path):
-            logging.info('Cleaning stale intermediate directory: %s', path)
+            logging.info('Cleaning stale download directory: %s', path)
             shutil.rmtree(path)
-    split_dir = output_dir or input_dir
-    for split_name, _, _ in _YEAR_SPLITS:
-        split_csv = os.path.join(
-            split_dir, _SPLIT_FILENAME_TEMPLATE.format(split_name=split_name))
-        if os.path.isfile(split_csv):
-            os.remove(split_csv)
-
-
-def resolve_or_download_month_raster_csv(
-    output_dir: str,
-    start_date: str,
-    end_date: str,
-    bounds_str: str = _DEFAULT_BOUNDS,
-    tile_size_deg: float = 4.0,
-    scale: int = 1000,
-    water_threshold: float = 0.7,
-    land_mask_asset: str = _DEFAULT_LAND_MASK_ASSET,
-    ee_project: str = '',
-    skip_existing: bool = False,
-    use_gcs_cache: bool = True,
-    max_workers: int = 10,
-    convert_to_csv: bool = True,
-    cache_dir: str = '',
-    legacy_raster_gcs_prefix: str = _DEFAULT_LEGACY_RASTER_GCS_PREFIX,
-    subprocess_timeout: int = _DEFAULT_SUBPROCESS_TIMEOUT_SECS,
-    ee_module=None,
-) -> Tuple[Optional[str], object]:
-    """Resolves a month's S2-13 raster CSV from local/GCS cache or Earth Engine.
-
-    Lookup order:
-      1. Local <output_dir>/raster_csv/dw_flood_<YYYY-MM>.csv (if skip_existing)
-      2. Persistent cache <cache_dir>/raster_csv/dw_flood_<YYYY-MM>.csv
-         (if use_gcs_cache and global default bounds)
-      3. Legacy prod GCS raster CSV (object-only read, written through to cache,
-         if use_gcs_cache and global default bounds)
-      4. Direct Earth Engine GeoTIFF download + raster_to_csv conversion
-    """
-    obs_month = start_date[:7]
-    raster_dir = os.path.join(output_dir, 'raster_csv')
-    local_raster_csv = os.path.join(raster_dir, f'dw_flood_{obs_month}.csv')
-    use_global_cache = use_gcs_cache and _is_default_global_bounds(bounds_str)
-    cached_raster_csv = (os.path.join(cache_dir, 'raster_csv',
-                                      f'dw_flood_{obs_month}.csv') if
-                         (use_global_cache and cache_dir) else '')
-
-    if convert_to_csv:
-        if skip_existing and _csv_has_data_rows(local_raster_csv):
-            logging.info('Reusing existing local raster CSV for %s: %s',
-                         obs_month, local_raster_csv)
-            return local_raster_csv, ee_module
-
-        if cached_raster_csv and _csv_has_data_rows(cached_raster_csv):
-            logging.info('Reusing cached raster CSV for %s from %s', obs_month,
-                         cached_raster_csv)
-            _copy_file_atomic(cached_raster_csv, local_raster_csv)
-            return local_raster_csv, ee_module
-
-        if use_global_cache and legacy_raster_gcs_prefix:
-            legacy_name = _LEGACY_RASTER_FILENAME_TEMPLATE.format(
-                month=obs_month)
-            legacy_uri = f'{legacy_raster_gcs_prefix.rstrip("/")}/{legacy_name}'
-            if _try_download_gcs_object(legacy_uri, local_raster_csv):
-                if _csv_has_data_rows(local_raster_csv):
-                    logging.info('Bootstrapped raster CSV for %s from %s',
-                                 obs_month, legacy_uri)
-                    if cached_raster_csv:
-                        _copy_file_atomic(local_raster_csv, cached_raster_csv)
-                    return local_raster_csv, ee_module
-                os.remove(local_raster_csv)
-
-    if ee_module is None:
-        ee_module = init_earth_engine(ee_project)
-
-    tifs = download_earthengine_tiles(
-        output_dir=output_dir,
-        start_date=start_date,
-        end_date=end_date,
-        bounds_str=bounds_str,
-        tile_size_deg=tile_size_deg,
-        scale=scale,
-        water_threshold=water_threshold,
-        land_mask_asset=land_mask_asset,
-        ee_project=ee_project,
-        skip_existing=skip_existing,
-        max_workers=max_workers,
-        ee_module=ee_module,
-    )
-    if not convert_to_csv:
-        return None, ee_module
-
-    raster_csv = convert_geotiffs_to_raster_csv(
-        geotiff_files=tifs,
-        output_dir=output_dir,
-        start_date=start_date,
-        subprocess_timeout=subprocess_timeout,
-    )
-    if raster_csv and cached_raster_csv:
-        _copy_file_atomic(raster_csv, cached_raster_csv)
-        logging.info('Persisted raster CSV for %s to cache: %s', obs_month,
-                     cached_raster_csv)
-    return raster_csv, ee_module
-
-
-def _persist_annual_place_svobs(
-    year: str,
-    place_svobs_csvs: List[str],
-    cache_dir: str,
-) -> Optional[str]:
-    """Saves a completed/updated annual place_svobs CSV to persistent cache."""
-    if not cache_dir or not place_svobs_csvs:
-        return None
-    cache_place_dir = os.path.join(cache_dir, 'place_svobs')
-    os.makedirs(cache_place_dir, exist_ok=True)
-    dest = os.path.join(cache_place_dir,
-                        f'DynamicWorldFloods-events-{year}-place_svobs.csv')
-    _consolidate_place_svobs_csvs(place_svobs_csvs, dest)
-    logging.info('Persisted annual place SVObs for %s to cache: %s', year, dest)
-    return dest
 
 
 def _expected_completed_month_for_year(year: int) -> str:
@@ -1182,25 +777,105 @@ def _is_place_svobs_year_complete(csv_paths: List[str], year: int) -> bool:
         for p in csv_paths)
 
 
+def fetch_month_source_data(
+    input_dir: str,
+    start_date: str,
+    end_date: str,
+    bounds_str: str = _DEFAULT_BOUNDS,
+    tile_size_deg: float = 4.0,
+    scale: int = 1000,
+    water_threshold: float = 0.7,
+    land_mask_asset: str = _DEFAULT_LAND_MASK_ASSET,
+    ee_project: str = '',
+    skip_existing: bool = False,
+    use_gcs_cache: bool = True,
+    max_workers: int = 10,
+    cache_dir: str = '',
+    legacy_raster_gcs_prefix: str = _DEFAULT_LEGACY_RASTER_GCS_PREFIX,
+    ee_module=None,
+) -> Tuple[Optional[str], List[str], object]:
+    """Fetches one month's cached/legacy raster CSV or raw Earth Engine GeoTIFFs.
+
+    Lookup order:
+      1. Local <input_dir>/raster_csv/dw_flood_<YYYY-MM>.csv (if skip_existing)
+      2. Persistent cache <cache_dir>/raster_csv/dw_flood_<YYYY-MM>.csv
+         (if use_gcs_cache and global default bounds)
+      3. Legacy prod GCS raster CSV (object-only read, written through to cache,
+         if use_gcs_cache and global default bounds)
+      4. Direct Earth Engine GeoTIFF download into <input_dir>/geotiff/<YYYY-MM>/
+         for downstream conversion by preprocess.py.
+
+    Returns:
+      (raster_csv_path_or_none, downloaded_geotiff_paths, ee_module)
+    """
+    obs_month = start_date[:7]
+    raster_dir = os.path.join(input_dir, 'raster_csv')
+    local_raster_csv = os.path.join(raster_dir, f'dw_flood_{obs_month}.csv')
+    use_global_cache = use_gcs_cache and _is_default_global_bounds(bounds_str)
+    cached_raster_csv = (os.path.join(cache_dir, 'raster_csv',
+                                      f'dw_flood_{obs_month}.csv') if
+                         (use_global_cache and cache_dir) else '')
+
+    if skip_existing and _csv_has_data_rows(local_raster_csv):
+        logging.info('Reusing existing local raster CSV for %s: %s', obs_month,
+                     local_raster_csv)
+        return local_raster_csv, [], ee_module
+
+    if cached_raster_csv and _csv_has_data_rows(cached_raster_csv):
+        logging.info('Reusing cached raster CSV for %s from %s', obs_month,
+                     cached_raster_csv)
+        _copy_file_atomic(cached_raster_csv, local_raster_csv)
+        return local_raster_csv, [], ee_module
+
+    if use_global_cache and legacy_raster_gcs_prefix:
+        legacy_name = _LEGACY_RASTER_FILENAME_TEMPLATE.format(month=obs_month)
+        legacy_uri = f'{legacy_raster_gcs_prefix.rstrip("/")}/{legacy_name}'
+        if _try_download_gcs_object(legacy_uri, local_raster_csv):
+            if _csv_has_data_rows(local_raster_csv):
+                logging.info('Bootstrapped raster CSV for %s from %s',
+                             obs_month, legacy_uri)
+                if cached_raster_csv:
+                    _copy_file_atomic(local_raster_csv, cached_raster_csv)
+                return local_raster_csv, [], ee_module
+            os.remove(local_raster_csv)
+
+    if ee_module is None:
+        ee_module = init_earth_engine(ee_project)
+
+    tifs = download_earthengine_tiles(
+        output_dir=input_dir,
+        start_date=start_date,
+        end_date=end_date,
+        bounds_str=bounds_str,
+        tile_size_deg=tile_size_deg,
+        scale=scale,
+        water_threshold=water_threshold,
+        land_mask_asset=land_mask_asset,
+        ee_project=ee_project,
+        skip_existing=skip_existing,
+        max_workers=max_workers,
+        ee_module=ee_module,
+    )
+    return None, tifs, ee_module
+
+
 def _bootstrap_legacy_place_svobs_csvs(
-    output_dir: str,
+    input_dir: str,
     cache_dir: str,
     legacy_place_svobs_gcs_prefix: str,
     history_start_year: int,
     before_year: int,
     use_gcs_cache: bool = True,
 ) -> Dict[int, str]:
-    """Ensures historical annual place_svobs CSVs exist for [history_start_year, before_year).
+    """Fetches historical annual place_svobs CSVs for [history_start_year, before_year).
 
-    Checks persistent `<cache_dir>/place_svobs/` first, verifying each file is
-    complete through its expected terminal month (`YYYY-12`, or `2025-10` for
-    legacy 2025). Bootstraps missing or incomplete years via object-only GCS
-    reads from `legacy_place_svobs_gcs_prefix` and writes them through to
-    `cache_dir` when available.
+    Saves each verified year to `<input_dir>/place_svobs/` (checking persistent
+    `<cache_dir>/place_svobs/` first, then falling back to object-only reads
+    from `legacy_place_svobs_gcs_prefix` and writing through to `cache_dir`).
     """
     if history_start_year >= before_year:
         return {}
-    local_place_dir = os.path.join(output_dir, 'place_svobs')
+    local_place_dir = os.path.join(input_dir, 'place_svobs')
     os.makedirs(local_place_dir, exist_ok=True)
     resolved: Dict[int, str] = {}
     missing_years: List[int] = []
@@ -1212,11 +887,19 @@ def _bootstrap_legacy_place_svobs_csvs(
                        (use_gcs_cache and cache_dir) else '')
         local_path = os.path.join(local_place_dir, filename)
 
+        if _is_place_svobs_year_complete([local_path], year):
+            logging.info(
+                'Reusing local historical place_svobs CSV for %d (verified %s): %s',
+                year, expected_month, local_path)
+            resolved[year] = local_path
+            continue
+
         if cached_path and _is_place_svobs_year_complete([cached_path], year):
             logging.info(
-                'Reusing cached historical place_svobs CSV for %d (verified %s): %s',
+                'Copying cached historical place_svobs CSV for %d (verified %s): %s',
                 year, expected_month, cached_path)
-            resolved[year] = cached_path
+            _copy_file_atomic(cached_path, local_path)
+            resolved[year] = local_path
             continue
 
         if use_gcs_cache and legacy_place_svobs_gcs_prefix:
@@ -1247,143 +930,57 @@ def _bootstrap_legacy_place_svobs_csvs(
     return resolved
 
 
-def _ensure_post_legacy_prior_years(
-    csvs_by_year: Dict[int, List[str]],
-    output_dir: str,
+def _prepare_post_legacy_prior_years_for_download(
+    input_dir: str,
     cache_dir: str,
     start_year: int,
     min_active_year: int,
-    bounds_str: str,
-    tile_size_deg: float,
-    scale: int,
-    water_threshold: float,
-    land_mask_asset: str,
-    ee_project: str,
-    skip_existing: bool,
     use_gcs_cache: bool,
-    max_workers: int,
-    legacy_raster_gcs_prefix: str,
-    place_cache_file: str,
-    subprocess_timeout: int,
-    ee_module=None,
-) -> object:
-    """Ensures every 2026+ prior year in [start_year, min_active_year) is complete.
+) -> List[Tuple[str, str]]:
+    """Copies complete cached 2026+ prior years locally; returns months to fetch.
 
-    Reuses cached `<cache_dir>/place_svobs/DynamicWorldFloods-events-<YYYY>-place_svobs.csv`
-    only if it has data rows and covers `<YYYY>-12`. Otherwise recomputes the
-    full calendar year `[YYYY-01-01, (YYYY+1)-01-01)`, persists it to `cache_dir`
-    if available, and raises `RuntimeError` if still missing or incomplete.
+    For any prior year in `[start_year, min_active_year)` whose cached annual
+    CSV is missing or incomplete (missing `YYYY-12`), returns all 12 calendar
+    month windows so `download_script.py` fetches its source rasters/GeoTIFFs
+    for `preprocess.py` to recompute.
     """
+    local_place_dir = os.path.join(input_dir, 'place_svobs')
+    os.makedirs(local_place_dir, exist_ok=True)
+    extra_months: List[Tuple[str, str]] = []
+
     for yr in range(start_year, min_active_year):
         expected_month = _expected_completed_month_for_year(yr)
         filename = _LEGACY_PLACE_SVOBS_FILENAME_TEMPLATE.format(year=yr)
+        local_path = os.path.join(local_place_dir, filename)
         cached_path = (os.path.join(cache_dir, 'place_svobs', filename) if
                        (use_gcs_cache and cache_dir) else '')
+
+        if _is_place_svobs_year_complete([local_path], yr):
+            logging.info(
+                'Reusing local complete place_svobs CSV for prior year %d '
+                '(verified %s): %s', yr, expected_month, local_path)
+            continue
+
         if cached_path and _is_place_svobs_year_complete([cached_path], yr):
             logging.info(
-                'Carrying forward complete cached place_svobs CSV for %d '
+                'Copying complete cached place_svobs CSV for prior year %d '
                 '(verified %s): %s', yr, expected_month, cached_path)
-            csvs_by_year[yr] = [cached_path]
+            _copy_file_atomic(cached_path, local_path)
             continue
 
         if cached_path and os.path.isfile(cached_path):
             logging.warning(
                 'Cached place_svobs CSV for %d (%s) is incomplete (missing '
-                '%s); recomputing full calendar year %d.', yr, cached_path,
-                expected_month, yr)
+                '%s); queueing full calendar year %d for download.', yr,
+                cached_path, expected_month, yr)
         else:
             logging.warning(
                 'Missing cached place_svobs CSV for prior year %d '
-                '(cache_dir=%r); recomputing full calendar year %d.', yr,
-                cache_dir or '<none>', yr)
+                '(cache_dir=%r); queueing full calendar year %d for download.',
+                yr, cache_dir or '<none>', yr)
+        extra_months.extend(iter_month_ranges(f'{yr}-01-01', f'{yr + 1}-01-01'))
 
-        yr_raster_csvs: List[str] = []
-        for m_start, m_end in iter_month_ranges(f'{yr}-01-01',
-                                                f'{yr + 1}-01-01'):
-            raster_csv, ee_module = resolve_or_download_month_raster_csv(
-                output_dir=output_dir,
-                start_date=m_start,
-                end_date=m_end,
-                bounds_str=bounds_str,
-                tile_size_deg=tile_size_deg,
-                scale=scale,
-                water_threshold=water_threshold,
-                land_mask_asset=land_mask_asset,
-                ee_project=ee_project,
-                skip_existing=skip_existing,
-                use_gcs_cache=use_gcs_cache,
-                max_workers=max_workers,
-                convert_to_csv=True,
-                cache_dir=cache_dir,
-                legacy_raster_gcs_prefix=legacy_raster_gcs_prefix,
-                subprocess_timeout=subprocess_timeout,
-                ee_module=ee_module,
-            )
-            if raster_csv:
-                yr_raster_csvs.append(raster_csv)
-
-        yr_place_csvs = generate_place_svobs_for_year(
-            raster_csvs=yr_raster_csvs,
-            output_dir=output_dir,
-            year=str(yr),
-            place_cache_file=place_cache_file,
-            subprocess_timeout=subprocess_timeout,
-        )
-        if not _is_place_svobs_year_complete(yr_place_csvs, yr):
-            raise RuntimeError(
-                f'Prior-year place_svobs CSV for {yr} is missing or incomplete '
-                f'after recomputation (expected observationDate={expected_month})'
-            )
-        if use_gcs_cache and cache_dir:
-            persisted = _persist_annual_place_svobs(str(yr), yr_place_csvs,
-                                                    cache_dir)
-            csvs_by_year[yr] = [persisted] if persisted else yr_place_csvs
-        else:
-            csvs_by_year[yr] = yr_place_csvs
-
-    return ee_module
-
-
-def _verify_prior_years_complete(
-    csvs_by_year: Dict[int, List[str]],
-    history_start_year: int,
-    min_active_year: int,
-) -> None:
-    """Raises RuntimeError if any year in [history_start_year, min_active_year) is missing or incomplete."""
-    incomplete: List[str] = []
-    for yr in range(history_start_year, min_active_year):
-        paths = csvs_by_year.get(yr, [])
-        if not _is_place_svobs_year_complete(paths, yr):
-            incomplete.append(
-                f'{yr} (expected {_expected_completed_month_for_year(yr)})')
-    if incomplete:
-        raise RuntimeError(
-            f'Missing or incomplete prior-year place_svobs CSVs: '
-            f'{", ".join(incomplete)}')
-
-
-def _write_year_split_csvs(
-    csvs_by_year: Dict[int, List[str]],
-    output_dir: str,
-) -> Dict[str, int]:
-    """Consolidates annual place_svobs CSVs into chronological split CSVs."""
-    split_counts: Dict[str, int] = {}
-    for split_name, start_yr, end_yr in _YEAR_SPLITS:
-        split_files: List[str] = []
-        for yr in sorted(csvs_by_year):
-            if yr >= start_yr and (end_yr is None or yr <= end_yr):
-                split_files.extend(csvs_by_year[yr])
-        split_csv = os.path.join(
-            output_dir, _SPLIT_FILENAME_TEMPLATE.format(split_name=split_name))
-        row_count = _consolidate_place_svobs_csvs(split_files, split_csv)
-        if row_count == 0:
-            raise RuntimeError(
-                f'Split place SVObs CSV {split_csv} ({split_name}) has 0 rows')
-        split_counts[split_name] = row_count
-        logging.info(
-            'Wrote %d consolidated place SVObs rows for split %s to %s',
-            row_count, split_name, split_csv)
-    return split_counts
+    return extra_months
 
 
 def main(_):
@@ -1391,23 +988,20 @@ def main(_):
     start_default, end_default = default_ytd_date_range()
     start_date = _FLAGS.start_date or start_default
     end_date = _FLAGS.end_date or end_default
-    output_dir = os.path.abspath(_FLAGS.output_dir)
-    input_dir = (os.path.abspath(_FLAGS.input_dir)
-                 if _FLAGS.input_dir else output_dir)
-    consolidated_path = os.path.join(output_dir, _FLAGS.consolidated_csv)
+    input_dir = os.path.abspath(_FLAGS.input_dir)
     cache_dir = _resolve_effective_cache_dir(_FLAGS.cache_dir)
     use_global_cache = _is_default_global_bounds(_FLAGS.bounds)
 
     month_ranges = iter_month_ranges(start_date, end_date)
     os.makedirs(input_dir, exist_ok=True)
-    os.makedirs(output_dir, exist_ok=True)
     if not _FLAGS.skip_existing:
-        _clean_local_intermediates(input_dir, output_dir)
+        _clean_local_downloads(input_dir)
+
     logging.info(
         'DynamicWorld_FloodEvents_Places_AutoRefresh download: '
         'start=%s, end=%s (%d months, default_ytd=%s), bounds=%s, '
         'cache_dir=%s, use_gcs_cache=%s, skip_existing=%s, place_cache=%s, '
-        'in=%s, out=%s',
+        'in=%s',
         start_date,
         end_date,
         len(month_ranges),
@@ -1418,16 +1012,41 @@ def main(_):
         _FLAGS.skip_existing,
         _FLAGS.place_cache_file,
         input_dir,
-        output_dir,
     )
 
-    ee_module = None
-    raster_csvs_by_year: Dict[str, List[str]] = {}
+    if _FLAGS.place_cache_file:
+        _resolve_place_cache_file(_FLAGS.place_cache_file, input_dir)
 
-    for m_start, m_end in month_ranges:
-        logging.info('Processing month window [%s, %s)', m_start, m_end)
-        raster_csv, ee_module = resolve_or_download_month_raster_csv(
-            output_dir=input_dir,
+    extra_prior_months: List[Tuple[str, str]] = []
+    if (is_default_ytd and _FLAGS.carry_forward_prior_years and
+            use_global_cache):
+        min_active_year = min(int(m_start[:4]) for m_start, _ in month_ranges)
+        bootstrap_end_year = min(min_active_year, 2026)
+        _bootstrap_legacy_place_svobs_csvs(
+            input_dir=input_dir,
+            cache_dir=cache_dir,
+            legacy_place_svobs_gcs_prefix=(
+                _FLAGS.legacy_place_svobs_gcs_prefix),
+            history_start_year=_FLAGS.history_start_year,
+            before_year=bootstrap_end_year,
+            use_gcs_cache=_FLAGS.use_gcs_cache,
+        )
+        post_legacy_start_year = max(_FLAGS.history_start_year, 2026)
+        extra_prior_months = _prepare_post_legacy_prior_years_for_download(
+            input_dir=input_dir,
+            cache_dir=cache_dir,
+            start_year=post_legacy_start_year,
+            min_active_year=min_active_year,
+            use_gcs_cache=_FLAGS.use_gcs_cache,
+        )
+
+    ee_module = None
+    raster_csv_count = 0
+    geotiff_count = 0
+    for m_start, m_end in month_ranges + extra_prior_months:
+        logging.info('Fetching month window [%s, %s)', m_start, m_end)
+        raster_csv, tifs, ee_module = fetch_month_source_data(
+            input_dir=input_dir,
             start_date=m_start,
             end_date=m_end,
             bounds_str=_FLAGS.bounds,
@@ -1439,115 +1058,21 @@ def main(_):
             skip_existing=_FLAGS.skip_existing,
             use_gcs_cache=_FLAGS.use_gcs_cache,
             max_workers=_FLAGS.max_workers,
-            convert_to_csv=_FLAGS.convert_to_csv,
             cache_dir=cache_dir,
             legacy_raster_gcs_prefix=_FLAGS.legacy_raster_gcs_prefix,
-            subprocess_timeout=_FLAGS.subprocess_timeout_secs,
             ee_module=ee_module,
         )
         if raster_csv:
-            raster_csvs_by_year.setdefault(m_start[:4], []).append(raster_csv)
+            raster_csv_count += 1
+        geotiff_count += len(tifs)
 
-    if _FLAGS.convert_to_csv:
-        all_place_svobs_csvs: List[str] = []
-        csvs_by_year: Dict[int, List[str]] = {}
-        active_years = sorted(raster_csvs_by_year.keys())
-        for year in active_years:
-            csv_list = raster_csvs_by_year[year]
-            year_place_csvs = generate_place_svobs_for_year(
-                raster_csvs=csv_list,
-                output_dir=input_dir,
-                year=year,
-                place_cache_file=_FLAGS.place_cache_file,
-                subprocess_timeout=_FLAGS.subprocess_timeout_secs,
-            )
-            all_place_svobs_csvs.extend(year_place_csvs)
-            if year_place_csvs:
-                csvs_by_year.setdefault(int(year), []).extend(year_place_csvs)
-            is_ytd_for_year = any(
-                os.path.basename(p) == f'dw_flood_{year}-01.csv'
-                for p in csv_list)
-            if (is_default_ytd and use_global_cache and cache_dir and
-                    is_ytd_for_year):
-                _persist_annual_place_svobs(year, year_place_csvs, cache_dir)
-
-        if (is_default_ytd and _FLAGS.carry_forward_prior_years and
-                use_global_cache):
-            min_active_year = (min(int(y) for y in active_years)
-                               if active_years else int(start_date[:4]))
-            # Bootstrap legacy 2015..2025 annual CSVs (or up to min_active_year)
-            # from persistent cache / prod GCS so history is never dropped.
-            bootstrap_end_year = min(min_active_year, 2026)
-            bootstrapped = _bootstrap_legacy_place_svobs_csvs(
-                output_dir=input_dir,
-                cache_dir=cache_dir,
-                legacy_place_svobs_gcs_prefix=(
-                    _FLAGS.legacy_place_svobs_gcs_prefix),
-                history_start_year=_FLAGS.history_start_year,
-                before_year=bootstrap_end_year,
-                use_gcs_cache=_FLAGS.use_gcs_cache,
-            )
-            for yr, path in sorted(bootstrapped.items()):
-                csvs_by_year[yr] = [path]
-
-            # Ensure every 2026+ prior year up to min_active_year is present
-            # and complete through YYYY-12 across February year rollovers,
-            # recomputing missing or partial years instead of silently dropping.
-            post_legacy_start_year = max(_FLAGS.history_start_year, 2026)
-            ee_module = _ensure_post_legacy_prior_years(
-                csvs_by_year=csvs_by_year,
-                output_dir=input_dir,
-                cache_dir=cache_dir,
-                start_year=post_legacy_start_year,
-                min_active_year=min_active_year,
-                bounds_str=_FLAGS.bounds,
-                tile_size_deg=_FLAGS.tile_size_deg,
-                scale=_FLAGS.scale,
-                water_threshold=_FLAGS.water_threshold,
-                land_mask_asset=_FLAGS.land_mask_asset,
-                ee_project=_FLAGS.ee_project,
-                skip_existing=_FLAGS.skip_existing,
-                use_gcs_cache=_FLAGS.use_gcs_cache,
-                max_workers=_FLAGS.max_workers,
-                legacy_raster_gcs_prefix=_FLAGS.legacy_raster_gcs_prefix,
-                place_cache_file=_FLAGS.place_cache_file,
-                subprocess_timeout=_FLAGS.subprocess_timeout_secs,
-                ee_module=ee_module,
-            )
-
-            _verify_prior_years_complete(
-                csvs_by_year=csvs_by_year,
-                history_start_year=_FLAGS.history_start_year,
-                min_active_year=min_active_year,
-            )
-
-            all_place_svobs_csvs = [
-                p for yr in sorted(csvs_by_year) for p in csvs_by_year[yr]
-            ]
-
-        if is_default_ytd and use_global_cache and _FLAGS.write_year_splits:
-            split_counts = _write_year_split_csvs(csvs_by_year, output_dir)
-            total_rows = sum(split_counts.values())
-            logging.info(
-                'Wrote %d total consolidated place SVObs rows across %d '
-                'chronological splits (%s)',
-                total_rows,
-                len(split_counts),
-                split_counts,
-            )
-        else:
-            row_count = _consolidate_place_svobs_csvs(all_place_svobs_csvs,
-                                                      consolidated_path)
-            if row_count == 0:
-                raise RuntimeError(
-                    f'Consolidated place SVObs CSV {consolidated_path} has 0 rows'
-                )
-            logging.info(
-                'Wrote %d consolidated place SVObs rows across %d months to %s',
-                row_count,
-                len(month_ranges),
-                consolidated_path,
-            )
+    logging.info(
+        'Completed download stage: %d cached/legacy raster CSV(s), %d GeoTIFF '
+        'tile(s) saved under %s',
+        raster_csv_count,
+        geotiff_count,
+        input_dir,
+    )
 
 
 if __name__ == '__main__':

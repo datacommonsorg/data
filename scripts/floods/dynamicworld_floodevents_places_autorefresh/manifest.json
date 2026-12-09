@@ -8,7 +8,8 @@
             "provenance_url": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1",
             "provenance_description": "Statistics for places with flood events inferred from areas marked with high probability of water outside the permanent water bodies.",
             "scripts": [
-                "download_script.py"
+                "download_script.py",
+                "preprocess.py"
             ],
             "import_inputs": [
                 {
@@ -37,13 +38,12 @@
                 }
             ],
             "source_files": [
-                "input_files/geotiff/*.tif",
+                "input_files/geotiff/**/*.tif",
                 "input_files/raster_csv/dw_flood_*.csv",
                 "validation_config.json"
             ],
             "validation_config_file": "validation_config.json",
             "cron_schedule": "0 5 1 * *",
-            "user_script_timeout": 14400,
             "resource_limits": {
                 "cpu": 16,
                 "memory": 128,
