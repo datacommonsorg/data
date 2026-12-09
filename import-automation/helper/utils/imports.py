@@ -231,6 +231,32 @@ def _is_true(val: object) -> bool:
     return val is True or str(val).lower() == 'true'
 
 
+def _get_import_spec(import_name: str,
+                     manifest: dict | None = None) -> dict | None:
+    """Returns the matching import specification dict from manifest, if any."""
+    if not isinstance(manifest, dict):
+        return None
+    short_name = import_name.split(':')[-1].strip()
+    specs = manifest.get('import_specifications')
+    if not isinstance(specs, list):
+        return None
+    for s in specs:
+        if isinstance(s, dict) and s.get('import_name') == short_name:
+            return s
+    return None
+
+
+def is_gcs_upload_skipped(import_name: str,
+                          manifest: dict | None = None) -> bool:
+    """Returns True if manifest config_override sets skip_gcs_upload=True."""
+    spec = _get_import_spec(import_name, manifest)
+    if not spec:
+        return False
+    cfg_override = spec.get('config_override')
+    return (isinstance(cfg_override, dict) and
+            _is_true(cfg_override.get('skip_gcs_upload')))
+
+
 def get_next_refresh(import_name: str,
                      manifest: dict | None = None,
                      fallback: str | None = None) -> str | None:
@@ -246,19 +272,7 @@ def get_next_refresh(import_name: str,
         when the import workflow is disabled/excluded or has no future schedule.
     """
     valid_fallback = _future_timestamp_or_none(fallback)
-    if not isinstance(manifest, dict):
-        return valid_fallback
-
-    short_name = import_name.split(':')[-1].strip()
-    specs = manifest.get('import_specifications')
-    if not isinstance(specs, list):
-        return valid_fallback
-
-    spec = next(
-        (s for s in specs
-         if isinstance(s, dict) and s.get('import_name') == short_name),
-        None,
-    )
+    spec = _get_import_spec(import_name, manifest)
     if not spec:
         return valid_fallback
 

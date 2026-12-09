@@ -5,27 +5,35 @@ Notifiable Infectious Diseases Data: Weekly tables from CDC WONDER which has the
 
 ## Data Source
 **Source URL:**
-`https://data.cdc.gov/api/views/x9gk-5huc/rows.csv?accessType=DOWNLOAD&api_foundry=true`
+`https://data.cdc.gov/api/v3/views/x9gk-5huc/export.csv`
 
 ## How To Download Input Data
-To download and process the data, you'll need to run the provided preprocess script, `preprocess.py`. This script will automatically create an "input_files" folder where you should place the file to be processed.By using this script, we are creating one more columns in the input files such as 'observationDate'. 
+To download and preprocess the data, run `preprocess.py`. It downloads the raw CDC SODA3 export unchanged to `input_files/export.csv`, validates that the response is a non-empty CSV, computes the MMWR week start date into an `observationDate` column (derived from `Current MMWR Year` and `MMWR WEEK`), and atomically writes the transformed input to `input_files/NNDSS_Weekly_Data.csv`.
 
 statvars: Infectious Diseases
 
-## Download the data: 
-For download and preprocess the source data, run:
-```python3 preprocess.py```
+## Download the data:
+From the `statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly` directory, run:
+```bash
+python3 preprocess.py
+```
+
+## Testing
+From the `data` repository root, run the unit tests:
+```bash
+./run_tests.sh -p statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly
+```
 
 ## Processing Instructions
-To process  data and generate statistical variables, use the following command from the "data" directory:
+To process data and generate statistical variables, use the following command from the `data` directory:
 
 **For Test Data Run**
-```
+```bash
 python3 tools/statvar_importer/stat_var_processor.py \
   --input_data=statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly/testdata/NNDSS_Weekly_Data.csv \
   --pv_map=statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly/nndss_weekly_pvmap.csv \
   --config_file=statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly/nndss_weekly_metadata.csv \
-  --output_path=statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly/testdata/nndss_weekly_output 
+  --output_path=statvar_imports/cdc/CDCWonder_NNDSS_Infectious_Weekly/testdata/nndss_weekly_output
 ```
 
 **For Main data run**
