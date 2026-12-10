@@ -70,8 +70,8 @@
             true,
         "files": [{
             "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
-            "input_file_name": "CDCPM25_County_input_0.csv",
-            "output_file_name": "PM25county.csv"
+            "input_file_name": "CDCPM25_input_0.csv",
+            "output_file_name": "CDCPM25.csv"
         }]
     }
 ]

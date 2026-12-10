@@ -103,12 +103,12 @@ TEST_DATA = [{
     "output_dir":
         os.path.join(TEST_DATA_DIR, "CDCPM25", OUTPUT_DIR),
     "expected_files": [
-        os.path.join(TEST_DATA_DIR, "CDCPM25", OUTPUT_FILES,
-                     f"PM25county_{i}.csv") for i in range(4)
+        os.path.join(TEST_DATA_DIR, "CDCPM25", OUTPUT_FILES, f"CDCPM25_{i}.csv")
+        for i in range(4)
     ],
     "files": [{
-        "input_file_name": "CDCPM25_County_input_0.csv",
-        "output_file_name": "PM25county.csv"
+        "input_file_name": "CDCPM25_input_0.csv",
+        "output_file_name": "CDCPM25.csv"
     }]
 }]
 
@@ -161,7 +161,7 @@ class TestParseAirQuality(unittest.TestCase):
             out_dir = os.path.join(tmpdir, "out")
             os.makedirs(in_dir)
             os.makedirs(out_dir)
-            bad_csv = os.path.join(in_dir, "CDCPM25_County_input_0.csv")
+            bad_csv = os.path.join(in_dir, "CDCPM25_input_0.csv")
             with open(bad_csv, "w", encoding="utf-8") as f:
                 f.write("year,date,statefips,countyfips,pm25_mean_pred\n"
                         "2022,01JAN2022,6,48301,9.5\n")
@@ -171,8 +171,8 @@ class TestParseAirQuality(unittest.TestCase):
                 "shard_by_year":
                     True,
                 "files": [{
-                    "input_file_name": "CDCPM25_County_input_0.csv",
-                    "output_file_name": "PM25county.csv",
+                    "input_file_name": "CDCPM25_input_0.csv",
+                    "output_file_name": "CDCPM25.csv",
                 }],
             }]
             with mock.patch.object(paq.logging,
@@ -195,7 +195,7 @@ class TestParseAirQuality(unittest.TestCase):
             out_dir = os.path.join(tmpdir, "out")
             os.makedirs(in_dir)
             os.makedirs(out_dir)
-            bad_csv = os.path.join(in_dir, "CDCPM25_County_input_0.csv")
+            bad_csv = os.path.join(in_dir, "CDCPM25_input_0.csv")
             with open(bad_csv, "w", encoding="utf-8") as f:
                 f.write("year,date,statefips,countyfips,pm25_mean_pred\n"
                         "2022,01JAN2022,6,37,.\n")
@@ -205,8 +205,8 @@ class TestParseAirQuality(unittest.TestCase):
                 "shard_by_year":
                     True,
                 "files": [{
-                    "input_file_name": "CDCPM25_County_input_0.csv",
-                    "output_file_name": "PM25county.csv",
+                    "input_file_name": "CDCPM25_input_0.csv",
+                    "output_file_name": "CDCPM25.csv",
                 }],
             }]
             with mock.patch.object(paq.logging,

@@ -451,17 +451,16 @@ def clean_air_quality_data(configs, importname, inputpath, outputpath):
                         logging.info(f"Cleaning {input_file_name} ....")
                         logging.info(f"Cleaning {input_file_path} ....")
                         try:
-                            if ("County" in input_file_name and
-                                    "PM" in input_file_name):
-                                if (config.get("shard_by_year", False) or
-                                        importname == "CDCPM25"):
-                                    _clean_county_pm_file_by_year(
-                                        input_file_path, output_file_name,
-                                        outputpath)
-                                else:
-                                    _clean_county_pm_file(
-                                        input_file_path, output_file_name,
-                                        outputpath)
+                            if (config.get("shard_by_year", False) or
+                                    importname == "CDCPM25"):
+                                _clean_county_pm_file_by_year(
+                                    input_file_path, output_file_name,
+                                    outputpath)
+                            elif ("County" in input_file_name and
+                                  "PM" in input_file_name):
+                                _clean_county_pm_file(input_file_path,
+                                                      output_file_name,
+                                                      outputpath)
                             elif ("County" in input_file_name and
                                   "Ozone" in input_file_name):
                                 _clean_county_ozone_file(

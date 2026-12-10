@@ -296,7 +296,7 @@ class TestDownloadFiles(unittest.TestCase):
                 "Daily County-Level PM2.5 Concentrations",
             "files": [{
                 "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
-                "input_file_name": "CDCPM25_County_input_0.csv"
+                "input_file_name": "CDCPM25_input_0.csv"
             }]
         }]
 
@@ -316,7 +316,7 @@ class TestDownloadFiles(unittest.TestCase):
         self.assertTrue(os.path.exists(catalog_saved))
         with open(catalog_saved, encoding="utf-8") as cf:
             self.assertEqual(cf.read(), catalog_json)
-        out_csv = os.path.join(self.tmpdir.name, "CDCPM25_County_input_0.csv")
+        out_csv = os.path.join(self.tmpdir.name, "CDCPM25_input_0.csv")
         with open(out_csv, "rb") as f:
             self.assertEqual(
                 f.read(),
@@ -350,7 +350,7 @@ class TestDownloadFiles(unittest.TestCase):
                 "Daily County-Level PM2.5 Concentrations",
             "files": [{
                 "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
-                "input_file_name": "CDCPM25_County_input_0.csv"
+                "input_file_name": "CDCPM25_input_0.csv"
             }]
         }]
 
@@ -386,7 +386,7 @@ class TestDownloadFiles(unittest.TestCase):
                 "CDCPM25",
             "files": [{
                 "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
-                "input_file_name": "CDCPM25_County_input_0.csv"
+                "input_file_name": "CDCPM25_input_0.csv"
             }]
         }]
 

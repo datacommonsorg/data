@@ -193,19 +193,19 @@
             "import_inputs": [
                 {
                     "template_mcf": "CDCPM25.tmcf",
-                    "cleaned_csv": "output/PM25county_0.csv"
+                    "cleaned_csv": "output/CDCPM25_0.csv"
                 },
                 {
                     "template_mcf": "CDCPM25.tmcf",
-                    "cleaned_csv": "output/PM25county_1.csv"
+                    "cleaned_csv": "output/CDCPM25_1.csv"
                 },
                 {
                     "template_mcf": "CDCPM25.tmcf",
-                    "cleaned_csv": "output/PM25county_2.csv"
+                    "cleaned_csv": "output/CDCPM25_2.csv"
                 },
                 {
                     "template_mcf": "CDCPM25.tmcf",
-                    "cleaned_csv": "output/PM25county_3.csv"
+                    "cleaned_csv": "output/CDCPM25_3.csv"
                 }
             ],
             "cron_schedule": "30 5 * * 0",
