@@ -919,6 +919,82 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(empty_result, {'data': []})
             mock_warning.assert_not_called()
 
+    @mock.patch.object(download, 'is_rate_limited', return_value=False)
+    @mock.patch.object(download.logging, 'info')
+    @mock.patch.object(download, '_get_http_session')
+    def test_response_observability_logging(self, mock_session_fn, mock_info,
+                                            mock_rate_limited):
+        """Tests response status and count logging across 200 and empty-400 paths."""
+        mock_session = mock.MagicMock()
+        mock_session_fn.return_value = mock_session
+
+        ok_data_resp = mock.MagicMock(status_code=200)
+        ok_data_resp.json.return_value = self.mock_api_data
+
+        null_data_resp = mock.MagicMock(status_code=200)
+        null_data_resp.json.return_value = {'data': None}
+
+        empty_data_resp = mock.MagicMock(status_code=400,
+                                         text='{"error": ["no data found"]}')
+        empty_data_resp.json.return_value = {'error': ['no data found']}
+
+        ok_param_resp = mock.MagicMock(status_code=200)
+        ok_param_resp.json.return_value = {'state_alpha': ['DE', 'SC']}
+
+        empty_param_resp = mock.MagicMock(status_code=400,
+                                          text='{"error": ["invalid query"]}')
+        empty_param_resp.json.return_value = {'error': ['invalid query']}
+
+        mock_session.get.side_effect = [
+            ok_data_resp,
+            null_data_resp,
+            empty_data_resp,
+            ok_param_resp,
+            empty_param_resp,
+        ]
+
+        data_params = {'key': 'secret-key', 'year': 2024, 'state_alpha': 'SC'}
+        self.assertEqual(get_data(data_params), self.mock_api_data)
+        ok_data_resp.json.assert_called_once()
+        msgs = [str(call.args[0]) for call in mock_info.call_args_list]
+        self.assertTrue(
+            any('Response: GET https://quickstats.nass.usda.gov/api/api_GET' in
+                m and 'status=200 rows=2' in m and '[REDACTED]' in m and
+                'secret-key' not in m for m in msgs))
+
+        mock_info.reset_mock()
+        self.assertEqual(get_data(data_params), {'data': None})
+        msgs = [str(call.args[0]) for call in mock_info.call_args_list]
+        self.assertTrue(
+            any('status=200 rows=0' in m and '[REDACTED]' in m for m in msgs))
+
+        mock_info.reset_mock()
+        self.assertEqual(get_data(data_params), {'data': []})
+        msgs = [str(call.args[0]) for call in mock_info.call_args_list]
+        self.assertTrue(
+            any('Response: GET https://quickstats.nass.usda.gov/api/api_GET' in
+                m and 'status=400 rows=0 (empty query)' in m and
+                '[REDACTED]' in m for m in msgs))
+
+        param_params = {'key': 'secret-key', 'param': 'state_alpha'}
+        mock_info.reset_mock()
+        self.assertEqual(download._fetch_param_values_json(param_params),
+                         {'state_alpha': ['DE', 'SC']})
+        ok_param_resp.json.assert_called_once()
+        msgs = [str(call.args[0]) for call in mock_info.call_args_list]
+        self.assertTrue(
+            any('Response: GET https://quickstats.nass.usda.gov/api/get_param_values'
+                in m and 'status=200' in m and '[REDACTED]' in m and
+                'secret-key' not in m for m in msgs))
+
+        mock_info.reset_mock()
+        self.assertEqual(download._fetch_param_values_json(param_params), {})
+        msgs = [str(call.args[0]) for call in mock_info.call_args_list]
+        self.assertTrue(
+            any('Response: GET https://quickstats.nass.usda.gov/api/get_param_values'
+                in m and 'status=400 values=0 (empty query)' in m and
+                '[REDACTED]' in m for m in msgs))
+
 
 if __name__ == '__main__':
     absltest.main()
