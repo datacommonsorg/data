@@ -50,6 +50,33 @@ class DownloadDataTest(unittest.TestCase):
                 overwrite=True,
             )
 
+    def test_download_pop_density_resolves_relative_output_dir(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            rel_dir = os.path.join('artifacts',
+                                   'OECDRegionalDemography_PopulationDensity',
+                                   'input_files')
+            expected_dir = os.path.join(tmp_dir, rel_dir)
+            expected_path = os.path.join(expected_dir,
+                                         'REGION_DEMOGR_pop_density.csv')
+            with mock.patch.object(download_data, '_MODULE_DIR', tmp_dir):
+                with mock.patch.object(
+                        download_data.download_util,
+                        'download_file_from_url',
+                        return_value=expected_path) as mock_download:
+                    result = download_data.download_pop_density(
+                        rel_dir, url='https://example.org/oecd.csv')
+
+            self.assertTrue(os.path.isdir(expected_dir))
+            self.assertEqual(result, expected_path)
+            mock_download.assert_called_once_with(
+                'https://example.org/oecd.csv',
+                timeout=120,
+                retries=5,
+                retry_secs=5,
+                output_file=expected_path,
+                overwrite=True,
+            )
+
     def test_download_pop_density_raises_on_download_failure(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             with mock.patch.object(download_data.download_util,

@@ -29,6 +29,9 @@ from util import download_util
 
 _FLAGS = flags.FLAGS
 
+# TODO: Switch to tools/sdmx_import/sdmx_cli.py once it supports dataflow
+# versioning (2.0) and saving raw SDMX-CSV (`csvfilewithlabels`) without
+# `sdmx.to_pandas()` reshaping, which alters the columns expected by the PV map.
 _DATA_URL = ('https://sdmx.oecd.org/public/rest/data/'
              'OECD.CFE.EDS,DSD_REG_DEMO@DF_DENSITY,2.0/all'
              '?dimensionAtObservation=AllDimensions&format=csvfilewithlabels')
