@@ -64,10 +64,16 @@ class TestProcess(unittest.TestCase):
                                     csv_path_place, dup_csv_path_place,
                                     tmcf_path_place)
 
+        cls.checked_dcids = []
+
+        def _mock_is_defined(nodes, *args, **kwargs):
+            del args, kwargs
+            cls.checked_dcids.extend(nodes)
+            return {n: True for n in nodes}
+
         with patch(
                 "common.us_education.dc_api_is_defined_dcid",
-                side_effect=lambda nodes, *args, **kwargs:
-            {n: True for n in nodes},
+                side_effect=_mock_is_defined,
         ):
             loader.generate_csv()
             loader.generate_mcf()
@@ -125,6 +131,9 @@ class TestProcess(unittest.TestCase):
                          self.actual_tmcf_data.strip())
         self.assertEqual(expected_tmcf_place.strip(),
                          self.actual_tmcf_place.strip())
+        self.assertIn("dc/9kfqb0vy3vkef", self.checked_dcids)
+        self.assertNotIn("Count_Faculty_InstructionalCoordinatorOrSupervisor",
+                         self.checked_dcids)
 
     def test_create_csv(self):
         """

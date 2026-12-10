@@ -21,21 +21,22 @@ This import contains statistical data related to Mongolia's labour and business 
 
 ### ⚙️ How to Use
 
-The workflow for this data import involves two main steps: Manually downloading the necessary files and then processing them.
+The workflow for this data import involves two main steps: downloading the necessary files and then processing them.
 
 #### Step 1: Download the Data
 
 - **Source:** [Mongolia labour and business data](https://www.1212.mn/en/statcate)
 - **Description:** The provided URL links to the official website of the National Statistical Office (NSO) of Mongolia. This specific page presents official statistics and data related to the country's labour and business statistics.
 
-To get the necessary data files, you'll need to manually download source files.
-<https://www.1212.mn/en/statcate/table/Labour%2C%20business/Labour>
+To get the necessary data files, run `common_download_script.py` scoped to this dataset from the `mongolia_employment` directory:
 
-All downloaded files will be located into the gcs path `unresolved_mcf/country/mongolia/mongolia_employment/latest/input_files` and by using `run.sh` file, files will be copied into local `input_files` folder and can be directly read from it while processing.
+```bash
+python3 ../common_download_script.py --dataset=employment
+```
 
-#### Autorefresh Type:
+All downloaded files will be saved in the `mongolia_employment/input_files` folder.
 
-This import will be refreshed in a semi-automated manner.
+This import will be fully refreshed in an automated manner.
 
 -----
 
