@@ -17,8 +17,8 @@
 This script discovers the live Tableau Server workbook URLs embedded on the
 International Trade Administration (ITA) TradeStats Express pages on trade.gov
 and extracts multi-year annual trade tables (Exports, Imports, Trade Balance,
-and Trade Balance / Two-Way Trade across partner countries and geographic
-regions into long-format CSV files under --output_dir.
+and Two-Way Trade) across partner countries and geographic regions into
+long-format CSV files under --output_dir.
 
 Why util/download_util.py and util/download_util_script.py cannot be used here:
 1. util/download_util.py:request_url() uses stateless requests.get()/post()

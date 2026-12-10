@@ -889,9 +889,8 @@ class DownloadTest(unittest.TestCase):
         session.__enter__.return_value = session
         session.__exit__.return_value = False
 
-        landing_html = (
-            '<iframe src="https://tsereports.trade.gov/views/Wb1/'
-            'U_S_TradebyPartners?:embed=true"></iframe>')
+        landing_html = ('<iframe src="https://tsereports.trade.gov/views/Wb1/'
+                        'U_S_TradebyPartners?:embed=true"></iframe>')
         cols = [
             (None, None),
             ('Product ', 'cstring'),
@@ -917,7 +916,8 @@ class DownloadTest(unittest.TestCase):
             '0': {
                 'dataColumns': [
                     {
-                        'dataType': 'cstring',
+                        'dataType':
+                            'cstring',
                         'dataValues': [
                             '0--All Merchandise',
                             'Exports',
@@ -955,7 +955,8 @@ class DownloadTest(unittest.TestCase):
                                 '11': {
                                     'presModelHolder': {
                                         'parameterControl': {
-                                            'fieldCaption': 'Classification',
+                                            'fieldCaption':
+                                                'Classification',
                                             'parameterName':
                                                 '[Parameters].[cls]',
                                         }
@@ -964,7 +965,8 @@ class DownloadTest(unittest.TestCase):
                                 '12': {
                                     'presModelHolder': {
                                         'parameterControl': {
-                                            'fieldCaption': 'Region Type',
+                                            'fieldCaption':
+                                                'Region Type',
                                             'parameterName':
                                                 '[Parameters].[reg]',
                                         }
@@ -985,7 +987,8 @@ class DownloadTest(unittest.TestCase):
                                     'presModelHolder': {
                                         'quickFilterDisplay': {
                                             'quickFilter': {
-                                                'fn': '[ds].[Product]',
+                                                'fn':
+                                                    '[ds].[Product]',
                                                 'selectionSummary':
                                                     '0--All Merchandise',
                                             }
@@ -1155,7 +1158,8 @@ class DownloadTest(unittest.TestCase):
                     '0': {
                         'dataColumns': [
                             {
-                                'dataType': 'cstring',
+                                'dataType':
+                                    'cstring',
                                 'dataValues': [
                                     product_name,
                                     'Exports',
@@ -1211,8 +1215,7 @@ class DownloadTest(unittest.TestCase):
                                                 '30': {
                                                     'presModelHolder': {
                                                         'visual': {
-                                                            'vizData':
-                                                                slice_viz
+                                                            'vizData': slice_viz
                                                         }
                                                     }
                                                 },
@@ -1230,8 +1233,7 @@ class DownloadTest(unittest.TestCase):
         return session
 
     def test_select_filter_index_does_not_reuse_stale_table_for_nonzero_slice(
-        self,
-    ):
+        self,):
         session = self._build_multi_slice_country_session(
             num_slices=3,
             missing_viz_slice_idx=1,
