@@ -1,0 +1,41 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_active_statvar_coverage_and_freshness",
+            "description": "Fail-closed check on active 2021+ D158 input0 StatVars: verifies >= 2,700 distinct StatVars, zero redundant Count_Person* denominators, >= 2,500 fresh StatVars within 3-year CDC publication lag, and exact 2021 start boundary adjacent to frozen 1999-2020 historic data.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS total_svs, COALESCE(SUM(CASE WHEN regexp_matches(StatVar, '^Count_Person($|_)') THEN 1 ELSE 0 END), 0) AS person_denom_svs, COALESCE(SUM(CASE WHEN CAST(MaxDate AS INTEGER) BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE) THEN 1 ELSE 0 END), 0) AS fresh_svs, COALESCE(MIN(CAST(MinDate AS INTEGER)), 0) AS min_start_year, COALESCE(MAX(CAST(MaxDate AS INTEGER)), 0) AS max_end_year FROM stats",
+                "condition": "total_svs >= 2700 AND person_denom_svs = 0 AND fresh_svs >= 2500 AND min_start_year = 2021 AND max_end_year BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE)"
+            }
+        },
+        {
+            "rule_id": "check_core_active_statvars_freshness",
+            "description": "Fail-closed check across 27 core active mortality and reliable CrudeRate StatVars (including legacy GR113 Count_Death_* and AIDS overrides) verifying exact 2021 start year and rolling freshness within 3-year CDC publication lag.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS matched_svs, COALESCE(MIN(CAST(MinDate AS INTEGER)), 0) AS min_start_year, COALESCE(MAX(CAST(MinDate AS INTEGER)), 0) AS max_start_year, COALESCE(MIN(CAST(MaxDate AS INTEGER)), 0) AS min_end_year, COALESCE(MAX(CAST(MaxDate AS INTEGER)), 0) AS max_end_year FROM stats WHERE StatVar IN ('Count_Death_CertainInfectiousParasiticDiseases', 'Count_Death_Neoplasms', 'Count_Death_DiseasesOfBloodAndBloodFormingOrgansAndImmuneDisorders', 'Count_Death_DiseasesOfTheCirculatorySystem', 'Count_Death_CertainConditionsOriginatingInThePerinatalPeriod', 'Count_Death_CongenitalMalformationsDeformationsChromosomalAbnormalities', 'Count_Death_AbnormalNotClassfied', 'Count_MortalityEvent_AIDS', 'Count_MortalityEvent_AlzheimersDisease', 'Count_MortalityEvent_CerebrovascularDiseases', 'Count_MortalityEvent_ChronicLowerRespiratoryDiseases', 'Count_MortalityEvent_COVID19', 'Count_MortalityEvent_DiabetesMellitus', 'Count_MortalityEvent_DiseasesOfHeart', 'Count_MortalityEvent_InfluenzaAndPneumonia', 'Count_MortalityEvent_Septicemia', 'Count_MortalityEvent_Suicide', 'Count_MortalityEvent_DiseasesOfHeart_Female', 'Count_MortalityEvent_DiseasesOfHeart_Male', 'Count_MortalityEvent_ICD10/C00-D48_AsAFractionOf_Count_Person', 'Count_MortalityEvent_ICD10/I00-I99_AsAFractionOf_Count_Person', 'Count_MortalityEvent_DiseasesOfHeart_AsAFractionOf_Count_Person', 'Count_MortalityEvent_DiabetesMellitus_AsAFractionOf_Count_Person', 'Count_MortalityEvent_AlzheimersDisease_AsAFractionOf_Count_Person', 'Count_MortalityEvent_CerebrovascularDiseases_AsAFractionOf_Count_Person', 'Count_MortalityEvent_ChronicLowerRespiratoryDiseases_AsAFractionOf_Count_Person', 'Count_MortalityEvent_Suicide_AsAFractionOf_Count_Person')",
+                "condition": "matched_svs = 27 AND min_start_year = 2021 AND max_start_year = 2021 AND min_end_year BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE) AND max_end_year BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE)"
+            }
+        },
+        {
+            "rule_id": "check_major_causes_county_place_coverage",
+            "description": "Fail-closed check verifying that 5 major underlying causes maintain broad US county-level geographic coverage (>= 2,000 places each).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS matched_svs, COALESCE(MIN(CAST(NumPlaces AS INTEGER)), 0) AS min_places FROM stats WHERE StatVar IN ('Count_Death_Neoplasms', 'Count_Death_DiseasesOfTheCirculatorySystem', 'Count_MortalityEvent_DiseasesOfHeart', 'Count_MortalityEvent_CerebrovascularDiseases', 'Count_MortalityEvent_ChronicLowerRespiratoryDiseases')",
+                "condition": "matched_svs = 5 AND min_places >= 2000"
+            }
+        },
+        {
+            "rule_id": "check_state_age_crude_rate_completeness",
+            "description": "Fail-closed check verifying state-by-age CrudeRate StatVars cover all 51 states + USA (52 places) across every active year without F_D158.V9 state-batch denominator loss.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS matched_svs, COALESCE(MIN(CAST(NumPlaces AS INTEGER)), 0) AS min_places, COALESCE(MIN(CAST(NumObservations AS INTEGER) - 50 * (CAST(MaxDate AS INTEGER) - CAST(MinDate AS INTEGER) + 1)), -1) AS min_obs_margin FROM stats WHERE StatVar IN ('Count_MortalityEvent_Years65To74_DiseasesOfHeart_AsAFractionOf_Count_Person_65To74Years', 'Count_MortalityEvent_Years75To84_DiseasesOfHeart_AsAFractionOf_Count_Person_75To84Years', 'Count_MortalityEvent_85OrMoreYears_DiseasesOfHeart_AsAFractionOf_Count_Person_85OrMoreYears')",
+                "condition": "matched_svs = 3 AND min_places = 52 AND min_obs_margin >= 0"
+            }
+        }
+    ]
+}

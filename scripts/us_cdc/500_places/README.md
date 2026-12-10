@@ -16,7 +16,7 @@ Author: Padma Gundapaneni @padma-g
 ## About the Dataset
 
 ### Download URL
-The datasets can be downloaded at the following links from [the CDC website](https://chronicdata.cdc.gov/browse?category=500+Cities+%26+Places&sortBy=newest&utf8). We need to manually search in the website for the latest release files for the below dataset and add the required configuration in json file present in the [GCP Bucket Location](gs://datcom-csv/cdc500_places/)
+The datasets can be downloaded at the following links from [the CDC website](https://chronicdata.cdc.gov/browse?category=500+Cities+%26+Places&sortBy=newest&utf8). We need to manually search in the website for the latest release files for the below dataset and add the required configuration in json file present in the [GCP Bucket Location](gs://unresolved_mcf/cdc/cdc500places/)
 - PLACES: Local Data for Better Health, Census Tract Data
 - PLACES: Local Data for Better Health, County/Country Data
 - PLACES: Local Data for Better Health, Place (City) Data
@@ -34,10 +34,10 @@ The data imported in this effort is from the CDC's [500 Places project](https://
 
 ### Notes and Caveats
 
-For data refresh for CDC500 import we need to manually search in the website for the latest release files across all geo levels and add the required configuration in [Json file](gs://datcom-csv/cdc500_places/download_config.json) present in the GCP Bucket Location. The config file is present locally as well [download_config.json](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/500_places/download_config.json) we can use this file as well to generate the output.
+For data refresh for CDC500 import we need to manually search in the website for the latest release files across all geo levels and add the required configuration in [Json file](gs://unresolved_mcf/cdc/cdc500places/download_config.json) present in the GCP Bucket Location. The config file is present locally as well [download_config.json](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/500_places/download_config.json) we can use this file as well to generate the output.
 
 NOTE: If any changes made in local config update same changes in config file present in GCP as well vice versa. We should always keep both config file in sync.
-Here is the path for  download_config.json in bucket : gs://datcom-csv/cdc500_places/download_config.json
+Here is the path for  download_config.json in bucket : gs://unresolved_mcf/cdc/cdc500places/download_config.json
 
 Please fill the json file for the latest release data in below format:
 
@@ -59,22 +59,22 @@ Example:
         "release_year": 2022,
         "parameter": [
             {
-                "URL": "https://data.cdc.gov/api/views/duw2-7jbt/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/duw2-7jbt/export.csv",
                 "FILE_TYPE": "County",
                 "FILE_NAME": "county_raw_data_2022.csv"
             },
             {
-                "URL": "https://data.cdc.gov/api/views/epbn-9bv3/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/epbn-9bv3/export.csv",
                 "FILE_TYPE": "City",
                 "FILE_NAME": "city_raw_data_2022.csv"
             },
             {
-                "URL": "https://data.cdc.gov/api/views/nw2y-v4gm/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/nw2y-v4gm/export.csv",
                 "FILE_TYPE": "CensusTract",
                 "FILE_NAME": "censustract_raw_data_2022.csv"
             },
             {
-                "URL": "https://data.cdc.gov/api/views/gd4x-jyhw/rows.csv?accessType=DOWNLOAD",
+                "URL": "https://data.cdc.gov/api/v3/views/gd4x-jyhw/export.csv",
                 "FILE_TYPE": "ZipCode",
                 "FILE_NAME": "zipcode_raw_data_2022.csv"
             }
