@@ -32,7 +32,6 @@ For configs, outputs, and counters, see tools/statvar_importer/README.md.
 from collections import OrderedDict
 import csv
 import datetime
-import glob
 import itertools
 import multiprocessing
 import os
@@ -40,17 +39,11 @@ import re
 import sys
 import tempfile
 import time
-from typing import Union
 
 from absl import app
 from absl import flags
 from absl import logging
-import dateutil
-from dateutil import parser
-from dateutil.parser import parse
-import pandas as pd
 import process_http_server
-import requests
 
 # uncomment to run pprof
 # os.environ['PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION'] = 'python'
@@ -65,37 +58,46 @@ sys.path.append(
 sys.path.append(os.path.join(_SCRIPT_DIR, 'place'))
 sys.path.append(os.path.join(_SCRIPT_DIR, 'schema'))
 
-import eval_functions
-from log_util import configure_cloud_logging, running_on_cloud
-from utils import (capitalize_first_char, is_place_dcid,
-                   get_observation_date_format, get_observation_period_for_date,
-                   pvs_has_any_prop, str_from_number, prepare_input_data)
-import file_util
 import config_flags
-import data_annotator
-# import llm_statvar_name_generator
-
-import property_value_utils as pv_utils
-
-from filter_data_outliers import filter_data_svobs
-from mcf_file_util import get_numeric_value, get_value_list, add_pv_to_node
-from mcf_file_util import load_mcf_nodes, write_mcf_nodes, add_namespace, strip_namespace
-from mcf_filter import drop_existing_mcf_nodes
-from mcf_diff import fingerprint_node, fingerprint_mcf_nodes, diff_mcf_node_pvs
-from place_resolver import PlaceResolver
-from property_value_mapper import PropertyValueMapper
-from schema_resolver import SchemaResolver
-from json_to_csv import file_json_to_csv
-from schema_generator import generate_schema_nodes, generate_statvar_name
-from schema_checker import sanity_check_nodes
-from schema_reconciler import SchemaReconciler
 
 # imports from ../../util
-from config_map import ConfigMap, read_py_dict_from_file
-from counters import Counters, CounterOptions
+from config_map import ConfigMap
+from counters import CounterOptions
+from counters import Counters
+import data_annotator
 from dc_api_wrapper import dc_api_is_defined_dcid
-from download_util import download_file_from_url
+import eval_functions
+import file_util
+from filter_data_outliers import filter_data_svobs
+from json_to_csv import file_json_to_csv
+from log_util import configure_cloud_logging
+from log_util import running_on_cloud
+from mcf_diff import diff_mcf_node_pvs
+from mcf_diff import fingerprint_mcf_nodes
+from mcf_file_util import add_namespace
+from mcf_file_util import get_numeric_value
+from mcf_file_util import load_mcf_nodes
+from mcf_file_util import strip_namespace
+from mcf_file_util import write_mcf_nodes
+from mcf_filter import drop_existing_mcf_nodes
+from place_resolver import PlaceResolver
+from property_value_mapper import PropertyValueMapper
+
+# import llm_statvar_name_generator
+import property_value_utils as pv_utils
+from schema_checker import sanity_check_nodes
+from schema_generator import generate_schema_nodes
+from schema_generator import generate_statvar_name
+from schema_reconciler import SchemaReconciler
+from schema_resolver import SchemaResolver
 from statvar_dcid_generator import get_statvar_dcid
+from utils import capitalize_first_char
+from utils import get_observation_date_format
+from utils import get_observation_period_for_date
+from utils import is_place_dcid
+from utils import prepare_input_data
+from utils import pvs_has_any_prop
+from utils import str_from_number
 
 _FLAGS = flags.FLAGS
 
@@ -231,7 +233,7 @@ class StatVarsMap:
         pv_map: dict,
         duplicate_prop: str = None,
         allow_equal_pvs: bool = True,
-        ignore_props: list = [],
+        ignore_props: list | None = None,
     ) -> bool:
         """Returns true if the key:pvs is added to the pv_map,
 
@@ -248,6 +250,8 @@ class StatVarsMap:
     Returns:
       True if the key:pvs tuple was added to the pv_map.
     """
+        if ignore_props is None:
+            ignore_props = []
         if key in pv_map:
             has_diff, diff_str, added, deleted, modified = diff_mcf_node_pvs(
                 self.get_valid_pvs(pvs),
@@ -436,7 +440,7 @@ class StatVarsMap:
     def remove_undefined_properties(
         self,
         pv_map_dict: dict,
-        ignore_props: list = [],
+        ignore_props: list | None = None,
         comment_removed_props: bool = False,
     ) -> list:
         """Remove any property:value tuples with undefined property or values
@@ -456,10 +460,12 @@ class StatVarsMap:
     Batches property and values to be looked up in the DC API.
     """
         # Collect all property and values to be checked in schema.
+        if ignore_props is None:
+            ignore_props = []
         props_removed = []
         lookup_dcids = set()
-        for namespace, pv_map in pv_map_dict.items():
-            for key, pvs in pv_map.items():
+        for _namespace, pv_map in pv_map_dict.items():
+            for _key, pvs in pv_map.items():
                 # Add Node dcids as defined in cache.
                 dcid = pvs.get('Node', '')
                 dcid = pvs.get('dcid', dcid)
@@ -966,14 +972,14 @@ class StatVarsMap:
         """Drop any Statvars without any observations."""
         # Get statvars with observations
         statvars_with_obs = set()
-        for svobs_key, pvs in self._statvar_obs_map.items():
+        for _svobs_key, pvs in self._statvar_obs_map.items():
             statvar_dcid = strip_namespace(pvs.get('variableMeasured', None))
             if statvar_dcid:
                 statvars_with_obs.add(statvar_dcid)
         # Get any references to other statvars from stavtars with obs.
         for statvar in statvars_with_obs:
             pvs = self._statvars_map.get(statvar, {})
-            for prop, value in pvs.items():
+            for _prop, value in pvs.items():
                 if value in self._statvars_map:
                     statvars_with_obs.add(statvar)
                     break
@@ -1268,7 +1274,7 @@ class StatVarsMap:
             )
             if mode == 'w':
                 csv_writer.writeheader()
-            for key, svobs in self._statvar_obs_map.items():
+            for _key, svobs in self._statvar_obs_map.items():
                 format_svobs = self.format_svobs(svobs)
                 csv_writer.writerow(format_svobs)
                 for p, v in svobs.items():
@@ -1486,8 +1492,10 @@ class StatVarDataProcessor:
     """
         return [pvs]
 
-    def setup_config(self, config_dict: dict = {}):
+    def setup_config(self, config_dict: dict | None = None):
         """Setup the config."""
+        if config_dict is None:
+            config_dict = {}
         self._config = ConfigMap(config_dict=config_dict)
         self._log_every_n = self._config.get('log_every_n', 10)
         # Convert mapped columns from letters to int
@@ -1661,7 +1669,7 @@ class StatVarDataProcessor:
         """Return the last column header."""
         if column_index in self._column_keys:
             col_keys = self._column_keys[column_index]
-            for row_index, column_key in col_keys.items():
+            for _row_index, column_key in col_keys.items():
                 return column_key
         return None
 
@@ -1893,6 +1901,8 @@ class StatVarDataProcessor:
                 if dialect:
                     csv_reader_options['dialect'] = dialect
                 delimiter = self._config.get('input_delimiter', ',')
+                if delimiter and delimiter.strip().lower() in ('tab', '\\t'):
+                    delimiter = '\t'
                 if delimiter:
                     csv_reader_options['delimiter'] = delimiter
                 reader = csv.reader(csvfile,

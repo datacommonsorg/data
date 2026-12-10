@@ -18,11 +18,9 @@ Spreadsheets.
 """
 
 import ast
-import chardet
 import csv
 import fnmatch
 import glob
-import gspread
 import io
 import json
 import os
@@ -31,15 +29,22 @@ import pprint
 import shutil
 import sys
 import tempfile
-
-import numpy as np
+from typing import Union
 
 from absl import app
 from absl import logging
-from aggregation_util import aggregate_dict, aggregate_value
+from aggregation_util import aggregate_dict
+from aggregation_util import aggregate_value
+import chardet
+from google.api_core import exceptions as gcp_exceptions
 from google.cloud import storage
+import gspread
+import numpy as np
 from retry.api import retry_call
-from typing import Union
+
+# Default chunk size (16 MiB) for streaming GCS BlobReader / BlobWriter.
+_GCS_STREAM_CHUNK_SIZE = 16 * 1024 * 1024
+_GCS_WILDCARD_CHARS = ('*', '?', '[')
 
 
 class FileIO:
@@ -180,10 +185,38 @@ class FileIO:
             logging.debug(f'Opening GCSFile:{filename} mode:{self._mode}')
             if self._mode.startswith('r'):
                 blob = file_get_gcs_blob(filename, exists=True)
-                self._fd = storage.fileio.BlobReader(blob)
+                if not blob:
+                    raise FileNotFoundError(f'GCS blob not found: {filename}')
+                raw_stream = storage.fileio.BlobReader(
+                    blob, chunk_size=_GCS_STREAM_CHUNK_SIZE)
+                if 'b' in self._mode:
+                    self._fd = raw_stream
+                else:
+                    self._fd = io.TextIOWrapper(
+                        raw_stream,
+                        encoding=self._encoding or 'utf-8',
+                        newline=self._newline,
+                        errors=self._errors or 'replace',
+                    )
             else:
                 blob = file_get_gcs_blob(filename, exists=False)
-                self._fd = storage.fileio.BlobWriter(blob)
+                if not blob:
+                    raise RuntimeError(
+                        f'Failed to create GCS blob for write: {filename}')
+                raw_stream = storage.fileio.BlobWriter(
+                    blob,
+                    chunk_size=_GCS_STREAM_CHUNK_SIZE,
+                    ignore_flush=True,
+                )
+                if 'b' in self._mode:
+                    self._fd = raw_stream
+                else:
+                    self._fd = io.TextIOWrapper(
+                        raw_stream,
+                        encoding=self._encoding or 'utf-8',
+                        newline=self._newline,
+                        errors=self._errors,
+                    )
         else:
             logging.debug(f'Opening file:{filename} mode:{self._mode}')
             self._fd = open(
@@ -250,6 +283,14 @@ class FileIO:
         """Read from the file handle."""
         return self._fd.readline(*args, **kwargs)
 
+    def seek(self, *args, **kwargs):
+        """Seek in the file handle."""
+        return self._fd.seek(*args, **kwargs)
+
+    def tell(self, *args, **kwargs):
+        """Tell the position in the file handle."""
+        return self._fd.tell(*args, **kwargs)
+
     def write(self, *args, **kwargs):
         """Write into the file handle."""
         return self._fd.write(*args, **kwargs)
@@ -260,6 +301,10 @@ class FileIO:
             return self._tmp_filename
         else:
             return self._filename
+
+    def get_file_handle(self):
+        """Returns the file handle."""
+        return self._fd
 
 
 # Utilities for files.
@@ -314,8 +359,7 @@ def file_get_gcs_bucket(filename: str) -> storage.bucket.Bucket:
             global _GCS_CLIENT
             if not _GCS_CLIENT:
                 _GCS_CLIENT = storage.Client()
-            bucket = _GCS_CLIENT.get_bucket(bucket_name)
-            return bucket
+            return _GCS_CLIENT.bucket(bucket_name)
     return None
 
 
@@ -341,6 +385,26 @@ def file_get_gcs_blob(filename: str, exists: bool = True) -> storage.blob.Blob:
         else:
             logging.debug(f'Failed to get bucket: {bucket_name}/{filepath}')
     return None
+
+
+def _gcs_list_matching_blobs(file: str) -> list[tuple[str, storage.blob.Blob]]:
+    """Returns sorted `(gs_uri, blob)` pairs matching a GCS path or wildcard."""
+    bucket = file_get_gcs_bucket(file)
+    if not bucket:
+        return []
+    file_pat = file[len('gs://'):].split('/', 1)[1]
+    if any(ch in file_pat for ch in _GCS_WILDCARD_CHARS):
+        wildcard_pos = min(
+            file_pat.find(ch) for ch in _GCS_WILDCARD_CHARS if ch in file_pat)
+        prefix = file_pat[:wildcard_pos]
+        matches = [(f'gs://{bucket.name}/{blob.name}', blob)
+                   for blob in bucket.list_blobs(prefix=prefix)
+                   if fnmatch.fnmatchcase(blob.name, file_pat)]
+        return sorted(matches, key=lambda kv: kv[0])
+    blob = bucket.get_blob(file_pat)
+    if blob is None:
+        return []
+    return [(f'gs://{bucket.name}/{blob.name}', blob)]
 
 
 def file_get_matching(filepat: Union[str, list]) -> list:
@@ -373,17 +437,7 @@ def file_get_matching(filepat: Union[str, list]) -> list:
                 for f in glob.glob(file, recursive=True):
                     files.add(f)
             elif file_is_gcs(file):
-                bucket = file_get_gcs_bucket(file)
-                if bucket:
-                    # Get a list of all files in the GCS folder
-                    # Match the file name against the file pattern
-                    # Wildcard in GCS path will match any sequence of directories and files.
-                    file_pat = file.split(bucket.name, 1)[1][1:]
-                    dirname = os.path.dirname(file_pat)
-                    for blob in bucket.list_blobs(prefix=dirname):
-                        if fnmatch.fnmatch(blob.name, file_pat):
-                            f = f'gs://{bucket.name}/{blob.name}'
-                            files.add(f)
+                files.update(uri for uri, _ in _gcs_list_matching_blobs(file))
             elif file_is_google_spreadsheet(file):
                 # Check if worksheet is accessible.
                 ws = file_get_gspread_worksheet(file)
@@ -405,16 +459,72 @@ def file_get_size(filename: Union[str, list]) -> int:
     file size in bytes if the file exists.
     else 0.
   """
-    files = file_get_matching(filename)
-    size = 0
-    for filename in files:
-        if file_is_local(filename):
-            size += os.path.getsize(filename)
-        elif file_is_gcs(filename):
-            blob = file_get_gcs_blob(filename, exists=True)
-            if blob:
-                size += blob.size
-    return size
+    return sum(size for _, size in file_list_with_sizes(filename))
+
+
+def file_list_with_sizes(filepat: Union[str, list]) -> list[tuple[str, int]]:
+    """Returns sorted `(filename, size_bytes)` pairs matching `filepat` in one pass.
+
+  For GCS wildcards, blob sizes are read directly from `list_blobs()` metadata
+  without extra per-blob `get_blob()` RPCs.
+  """
+    if not filepat:
+        return []
+    input_files = [filepat] if isinstance(filepat, str) else list(filepat)
+    expanded: list[str] = []
+    for item in input_files:
+        if isinstance(item, str):
+            for part in item.split(','):
+                part = part.strip()
+                if part and part not in expanded:
+                    expanded.append(part)
+        elif isinstance(item, list):
+            for sub in item:
+                if sub and sub not in expanded:
+                    expanded.append(sub)
+
+    results: list[tuple[str, int]] = []
+    seen: set[str] = set()
+    for file in expanded:
+        pattern_matches: list[tuple[str, int]] = []
+        if file_is_local(file):
+            for f in sorted(glob.glob(file, recursive=True)):
+                if os.path.isfile(f):
+                    pattern_matches.append((f, os.path.getsize(f)))
+        elif file_is_gcs(file):
+            pattern_matches.extend(
+                (uri, int(blob.size or 0))
+                for uri, blob in _gcs_list_matching_blobs(file))
+        elif file_is_google_spreadsheet(file):
+            ws = file_get_gspread_worksheet(file)
+            if ws:
+                pattern_matches.append((file, 0))
+        elif file:
+            pattern_matches.append((file, 0))
+
+        for path, size in pattern_matches:
+            if path not in seen:
+                seen.add(path)
+                results.append((path, size))
+    return results
+
+
+def file_remove(filename: str) -> None:
+    """Deletes a local file or GCS blob if it exists."""
+    if not filename:
+        return
+    try:
+        if file_is_gcs(filename):
+            blob = file_get_gcs_blob(filename, exists=False)
+            if blob is not None:
+                try:
+                    blob.delete()
+                except gcp_exceptions.NotFound:
+                    pass
+        elif os.path.exists(filename):
+            os.remove(filename)
+    except Exception as exc:
+        logging.warning('Failed to remove file %s: %s', filename, exc)
 
 
 def file_estimate_num_rows(filename: Union[str, list]) -> int:
@@ -430,12 +540,9 @@ def file_estimate_num_rows(filename: Union[str, list]) -> int:
     filesize = file_get_size(files)
     if filesize > 0:
         # Get the average line size in the first 4K bytes.
-        with FileIO(files[0], use_tempfile=False) as fp:
-            lines = fp.read(4000)
-        if isinstance(lines, bytes):
-            # Convert bytes to str
-            lines = lines.decode()
-        line_size = max(len(lines) / (lines.count('\n') + 1), 1)
+        with FileIO(files[0], mode='rb', use_tempfile=False) as fp:
+            sample = fp.read(4000)
+        line_size = max(len(sample) / (sample.count(b'\n') + 1), 1)
         return int(filesize / line_size)
     return 0
 
@@ -537,7 +644,7 @@ def file_load_csv_dict(
     key_column: str = None,
     value_column: str = None,
     delimiter: str = ',',
-    config: dict = {},
+    config: dict | None = None,
     key_index: bool = False,
 ) -> dict:
     """Returns a dictionary loaded from a CSV file.
@@ -576,6 +683,8 @@ def file_load_csv_dict(
   Returns:
     dictionary of {key:value} loaded from the CSV file.
   """
+    if config is None:
+        config = {}
     csv_dict = {}
     input_files = file_get_matching(filename)
     logging.debug(f'Loading dict from csv files: {input_files}')
@@ -690,7 +799,7 @@ def file_write_csv_dict(py_dict: dict,
             columns.append(key_column_name)
     if len(columns) <= 1:
         # Get columns across all entries.
-        for key, value in py_dict.items():
+        for _key, value in py_dict.items():
             if isinstance(value, dict):
                 for col in value.keys():
                     if col not in columns:
@@ -1071,12 +1180,11 @@ def file_get_encoding(file: str,
     return default
 
 
-def file_get_csv_reader_options(
-        file: str,
-        default_options: dict = {},
-        data: str = None,
-        encoding: str = None,
-        delim_chars: list = [',', '	', ';', '|', ':']) -> dict:
+def file_get_csv_reader_options(file: str,
+                                default_options: dict | None = None,
+                                data: str = None,
+                                encoding: str = None,
+                                delim_chars: list | None = None) -> dict:
     """Returns a dictionary with options for the CSV file reader.
 
     Args:
@@ -1095,6 +1203,10 @@ def file_get_csv_reader_options(
         'delimiter': delimiter character for CSV files.
         'dialect': File dialect, such as 'unix', 'excel'
     """
+    if delim_chars is None:
+        delim_chars = [',', '\t', ';', '|', ':']
+    if default_options is None:
+        default_options = {}
     # TODO: Add an option to use a given delimiter instead of the detected
     # one. default_options['delimiter'] is only used when no delimiter is
     # detected, so callers such as file_load_csv_dict(delimiter=';') can't
@@ -1107,7 +1219,10 @@ def file_get_csv_reader_options(
         rawdata = file_get_sample_bytes(file)
         if encoding is None:
             encoding = file_get_encoding(file, rawdata=rawdata)
-        data = rawdata.decode(encoding)
+        try:
+            data = rawdata.decode(encoding)
+        except UnicodeDecodeError:
+            data = rawdata.decode('utf-8', errors='replace')
 
     # Get the dialect for the data
     try:

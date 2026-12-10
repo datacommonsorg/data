@@ -13,25 +13,14 @@
 # limitations under the License.
 """ Utility to generate a dataset diff for import analysis."""
 
-import csv
-import glob
-import json
-import os
-import pandas as pd
-import random
-import subprocess
-import sys
-import time
-from collections import defaultdict
 from enum import Enum
+import os
+import sys
 
 from absl import app
 from absl import flags
 from absl import logging
-try:
-    from googleapiclient.discovery import build
-except ImportError:
-    build = None
+import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _DATA_DIR = os.path.dirname(os.path.dirname(_SCRIPT_DIR))
@@ -40,8 +29,6 @@ sys.path.append(os.path.join(_DATA_DIR, 'tools', 'statvar_importer'))
 
 import differ_utils
 from mcf_file_util import normalize_value
-
-_DATAFLOW_TEMPLATE_URL = 'gs://datcom-templates/templates/flex/differ.json'
 
 _GROUPBY_KEYS = [
     'variableMeasured', 'observationAbout', 'observationDate',
@@ -75,18 +62,21 @@ flags.DEFINE_string(
   (wildcard on local/GCS supported).')
 flags.DEFINE_string('output_location', 'results', \
   'Path (local/GCS) to the output data folder.')
-flags.DEFINE_string('file_format', 'mcf',
-                    'Format of the input data (mcf,tfrecord)')
-flags.DEFINE_string('runner_mode', 'native',
-                    'Runner mode (native/direct/cloud/bigquery)')
+flags.DEFINE_string('file_format', 'mcf', 'Format of the input data (mcf)')
+flags.DEFINE_string('runner_mode', 'native', 'Runner mode (native/bigquery)')
 flags.DEFINE_string('job_name', 'differ', 'Name of the differ job.')
-flags.DEFINE_string('project_id', '', 'GCP project id for the dataflow/bq job.')
+flags.DEFINE_string('project_id', '', 'GCP project id for the bq job.')
 if 'bq_dataset' not in _FLAGS:
     flags.DEFINE_string('bq_dataset', 'datcom_import_differ',
                         'BigQuery dataset ID for temporary differ tables.')
 if 'bq_table_ttl_hours' not in _FLAGS:
     flags.DEFINE_integer('bq_table_ttl_hours', 12,
                          'TTL in hours for temporary BigQuery differ tables.')
+if 'max_workers' not in _FLAGS:
+    flags.DEFINE_integer(
+        'max_workers', 0,
+        'Maximum parallel worker processes for BigQuery differ MCF conversion (0 uses all CPUs).'
+    )
 
 
 def val_str(value) -> str:
@@ -104,12 +94,11 @@ class ImportDiffer:
 
   Usage:
   $ python import_differ.py --current_data=<path> --previous_data=<path> --output_location=<path> \
-    --file_format=<mcf/tfrecord> --runner_mode=<native/direct/cloud> --project_id=<id> --job_name=<name> 
+    --runner_mode=<native/bigquery> --project_id=<id> --job_name=<name> 
 
   Runner Modes:
   - native: Runs the differ using native Python (Pandas) locally.
-  - direct: Runs the differ using the Apache Beam DirectRunner (Java jar) locally.
-  - cloud: Runs the differ as a Dataflow job in GCP.
+  - bigquery: Runs the streaming low-memory differ using BigQuery.
 
   Summary output generated is of the form below showing 
   counts of differences for each variable.  
@@ -138,7 +127,8 @@ class ImportDiffer:
                  file_format='mcf',
                  runner_mode='native',
                  bq_dataset='datcom_import_differ',
-                 bq_table_ttl_hours=12):
+                 bq_table_ttl_hours=12,
+                 max_workers=None):
         self.current_data = current_data
         self.previous_data = previous_data
         self.output_path = output_location
@@ -148,6 +138,7 @@ class ImportDiffer:
         self.runner_mode = runner_mode
         self.bq_dataset = bq_dataset
         self.bq_table_ttl_hours = bq_table_ttl_hours
+        self.max_workers = max_workers
 
     def _cleanup_data(self, df: pd.DataFrame):
         for column in [Diff.ADDED, Diff.DELETED, Diff.MODIFIED]:
@@ -155,14 +146,18 @@ class ImportDiffer:
             df[column.name] = df[column.name].fillna(0).astype(int)
 
     # Processes two dataset files to identify changes.
-    def generate_diff(self, previous_df: pd.DataFrame,
-                      current_df: pd.DataFrame) -> pd.DataFrame:
+    def generate_diff(self,
+                      previous_df: pd.DataFrame,
+                      current_df: pd.DataFrame,
+                      compare_numeric: bool = False) -> pd.DataFrame:
         """
         Process previous and current datasets to generate
         the diff data for identifying changes.
         Args:
-          current_df: dataframe with current (new) data
           previous_df: dataframe with previous (old) data
+          current_df: dataframe with current (new) data
+          compare_numeric: if True, compare equal numeric values as unmodified
+            while preserving raw string representations.
         Returns:
           intermediate diff data for analysis
         """
@@ -185,11 +180,22 @@ class ImportDiffer:
                           on=Column.key_combined.name,
                           how='outer',
                           indicator=Column.diff_type.name)
-        result[Column.diff_type.name] = result.apply(
-          lambda row: Diff.ADDED.name if row[Column.diff_type.name] == 'right_only' \
-          else Diff.DELETED.name if row[Column.diff_type.name] == 'left_only' \
-          else Diff.MODIFIED.name if row[Column.value_combined.name + '_x'] != row[Column.value_combined.name + '_y'] \
-          else Diff.UNMODIFIED.name, axis=1)
+        val_x_col = Column.value_combined.name + '_x'
+        val_y_col = Column.value_combined.name + '_y'
+
+        def _classify_row(row):
+            indicator = row[Column.diff_type.name]
+            if indicator == 'right_only':
+                return Diff.ADDED.name
+            if indicator == 'left_only':
+                return Diff.DELETED.name
+            val_x = row[val_x_col]
+            val_y = row[val_y_col]
+            is_equal = (differ_utils.obs_values_equal(val_x, val_y)
+                        if compare_numeric else val_x == val_y)
+            return Diff.UNMODIFIED.name if is_equal else Diff.MODIFIED.name
+
+        result[Column.diff_type.name] = result.apply(_classify_row, axis=1)
         result = result[result[Column.diff_type.name] != Diff.UNMODIFIED.name]
         # result.sort_values(by=[Column.diff_type.name], inplace=True)
         result = result.reset_index(drop=True)
@@ -282,7 +288,7 @@ class ImportDiffer:
                 key_combined = str(row[Column.key_combined.name])
 
                 # Helper to get value from row, handles cases with or without suffix
-                def get_val(base_name):
+                def get_val(base_name, row=row, col_suffix=col_suffix):
                     col_name = base_name + col_suffix
                     if col_name in row:
                         return str(row[col_name])
@@ -325,86 +331,6 @@ class ImportDiffer:
                 all_nodes.append(node)
         return all_nodes
 
-    def run_dataflow_job(self, project: str, job: str, current_data: str,
-                         previous_data: str, file_format: str,
-                         output_location: str) -> str:
-        logging.info('Launching differ dataflow job {self.job_name}')
-        parameters = {
-            'currentData': current_data,
-            'previousData': previous_data,
-            'outputLocation': output_location,
-        }
-        if file_format == 'tfrecord':
-            logging.info('Using tfrecord file format')
-            parameters['useOptimizedGraphFormat'] = 'true'
-        else:
-            logging.info('Using mcf file format')
-
-        template = _DATAFLOW_TEMPLATE_URL
-        dataflow = build("dataflow", "v1b3")
-        request = (dataflow.projects().locations().flexTemplates().launch(
-            projectId=project,
-            location='us-central1',
-            body={
-                "launchParameter": {
-                    "jobName": job,
-                    "containerSpecGcsPath": template,
-                    "parameters": parameters,
-                },
-            },
-        ))
-        response = request.execute()
-        job_id = response['job']['id']
-        url = f'https://pantheon.corp.google.com/dataflow/jobs/{job_id}?project={project}'
-        logging.info('Dataflow job url: %s', url)
-        status = 'JOB_STATE_UNKNOWN'
-        dataflow = build("dataflow", "v1b3")
-        request = (dataflow.projects().locations().jobs().list(
-            projectId=project, location='us-central1', name=job_id))
-        while (status != 'JOB_STATE_DONE' and status != 'JOB_STATE_FAILED' and
-               status != 'JOB_STATE_CANCELLED'):
-            logging.info(
-                f'Waiting for job {self.job_name} to complete. Status:{status}')
-            time.sleep(60)
-            response = request.execute()
-            status = response['jobs'][0]['currentState']
-
-        logging.info(
-            f'Finished differ dataflow job {self.job_name} with status {status}.'
-        )
-        return status
-
-    def run_direct_job(self, current_data: str, previous_data: str,
-                       file_format: str, output_location: str) -> str:
-        logging.info(f'Launching differ direct job {self.job_name}')
-        jar_path = os.path.join(_SCRIPT_DIR, 'differ-bundled-0.1-SNAPSHOT.jar')
-        if not os.path.exists(jar_path):
-            logging.error(f'Dataflow jar not found: {jar_path}')
-            return 'JOB_STATE_FAILED'
-
-        cmd = [
-            'java', '-jar', jar_path, f'--currentData={current_data}',
-            f'--previousData={previous_data}',
-            f'--outputLocation={output_location}', '--runner=DirectRunner'
-        ]
-        if file_format == 'tfrecord':
-            logging.info('Using tfrecord file format')
-            cmd.append('--useOptimizedGraphFormat=true')
-        else:
-            logging.info('Using mcf file format')
-
-        logging.info(f"Running command: {' '.join(cmd)}")
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        if result.returncode != 0:
-            logging.error(
-                f"Direct job failed with return code {result.returncode}")
-            logging.error(f"Stdout: {result.stdout}")
-            logging.error(f"Stderr: {result.stderr}")
-            return 'JOB_STATE_FAILED'
-
-        logging.info(f'Finished differ direct job {self.job_name}.')
-        return 'JOB_STATE_DONE'
-
     def run_differ(self):
         os.makedirs(self.output_path, exist_ok=True)
         tmp_path = os.path.join(self.output_path, self.job_name)
@@ -412,25 +338,7 @@ class ImportDiffer:
 
         logging.info('Processing input data to generate diff...')
         differ_summary = {}
-        if self.runner_mode == 'cloud':
-            # Runs dataflow job in GCP.
-            logging.info("Invoking dataflow mode for differ")
-            status = self.run_dataflow_job(self.project_id, self.job_name,
-                                           self.current_data,
-                                           self.previous_data, self.file_format,
-                                           self.output_path)
-            if status == 'JOB_STATE_FAILED':
-                raise RuntimeError(f'Dataflow job {self.job_name} failed.')
-        elif self.runner_mode == 'direct':
-            # Runs dataflow jar directly.
-            logging.info("Invoking direct mode for differ")
-            status = self.run_direct_job(self.current_data, self.previous_data,
-                                         self.file_format, self.output_path)
-            if status == 'JOB_STATE_FAILED':
-                raise RuntimeError(f'Direct job {self.job_name} failed.')
-
-            return
-        elif self.runner_mode == 'bigquery':
+        if self.runner_mode == 'bigquery':
             import bigquery_differ
             logging.info("Invoking BigQuery mode for differ")
             return bigquery_differ.run_bigquery_differ(
@@ -441,6 +349,7 @@ class ImportDiffer:
                 job_name=self.job_name,
                 dataset_id=self.bq_dataset,
                 expiration_hours=self.bq_table_ttl_hours,
+                max_workers=self.max_workers,
             )
         else:
             # Runs native Python differ.
@@ -459,10 +368,13 @@ class ImportDiffer:
                 f'Loaded previous data with {previous_df_obs.shape[0]} observations and {previous_df_schema.shape[0]} nodes.'
             )
             logging.info('Generating observation diff...')
-            obs_diff = self.generate_diff(previous_df_obs, current_df_obs)
+            obs_diff = self.generate_diff(previous_df_obs,
+                                          current_df_obs,
+                                          compare_numeric=True)
             logging.info('Generating schema diff...')
             schema_diff = self.generate_diff(previous_df_schema,
-                                             current_df_schema)
+                                             current_df_schema,
+                                             compare_numeric=False)
 
             logging.info('Writing diff to MCF files...')
             for d_type, filename, suffix in [
@@ -531,7 +443,7 @@ def main(_):
                           _FLAGS.output_location, _FLAGS.project_id,
                           _FLAGS.job_name, _FLAGS.file_format,
                           _FLAGS.runner_mode, _FLAGS.bq_dataset,
-                          _FLAGS.bq_table_ttl_hours)
+                          _FLAGS.bq_table_ttl_hours, _FLAGS.max_workers or None)
     differ.run_differ()
 
 

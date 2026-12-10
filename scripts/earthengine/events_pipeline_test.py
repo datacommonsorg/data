@@ -14,13 +14,13 @@
 """Test for events_pipeline.py"""
 
 import os
-import pandas as pd
 import shutil
 import sys
 import tempfile
 import unittest
 
 from absl import logging
+import pandas as pd
 
 # Allows the following module imports to work when running as a script
 _MODULE_DIR = os.path.dirname(__file__)
@@ -30,12 +30,10 @@ sys.path.append(os.path.dirname(os.path.dirname((_MODULE_DIR))))
 sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname((_MODULE_DIR))), 'util'))
 
-import file_util
-import utils
-import download_util
-
-from events_pipeline import EventPipeline
 from config_map import ConfigMap
+import download_util
+from events_pipeline import EventPipeline
+import file_util
 
 _TESTDIR = os.path.join(os.path.dirname(os.path.realpath(__file__)),
                         'test_data')
@@ -58,9 +56,11 @@ class EventsPipelineTest(unittest.TestCase):
     def compare_csv_files(self,
                           expected_file: str,
                           actual_file: str,
-                          ignore_columns: list = []):
+                          ignore_columns: list | None = None):
         '''Compare CSV files with statvar obsevration data.'''
         # Sort files by columns.
+        if ignore_columns is None:
+            ignore_columns = []
         df_expected = pd.read_csv(expected_file)
         df_actual = pd.read_csv(actual_file)
         self.assertEqual(

@@ -29,10 +29,19 @@ _ROUTE_ROW = re.compile(
     re.MULTILINE)
 _EXPECTED_SKILL_ROUTES = (
     ('Find or select imports', 'references/imports.md'),
-    ('Verify deployed Scheduler schedule and Workflow target',
-     'references/scheduler.md'),
-    ('Read current status, the current or latest run or attempt, or the version recorded for the current attempt; or read bounded current snapshots across imports',
-     'references/spanner.md'),
+    ('Verify the deployed schedule, paused state, or next scheduled run',
+     'references/airflow.md'),
+    ('Read current status, or the status, version, or Batch job recorded by the latest finished attempt; or read bounded current snapshots across imports',
+     'references/bigquery.md'),
+    ('List status events or attempt history for one import or across imports in a time window',
+     'references/bigquery.md'),
+    ('Read the current or latest run or attempt, including a run in progress, or list recent runs',
+     'references/airflow.md'),
+    ('Inspect the tasks of one exact DAG run', 'references/airflow.md'),
+    ('Find the Batch jobs of one exact DAG run that recorded no job ID',
+     'references/airflow.md'),
+    ('Compare the deployed import configuration with the manifest',
+     'references/airflow.md'),
     ('List recent or latest import versions, GCS paths, and Batch IDs',
      'references/gcs.md'),
     ("Read one supplied or selected version's summary", 'references/gcs.md'),
@@ -135,6 +144,12 @@ def _local_markdown_link_errors(repo_root: Path, entrypoints):
                     f'outside repository: {linked_path}')
                 continue
 
+            if linked_path.is_dir():
+                if fragment:
+                    errors.append(
+                        f'{source_name}: local link "{raw_target}" uses a '
+                        f'fragment for a directory: {linked_name}')
+                continue
             if not linked_path.is_file():
                 errors.append(
                     f'{source_name}: local link "{raw_target}" targets '
@@ -232,6 +247,25 @@ class MarkdownLinkContractTest(unittest.TestCase):
             self.assertIn('resolves outside repository', message)
             self.assertIn('SKILL.md', message)
 
+    def test_directory_links_require_existing_directory_without_fragment(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            repo_root = Path(temp_dir) / 'repo'
+            skill = repo_root / 'agents/skills/example/SKILL.md'
+            skill.parent.mkdir(parents=True)
+            (repo_root / 'docs').mkdir()
+            skill.write_text(
+                '[Existing](../../../docs/)\n'
+                '[Missing](../../../missing/)\n'
+                '[Fragment](../../../docs/#section)\n',
+                encoding='utf-8')
+
+            errors = _local_markdown_link_errors(repo_root, [skill])
+            message = '\n'.join(errors)
+
+            self.assertEqual(2, len(errors), message)
+            self.assertIn('missing file: missing', message)
+            self.assertIn('uses a fragment for a directory: docs', message)
+
 
 class SkillContractTest(unittest.TestCase):
 
@@ -259,6 +293,7 @@ class SkillContractTest(unittest.TestCase):
     def test_reachable_agent_markdown_links_resolve(self):
         entrypoints = sorted((self._agents_root / 'skills').glob('*/SKILL.md'))
         entrypoints.append(self._agents_root / 'README.md')
+        entrypoints.append(self._repo_root / 'AGENTS.md')
 
         errors = _local_markdown_link_errors(self._repo_root, entrypoints)
 
@@ -338,8 +373,9 @@ class SkillContractTest(unittest.TestCase):
                 'run it only after the user explicitly approves that command',
                 'Never update or delete the table',
                 'Never replace a missing identifier with a broad',
-                'complete attempt history, Workflow execution inspection',
-                'loader status, and execution of remediation as unsupported',
+                'Read Airflow only through `GET` requests to its REST API',
+                'Run only `SELECT` statements against the ET status tables',
+                'Treat loader and serving status, Airflow task logs, and execution of remediation as unsupported',
                 'Do not load architecture, environment configuration, or cloud operational references'
         ):
             with self.subTest(guardrail=guardrail):
@@ -381,7 +417,6 @@ class SkillContractTest(unittest.TestCase):
                 'A **candidate ET version**',
                 'A **current ET output**',
                 'Successful Batch completion proves only the technical compute outcome',
-                '`staging_version.txt`',
                 '`latest_version.txt`',
         ):
             with self.subTest(contract=contract):
@@ -391,6 +426,17 @@ class SkillContractTest(unittest.TestCase):
         self.assertIn(
             'does not distinguish a run from a version or does not identify whether a version',
             re.sub(r'\s+', ' ', skill))
+
+    def test_agent_guidance_does_not_name_the_retired_candidate_pointer(self):
+        retired_pointer = 'staging_version'
+        mentions = sorted(
+            str(path.relative_to(self._repo_root))
+            for path in self._agents_root.rglob('*.md')
+            if retired_pointer in path.read_text(encoding='utf-8'))
+
+        self.assertFalse(
+            mentions,
+            f'Agent guidance must not name the retired pointer: {mentions}')
 
     def test_manual_prompt_grounds_commands_by_repository_path(self):
         prompt = self._prompt_path.read_text(encoding='utf-8')
@@ -404,11 +450,12 @@ class SkillContractTest(unittest.TestCase):
         skill = self._skill_path.read_text(encoding='utf-8')
         expected_environments = {
             'prod': {
-                'scheduler': {'project', 'location'},
-                'workflow': {'project', 'location', 'import_workflow'},
+                'airflow': {
+                    'composer_environment', 'webserver_url', 'dags_bucket'
+                },
+                'bigquery': {'project', 'dataset'},
                 'batch': {'project', 'location'},
                 'gcs': {'client_project', 'output_bucket'},
-                'spanner': {'project', 'instance', 'database'},
             },
             'test': {
                 'batch': {'project', 'location'},
@@ -431,6 +478,10 @@ class SkillContractTest(unittest.TestCase):
                     for field in fields:
                         self.assertIsInstance(environment[section][field], str)
                         self.assertTrue(environment[section][field])
+
+        self.assertRegex(
+            registry['environments']['prod']['airflow']['webserver_url'],
+            r'^https://[a-z0-9-]+\.composer\.googleusercontent\.com$')
 
 
 class ImportCodeReviewSkillContractTest(unittest.TestCase):

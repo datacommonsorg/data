@@ -37,14 +37,25 @@ format, you could use:
 
 import ast
 from datetime import datetime
+import os
 import re
+import sys
 import types
 from types import MappingProxyType
 
 from absl import logging
-import dateutil
-from dateutil import parser
+import dateutil.parser
 from dateutil.relativedelta import relativedelta
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_UTIL_DIR = os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.append(_UTIL_DIR)
+
+from dcid_generator import generate_node_dcid
+from dcid_generator import generate_place_dcid
+from dcid_generator import generate_statvar_obs_dcid
+from statvar_dcid_generator import get_statvar_dcid
 
 # String utility functions
 
@@ -163,6 +174,12 @@ SAFE_CALLABLES = MappingProxyType({
     're.split': re.split,
     're.findall': re.findall,
     'datetime.strptime': datetime.strptime,
+
+    # DCID generation functions:
+    'generate_node_dcid': generate_node_dcid,
+    'generate_statvar_obs_dcid': generate_statvar_obs_dcid,
+    'generate_place_dcid': generate_place_dcid,
+    'get_statvar_dcid': get_statvar_dcid,
 })
 
 # Safe method names for string and container manipulation (immutable)
@@ -239,6 +256,12 @@ EVAL_GLOBALS = MappingProxyType({
     'str_to_camel_case': str_to_camel_case,
     're': SAFE_MODULES['re'],
     're_sub': re.sub,
+
+    # DCID generation functions:
+    'generate_node_dcid': generate_node_dcid,
+    'generate_statvar_obs_dcid': generate_statvar_obs_dcid,
+    'generate_place_dcid': generate_place_dcid,
+    'get_statvar_dcid': get_statvar_dcid,
 })
 
 
@@ -297,7 +320,7 @@ def _validate_ast_safety(node: ast.AST, allowed_callables: set):
 
 
 def evaluate_statement(eval_str: str,
-                       variables: dict = {},
+                       variables: dict | None = None,
                        functions: dict = EVAL_GLOBALS) -> (str, str):
     """Evaluates a Python expression and returns the result safely.
 
@@ -337,6 +360,8 @@ def evaluate_statement(eval_str: str,
         >>> evaluate_statement('name = 1 + "2"')
         ('name', None)
     """
+    if variables is None:
+        variables = {}
     eval_str = eval_str.strip() if eval_str else ''
     if not eval_str:
         return ('', None)
