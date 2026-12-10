@@ -18,7 +18,7 @@
 | :--- | :--- |
 | `manifest.json` | Import manifest declaring `run.sh`, 5 wildcard `stat_var_processor.py` runs, `import_inputs`, `source_files`, and `cron_schedule` |
 | `run.sh` | Semi-automation staging fetch script copying all CSVs from `gs://unresolved_mcf/opendataforafrica/southafrica_census/semi_automation_input_files/*` into `input_files/` |
-| `places_resolved.csv` | Unified place resolution table across all South Africa sub-national places and `country/ZAF` (`South Africa`, `KN.A35`) |
+| `places_resolved.csv` | Unified place resolution table across all South Africa sub-national places and `country/ZAF` (`South Africa`) |
 | `southafrica_census_pvmap.csv` | Single unified PVMap covering all 8 input datasets across the 5 dataset families (`alndfrg_1..4`, `topryig`, `laxzswd`, `cyaiujd`, `uylwxab`) with column-scoped keys (`COLUMN:value`) to prevent cross-dataset collisions |
 | `southafrica_census_metadata.csv` | Single unified StatVar processor config (`url`, `description`, `output_columns`, `header_rows=1`, `mapped_rows=1`, `mapped_columns=13`) shared across all 5 dataset families |
 | `test_data/` | Compact paired `*_input.csv`, `*_output.csv`, and `*_output.tmcf` fixtures for all 5 dataset families |
