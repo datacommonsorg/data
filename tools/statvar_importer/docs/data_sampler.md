@@ -433,11 +433,10 @@ full 6,247-row input. Keep these points in mind:
 - **Other properties.** Add any other property that varies, such as
   `observationAbout` for one row per place, to `output_columns` and `KEY_PROPS`.
 
-NOTE: If the sample input or its expected output files have more than about
-1,000 lines, store them with Git LFS instead of committing them as regular
-files. Run `git lfs track "<import-dir>/test_data/*.csv"` from the repository
-root, and commit the updated `.gitattributes` with the files. The repository
-README lists Git LFS in its one-time setup.
+NOTE: Keep sample inputs and expected outputs in `test_data/` small—target
+under 100 KB and ~100 rows (hard cap 500 KB)—and commit them as regular Git
+files (not Git LFS, which CI checkouts may not fetch). See
+[Keep test data small](import_tests.md#keep-test-data-small).
 
 ### A few rows for each value
 
