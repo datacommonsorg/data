@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for CDCWonder_NNDSS_InfectiousWeekly download.py."""
 
+import csv
 import importlib.util
 import os
 import sys
@@ -355,6 +356,139 @@ class DownloadTest(unittest.TestCase):
                 dest = os.path.join(tmpdir, fname)
                 self.assertTrue(os.path.exists(dest))
                 self.assertFalse(os.path.exists(f"{dest}.tmp"))
+
+    def test_pvmap_structure_and_critical_mappings(self):
+        import_dir = os.path.dirname(os.path.abspath(__file__))
+        pvmap_path = os.path.join(import_dir, "nndss_weekly_pvmap.csv")
+        places_path = os.path.join(import_dir, "nndss_weekly_places_pvmap.csv")
+
+        pvmap_rows = {}
+        with open(pvmap_path, "r", encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            self.assertEqual(len(header), 7)
+            for lineno, row in enumerate(reader, start=2):
+                self.assertEqual(
+                    len(row),
+                    7,
+                    f"nndss_weekly_pvmap.csv:{lineno} has {len(row)} columns",
+                )
+                key = row[0].lower()
+                self.assertNotIn(
+                    key,
+                    pvmap_rows,
+                    f"Duplicate PV map key {row[0]!r} at line {lineno}",
+                )
+                pvs = tuple(
+                    (row[i], row[i + 1]) for i in range(1, 7, 2) if row[i])
+                pvmap_rows[key] = pvs
+
+        places_rows = {}
+        with open(places_path, "r", encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            self.assertEqual(len(header), 5)
+            for lineno, row in enumerate(reader, start=2):
+                self.assertEqual(
+                    len(row),
+                    5,
+                    f"nndss_weekly_places_pvmap.csv:{lineno} has {len(row)} cols",
+                )
+                key = row[0].lower()
+                self.assertNotIn(
+                    key,
+                    places_rows,
+                    f"Duplicate place PV map key {row[0]!r} at line {lineno}",
+                )
+                pvs = tuple(
+                    (row[i], row[i + 1]) for i in range(1, 5, 2) if row[i])
+                places_rows[key] = pvs
+
+        expected_mappings = {
+            "candida auris, clinical": (
+                ("medicalCondition", "CandidaAuris"),
+                ("medicalStatus", "ClinicalCase"),
+            ),
+            "candida auris, screening": (
+                ("medicalCondition", "CandidaAuris"),
+                ("medicalStatus", "Screening"),
+            ),
+            "hepatitis a, confirmed": (
+                ("medicalCondition", "HepatitisA"),
+                ("medicalStatus", "ConfirmedCase"),
+            ),
+            "hepatitis b, acute, confirmed": (
+                ("medicalCondition", "AcuteCondition__HepatitisB"),
+                ("medicalStatus", "ConfirmedCase"),
+            ),
+            "hepatitis b, acute, probable": (
+                ("medicalCondition", "AcuteCondition__HepatitisB"),
+                ("medicalStatus", "ProbableCase"),
+            ),
+            "hepatitis b, perinatal, confirmed": (
+                ("medicalCondition", "PerinatalInfection__HepatitisB"),
+                ("medicalStatus", "ConfirmedCase"),
+            ),
+            "hepatitis c, perinatal, confirmed": (
+                ("medicalCondition", "HepatitisC__PerinatalInfection"),
+                ("medicalStatus", "ConfirmedCase"),
+            ),
+        }
+        for label, expected_pvs in expected_mappings.items():
+            self.assertEqual(pvmap_rows.get(label), expected_pvs, label)
+
+        # Verify every test_data input row maps to a non-#ignore label & place
+        # and aligns 1:1 with test_data/nndss_weekly_output.csv.
+        test_data_dir = os.path.join(import_dir, "test_data")
+        in_df = pd.read_csv(os.path.join(test_data_dir,
+                                         "nndss_weekly_input.csv"),
+                            dtype=str)
+        out_df = pd.read_csv(os.path.join(test_data_dir,
+                                          "nndss_weekly_output.csv"),
+                             dtype=str)
+        self.assertEqual(len(in_df), len(out_df))
+        self.assertEqual(
+            list(out_df.columns),
+            [
+                "observationDate",
+                "observationAbout",
+                "value",
+                "variableMeasured",
+                "measurementMethod",
+                "observationPeriod",
+            ],
+        )
+        for idx, (in_row, out_row) in enumerate(
+                zip(in_df.to_dict("records"), out_df.to_dict("records"))):
+            label = in_row["Label"].lower()
+            area = in_row["Reporting Area"].lower()
+            self.assertIn(label, pvmap_rows, f"Row {idx} label {label!r}")
+            self.assertNotIn("#ignore", dict(pvmap_rows[label]), label)
+            self.assertIn(area, places_rows, f"Row {idx} area {area!r}")
+            place_pvs = dict(places_rows[area])
+            self.assertNotIn("#ignore", place_pvs, area)
+            self.assertEqual(out_row["observationAbout"],
+                             place_pvs["observationAbout"], f"Row {idx}")
+            self.assertEqual(out_row["observationDate"],
+                             in_row["observationDate"], f"Row {idx}")
+            self.assertEqual(out_row["value"], in_row["Current week"],
+                             f"Row {idx}")
+            self.assertEqual(out_row["measurementMethod"],
+                             in_row["measurementMethod"], f"Row {idx}")
+            self.assertEqual(out_row["observationPeriod"], "P1W", f"Row {idx}")
+
+        expected_new_svs = {
+            "dcid:Count_MedicalConditionIncident_ConditionHepatitisA_ConfirmedCase",
+            "dcid:Count_MedicalConditionIncident_ConditionAcuteConditionOrHepatitisB_ConfirmedCase_USResident",
+            "dcid:Count_MedicalConditionIncident_ConditionAcuteConditionOrHepatitisB_ProbableCase_NonUSResident",
+            "dcid:Count_MedicalConditionIncident_ConditionPerinatalInfectionOrHepatitisB_ConfirmedCase",
+            "dcid:Count_MedicalConditionIncident_ConditionHepatitisCOrPerinatalInfection_ConfirmedCase_USResident",
+            "dcid:Count_MedicalConditionIncident_ConditionCandidaAuris_Screening",
+        }
+        self.assertTrue(
+            expected_new_svs.issubset(set(out_df["variableMeasured"])),
+            expected_new_svs - set(out_df["variableMeasured"]),
+        )
 
 
 if __name__ == "__main__":
