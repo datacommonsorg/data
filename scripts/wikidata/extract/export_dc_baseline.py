@@ -92,18 +92,18 @@ latest_obs AS (
   SELECT
     o.entity1 AS dcid,
     f.provenance,
-    o.observation_date,
+    o.date AS observation_date,
     o.value,
     ROW_NUMBER() OVER (
       PARTITION BY o.entity1
-      ORDER BY o.observation_date DESC
+      ORDER BY o.date DESC
     ) AS rn
   FROM `{project}.{dataset}.Observation` o
   JOIN non_wiki_facets f
     ON o.entity1 = f.dcid AND o.facet_id = f.facet_id
   WHERE o.variable_measured = 'Count_Person'
-    AND REGEXP_CONTAINS(o.observation_date, r'^(19|20)[0-9]{{2}}')
-    AND SUBSTR(o.observation_date, 1, 4) <= '{max_year}'
+    AND REGEXP_CONTAINS(o.date, r'^(19|20)[0-9]{{2}}')
+    AND SUBSTR(o.date, 1, 4) <= '{max_year}'
 )
 SELECT dcid, provenance, observation_date, value
 FROM latest_obs
@@ -146,8 +146,10 @@ def export_baselines(
     pop_out = os.path.join(output_dir, 'non_wikidata_pop_baseline.csv')
 
     if existing_places_override:
-        shutil.copyfile(existing_places_override, places_out)
-        logging.info('Copied local existing places override -> %s', places_out)
+        if os.path.abspath(existing_places_override) != os.path.abspath(
+                places_out):
+            shutil.copyfile(existing_places_override, places_out)
+        logging.info('Using local existing places override -> %s', places_out)
     else:
         from google.cloud import bigquery  # pylint: disable=import-outside-toplevel
         bq_client = bq_client or bigquery.Client(project=bq_project)
@@ -157,8 +159,9 @@ def export_baselines(
                      places_out)
 
     if baseline_pop_override:
-        shutil.copyfile(baseline_pop_override, pop_out)
-        logging.info('Copied local pop baseline override -> %s', pop_out)
+        if os.path.abspath(baseline_pop_override) != os.path.abspath(pop_out):
+            shutil.copyfile(baseline_pop_override, pop_out)
+        logging.info('Using local pop baseline override -> %s', pop_out)
     else:
         from google.cloud import bigquery  # pylint: disable=import-outside-toplevel
         bq_client = bq_client or bigquery.Client(project=bq_project)
