@@ -757,7 +757,9 @@ def get_data(params: dict[str, Any]) -> dict[str, Any]:
                     f'Status 400 rate limit error: {redacted_body}')
 
             if _is_empty_query_400(err_text):
-                logging.info(f'No records found for query: {safe_params}')
+                logging.info(
+                    f'Response: GET {url} params={safe_params} '
+                    f'status={response.status_code} rows=0 (empty query)')
                 request_times.append(time.time())
                 return {'data': []}
 
@@ -780,7 +782,12 @@ def get_data(params: dict[str, Any]) -> dict[str, Any]:
                 f'Non-200 status code: {response.status_code}')
 
         request_times.append(time.time())
-        return response.json()
+        payload = response.json()
+        data_rows = payload.get('data') if isinstance(payload, dict) else None
+        rows = len(data_rows) if isinstance(data_rows, list) else 0
+        logging.info(f'Response: GET {url} params={safe_params} '
+                     f'status={response.status_code} rows={rows}')
+        return payload
 
     except (QueryLimitExceededError, QuickStatsClientError):
         raise
@@ -822,6 +829,9 @@ def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
                 raise requests.exceptions.RequestException(
                     f'Status 400 rate limit error: {redacted_body}')
             if _is_empty_query_400(err_text):
+                logging.info(
+                    f'Response: GET {url} params={safe_params} '
+                    f'status={resp.status_code} values=0 (empty query)')
                 request_times.append(time.time())
                 return {}
 
@@ -844,7 +854,10 @@ def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
                 f'Non-200 status code: {resp.status_code}')
 
         request_times.append(time.time())
-        return resp.json()
+        payload = resp.json()
+        logging.info(f'Response: GET {url} params={safe_params} '
+                     f'status={resp.status_code}')
+        return payload
     except QuickStatsClientError:
         raise
     except requests.exceptions.RequestException as e:
