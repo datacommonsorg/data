@@ -37,7 +37,7 @@ The import identity or GCS resource is unresolved.
 Use the helper once. It orders timestamp-version names newest first, downloads
 only the selected summaries to validate `import_name` and extract `job_id`, and
 reports skipped non-timestamp names. If `scan_truncated=true`, use no returned
-history and do not replace it with a broader bucket, Workflow, or Batch search.
+history and do not replace it with a broader bucket, Airflow, or Batch search.
 
 Reverse lexicographic ordering intentionally trusts folder names and can
 misorder versions within the repeated Pacific hour at DST fall-back.
@@ -113,6 +113,10 @@ summary's `job_id` as a discovered identifier and follow only that exact ID.
 When an exact version is supplied independently, construct its URI using the
 [import evidence flow](import-evidence-flow.md); do not run the summary-list
 helper first.
+
+A `STAGING` status is preliminary until the validation job of the same DAG run
+has finished, and it does not prove acceptance. Compare the version with the
+last successful version to confirm acceptance.
 
 ### Expected output
 

@@ -32,6 +32,16 @@ from util import download_util
 
 FLAGS = flags.FLAGS
 
+# Explicit list of the 27 valid NSO region codes (Total, 4 macro-regions,
+# 21 aimags, and Ulaanbaatar "5"). Used on PxWeb tables that also emit legacy
+# duplicate Ulaanbaatar code "511" ("  Ulaanbaatar") or non-geographic rows
+# such as code "6" ("Other /foreign student/").
+_VALID_REGION_CODES = [
+    "0", "1", "181", "182", "183", "184", "185", "2", "261", "262", "263",
+    "264", "265", "267", "3", "341", "342", "343", "344", "345", "346", "348",
+    "4", "421", "422", "423", "5"
+]
+
 DEMOGRAPHICS_TABLES = [{
     "url":
         "https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_002V1.px",
@@ -73,7 +83,14 @@ EDUCATION_TABLES = [{
     "url":
         "https://data.1212.mn/api/v1/en/NSO/Regional%20development/Education%2C%20Science%2C%20and%20Intellectual%20Property/DT_NSO_2001_013V1.px",
     "filename":
-        "number_of_students_in_universities_and_colleges_by_region.csv"
+        "number_of_students_in_universities_and_colleges_by_region.csv",
+    "query": [{
+        "code": "Бүс",
+        "selection": {
+            "filter": "item",
+            "values": _VALID_REGION_CODES
+        }
+    }]
 }, {
     "url":
         "https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Universities%2C%20institutes%20and%20colleges/DT_NSO_2001_013V2.px",
@@ -183,17 +200,31 @@ EMPLOYMENT_TABLES = [
         "query": [{
             "code": "Бүс",
             "selection": {
-                "filter":
-                    "item",
-                "values": [
-                    "0", "1", "181", "182", "183", "184", "185", "2", "261",
-                    "262", "263", "264", "265", "267", "3", "341", "342", "343",
-                    "344", "345", "346", "348", "4", "421", "422", "423", "5"
-                ]
+                "filter": "item",
+                "values": _VALID_REGION_CODES
             }
         }]
     }
 ]
+
+DATASET_CONFIGS = {
+    "demographics": ("mongolia_demographics", DEMOGRAPHICS_TABLES),
+    "education": ("mongolia_education", EDUCATION_TABLES),
+    "health": ("mongolia_health", HEALTH_TABLES),
+    "employment": ("mongolia_employment", EMPLOYMENT_TABLES),
+}
+
+
+def _define_flags(flag_values=FLAGS) -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_enum(
+        "dataset",
+        "all",
+        ["all", *DATASET_CONFIGS.keys()],
+        "Dataset to download (demographics, education, health, employment, "
+        "or all).",
+        flag_values=flag_values,
+    )
 
 
 def fetch_and_save_data(url, csv_filepath, query=None):
@@ -237,42 +268,35 @@ def fetch_and_save_data(url, csv_filepath, query=None):
         raise RuntimeError(error_msg) from e
 
 
+def download_datasets(dataset: str = "all") -> None:
+    """Downloads tables for the selected dataset, or all datasets when 'all'."""
+    if dataset == "all":
+        selected = list(DATASET_CONFIGS.items())
+    elif dataset in DATASET_CONFIGS:
+        selected = [(dataset, DATASET_CONFIGS[dataset])]
+    else:
+        raise ValueError(
+            f"Unknown dataset {dataset!r}; expected 'all' or one of "
+            f"{sorted(DATASET_CONFIGS.keys())}")
+
+    for dataset_name, (subdir, tables) in selected:
+        logging.info(
+            f"Downloading dataset: {dataset_name} ({len(tables)} tables)")
+        output_dir = os.path.join(_SCRIPT_DIR, subdir, "input_files")
+        os.makedirs(output_dir, exist_ok=True)
+        for table in tables:
+            filepath = os.path.join(output_dir, table['filename'])
+            fetch_and_save_data(table['url'], filepath, table.get('query'))
+
+
 def main(_):
     logging.set_verbosity(logging.INFO)
-
-    # Demographics Data
-    demographics_dir = os.path.join(_SCRIPT_DIR, "mongolia_demographics",
-                                    "input_files")
-    os.makedirs(demographics_dir, exist_ok=True)
-    for table in DEMOGRAPHICS_TABLES:
-        filepath = os.path.join(demographics_dir, table['filename'])
-        fetch_and_save_data(table['url'], filepath, table.get('query'))
-
-    # Education Data
-    education_dir = os.path.join(_SCRIPT_DIR, "mongolia_education",
-                                 "input_files")
-    os.makedirs(education_dir, exist_ok=True)
-    for table in EDUCATION_TABLES:
-        filepath = os.path.join(education_dir, table['filename'])
-        fetch_and_save_data(table['url'], filepath, table.get('query'))
-
-    # Health Data
-    health_dir = os.path.join(_SCRIPT_DIR, "mongolia_health", "input_files")
-    os.makedirs(health_dir, exist_ok=True)
-    for table in HEALTH_TABLES:
-        filepath = os.path.join(health_dir, table['filename'])
-        fetch_and_save_data(table['url'], filepath, table.get('query'))
-
-    # Employment Data
-    employment_dir = os.path.join(_SCRIPT_DIR, "mongolia_employment",
-                                  "input_files")
-    os.makedirs(employment_dir, exist_ok=True)
-    for table in EMPLOYMENT_TABLES:
-        filepath = os.path.join(employment_dir, table['filename'])
-        fetch_and_save_data(table['url'], filepath, table.get('query'))
-
+    dataset = (FLAGS.dataset
+               if "dataset" in FLAGS and FLAGS.is_parsed() else "all")
+    download_datasets(dataset)
     logging.info("All tasks completed")
 
 
 if __name__ == "__main__":
+    _define_flags()
     app.run(main)
