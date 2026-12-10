@@ -9,6 +9,7 @@
             "provenance_description": "Local Area Unemployment Statistics (LAUS) providing monthly employment and unemployment data for local regions.",
             "scripts": [
                 "download.py",
+                "preprocess.py",
                 "run_processor.sh"
             ],
             "import_inputs": [
