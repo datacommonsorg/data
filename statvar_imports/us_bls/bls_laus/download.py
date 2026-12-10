@@ -1,0 +1,220 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Download raw BLS Local Area Unemployment Statistics (LAUS) TSV files."""
+
+import os
+from pathlib import Path
+import time
+from typing import List, Optional, Sequence, Tuple
+
+from absl import app
+from absl import flags
+from absl import logging
+from curl_cffi import requests as curl_requests
+
+_FLAGS = flags.FLAGS
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_RAW_DIR = os.path.join(SCRIPT_DIR, 'input_files', 'raw')
+
+BLS_BASE_URL = 'https://download.bls.gov/pub/time.series/la'
+AREA_FILE = 'la.area'
+OBS_FILES: Tuple[str, ...] = (
+    'la.data.2.AllStatesU',
+    'la.data.3.AllStatesS',
+    'la.data.60.Metro',
+    'la.data.64.County',
+    'la.data.65.City',
+)
+
+DOWNLOAD_TIMEOUT_SECS = 120
+DOWNLOAD_MAX_ATTEMPTS = 3
+DOWNLOAD_RETRY_DELAY_SECS = 5
+DOWNLOAD_IMPERSONATE = 'chrome124'
+RETRYABLE_STATUS_CODES = frozenset({403, 408, 429, 500, 502, 503, 504})
+
+
+def _define_flags() -> None:
+    """Define CLI flags when executed as a script."""
+    flags.DEFINE_string(
+        'raw_dir',
+        DEFAULT_RAW_DIR,
+        'Directory where unmodified raw BLS LAUS files are stored.',
+    )
+
+
+class _PermanentDownloadError(IOError):
+    """Non-retryable HTTP download error (e.g., 404 Not Found)."""
+
+
+def _validate_raw_header(filepath: str, expected_first_col: str,
+                         url: str) -> None:
+    """Verify a downloaded BLS TSV is non-empty, non-HTML/soft-404, has expected header and data."""
+    if not os.path.exists(filepath) or os.path.getsize(filepath) == 0:
+        raise ValueError(f'Downloaded file {filepath} from {url} is empty.')
+    with open(filepath, 'r', encoding='utf-8', errors='replace') as fh:
+        first_line = fh.readline().strip()
+        second_line = ''
+        for line in fh:
+            if line.strip():
+                second_line = line.strip()
+                break
+    lower_line = first_line.lower()
+    if (lower_line.startswith('<!doctype') or lower_line.startswith('<html') or
+            lower_line.startswith('<?xml') or 'access denied' in lower_line or
+            'not found' in lower_line or '404' in lower_line):
+        raise ValueError(
+            f'Received HTML or soft-404 error page instead of TSV from {url}: '
+            f'{first_line[:120]!r}')
+    first_cols = [c.strip().lower() for c in first_line.split('\t')]
+    if not first_cols or first_cols[0] != expected_first_col.lower():
+        raise ValueError(
+            f'Unexpected header in {filepath} from {url}: expected first '
+            f'column {expected_first_col!r}, got {first_cols[:4]!r}')
+    if not second_line:
+        raise ValueError(
+            f'Downloaded file {filepath} from {url} contains header only with '
+            f'no data rows.')
+
+
+def download_bls_file(
+    filename: str,
+    raw_dir: str,
+    base_url: str = BLS_BASE_URL,
+    max_attempts: int = DOWNLOAD_MAX_ATTEMPTS,
+    retry_delay_secs: float = DOWNLOAD_RETRY_DELAY_SECS,
+    timeout_secs: int = DOWNLOAD_TIMEOUT_SECS,
+    session: Optional[curl_requests.Session] = None,
+) -> str:
+    """Download one BLS LAUS file atomically with bounded retries.
+
+    Uses curl_cffi with browser TLS impersonation rather than
+    util/download_util_script.py because download.bls.gov Akamai WAF blocks
+    standard Python requests TLS fingerprints with HTTP 403 on GCP VMs.
+    """
+    Path(raw_dir).mkdir(parents=True, exist_ok=True)
+    url = f'{base_url.rstrip("/")}/{filename}'
+    dest_path = os.path.join(raw_dir, filename)
+    tmp_path = f'{dest_path}.tmp'
+    expected_first_col = 'area_type_code' if filename == AREA_FILE else 'series_id'
+
+    delay = retry_delay_secs
+    last_error: Optional[Exception] = None
+    last_status: Optional[int] = None
+    for attempt in range(1, max_attempts + 1):
+        last_status = None
+        try:
+            logging.info(
+                'Download attempt %d/%d: GET %s (params=None, body=None, '
+                'impersonate=%s, timeout=%ds)', attempt, max_attempts, url,
+                DOWNLOAD_IMPERSONATE, timeout_secs)
+            if session is not None:
+                response = session.get(
+                    url,
+                    timeout=timeout_secs,
+                    stream=True,
+                )
+            else:
+                response = curl_requests.get(
+                    url,
+                    impersonate=DOWNLOAD_IMPERSONATE,
+                    timeout=timeout_secs,
+                    stream=True,
+                )
+            status_code = response.status_code
+            last_status = status_code
+            if status_code != 200:
+                response.close()
+                msg = (f'HTTP {status_code} downloading GET {url} '
+                       f'(attempt {attempt}/{max_attempts})')
+                if status_code not in RETRYABLE_STATUS_CODES:
+                    logging.error(
+                        'Download status=FAILED: GET %s (params=None, '
+                        'body=None, status=%d, attempt=%d/%d, retryable=False)',
+                        url, status_code, attempt, max_attempts)
+                    raise _PermanentDownloadError(msg)
+                logging.warning(
+                    'Download status=RETRY: GET %s (params=None, body=None, '
+                    'status=%d, attempt=%d/%d); will retry.', url, status_code,
+                    attempt, max_attempts)
+                last_error = IOError(msg)
+            else:
+                bytes_written = 0
+                try:
+                    with open(tmp_path, 'wb') as out_fh:
+                        for chunk in response.iter_content():
+                            if chunk:
+                                out_fh.write(chunk)
+                                bytes_written += len(chunk)
+                finally:
+                    response.close()
+                _validate_raw_header(tmp_path, expected_first_col, url)
+                os.replace(tmp_path, dest_path)
+                logging.info(
+                    'Download status=SUCCESS: GET %s -> %s (params=None, '
+                    'body=None, status=%d, bytes=%d)', url, dest_path,
+                    status_code, bytes_written)
+                return dest_path
+        except _PermanentDownloadError:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+            raise
+        except (OSError, ValueError) as exc:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+            last_error = exc
+            logging.warning(
+                'Download status=RETRY: GET %s (params=None, body=None, '
+                'status=%s, attempt=%d/%d, error=%s)',
+                url,
+                last_status,
+                attempt,
+                max_attempts,
+                exc,
+            )
+        except BaseException:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+            raise
+        if attempt < max_attempts:
+            time.sleep(delay)
+            delay *= 2
+
+    logging.error(
+        'Download status=FAILED: GET %s (params=None, body=None, status=%s, '
+        'attempts=%d, error=%s)', url, last_status, max_attempts, last_error)
+    raise IOError(
+        f'Failed to download {url} to {dest_path} after {max_attempts} '
+        f'attempts: {last_error}') from last_error
+
+
+def download_all_files(raw_dir: str, base_url: str = BLS_BASE_URL) -> List[str]:
+    """Download la.area and all configured BLS LAUS observation files."""
+    files = [AREA_FILE, *OBS_FILES]
+    downloaded = []
+    with curl_requests.Session(impersonate=DOWNLOAD_IMPERSONATE) as session:
+        for filename in files:
+            downloaded.append(
+                download_bls_file(filename, raw_dir, base_url, session=session))
+    return downloaded
+
+
+def main(argv: Sequence[str]) -> None:
+    del argv
+    download_all_files(_FLAGS.raw_dir)
+
+
+if __name__ == '__main__':
+    _define_flags()
+    app.run(main)
