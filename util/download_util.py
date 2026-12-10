@@ -79,7 +79,7 @@ import gzip
 import os
 import time
 from typing import Union
-import urllib
+import urllib.error
 
 from absl import logging
 from google.cloud import storage
@@ -183,18 +183,25 @@ def request_url(url: str,
                         return response.text
                     else:
                         return response.content
+                logging.warning(f'HTTP error status={response.status_code} '
+                                f'reason={response.reason!r} on attempt '
+                                f'{attempt + 1}/{retries} for {method} {url}')
+                if (isinstance(response.status_code, int) and
+                        400 <= response.status_code < 500 and
+                        response.status_code not in (408, 429)):
+                    return None
             except KeyError:
                 # Exception in case of API error.
                 return None
-            except (requests.exceptions.ConnectTimeout,
+            except (requests.exceptions.Timeout,
                     requests.exceptions.ConnectionError, urllib.error.URLError,
                     urllib.error.HTTPError) as e:
-                logging.debug(f'Got exception {e} for {url}, {params}')
+                logging.warning(
+                    f'Request exception ({type(e).__name__}) on attempt '
+                    f'{attempt + 1}/{retries} for {method} {url}: {e}')
 
             # retry in case of errors
-            if attempt >= retries:
-                raise urllib.error.URLError
-            else:
+            if attempt + 1 < retries:
                 logging.debug(f'Retrying URL {url} after {retry_secs} secs ...')
                 time.sleep(retry_secs)
     return None

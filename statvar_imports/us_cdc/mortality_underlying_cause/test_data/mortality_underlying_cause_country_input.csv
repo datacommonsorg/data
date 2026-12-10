@@ -1,0 +1,15 @@
+Notes,Year,Year Code,ICD-10 113 Cause List,ICD-10 113 Cause List Code,Ten-Year Age Groups,Ten-Year Age Groups Code,Sex,Sex Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,,,40057,340110988,11.8,11.7,11.9
+,2024 ,2024,#Human immunodeficiency virus (HIV) disease (B20-B24),GR113-016,,,,,4589,340110988,1.3,1.3,1.4
+,2024 ,2024,"Other and unspecified infectious and parasitic diseases and their sequelae (A00,A05,A20-A36,A42-A44,A48-A49,A54-A79,A81-A82,A85.0-A85.1,A85.8,A86-B04,B06-B09,B25-B49,B55-B99,U07.1)",GR113-018,,,,,44193,340110988,13.0,12.9,13.1
+,2024 ,2024,#Malignant neoplasms (C00-C97),GR113-019,,,,,619876,340110988,182.3,181.8,182.7
+,2024 ,2024,Major cardiovascular diseases (I00-I78),GR113-053,,,,,917561,340110988,269.8,269.2,270.3
+,2024 ,2024,Inflammatory diseases of female pelvic organs (N70-N76),GR113-104,,,,,254,340110988,0.1,0.1,0.1
+,2024 ,2024,#COVID-19 (U07.1),GR113-137,,,,,31454,340110988,9.2,9.1,9.4
+,2024 ,2024,"Certain other intestinal infections (A04,A07-A09)",GR113-003,< 1 year,1,,,150,3615598,4.1,3.5,4.8
+,2024 ,2024,#Malignant neoplasms (C00-C97),GR113-019,55-64 years,55-64,,,110421,41661725,265.0,263.5,266.6
+,2024 ,2024,#Malignant neoplasms (C00-C97),GR113-019,85+ years,85+,,,107901,6435143,1676.7,1666.7,1686.8
+,2024 ,2024,Major cardiovascular diseases (I00-I78),GR113-053,Not Stated,NS,,,17,Not Applicable,Not Applicable,Not Applicable,Not Applicable
+,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,Female,F,19534,171773106,11.4,11.2,11.5
+,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,Male,M,20523,168337882,12.2,12.0,12.4
+Total,2024 ,2024,,,,,,,3072666,340110988,903.4,902.4,904.4
