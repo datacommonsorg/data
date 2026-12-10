@@ -513,11 +513,32 @@ def _parse_split_body_rows_by_coords(
     prefix_parts: list[list[str]] = [[] for _ in value_indices]
     suffix_parts: list[list[str]] = [[] for _ in value_indices]
 
-    # Leading left-only lines before the first value row belong to it.
+    # Leading left-only lines before the first value row.
     first_val_idx = value_indices[0]
-    for idx in range(0, first_val_idx):
-        if idx in left_only_indices:
-            prefix_parts[0].append(truncated[idx][0])
+    first_has_left = bool(truncated[first_val_idx][0])
+    leading_frags = [
+        idx for idx in range(0, first_val_idx) if idx in left_only_indices
+    ]
+    if leading_frags:
+        if not first_has_left:
+            for idx in leading_frags:
+                prefix_parts[0].append(truncated[idx][0])
+        else:
+            next_y = truncated[first_val_idx][3]
+            attached_leading: list[str] = []
+            orphan_leading: list[tuple[str, str]] = []
+            attached = True
+            for idx in reversed(leading_frags):
+                cur_y = truncated[idx][3]
+                if attached and (next_y - cur_y) <= orphan_gap_threshold:
+                    attached_leading.append(truncated[idx][0])
+                    next_y = cur_y
+                else:
+                    attached = False
+                    orphan_leading.append(
+                        (truncated[idx][0], truncated[idx][1]))
+            prefix_parts[0].extend(reversed(attached_leading))
+            unparsed.extend(reversed(orphan_leading))
 
     # Split left-only lines between consecutive value rows at the largest
     # vertical gap so wrapped lines attach to their nearest value row.
@@ -1143,15 +1164,32 @@ def preprocess_state_tables(
             os.path.isfile(os.path.join(input_dir, name)))
         if not pdf_files:
             existing_xlsx = sorted(
-                os.path.join(output_dir, name)
-                for name in os.listdir(output_dir)
+                os.path.join(input_dir, name)
+                for name in os.listdir(input_dir)
                 if name.lower().endswith('.xlsx') and
-                os.path.isfile(os.path.join(output_dir, name))
-            ) if os.path.isdir(output_dir) else []
+                os.path.isfile(os.path.join(input_dir, name)))
             if not existing_xlsx:
                 raise RuntimeError(
                     f'Neither Handbook PDF nor direct .xlsx files found in '
                     f'{input_dir}')
+            if os.path.abspath(input_dir) != os.path.abspath(output_dir):
+                os.makedirs(output_dir, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=output_dir) as staged_dir:
+                    for src_path in existing_xlsx:
+                        shutil.copy2(
+                            src_path,
+                            os.path.join(staged_dir,
+                                         os.path.basename(src_path)))
+                    published = _publish_xlsx_directory(staged_dir, output_dir)
+                logging.info(
+                    'No Handbook PDF in %s; published %d directly downloaded '
+                    '.xlsx table(s) from %s to %s.',
+                    input_dir,
+                    len(published),
+                    input_dir,
+                    output_dir,
+                )
+                return published
             logging.info(
                 'No Handbook PDF in %s; keeping %d directly downloaded .xlsx '
                 'table(s) in %s.',

@@ -2089,23 +2089,95 @@ class RbiSdpDownloadTest(unittest.TestCase):
         )
         self.assertEqual(unparsed, [('Orphan State', '')])
 
+        # 5. Orphan leading line before a complete first row stays unparsed,
+        #    while a tightly wrapped leading line attaches normally.
+        split_orphan_leading = [
+            [
+                _cell('TABLE 30:', top=10.0, height=8.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0, height=8.0)
+            ],
+            [
+                _cell('State/Union Territory', top=25.0, height=8.0),
+                _cell('', top=25.0, height=8.0)
+            ],
+            [
+                _cell('', top=40.0, height=8.0),
+                _cell('2011-12 2012-13', top=40.0, height=8.0)
+            ],
+            [
+                _cell('Orphan State', top=100.0, height=8.0),
+                _cell('', top=100.0, height=8.0)
+            ],
+            [
+                _cell('Andhra Pradesh', top=125.0, height=8.0),
+                _cell('100 200', top=125.0, height=8.0)
+            ],
+            [
+                _cell('Bihar', top=145.0, height=8.0),
+                _cell('300 400', top=145.0, height=8.0)
+            ],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_orphan_leading, ['2011-12', '2012-13'])
+        self.assertEqual(
+            rows,
+            [
+                ('Andhra Pradesh', ['100', '200']),
+                ('Bihar', ['300', '400']),
+            ],
+        )
+        self.assertEqual(unparsed, [('Orphan State', '')])
+
+        split_wrapped_leading = [
+            [
+                _cell('TABLE 30:', top=10.0, height=8.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0, height=8.0)
+            ],
+            [
+                _cell('State/Union Territory', top=25.0, height=8.0),
+                _cell('', top=25.0, height=8.0)
+            ],
+            [
+                _cell('', top=40.0, height=8.0),
+                _cell('2011-12 2012-13', top=40.0, height=8.0)
+            ],
+            [
+                _cell('Jammu &', top=100.0, height=8.0),
+                _cell('', top=100.0, height=8.0)
+            ],
+            [
+                _cell('Kashmir', top=109.0, height=8.0),
+                _cell('100 200', top=109.0, height=8.0)
+            ],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_wrapped_leading, ['2011-12', '2012-13'])
+        self.assertEqual(unparsed, [])
+        self.assertEqual(rows, [('Jammu & Kashmir', ['100', '200'])])
+
     def test_preprocess_state_tables_passthrough_and_missing_inputs(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             cfg_path = os.path.join(tmpdir, 'config.json')
             src_dir = os.path.join(tmpdir, 'source_files')
+            out_dir = os.path.join(tmpdir, 'processed_files')
             os.makedirs(src_dir, exist_ok=True)
+            os.makedirs(out_dir, exist_ok=True)
             with open(cfg_path, 'w', encoding='utf-8') as f:
                 json.dump({'download_dir': src_dir}, f)
 
-            # Empty directory raises RuntimeError.
+            # Stale .xlsx in output_dir must NOT mask an empty input_dir.
+            stale_out = os.path.join(out_dir, 'stale.xlsx')
+            with open(stale_out, 'wb') as f:
+                f.write(_make_valid_xlsx_bytes())
             with self.assertRaisesRegex(RuntimeError, 'Neither Handbook PDF'):
                 rbi_sdp_preprocess.preprocess_state_tables(
                     config_path=cfg_path,
                     input_dir_override=src_dir,
-                    output_dir_override=src_dir,
+                    output_dir_override=out_dir,
                 )
 
-            # Direct .xlsx files without a PDF pass through unchanged.
+            # Direct .xlsx files without a PDF pass through unchanged when
+            # input_dir == output_dir.
             direct_xlsx = os.path.join(src_dir, 'Table 19.xlsx')
             with open(direct_xlsx, 'wb') as f:
                 f.write(_make_valid_xlsx_bytes())
@@ -2115,6 +2187,18 @@ class RbiSdpDownloadTest(unittest.TestCase):
                 output_dir_override=src_dir,
             )
             self.assertEqual(result, [direct_xlsx])
+
+            # When output_dir differs from input_dir, direct .xlsx files are
+            # staged atomically into output_dir and stale files are removed.
+            published = rbi_sdp_preprocess.preprocess_state_tables(
+                config_path=cfg_path,
+                input_dir_override=src_dir,
+                output_dir_override=out_dir,
+            )
+            expected_out = os.path.join(out_dir, 'Table 19.xlsx')
+            self.assertEqual(published, [expected_out])
+            self.assertTrue(os.path.exists(expected_out))
+            self.assertFalse(os.path.exists(stale_out))
 
 
 if __name__ == '__main__':
