@@ -34,10 +34,10 @@
             "statType": "dcs:medianValue",
             "unit": "USDollar",
             "populationType": "dcs:Person",
-            "measurementQualifier": "dcs:Annual",
             "age": "dcs:Years16Onwards",
             "incomeStatus": "dcs:WithEarnings",
             "employmentStatus": "dcs:Employed",
+            "measurementQualifier": "dcs:Annual",
             "typeOf": "dcs:StatisticalVariable"
         },
         "Estimate!!Car, truck, or van -- drove alone!!Workers 16 years and over": {
@@ -83,13 +83,14 @@
             "gender": "dcs:Male",
             "typeOf": "dcs:StatisticalVariable"
         },
-        "Estimate!!Worked from home!!Workers 16 years and over": {
-            "Node": "dcid:Count_Person_Years16Onwards_Employed_WorkedFromHome",
+        "Estimate!!Worked from home!!EARNINGS IN THE PAST 12 MONTHS (IN 2024 INFLATION-ADJUSTED DOLLARS) FOR WORKERS!!Workers 16 years and over with earnings": {
+            "Node": "dcid:Count_Person_Years16Onwards_Employed_WithEarnings_WorkedFromHome",
             "measuredProperty": "dcs:count",
             "statType": "dcs:measuredValue",
             "populationType": "dcs:Person",
             "placeOfWork": "dcs:WorkedFromHome",
             "age": "dcs:Years16Onwards",
+            "incomeStatus": "dcs:WithEarnings",
             "employmentStatus": "dcs:Employed",
             "typeOf": "dcs:StatisticalVariable"
         }
