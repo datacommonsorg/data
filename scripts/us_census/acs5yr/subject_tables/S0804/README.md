@@ -75,6 +75,7 @@ python3 process.py \
   --option=all \
   --table_prefix=S0804 \
   --has_percent=True \
+  --clean_numeric_values=True \
   --debug=False \
   --spec_path=S0804/S0804_spec.json \
   --input_path=S0804/S0804.zip \
@@ -109,7 +110,6 @@ From the repository root, run the directory-scoped test runner:
 
 1. Download the new ACS 5-Year `S0804` release CSV (`ACSST5Y<YEAR>.S0804_data_with_overlays_*.csv`) and add it to `S0804/S0804.zip`.
 2. Update `S0804/S0804_spec.json`:
-   - Add `"EARNINGS IN THE PAST 12 MONTHS (IN <YEAR> INFLATION-ADJUSTED DOLLARS) FOR WORKERS": "Annual"` under `pvs.measurementQualifier`.
    - Add the `<YEAR>` inflation-adjusted earnings denominator blocks under `denominators` (for `Total`, `Car, truck, or van -- drove alone`, `Car, truck, or van -- carpooled`, `Public transportation`, and `Worked from home`).
    - Verify whether any new Census header labels or non-applicable cross-tabulations (such as `Worked from home!!Workers 16 years and over who did not work from home`) require entries in `pvs` or `ignoreColumns`.
 3. Create the output directory (`mkdir -p ./S0804/output`), run `process.py` as shown above, and copy `S0804/output/S0804_summary.json` to `S0804/S0804_summary.json`.
