@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit tests for rbi_sdp_download.py."""
+"""Unit tests for rbi_sdp_download.py and rbi_sdp_preprocess.py."""
 
 import io
 import itertools
@@ -2154,6 +2154,54 @@ class RbiSdpDownloadTest(unittest.TestCase):
             split_wrapped_leading, ['2011-12', '2012-13'])
         self.assertEqual(unparsed, [])
         self.assertEqual(rows, [('Jammu & Kashmir', ['100', '200'])])
+
+        # 6. Distant leading and trailing orphan lines adjacent to wrapped
+        #    first/last rows (empty left on value line) route to unparsed.
+        split_distant_orphans_around_wrapped = [
+            [
+                _cell('TABLE 30:', top=10.0, height=8.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0, height=8.0)
+            ],
+            [
+                _cell('State/Union Territory', top=20.0, height=8.0),
+                _cell('', top=20.0, height=8.0)
+            ],
+            [
+                _cell('', top=30.0, height=8.0),
+                _cell('2011-12 2012-13', top=30.0, height=8.0)
+            ],
+            [
+                _cell('Distant Leading Orphan', top=50.0, height=8.0),
+                _cell('', top=50.0, height=8.0)
+            ],
+            [
+                _cell('Andaman & Nicobar', top=100.0, height=8.0),
+                _cell('', top=100.0, height=8.0)
+            ],
+            [
+                _cell('', top=105.0, height=8.0),
+                _cell('26,565 27,265', top=105.0, height=8.0)
+            ],
+            [
+                _cell('Islands', top=110.0, height=8.0),
+                _cell('', top=110.0, height=8.0)
+            ],
+            [
+                _cell('Distant Trailing Orphan', top=160.0, height=8.0),
+                _cell('', top=160.0, height=8.0)
+            ],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_distant_orphans_around_wrapped, ['2011-12', '2012-13'])
+        self.assertEqual(rows,
+                         [('Andaman & Nicobar Islands', ['26,565', '27,265'])])
+        self.assertEqual(
+            unparsed,
+            [
+                ('Distant Leading Orphan', ''),
+                ('Distant Trailing Orphan', ''),
+            ],
+        )
 
     def test_preprocess_state_tables_passthrough_and_missing_inputs(self):
         with tempfile.TemporaryDirectory() as tmpdir:

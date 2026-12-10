@@ -515,30 +515,24 @@ def _parse_split_body_rows_by_coords(
 
     # Leading left-only lines before the first value row.
     first_val_idx = value_indices[0]
-    first_has_left = bool(truncated[first_val_idx][0])
     leading_frags = [
         idx for idx in range(0, first_val_idx) if idx in left_only_indices
     ]
     if leading_frags:
-        if not first_has_left:
-            for idx in leading_frags:
-                prefix_parts[0].append(truncated[idx][0])
-        else:
-            next_y = truncated[first_val_idx][3]
-            attached_leading: list[str] = []
-            orphan_leading: list[tuple[str, str]] = []
-            attached = True
-            for idx in reversed(leading_frags):
-                cur_y = truncated[idx][3]
-                if attached and (next_y - cur_y) <= orphan_gap_threshold:
-                    attached_leading.append(truncated[idx][0])
-                    next_y = cur_y
-                else:
-                    attached = False
-                    orphan_leading.append(
-                        (truncated[idx][0], truncated[idx][1]))
-            prefix_parts[0].extend(reversed(attached_leading))
-            unparsed.extend(reversed(orphan_leading))
+        next_y = truncated[first_val_idx][3]
+        attached_leading: list[str] = []
+        orphan_leading: list[tuple[str, str]] = []
+        attached = True
+        for idx in reversed(leading_frags):
+            cur_y = truncated[idx][3]
+            if attached and (next_y - cur_y) <= orphan_gap_threshold:
+                attached_leading.append(truncated[idx][0])
+                next_y = cur_y
+            else:
+                attached = False
+                orphan_leading.append((truncated[idx][0], truncated[idx][1]))
+        prefix_parts[0].extend(reversed(attached_leading))
+        unparsed.extend(reversed(orphan_leading))
 
     # Split left-only lines between consecutive value rows at the largest
     # vertical gap so wrapped lines attach to their nearest value row.
@@ -587,26 +581,21 @@ def _parse_split_body_rows_by_coords(
     # Trailing left-only lines after the last value row.
     last_v_pos = len(value_indices) - 1
     last_val_idx = value_indices[last_v_pos]
-    last_has_left = bool(truncated[last_val_idx][0])
     trailing_frags = [
         idx for idx in range(last_val_idx + 1, len(truncated))
         if idx in left_only_indices
     ]
     if trailing_frags:
-        if not last_has_left:
-            for idx in trailing_frags:
+        prev_y = truncated[last_val_idx][3]
+        attached = True
+        for idx in trailing_frags:
+            cur_y = truncated[idx][3]
+            if attached and (cur_y - prev_y) <= orphan_gap_threshold:
                 suffix_parts[last_v_pos].append(truncated[idx][0])
-        else:
-            prev_y = truncated[last_val_idx][3]
-            attached = True
-            for idx in trailing_frags:
-                cur_y = truncated[idx][3]
-                if attached and (cur_y - prev_y) <= orphan_gap_threshold:
-                    suffix_parts[last_v_pos].append(truncated[idx][0])
-                    prev_y = cur_y
-                else:
-                    attached = False
-                    unparsed.append((truncated[idx][0], truncated[idx][1]))
+                prev_y = cur_y
+            else:
+                attached = False
+                unparsed.append((truncated[idx][0], truncated[idx][1]))
 
     rows: list[tuple[str, list[str]]] = []
     for v_pos, val_idx in enumerate(value_indices):

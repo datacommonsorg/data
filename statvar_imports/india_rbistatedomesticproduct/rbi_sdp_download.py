@@ -731,7 +731,9 @@ def download_state_tables(
         session: Optional requests.Session (useful for testing).
 
     Returns:
-        Sorted list of published .xlsx file paths.
+        Sorted list of published .xlsx file paths in direct Excel mode, or a
+        single-element list containing the saved Handbook .pdf path in PDF
+        fallback mode.
     """
     with open(config_path, 'r', encoding='utf-8') as config_file:
         config = json.load(config_file)
