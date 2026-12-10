@@ -1,0 +1,7 @@
+Notes,County,County Code,Year,Year Code,ICD-10 113 Cause List,ICD-10 113 Cause List Code,Ten-Year Age Groups,Ten-Year Age Groups Code,Sex,Sex Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,"Kent County, DE",10001,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,,,37,192690,19.2,13.5,26.5
+,"Kent County, DE",10001,2024 ,2024,#Malignant neoplasms (C00-C97),GR113-019,,,,,420,192690,218.0,197.1,238.8
+,"Kent County, DE",10001,2024 ,2024,#Malignant neoplasms (C00-C97),GR113-019,65-74 years,65-74,,,103,,,,
+,"Kent County, DE",10001,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,Female,F,21,100379,20.9,13.0,32.0
+,"Kent County, DE",10001,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,Male,M,16,92311,17.3,9.9,28.1
+,"Autauga County, AL",01001,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,,,12,61464,19.5,10.1,34.1
