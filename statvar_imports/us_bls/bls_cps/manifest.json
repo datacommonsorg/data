@@ -1,0 +1,35 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "BLS_CPS",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.bls.gov/cps/",
+            "provenance_description": "Current Population Survey (CPS) labor force statistics, including employment and unemployment rates in the US.",
+            "scripts": [
+                "download.py",
+                "preprocess.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/staged/bls_cps_input.csv --pv_map=bls_cps_pvmap.csv --config_file=bls_cps_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/bls_cps --output_counters=counters/bls_cps_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output_files/bls_cps.tmcf",
+                    "node_mcf": "output_files/*.mcf",
+                    "cleaned_csv": "output_files/bls_cps.csv"
+                }
+            ],
+            "source_files": [
+                "input_files/raw/ln.data.1.AllData",
+                "input_files/staged/bls_cps_input.csv",
+                "bls_cps_pvmap.csv",
+                "bls_cps_metadata.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "cron_schedule": "0 16 * * 5",
+            "_comment": "Schedule: Weekly on Fridays at 16:00 UTC (~2.5h after BLS first-Friday 08:30 ET Employment Situation release)",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

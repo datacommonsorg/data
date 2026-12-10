@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_max_date_consistent",
+      "description": "Verifies all four BLS CPS StatVars share the exact same latest observation date.",
+      "validator": "MAX_DATE_CONSISTENT",
+      "params": {}
+    },
+    {
+      "rule_id": "check_expected_statvars_set",
+      "description": "Verifies exactly the four canonical BLS CPS StatVars are present with no missing, duplicate, or unexpected StatVars.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(*) AS total_rows, COUNT(DISTINCT StatVar) AS distinct_svs, COALESCE(SUM(CASE WHEN StatVar IN ('UnemploymentRate_Person', 'Count_Person_Unemployed', 'Count_Person_Employed', 'Count_Person_InLaborForce') THEN 1 ELSE 0 END), 0) AS matched_svs FROM stats",
+        "condition": "total_rows = 4 AND distinct_svs = 4 AND matched_svs = 4"
+      }
+    },
+    {
+      "rule_id": "check_statvars_freshness_and_coverage",
+      "description": "Verifies every BLS CPS StatVar has non-null metrics, covers country/USA from 1948-01 through at least 3 months ago, includes both P1M and P3M periods, and has at least 1200 observations.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, NumPlaces, NumObservations, CAST(MinDate AS VARCHAR) AS min_date, CAST(MaxDate AS VARCHAR) AS max_date, CAST(observationPeriods AS VARCHAR) AS periods FROM stats",
+        "condition": "COALESCE(NumPlaces = 1 AND NumObservations >= 1200 AND min_date = '1948-01' AND max_date >= strftime(current_date - INTERVAL 3 MONTH, '%Y-%m') AND periods LIKE '%P1M%' AND periods LIKE '%P3M%', FALSE)"
+      }
+    },
+    {
+      "rule_id": "check_numeric_value_bounds",
+      "description": "Verifies non-null bounds per StatVar: UnemploymentRate_Person within [0, 100] and 1000x-scaled count StatVars at least 1,000,000.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MinValue, MaxValue FROM stats",
+        "condition": "COALESCE(CASE WHEN StatVar = 'UnemploymentRate_Person' THEN MinValue BETWEEN 0 AND 100 AND MaxValue BETWEEN 0 AND 100 ELSE MinValue >= 1000000 AND MaxValue >= MinValue END, FALSE)"
+      }
+    }
+  ]
+}

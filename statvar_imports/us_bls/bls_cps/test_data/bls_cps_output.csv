@@ -1,0 +1,13 @@
+observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod
+country/USA,1948-01,dcid:Count_Person_InLaborForce,60095000,BLSSeasonallyAdjusted,P1M
+country/USA,1948-02,dcid:Count_Person_InLaborForce,60524000,BLSSeasonallyAdjusted,P1M
+country/USA,1948-03,dcid:Count_Person_InLaborForce,60231000,BLSSeasonallyAdjusted,P3M
+country/USA,1948-01,dcid:Count_Person_Employed,58061000,BLSSeasonallyAdjusted,P1M
+country/USA,1948-03,dcid:Count_Person_Employed,57671000,BLSSeasonallyAdjusted,P1M
+country/USA,1948-06,dcid:Count_Person_Employed,58297000,BLSSeasonallyAdjusted,P3M
+country/USA,1948-01,dcid:Count_Person_Unemployed,2034000,BLSSeasonallyAdjusted,P1M
+country/USA,1948-06,dcid:Count_Person_Unemployed,2214000,BLSSeasonallyAdjusted,P1M
+country/USA,1948-09,dcid:Count_Person_Unemployed,2288000,BLSSeasonallyAdjusted,P3M
+country/USA,1948-01,dcid:UnemploymentRate_Person,3.4,BLSSeasonallyAdjusted,P1M
+country/USA,1948-12,dcid:UnemploymentRate_Person,4,BLSSeasonallyAdjusted,P1M
+country/USA,1948-12,dcid:UnemploymentRate_Person,3.8,BLSSeasonallyAdjusted,P3M
