@@ -2203,6 +2203,99 @@ class RbiSdpDownloadTest(unittest.TestCase):
             ],
         )
 
+        # 7. Distant mid-table orphan after a close continuation line on a
+        #    wrapped row, and distant mid-table orphan before a close prefix
+        #    line on a wrapped row, both route to unparsed.
+        split_mid_orphan_after_wrapped = [
+            [
+                _cell('TABLE 30:', top=10.0, height=8.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0, height=8.0)
+            ],
+            [
+                _cell('State/Union Territory', top=20.0, height=8.0),
+                _cell('', top=20.0, height=8.0)
+            ],
+            [
+                _cell('', top=30.0, height=8.0),
+                _cell('2011-12 2012-13', top=30.0, height=8.0)
+            ],
+            [
+                _cell('Andaman & Nicobar', top=100.0, height=8.0),
+                _cell('', top=100.0, height=8.0)
+            ],
+            [
+                _cell('', top=105.0, height=8.0),
+                _cell('26,565 27,265', top=105.0, height=8.0)
+            ],
+            [
+                _cell('Islands', top=110.0, height=8.0),
+                _cell('', top=110.0, height=8.0)
+            ],
+            [
+                _cell('Mid Table Banner', top=140.0, height=8.0),
+                _cell('', top=140.0, height=8.0)
+            ],
+            [
+                _cell('Goa', top=170.0, height=8.0),
+                _cell('512 612', top=170.0, height=8.0)
+            ],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_mid_orphan_after_wrapped, ['2011-12', '2012-13'])
+        self.assertEqual(
+            rows,
+            [
+                ('Andaman & Nicobar Islands', ['26,565', '27,265']),
+                ('Goa', ['512', '612']),
+            ],
+        )
+        self.assertEqual(unparsed, [('Mid Table Banner', '')])
+
+        split_mid_orphan_before_wrapped = [
+            [
+                _cell('TABLE 30:', top=10.0, height=8.0),
+                _cell('GROSS STATE VALUE ADDED', top=10.0, height=8.0)
+            ],
+            [
+                _cell('State/Union Territory', top=20.0, height=8.0),
+                _cell('', top=20.0, height=8.0)
+            ],
+            [
+                _cell('', top=30.0, height=8.0),
+                _cell('2011-12 2012-13', top=30.0, height=8.0)
+            ],
+            [
+                _cell('Goa', top=100.0, height=8.0),
+                _cell('512 612', top=100.0, height=8.0)
+            ],
+            [
+                _cell('Mid Table Banner', top=135.0, height=8.0),
+                _cell('', top=135.0, height=8.0)
+            ],
+            [
+                _cell('Jammu &', top=170.0, height=8.0),
+                _cell('', top=170.0, height=8.0)
+            ],
+            [
+                _cell('', top=175.0, height=8.0),
+                _cell('100 200', top=175.0, height=8.0)
+            ],
+            [
+                _cell('Kashmir', top=180.0, height=8.0),
+                _cell('', top=180.0, height=8.0)
+            ],
+        ]
+        rows, unparsed = rbi_sdp_preprocess.parse_split_body_rows(
+            split_mid_orphan_before_wrapped, ['2011-12', '2012-13'])
+        self.assertEqual(
+            rows,
+            [
+                ('Goa', ['512', '612']),
+                ('Jammu & Kashmir', ['100', '200']),
+            ],
+        )
+        self.assertEqual(unparsed, [('Mid Table Banner', '')])
+
     def test_preprocess_state_tables_passthrough_and_missing_inputs(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             cfg_path = os.path.join(tmpdir, 'config.json')

@@ -552,13 +552,6 @@ def _parse_split_body_rows_by_coords(
 
         prev_has_left = bool(truncated[prev_idx][0])
         next_has_left = bool(truncated[next_idx][0])
-        if (prev_has_left and next_has_left and
-                gaps[0] >= orphan_gap_threshold and
-                gaps[-1] >= orphan_gap_threshold):
-            for idx in frags:
-                unparsed.append((truncated[idx][0], truncated[idx][1]))
-            continue
-
         max_gap = max(gaps)
         best_splits = [
             j for j, gap in enumerate(gaps) if abs(gap - max_gap) < 1e-6
@@ -573,10 +566,34 @@ def _parse_split_body_rows_by_coords(
         else:
             split_idx = best_splits[0]
 
+        orphan_left: list[tuple[str, str]] = []
+        prev_y = truncated[prev_idx][3]
+        attached = True
         for idx in frags[:split_idx]:
-            suffix_parts[v_pos].append(truncated[idx][0])
-        for idx in frags[split_idx:]:
-            prefix_parts[v_pos + 1].append(truncated[idx][0])
+            cur_y = truncated[idx][3]
+            if attached and (cur_y - prev_y) <= orphan_gap_threshold:
+                suffix_parts[v_pos].append(truncated[idx][0])
+                prev_y = cur_y
+            else:
+                attached = False
+                orphan_left.append((truncated[idx][0], truncated[idx][1]))
+
+        attached_prefix: list[str] = []
+        orphan_right: list[tuple[str, str]] = []
+        next_y = truncated[next_idx][3]
+        attached = True
+        for idx in reversed(frags[split_idx:]):
+            cur_y = truncated[idx][3]
+            if attached and (next_y - cur_y) <= orphan_gap_threshold:
+                attached_prefix.append(truncated[idx][0])
+                next_y = cur_y
+            else:
+                attached = False
+                orphan_right.append((truncated[idx][0], truncated[idx][1]))
+
+        prefix_parts[v_pos + 1].extend(reversed(attached_prefix))
+        unparsed.extend(orphan_left)
+        unparsed.extend(reversed(orphan_right))
 
     # Trailing left-only lines after the last value row.
     last_v_pos = len(value_indices) - 1
