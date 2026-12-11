@@ -23,6 +23,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import requests
+
 _CODEDIR = os.path.dirname(os.path.realpath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_CODEDIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
@@ -168,14 +170,14 @@ class ProcessTest(unittest.TestCase):
         session = _create_retry_session()
         self.assertIn('DataCommonsImport',
                       session.headers.get('User-Agent', ''))
+        self.assertNotIn('Mozilla', session.headers.get('User-Agent', ''))
         adapter = session.get_adapter('https://www2.census.gov')
-        self.assertEqual(adapter.max_retries.total, 5)
-        self.assertIn(429, adapter.max_retries.status_forcelist)
-        self.assertIn(503, adapter.max_retries.status_forcelist)
-        self.assertIn(520, adapter.max_retries.status_forcelist)
+        self.assertEqual(adapter.max_retries.total, 0)
+        self.assertEqual(adapter._pool_maxsize, 1)
         session.close()
 
     def test_download_with_retry_rejects_waf_html(self):
+        from us_census.pep.download_util import TransientDownloadError
         mock_response = mock.MagicMock()
         mock_response.__enter__.return_value = mock_response
         mock_response.status_code = 200
@@ -188,11 +190,12 @@ class ProcessTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp_dir:
             dest_path = os.path.join(tmp_dir, 'test.csv')
-            with self.assertRaises(ValueError):
-                download_with_retry.__wrapped__(
+            with self.assertRaises(TransientDownloadError):
+                download_with_retry(
                     mock_session,
                     'https://www2.census.gov/test.csv',
                     dest_path,
+                    max_attempts=1,
                 )
             self.assertFalse(os.path.exists(dest_path))
 
@@ -202,7 +205,8 @@ class ProcessTest(unittest.TestCase):
                          ) if process_module._FILES_TO_DOWNLOAD else []
         self.addCleanup(setattr, process_module, '_FILES_TO_DOWNLOAD',
                         orig_files)
-        mock_head.side_effect = Exception('Connection reset')
+        mock_head.side_effect = requests.exceptions.ConnectionError(
+            'Connection reset')
         add_future_year_urls()
         expected_url = (
             f'https://www2.census.gov/programs-surveys/popest/datasets/'

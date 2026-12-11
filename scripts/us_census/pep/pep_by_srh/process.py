@@ -53,25 +53,28 @@ process_files - intermediate processed files are placed in this folder.
 output_files - output files (mcf, tmcf and csv are written here)
 """
 
+import datetime
 import json
 import os
 import sys
-import tempfile
 
 from absl import app
 from absl import flags
 from absl import logging
 import pandas as pd
 import requests
-from requests.adapters import HTTPAdapter
-from retry import retry
-from urllib3.util.retry import Retry
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.append(_SCRIPTS_DIR)
 
+from us_census.pep.download_util import TransientDownloadError
+from us_census.pep.download_util import create_retry_session as _create_retry_session
+from us_census.pep.download_util import download_with_retry
+from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
+from us_census.pep.download_util import is_html_response as _is_html_response
 from us_census.pep.pep_by_srh.constants import DOWNLOAD_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AGG_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AS_IS_DIR
@@ -96,6 +99,10 @@ def _define_flags() -> None:
     flags.DEFINE_string(
         "data_directory", DOWNLOAD_DIR,
         "Folder consisting of all input files required for processing")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 # Columns with single race(SR) or combination(SR CMBN) with one or more race
@@ -213,7 +220,7 @@ def _process_geo_aggregation(input_file_path, input_file_name, output_file_path,
     df.to_csv(output_file_path + output_file_name, index=False)
 
 
-def _process_geo_level_aggregation():
+def _process_geo_level_aggregation(historic_before: int = 0):
     """
     This method aggregates county and state level data to upper geography level.
     
@@ -279,6 +286,10 @@ def _process_geo_level_aggregation():
     try:
         # Loop through the files for aggregation based on geographical level
         for geo_agg_file, details in file_process_details.items():
+            if historic_before >= 2010 and any(
+                    yr in geo_agg_file
+                    for yr in ('1980_1990', '1990_2000', '2000_2010')):
+                continue
             for measurement_method in ['as-is', 'aggregate']:
                 if measurement_method == 'as-is':
                     input_file_path = _CODEDIR + PROCESS_AS_IS_DIR + details[0]
@@ -597,7 +608,7 @@ def _process_state_files_1990_2000(download_dir):
         return
 
 
-def _process_state_files(download_dir):
+def _process_state_files(download_dir, historic_before: int = 0):
     """
     A helper function to invoke state level file processing from one place.
     Process state files from 1980 - 2020
@@ -605,6 +616,8 @@ def _process_state_files(download_dir):
     Args:
       download_dir: download directory - input files are saved here.
     """
+    if historic_before >= 2010:
+        return
     _process_state_files_1980_1990(download_dir)
     _process_state_files_1990_2000(download_dir)
 
@@ -1113,7 +1126,7 @@ def _process_county_files_2020_2029(download_dir):
         return
 
 
-def _process_county_files(download_dir):
+def _process_county_files(download_dir, historic_before: int = 0):
     """
     Process county files from 1990 - 2020
     Helper function - invokes county_process_file methods for individual decades.
@@ -1121,8 +1134,9 @@ def _process_county_files(download_dir):
     Args:
       download_dir: download directory - input files are saved here.
     """
-    _process_county_files_1990_2000(download_dir)
-    _process_county_files_2000_2010(download_dir)
+    if historic_before < 2010:
+        _process_county_files_1990_2000(download_dir)
+        _process_county_files_2000_2010(download_dir)
     _process_county_files_2010_2020(download_dir)
     _process_county_files_2020_2029(download_dir)
 
@@ -1142,7 +1156,10 @@ def _consolidate_national_files():
             ['1980_1990', '1990_2000', '2000_2010', '2010_2020', '2020_2029']
         ]
 
+        wrote_header = False
         for file in national_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
 
@@ -1170,11 +1187,12 @@ def _consolidate_national_files():
                     axis=1)
 
                 # Write to temp file (append)
-                if file == national_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'national_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'national_consolidated_temp.csv',
@@ -1212,7 +1230,10 @@ def _consolidate_national_files():
             ['1980_1990', '1990_2000', '2000_2010', '2010_2020', '2020_2029']
         ]
 
+        wrote_header = False
         for file in national_agg_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
                 df = df.melt(id_vars=['YEAR', 'LOCATION'],
@@ -1222,11 +1243,12 @@ def _consolidate_national_files():
                 df["SV"] = 'dcid:' + df["SV"]
 
                 # Write to temp file (append)
-                if file == national_agg_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'national_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'national_consolidated_temp.csv',
@@ -1284,7 +1306,10 @@ def _consolidate_state_files():
         ]
 
         # Processing As-Is Files
+        wrote_header = False
         for file in state_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
 
@@ -1311,11 +1336,12 @@ def _consolidate_state_files():
                     axis=1)
 
                 # Writing to temp file (appending)
-                if file == state_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'state_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'state_consolidated_temp.csv',
@@ -1354,7 +1380,10 @@ def _consolidate_state_files():
         ]
 
         # Processing Agg Data Files
+        wrote_header = False
         for file in state_agg_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
                 df = df.melt(id_vars=['YEAR', 'LOCATION'],
@@ -1364,11 +1393,12 @@ def _consolidate_state_files():
                 df["SV"] = 'dcid:' + df["SV"]
 
                 # Writing to temp file (appending)
-                if file == state_agg_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'state_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'state_consolidated_temp.csv',
@@ -1426,7 +1456,10 @@ def _consolidate_county_files():
         ]
 
         # Processing As-Is Files
+        wrote_header = False
         for file in county_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
 
@@ -1453,11 +1486,12 @@ def _consolidate_county_files():
                     axis=1)
 
                 # Writing to temp file (appending)
-                if file == county_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'county_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AS_IS_DIR +
                               'county_consolidated_temp.csv',
@@ -1499,7 +1533,10 @@ def _consolidate_county_files():
             _CODEDIR + PROCESS_AGG_DIR + '2020_2029/county/county_2020_2029.csv'
         ]
 
+        wrote_header = False
         for file in county_as_is_files:
+            if not os.path.exists(file):
+                continue
             try:
                 df = pd.read_csv(file)
                 df = df.melt(id_vars=['YEAR', 'LOCATION'],
@@ -1509,11 +1546,12 @@ def _consolidate_county_files():
                 df["SV"] = 'dcid:' + df["SV"]
 
                 # Writing to temp file (appending)
-                if file == county_as_is_files[0]:
+                if not wrote_header:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'county_consolidated_temp.csv',
                               header=True,
                               index=False)
+                    wrote_header = True
                 else:
                     df.to_csv(_CODEDIR + PROCESS_AGG_DIR +
                               'county_consolidated_temp.csv',
@@ -1639,95 +1677,12 @@ _BASELINE_YEAR = 2025
 _SESSION = None
 
 
-def _create_retry_session(retries=5, backoff_factor=2):
-    """Creates a requests.Session with automatic retry on transient HTTP errors."""
-    session = requests.Session()
-    session.headers.update({
-        'User-Agent':
-            'Mozilla/5.0 (X11; Linux x86_64) DataCommonsImport/1.0 (https://datacommons.org)',
-        'Accept':
-            '*/*',
-    })
-    retry_strategy = Retry(
-        total=retries,
-        connect=retries,
-        read=retries,
-        status=retries,
-        backoff_factor=backoff_factor,
-        status_forcelist=[429, 500, 502, 503, 504, 520],
-        allowed_methods=['HEAD', 'GET'],
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retry_strategy)
-    session.mount('https://', adapter)
-    session.mount('http://', adapter)
-    return session
-
-
 def _get_session():
     """Returns a module-level requests.Session reused across calls."""
     global _SESSION
     if _SESSION is None:
         _SESSION = _create_retry_session()
     return _SESSION
-
-
-def _is_html_response(content_type, first_bytes=b''):
-    """Returns True if the response headers or body indicate an HTML/WAF error page."""
-    if 'html' in (content_type or '').lower():
-        return True
-    if first_bytes:
-        head = first_bytes[:512].lstrip().lower()
-        if (head.startswith(b'<html') or head.startswith(b'<!doctype html') or
-                b'<title>request rejected</title>' in head or
-                b'the requested url was rejected' in head):
-            return True
-    return False
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
-def _head_with_html_retry(session, url, timeout=30):
-    """Performs a HEAD request with retry when the server returns HTML for a non-HTML URL."""
-    response = session.head(url, timeout=timeout, allow_redirects=True)
-    content_type = response.headers.get('Content-Type', '').lower()
-    if (response.status_code == 200 and 'html' in content_type and
-            not url.lower().endswith(('.html', '.htm'))):
-        raise ValueError(
-            f'Server returned HTML (Content-Type: {content_type}) for non-HTML URL: {url}'
-        )
-    return response
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
-def download_with_retry(session, url, dest_path):
-    """Downloads a URL to dest_path atomically, retrying on HTTP errors or HTML/WAF pages."""
-    with session.get(url, stream=True, timeout=60) as response:
-        response.raise_for_status()
-        content_type = response.headers.get('Content-Type', '')
-        dest_dir = os.path.dirname(os.path.abspath(dest_path))
-        os.makedirs(dest_dir, exist_ok=True)
-        fd, tmp_path = tempfile.mkstemp(dir=dest_dir)
-        try:
-            first_chunk = b''
-            with os.fdopen(fd, 'wb') as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        if not first_chunk:
-                            first_chunk = chunk[:512]
-                            if (not url.lower().endswith(
-                                ('.html', '.htm')) and _is_html_response(
-                                    content_type, first_chunk)):
-                                raise ValueError(
-                                    f'Server returned HTML/WAF response (Content-Type: {content_type}) for non-HTML URL: {url}'
-                                )
-                        f.write(chunk)
-            if not first_chunk:
-                raise ValueError(f'Downloaded empty file from URL: {url}')
-            os.replace(tmp_path, dest_path)
-        except Exception:
-            if os.path.exists(tmp_path):
-                os.remove(tmp_path)
-            raise
 
 
 def add_future_year_urls():
@@ -1741,15 +1696,17 @@ def add_future_year_urls():
 
     session = _get_session()
     file_path = "2020_2029/county/"
+    max_future_year = min(2030, datetime.date.today().year + 1)
     # This method will generate URLs for the years 2025 to 2029
     for url in urls_to_scan:
         url_found = False
-        for future_year in range(2030, _BASELINE_YEAR - 1, -1):
+        for future_year in range(max_future_year, _BASELINE_YEAR - 1, -1):
             url_to_check = url.format(YEAR=future_year)
             logging.info(f"checking url: {url_to_check}")
             try:
                 check_url = _head_with_html_retry(session, url_to_check)
-                if check_url.status_code == 200:
+                if check_url.status_code == 200 and not _is_html_response(
+                        check_url):
                     _FILES_TO_DOWNLOAD.append({
                         "download_path": url_to_check,
                         "file_path": file_path
@@ -1757,7 +1714,8 @@ def add_future_year_urls():
                     logging.info(f"url added to download: {url_to_check}")
                     url_found = True
                     break
-            except Exception as e:
+            except (TransientDownloadError,
+                    requests.exceptions.RequestException, OSError) as e:
                 logging.warning(f"URL is not accessible: {url_to_check} ({e})")
 
         if not url_found:
@@ -1771,11 +1729,11 @@ def add_future_year_urls():
             })
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """Downloads files from the provided URLs.
 
   This function iterates through a list of files to download (`_FILES_TO_DOWNLOAD`)
-  and attempts to download each file with retries in case of errors.
+  and attempts to download each file with polite retries.
 
   Returns:
       bool: True if all files were downloaded successfully, False otherwise.
@@ -1786,6 +1744,12 @@ def download_files():
     try:
         for file_to_download in _FILES_TO_DOWNLOAD:
             url = file_to_download['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                file_to_download['is_downloaded'] = True
+                continue
 
             # Determine the filename to save the downloaded file
             if 'file_name' in file_to_download:
@@ -1812,7 +1776,7 @@ def download_files():
         _SESSION = None
 
 
-def _process_files(download_dir):
+def _process_files(download_dir, historic_before: int = 0):
     """
     Process county, state and national files.
     This is helper method which will give call to geo level file processing 
@@ -1821,14 +1785,14 @@ def _process_files(download_dir):
     Args:
       download_dir: download directory - input files are saved here.
     """
-    _process_county_files(download_dir)
-    _process_state_files(download_dir)
+    _process_county_files(download_dir, historic_before=historic_before)
+    _process_state_files(download_dir, historic_before=historic_before)
     # _process_geo_level_aggregations will process state 2000 - 2020, 2020 - 2029 data
     # and national 1980 - 2020, 2020 - 2029 data
     # The national-level data is generated through aggregation because the aggregated data and the national files are similar in content
     # It simplifies the dataset for broader use, while maintaining consistency across national, state, and county levels.
     # Although the source has national files, they may be in a different format or require additional processing compared to the state and county data.
-    _process_geo_level_aggregation()
+    _process_geo_level_aggregation(historic_before=historic_before)
 
 
 def _create_output_n_process_folders():
@@ -1839,7 +1803,7 @@ def _create_output_n_process_folders():
         os.system("mkdir -p " + _CODEDIR + d)
 
 
-def process(data_directory, output_path):
+def process(data_directory, output_path, historic_before: int = 0):
     """
     Produce As Is and Agg output files for National, State and County
     Produce MCF and tMCF files for both As-Is and Agg output files
@@ -1860,7 +1824,7 @@ def process(data_directory, output_path):
     logging.info(f"No of files to be processed {total_files_to_process}")
 
     _create_output_n_process_folders()
-    _process_files(data_directory)
+    _process_files(data_directory, historic_before=historic_before)
     _consolidate_files(output_path)
     generate_mcf(output_path)
     generate_tmcf(output_path)
@@ -1876,9 +1840,11 @@ def main(_):
     if mode == "" or mode == "download":
         _create_output_n_process_folders()
         add_future_year_urls()
-        download_status = download_files()
+        download_status = download_files(historic_before=_FLAGS.historic_before)
     if download_status and (mode == "" or mode == "process"):
-        process(_FLAGS.data_directory, output_path)
+        process(_FLAGS.data_directory,
+                output_path,
+                historic_before=_FLAGS.historic_before)
 
 
 if __name__ == '__main__':

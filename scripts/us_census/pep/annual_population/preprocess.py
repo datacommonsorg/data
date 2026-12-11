@@ -41,7 +41,6 @@ import json
 import os
 import re
 import sys
-import time
 import warnings
 
 from absl import app
@@ -62,6 +61,11 @@ def _define_flags():
         flags.DEFINE_bool(
             'is_summary_levels', False,
             'Options: True for all summary_levels and False for only 162')
+    if 'historic_before' not in _FLAGS:
+        flags.DEFINE_integer(
+            'historic_before', 0,
+            'Skip downloading frozen Census URLs with start_year < historic_before '
+            '(already frozen in GCS historic/).')
 
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1119,6 +1123,7 @@ from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
 from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 
 
 def add_future_year_urls():
@@ -1141,40 +1146,45 @@ def add_future_year_urls():
         ("https://www2.census.gov/programs-surveys/popest/datasets/2020-{YEAR}/state/totals/NST-EST{YEAR}-POPCHG2020_{YEAR}.csv",
          2023),
     ]
-    session = _create_retry_session()
     max_future_year = datetime.date.today().year + 1
-    for url, baseline_year in urls_to_scan:
-        found = False
-        for future_year in range(max_future_year, baseline_year - 1, -1):
-            url_to_check = url.format(YEAR=future_year)
-            try:
-                logging.info(f"checking future url if available {url_to_check}")
-                check_url = _head_with_html_retry(session,
-                                                  url_to_check,
-                                                  timeout=30)
-                time.sleep(0.2)
-                content_type = check_url.headers.get('Content-Type', '')
-                if check_url.status_code == 200 and 'html' not in content_type.lower(
-                ):
-                    logging.info(f"Future url found {url_to_check}")
-                    _FILES_TO_DOWNLOAD.append({"download_path": url_to_check})
-                    found = True
-                    break
-            except (requests.RequestException, TransientDownloadError) as e:
-                logging.error(f"URL is not accessible {url_to_check}: {e}")
-        if not found:
-            fallback_url = url.format(YEAR=baseline_year)
-            logging.warning(
-                f"No future URL confirmed via HEAD probe for {url}; falling back to known baseline URL: {fallback_url}"
-            )
-            _FILES_TO_DOWNLOAD.append({"download_path": fallback_url})
+    session = _create_retry_session()
+    try:
+        for url, baseline_year in urls_to_scan:
+            found = False
+            for future_year in range(max_future_year, baseline_year - 1, -1):
+                url_to_check = url.format(YEAR=future_year)
+                try:
+                    logging.info(
+                        f"checking future url if available {url_to_check}")
+                    check_url = _head_with_html_retry(session,
+                                                      url_to_check,
+                                                      timeout=30)
+                    content_type = check_url.headers.get('Content-Type', '')
+                    if check_url.status_code == 200 and 'html' not in content_type.lower(
+                    ):
+                        logging.info(f"Future url found {url_to_check}")
+                        _FILES_TO_DOWNLOAD.append(
+                            {"download_path": url_to_check})
+                        found = True
+                        break
+                except (requests.RequestException, TransientDownloadError) as e:
+                    logging.error(f"URL is not accessible {url_to_check}: {e}")
+            if not found:
+                fallback_url = url.format(YEAR=baseline_year)
+                logging.warning(
+                    f"No future URL confirmed via HEAD probe for {url}; falling back to known baseline URL: {fallback_url}"
+                )
+                _FILES_TO_DOWNLOAD.append({"download_path": fallback_url})
+    finally:
+        session.close()
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """ This method will download data from the URLs specified in the input_url.json file.
         If any download attempt fails, the script will terminate.
 
-        Args: None
+        Args:
+            historic_before: Skip frozen URLs with start_year < historic_before.
         Returns: None
     """
     global _FILES_TO_DOWNLOAD
@@ -1185,6 +1195,12 @@ def download_files():
         for file_to_download in _FILES_TO_DOWNLOAD:
             file_name_to_save = None
             url = file_to_download['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                file_to_download['is_downloaded'] = True
+                continue
             if file_to_download.get('file_name', '').strip():
                 file_name_to_save = file_to_download['file_name'].strip()
             else:
@@ -1209,7 +1225,6 @@ def download_files():
                         os.remove(dest_path)
                     except OSError:
                         pass
-            time.sleep(0.2)
         failed_downloads = [
             file_to_download['download_path']
             for file_to_download in _FILES_TO_DOWNLOAD
@@ -1240,7 +1255,7 @@ def main(_):
 
     if mode == "" or mode == "download":
         add_future_year_urls()
-        download_files()
+        download_files(historic_before=_FLAGS.historic_before)
 
     if mode == "" or mode == "process":
         process(_INPUT_FILE_PATH, cleaned_csv_path, mcf_path, tmcf_path,

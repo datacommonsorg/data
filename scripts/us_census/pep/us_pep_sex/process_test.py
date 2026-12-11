@@ -206,15 +206,17 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         mock_resp.__enter__.return_value = mock_resp
         session.get.return_value = mock_resp
 
-        tmp_path = _download_single_file.__wrapped__(
-            session, 'https://census.gov/test.xlsx')
+        tmp_path = _download_single_file(session,
+                                         'https://census.gov/test.xlsx',
+                                         max_attempts=1)
         self.assertTrue(os.path.exists(tmp_path))
         with open(tmp_path, 'rb') as f:
             self.assertEqual(f.read(), b'data1data2')
         os.remove(tmp_path)
 
     def test_download_single_file_html_error(self):
-        """Tests that _download_single_file raises ValueError on HTML error response."""
+        """Tests that _download_single_file raises TransientDownloadError on HTML error response."""
+        from us_census.pep.download_util import TransientDownloadError
         session = MagicMock()
         mock_resp = MagicMock()
         mock_resp.status_code = 200
@@ -222,15 +224,17 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
         mock_resp.__enter__.return_value = mock_resp
         session.get.return_value = mock_resp
 
-        with self.assertRaises(ValueError) as ctx:
-            _download_single_file.__wrapped__(session,
-                                              'https://census.gov/test.xlsx')
+        with self.assertRaises(TransientDownloadError) as ctx:
+            _download_single_file(session,
+                                  'https://census.gov/test.xlsx',
+                                  max_attempts=1)
         self.assertIn('HTML error page', str(ctx.exception))
 
     def test_download_single_file_cleanup_on_exception(self):
         """Tests that temporary files are deleted if an error occurs mid-stream."""
         session = MagicMock()
         mock_resp = MagicMock()
+        mock_resp.status_code = 200
         mock_resp.headers = {'Content-Type': 'application/octet-stream'}
         mock_resp.__enter__.return_value = mock_resp
 
@@ -251,36 +255,19 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
 
         with patch('tempfile.NamedTemporaryFile', side_effect=track_temp):
             with self.assertRaises(IOError):
-                _download_single_file.__wrapped__(session,
-                                                  'https://census.gov/broken')
+                _download_single_file(session,
+                                      'https://census.gov/broken',
+                                      max_attempts=1)
 
         self.assertEqual(len(created_files), 1)
         self.assertFalse(os.path.exists(created_files[0]))
 
-    def test_download_files_cache_fallback_and_historical_ttl_exemption(self):
-        """Tests that historical files bypass TTL and expired dynamic files update mtime on fallback."""
+    def test_download_files_fails_loudly_without_silent_cache_fallback(self):
+        """Tests that download_files fails loudly on network errors rather than silently serving stale cache."""
         with tempfile.TemporaryDirectory() as tmp_dir:
-            gcs_persistent = os.path.join(tmp_dir, 'gcs_persistent')
             input_dir = os.path.join(tmp_dir, 'input_files')
-            os.makedirs(gcs_persistent)
             os.makedirs(input_dir)
-
-            hist_cached = os.path.join(gcs_persistent, 'pe-19.csv')
-            with open(hist_cached, 'w') as f:
-                f.write('historical_content')
-            os.utime(hist_cached, (0, 0))
-
-            dyn_cached = os.path.join(gcs_persistent,
-                                      'nc-est2025-agesex-res.csv')
-            with open(dyn_cached, 'w') as f:
-                f.write('cached_content')
-            os.utime(dyn_cached, (0, 0))
-
             files_to_download = [
-                {
-                    'download_path': 'https://census.gov/pe-19.csv',
-                    'is_historical': True,
-                },
                 {
                     'download_path':
                         'https://census.gov/nc-est2025-agesex-res.csv',
@@ -288,29 +275,16 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
                         False,
                 },
             ]
-
-            with patch.object(sex_proc, '_GCS_FOLDER_PERSISTENT_PATH', gcs_persistent), \
-                 patch.object(sex_proc, '_INPUT_FILE_PATH', input_dir), \
+            with patch.object(sex_proc, '_INPUT_FILE_PATH', input_dir), \
                  patch.object(sex_proc, '_FILES_TO_DOWNLOAD', files_to_download), \
-                 patch.object(sex_proc, '_download_single_file', side_effect=IOError('Network error')) as mock_dl, \
-                 patch('time.sleep'):
-                sex_proc.download_files()
-                # Only the expired non-historical file should have attempted a network download
+                 patch.object(sex_proc, '_download_single_file', side_effect=IOError('Network error')) as mock_dl:
+                with self.assertRaises(IOError):
+                    sex_proc.download_files()
                 self.assertEqual(mock_dl.call_count, 1)
+            self.assertFalse(files_to_download[0]['is_downloaded'])
 
-            dest_hist = os.path.join(input_dir, 'pe-19.csv')
-            self.assertTrue(os.path.exists(dest_hist))
-            dest_file = os.path.join(input_dir, 'nc-est2025-agesex-res.csv')
-            self.assertTrue(os.path.exists(dest_file))
-            with open(dest_file) as f:
-                self.assertEqual(f.read(), 'cached_content')
-            self.assertTrue(files_to_download[0]['is_downloaded'])
-            self.assertTrue(files_to_download[1]['is_downloaded'])
-            # Verify mtime of fallback cached file was refreshed
-            self.assertGreater(os.path.getmtime(dyn_cached), 0)
-
-    def test_add_future_year_urls_gatekeeper_break_and_cache_retention(self):
-        """Tests that add_future_year_urls breaks at first valid year, bounds at baseline, and retains cached files on HEAD failure."""
+    def test_add_future_year_urls_gatekeeper_break(self):
+        """Tests that add_future_year_urls breaks at first valid year and skips 404 URLs."""
         session = MagicMock()
         head_calls = []
 
@@ -327,28 +301,46 @@ class TestDownloadAndCacheLifecycle(unittest.TestCase):
 
         session.head = mock_head
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            # Create a cached file for sc-est2026-syasex-01.xlsx whose HEAD probe will fail
-            cached_state = os.path.join(tmp_dir, 'sc-est2026-syasex-01.xlsx')
-            with open(cached_state, 'w') as f:
-                f.write('cached')
-
-            with patch.object(sex_proc, '_FILES_TO_DOWNLOAD', []), \
-                 patch.object(sex_proc, '_GCS_FOLDER_PERSISTENT_PATH', tmp_dir), \
-                 patch.object(sex_proc, 'extract_gcs_info', return_value=('bucket', 'path')), \
-                 patch.object(sex_proc, 'fetch_skip_urls_from_gcs', return_value=set()), \
-                 patch.object(sex_proc, '_create_retry_session', return_value=session), \
-                 patch('time.sleep'):
-                sex_proc.add_future_year_urls()
-                downloaded_paths = [
-                    item['download_path']
-                    for item in sex_proc._FILES_TO_DOWNLOAD
-                ]
+        with patch.object(sex_proc, '_FILES_TO_DOWNLOAD', []), \
+             patch.object(sex_proc, 'extract_gcs_info', return_value=('bucket', 'path')), \
+             patch.object(sex_proc, 'fetch_skip_urls_from_gcs', return_value=set()), \
+             patch.object(sex_proc, '_create_retry_session', return_value=session), \
+             patch('time.sleep'):
+            sex_proc.add_future_year_urls()
+            downloaded_paths = [
+                item['download_path'] for item in sex_proc._FILES_TO_DOWNLOAD
+            ]
 
         self.assertTrue(any('2026' in url for url in head_calls))
         self.assertFalse(any('2025' in url for url in head_calls))
-        self.assertTrue(
+        self.assertFalse(
             any('sc-est2026-syasex-01.xlsx' in url for url in downloaded_paths))
+
+    def test_add_future_year_urls_fails_loudly_on_transient_state_probe_error(
+            self):
+        """Tests that transient WAF/network errors on active state probes raise instead of silently dropping files."""
+        from us_census.pep.download_util import TransientDownloadError
+        session = MagicMock()
+
+        def mock_head_retry(sess, url, timeout=15):
+            resp = MagicMock()
+            if 'nc-est' in url and '2026' in url:
+                resp.status_code = 200
+                resp.headers = {'Content-Type': 'text/csv'}
+                return resp
+            if 'syasex-01' in url:
+                raise TransientDownloadError('WAF HTML block', is_block=True)
+            resp.status_code = 200
+            resp.headers = {'Content-Type': 'text/csv'}
+            return resp
+
+        with patch.object(sex_proc, '_FILES_TO_DOWNLOAD', []), \
+             patch.object(sex_proc, 'extract_gcs_info', return_value=('bucket', 'path')), \
+             patch.object(sex_proc, 'fetch_skip_urls_from_gcs', return_value=set()), \
+             patch.object(sex_proc, '_create_retry_session', return_value=session), \
+             patch.object(sex_proc, '_head_with_html_retry', side_effect=mock_head_retry):
+            with self.assertRaises(TransientDownloadError):
+                sex_proc.add_future_year_urls()
 
 
 if __name__ == "__main__":

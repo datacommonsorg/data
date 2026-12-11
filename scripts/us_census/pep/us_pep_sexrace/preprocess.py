@@ -18,6 +18,7 @@ county python script and generate
 four output CSV, MCF and TMCF.
 """
 
+import datetime
 import io
 import json
 import os
@@ -27,14 +28,17 @@ from absl import app
 from absl import flags
 from absl import logging
 import requests
-from requests.adapters import HTTPAdapter
-from retry import retry
-from urllib3.util.retry import Retry
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.append(_SCRIPTS_DIR)
+
+from us_census.pep.download_util import TransientDownloadError
+from us_census.pep.download_util import create_retry_session as _create_retry_session
+from us_census.pep.download_util import fetch_url_bytes
+from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_html_response as _is_html_response
 
 if __name__ == '__main__':
     import us_census.pep.us_pep_sexrace as _sexrace_pkg
@@ -46,31 +50,6 @@ _LAST_FETCHED_URL = (None, None)
 _SESSION = None
 
 
-def _create_retry_session(retries=5, backoff_factor=2):
-    """Creates a requests.Session with automatic retry on transient HTTP errors."""
-    session = requests.Session()
-    session.headers.update({
-        'User-Agent':
-            'Mozilla/5.0 (X11; Linux x86_64) DataCommonsImport/1.0 (https://datacommons.org)',
-        'Accept':
-            '*/*',
-    })
-    retry_strategy = Retry(
-        total=retries,
-        connect=retries,
-        read=retries,
-        status=retries,
-        backoff_factor=backoff_factor,
-        status_forcelist=[429, 500, 502, 503, 504, 520],
-        allowed_methods=['HEAD', 'GET'],
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retry_strategy)
-    session.mount('https://', adapter)
-    session.mount('http://', adapter)
-    return session
-
-
 def _get_session():
     """Returns a module-level requests.Session reused across calls."""
     global _SESSION
@@ -79,57 +58,15 @@ def _get_session():
     return _SESSION
 
 
-def _is_html_response(response_or_content_type, first_bytes=b''):
-    """Returns True if the response headers or body indicate an HTML/WAF error page."""
-    if hasattr(response_or_content_type, 'headers'):
-        content_type = response_or_content_type.headers.get('Content-Type', '')
-    else:
-        content_type = str(response_or_content_type or '')
-    if 'html' in content_type.lower():
-        return True
-    if first_bytes:
-        head = first_bytes[:512].lstrip().lower()
-        if (head.startswith(b'<html') or head.startswith(b'<!doctype html') or
-                b'<title>request rejected</title>' in head or
-                b'the requested url was rejected' in head):
-            return True
-    return False
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
-def _head_with_html_retry(session, url, timeout=30):
-    """Performs a HEAD request with retry when the server returns HTML for a non-HTML URL."""
-    response = session.head(url, timeout=timeout, allow_redirects=True)
-    content_type = response.headers.get('Content-Type', '').lower()
-    if (response.status_code == 200 and 'html' in content_type and
-            not url.lower().endswith(('.html', '.htm'))):
-        raise ValueError(
-            f'Server returned HTML (Content-Type: {content_type}) for non-HTML URL: {url}'
-        )
-    return response
-
-
-@retry(exceptions=ValueError, tries=3, delay=5, backoff=2)
 def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
-    """Fetches URL content with retries and WAF/HTML rejection."""
+    """Fetches URL content with shared politeness and WAF bypass."""
     if session is None:
         session = _get_session()
-    with session.get(url, timeout=60) as response:
-        response.raise_for_status()
-        content_type = response.headers.get('Content-Type', '')
-        content = response.content
-        if not content:
-            raise ValueError(f'Downloaded empty response from URL: {url}')
-        if (not url.lower().endswith(('.html', '.htm')) and
-                _is_html_response(content_type, content[:512])):
-            raise ValueError(
-                f'Server returned HTML/WAF response (Content-Type: {content_type}) for non-HTML URL: {url}'
-            )
-        return content
+    return fetch_url_bytes(session, url)
 
 
 def load_url_or_path(url_or_path: str):
-    """Returns a BytesIO buffer for HTTP/HTTPS URLs (with retries, WAF checks, and single-URL cache) or the local path."""
+    """Returns a BytesIO buffer for HTTP/HTTPS URLs (live fetch with retries and WAF checks) or the local path."""
     global _LAST_FETCHED_URL
     if isinstance(url_or_path, str):
         if url_or_path.lower().startswith(('http://', 'https://')):
@@ -185,6 +122,10 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census vintages before historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _INPUT_FILE_PATH = os.path.join(_MODULE_DIR, 'output_files/intermediate')
@@ -225,17 +166,20 @@ def add_future_year_urls():
     ]
     # This method will generate URLs for the years 2025 to 2029
     session = _get_session()
+    max_future_year = min(2030, datetime.date.today().year + 1)
     for url in urls_to_scan:
         url_found = False
-        for future_year in range(2030, _BASELINE_YEAR - 1, -1):
+        for future_year in range(max_future_year, _BASELINE_YEAR - 1, -1):
             url_to_check = url.format(YEAR=future_year)
             try:
                 check_url = _head_with_html_retry(session, url_to_check)
-                if check_url.status_code == 200:
+                if check_url.status_code == 200 and not _is_html_response(
+                        check_url):
                     _FILES_TO_DOWNLOAD.append({"download_path": url_to_check})
                     url_found = True
                     break
-            except Exception as e:
+            except (TransientDownloadError,
+                    requests.exceptions.RequestException, OSError) as e:
                 logging.warning(f"URL is not accessible {url_to_check}: {e}")
 
         if not url_found:
@@ -257,7 +201,23 @@ def _config_sort_key(config_file, test):
         return (str(config_file), str(config_file))
 
 
-def downloadFiles(config_files: list, test=False):
+_PRE_2010_CONFIG_MARKERS = (
+    "national_1900_1970.json",
+    "national_1980_1990.json",
+    "national_1990_2000.json",
+    "national_2000_2010.json",
+    "state_1970_1979.json",
+    "state_1980_1990.json",
+    "state_1990_2000.json",
+    "state_2000_2010.json",
+    "county_1970_1979.json",
+    "county_1980_1989.json",
+    "county_1990_2000.json",
+    "county_2000_2009.json",
+)
+
+
+def downloadFiles(config_files: list, test=False, historic_before: int = 0):
     #This method is use to download the file from URL
     '''
     arguments
@@ -271,6 +231,13 @@ def downloadFiles(config_files: list, test=False):
                           key=lambda cf: _config_sort_key(cf, test))
     try:
         for config_file in config_files:
+            if historic_before >= 2010 and any(
+                    marker in config_file
+                    for marker in _PRE_2010_CONFIG_MARKERS):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} config (served from historic/): {config_file}"
+                )
+                continue
             try:
                 files = _get_urls(config_file, "urls", test)
                 if "national_1980_1990.json" in config_file:
@@ -347,7 +314,7 @@ def downloadFiles(config_files: list, test=False):
         _LAST_FETCHED_URL = (None, None)
 
 
-def process(config_files: list, test=False):
+def process(config_files: list, test=False, historic_before: int = 0):
     """
     This method calls the required methods
     and generate final csv, mcf and tmcf.
@@ -399,12 +366,28 @@ def process(config_files: list, test=False):
         "nationals_result_2020_2022.csv", "nationals_result_2020_2029.csv"
     ]
 
-    output_files_names = {
-        Outputfiles.NationalBefore2000.value: national_before_2000,
-        Outputfiles.StateCountyBefore2000.value: state_county_before_2000,
-        Outputfiles.StateCountyAfter2000.value: state_county_after_2000,
-        Outputfiles.NationalAfter2000.value: national_after_2000
-    }
+    if historic_before >= 2010:
+        output_files_names = {
+            Outputfiles.NationalBefore2000.value: [],
+            Outputfiles.StateCountyBefore2000.value: [],
+            Outputfiles.StateCountyAfter2000.value: [
+                "state_result_2010_2020.csv", "county_result_2010_2020.csv",
+                "state_result_2020_2022.csv", "state_result_2020_2029.csv",
+                "county_result_2020_2022.csv", "county_result_2020_2029.csv"
+            ],
+            Outputfiles.NationalAfter2000.value: [
+                "nationals_result_2010_2020.csv",
+                "nationals_result_2020_2022.csv",
+                "nationals_result_2020_2029.csv"
+            ],
+        }
+    else:
+        output_files_names = {
+            Outputfiles.NationalBefore2000.value: national_before_2000,
+            Outputfiles.StateCountyBefore2000.value: state_county_before_2000,
+            Outputfiles.StateCountyAfter2000.value: state_county_after_2000,
+            Outputfiles.NationalAfter2000.value: national_after_2000
+        }
     try:
         column_names = create_single_csv(output_files_names)
         for flag, columns in column_names.items():
@@ -428,10 +411,10 @@ def main(_):
     if mode == "" or mode == "download":
         # download & process
         add_future_year_urls()
-        downloadFiles(ip_files)
+        downloadFiles(ip_files, historic_before=FLAGS.historic_before)
 
     if mode == "" or mode == "process":
-        process(ip_files)
+        process(ip_files, historic_before=FLAGS.historic_before)
 
 
 if __name__ == "__main__":

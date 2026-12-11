@@ -8,10 +8,11 @@
             "provenance_url": "https://www2.census.gov/programs-surveys/popest/tables/",
             "provenance_description": "The Census Bureau's Population Estimates Program (PEP) produces estimates of the population for the United States.",
             "scripts": [
-                "preprocess.py"
+                "preprocess.py --historic_before=2010"
             ],
             "source_files": [
-                "raw_data/*"
+                "raw_data/*",
+                "golden_data/*.csv"
             ],
             "import_inputs": [
                 {
@@ -19,7 +20,7 @@
                     "cleaned_csv": "output/USA_Population_Count.csv"
                 }
             ],
-            "cron_schedule": "0 7 * * 6",
+            "cron_schedule": "0 16 * * 0",
             "validation_config_file": "validation_config.json"
         }
     ]
