@@ -1,0 +1,10 @@
+parameter,value
+import_name,UnitedKingdomMHCLG_IMD2019
+url,https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019
+description,"English Index of Multiple Deprivation (IMD) scores, ranks, and deciles across Lower Layer Super Output Areas (LSOAs) in England"
+release_frequency,multi-year (every 4 to 6 years)
+start_date,2019
+process,"Query GOV.UK Content API JSON to resolve and download the raw File 7 CSV, then run stat_var_processor.py with uk_imd_pvmap.csv"
+header_rows,1
+mapped_columns,1
+output_columns,"observationAbout,observationDate,variableMeasured,value,#input"

@@ -1,0 +1,38 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_num_places_consistent",
+            "description": "Verify every IMD 2019 StatVar covers the same set of England LSOAs.",
+            "validator": "NUM_PLACES_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_num_places_count",
+            "description": "Verify every IMD 2019 StatVar covers all 32,844 Census 2011 England LSOAs.",
+            "validator": "NUM_PLACES_COUNT",
+            "params": {
+                "minimum": 32844,
+                "maximum": 32844
+            }
+        },
+        {
+            "rule_id": "check_imd2019_completeness_and_dates",
+            "description": "Verify all 48 IMD StatVars are emitted for observation year 2019 with 32,844 observations each.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MinDate, MaxDate, NumObservations, COUNT(*) OVER () AS total_svs FROM stats",
+                "condition": "COALESCE(TRIM(CAST(MinDate AS VARCHAR)) = '2019' AND TRIM(CAST(MaxDate AS VARCHAR)) = '2019' AND NumObservations = 32844 AND total_svs = 48, FALSE)"
+            }
+        },
+        {
+            "rule_id": "check_imd2019_rank_and_decile_bounds",
+            "description": "Verify deciles fall within [1, 10] and ranks fall within [1, 32844].",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MinValue, MaxValue FROM stats WHERE regexp_matches(StatVar, '^(dcid:)?(Rank|Decile)_Deprivation_Person_England')",
+                "condition": "COALESCE((regexp_matches(StatVar, '^(dcid:)?Decile_') AND MinValue >= 1 AND MaxValue <= 10) OR (regexp_matches(StatVar, '^(dcid:)?Rank_') AND MinValue >= 1 AND MaxValue <= 32844), FALSE)"
+            }
+        }
+    ]
+}
