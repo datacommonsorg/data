@@ -16,8 +16,8 @@ explicit prompt override
 
 Apply prompt overrides field by field; do not replace the entire environment
 when only one field is overridden. Record every effective value as
-`prompt_override` or `environment_config`. An exact Batch job ID returned by a
-selected current-status row or GCS summary is a `runtime_identifier`.
+`prompt_override` or `environment_config`. An exact Batch job ID or DAG run ID
+returned by selected evidence is a `runtime_identifier`.
 
 Apply this override rule to infrastructure fields only. Import prefixes,
 pointer names, and summary filenames are repository-defined ET artifact
@@ -29,10 +29,10 @@ by the planned operations. Two different explicit values for the same field are 
 conflict and require clarification.
 
 The environment file removes infrastructure discovery. Do not inspect
-deployment source, Workflow environments, Cloud Run environments, Secret
-Manager, ambient configuration, or broad resource listings to fill missing
-project, location, or resource names. Do not load planning or synchronization
-metadata as runtime skill context.
+deployment source, Airflow variables or connections, Cloud Run environments,
+Secret Manager, ambient configuration, or broad resource listings to fill
+missing project, location, or resource names. Do not load planning or
+synchronization metadata as runtime skill context.
 
 ## User-provided context
 
@@ -56,5 +56,5 @@ missing value.
 ## Sensitive configuration
 
 Do not access Secret Manager during routine collection. Parse only allowlisted
-fields from Scheduler bodies, Batch commands, and logs. Redact keys or values
-that may contain credentials.
+fields from DAG run `conf` values, Batch commands, and logs. Redact keys or
+values that may contain credentials.
