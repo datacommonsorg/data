@@ -1,0 +1,403 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Versioned GCS and local filesystem caching helpers for Wikidata pipelines."""
+
+from collections import OrderedDict
+import csv
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
+from email.utils import parsedate_to_datetime
+import json
+import os
+import re
+import sys
+import time
+from typing import Any, Dict, List, Optional, Tuple
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from absl import logging
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
+_UTIL_DIR = os.path.join(_REPO_ROOT, 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.insert(0, _UTIL_DIR)
+
+from counters import Counters
+import file_util
+
+DEFAULT_PROD_GCS_BASE = 'gs://datcom-prod-imports/scripts/wikidata'
+DEFAULT_TEST_GCS_BASE = 'gs://datcom-import-test/scripts/wikidata'
+_VERSION_DIR_RE = re.compile(r'^\d{8}$')
+_INTERNAL_COUNTER_KEYS = frozenset({
+    'start_time',
+    'processed',
+    'process-mem',
+    'process-mem-rss',
+    'process-time-user-secs',
+    'process-time-sys-secs',
+    'process_elapsed_time',
+    'processing_rate',
+    'process_remaining_time',
+})
+
+
+def is_gcs_path(path: str) -> bool:
+    """Returns True if path is a gs:// URI."""
+    return bool(path) and file_util.file_is_gcs(path)
+
+
+def parse_retry_after(header_val: Optional[str]) -> int:
+    """Parses HTTP Retry-After header (delta-seconds or RFC 7231 HTTP-date)."""
+    if not header_val:
+        return 0
+    raw = str(header_val).strip()
+    if not raw:
+        return 0
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        pass
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        delta = int((dt - datetime.now(timezone.utc)).total_seconds())
+        return max(0, min(delta, 300))
+    except (ValueError, TypeError, OverflowError):
+        return 0
+
+
+def query_sparql_json(
+    query: str,
+    endpoint: str,
+    user_agent: str,
+    timeout: int = 90,
+    max_retries: int = 5,
+) -> Dict[str, Any]:
+    """Executes a SPARQL JSON query with bounded exponential backoff & Retry-After."""
+    url = endpoint + '?' + urllib.parse.urlencode({
+        'query': query,
+        'format': 'json',
+    })
+    req = urllib.request.Request(
+        url,
+        headers={
+            'Accept': 'application/sparql-results+json',
+            'User-Agent': user_agent,
+        })
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError as exc:
+            retryable = exc.code in (429, 500, 502, 503, 504)
+            if not retryable or attempt + 1 >= max_retries:
+                raise
+            retry_after = parse_retry_after(
+                exc.headers.get('Retry-After') if exc.headers else None)
+            sleep_s = max(retry_after, min(60, 2**(attempt + 1)))
+            logging.warning(
+                'SPARQL HTTP %d from %s (attempt %d/%d); sleeping %ds.',
+                exc.code, endpoint, attempt + 1, max_retries, sleep_s)
+            time.sleep(sleep_s)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if attempt + 1 >= max_retries:
+                raise
+            sleep_s = min(60, 2**(attempt + 1))
+            logging.warning(
+                'SPARQL transient error from %s (attempt %d/%d): %s; sleeping %ds.',
+                endpoint, attempt + 1, max_retries, exc, sleep_s)
+            time.sleep(sleep_s)
+    raise RuntimeError(f'SPARQL query failed after {max_retries} retries.')
+
+
+def export_counters_csv(
+    counters: Counters,
+    output_csv: str,
+    exclude_internal: bool = True,
+) -> None:
+    """Exports Counters key/value pairs atomically to a CSV file."""
+    os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
+    tmp_path = f'{output_csv}.tmp'
+    raw = counters.get_counters()
+    with open(tmp_path, 'w', encoding='utf-8', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['counter', 'count'])
+        for k in sorted(raw):
+            if exclude_internal and k in _INTERNAL_COUNTER_KEYS:
+                continue
+            writer.writerow([k, raw[k]])
+    os.replace(tmp_path, output_csv)
+
+
+def get_domain_counters(counters: Counters) -> Dict[str, Any]:
+    """Returns a plain dict of non-internal counters from a Counters instance."""
+    return OrderedDict((k, v)
+                       for k, v in sorted(counters.get_counters().items())
+                       if k not in _INTERNAL_COUNTER_KEYS)
+
+
+def parse_gcs_uri(uri: str) -> Tuple[str, str]:
+    """Splits gs://bucket/path/to/obj into (bucket, blob_name)."""
+    if not is_gcs_path(uri):
+        raise ValueError(f'Not a GCS URI: {uri}')
+    without_scheme = uri[len('gs://'):]
+    parts = without_scheme.split('/', 1)
+    bucket = parts[0]
+    blob = parts[1].strip('/') if len(parts) > 1 else ''
+    return bucket, blob
+
+
+def join_path(base: str, *parts: str) -> str:
+    """Joins path segments cleanly for both gs:// URIs and local paths."""
+    cleaned = [p.strip('/') for p in parts if p]
+    if is_gcs_path(base):
+        base_clean = base.rstrip('/')
+        return '/'.join([base_clean] + cleaned) if cleaned else base_clean
+    return os.path.join(base, *cleaned) if cleaned else base
+
+
+def _get_gcs_client():
+    from google.cloud import storage  # pylint: disable=import-outside-toplevel
+    return storage.Client()
+
+
+def path_exists(path: str, client=None) -> bool:
+    """Checks whether a GCS object or local file exists."""
+    if is_gcs_path(path):
+        client = client or _get_gcs_client()
+        bucket_name, blob_name = parse_gcs_uri(path)
+        return client.bucket(bucket_name).blob(blob_name).exists()
+    return os.path.exists(path)
+
+
+def read_json(path: str, client=None) -> Optional[Dict[str, Any]]:
+    """Reads a JSON file from GCS or local disk; returns None if missing."""
+    if is_gcs_path(path):
+        client = client or _get_gcs_client()
+        bucket_name, blob_name = parse_gcs_uri(path)
+        blob = client.bucket(bucket_name).blob(blob_name)
+        if not blob.exists():
+            return None
+        return json.loads(blob.download_as_text(encoding='utf-8'))
+    if not os.path.exists(path):
+        return None
+    with open(path, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+
+def write_json_atomic(path: str, payload: Dict[str, Any], client=None) -> None:
+    """Writes a JSON commit marker atomically to GCS or local disk."""
+    serialized = json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    if is_gcs_path(path):
+        client = client or _get_gcs_client()
+        bucket_name, blob_name = parse_gcs_uri(path)
+        blob = client.bucket(bucket_name).blob(blob_name)
+        blob.upload_from_string(serialized, content_type='application/json')
+        return
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp_path = f'{path}.tmp'
+    with open(tmp_path, 'w', encoding='utf-8') as f:
+        f.write(serialized)
+    os.replace(tmp_path, path)
+
+
+def list_version_dirs(base_dir: str, client=None) -> List[str]:
+    """Lists YYYYMMDD version directories under base_dir, sorted newest first."""
+    versions = set()
+    if is_gcs_path(base_dir):
+        client = client or _get_gcs_client()
+        bucket_name, prefix = parse_gcs_uri(base_dir)
+        prefix_slash = f'{prefix}/' if prefix else ''
+        iterator = client.list_blobs(bucket_name,
+                                     prefix=prefix_slash,
+                                     delimiter='/')
+        # Consume pages so iterator.prefixes is populated.
+        for _ in iterator:
+            pass
+        for p in iterator.prefixes:
+            name = p[len(prefix_slash):].strip('/')
+            if _VERSION_DIR_RE.match(name):
+                versions.add(name)
+    elif os.path.isdir(base_dir):
+        for entry in os.listdir(base_dir):
+            if _VERSION_DIR_RE.match(entry) and os.path.isdir(
+                    os.path.join(base_dir, entry)):
+                versions.add(entry)
+    return sorted(versions, reverse=True)
+
+
+def find_latest_valid_dump(
+    gcs_base_path: str,
+    max_age_days: int = 6,
+    expected_etag: Optional[str] = None,
+    now_utc: Optional[datetime] = None,
+    client=None,
+) -> Optional[Dict[str, Any]]:
+    """Returns metadata.json of the newest valid raw dump if fresh or matching ETag."""
+    raw_dumps_dir = join_path(gcs_base_path, 'raw_dumps')
+    now_utc = now_utc or datetime.now(timezone.utc)
+    cutoff = now_utc - timedelta(days=max_age_days)
+
+    for version in list_version_dirs(raw_dumps_dir, client=client):
+        meta_path = join_path(raw_dumps_dir, version, 'metadata.json')
+        meta = read_json(meta_path, client=client)
+        if not meta or meta.get('status') != 'COMMITTED':
+            continue
+        if expected_etag and meta.get('etag') == expected_etag:
+            return meta
+        created_str = meta.get('created_utc')
+        if created_str:
+            try:
+                created_dt = datetime.fromisoformat(
+                    created_str.replace('Z', '+00:00'))
+                if created_dt >= cutoff:
+                    return meta
+            except ValueError:
+                continue
+    return None
+
+
+def copy_file(src_path: str, dst_path: str, client=None) -> None:
+    """Copies a file between local disk and/or GCS using util/file_util or mock client."""
+    if os.path.abspath(src_path) == os.path.abspath(dst_path) and not (
+            is_gcs_path(src_path) or is_gcs_path(dst_path)):
+        return
+    if client is not None and (is_gcs_path(src_path) or is_gcs_path(dst_path)):
+        if is_gcs_path(dst_path) and not is_gcs_path(src_path):
+            bucket_name, blob_name = parse_gcs_uri(dst_path)
+            blob = client.bucket(bucket_name).blob(blob_name)
+            with open(src_path, 'rb') as f:
+                blob.upload_from_string(f.read())
+            return
+        if is_gcs_path(src_path) and not is_gcs_path(dst_path):
+            os.makedirs(os.path.dirname(os.path.abspath(dst_path)),
+                        exist_ok=True)
+            bucket_name, blob_name = parse_gcs_uri(src_path)
+            blob = client.bucket(bucket_name).blob(blob_name)
+            with open(dst_path, 'wb') as f:
+                f.write(blob.download_as_bytes())
+            return
+    if not is_gcs_path(dst_path):
+        os.makedirs(os.path.dirname(os.path.abspath(dst_path)), exist_ok=True)
+    file_util.file_copy(src_path, dst_path)
+
+
+def upload_dir_files(
+    local_dir: str,
+    dst_dir: str,
+    filenames: List[str],
+    client=None,
+) -> List[str]:
+    """Uploads or copies listed files from local_dir to dst_dir; returns dst paths."""
+    uploaded: List[str] = []
+    for name in filenames:
+        src = os.path.join(local_dir, name)
+        if not os.path.isfile(src):
+            continue
+        dst = join_path(dst_dir, name)
+        copy_file(src, dst, client=client)
+        uploaded.append(dst)
+    return uploaded
+
+
+def materialize_file(src_path: str, local_dst: str, client=None) -> str:
+    """Ensures src_path is available locally; downloads from GCS if needed."""
+    if not is_gcs_path(src_path):
+        return src_path
+    copy_file(src_path, local_dst, client=client)
+    return local_dst
+
+
+def materialize_snapshot_dir(
+    snapshot_dir: str,
+    local_cache_dir: str,
+    client=None,
+) -> str:
+    """Ensures snapshot shards in snapshot_dir are available locally."""
+    if not is_gcs_path(snapshot_dir):
+        return snapshot_dir
+    os.makedirs(local_cache_dir, exist_ok=True)
+    if client is not None:
+        bucket_name, prefix = parse_gcs_uri(snapshot_dir)
+        prefix_slash = f'{prefix}/' if prefix else ''
+        for blob in client.list_blobs(bucket_name, prefix=prefix_slash):
+            basename = os.path.basename(blob.name)
+            if basename.startswith('places_snapshot') and basename.endswith(
+                    '.jsonl.gz'):
+                local_path = os.path.join(local_cache_dir, basename)
+                with open(local_path, 'wb') as f:
+                    f.write(blob.download_as_bytes())
+        return local_cache_dir
+    pattern = join_path(snapshot_dir, 'places_snapshot*.jsonl.gz')
+    for uri in sorted(file_util.file_get_matching(pattern)):
+        local_path = os.path.join(local_cache_dir, os.path.basename(uri))
+        file_util.file_copy(uri, local_path)
+    return local_cache_dir
+
+
+def find_latest_committed_snapshot(
+    gcs_base_path: str,
+    client=None,
+) -> Optional[Dict[str, Any]]:
+    """Returns metadata of newest COMMITTED Stage 1 snapshot with snapshot_dir."""
+    snapshots_dir = join_path(gcs_base_path, 'snapshots')
+    for version in list_version_dirs(snapshots_dir, client=client):
+        snap_dir = join_path(snapshots_dir, version)
+        meta = read_json(join_path(snap_dir, 'snapshot_meta.json'),
+                         client=client)
+        if meta and meta.get('status') == 'COMMITTED':
+            result = dict(meta)
+            result['snapshot_dir'] = snap_dir
+            return result
+    return None
+
+
+def find_latest_reconciled_meta(
+    gcs_base_path: str,
+    client=None,
+) -> Optional[Dict[str, Any]]:
+    """Returns metadata of newest COMMITTED Stage 2A reconcile run with reconcile_dir."""
+    places_dir = join_path(gcs_base_path, 'places')
+    for version in list_version_dirs(places_dir, client=client):
+        rec_dir = join_path(places_dir, version)
+        meta = read_json(join_path(rec_dir, 'reconcile_meta.json'),
+                         client=client)
+        if meta and meta.get('status') == 'COMMITTED':
+            result = dict(meta)
+            result['reconcile_dir'] = rec_dir
+            return result
+    return None
+
+
+def find_valid_snapshot(
+    gcs_base_path: str,
+    dump_version: str,
+    config_hash: str,
+    client=None,
+) -> Optional[Dict[str, Any]]:
+    """Returns snapshot_meta.json if a committed snapshot matches dump_version and config_hash."""
+    meta_path = join_path(gcs_base_path, 'snapshots', dump_version,
+                          'snapshot_meta.json')
+    meta = read_json(meta_path, client=client)
+    if not meta or meta.get('status') != 'COMMITTED':
+        return None
+    if (meta.get('dump_version') == dump_version and
+            meta.get('config_hash') == config_hash):
+        return meta
+    return None
