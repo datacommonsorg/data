@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_OECD_Air_GHG_emissions",
+    "statvar_processor_args": {
+      "input_data": "test_data/oecd_air_ghg_emissions_input.csv",
+      "pv_map": "oecd_air_ghg_emissions_pvmap.csv",
+      "config_file": "oecd_air_ghg_emissions_metadata.csv",
+      "places_resolved_csv": "oecd_air_ghg_emissions_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/oecd_air_ghg_emissions_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "OECD_Air_GHG_emissions_output_csv",
+        "output_file": "output/oecd_air_ghg_emissions_output.csv",
+        "expected_output_file": "test_data/oecd_air_ghg_emissions_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "OECD_Air_GHG_emissions_output_tmcf",
+        "output_file": "output/oecd_air_ghg_emissions_output.tmcf",
+        "expected_output_file": "test_data/oecd_air_ghg_emissions_output.tmcf"
+      },
+      {
+        "output_name": "OECD_Air_GHG_emissions_output_stat_vars",
+        "output_file": "output/oecd_air_ghg_emissions_output_stat_vars.mcf",
+        "expected_output_file": "test_data/oecd_air_ghg_emissions_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+observationAbout,observationDate,value,variableMeasured,unit
+dcid:country/AGO,1971,0.27,dcid:Annual_Amount_Emissions_CarbonDioxide_AsAFractionOf_Count_Person,MetricTon
+dcid:country/AGO,1990,18.69,dcid:RealValue_Amount_EconomicActivity_GrossDomesticProduction_AsAFractionOf_Annual_Amount_Emissions_CarbonDioxide,USDollarPerKilogram
+dcid:country/ALB,1990,5.41886,dcid:Annual_Amount_Emissions_CarbonMonoxide_AsAFractionOf_Count_Person,Kilogram
+dcid:country/ARG,1990,218874406.3808,dcid:Annual_Emissions_GreenhouseGas,MetricTonCO2e
+dcid:country/CRI,1963,0,dcid:Annual_Amount_Emissions_CarbonDioxide,MetricTon
+dcid:Earth,2012,31794990000,dcid:Annual_Amount_Emissions_CarbonDioxide,MetricTon

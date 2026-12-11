@@ -1,0 +1,45 @@
+Node: dcid:Annual_Amount_Emissions_CarbonDioxide
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Amount_Emissions_CarbonDioxide_AsAFractionOf_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Carbon Dioxide (Per Capita)"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Annual_Amount_Emissions_CarbonMonoxide_AsAFractionOf_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Carbon Monoxide (Per Capita)"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+emittedThing: dcid:CarbonMonoxide
+
+Node: dcid:Annual_Emissions_GreenhouseGas
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Greenhouse Gas"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emittedThing: dcid:GreenhouseGas
+

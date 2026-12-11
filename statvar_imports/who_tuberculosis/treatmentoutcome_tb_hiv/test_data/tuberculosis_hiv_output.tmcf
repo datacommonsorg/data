@@ -1,0 +1,8 @@
+Node: E:tuberculosis_hiv_output->E0
+observationDate: C:tuberculosis_hiv_output->observationDate
+observationAbout: C:tuberculosis_hiv_output->observationAbout
+variableMeasured: C:tuberculosis_hiv_output->variableMeasured
+value: C:tuberculosis_hiv_output->value
+unit: C:tuberculosis_hiv_output->unit
+scalingFactor: C:tuberculosis_hiv_output->scalingFactor
+typeOf: dcs:StatVarObservation

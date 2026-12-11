@@ -1,0 +1,41 @@
+Node: dcid:Count_MortalityEvent_CertainOtherIntestinalInfections
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: Certain Other Intestinal Infections"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CertainOtherIntestinalInfections
+
+Node: dcid:Count_MortalityEvent_CertainOtherIntestinalInfections_AsAFractionOf_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: Certain Other Intestinal Infections (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:CertainOtherIntestinalInfections
+
+Node: dcid:Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_MortalityEvent_SalmonellaInfections
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: Salmonella Infections"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:SalmonellaInfections
+
+Node: dcid:Count_MortalityEvent_SalmonellaInfections_AsAFractionOf_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: Salmonella Infections (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:SalmonellaInfections
+

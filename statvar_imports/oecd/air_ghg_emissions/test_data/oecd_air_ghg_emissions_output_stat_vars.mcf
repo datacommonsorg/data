@@ -1,0 +1,48 @@
+Node: dcid:Annual_Amount_Emissions_CarbonDioxide
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Amount_Emissions_CarbonDioxide_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Carbon Dioxide (Per Capita)"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Amount_Emissions_CarbonMonoxide_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Carbon Monoxide (Per Capita)"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+emittedThing: dcid:CarbonMonoxide
+
+Node: dcid:Annual_Emissions_GreenhouseGas
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Greenhouse Gas"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emittedThing: dcid:GreenhouseGas
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossDomesticProduction_AsAFractionOf_Annual_Amount_Emissions_CarbonDioxide
+typeOf: dcid:StatisticalVariable
+name: "Production-based CO2 productivity, GDP per unit of energy-related CO2 emissions"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+measurementDenominator: dcid:Annual_Amount_Emissions_CarbonDioxide
+activitySource: dcid:GrossDomesticProduction
+
