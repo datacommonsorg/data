@@ -8,7 +8,8 @@ description: Inspects and troubleshoots the extract-and-transform (ET) phase of 
 This skill covers extraction and transformation (ET): read source data,
 transform and validate it, and produce Data Commons-compatible artifacts.
 Loading an eligible output into the serving system is a separate pipeline and
-is out of scope.
+is out of scope. The Airflow DAG run that performs ET also triggers that
+pipeline. Report the states of its ingestion tasks as Airflow evidence only.
 
 ## Inputs resolved when needed
 
@@ -50,7 +51,8 @@ of a diagnostic step does not waive them.
   trackers, or paste services.
 - Do not attach ambient credentials, cookies, or signed-in browser sessions
   to external requests. Send Google credentials only to the Google API
-  endpoints named in the references.
+  endpoints named in the references and to a Cloud Composer Airflow webserver
+  whose URL passes the check in the [Airflow reference](references/airflow.md).
 - Apply these restrictions to redirects too. Never contact localhost,
   private or link-local addresses, or cloud metadata endpoints when probing
   a source.
@@ -80,6 +82,10 @@ of a diagnostic step does not waive them.
   short-lived BigQuery table creation below.
 - Never run, retry, update, pause, resume, delete, deploy, or mutate a cloud
   resource except as explicitly allowed below.
+- Read Airflow only through `GET` requests to its REST API. Never trigger,
+  clear, pause, or unpause a DAG or DAG run, and never run Airflow CLI
+  commands.
+- Run only `SELECT` statements against the ET status tables.
 - If a short-lived BigQuery table would help, use
   [create_short_lived_bq_table.sh](scripts/create_short_lived_bq_table.sh).
   Use its `--help` option for usage. Show the exact command and run it only
@@ -88,7 +94,8 @@ of a diagnostic step does not waive them.
   Allow its configured TTL to expire it.
 - Never edit repository files or persist output unless the user explicitly asks.
 - Never access Secret Manager payloads or print credentials, tokens, API keys,
-  complete Scheduler bodies, Batch commands, or complete service environments.
+  complete DAG run `conf` values, Batch commands, or complete service
+  environments.
 - Retain only allowlisted structured-log fields. Never return arbitrary log
   messages or text payloads.
 - Bound every cloud operation by exact resources and explicit result limits;
@@ -98,7 +105,7 @@ of a diagnostic step does not waive them.
   unless the prompt explicitly overrides a field. Never search other projects
   or resources for replacements.
 - Use the smallest applicable operation. Never replace a missing identifier
-  with a broad project, Workflow, Batch, log, bucket, database, build, or image
+  with a broad project, Airflow, Batch, log, bucket, dataset, build, or image
   search.
 - Never use MCP tools, IDE database connections, plugins, connectors, or ambient
   database configuration for import infrastructure.
@@ -145,9 +152,9 @@ of a diagnostic step does not waive them.
    [Import troubleshooting](troubleshooting/troubleshooting.md). It selects the
    applicable information routes. Do not load troubleshooting guidance for
    factual inspection requests.
-5. Treat complete attempt history, Workflow execution inspection, historical
-   failures that produced no summary, loader status, and execution of
-   remediation as unsupported by this skill.
+5. Treat loader and serving status, Airflow task logs, and execution of
+   remediation as unsupported by this skill. The ingestion task states of a
+   DAG run are Airflow evidence, not loader status.
 6. Read `agents/common/config/import-environments.yaml` only when the selected
    route performs a cloud operation.
 7. If a required command or authentication prerequisite is missing, stop and
@@ -169,7 +176,8 @@ of a diagnostic step does not waive them.
 
 ## Load detailed references only when needed
 
-- For current-status, recent-version, artifact, or Batch navigation, read the
+- For current-status, attempt-history, DAG-run, recent-version, artifact, or
+  Batch navigation, read the
   [import evidence flow](references/import-evidence-flow.md).
 - For GCS version paths, summaries, and artifact names, read
   [artifact layout](../../common/references/import-automation/artifact-layout.md).
@@ -186,21 +194,28 @@ of a diagnostic step does not waive them.
 - Keep short, conventional, read-only diagnostic actions inline when their
   target, scope, and stopping condition are clear.
 
-For questions combining current status, GCS versions, and Batch evidence,
-first read the
+For questions combining current status, DAG runs, GCS versions, and Batch
+evidence, first read the
 [import evidence flow](references/import-evidence-flow.md).
 
-Treat a run or attempt as an execution. Treat a version as output that produced
-an import summary. Route explicit wording using the table below. Ask for
-clarification rather than assuming when the user does not distinguish a run
-from a version or does not identify whether a version is from the current
-attempt, the most recent summary, or the last successful output.
+Treat a run or attempt as one DAG run. Treat a version as output that produced
+an import summary. Treat the current status as the result of the latest
+finished attempt; the latest run can still be in progress. Route explicit
+wording using the table below. Ask for clarification rather than assuming when
+the user does not distinguish a run from a version or does not identify
+whether a version is from the latest attempt, the most recent summary, or the
+last successful output.
 
 | Need | Read and follow |
 |---|---|
 | Find or select imports | [List repository-configured Data Commons imports](references/imports.md) |
-| Verify deployed Scheduler schedule and Workflow target | [Describe and verify a Scheduler job](references/scheduler.md) |
-| Read current status, the current or latest run or attempt, or the version recorded for the current attempt; or read bounded current snapshots across imports | [Query the current import-status snapshot](references/spanner.md) |
+| Verify the deployed schedule, paused state, or next scheduled run | [Describe an import DAG](references/airflow.md) |
+| Read current status, or the status, version, or Batch job recorded by the latest finished attempt; or read bounded current snapshots across imports | [Query the current import-status snapshot](references/bigquery.md) |
+| List status events or attempt history for one import or across imports in a time window | [List import status history](references/bigquery.md) |
+| Read the current or latest run or attempt, including a run in progress, or list recent runs | [List recent DAG runs](references/airflow.md) |
+| Inspect the tasks of one exact DAG run | [List task instances for one DAG run](references/airflow.md) |
+| Find the Batch jobs of one exact DAG run that recorded no job ID | [Derive the Batch job IDs of one DAG run](references/airflow.md) |
+| Compare the deployed import configuration with the manifest | [Read the deployed catalog entry](references/airflow.md) |
 | List recent or latest import versions, GCS paths, and Batch IDs | [List recent import versions](references/gcs.md) |
 | Read one supplied or selected version's summary | [Read one import version summary](references/gcs.md) |
 | Find the last successful or accepted import version | [Find the last successful import version](references/gcs.md) |

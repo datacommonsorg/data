@@ -38,8 +38,6 @@ GCLOUD_COMMANDS=(
   'batch jobs describe'
   'batch tasks list'
   'logging read'
-  'scheduler jobs describe'
-  'spanner databases execute-sql'
   'storage cat'
   'storage objects list'
 )
