@@ -13,7 +13,6 @@ Under that base, expect:
 
 ```text
 <gcs_import_base_uri>/
-├── staging_version.txt
 ├── latest_version.txt
 └── <version>/
     ├── manifest.json
@@ -40,12 +39,16 @@ merged. Differ MCF files exist only when their corresponding output is written.
 `nodes-original.mcf` is written only when modified nodes exist and contains
 their previous-version representations, paired with `nodes-modified.mcf`.
 
-For the most recent finalized candidate, read `staging_version.txt` and then
-the exact `<version>/import_summary.json`. Verify its import identity before
-using the summary or its `job_id`. For recent finalized versions, use the
-bounded summary-list helper and follow its operational reference. Use each
-selected version URI as the base for exact summary or artifact inspection.
-Never list every object below the import prefix.
+For recent finalized versions, including the most recent one, use the bounded
+summary-list helper and follow its operational reference. Read the exact
+`<version>/import_summary.json` and verify its import identity before using
+the summary or its `job_id`. Use each selected version URI as the base for
+exact summary or artifact inspection. Never list every object below the import
+prefix.
+
+The import job writes `import_summary.json` with a preliminary `STAGING`
+status. The validation job overwrites that status with the final
+classification.
 
 This GCS history contains only attempts that reached summary creation. A Batch
 failure before `import_summary.json` exists has no version-summary entry, so a
@@ -91,14 +94,13 @@ objects prove that path.
 
 ## Version pointers
 
-- `staging_version.txt` is written when an attempt reaches summary creation,
-  including `VALIDATION` and `SKIP`; it is not necessarily the latest attempt.
 - The configured accepted pointer is currently named by
   `storage_version_filename`, whose repository default is
   `latest_version.txt`. It advances only for accepted `STAGING` data.
-- A run that fails before summary creation can update neither pointer.
+- A run that fails, or whose candidate is classified `VALIDATION` or `SKIP`,
+  does not update it.
 
-Use these repository-defined names for the current support path and verify the
-live objects. They are ET artifact conventions, not fields selected from the
+Use this repository-defined name for the current support path and verify the
+live object. It is an ET artifact convention, not a field selected from the
 environment configuration. Do not assume a support request mentioning
 `latest.txt` refers to a real object.
