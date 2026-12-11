@@ -1,0 +1,8 @@
+Node: E:acsed_5yr_output->E0
+observationAbout: C:acsed_5yr_output->observationAbout
+observationDate: C:acsed_5yr_output->observationDate
+variableMeasured: C:acsed_5yr_output->variableMeasured
+value: C:acsed_5yr_output->value
+unit: C:acsed_5yr_output->unit
+typeOf: dcs:StatVarObservation
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
