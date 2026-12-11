@@ -1,0 +1,468 @@
+Node: dcid:Count_Student_AgriculturalSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in agricultural secondary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:AgriculturalSecondarySchool
+
+Node: dcid:Count_Student_CommercialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in commercial secondary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:CommercialSecondarySchool
+
+Node: dcid:Count_Student_CommunityEducation
+typeOf: dcid:StatisticalVariable
+name: "Number of students participating in community education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CommunityEducation
+
+Node: dcid:Count_Student_CommunityEducation_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of students participating in community education, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CommunityEducation
+gender: dcid:Female
+
+Node: dcid:Count_Student_CommunityEducation_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of students participating in community education, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CommunityEducation
+gender: dcid:Male
+
+Node: dcid:Count_Student_Female_AgriculturalSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in agricultural secondary school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:AgriculturalSecondarySchool
+
+Node: dcid:Count_Student_Female_CommercialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in commercial secondary school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:CommercialSecondarySchool
+
+Node: dcid:Count_Student_Female_IndustrialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in industrial secondary school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:IndustrialSecondarySchool
+
+Node: dcid:Count_Student_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in preparatory school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_Female_PrePrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in pre-primary school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:PrePrimarySchool
+
+Node: dcid:Count_Student_Female_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in primary school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Student_Female_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in general secondary school, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_Student_IndustrialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in industrial secondary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:IndustrialSecondarySchool
+
+Node: dcid:Count_Student_Male_AgriculturalSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in agricultural secondary school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:AgriculturalSecondarySchool
+
+Node: dcid:Count_Student_Male_CommercialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in commercial secondary school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:CommercialSecondarySchool
+
+Node: dcid:Count_Student_Male_IndustrialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in industrial secondary school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:IndustrialSecondarySchool
+
+Node: dcid:Count_Student_Male_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in preparatory school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_Male_PrePrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in pre-primary school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:PrePrimarySchool
+
+Node: dcid:Count_Student_Male_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in primary school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Student_Male_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in general secondary school, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_Student_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in preparatory school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_PrePrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in pre-primary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:PrePrimarySchool
+
+Node: dcid:Count_Student_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in primary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Student_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in general secondary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_Student_SpecialEducation
+typeOf: dcid:StatisticalVariable
+name: "Number of students in special education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:SpecialEducation
+
+Node: dcid:Count_Student_SpecialEducation_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of students in special education, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:SpecialEducation
+gender: dcid:Female
+
+Node: dcid:Count_Student_SpecialEducation_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of students in special education, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:SpecialEducation
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_AgriculturalSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in agricultural secondary school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:AgriculturalSecondarySchool
+
+Node: dcid:Count_Teacher_CommercialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in commercial secondary school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:CommercialSecondarySchool
+
+Node: dcid:Count_Teacher_CommunityEducation
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers participating in community education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CommunityEducation
+
+Node: dcid:Count_Teacher_CommunityEducation_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers participating in community education, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CommunityEducation
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_CommunityEducation_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers participating in community education, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CommunityEducation
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_Female_AgriculturalSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in agricultural secondary school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:AgriculturalSecondarySchool
+
+Node: dcid:Count_Teacher_Female_CommercialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in commercial secondary school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:CommercialSecondarySchool
+
+Node: dcid:Count_Teacher_Female_IndustrialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in industrial secondary school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:IndustrialSecondarySchool
+
+Node: dcid:Count_Teacher_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in preparatory school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Teacher_Female_PrePrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in pre-primary school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:PrePrimarySchool
+
+Node: dcid:Count_Teacher_Female_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in primary school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Teacher_Female_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in general secondary school, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_Teacher_IndustrialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in industrial secondary school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:IndustrialSecondarySchool
+
+Node: dcid:Count_Teacher_Male_AgriculturalSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in agricultural secondary school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:AgriculturalSecondarySchool
+
+Node: dcid:Count_Teacher_Male_CommercialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in commercial secondary school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:CommercialSecondarySchool
+
+Node: dcid:Count_Teacher_Male_IndustrialSecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in industrial secondary school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:IndustrialSecondarySchool
+
+Node: dcid:Count_Teacher_Male_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in preparatory school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Teacher_Male_PrePrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in pre-primary school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:PrePrimarySchool
+
+Node: dcid:Count_Teacher_Male_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in primary school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Teacher_Male_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in general secondary school, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_Teacher_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in preparatory school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Teacher_PrePrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in pre-primary school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:PrePrimarySchool
+
+Node: dcid:Count_Teacher_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in general secondary school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_Teacher_SpecialEducation
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in special education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:SpecialEducation
+
+Node: dcid:Count_Teacher_SpecialEducation_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in special education, female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:SpecialEducation
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_SpecialEducation_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in special education, male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:SpecialEducation
+gender: dcid:Male
+
+Node: dcid:dc/7hlfs8swh22v3
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in primary school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:PrimarySchool
+

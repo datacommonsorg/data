@@ -1,0 +1,1722 @@
+Node: Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcs:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: EconomicActivity
+measuredProperty: amount
+statType: measuredValue
+measurementQualifier: Nominal
+activitySource: GrossDomesticProduction
+
+Node: Amount_EconomicActivity_GrossDomesticProduction_RealValue
+typeOf: dcs:StatisticalVariable
+name: "Real gross domestic product by economic activity"
+populationType: EconomicActivity
+measuredProperty: amount
+statType: measuredValue
+measurementQualifier: RealValue
+activitySource: GrossDomesticProduction
+
+Node: Count_Bed_CentralHospital_100To200Beds
+typeOf: dcs:StatisticalVariable
+name: "Number of beds in central hospitals with 100 to 200 beds"
+populationType: Bed
+measuredProperty: count
+statType: measuredValue
+establishmentType: CentralHospital
+numberOfBeds: Beds100To200
+
+Node: Count_Bed_CentralHospital_99OrLessBeds
+typeOf: dcs:StatisticalVariable
+name: "Number of beds in central hospitals with 99 or less beds"
+populationType: Bed
+measuredProperty: count
+statType: measuredValue
+establishmentType: CentralHospital
+numberOfBeds: BedsUpto99
+
+Node: Count_Bed_PublicAndCentralHospital
+typeOf: dcs:StatisticalVariable
+name: "Total number of beds in public and central hospitals"
+populationType: Bed
+measuredProperty: count
+statType: measuredValue
+establishmentType: PublicAndCentralHospital
+
+Node: Count_Bed_PublicHospital_200OrMoreBeds
+typeOf: dcs:StatisticalVariable
+name: "Number of beds in public hospitals with 200 or more beds"
+populationType: Bed
+measuredProperty: count
+statType: measuredValue
+establishmentType: PublicHospital
+numberOfBeds: Beds200Onwards
+
+Node: Count_Bed_SpecialtyHospital
+typeOf: dcs:StatisticalVariable
+name: "Number of beds in specialty hospitals"
+populationType: Bed
+measuredProperty: count
+statType: measuredValue
+establishmentType: SpecialtyHospital
+
+Node: Count_CriminalIncidents
+typeOf: dcs:StatisticalVariable
+name: "Number of crimes"
+populationType: CriminalIncidents
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Establishment_AmbulanceStation
+typeOf: dcs:StatisticalVariable
+name: "Number of ambulance stations"
+populationType: Establishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: AmbulanceStation
+
+Node: Count_Establishment_AthleticEstablishment
+typeOf: dcs:StatisticalVariable
+name: "Total number of athletic establishments"
+populationType: Establishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: AthleticEstablishment
+
+Node: Count_Establishment_SocialCareFacility
+typeOf: dcs:StatisticalVariable
+name: "Number of social care facilities"
+populationType: Establishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: SocialCareFacility
+
+Node: Count_HealthEstablishment_CentralHospital_100To200Beds
+typeOf: dcs:StatisticalVariable
+name: "Number of central hospitals with 100 to 200 beds"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: CentralHospital
+numberOfBeds: Beds100To200
+
+Node: Count_HealthEstablishment_CentralHospital_99OrLessBeds
+typeOf: dcs:StatisticalVariable
+name: "Number of central hospitals with 99 or less beds"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: CentralHospital
+numberOfBeds: BedsUpto99
+
+Node: Count_HealthEstablishment_GovernmentOwnedEstablishment_HealthFacility
+typeOf: dcs:StatisticalVariable
+name: "Count of Health Establishment: Government Owned, Health Facility"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: GovernmentOwned
+healthEstablishmentType: HealthFacility
+
+Node: Count_HealthEstablishment_PrivatelyOwnedEstablishment_HealthFacility
+typeOf: dcs:StatisticalVariable
+name: "Count of Health Establishment: Privately Owned, Health Facility"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PrivatelyOwned
+healthEstablishmentType: HealthFacility
+
+Node: Count_HealthEstablishment_PublicAndCentralHospital
+typeOf: dcs:StatisticalVariable
+name: "Total number of public and central hospitals"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: PublicAndCentralHospital
+
+Node: Count_HealthEstablishment_PublicHospital_200OrMoreBeds
+typeOf: dcs:StatisticalVariable
+name: "Number of public hospitals with 200 or more beds"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: PublicHospital
+numberOfBeds: Beds200Onwards
+
+Node: Count_HealthEstablishment_SpecialtyHospital
+typeOf: dcs:StatisticalVariable
+name: "Number of specialty hospitals"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentType: SpecialtyHospital
+
+Node: Count_Household
+typeOf: dcs:StatisticalVariable
+name: "Households"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Household_Rural
+typeOf: dcs:StatisticalVariable
+name: "Total number of rural households"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+placeOfResidenceClassification: Rural
+
+Node: Count_Household_Urban
+typeOf: dcs:StatisticalVariable
+name: "Total number of urban households"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+placeOfResidenceClassification: Urban
+
+Node: Count_Incident_BicycleOrMotorbike_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Number of traffic accidents involving bicycles or motorbikes"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentCause: BicycleOrMotorbike
+accidentType: TrafficAccident
+
+Node: Count_Incident_Car_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Number of traffic accidents involving cars"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentCause: Car
+accidentType: TrafficAccident
+
+Node: Count_Incident_CollapseOfBuildings
+typeOf: dcs:StatisticalVariable
+name: "Number of building collapses"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+incidentType: CollapseOfBuildings
+
+Node: Count_Incident_FallFromHeight
+typeOf: dcs:StatisticalVariable
+name: "Number of falls from height"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+incidentType: FallFromHeight
+
+Node: Count_Incident_InjuriesDuringWork
+typeOf: dcs:StatisticalVariable
+name: "Number of work-related injuries"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+incidentType: InjuriesDuringWork
+
+Node: Count_Incident_Other_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Number of traffic accidents involving other causes"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentCause: Other
+accidentType: TrafficAccident
+
+Node: Count_Incident_PoisonGasAndElectricShocks
+typeOf: dcs:StatisticalVariable
+name: "Incidence of poison gas and electric shock related incidents"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+incidentType: PoisonGasAndElectricShocks
+
+Node: Count_Incident_Railway_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Number of traffic accidents involving railways"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentCause: Railway
+accidentType: TrafficAccident
+
+Node: Count_Incident_Scuffles
+typeOf: dcs:StatisticalVariable
+name: "Number of scuffles"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+incidentType: Scuffles
+
+Node: Count_Incident_Subway_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Number of traffic accidents involving subways"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentCause: Subway
+accidentType: TrafficAccident
+
+Node: Count_Incident_Suicide
+typeOf: dcs:StatisticalVariable
+name: "Number of suicides"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+incidentType: Suicide
+
+Node: Count_Incident_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Total number of traffic accidents"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentType: TrafficAccident
+
+Node: Count_Incident_Tram_TrafficAccident
+typeOf: dcs:StatisticalVariable
+name: "Number of traffic accidents involving trams"
+populationType: Incident
+measuredProperty: count
+statType: measuredValue
+accidentCause: Tram
+accidentType: TrafficAccident
+
+Node: Count_MedicalConditionIncident_Burns
+typeOf: dcs:StatisticalVariable
+name: "Number of burn incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+incidentType: Burns
+
+Node: Count_MedicalConditionIncident_Drowning
+typeOf: dcs:StatisticalVariable
+name: "Number of drowning incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+incidentType: Drowning
+
+Node: Count_MedicalConditionIncident_HardBirthAndBleeding
+typeOf: dcs:StatisticalVariable
+name: "Incidence of hard birth and bleeding"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+incidentType: HardBirthAndBleeding
+
+Node: Count_MedicalConditionIncident_Poisoning
+typeOf: dcs:StatisticalVariable
+name: "Number of incidences of poisoning"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+incidentType: Poisoning
+
+Node: Count_MedicalConditionIncident_RenalColicAndDifferentIntestinalDiseases
+typeOf: dcs:StatisticalVariable
+name: "Number of incidences of renal colic and different intestinal diseases"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+incidentType: RenalColicAndDifferentIntestinalDiseases
+
+Node: Count_MortalityEvent_Infant
+typeOf: dcs:StatisticalVariable
+name: "Number of deaths of infants (less than one year old)"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+ageGroupClassification: Infant
+
+Node: Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Infant deaths as a fraction of live births"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent_LiveBirth
+ageGroupClassification: Infant
+
+Node: Count_MortalityEvent_Infant_Rural
+typeOf: dcs:StatisticalVariable
+name: "Number of infant deaths in rural areas"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+ageGroupClassification: Infant
+placeOfResidenceClassification: Rural
+
+Node: Count_MortalityEvent_Infant_Rural_AsAFractionOf_Count_BirthEvent_LiveBirth_Rural
+typeOf: dcs:StatisticalVariable
+name: "Infant mortality rate in rural areas"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent_LiveBirth_Rural
+ageGroupClassification: Infant
+placeOfResidenceClassification: Rural
+
+Node: Count_MortalityEvent_Infant_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of infant deaths in urban areas"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+ageGroupClassification: Infant
+placeOfResidenceClassification: Urban
+
+Node: Count_MortalityEvent_Infant_Urban_AsAFractionOf_Count_BirthEvent_LiveBirth_Urban
+typeOf: dcs:StatisticalVariable
+name: "Infant mortality rate in urban areas"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent_LiveBirth_Urban
+ageGroupClassification: Infant
+placeOfResidenceClassification: Urban
+
+Node: Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Total population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Person_10To14Years_Rural
+typeOf: dcs:StatisticalVariable
+name: "Population: 10 - 14 Years, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_10To14Years_Rural_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 10 - 14 Years, Female, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+gender: Female
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_10To14Years_Rural_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 10 - 14 Years, Male, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+gender: Male
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_10To14Years_Urban
+typeOf: dcs:StatisticalVariable
+name: "Population: 10 - 14 Years, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_10To14Years_Urban_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 10 - 14 Years, Female, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+gender: Female
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_10To14Years_Urban_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 10 - 14 Years, Male, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+gender: Male
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_15OrLessYears_Male_ContractMarriage_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 15 years or less in contract marriages in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto15
+gender: Male
+maritalStatus: ContractMarriage
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_15OrLessYears_Male_Married_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of married males aged 15 years or less in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto15
+gender: Male
+maritalStatus: Married
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_15OrMoreYears_EconomicActivity_Employed
+typeOf: dcs:StatisticalVariable
+name: "Number of employed persons aged 15 or older"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15Onwards
+economicSector: EconomicActivity
+employmentStatus: Employed
+
+Node: Count_Person_15OrMoreYears_EconomicActivity_Employed_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of employed females aged 15 or older"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15Onwards
+economicSector: EconomicActivity
+employmentStatus: Employed
+gender: Female
+
+Node: Count_Person_15OrMoreYears_EconomicActivity_Employed_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of employed males aged 15 or older"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15Onwards
+economicSector: EconomicActivity
+employmentStatus: Employed
+gender: Male
+
+Node: Count_Person_15To19Year_InLaborForce_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 15 - 19 Years, in Labor Force, Male"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+employmentStatus: InLaborForce
+gender: Male
+
+Node: Count_Person_15To19Years_InLaborForce
+typeOf: dcs:StatisticalVariable
+name: "Count of people 15 to 19 years old in the labor force"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+employmentStatus: InLaborForce
+
+Node: Count_Person_15To19Years_InLaborForce_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of females 15 to 19 years old in the labor force"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+employmentStatus: InLaborForce
+gender: Female
+
+Node: Count_Person_18Years_Male_ContractMarriage_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of men aged 18 in urban areas with contract marriages"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years18
+gender: Male
+maritalStatus: ContractMarriage
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_18Years_Male_Married_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of married men aged 18 in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years18
+gender: Male
+maritalStatus: Married
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_18Years_Male_NeverMarried_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of never married men aged 18 in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years18
+gender: Male
+maritalStatus: NeverMarried
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_1OrLessYears_Female_Rural
+typeOf: dcs:StatisticalVariable
+name: "Number of females in rural areas aged 1 year or less"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto1
+gender: Female
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_1OrLessYears_Female_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of females living in urban areas aged 1 year or less"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto1
+gender: Female
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_1OrLessYears_Male_Rural
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 1 year or less in rural areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto1
+gender: Male
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_1OrLessYears_Male_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of male individuals of age 1 year or less living in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto1
+gender: Male
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_1OrLessYears_Rural
+typeOf: dcs:StatisticalVariable
+name: "Number of people 1 year old or younger living in rural areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto1
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_1OrLessYears_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 1 year or less living in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto1
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_25To29Years_Male_ContractMarriage_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of urban men aged 25 to 29 years in a contractual marriage"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+gender: Male
+maritalStatus: ContractMarriage
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_25To29Years_Male_Married_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of married men aged 25 to 29 years living in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+gender: Male
+maritalStatus: Married
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_25To29Years_Male_NeverMarried_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of never married males aged 25 to 29 years living in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+gender: Male
+maritalStatus: NeverMarried
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_60To64Years_Male_ContractMarriage_Urban
+typeOf: dcs:StatisticalVariable
+name: "Number of men aged 60 to 64 years in contract marriage living in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years60To64
+gender: Male
+maritalStatus: ContractMarriage
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_75To79Years_Rural
+typeOf: dcs:StatisticalVariable
+name: "Population: 75 - 79 Years, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_75To79Years_Rural_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 75 - 79 Years, Female, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+gender: Female
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_75To79Years_Rural_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 75 - 79 Years, Male, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+gender: Male
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_75To79Years_Urban
+typeOf: dcs:StatisticalVariable
+name: "Population: 75 - 79 Years, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_75To79Years_Urban_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 75 - 79 Years, Female, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+gender: Female
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_75To79Years_Urban_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 75 - 79 Years, Male, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+gender: Male
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_80To84Years_Rural
+typeOf: dcs:StatisticalVariable
+name: "Population: 80 - 84 Years, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80To84
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_80To84Years_Rural_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 80 - 84 Years, Female, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80To84
+gender: Female
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_80To84Years_Rural_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 80 - 84 Years, Male, Rural"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80To84
+gender: Male
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_80To84Years_Urban
+typeOf: dcs:StatisticalVariable
+name: "Population: 80 - 84 Years, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80To84
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_80To84Years_Urban_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 80 - 84 Years, Female, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80To84
+gender: Female
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_80To84Years_Urban_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 80 - 84 Years, Male, Urban"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80To84
+gender: Male
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_CommoditySector
+typeOf: dcs:StatisticalVariable
+name: "Number of persons employed in the commodity sector"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+economicSector: CommoditySector
+
+Node: Count_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+
+Node: Count_Person_Female_Married
+typeOf: dcs:StatisticalVariable
+name: "Population: Female, Married"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+maritalStatus: Married
+
+Node: Count_Person_Female_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of females residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+residenceType: Household
+
+Node: Count_Person_Female_Rural_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of rural females residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+placeOfResidenceClassification: Rural
+residenceType: Household
+
+Node: Count_Person_Female_Urban_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of urban females residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+placeOfResidenceClassification: Urban
+residenceType: Household
+
+Node: Count_Person_Female_Worker
+typeOf: dcs:StatisticalVariable
+name: "Number of female workers"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+workStatus: Worker
+
+Node: Count_Person_Graduate_Female_PrivateUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduates from private universities"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+institutionType: PrivateUniversity
+
+Node: Count_Person_Graduate_Female_PublicUniversityOrAlAzharUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduates from public or al-azhar universities"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+institutionType: AlAzharUniversity__PublicUniversity
+
+Node: Count_Person_Graduate_Female_UpperMediumTechnicalInstitute
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduates from upper medium technical institutes"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+institutionType: UpperMediumTechnicalInstitute
+
+Node: Count_Person_Graduate_Male_PrivateUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of male graduates from private universities"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Male
+institutionType: PrivateUniversity
+
+Node: Count_Person_Graduate_Male_PublicUniversityOrAlAzharUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of male graduates from public universities or al-azhar university"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Male
+institutionType: AlAzharUniversity__PublicUniversity
+
+Node: Count_Person_Graduate_Male_UpperMediumTechnicalInstitute
+typeOf: dcs:StatisticalVariable
+name: "Number of male graduates from upper medium technical institutes"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Male
+institutionType: UpperMediumTechnicalInstitute
+
+Node: Count_Person_Graduate_PrivateUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of graduates from private universities"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+institutionType: PrivateUniversity
+
+Node: Count_Person_Graduate_PublicUniversityOrAlAzharUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of graduates from public universities or al-azhar university"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+institutionType: AlAzharUniversity__PublicUniversity
+
+Node: Count_Person_Graduate_UpperMediumTechnicalInstitute
+typeOf: dcs:StatisticalVariable
+name: "Number of graduates from upper medium technical institute"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+institutionType: UpperMediumTechnicalInstitute
+
+Node: Count_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+
+Node: Count_Person_Male_Married
+typeOf: dcs:StatisticalVariable
+name: "Population: Male, Married"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+maritalStatus: Married
+
+Node: Count_Person_Male_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of males residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+residenceType: Household
+
+Node: Count_Person_Male_Rural_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of rural males residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+placeOfResidenceClassification: Rural
+residenceType: Household
+
+Node: Count_Person_Male_Urban_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of urban males residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+placeOfResidenceClassification: Urban
+residenceType: Household
+
+Node: Count_Person_Male_Worker
+typeOf: dcs:StatisticalVariable
+name: "Number of male workers"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+workStatus: Worker
+
+Node: Count_Person_Married
+typeOf: dcs:StatisticalVariable
+name: "Population: Married"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+maritalStatus: Married
+
+Node: Count_Person_PrivatelyOwnedEstablishment_Female_DoctorOccupation
+typeOf: dcs:StatisticalVariable
+name: "Number of female doctors in privately owned establishments"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PrivatelyOwned
+gender: Female
+occupation: Doctor
+
+Node: Count_Person_PrivatelyOwnedEstablishment_Female_NurseOccupation
+typeOf: dcs:StatisticalVariable
+name: "Number of female nurses working in privately owned establishments"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PrivatelyOwned
+gender: Female
+occupation: Nurse
+
+Node: Count_Person_PrivatelyOwnedEstablishment_Male_DoctorOccupation
+typeOf: dcs:StatisticalVariable
+name: "Number of male doctors in privately owned establishments"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PrivatelyOwned
+gender: Male
+occupation: Doctor
+
+Node: Count_Person_PrivatelyOwnedEstablishment_Male_NurseOccupation
+typeOf: dcs:StatisticalVariable
+name: "Number of male nurses in privately owned establishments"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PrivatelyOwned
+gender: Male
+occupation: Nurse
+
+Node: Count_Person_ProductiveSocialServicesSector
+typeOf: dcs:StatisticalVariable
+name: "Number of persons employed in the productive social services sector"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+economicSector: ProductiveSocialServicesSector
+
+Node: Count_Person_Resident
+typeOf: dcs:StatisticalVariable
+name: "Population: Resident"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+residentStatus: Resident
+
+Node: Count_Person_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of people residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+residenceType: Household
+
+Node: Count_Person_Rural
+typeOf: dcs:StatisticalVariable
+name: "Population Living in Rural Areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_Rural_Female
+typeOf: dcs:StatisticalVariable
+name: "Total rural female population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_Rural_Male
+typeOf: dcs:StatisticalVariable
+name: "Total rural male population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+placeOfResidenceClassification: Rural
+
+Node: Count_Person_Rural_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of rural people residing in households"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+placeOfResidenceClassification: Rural
+residenceType: Household
+
+Node: Count_Person_Urban
+typeOf: dcs:StatisticalVariable
+name: "Population Living in Urban Areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_Urban_Female
+typeOf: dcs:StatisticalVariable
+name: "Total urban female population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_Urban_Male
+typeOf: dcs:StatisticalVariable
+name: "Total urban male population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+placeOfResidenceClassification: Urban
+
+Node: Count_Person_Urban_ResidesInHousehold
+typeOf: dcs:StatisticalVariable
+name: "Total number of persons residing in households in urban areas"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+placeOfResidenceClassification: Urban
+residenceType: Household
+
+Node: Count_Person_Years15Onwards_Employed
+typeOf: dcs:StatisticalVariable
+name: "Population: 15 Years or More, Employed"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15Onwards
+employmentStatus: Employed
+
+Node: Count_Student_AgriculturalSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students in agricultural secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: AgriculturalSecondarySchool
+
+Node: Count_Student_CommercialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students in commercial secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: CommercialSecondarySchool
+
+Node: Count_Student_CommunityEducation
+typeOf: dcs:StatisticalVariable
+name: "Number of students in community education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: CommunityEducation
+
+Node: Count_Student_CommunityEducation_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in community education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: CommunityEducation
+gender: Female
+
+Node: Count_Student_CommunityEducation_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in community education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: CommunityEducation
+gender: Male
+
+Node: Count_Student_EnrolledInEducationOrTraining_Academy
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in academies"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+institutionType: Academy
+
+Node: Count_Student_EnrolledInEducationOrTraining_Female_Academy
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in academy education or training"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Female
+institutionType: Academy
+
+Node: Count_Student_EnrolledInEducationOrTraining_Female_PrivateUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in private universities"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Female
+institutionType: PrivateUniversity
+
+Node: Count_Student_EnrolledInEducationOrTraining_Female_PublicUniversityOrAlAzharUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in public university or al-azhar university"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Female
+institutionType: AlAzharUniversity__PublicUniversity
+
+Node: Count_Student_EnrolledInEducationOrTraining_Male_Academy
+typeOf: dcs:StatisticalVariable
+name: "Number of male students enrolled in academy"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Male
+institutionType: Academy
+
+Node: Count_Student_EnrolledInEducationOrTraining_Male_PrivateUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of male students enrolled in private universities"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Male
+institutionType: PrivateUniversity
+
+Node: Count_Student_EnrolledInEducationOrTraining_Male_PublicUniversityOrAlAzharUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of male students enrolled in public university or al-azhar university"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Male
+institutionType: AlAzharUniversity__PublicUniversity
+
+Node: Count_Student_EnrolledInEducationOrTraining_PrivateUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in private universities"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+institutionType: PrivateUniversity
+
+Node: Count_Student_EnrolledInEducationOrTraining_PublicUniversityOrAlAzharUniversity
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in public university or al-azhar university"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentStatus: EnrolledInEducationOrTraining
+institutionType: AlAzharUniversity__PublicUniversity
+
+Node: Count_Student_Female_AgriculturalSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in agricultural secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: AgriculturalSecondarySchool
+
+Node: Count_Student_Female_CommercialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in commercial secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: CommercialSecondarySchool
+
+Node: Count_Student_Female_IndustrialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in industrial secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: IndustrialSecondarySchool
+
+Node: Count_Student_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female, Middle School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_Female_PrePrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in pre-primary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: PrePrimarySchool
+
+Node: Count_Student_Female_PrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female, Primary School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: PrimarySchool
+
+Node: Count_Student_Female_SecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: SecondarySchool
+
+Node: Count_Student_IndustrialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students in industrial secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: IndustrialSecondarySchool
+
+Node: Count_Student_Male_AgriculturalSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in agricultural secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: AgriculturalSecondarySchool
+
+Node: Count_Student_Male_CommercialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in commercial secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: CommercialSecondarySchool
+
+Node: Count_Student_Male_IndustrialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in industrial secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: IndustrialSecondarySchool
+
+Node: Count_Student_Male_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Male, Middle School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_Male_PrePrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in pre-primary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: PrePrimarySchool
+
+Node: Count_Student_Male_PrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Male, Primary School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: PrimarySchool
+
+Node: Count_Student_Male_SecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: SecondarySchool
+
+Node: Count_Student_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Middle School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_PrePrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students in pre-primary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: PrePrimarySchool
+
+Node: Count_Student_PrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Primary School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: PrimarySchool
+
+Node: Count_Student_SecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students in secondary school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: SecondarySchool
+
+Node: Count_Student_SpecialEducation
+typeOf: dcs:StatisticalVariable
+name: "Number of students in special education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: SpecialEducation
+
+Node: Count_Student_SpecialEducation_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in special education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: SpecialEducation
+gender: Female
+
+Node: Count_Student_SpecialEducation_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in special education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: SpecialEducation
+gender: Male
+
+Node: Count_Teacher_AgriculturalSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in agricultural secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: AgriculturalSecondarySchool
+
+Node: Count_Teacher_CommercialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in commercial secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: CommercialSecondarySchool
+
+Node: Count_Teacher_CommunityEducation
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in community education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: CommunityEducation
+
+Node: Count_Teacher_CommunityEducation_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in community education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: CommunityEducation
+gender: Female
+
+Node: Count_Teacher_CommunityEducation_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in community education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: CommunityEducation
+gender: Male
+
+Node: Count_Teacher_Female_AgriculturalSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in agricultural secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: AgriculturalSecondarySchool
+
+Node: Count_Teacher_Female_CommercialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in commercial secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: CommercialSecondarySchool
+
+Node: Count_Teacher_Female_IndustrialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in industrial secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: IndustrialSecondarySchool
+
+Node: Count_Teacher_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Teacher_Female_PrePrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in pre-primary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: PrePrimarySchool
+
+Node: Count_Teacher_Female_PrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in primary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: PrimarySchool
+
+Node: Count_Teacher_Female_SecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: SecondarySchool
+
+Node: Count_Teacher_IndustrialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in industrial secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: IndustrialSecondarySchool
+
+Node: Count_Teacher_Male_AgriculturalSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in agricultural secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: AgriculturalSecondarySchool
+
+Node: Count_Teacher_Male_CommercialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in commercial secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: CommercialSecondarySchool
+
+Node: Count_Teacher_Male_IndustrialSecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in industrial secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: IndustrialSecondarySchool
+
+Node: Count_Teacher_Male_PrePrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in pre-primary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: PrePrimarySchool
+
+Node: Count_Teacher_Male_PrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in primary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: PrimarySchool
+
+Node: Count_Teacher_Male_SecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolGradeLevel: SecondarySchool
+
+Node: Count_Teacher_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Teacher_PrePrimarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in pre-primary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: PrePrimarySchool
+
+Node: Count_Teacher_SecondarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in secondary school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: SecondarySchool
+
+Node: Count_Teacher_SpecialEducation
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in special education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: SpecialEducation
+
+Node: Count_Teacher_SpecialEducation_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in special education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: SpecialEducation
+gender: Female
+
+Node: Count_Teacher_SpecialEducation_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in special education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: SpecialEducation
+gender: Male
+
+Node: FertilityRate_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Fertility Rate"
+populationType: Person
+measuredProperty: fertilityRate
+statType: measuredValue
+gender: Female
+
+Node: LifeExpectancy_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: Person
+measuredProperty: lifeExpectancy
+statType: measuredValue
+gender: Female
+
+Node: LifeExpectancy_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: Person
+measuredProperty: lifeExpectancy
+statType: measuredValue
+gender: Male
+
+Node: UnemploymentRate_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female unemployment rate"
+populationType: Person
+measuredProperty: unemploymentRate
+statType: measuredValue
+gender: Female
+
+Node: UnemploymentRate_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male unemployment rate"
+populationType: Person
+measuredProperty: unemploymentRate
+statType: measuredValue
+gender: Male
+
+Node: dc/7hlfs8swh22v3
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: Kindergarten"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: PrimarySchool
+

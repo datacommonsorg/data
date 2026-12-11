@@ -1,0 +1,29 @@
+Node: dcid:Count_Person_Unemployed_AsAFractionOf_Count_Person_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Unemployed_Female_AsAFractionOf_Count_Person_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons in labor force (female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce_Female
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Unemployed_Male_AsAFractionOf_Count_Person_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons in labor force (male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce_Male
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+

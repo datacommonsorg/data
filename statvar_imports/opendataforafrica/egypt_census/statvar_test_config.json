@@ -1,0 +1,538 @@
+[
+  {
+    "test_name": "Test_Egypt_Census_actytif",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,actytif_pvmap.csv",
+      "config_file": "actytif_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/actytif_input.csv",
+      "output_path": "output/actytif_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "actytif_output_csv",
+        "output_file": "output/actytif_output.csv",
+        "expected_output_file": "test_data/actytif_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "actytif_output_tmcf",
+        "output_file": "output/actytif_output.tmcf",
+        "expected_output_file": "test_data/actytif_output.tmcf"
+      },
+      {
+        "output_name": "actytif_output_stat_vars",
+        "output_file": "output/actytif_output_stat_vars.mcf",
+        "expected_output_file": "test_data/actytif_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_behvqtc",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,behvqtc_pvmap.csv",
+      "config_file": "behvqtc_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/behvqtc_input.csv",
+      "output_path": "output/behvqtc_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "behvqtc_output_csv",
+        "output_file": "output/behvqtc_output.csv",
+        "expected_output_file": "test_data/behvqtc_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "behvqtc_output_tmcf",
+        "output_file": "output/behvqtc_output.tmcf",
+        "expected_output_file": "test_data/behvqtc_output.tmcf"
+      },
+      {
+        "output_name": "behvqtc_output_stat_vars",
+        "output_file": "output/behvqtc_output_stat_vars.mcf",
+        "expected_output_file": "test_data/behvqtc_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_bluhqme",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,bluhqme_pvmap.csv",
+      "config_file": "bluhqme_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/bluhqme_input.csv",
+      "output_path": "output/bluhqme_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bluhqme_output_csv",
+        "output_file": "output/bluhqme_output.csv",
+        "expected_output_file": "test_data/bluhqme_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bluhqme_output_tmcf",
+        "output_file": "output/bluhqme_output.tmcf",
+        "expected_output_file": "test_data/bluhqme_output.tmcf"
+      },
+      {
+        "output_name": "bluhqme_output_stat_vars",
+        "output_file": "output/bluhqme_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bluhqme_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_cjczlcd",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,cjczlcd_pvmap.csv",
+      "config_file": "cjczlcd_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/cjczlcd_input.csv",
+      "output_path": "output/cjczlcd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "cjczlcd_output_csv",
+        "output_file": "output/cjczlcd_output.csv",
+        "expected_output_file": "test_data/cjczlcd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "cjczlcd_output_tmcf",
+        "output_file": "output/cjczlcd_output.tmcf",
+        "expected_output_file": "test_data/cjczlcd_output.tmcf"
+      },
+      {
+        "output_name": "cjczlcd_output_stat_vars",
+        "output_file": "output/cjczlcd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/cjczlcd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_lxoyale",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,lxoyale_pvmap.csv",
+      "config_file": "lxoyale_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/lxoyale_input.csv",
+      "output_path": "output/lxoyale_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "lxoyale_output_csv",
+        "output_file": "output/lxoyale_output.csv",
+        "expected_output_file": "test_data/lxoyale_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "lxoyale_output_tmcf",
+        "output_file": "output/lxoyale_output.tmcf",
+        "expected_output_file": "test_data/lxoyale_output.tmcf"
+      },
+      {
+        "output_name": "lxoyale_output_stat_vars",
+        "output_file": "output/lxoyale_output_stat_vars.mcf",
+        "expected_output_file": "test_data/lxoyale_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_mptocre",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,mptocre_pvmap.csv",
+      "config_file": "mptocre_metadata.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/mptocre_input.csv",
+      "output_path": "output/mptocre_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "mptocre_output_csv",
+        "output_file": "output/mptocre_output.csv",
+        "expected_output_file": "test_data/mptocre_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "mptocre_output_tmcf",
+        "output_file": "output/mptocre_output.tmcf",
+        "expected_output_file": "test_data/mptocre_output.tmcf"
+      },
+      {
+        "output_name": "mptocre_output_stat_vars",
+        "output_file": "output/mptocre_output_stat_vars.mcf",
+        "expected_output_file": "test_data/mptocre_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_pqpump",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,pqpump_pvmap.csv",
+      "config_file": "pqpump_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/pqpump_input.csv",
+      "output_path": "output/pqpump_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "pqpump_output_csv",
+        "output_file": "output/pqpump_output.csv",
+        "expected_output_file": "test_data/pqpump_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "pqpump_output_tmcf",
+        "output_file": "output/pqpump_output.tmcf",
+        "expected_output_file": "test_data/pqpump_output.tmcf"
+      },
+      {
+        "output_name": "pqpump_output_stat_vars",
+        "output_file": "output/pqpump_output_stat_vars.mcf",
+        "expected_output_file": "test_data/pqpump_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_szfufmb",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,szfufmb_pvmap.csv",
+      "config_file": "szfufmb_metadata.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/szfufmb_input.csv",
+      "output_path": "output/szfufmb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "szfufmb_output_csv",
+        "output_file": "output/szfufmb_output.csv",
+        "expected_output_file": "test_data/szfufmb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "szfufmb_output_tmcf",
+        "output_file": "output/szfufmb_output.tmcf",
+        "expected_output_file": "test_data/szfufmb_output.tmcf"
+      },
+      {
+        "output_name": "szfufmb_output_stat_vars",
+        "output_file": "output/szfufmb_output_stat_vars.mcf",
+        "expected_output_file": "test_data/szfufmb_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_txbrrac",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,txbrrac_pvmap.csv",
+      "config_file": "txbrrac_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/txbrrac_input.csv",
+      "output_path": "output/txbrrac_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "txbrrac_output_csv",
+        "output_file": "output/txbrrac_output.csv",
+        "expected_output_file": "test_data/txbrrac_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "txbrrac_output_tmcf",
+        "output_file": "output/txbrrac_output.tmcf",
+        "expected_output_file": "test_data/txbrrac_output.tmcf"
+      },
+      {
+        "output_name": "txbrrac_output_stat_vars",
+        "output_file": "output/txbrrac_output_stat_vars.mcf",
+        "expected_output_file": "test_data/txbrrac_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_ujtdaag",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,ujtdaag_pvmap.csv",
+      "config_file": "ujtdaag_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/ujtdaag_input.csv",
+      "output_path": "output/ujtdaag_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ujtdaag_output_csv",
+        "output_file": "output/ujtdaag_output.csv",
+        "expected_output_file": "test_data/ujtdaag_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ujtdaag_output_tmcf",
+        "output_file": "output/ujtdaag_output.tmcf",
+        "expected_output_file": "test_data/ujtdaag_output.tmcf"
+      },
+      {
+        "output_name": "ujtdaag_output_stat_vars",
+        "output_file": "output/ujtdaag_output_stat_vars.mcf",
+        "expected_output_file": "test_data/ujtdaag_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_ulouknf",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,ulouknf_pvmap.csv",
+      "config_file": "ulouknf_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/ulouknf_input.csv",
+      "output_path": "output/ulouknf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ulouknf_output_csv",
+        "output_file": "output/ulouknf_output.csv",
+        "expected_output_file": "test_data/ulouknf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ulouknf_output_tmcf",
+        "output_file": "output/ulouknf_output.tmcf",
+        "expected_output_file": "test_data/ulouknf_output.tmcf"
+      },
+      {
+        "output_name": "ulouknf_output_stat_vars",
+        "output_file": "output/ulouknf_output_stat_vars.mcf",
+        "expected_output_file": "test_data/ulouknf_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_viytqvf",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,viytqvf_pvmap.csv",
+      "config_file": "viytqvf_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/viytqvf_input.csv",
+      "output_path": "output/viytqvf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "viytqvf_output_csv",
+        "output_file": "output/viytqvf_output.csv",
+        "expected_output_file": "test_data/viytqvf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "viytqvf_output_tmcf",
+        "output_file": "output/viytqvf_output.tmcf",
+        "expected_output_file": "test_data/viytqvf_output.tmcf"
+      },
+      {
+        "output_name": "viytqvf_output_stat_vars",
+        "output_file": "output/viytqvf_output_stat_vars.mcf",
+        "expected_output_file": "test_data/viytqvf_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_wcssteb",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,wcssteb_pvmap.csv",
+      "config_file": "wcssteb_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/wcssteb_input.csv",
+      "output_path": "output/wcssteb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wcssteb_output_csv",
+        "output_file": "output/wcssteb_output.csv",
+        "expected_output_file": "test_data/wcssteb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wcssteb_output_tmcf",
+        "output_file": "output/wcssteb_output.tmcf",
+        "expected_output_file": "test_data/wcssteb_output.tmcf"
+      },
+      {
+        "output_name": "wcssteb_output_stat_vars",
+        "output_file": "output/wcssteb_output_stat_vars.mcf",
+        "expected_output_file": "test_data/wcssteb_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_wtxyghf",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,wtxyghf_pvmap.csv",
+      "config_file": "wtxyghf_metadata.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/wtxyghf_input.csv",
+      "output_path": "output/wtxyghf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wtxyghf_output_csv",
+        "output_file": "output/wtxyghf_output.csv",
+        "expected_output_file": "test_data/wtxyghf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wtxyghf_output_tmcf",
+        "output_file": "output/wtxyghf_output.tmcf",
+        "expected_output_file": "test_data/wtxyghf_output.tmcf"
+      },
+      {
+        "output_name": "wtxyghf_output_stat_vars",
+        "output_file": "output/wtxyghf_output_stat_vars.mcf",
+        "expected_output_file": "test_data/wtxyghf_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_xovpotd",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,xovpotd_pvmap.csv",
+      "config_file": "xovpotd_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/xovpotd_input.csv",
+      "output_path": "output/xovpotd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "xovpotd_output_csv",
+        "output_file": "output/xovpotd_output.csv",
+        "expected_output_file": "test_data/xovpotd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "xovpotd_output_tmcf",
+        "output_file": "output/xovpotd_output.tmcf",
+        "expected_output_file": "test_data/xovpotd_output.tmcf"
+      },
+      {
+        "output_name": "xovpotd_output_stat_vars",
+        "output_file": "output/xovpotd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/xovpotd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_zkjifzd",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,zkjifzd_pvmap.csv",
+      "config_file": "zkjifzd_metadata.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/zkjifzd_input.csv",
+      "output_path": "output/zkjifzd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "zkjifzd_output_csv",
+        "output_file": "output/zkjifzd_output.csv",
+        "expected_output_file": "test_data/zkjifzd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "zkjifzd_output_tmcf",
+        "output_file": "output/zkjifzd_output.tmcf",
+        "expected_output_file": "test_data/zkjifzd_output.tmcf"
+      },
+      {
+        "output_name": "zkjifzd_output_stat_vars",
+        "output_file": "output/zkjifzd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/zkjifzd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Egypt_Census_zpdksog",
+    "statvar_processor_args": {
+      "pv_map": "common_pvmap.csv,zpdksog_pvmap.csv",
+      "config_file": "zpdksog_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_schema_mcf": "existing_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/zpdksog_input.csv",
+      "output_path": "output/zpdksog_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "zpdksog_output_csv",
+        "output_file": "output/zpdksog_output.csv",
+        "expected_output_file": "test_data/zpdksog_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "zpdksog_output_tmcf",
+        "output_file": "output/zpdksog_output.tmcf",
+        "expected_output_file": "test_data/zpdksog_output.tmcf"
+      },
+      {
+        "output_name": "zpdksog_output_stat_vars",
+        "output_file": "output/zpdksog_output_stat_vars.mcf",
+        "expected_output_file": "test_data/zpdksog_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
