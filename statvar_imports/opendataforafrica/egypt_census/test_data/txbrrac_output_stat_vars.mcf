@@ -1,0 +1,96 @@
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Academy
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in academies"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الاكاديميات@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+institutionType: dcid:Academy
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Female_Academy
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in academies, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الاكاديميات,اناث@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+gender: dcid:Female
+institutionType: dcid:Academy
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Female_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in private universities, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة,اناث@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+gender: dcid:Female
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Female_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in public and Al-Azhar universities, female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر,اناث@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+gender: dcid:Female
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Male_Academy
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in academies, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الاكاديميات,ذكور@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+gender: dcid:Male
+institutionType: dcid:Academy
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Male_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in private universities, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة,ذكور@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+gender: dcid:Male
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_Male_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in public and Al-Azhar universities, male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر,ذكور@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+gender: dcid:Male
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in private universities"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Student_EnrolledInEducationOrTraining_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students in public and Al-Azhar universities"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر@ar"
+enrollmentStatus: dcid:EnrolledInEducationOrTraining
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+

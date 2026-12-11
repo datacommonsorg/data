@@ -1,0 +1,157 @@
+Node: dcid:Count_HealthEstablishment_GovernmentOwnedEstablishment_HealthFacility
+typeOf: dcid:StatisticalVariable
+name: "Number of treatment facilities in government and public sector"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المنشآت العلاجية, حكومى وعام/اعمال عام@ar"
+establishmentOwnership: dcid:GovernmentOwned
+healthEstablishmentType: dcid:HealthFacility
+
+Node: dcid:Count_HealthEstablishment_HealthFacility
+typeOf: dcid:StatisticalVariable
+name: "Number of treatment facilities"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المنشآت العلاجية@ar"
+healthEstablishmentType: dcid:HealthFacility
+
+Node: dcid:Count_HealthEstablishment_PrivatelyOwnedEstablishment_HealthFacility
+typeOf: dcid:StatisticalVariable
+name: "Number of treatment facilities in private sector"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المنشآت العلاجية, خاص@ar"
+establishmentOwnership: dcid:PrivatelyOwned
+healthEstablishmentType: dcid:HealthFacility
+
+Node: dcid:Count_Person_Female_DoctorOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of female doctors"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الأطباء, اناث@ar"
+gender: dcid:Female
+occupation: dcid:Doctor
+
+Node: dcid:Count_Person_Female_NurseOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of female nursing staff members"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "هيئة التمريض, اناث@ar"
+gender: dcid:Female
+occupation: dcid:Nurse
+
+Node: dcid:Count_Person_GovernmentOwnedEstablishment_Female_DoctorOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of female doctors in government and public sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الأطباء, اناث, حكومى وعام/اعمال عام@ar"
+establishmentOwnership: dcid:GovernmentOwned
+gender: dcid:Female
+occupation: dcid:Doctor
+
+Node: dcid:Count_Person_GovernmentOwnedEstablishment_Female_NurseOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of female nursing staff members in government and public sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "هيئة التمريض, اناث, حكومى وعام/اعمال عام@ar"
+establishmentOwnership: dcid:GovernmentOwned
+gender: dcid:Female
+occupation: dcid:Nurse
+
+Node: dcid:Count_Person_GovernmentOwnedEstablishment_Male_DoctorOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of male doctors in government and public sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الأطباء, ذكور, حكومى وعام/اعمال عام@ar"
+establishmentOwnership: dcid:GovernmentOwned
+gender: dcid:Male
+occupation: dcid:Doctor
+
+Node: dcid:Count_Person_GovernmentOwnedEstablishment_Male_NurseOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of male nursing staff members in government and public sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "هيئة التمريض, ذكور, حكومى وعام/اعمال عام@ar"
+establishmentOwnership: dcid:GovernmentOwned
+gender: dcid:Male
+occupation: dcid:Nurse
+
+Node: dcid:Count_Person_Male_DoctorOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of male doctors"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الأطباء, ذكور@ar"
+gender: dcid:Male
+occupation: dcid:Doctor
+
+Node: dcid:Count_Person_Male_NurseOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of male nursing staff members"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "هيئة التمريض, ذكور@ar"
+gender: dcid:Male
+occupation: dcid:Nurse
+
+Node: dcid:Count_Person_PrivatelyOwnedEstablishment_Female_DoctorOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of female doctors in private sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الأطباء, اناث, خاص@ar"
+establishmentOwnership: dcid:PrivatelyOwned
+gender: dcid:Female
+occupation: dcid:Doctor
+
+Node: dcid:Count_Person_PrivatelyOwnedEstablishment_Female_NurseOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of female nursing staff members in private sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "هيئة التمريض, اناث, خاص@ar"
+establishmentOwnership: dcid:PrivatelyOwned
+gender: dcid:Female
+occupation: dcid:Nurse
+
+Node: dcid:Count_Person_PrivatelyOwnedEstablishment_Male_DoctorOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of male doctors in private sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الأطباء, ذكور, خاص@ar"
+establishmentOwnership: dcid:PrivatelyOwned
+gender: dcid:Male
+occupation: dcid:Doctor
+
+Node: dcid:Count_Person_PrivatelyOwnedEstablishment_Male_NurseOccupation
+typeOf: dcid:StatisticalVariable
+name: "Number of male nursing staff members in private sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "هيئة التمريض, ذكور, خاص@ar"
+establishmentOwnership: dcid:PrivatelyOwned
+gender: dcid:Male
+occupation: dcid:Nurse
+

@@ -1,0 +1,275 @@
+Node: dcid:Count_Bed_CentralHospital_100To200Beds
+typeOf: dcid:StatisticalVariable
+name: "Number of Beds in Central hospital 100-200 beds"
+populationType: dcid:Bed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:CentralHospital
+numberOfBeds: [100 200 Beds]
+
+Node: dcid:Count_Bed_CentralHospital_99OrLessBeds
+typeOf: dcid:StatisticalVariable
+name: "Number of Beds in Central hospital less than 100 beds"
+populationType: dcid:Bed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:CentralHospital
+numberOfBeds: [- 99 Beds]
+
+Node: dcid:Count_Bed_PublicAndCentralHospital
+typeOf: dcid:StatisticalVariable
+name: "Total Number of Beds in Public and central hospitals"
+populationType: dcid:Bed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:PublicAndCentralHospital
+
+Node: dcid:Count_Bed_PublicHospital_200OrMoreBeds
+typeOf: dcid:StatisticalVariable
+name: "Number of Beds in Public hospitals more than 200 beds"
+populationType: dcid:Bed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:PublicHospital
+numberOfBeds: [200 - Beds]
+
+Node: dcid:Count_Bed_SpecialtyHospital
+typeOf: dcid:StatisticalVariable
+name: "Number of beds in Specialty Hospitals"
+populationType: dcid:Bed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:SpecialtyHospital
+
+Node: dcid:Count_CriminalIncidents
+typeOf: dcid:StatisticalVariable
+name: "Number of Crimes"
+populationType: dcid:CriminalIncidents
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Establishment_AmbulanceStation
+typeOf: dcid:StatisticalVariable
+name: "Number of Ambulance stations"
+populationType: dcid:Establishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:AmbulanceStation
+
+Node: dcid:Count_Establishment_AthleticEstablishment
+typeOf: dcid:StatisticalVariable
+name: "Total number of athletic establishments"
+populationType: dcid:Establishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:AthleticEstablishment
+
+Node: dcid:Count_Establishment_SocialCareFacility
+typeOf: dcid:StatisticalVariable
+name: "Number of Social Care Facilities"
+populationType: dcid:Establishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:SocialCareFacility
+
+Node: dcid:Count_HealthEstablishment_CentralHospital_100To200Beds
+typeOf: dcid:StatisticalVariable
+name: "Number of Central hospitals (100-200 beds)"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:CentralHospital
+numberOfBeds: [100 200 Beds]
+
+Node: dcid:Count_HealthEstablishment_CentralHospital_99OrLessBeds
+typeOf: dcid:StatisticalVariable
+name: "Number of Central hospitals (less than 100 beds)"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:CentralHospital
+numberOfBeds: [- 99 Beds]
+
+Node: dcid:Count_HealthEstablishment_PublicAndCentralHospital
+typeOf: dcid:StatisticalVariable
+name: "Total Number of Public and central hospitals"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:PublicAndCentralHospital
+
+Node: dcid:Count_HealthEstablishment_PublicHospital_200OrMoreBeds
+typeOf: dcid:StatisticalVariable
+name: "Number of Public hospitals (more than 200 beds)"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:PublicHospital
+numberOfBeds: [200 - Beds]
+
+Node: dcid:Count_HealthEstablishment_SpecialtyHospital
+typeOf: dcid:StatisticalVariable
+name: "Number of Specialty Hospitals"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentType: dcid:SpecialtyHospital
+
+Node: dcid:Count_Incident_BicycleOrMotorbike_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Number of accidents from bicycles or motorbike (Traffic accidents)"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentCause: dcid:BicycleOrMotorbike
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_Incident_Car_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Number of accidents from cars (Traffic accidents)"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentCause: dcid:Car
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_Incident_CollapseOfBuildings
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of collapse of buildings"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:CollapseOfBuildings
+
+Node: dcid:Count_Incident_FallFromHeight
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of fall from heights"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:FallFromHeight
+
+Node: dcid:Count_Incident_InjuriesDuringWork
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of injuries during work"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:InjuriesDuringWork
+
+Node: dcid:Count_Incident_Other_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Number of accidents from other means (Traffic accidents)"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentCause: dcid:Other
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_Incident_PoisonGasAndElectricShocks
+typeOf: dcid:StatisticalVariable
+name: "Incidence of poison gas and electric shocks"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:PoisonGasAndElectricShocks
+
+Node: dcid:Count_Incident_Railway_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Number of accidents from railway (Traffic accidents)"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentCause: dcid:Railway
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_Incident_Scuffles
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of scuffles"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:Scuffles
+
+Node: dcid:Count_Incident_Subway_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Number of accidents from subway (Traffic accidents)"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentCause: dcid:Subway
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_Incident_Suicide
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of suicide"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:Suicide
+
+Node: dcid:Count_Incident_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Total number of traffic accidents"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_Incident_Tram_TrafficAccident
+typeOf: dcid:StatisticalVariable
+name: "Number of accidents from tram (Traffic accidents)"
+populationType: dcid:Incident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+accidentCause: dcid:Tram
+accidentType: dcid:TrafficAccident
+
+Node: dcid:Count_MedicalConditionIncident_Burns
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of burns"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:Burns
+
+Node: dcid:Count_MedicalConditionIncident_Drowning
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of drowning"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:Drowning
+
+Node: dcid:Count_MedicalConditionIncident_HardBirthAndBleeding
+typeOf: dcid:StatisticalVariable
+name: "Incidence of hard birth and bleeding"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:HardBirthAndBleeding
+
+Node: dcid:Count_MedicalConditionIncident_Poisoning
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of poisoning"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:Poisoning
+
+Node: dcid:Count_MedicalConditionIncident_RenalColicAndDifferentIntestinalDiseases
+typeOf: dcid:StatisticalVariable
+name: "Number of Incidence of renal colic and different intestinal diseases"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+incidentType: dcid:RenalColicAndDifferentIntestinalDiseases
+
+Node: dcid:Count_MortalityEvent_Accident
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from accidents"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Accident
+

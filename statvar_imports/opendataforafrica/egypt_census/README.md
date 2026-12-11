@@ -17,10 +17,11 @@
 | :--- | :--- |
 | `manifest.json` | Import manifest declaring `download.sh`, 17 `stat_var_processor.py` runs, `filter_existing_statvars.py`, `import_inputs`, and validation config |
 | `validation_config.json` | Scoped SQL freshness rules and primary vs. pre-primary invariant check complementing default pipeline checks |
-| `download.sh` | Shell script fetching pre-converted census CSVs from GCS into `input_files/` and caching `stat_vars.mcf` once at `/tmp/egypt_census_stat_vars.mcf` |
+| `download.sh` | Shell script atomically fetching pre-converted census CSVs from GCS into `input_files/` and caching `stat_vars.mcf` once in gitignored `cache/stat_vars.mcf` with URI, count, and size logging |
 | `convert_sdmx_xml_to_csv.py` | Python utility for converting Open Data for Africa SDMX XML files (`xml/*.xml`) into normalized CSVs (`input_files/*.csv`) using `sdmx1` |
-| `filter_existing_statvars.py` | Python post-filter stripping existing KG StatVars from `output/*_stat_vars.mcf` locally against `/tmp/egypt_census_stat_vars.mcf` |
+| `filter_existing_statvars.py` | Python post-filter using `util/mcf_dict_util.py` to strip existing KG StatVars from `output/*_stat_vars.mcf` locally against `cache/stat_vars.mcf` |
 | `convert_sdmx_xml_to_csv_test.py` | Hermetic unit tests for `convert_sdmx_xml_to_csv.py`, `filter_existing_statvars.py`, manifest wiring, PVMaps, and `test_data/` fixtures |
+| `statvar_test_config.json` | Hermetic StatVar Processor regression test config covering all 17 tables (executed by `statvar_imports/statvar_imports_test.py`) |
 | `common_pvmap.csv` | Shared PVMap handling dynamic annual/quarterly `TIME_PERIOD`, `OBS_VALUE`, and `FREQ` mappings |
 | `*_pvmap.csv` | Per-table Property-Value schema mappings for `stat_var_processor.py` |
 | `*_metadata.csv` | Per-table processor configurations (`recon_lookup_api,False`, `output_only_new_statvars,False`; `generate_statvar_mcf` and `generate_schema_mcf` left at their default `True` with `--existing_schema_mcf=existing_schema.mcf`) |
@@ -29,7 +30,8 @@
 | `existing_schema.mcf` | Existing Data Commons schema declarations passed via `--existing_schema_mcf` so default `generate_schema_mcf` (`True`) resolves locally with `0` schema DCID lookups and `0` emitted `*_stat_vars_schema.mcf` files |
 | `input_files/` | Normalized input CSVs staged in GCS and synced to `source_files/` (`.gitignore` excluded from Git) |
 | `counters/` | Runtime processor counter CSVs uploaded under `source_files/` (`.gitignore` excluded from Git) |
-| `test_data/` | Representative hermetic input/output CSV and TMCF fixtures (`<table>_input.csv`, `<table>_output.csv`, `<table>_output.tmcf`) |
+| `cache/` | Script-local runtime cache for `stat_vars.mcf` (`.gitignore` excluded from Git and excluded from `manifest.json` `source_files`) |
+| `test_data/` | Representative hermetic input/output fixtures (`<table>_input.csv`, `<table>_output.csv`, `<table>_output.tmcf`, `<table>_output_stat_vars.mcf`, and local `existing_stat_vars.mcf`) |
 
 ## 3. Dataset Mapping Index
 
@@ -69,8 +71,8 @@ When updated census or statistical data is published on Egypt Open Data for Afri
 
 ### 4.2 Automated Ingestion Pipeline
 During scheduled import runs (`0 5 * * 1`, Mondays at 05:00 UTC) or on-demand triggers after refreshed CSVs are staged to GCS, `manifest.json` executes:
-1. **Download (`download.sh`)**: Copies staged CSV files from `gs://unresolved_mcf/opendataforafrica/egypt_census/input_files/*.csv` directly into `input_files/` and downloads `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` once to `/tmp/egypt_census_stat_vars.mcf`.
-2. **Transform (`stat_var_processor.py` + `filter_existing_statvars.py`)**: Processes all 17 tables against `--existing_statvar_mcf=/tmp/egypt_census_stat_vars.mcf`, writing `.csv`, `.tmcf`, and `_stat_vars.mcf` into `output/`, then filters `output/*_stat_vars.mcf` locally so `"node_mcf": "output/<table>*_stat_vars.mcf"` ingests only genuinely new StatVars without DC API `/v2/node` `429` errors or `definition` merge-conflict counters.
+1. **Download (`download.sh`)**: Atomically copies staged CSV files from `gs://unresolved_mcf/opendataforafrica/egypt_census/input_files/*.csv` into `input_files/` and downloads `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` once via temp-and-move into script-local `cache/stat_vars.mcf` (logging GCS URIs, CSV file count, and byte size).
+2. **Transform (`stat_var_processor.py` + `filter_existing_statvars.py`)**: Processes all 17 tables against `--existing_statvar_mcf=cache/stat_vars.mcf`, writing `.csv`, `.tmcf`, and `_stat_vars.mcf` into `output/`, then filters `output/*_stat_vars.mcf` locally via `util/mcf_dict_util.py` so `"node_mcf": "output/<table>*_stat_vars.mcf"` ingests only genuinely new StatVars without DC API `/v2/node` `429` errors or `definition` merge-conflict counters.
 3. **Validation**: Runs default pipeline checks (`DELETED_RECORDS_PERCENT`, `EMPTY_IMPORT_CHECK`, `MISSING_REFS_COUNT`, `LINT_ERROR_COUNT`) plus the 4 `SQL_VALIDATOR` rules in `validation_config.json`.
 
 ## 5. Upstream Source Data Caveats
@@ -90,6 +92,10 @@ During scheduled import runs (`0 5 * * 1`, Mondays at 05:00 UTC) or on-demand tr
 # Run hermetic unit tests from repo root
 ./run_tests.sh -p statvar_imports/opendataforafrica/egypt_census
 
+# Run StatVar Processor regression tests (all 17 tables) from repo root
+.env/bin/python statvar_imports/statvar_imports_test.py \
+  --test_root=statvar_imports/opendataforafrica/egypt_census
+
 # Example single-table processor run from repo root
 .env/bin/python tools/statvar_importer/stat_var_processor.py \
   --input_data=statvar_imports/opendataforafrica/egypt_census/input_files/behvqtc.csv \
@@ -98,7 +104,7 @@ During scheduled import runs (`0 5 * * 1`, Mondays at 05:00 UTC) or on-demand tr
   --places_resolved_csv=statvar_imports/opendataforafrica/egypt_census/places_resolved.csv \
   --output_path=statvar_imports/opendataforafrica/egypt_census/output/behvqtc \
   --output_counters=statvar_imports/opendataforafrica/egypt_census/counters/behvqtc_counters.csv \
-  --existing_statvar_mcf=/tmp/egypt_census_stat_vars.mcf \
+  --existing_statvar_mcf=statvar_imports/opendataforafrica/egypt_census/cache/stat_vars.mcf \
   --existing_schema_mcf=statvar_imports/opendataforafrica/egypt_census/existing_schema.mcf
 ```
 

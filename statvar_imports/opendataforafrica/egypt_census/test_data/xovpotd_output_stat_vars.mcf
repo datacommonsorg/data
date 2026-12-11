@@ -1,0 +1,83 @@
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue
+typeOf: dcid:StatisticalVariable
+name: "Real gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total Population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_CommoditySector
+typeOf: dcid:StatisticalVariable
+name: "Total Number of Persons in Commodity Sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:CommoditySector
+
+Node: dcid:Count_Person_Female_Worker
+typeOf: dcid:StatisticalVariable
+name: "Total Number of Female Workers"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+workStatus: dcid:Worker
+
+Node: dcid:Count_Person_Male_Worker
+typeOf: dcid:StatisticalVariable
+name: "Total Number of Male Workers"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+workStatus: dcid:Worker
+
+Node: dcid:Count_Person_ProductiveSocialServicesSector
+typeOf: dcid:StatisticalVariable
+name: "Total Number of Persons in Productive Social Services Sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:ProductiveSocialServicesSector
+
+Node: dcid:Count_Person_Resident
+typeOf: dcid:StatisticalVariable
+name: "Total Resident Population in Egypt"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+residentStatus: dcid:Resident
+
+Node: dcid:UnemploymentRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Unemployment Rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:UnemploymentRate_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Unemployment Rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+gender: dcid:Male
+

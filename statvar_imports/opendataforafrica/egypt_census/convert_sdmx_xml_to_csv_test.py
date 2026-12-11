@@ -554,9 +554,28 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
         ]
         self.assertEqual(len(svp_cmds), 17)
         for cmd in svp_cmds:
-            self.assertIn(
-                '--existing_statvar_mcf=/tmp/egypt_census_stat_vars.mcf', cmd)
+            self.assertIn('--existing_statvar_mcf=cache/stat_vars.mcf', cmd)
             self.assertIn('--existing_schema_mcf=existing_schema.mcf', cmd)
+        self.assertIn(
+            'filter_existing_statvars.py --statvar_mcf_dir=output '
+            '--existing_statvar_mcf=cache/stat_vars.mcf',
+            spec['scripts'],
+        )
+        self.assertFalse(
+            any('cache' in sf for sf in spec['source_files']),
+            'cache/ must not be uploaded under manifest source_files',
+        )
+        with open(os.path.join(CURRENT_DIR, '.gitignore'),
+                  encoding='utf-8') as f:
+            gitignore_lines = {line.strip() for line in f}
+        self.assertIn('cache/', gitignore_lines)
+        with open(os.path.join(CURRENT_DIR, 'download.sh'),
+                  encoding='utf-8') as f:
+            dl_txt = f.read()
+        self.assertNotIn('/tmp/egypt_census_stat_vars.mcf', dl_txt)
+        self.assertIn('mktemp', dl_txt)
+        self.assertIn('trap cleanup EXIT', dl_txt)
+        self.assertIn('SUCCESS: Downloaded', dl_txt)
         for inp, tid in zip(spec['import_inputs'], EXPECTED_TABLES):
             self.assertEqual(inp['node_mcf'], f'output/{tid}*_stat_vars.mcf')
         for remap_tid in ('mptocre', 'szfufmb', 'wtxyghf'):
@@ -573,8 +592,27 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
         self.assertEqual(len(val_cfg['rules']), 4)
 
         td_dir = os.path.join(CURRENT_DIR, 'test_data')
+        self.assertTrue(
+            os.path.isfile(os.path.join(td_dir, 'existing_stat_vars.mcf')))
+        with open(os.path.join(CURRENT_DIR, 'statvar_test_config.json'),
+                  encoding='utf-8') as f:
+            svp_test_cfg = json.load(f)
+        self.assertEqual(len(svp_test_cfg), len(EXPECTED_TABLES))
+        self.assertEqual(
+            [entry['test_name'] for entry in svp_test_cfg],
+            [f'Test_Egypt_Census_{tid}' for tid in EXPECTED_TABLES],
+        )
+        for entry in svp_test_cfg:
+            args = entry['statvar_processor_args']
+            self.assertEqual(args['existing_statvar_mcf'],
+                             'test_data/existing_stat_vars.mcf')
+            self.assertFalse(
+                any(
+                    str(v).startswith(('gs://', 'http://', 'https://', '/tmp/'))
+                    for v in args.values()))
         for tid in EXPECTED_TABLES:
-            for suffix in ('_input.csv', '_output.csv', '_output.tmcf'):
+            for suffix in ('_input.csv', '_output.csv', '_output.tmcf',
+                           '_output_stat_vars.mcf'):
                 fpath = os.path.join(td_dir, f'{tid}{suffix}')
                 self.assertTrue(os.path.isfile(fpath), fpath)
                 self.assertGreater(os.path.getsize(fpath), 0, fpath)
@@ -625,12 +663,15 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
                     'name: "Ignored Dup","Ignored Dup"\n\n'
                     'Node: dcid:Count_Person_Female_DoctorOccupation\n'
                     'typeOf: dcid:StatisticalVariable\n'
-                    'name: "Number of female doctors"\n'
+                    'name: "Number of persons: female doctors"\n'
                     'alternateName: "الأطباء, اناث@ar"\n'
                     'measurementDenominator: dcid:Count_Person_InLaborForce\n')
         kept, dropped = egypt_filter.filter_statvar_mcf_file(
             valid_mcf, {'Count_Person'})
         self.assertEqual((kept, dropped), (1, 1))
+        with open(valid_mcf, encoding='utf-8') as f:
+            self.assertIn('name: "Number of persons: female doctors"\n',
+                          f.read())
 
         bad_cases = [
             ('duplicated_name',

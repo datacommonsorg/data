@@ -18,13 +18,24 @@ import glob
 import logging
 import os
 import re
+import sys
 import tempfile
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '..', '..', '..'))
+_UTIL_DIR = os.path.join(_REPO_ROOT, 'util')
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
+if _UTIL_DIR not in sys.path:
+    sys.path.append(_UTIL_DIR)
+
+from util import mcf_dict_util
+
 _SINGLE_VALUED_SV_PROPS = frozenset(
     ('name', 'alternateName', 'measurementDenominator', 'description'))
 _MULTI_QUOTED_RE = re.compile(r'"\s*,\s*"')
 _UNEXPANDED_REF_RE = re.compile(r'\{@?[A-Za-z0-9_]+\}')
+_KNOWN_NS_PREFIXES = ('dcid:', 'dcs:', 'schema:')
 
 
 def _strip_inline_comment(val: str) -> str:
@@ -38,12 +49,13 @@ def _strip_inline_comment(val: str) -> str:
     return val
 
 
-def _strip_ns(val: str) -> str:
-    val = _strip_inline_comment(val).strip().strip('"').strip()
-    for prefix in ('dcid:', 'dcs:', 'schema:'):
-        if val.startswith(prefix):
-            return val[len(prefix):].strip()
-    return val
+def _clean_dcid_token(val: str) -> str:
+    """Strips inline comments, outer quotes, and standard DCID prefixes."""
+    cleaned = _strip_inline_comment(val).strip().strip('"').strip()
+    for prefix in _KNOWN_NS_PREFIXES:
+        if cleaned.startswith(prefix):
+            return cleaned[len(prefix):].strip()
+    return cleaned
 
 
 def _resolve_canonical_dcid(cur_node: str | None,
@@ -57,6 +69,39 @@ def _resolve_canonical_dcid(cur_node: str | None,
     return None
 
 
+def _node_dict_canonical_dcid(node_dict: dict) -> str | None:
+    """Extracts a canonical DCID from an mcf_dict_util node dict.
+
+    Delegates standard `Node: dcid:...` / `dcid:` extraction to
+    `mcf_dict_util.get_dcid_node()`, while ensuring an explicit `dcid:` property
+    overrides local/alias `Node:` names and stripping surrounding quotes or
+    inline comments that `mcf_dict_util.get_dcid_node()` preserves verbatim.
+    """
+    if 'dcid' in node_dict:
+        dcid_ns = node_dict['dcid'].get('namespace', '')
+        dcid_val = node_dict['dcid'].get('value', '')
+        raw_dcid = f'{dcid_ns}:{dcid_val}' if dcid_ns else dcid_val
+        cleaned = _clean_dcid_token(raw_dcid)
+        if cleaned:
+            return cleaned
+    util_dcid = _clean_dcid_token(mcf_dict_util.get_dcid_node(node_dict))
+    if util_dcid:
+        return util_dcid
+    if 'Node' in node_dict:
+        node_ns = node_dict['Node'].get('namespace', '')
+        node_val = node_dict['Node'].get('value', '')
+        raw_node = f'{node_ns}:{node_val}' if node_ns else node_val
+        return _resolve_canonical_dcid(_clean_dcid_token(raw_node), None)
+    return None
+
+
+# NOTE: Streaming extraction is used here instead of
+# `mcf_dict_util.mcf_file_to_dict_list()` because the global KG `stat_vars.mcf`
+# (~90 MB, >180k nodes) contains URLs and colons inside quoted `description:` /
+# `name:` strings (which trigger thousands of warnings under `mcf_dict_util.py`
+# Caveats and allocate ~1 GB of OrderedDicts when only `Node:`/`dcid:` IDs are
+# needed), and `mcf_dict_util.get_dcid_node()` does not strip quotes/inline
+# comments or handle unprefixed/`schema:` `Node:` headers.
 def load_existing_dcids(mcf_path: str) -> set[str]:
     """Extracts all defined node DCIDs from an MCF file."""
     if not os.path.isfile(mcf_path):
@@ -73,10 +118,10 @@ def load_existing_dcids(mcf_path: str) -> set[str]:
                 canonical_dcid = _resolve_canonical_dcid(cur_node, cur_dcid)
                 if canonical_dcid:
                     dcids.add(canonical_dcid)
-                cur_node = _strip_ns(line.split(':', 1)[1])
+                cur_node = _clean_dcid_token(line.split(':', 1)[1])
                 cur_dcid = None
             elif line.startswith('dcid:'):
-                cur_dcid = _strip_ns(line.split(':', 1)[1])
+                cur_dcid = _clean_dcid_token(line.split(':', 1)[1])
         canonical_dcid = _resolve_canonical_dcid(cur_node, cur_dcid)
         if canonical_dcid:
             dcids.add(canonical_dcid)
@@ -84,12 +129,25 @@ def load_existing_dcids(mcf_path: str) -> set[str]:
     return dcids
 
 
-def _validate_statvar_block(canonical_dcid: str | None, lines: list[str],
+# NOTE: Why these StatVar MCF syntax checks cannot be expressed in
+# `validation_config.json`:
+#   `validation_config.json` evaluates post-`genmcf` pipeline outputs
+#   (`summary_report.csv`, differ metrics, and `MISSING_REFS_COUNT` /
+#   `LINT_ERROR_COUNT` counters) and provides no validator capable of
+#   inspecting raw per-StatVar MCF blocks in `output/*_stat_vars.mcf` for
+#   repeated single-valued property lines (`name:`, `alternateName:`,
+#   `measurementDenominator:`, `description:`), comma-joined multi-quoted
+#   values from PVMap double-expansion regressions, or unexpanded `{@Ref}`
+#   template tokens before `genmcf` merges/ingests them.
+#   Validation also runs on raw block lines before `mcf_dict_util.mcf_to_dict_list`
+#   because `mcf_dict_util.py` stores each node as an OrderedDict that silently
+#   overwrites repeated keys (see `util/mcf_dict_util.py` Caveats).
+def _validate_statvar_block(canonical_dcid: str | None, raw_block: str,
                             mcf_path: str) -> None:
     """Rejects duplicated or unexpanded metadata in a kept StatVar block."""
     seen_props: set[str] = set()
     node_label = canonical_dcid or '<unknown>'
-    for raw_line in lines:
+    for raw_line in raw_block.splitlines():
         stripped = raw_line.strip()
         if not stripped or stripped.startswith('#') or ':' not in stripped:
             continue
@@ -117,65 +175,93 @@ def _validate_statvar_block(canonical_dcid: str | None, lines: list[str],
                 f'in {prop}: {val}')
 
 
+def _repair_quoted_colon_values(node_dict: dict, raw_block: str) -> None:
+    """Restores quoted string values split by mcf_dict_util on internal colons.
+
+    `util/mcf_dict_util.py` (Caveats) splits lines containing a second ':'
+    inside double-quoted strings (e.g. `name: "Number of persons: 1 to 4..."`)
+    into namespace/value parts, dropping spaces around the colon on writeback.
+    """
+    raw_props: dict[str, str] = {}
+    for raw_line in raw_block.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith('#') or ':' not in stripped:
+            continue
+        prop, raw_val = stripped.split(':', 1)
+        val = raw_val.strip()
+        if val.startswith('"'):
+            raw_props[prop.strip()] = val
+    for prop, prop_info in node_dict.items():
+        if isinstance(prop_info, dict) and prop in raw_props:
+            if prop_info.get('namespace', '').startswith('"'):
+                prop_info['namespace'] = ''
+                prop_info['value'] = raw_props[prop]
+
+
 def filter_statvar_mcf_file(mcf_path: str,
                             existing_dcids: set[str]) -> tuple[int, int]:
-    """Retains only MCF node blocks not present in existing_dcids; removes empty MCFs."""
-    header_lines: list[str] = []
-    blocks: list[tuple[str | None, list[str]]] = []
-    cur_lines: list[str] = []
-    cur_node: str | None = None
-    cur_dcid: str | None = None
+    """Retains only MCF node blocks not present in existing_dcids; removes empty MCFs.
 
+    Uses `util/mcf_dict_util.py` (`mcf_to_dict_list`, `get_dcid_node`,
+    `drop_nodes`, `dict_list_to_mcf_str`) to parse, filter, and serialize the
+    per-table generated StatVar MCF blocks.
+    """
     with open(mcf_path, encoding='utf-8') as f:
-        for raw_line in f:
-            stripped = raw_line.strip()
-            if stripped.startswith('Node:'):
-                if cur_lines:
-                    blocks.append(
-                        (_resolve_canonical_dcid(cur_node,
-                                                 cur_dcid), cur_lines))
-                cur_lines = [raw_line]
-                cur_node = _strip_ns(stripped.split(':', 1)[1])
-                cur_dcid = None
-            elif cur_node is None:
-                if stripped.startswith('#'):
-                    header_lines.append(raw_line)
-            else:
-                if stripped.startswith('dcid:'):
-                    cur_dcid = _strip_ns(stripped.split(':', 1)[1])
-                cur_lines.append(raw_line)
-        if cur_lines:
-            blocks.append((_resolve_canonical_dcid(cur_node,
-                                                   cur_dcid), cur_lines))
-
-    kept_blocks: list[list[str]] = []
-    for canonical_dcid, lines in blocks:
-        if canonical_dcid and canonical_dcid in existing_dcids:
-            continue
-        _validate_statvar_block(canonical_dcid, lines, mcf_path)
-        kept_blocks.append(lines)
-    dropped = len(blocks) - len(kept_blocks)
-    if not kept_blocks:
+        raw_text = f.read().strip()
+    if not raw_text:
         os.remove(mcf_path)
-        return (0, dropped)
+        return (0, 0)
 
+    normalized_text = re.sub(r'\n{3,}', '\n\n', raw_text)
+    raw_blocks = normalized_text.split('\n\n')
+    node_list = mcf_dict_util.mcf_to_dict_list(normalized_text)
+
+    total_nodes = 0
+    drop_util_keys: set[str] = set()
+    kept_non_util_indices: set[int] = set()
+    for idx, (raw_block, node_dict) in enumerate(zip(raw_blocks, node_list)):
+        if 'Node' not in node_dict:
+            continue
+        total_nodes += 1
+        canonical_dcid = _node_dict_canonical_dcid(node_dict)
+        if canonical_dcid and canonical_dcid in existing_dcids:
+            util_key = mcf_dict_util.get_dcid_node(node_dict)
+            if util_key:
+                drop_util_keys.add(util_key)
+            continue
+        _validate_statvar_block(canonical_dcid, raw_block, mcf_path)
+        _repair_quoted_colon_values(node_dict, raw_block)
+        kept_non_util_indices.add(idx)
+
+    # Filter through mcf_dict_util.drop_nodes for standard dcid-keyed nodes,
+    # also dropping non-dcid-prefixed existing nodes (e.g. Node: schema:...)
+    # where mcf_dict_util.get_dcid_node() returns ''.
+    filtered_candidates = [
+        node_dict for idx, node_dict in enumerate(node_list)
+        if 'Node' not in node_dict or idx in kept_non_util_indices or
+        mcf_dict_util.get_dcid_node(node_dict) in drop_util_keys
+    ]
+    kept_nodes = mcf_dict_util.drop_nodes(filtered_candidates,
+                                          list(drop_util_keys))
+    kept_count = sum(1 for node_dict in kept_nodes if 'Node' in node_dict)
+    dropped_count = total_nodes - kept_count
+
+    if kept_count == 0:
+        os.remove(mcf_path)
+        return (0, dropped_count)
+
+    mcf_output = mcf_dict_util.dict_list_to_mcf_str(kept_nodes)
     out_dir = os.path.dirname(os.path.abspath(mcf_path))
     fd, tmp_path = tempfile.mkstemp(dir=out_dir, suffix='.tmp')
     try:
         with os.fdopen(fd, 'w', encoding='utf-8', newline='') as out_f:
-            for hl in header_lines:
-                out_f.write(hl)
-            if header_lines:
-                out_f.write('\n')
-            for blk in kept_blocks:
-                text = ''.join(blk).rstrip('\n') + '\n\n'
-                out_f.write(text)
+            out_f.write(mcf_output)
         os.replace(tmp_path, mcf_path)
     except Exception:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
         raise
-    return (len(kept_blocks), dropped)
+    return (kept_count, dropped_count)
 
 
 def filter_statvar_mcf_dir(statvar_mcf_dir: str,

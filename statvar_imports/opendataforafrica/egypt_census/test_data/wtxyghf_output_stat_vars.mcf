@@ -1,0 +1,54 @@
+Node: dcid:Count_Teacher_Academy
+typeOf: dcid:StatisticalVariable
+name: "Number of teaching staff in academies"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الاكاديميات@ar"
+institutionType: dcid:Academy
+
+Node: dcid:Count_Teacher_OtherInstitute
+typeOf: dcid:StatisticalVariable
+name: "Number of teaching staff in other institutes"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المعاهد المتنوعة@ar"
+institutionType: dcid:OtherInstitute
+
+Node: dcid:Count_Teacher_PrivateHigherInstitute
+typeOf: dcid:StatisticalVariable
+name: "Number of teaching staff in private higher institutes"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المعاهد العليا الخاصة@ar"
+institutionType: dcid:PrivateHigherInstitute
+
+Node: dcid:Count_Teacher_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of teaching staff in private universities"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة@ar"
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Teacher_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of teaching staff in public and Al-Azhar universities"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر@ar"
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+
+Node: dcid:Count_Teacher_UpperMediumTechnicalInstitute
+typeOf: dcid:StatisticalVariable
+name: "Number of teaching staff in upper-medium technical institutes"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المعاهد الفنية فوق المتوسطة@ar"
+institutionType: dcid:UpperMediumTechnicalInstitute
+
