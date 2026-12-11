@@ -7,3 +7,5 @@ OECD.ENV.EPI:DSD_WATER_TREAT@DF_WATER_TREAT(1.0),Wastewater - connection rates t
 OECD.ENV.EPI:DSD_WATER_TREAT@DF_WATER_TREAT(1.0),Wastewater - connection rates to treatment,I,AUT,Austria,A,Annual,PUBBIOTR,Secondary treatment,PT_POP,Percentage of population,2023,,1.19
 OECD.ENV.EPI:DSD_WATER_TREAT@DF_WATER_TREAT(1.0),Wastewater - connection rates to treatment,I,AUT,Austria,A,Annual,TOTPUBSEW,Total public sewerage,PT_POP,Percentage of population,2023,,96.23
 OECD.ENV.EPI:DSD_WATER_TREAT@DF_WATER_TREAT(1.0),Wastewater - connection rates to treatment,I,AUT,Austria,A,Annual,PUBTOTTR,Public total treatment,PT_POP,Percentage of population,2023,,96.23
+OECD.ENV.EPI:DSD_WATER_TREAT@DF_WATER_TREAT(1.0),Wastewater - connection rates to treatment,I,DEU,Germany,A,Annual,PUBPRIMTR,Primary treatment,PT_POP,Percentage of population,2022,,0.01
+OECD.ENV.EPI:DSD_WATER_TREAT@DF_WATER_TREAT(1.0),Wastewater - connection rates to treatment,I,DEU,Germany,A,Annual,PUBBIOTR,Secondary treatment,PT_POP,Percentage of population,2022,,1.45
