@@ -54,21 +54,91 @@ function run_py_lint_fix {
   yapf -r -i -p --style=google .
 }
 
+function run_ruff_lint {
+  echo ""
+  echo "#### [1/3] Ruff lint ($(ruff --version) | ruff.toml)"
+  local start=$SECONDS
+  local ruff_files
+  ruff_files=$(ruff check --show-files . 2>/dev/null | wc -l | tr -d ' ')
+  local ruff_out
+  local ruff_rc=0
+  ruff_out=$(ruff check .) || ruff_rc=$?
+  if [[ $ruff_rc -eq 0 ]]; then
+    echo "Checked ${ruff_files} files, 0 failed ($((SECONDS - start))s)."
+    return 0
+  fi
+  if [[ -n "$ruff_out" ]]; then
+    printf '%s\n' "$ruff_out"
+  fi
+  if [[ $ruff_rc -eq 1 ]]; then
+    ruff check --statistics --quiet . || true
+    echo "Checked ${ruff_files} files, lint errors found ($((SECONDS - start))s)."
+    echo "ERROR: Fix lint errors (some can be fixed by running ./run_tests.sh -f)" >&2
+  else
+    echo "ERROR: ruff failed with exit code ${ruff_rc} ($((SECONDS - start))s)." >&2
+  fi
+  return "$ruff_rc"
+}
+
+function run_yapf_lint {
+  echo ""
+  echo "#### [2/3] YAPF format ($(yapf --version) | style: google | .yapfignore)"
+  local start=$SECONDS
+  local yapf_count_py='import os; from yapf.yapflib import file_resources as fr; '
+  yapf_count_py+='print(len(fr.GetCommandLineFiles(["."], True, fr.GetExcludePatternsForDir(os.getcwd()))))'
+  local yapf_files=""
+  yapf_files=$(python3 -c "$yapf_count_py" 2>/dev/null) || yapf_files=""
+  if yapf -r --diff -p --style=google .; then
+    if [[ -n "$yapf_files" ]]; then
+      echo "Checked ${yapf_files} Python files, 0 failed ($((SECONDS - start))s)."
+    else
+      echo "YAPF format check passed ($((SECONDS - start))s)."
+    fi
+    return 0
+  fi
+  if [[ -n "$yapf_files" ]]; then
+    echo "Checked ${yapf_files} Python files, formatting errors found ($((SECONDS - start))s)."
+    echo "ERROR: Fix formatting errors by running ./run_tests.sh -f" >&2
+  else
+    echo "YAPF check failed ($((SECONDS - start))s)."
+  fi
+  return 1
+}
+
+function run_absl_flags_lint {
+  echo ""
+  echo "#### [3/3] absl flags lint (no module-level flag definitions)"
+  PYTHONUNBUFFERED=1 python3 tools/lint/absl_flags_lint.py
+}
+
 # Tests Python code style
 function run_py_lint_test {
   setup_python
-  echo "#### Testing Python lint (ruff)"
-  if ! ruff check .; then
-    echo "ERROR: Fix lint errors (some can be fixed by running ./run_tests.sh -f)" >&2
-    exit 1
+  local total_start=$SECONDS
+  local failed=0
+  local ruff_status="PASS"
+  local yapf_status="PASS"
+  local absl_flags_status="PASS"
+
+  echo "### Running lint checks"
+
+  if ! run_ruff_lint; then
+    ruff_status="FAIL"
+    failed=1
   fi
-  echo "#### Testing Python format"
-  if ! yapf -r --diff -p --style=google .; then
-    echo "ERROR: Fix lint errors by running ./run_tests.sh -f" >&2
-    exit 1
+  if ! run_yapf_lint; then
+    yapf_status="FAIL"
+    failed=1
   fi
-  echo "#### Testing absl flag definitions"
-  if ! python3 tools/lint/absl_flags_lint.py; then
+  if ! run_absl_flags_lint; then
+    absl_flags_status="FAIL"
+    failed=1
+  fi
+
+  echo ""
+  echo "### Lint summary ($((SECONDS - total_start))s total): Ruff=${ruff_status}, YAPF=${yapf_status}, absl_flags=${absl_flags_status}"
+  if [[ $failed -ne 0 ]]; then
+    echo "ERROR: One or more lint checks failed." >&2
     exit 1
   fi
 }
@@ -110,7 +180,6 @@ while getopts rp:lusiaf OPTION; do
         setup_python
         ;;
     l)
-        echo "### Testing lint"
         run_py_lint_test
         ;;
     p)
