@@ -4,7 +4,6 @@ India WRIS is managed by the National Water Informatics Centre (NWIC), a unit of
 
 ## Datasets
 
-- [Rainfall Dataset](./India_WRIS_Rainfall/)
 - **Ground Water Quality & Surface Water Quality (`IndiaWRISWaterQuality`)**: Migrated to [statvar_imports/india_wris/water_quality/](../../statvar_imports/india_wris/water_quality/).
 
 To learn more about the datasets and WRIS, visit the [WRIS website](https://indiawris.gov.in/wris/#/home).
