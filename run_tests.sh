@@ -84,24 +84,12 @@ function run_yapf_lint {
   echo ""
   echo "#### [2/3] YAPF format ($(yapf --version) | style: google | .yapfignore)"
   local start=$SECONDS
-  local yapf_count_py='import os; from yapf.yapflib import file_resources as fr; '
-  yapf_count_py+='print(len(fr.GetCommandLineFiles(["."], True, fr.GetExcludePatternsForDir(os.getcwd()))))'
-  local yapf_files=""
-  yapf_files=$(python3 -c "$yapf_count_py" 2>/dev/null) || yapf_files=""
   if yapf -r --diff -p --style=google .; then
-    if [[ -n "$yapf_files" ]]; then
-      echo "Checked ${yapf_files} Python files, 0 failed ($((SECONDS - start))s)."
-    else
-      echo "YAPF format check passed ($((SECONDS - start))s)."
-    fi
+    echo "YAPF format check passed ($((SECONDS - start))s)."
     return 0
   fi
-  if [[ -n "$yapf_files" ]]; then
-    echo "Checked ${yapf_files} Python files, formatting errors found ($((SECONDS - start))s)."
-    echo "ERROR: Fix formatting errors by running ./run_tests.sh -f" >&2
-  else
-    echo "YAPF check failed ($((SECONDS - start))s)."
-  fi
+  echo "YAPF format check failed ($((SECONDS - start))s)."
+  echo "ERROR: Fix formatting errors by running ./run_tests.sh -f" >&2
   return 1
 }
 
