@@ -71,7 +71,7 @@ if _SCRIPTS_DIR not in sys.path:
 
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_retry as download_with_retry
+from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_historic_census_url
 from us_census.pep.download_util import is_html_response as _is_html_response
