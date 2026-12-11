@@ -33,6 +33,7 @@ RUN apt-get update && \
       chromium \
       chromium-driver \
       7zip \
+      unzip \
       libeccodes-dev \
       libeccodes-tools && \
     curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
