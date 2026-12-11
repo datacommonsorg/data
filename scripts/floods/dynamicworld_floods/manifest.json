@@ -24,7 +24,6 @@
             ],
             "validation_config_file": "validation_config.json",
             "cron_schedule": "0 8 2 * *",
-            "user_script_timeout": 21600,
             "resource_limits": {
                 "cpu": 8,
                 "memory": 32,

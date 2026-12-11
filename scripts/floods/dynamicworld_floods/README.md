@@ -10,7 +10,7 @@ This custom-script import extracts monthly (`P1M`) flooded area observations (`A
 - **Spatial Coverage**: Global (`-60,-180,84,180`, covering the full Sentinel-2 / Dynamic World V1 latitude envelope including Arctic floods above `75°N`) at S2 Level-13 cell granularity
 - **Statistical Variable**: Canonical `Area_FloodEvent` (`SquareKilometer`, `measurementMethod: DataCommonsAggregate`)
 - **Processing Method**: `dcid:CustomScript` (static `dynamic_world_flood_output.tmcf` directly over the consolidated CSV, without invoking `stat_var_processor.py`)
-- **Refresh Schedule**: Monthly on the 2nd at 08:00 UTC (`0 8 2 * *`), `user_script_timeout: 21600` (6 hours)
+- **Refresh Schedule**: Monthly on the 2nd at 08:00 UTC (`0 8 2 * *`), using the default `ExecutorConfig.user_script_timeout` (`86400` seconds / 24 hours)
 
 ---
 
@@ -58,13 +58,13 @@ The executing user or Cloud Run service account must have Earth Engine API acces
 
 - **Retained 2015–2022 production data**: In Google3 (`DynamicWorld_Floods.textproto`), historical observations for `2015-07` through `2022-10` (`17,112,494` production S2 Level-13 observations) are preserved in a dedicated static historical `table` + `mcf_proto_url` block (`flood-svobs.tmcf` + `/cns/jv-d/home/datcom/v3_mcf/floods/dynamic_world/csv/*.csv`), while the automated `auto2w` Cloud Run table serves `2026+` observations via `src_latest_version_file`.
 - **2022-11 through 2025-12 gap**: `36` of the `38` monthly raster CSVs (`2022-11`..`2025-10`) already exist under `gs://datcom-prod-imports/scripts/floods/raster_csv/` (only `2025-11` and `2025-12` are missing). Backfilling `2022-11`..`2025-12` into the static historical table is tracked with `b/525695626` owners as a separate follow-up so the live CNS historical corpus is not mutated unapproved.
-- **Multi-year carry-forward scaling**: Dropping `stat_var_processor.py` in favor of static `dynamic_world_flood_output.tmcf` removes ~50 min of single-threaded per-row SVP overhead at ~3M rows, and `user_script_timeout` is set to `21600` (6 hours) to accommodate cold multi-month Earth Engine downloads. As automated years (`2026`, `2027`, …) accumulate in `gcs_folder/annual_svobs/`, completed years can be frozen into an immutable static historical `table` block in `DynamicWorld_Floods.textproto` (and removed from `import_cache/DynamicWorld_Floods/annual_svobs/` and `raster_csv/`) to keep monthly runtimes bounded.
+- **Multi-year carry-forward scaling**: Dropping `stat_var_processor.py` in favor of static `dynamic_world_flood_output.tmcf` removes ~50 min of single-threaded per-row SVP overhead at ~3M rows, and the default `ExecutorConfig.user_script_timeout` (`86400` seconds / 24 hours) accommodates cold multi-month Earth Engine downloads. As automated years (`2026`, `2027`, …) accumulate in `gcs_folder/annual_svobs/`, completed years can be frozen into an immutable static historical `table` block in `DynamicWorld_Floods.textproto` (and removed from `import_cache/DynamicWorld_Floods/annual_svobs/` and `raster_csv/`) to keep monthly runtimes bounded.
 
 ---
 
 ## Directory Structure
 
-- `manifest.json`: Import automation specification (`scripts: ["download_script.py"]`, static `dynamic_world_flood_output.tmcf`, `output/dynamic_world_flood_output.csv`, `output/dynamic_world_flood_s2_places.mcf`, retained `source_files`, `user_script_timeout: 21600`, resource limits, and cron schedule `0 8 2 * *`).
+- `manifest.json`: Import automation specification (`scripts: ["download_script.py"]`, static `dynamic_world_flood_output.tmcf`, `output/dynamic_world_flood_output.csv`, `output/dynamic_world_flood_s2_places.mcf`, retained `source_files`, resource limits, and cron schedule `0 8 2 * *`).
 - `dynamic_world_flood_output.tmcf`: Static Template MCF mapping `output/dynamic_world_flood_output.csv` directly to `Area_FloodEvent` (`SquareKilometer`, `measurementMethod: dcs:DataCommonsAggregate`).
 - `download_script.py`: Automated `absl` downloader querying Google Earth Engine directly, building consolidated S2 Level-13 SVObs CSVs (`output/dynamic_world_flood_output.csv`), and writing `output/dynamic_world_flood_s2_places.mcf`.
 - `download_script_test.py`: Unit tests (auto-discovered via `scripts/floods/__init__.py`).
