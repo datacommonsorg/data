@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_SouthAfrica_Budget",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/southafrica_budget_input.csv",
+      "pv_map": "southafrica_budget_pvmap.csv",
+      "config_file": "southafrica_budget_metadata.csv",
+      "output_path": "output/southafrica_budget_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Budget_output_csv",
+        "output_file": "output/southafrica_budget_output.csv",
+        "expected_output_file": "test_data/southafrica_budget_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Budget_output_tmcf",
+        "output_file": "output/southafrica_budget_output.tmcf",
+        "expected_output_file": "test_data/southafrica_budget_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Budget_output_stat_vars",
+        "output_file": "output/southafrica_budget_output_stat_vars.mcf",
+        "expected_output_file": "test_data/southafrica_budget_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+Notes,Year,Year Code,ICD-10 113 Cause List,ICD-10 113 Cause List Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,2021,2021,#Salmonella infections (A01-A02),GR113-001,72,331893745,0.0,0.0,0.0
+,2022,2022,"Certain other intestinal infections (A04,A07-A09)",GR113-003,7380,333287557,2.2,2.2,2.3
+,2023,2023,#Salmonella infections (A01-A02),GR113-001,83,334914895,0.0,0.0,0.0

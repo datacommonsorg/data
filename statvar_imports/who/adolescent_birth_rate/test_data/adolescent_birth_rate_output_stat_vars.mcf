@@ -1,0 +1,18 @@
+Node: dcid:FertilityRate_Person_10To14Years_Female_AsAFractionOf_Count_Person_10To14Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_10To14Years_Female
+age: [10 14 Years]
+gender: dcid:Female
+
+Node: dcid:FertilityRate_Person_15To19Years_Female_AsAFractionOf_Count_Person_15To19Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To19Years_Female
+age: [15 19 Years]
+gender: dcid:Female
+

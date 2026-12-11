@@ -1,0 +1,7 @@
+observationAbout,observationDate,value,variableMeasured,measurementMethod,scalingFactor
+country/USA,2021,72,dcid:Count_MortalityEvent_SalmonellaInfections,,
+country/USA,2021,0,dcid:Count_MortalityEvent_SalmonellaInfections_AsAFractionOf_Count_Person,CrudeRate,100000
+country/USA,2022,7380,dcid:Count_MortalityEvent_CertainOtherIntestinalInfections,,
+country/USA,2022,2.2,dcid:Count_MortalityEvent_CertainOtherIntestinalInfections_AsAFractionOf_Count_Person,CrudeRate,100000
+country/USA,2023,83,dcid:Count_MortalityEvent_SalmonellaInfections,,
+country/USA,2023,0,dcid:Count_MortalityEvent_SalmonellaInfections_AsAFractionOf_Count_Person,CrudeRate,100000

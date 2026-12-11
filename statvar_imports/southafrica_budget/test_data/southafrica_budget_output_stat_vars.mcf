@@ -1,0 +1,403 @@
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_ChiefFinancialOfficerService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Chief Financial Officer Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:ChiefFinancialOfficerService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_CorporateService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Corporate Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:CorporateService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_EconomicDevelopmentAndAgency
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Economic Development And Agency"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:EconomicDevelopmentAndAgency
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_EconomicDevelopmentAndPlanningSector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Economic Development And Planning Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_ExecutiveSupportService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Executive Support Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:ExecutiveSupportService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_HealthServiceOrPublicSafetyAndEmergencyService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Health Service & Public Safety And Emergency Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_HumanSettlementAndHousingSector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Human Settlement And Housing Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:HumanSettlementAndHousingSector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_InfrastructureService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Infrastructure Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:InfrastructureService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_MunicipalManagerService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Municipal Manager Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:MunicipalManagerService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalNationalProvincialDistrict_MunicipalService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital National Provincial District, Municipal Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
+economicSector: dcid:MunicipalService
+
+Node: dcid:Expenditure_EconomicActivity_ChiefFinancialOfficerService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Chief Financial Officer Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ChiefFinancialOfficerService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_CorporateService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Corporate Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndAgency_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Agency, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndAgency
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndPlanningSector_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Planning Sector, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_ExecutiveSupportService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Executive Support Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ExecutiveSupportService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Health Service & Public Safety And Emergency Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_HumanSettlementAndHousingSector_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Human Settlement And Housing Sector, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_InfrastructureService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Infrastructure Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:InfrastructureService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_MunicipalManagerService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Municipal Manager Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalManagerService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_MunicipalService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Municipal Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Revenue_EconomicActivity_ChiefFinancialOfficerService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Chief Financial Officer Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ChiefFinancialOfficerService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_ChiefFinancialOfficerService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Chief Financial Officer Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ChiefFinancialOfficerService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_CorporateService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Corporate Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_CorporateService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Corporate Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndAgency_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Development And Agency, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndAgency
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndAgency_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Development And Agency, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndAgency
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Development And Planning Sector, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Development And Planning Sector, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_ExecutiveSupportService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Executive Support Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ExecutiveSupportService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_ExecutiveSupportService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Executive Support Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ExecutiveSupportService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Health Service & Public Safety And Emergency Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Health Service & Public Safety And Emergency Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_InfrastructureService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Infrastructure Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:InfrastructureService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_InfrastructureService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Infrastructure Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:InfrastructureService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_MunicipalManagerService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Municipal Manager Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalManagerService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_MunicipalManagerService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Municipal Manager Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalManagerService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_MunicipalService_ExternalInvestment_Interest
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Municipal Service, External Investment, Interest"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalService
+investmentSource: dcid:ExternalInvestment
+revenueSource: dcid:Interest
+
+Node: dcid:Revenue_EconomicActivity_MunicipalService_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Municipal Service, Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalService
+revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_PropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:PropertyRate
+

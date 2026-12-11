@@ -1,0 +1,8 @@
+Node: E:mortality_underlying_cause_output->E0
+observationAbout: C:mortality_underlying_cause_output->observationAbout
+observationDate: C:mortality_underlying_cause_output->observationDate
+value: C:mortality_underlying_cause_output->value
+variableMeasured: C:mortality_underlying_cause_output->variableMeasured
+measurementMethod: C:mortality_underlying_cause_output->measurementMethod
+scalingFactor: C:mortality_underlying_cause_output->scalingFactor
+typeOf: dcs:StatVarObservation

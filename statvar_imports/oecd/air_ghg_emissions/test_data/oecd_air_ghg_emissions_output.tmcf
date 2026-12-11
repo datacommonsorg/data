@@ -1,0 +1,7 @@
+Node: E:oecd_air_ghg_emissions_output->E0
+observationAbout: C:oecd_air_ghg_emissions_output->observationAbout
+observationDate: C:oecd_air_ghg_emissions_output->observationDate
+value: C:oecd_air_ghg_emissions_output->value
+variableMeasured: C:oecd_air_ghg_emissions_output->variableMeasured
+unit: C:oecd_air_ghg_emissions_output->unit
+typeOf: dcs:StatVarObservation

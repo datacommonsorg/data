@@ -1,0 +1,7 @@
+Node: E:oecd_regional_education_output->E0
+observationAbout: C:oecd_regional_education_output->observationAbout
+observationDate: C:oecd_regional_education_output->observationDate
+variableMeasured: C:oecd_regional_education_output->variableMeasured
+value: C:oecd_regional_education_output->value
+unit: Percent
+typeOf: dcs:StatVarObservation
