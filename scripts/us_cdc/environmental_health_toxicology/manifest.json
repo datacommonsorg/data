@@ -167,6 +167,49 @@
             ],
             "cron_schedule": "30 3 * * 3",
             "_comment": "Schedule: Weekly on Wednesday at 03:30 UTC"
+        },
+        {
+            "import_name": "CDCPM25",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://data.cdc.gov/Environmental-Health-Toxicology/Daily-County-Level-PM2-5-Concentrations-2001-2022/53mz-4zqd/about_data",
+            "provenance_description": "Environmental Health Toxicology",
+            "scripts": [
+                "download_files.py --config_file=import_configs.json CDCPM25",
+                "parse_air_quality.py --config_file=import_configs.json CDCPM25"
+            ],
+            "source_files": [
+                "input_files/*",
+                "import_configs.json",
+                "validation_config_cdcpm25.json"
+            ],
+            "resource_limits": {
+                "cpu": 32,
+                "memory": 512,
+                "disk": 500
+            },
+            "validation_config_file": "validation_config_cdcpm25.json",
+            "import_inputs": [
+                {
+                    "template_mcf": "CDCPM25.tmcf",
+                    "cleaned_csv": "output/CDCPM25_0.csv"
+                },
+                {
+                    "template_mcf": "CDCPM25.tmcf",
+                    "cleaned_csv": "output/CDCPM25_1.csv"
+                },
+                {
+                    "template_mcf": "CDCPM25.tmcf",
+                    "cleaned_csv": "output/CDCPM25_2.csv"
+                },
+                {
+                    "template_mcf": "CDCPM25.tmcf",
+                    "cleaned_csv": "output/CDCPM25_3.csv"
+                }
+            ],
+            "cron_schedule": "30 5 * * 0",
+            "_comment": "Schedule: Weekly on Sunday at 05:30 UTC"
         }
     ]
 }
