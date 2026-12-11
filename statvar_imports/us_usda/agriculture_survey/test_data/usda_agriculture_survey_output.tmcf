@@ -1,0 +1,8 @@
+Node: E:usda_agriculture_survey_output->E0
+observationAbout: C:usda_agriculture_survey_output->observationAbout
+observationDate: C:usda_agriculture_survey_output->observationDate
+variableMeasured: C:usda_agriculture_survey_output->variableMeasured
+value: C:usda_agriculture_survey_output->value
+unit: C:usda_agriculture_survey_output->unit
+observationPeriod: C:usda_agriculture_survey_output->observationPeriod
+typeOf: dcs:StatVarObservation

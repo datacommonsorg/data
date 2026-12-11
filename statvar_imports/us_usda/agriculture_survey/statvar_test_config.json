@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_USDA_AgricultureSurvey",
+    "statvar_processor_args": {
+      "pv_map": "usda_agriculture_survey_pvmap.csv",
+      "config_file": "usda_agriculture_survey_metadata.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/usda_agriculture_survey_input.csv",
+      "output_path": "output/usda_agriculture_survey_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "USDA_AgricultureSurvey_output_csv",
+        "output_file": "output/usda_agriculture_survey_output.csv",
+        "expected_output_file": "test_data/usda_agriculture_survey_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "USDA_AgricultureSurvey_output_tmcf",
+        "output_file": "output/usda_agriculture_survey_output.tmcf",
+        "expected_output_file": "test_data/usda_agriculture_survey_output.tmcf"
+      },
+      {
+        "output_name": "USDA_AgricultureSurvey_output_stat_vars",
+        "output_file": "output/usda_agriculture_survey_output_stat_vars.mcf",
+        "expected_output_file": "test_data/usda_agriculture_survey_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
