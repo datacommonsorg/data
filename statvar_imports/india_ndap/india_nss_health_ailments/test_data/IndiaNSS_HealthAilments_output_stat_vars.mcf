@@ -1,0 +1,24 @@
+Node: dcid:Count_MedicalConditionIncident_0To4Years_Female_ConditionBloodDisease_Rural_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 0 - 4 Years, Female, Blood Disease, Rural (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [0 4 Years]
+gender: dcid:Female
+medicalCondition: dcid:BloodDisease
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MedicalConditionIncident_15To29Years_Male_ConditionInfection_Urban_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 15 - 29 Years, Male, Infection, Urban (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [15 29 Years]
+gender: dcid:Male
+medicalCondition: dcid:Infection
+placeOfResidenceClassification: dcid:Urban
+

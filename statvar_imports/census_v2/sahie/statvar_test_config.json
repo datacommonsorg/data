@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_CensusSAHIE",
+    "statvar_processor_args": {
+      "input_data": "test_data/census_sahie_input.csv",
+      "pv_map": "census_sahie_pv_map.csv",
+      "config_file": "census_sahie_metadata.csv",
+      "output_path": "output/census_sahie_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CensusSAHIE_output_csv",
+        "output_file": "output/census_sahie_output.csv",
+        "expected_output_file": "test_data/census_sahie_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CensusSAHIE_output_tmcf",
+        "output_file": "output/census_sahie_output.tmcf",
+        "expected_output_file": "test_data/census_sahie_output.tmcf"
+      },
+      {
+        "output_name": "CensusSAHIE_output_stat_vars",
+        "output_file": "output/census_sahie_output_stat_vars.mcf",
+        "expected_output_file": "test_data/census_sahie_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+

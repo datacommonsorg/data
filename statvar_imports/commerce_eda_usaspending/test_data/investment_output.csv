@@ -1,0 +1,4 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod
+geoId/02,2024,dcid:Amount_Investment_DistressedAreaRecompetePilotProgram,303408,USDollar,dcs:DataCommonsAggregate
+geoId/02,2012,dcid:Amount_Investment_EconomicAdjustmentAssistance,2133425,USDollar,dcs:DataCommonsAggregate
+geoId/02,2014,dcid:Amount_Investment_EconomicAdjustmentAssistance,324000,USDollar,dcs:DataCommonsAggregate

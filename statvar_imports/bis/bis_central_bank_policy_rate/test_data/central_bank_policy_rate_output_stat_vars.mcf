@@ -1,0 +1,16 @@
+Node: dcid:Daily_InterestRate_FinancialInstrument_CountryCentralBankPolicyRate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:FinancialInstrument
+measuredProperty: dcid:interestRate
+measurementQualifier: dcid:Daily
+statType: dcid:measuredValue
+instrumentType: dcid:CountryCentralBankPolicyRate
+
+Node: dcid:Monthly_InterestRate_FinancialInstrument_CountryCentralBankPolicyRate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:FinancialInstrument
+measuredProperty: dcid:interestRate
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+instrumentType: dcid:CountryCentralBankPolicyRate
+

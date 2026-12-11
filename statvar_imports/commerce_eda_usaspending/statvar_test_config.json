@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_Commerce_EDA_USAspending",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/investment_input.csv",
+      "pv_map": "investment_pvmap.csv",
+      "config_file": "investment_metadata.csv",
+      "output_path": "output/investment_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Commerce_EDA_USAspending_output_csv",
+        "output_file": "output/investment_output.csv",
+        "expected_output_file": "test_data/investment_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Commerce_EDA_USAspending_output_tmcf",
+        "output_file": "output/investment_output.tmcf",
+        "expected_output_file": "test_data/investment_output.tmcf"
+      },
+      {
+        "output_name": "Commerce_EDA_USAspending_output_stat_vars",
+        "output_file": "output/investment_output_stat_vars.mcf",
+        "expected_output_file": "test_data/investment_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

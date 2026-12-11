@@ -1,0 +1,6 @@
+Node: dcid:Count_CriminalActivities__No_matching_pre-existing_StatVars_in_sample
+typeOf: dcid:StatisticalVariable
+populationType: dcid:CriminalActivities
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+

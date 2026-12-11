@@ -1,0 +1,816 @@
+Node: dcid:Count_CollegeOrUniversity__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:CollegeOrUniversity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Perguruan Tinggi di Bawah Kementerian Riset, Teknologi dan Pendidikan Tinggi - Negeri@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_CollegeOrUniversity__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:CollegeOrUniversity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Perguruan Tinggi di Bawah Kementerian Riset, Teknologi dan Pendidikan Tinggi - Negeri + Swasta@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_CollegeOrUniversity__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:CollegeOrUniversity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Perguruan Tinggi di Bawah Kementerian Riset, Teknologi dan Pendidikan Tinggi - Swasta@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMA (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MA (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MI (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MTs (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMP (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SD (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMK (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMA (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MA (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MI (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MTs (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMP (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SD (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned Raudatul Athfal schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah Raudatul Athfal@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:RaudatulAthfal
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of local government owned or privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMK (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMA (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MA (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MI (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah MTs (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMP (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SD (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Sekolah SMK (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Mahasiswa di Bawah Kementerian Riset, Teknologi dan Pendidikan Tinggi - Negeri@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMA (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MA (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MI (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MTs (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMP (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SD (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMK (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Mahasiswa di Bawah Kementerian Riset, Teknologi dan Pendidikan Tinggi - Negeri + Swasta@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMA (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MA (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MI (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MTs (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMP (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SD (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned Raudatul Athfal schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid Raudatul Athfal@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:RaudatulAthfal
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in local government owned or privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMK (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Mahasiswa di Bawah Kementerian Riset, Teknologi dan Pendidikan Tinggi - Swasta@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMA (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MA (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MI (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid MTs (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMP (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SD (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of students in privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Murid SMK (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Pendidik di Bawah Kemenristekdikti - Negara@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMA (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MA (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MI (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MTs (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMP (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SD (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMK (Negeri)@id"
+establishmentOwnership: dcid:LocalGovernmentOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Pendidik di Bawah Kementerian Riset, Teknologi, dan Pendidikan Tinggi - Negeri + Swasta@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMA (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MA (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MI (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MTs (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMP (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SD (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned Raudatul Athfal schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru Raudatul Athfal@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:RaudatulAthfal
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in local government owned or privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMK (Negeri+Swasta)@id"
+establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Pendidik di Bawah Kemenristekdikti - Swasta@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned high schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMA (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:HighSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned Madrasah Aliyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MA (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahAliyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MI (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahIbtidaiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru MTs (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MadrasahTsanawiyah
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned middle schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMP (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:MiddleSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned primary schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SD (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:PrimarySchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+
+Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers in privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Jumlah Guru SMK (Swasta)@id"
+establishmentOwnership: dcid:PrivatelyOwned
+schoolGradeLevel: dcid:VocationalSchool
+schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+

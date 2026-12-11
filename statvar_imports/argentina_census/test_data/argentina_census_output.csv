@@ -1,0 +1,4 @@
+observationDate,observationAbout,variableMeasured,value,unit,scalingFactor
+2005,dcid:country/ARG,dcid:Count_MortalityEvent_0Years_AsAFractionOf_Count_BirthEvent_LiveBirth,13.3,,1000
+2007,dcid:country/ARG,dcid:Count_MortalityEvent_0Years_AsAFractionOf_Count_BirthEvent_LiveBirth,13.3,,1000
+2006,dcid:wikidataId/Q1486,dcid:Count_MortalityEvent_0Years_AsAFractionOf_Count_BirthEvent_LiveBirth,8.3,,1000

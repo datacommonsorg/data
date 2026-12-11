@@ -1,0 +1,27 @@
+Node: dcid:Mean_WagesMonthly_Worker_Rural_Female
+typeOf: dcs:StatisticalVariable
+name: "Mean Wages Monthly: Female, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesMonthly_Worker_Rural_Male
+typeOf: dcs:StatisticalVariable
+name: "Mean Wages Monthly: Male, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesMonthly_Worker_Urban_Male
+typeOf: dcs:StatisticalVariable
+name: "Mean Wages Monthly: Male, Urban"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+

@@ -1,0 +1,3 @@
+srcStateName,TRU,GENDER,Broad ailment category,Age group,Ailments reported for each Broad ailment category per 100000 persons during last 15 days by different age groups,Estimated number of ailments under broad ailment category,Sample number of ailments under broad ailment category,srcYear,futureYear,YearCode,Year
+Jammu and Kashmir,Rural,Female,Blood diseases,0-4,0.0,0.0,0.0,2017,2018,2017,"Agriculture Year (Jul - Jun), 2017"
+Himachal Pradesh,Urban,Male,Infection,15-29,3120.0,142.0,26.0,2017,2018,2017,"Agriculture Year (Jul - Jun), 2017"

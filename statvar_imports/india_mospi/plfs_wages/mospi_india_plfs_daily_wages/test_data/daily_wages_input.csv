@@ -1,32 +1,6 @@
 year_type,year,frequency,indicator,state,gender,sector,quarter,month,value,unit
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,rural,Apr-Jun,,281.9,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,urban,Jul-Sep,,313.7,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,rural + urban,Oct-Dec,,273.9,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,female,rural,Jan-Mar,,175.3,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,female,urban,Apr-Jun,,200.8,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,female,rural + urban,Jul-Sep,,169.1,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,person,rural,Oct-Dec,,242.5,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,person,urban,Jan-Mar,,306.8,₹
-Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,person,rural + urban,Apr-Jun,,270.8,₹
-Agriculture Year,2022-23,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Andhra Pradesh,person,rural + urban,APR-JUN,,494.1,₹
-Agriculture Year,2022-23,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Andhra Pradesh,person,rural + urban,JUL-SEP,,463.5,₹
-Agriculture Year,2022-23,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Andhra Pradesh,person,rural + urban,OCT-DEC,,446.5,₹
-Agriculture Year,2022-23,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Andhra Pradesh,person,rural + urban,JAN-MAR,,453.6,₹
-Agriculture Year,2023-24,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Karnataka,person,rural + urban,apr-jun,,446.6,₹
-Agriculture Year,2023-24,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Karnataka,person,rural + urban,jul-sep,,438.7,₹
-Agriculture Year,2023-24,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Karnataka,person,rural + urban,oct-dec,,470.4,₹
-Agriculture Year,2023-24,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Karnataka,person,rural + urban,jan-mar,,461.2,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,rural,,,435.49,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,urban,,,552.08,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,rural + urban,,,455.4,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,female,rural,,,305.4,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,female,urban,,,363.22,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,female,rural + urban,,,315.17,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,person,rural,,,433.04,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,person,urban,,,548.57,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,person,rural + urban,,,452.77,₹
-Calendar Year,2022,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Delhi,person,urban,,,536.31,₹
-Calendar Year,2023,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Maharashtra,male,rural + urban,,,397.13,₹
-Calendar Year,2024,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Tamil Nadu,female,rural + urban,,,303.01,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Uttar Pradesh,person,rural + urban,,,434.2,₹
-Calendar Year,2025,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,West Bengal,person,rural + urban,,,373.92,₹
+Agriculture Year,2023-24,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Chandigarh,male,rural,Jul-Sep,,,₹
+Agriculture Year,2023-24,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Chandigarh,male,rural,Oct-Dec,,,₹
+Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,rural,Jul-Sep,,252.6,₹
+Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,All India,male,rural,Oct-Dec,,264.9,₹
+Agriculture Year,2017-18,Annually,Average wage earnings (Rs. 0.00) per day from casual labour work other than public works,Andaman & Nicobar Islands,female,urban,Jan-Mar,,0.0,₹

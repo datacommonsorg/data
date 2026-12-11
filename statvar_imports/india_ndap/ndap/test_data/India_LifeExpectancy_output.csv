@@ -1,0 +1,4 @@
+observationAbout,observationDate,value,variableMeasured,unit,observationPeriod
+wikidataId/Q1177,1997,65.2,dcid:LifeExpectancy_Person_Female,Year,P4Y
+wikidataId/Q1177,1998,64.8,dcid:LifeExpectancy_Person_Male,Year,P4Y
+wikidataId/Q1177,1999,67.7,dcid:LifeExpectancy_Person_Female,Year,P4Y
