@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_active_coverage_and_boundary",
+      "description": "Verify active 2018+ non-race input0 StatVar count, absence of Count_Person denominators and bridged-race StatVars, 2018 start boundary, and 3-year rolling MaxDate freshness.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(DISTINCT StatVar) AS total_svs, COALESCE(SUM(CASE WHEN StatVar LIKE 'Count_Person%' THEN 1 ELSE 0 END), 0) AS person_denom_svs, COALESCE(SUM(CASE WHEN regexp_matches(StatVar, '^(dc/|.*(CDC_|AmericanIndian|AsianOrPacificIslander|BlackOrAfricanAmerican|White))') THEN 1 ELSE 0 END), 0) AS race_svs, COALESCE(MIN(CAST(MinDate AS INTEGER)), 0) AS min_start_year, COALESCE(MAX(CAST(MaxDate AS INTEGER)), 0) AS max_end_year FROM stats",
+        "condition": "total_svs >= 450 AND person_denom_svs = 0 AND race_svs = 0 AND min_start_year = 2018 AND max_end_year BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE)"
+      }
+    },
+    {
+      "rule_id": "check_headline_statvars_freshness",
+      "description": "Verify all 11 headline and landing-page mortality StatVars are present, start at 2018 (allowing 2018-2020 start for Count_Death_SpecialCases due to pre-COVID suppression), and fall within the 3-year rolling freshness window.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(DISTINCT StatVar) AS matched_svs, COALESCE(MIN(CAST(MinDate AS INTEGER)), 0) AS earliest_start_year, COALESCE(MAX(CASE WHEN StatVar <> 'Count_Death_SpecialCases' THEN CAST(MinDate AS INTEGER) ELSE 2018 END), 0) AS max_non_special_start_year, COALESCE(MIN(CASE WHEN StatVar = 'Count_Death_SpecialCases' THEN CAST(MinDate AS INTEGER) ELSE NULL END), 0) AS special_cases_start_year, COALESCE(MIN(CAST(MaxDate AS INTEGER)), 0) AS min_end_year, COALESCE(MAX(CAST(MaxDate AS INTEGER)), 0) AS max_end_year FROM stats WHERE StatVar IN ('Count_Death', 'Count_Death_Male', 'Count_Death_Female', 'Count_Death_85Years_Neoplasms', 'Count_Death_Neoplasms', 'Count_Death_DiseasesOfTheCirculatorySystem', 'Count_Death_DiseasesOfTheNervousSystem', 'Count_Death_DiseasesOfTheRespiratorySystem', 'Count_Death_ExternalCauses', 'Count_Death_AbnormalNotClassfied', 'Count_Death_SpecialCases')",
+        "condition": "matched_svs = 11 AND earliest_start_year = 2018 AND max_non_special_start_year = 2018 AND special_cases_start_year BETWEEN 2018 AND 2020 AND min_end_year BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE) AND max_end_year BETWEEN (EXTRACT(YEAR FROM CURRENT_DATE) - 3) AND EXTRACT(YEAR FROM CURRENT_DATE)"
+      }
+    },
+    {
+      "rule_id": "check_headline_county_coverage",
+      "description": "Verify county-level place coverage (>= 2500 counties) for headline Count_Death, Count_Death_Neoplasms, and Count_Death_DiseasesOfTheCirculatorySystem.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(DISTINCT StatVar) AS matched_svs, COALESCE(MIN(NumPlaces), 0) AS min_places FROM stats WHERE StatVar IN ('Count_Death', 'Count_Death_Neoplasms', 'Count_Death_DiseasesOfTheCirculatorySystem')",
+        "condition": "matched_svs = 3 AND min_places >= 2500"
+      }
+    }
+  ]
+}

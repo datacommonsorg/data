@@ -1,0 +1,39 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "CDCMortality",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://wonder.cdc.gov/ucd-icd10-expanded.html",
+            "provenance_description": "County-level mortality death counts by ICD-10 chapter, ten-year age group, and sex across all US counties from CDC WONDER.",
+            "scripts": [
+                "download.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=cdc_mortality_pvmap.csv --config_file=cdc_mortality_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --statvar_dcid_remap_csv=statvar_dcid_remap.csv --output_path=output/cdc_mortality --output_counters=counters/cdc_mortality_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/cdc_mortality.tmcf",
+                    "cleaned_csv": "output/cdc_mortality.csv",
+                    "node_mcf": "output/*.mcf"
+                }
+            ],
+            "source_files": [
+                "input_files/*.csv",
+                "cdc_mortality_pvmap.csv",
+                "cdc_mortality_metadata.csv",
+                "statvar_dcid_remap.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "cron_schedule": "0 6 * * 6",
+            "validation_config_file": "validation_config.json",
+            "user_script_timeout": 14400,
+            "resource_limits": {
+                "cpu": 8,
+                "memory": 64,
+                "disk": 100
+            }
+        }
+    ]
+}

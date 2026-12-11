@@ -1,0 +1,45 @@
+#key,property-1,value-1,property-2,value-2
+County Code,#Format,CountyCode1={Number:0>5},observationAbout,geoId/{CountyCode1}
+Year Code,observationDate,{Number},observationPeriod,P1Y
+Deaths,populationType,MortalityEvent,value,{Number}
+Population,#ignore,excluded denominator column,value,{Data}
+Crude Rate,#ignore,excluded rate column,value,{Data}
+Crude Rate Lower 95% Confidence Interval,#ignore,excluded rate ci lower column,value,{Data}
+Crude Rate Upper 95% Confidence Interval,#ignore,excluded rate ci upper column,value,{Data}
+Notes:Total,#ignore,summary total row,,
+ICD Chapter Code:A00-B99,causeOfDeath,ICD10/A00-B99,,
+ICD Chapter Code:C00-D48,causeOfDeath,ICD10/C00-D48,,
+ICD Chapter Code:D50-D89,causeOfDeath,ICD10/D50-D89,,
+ICD Chapter Code:E00-E88,causeOfDeath,ICD10/E00-E88,,
+ICD Chapter Code:F01-F99,causeOfDeath,ICD10/F01-F99,,
+ICD Chapter Code:G00-G98,causeOfDeath,ICD10/G00-G98,,
+ICD Chapter Code:H00-H57,#ignore,no existing statvars in stat_vars.mcf,,
+ICD Chapter Code:H60-H93,#ignore,no existing statvars in stat_vars.mcf,,
+ICD Chapter Code:I00-I99,causeOfDeath,ICD10/I00-I99,,
+ICD Chapter Code:J00-J98,causeOfDeath,ICD10/J00-J98,,
+ICD Chapter Code:K00-K92,causeOfDeath,ICD10/K00-K92,,
+ICD Chapter Code:L00-L98,causeOfDeath,ICD10/L00-L98,,
+ICD Chapter Code:M00-M99,causeOfDeath,ICD10/M00-M99,,
+ICD Chapter Code:N00-N98,causeOfDeath,ICD10/N00-N98,,
+ICD Chapter Code:O00-O99,causeOfDeath,ICD10/O00-O99,,
+ICD Chapter Code:P00-P96,causeOfDeath,ICD10/P00-P96,,
+ICD Chapter Code:Q00-Q99,causeOfDeath,ICD10/Q00-Q99,,
+ICD Chapter Code:R00-R99,causeOfDeath,ICD10/R00-R99,,
+ICD Chapter Code:U00-U99,causeOfDeath,ICD10/U00-U99,,
+ICD Chapter Code:V01-Y89,causeOfDeath,ICD10/V01-Y89,,
+Ten-Year Age Groups:< 1 year,age,YearsUpto1,,
+Ten-Year Age Groups:1-4 years,age,Years1To4,,
+Ten-Year Age Groups:5-14 years,age,Years5To14,,
+Ten-Year Age Groups:15-24 years,age,Years15To24,,
+Ten-Year Age Groups:25-34 years,age,Years25To34,,
+Ten-Year Age Groups:35-44 years,age,Years35To44,,
+Ten-Year Age Groups:45-54 years,age,Years45To54,,
+Ten-Year Age Groups:55-64 years,age,Years55To64,,
+Ten-Year Age Groups:65-74 years,age,Years65To74,,
+Ten-Year Age Groups:75-84 years,age,Years75To84,,
+Ten-Year Age Groups:85+ years,age,Years85,,
+Ten-Year Age Groups:Not Stated,age,USC_AgeNotStated,,
+Sex:Female,gender,Female,,
+Sex:Male,gender,Male,,
+Gender:Female,gender,Female,,
+Gender:Male,gender,Male,,
