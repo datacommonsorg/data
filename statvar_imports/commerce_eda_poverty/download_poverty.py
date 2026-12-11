@@ -30,13 +30,21 @@ import os
 import shutil
 import tempfile
 import time
+from xml.etree import ElementTree as ET
 import zipfile
+import zlib
 
 from absl import app
 from absl import flags
 from absl import logging
 import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
 import requests
+
+try:
+    from lxml import etree as lxml_etree
+except ImportError:
+    lxml_etree = None
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -57,6 +65,16 @@ HTTP_HEADERS = {
     "User-Agent": "DataCommons-Import/1.0 (+https://datacommons.org)",
     "Accept": "*/*",
 }
+
+XLSX_PARSE_ERRORS = (
+    zipfile.BadZipFile,
+    KeyError,
+    InvalidFileException,
+    ET.ParseError,
+    zlib.error,
+) + ((lxml_etree.XMLSyntaxError,) if lxml_etree is not None else ())
+
+_FAILOVER_ERRORS = (RuntimeError, ValueError, OSError) + XLSX_PARSE_ERRORS
 
 FLAGS = flags.FLAGS
 
@@ -285,10 +303,17 @@ def extract_sheet_to_csv(
     target_sheet_name="Underlying_Data",
 ):
     """Extracts the underlying data worksheet from Excel workbook to a raw CSV."""
-    if isinstance(excel_source, bytes):
-        wb = openpyxl.load_workbook(io.BytesIO(excel_source), data_only=True)
-    else:
-        wb = openpyxl.load_workbook(excel_source, data_only=True)
+    source_desc = ("in-memory bytes"
+                   if isinstance(excel_source, bytes) else str(excel_source))
+    try:
+        if isinstance(excel_source, bytes):
+            wb = openpyxl.load_workbook(io.BytesIO(excel_source),
+                                        data_only=True)
+        else:
+            wb = openpyxl.load_workbook(excel_source, data_only=True)
+    except XLSX_PARSE_ERRORS as e:
+        raise ValueError(
+            f"Invalid or corrupted XLSX workbook ({source_desc}): {e}") from e
 
     try:
         sheet_names = wb.sheetnames
@@ -302,7 +327,9 @@ def extract_sheet_to_csv(
                     selected_sheet = name
                     break
             if not selected_sheet:
-                selected_sheet = sheet_names[0]
+                raise ValueError(
+                    f"Expected worksheet '{target_sheet_name}' not found in "
+                    f"{source_desc}; available sheets: {sheet_names}")
             logging.warning(
                 "Worksheet '%s' not found in %s; falling back to '%s'.",
                 target_sheet_name,
@@ -339,6 +366,10 @@ def extract_sheet_to_csv(
 
             os.replace(tmp_path, csv_output_path)
             tmp_path = None
+        except XLSX_PARSE_ERRORS as e:
+            raise ValueError(
+                f"Failed to parse worksheet '{selected_sheet}' from "
+                f"{source_desc}: {e}") from e
         finally:
             if tmp_path and os.path.exists(tmp_path):
                 try:
@@ -452,7 +483,7 @@ def download_poverty_dataset(
                     url,
                 )
                 break
-            except (RuntimeError, ValueError, OSError, zipfile.BadZipFile) as e:
+            except _FAILOVER_ERRORS as e:
                 last_err = e
                 logging.warning("Failed to download or process from %s: %s",
                                 url, e)
