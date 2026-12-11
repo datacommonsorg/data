@@ -1,0 +1,37 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_deleted_entity_count",
+            "description": "Ensures no emitted S2CellLevel13 place nodes are silently deleted across refreshes.",
+            "validator": "DELETED_ENTITY_COUNT",
+            "params": {
+                "threshold": 0
+            }
+        },
+        {
+            "rule_id": "check_golden_s2_places",
+            "description": "Verifies sample emitted S2CellLevel13 place nodes and Level-10 parent links remain present in output/dynamic_world_flood_s2_places.mcf.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_s2_places.mcf",
+                "input_files": "../../../../output/dynamic_world_flood_s2_places.mcf"
+            }
+        },
+        {
+            "rule_id": "check_max_date_consistent",
+            "description": "Checks that MaxDate is consistent across statistical variables.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_flood_data_freshness",
+            "description": "Ensures flood observations are fresh within 2 calendar months of the current date (YYYY-MM).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "SUBSTR(CAST(MaxDate AS VARCHAR), 1, 7) >= strftime(CURRENT_DATE - INTERVAL '2 months', '%Y-%m')"
+            }
+        }
+    ]
+}
