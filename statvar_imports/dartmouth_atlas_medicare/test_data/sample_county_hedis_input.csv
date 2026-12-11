@@ -1,0 +1,9 @@
+geo_code,geo_label,population,year,race,cohort,eventname
+6083,COUNTY,3162,2019,Overall,Ambulatory care,ptbjune_amcare2
+6083,COUNTY,120,2019,Black,Ambulatory care,ptbjune_amcare2
+6083,COUNTY,3042,2019,Non-Black,Ambulatory care,ptbjune_amcare2
+6083,COUNTY,450,2019,Black,Diabetic Events,diab_hgb
+6083,COUNTY,2700,2019,Non-Black,Diabetic Events,diab_hgb
+6083,COUNTY,999,2019,Overall,Diabetic Events,diab_hgb
+6083,COUNTY,250,2019,Black,Preventive,mammogram
+99999,NATIONAL,20000000,2019,Overall,Ambulatory care,ptbjune_amcare2

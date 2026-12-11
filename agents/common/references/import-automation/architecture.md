@@ -153,7 +153,7 @@ to discover a missing run.
 
 | Implementation question | Read on demand |
 |---|---|
-| How is a manifest schedule turned into a Scheduler request? | `import-automation/executor/app/executor/scheduler_job_manager.py` and `cloud_scheduler.py` |
+| How is a manifest schedule turned into an automated workflow? | `import-automation/workflow/build_manifest_catalog.py` and `import_automation_workflow.py` |
 | How are ET Workflow arguments constructed? | `import-automation/executor/app/executor/cloud_batch.py` |
 | How does the shared Workflow create Batch or invoke accepted-output handling? | `<IMPORT_REPO>/pipeline/workflow/import-automation-workflow.yaml` |
 | What happens inside the ET container? | `import-automation/executor/main.py` and `import-automation/executor/app/executor/import_executor.py` |

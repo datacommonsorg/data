@@ -1,0 +1,73 @@
+Node: E:feedingamerica_mapmealgap->E0
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Person_FoodInsecure
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E1
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_EligibleForAllFederalBenefits
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Person_FoodInsecure_EligibleForAllFederalBenefits
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E2
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_EligibleForSomeFederalBenefits
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Person_FoodInsecure_EligibleForSomeFederalBenefits
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E3
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_IneligibleForFederalBenefits
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Person_FoodInsecure_IneligibleForFederalBenefits
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E4
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Child_FoodInsecure
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E5
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure_EligibleForManyChildNutritionBenefits
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Child_FoodInsecure_EligibleForManyChildNutritionBenefits
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E6
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure_IneligibleForChildNutritionBenefits
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Count_Child_FoodInsecure_IneligibleForChildNutritionBenefits
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E7
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Mean_MealCost_Person_FoodSecure
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Mean_MealCost_Person_FoodSecure
+unit: dcs:USDollar
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_mapmealgap->E8
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Annual_FoodBudgetShortfall
+observationAbout: C:feedingamerica_mapmealgap->dcid
+observationDate: C:feedingamerica_mapmealgap->observationDate
+value: C:feedingamerica_mapmealgap->Annual_FoodBudgetShortfall
+unit: dcs:USDollar
+measurementMethod: dcs:FeedingAmerica_Estimate

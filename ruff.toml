@@ -33,8 +33,8 @@ extend-exclude = [
 # import-automation/workflow/ is still built and tested on Python 3.11:
 #   - import-automation/workflow/cloudbuild.yaml builds the manifest catalog
 #     and py_compile's the workflow/DAG files on python:3.11-slim.
-#   - import-automation/cloudbuild.yaml runs import_automation_e2e.py and the
-#     DAG E2E test on Python 3.11 images.
+#   - import-automation/cloudbuild.yaml runs the DAG E2E test on a Python 3.11
+#     image.
 # The Airflow DAGs here may also run on Cloud Composer, whose Python version
 # is managed outside this repo.
 # Keeping this at py311 makes Ruff flag 3.12-only syntax in these files.

@@ -82,8 +82,9 @@ are applied through `config_override` when used as per-import overrides.
   defines the required root and specification identity/provenance fields.
 - [Import execution](../../../../import-automation/executor/app/executor/import_executor.py)
   consumes scripts, import inputs, source files, and validation overrides.
-- [Scheduler job management](../../../../import-automation/executor/app/executor/scheduler_job_manager.py)
-  consumes cron schedules, timeout overrides, and resource limits.
+- [Import workflow](../../../../import-automation/workflow/import_automation_workflow.py)
+  and [manifest catalog builder](../../../../import-automation/workflow/build_manifest_catalog.py)
+  consume cron schedules, timeout overrides, and resource limits.
 - [Executor startup](../../../../import-automation/executor/main.py) applies
   `config_override` to `ExecutorConfig`.
 - [Import target handling](../../../../import-automation/executor/app/executor/import_target.py)
