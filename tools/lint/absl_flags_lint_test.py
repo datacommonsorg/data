@@ -300,7 +300,10 @@ class RunTest(unittest.TestCase):
         exit_code, stdout, _ = self._run()
 
         self.assertEqual(exit_code, 0)
-        self.assertIn('Checked 1 Python files, 0 failed, 0 skipped', stdout)
+        self.assertRegex(
+            stdout,
+            r'Checked 1 Python files, 0 failed, 0 skipped in EXCLUDED_FILES '
+            r'\(\d+\.\ds\)\.')
 
     def test_reports_flags_registered_on_import(self):
         self._write('pkg/bad.py', _BAD_SOURCE)
