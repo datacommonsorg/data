@@ -9,6 +9,7 @@
             "provenance_description": "The National Agricultural Statistics Service (NASS) offers Quick Stats, an on-line database containing official published aggregate estimates related to U.S. agricultural production.",
             "scripts": [
                 "download.py --output_dir=input_files",
+                "preprocess.py --input_dir=input_files --output_csv=input_files/usda_agriculture_survey.csv",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/usda_agriculture_survey.csv --pv_map=usda_agriculture_survey_pvmap.csv --config_file=usda_agriculture_survey_metadata.csv --statvar_dcid_remap_csv=statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/usda_agriculture_survey --output_counters=counters/usda_agriculture_survey_counters.csv"
             ],
             "import_inputs": [

@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads USDA Agriculture Survey data and stages a CSV for StatVarProcessor.
+"""Downloads raw USDA QuickStats Agriculture Survey JSON responses.
 
 To run this script, supply a USDA QuickStats API key via one of:
 1. Environment variable `USDA_API_KEY`
@@ -23,11 +23,9 @@ You can request a free API key at: https://quickstats.nass.usda.gov/api/
 """
 
 from collections import deque
-import csv
 import datetime
 from itertools import repeat
 import json
-import math
 import multiprocessing
 import os
 import re
@@ -49,18 +47,6 @@ import file_util
 
 API_BASE = 'https://quickstats.nass.usda.gov/api'
 DEFAULT_API_KEY_PATH = 'gs://unresolved_mcf/us_usda/ag_survey/api_key.json'
-STAGED_CSV_COLUMNS = [
-    'observationAbout',
-    'observationDate',
-    'data_item',
-    'obs_value',
-]
-
-SKIPPED_VALUES = {'(D)', '(Z)', '(NA)', '(S)', '(X)', '(L)', '(H)'}
-
-SKIPPED_COUNTY_CODES = frozenset({
-    '998',  # "OTHER" county code
-})
 
 QUICKSTATS_ROW_LIMIT = 50000
 REQUEST_TIMEOUT = (15, 90)
@@ -91,25 +77,13 @@ def _define_flags() -> None:
         flags.DEFINE_string(
             'output_dir',
             os.path.join(_SCRIPT_PATH, 'input_files'),
-            'Directory for raw JSON responses (raw/<year>/) and staged CSV.',
-        )
-    if 'input_filename' not in _FLAGS:
-        flags.DEFINE_string(
-            'input_filename',
-            'usda_agriculture_survey.csv',
-            'Filename for the staged CSV consumed by stat_var_processor.py.',
-        )
-    if 'mode' not in _FLAGS:
-        flags.DEFINE_string(
-            'mode',
-            '',
-            'Execution mode: "" (download + stage), "download", or "process".',
+            'Directory for raw JSON responses (raw/<year>/).',
         )
     if 'start_year' not in _FLAGS:
         flags.DEFINE_integer(
             'start_year',
             2024,
-            'First survey year to download and stage.',
+            'First survey year to download.',
         )
     if 'end_year' not in _FLAGS:
         flags.DEFINE_integer(
@@ -133,22 +107,10 @@ class QuickStatsClientError(RuntimeError):
     """Raised on non-retryable HTTP 4xx errors from the QuickStats API."""
 
 
-def _get_mode() -> str:
-    if _FLAGS.is_parsed() and 'mode' in _FLAGS:
-        return _FLAGS.mode
-    return ''
-
-
 def _get_output_dir() -> str:
     if _FLAGS.is_parsed() and 'output_dir' in _FLAGS:
         return _FLAGS.output_dir
     return os.path.join(_SCRIPT_PATH, 'input_files')
-
-
-def _get_input_filename() -> str:
-    if _FLAGS.is_parsed() and 'input_filename' in _FLAGS:
-        return _FLAGS.input_filename
-    return 'usda_agriculture_survey.csv'
 
 
 def _get_start_year() -> int:
@@ -409,18 +371,11 @@ def download_year_data(
     year: int,
     output_dir: str,
     states: list[str] | None = None,
-    mode: str | None = None,
 ) -> None:
     """Downloads raw county-level QuickStats JSON responses for a single year."""
     start = datetime.datetime.now()
     logging.info(f'Start downloading year {year} at {start}')
     try:
-        if mode is None:
-            mode = _get_mode()
-        if mode == 'process':
-            logging.info(f'Skipping download for year {year} in process mode.')
-            return
-
         raw_dir = get_raw_dir(output_dir, year)
         if os.path.exists(raw_dir):
             for fname in os.listdir(raw_dir):
@@ -899,135 +854,14 @@ def get_param_values(param: str, **extra_filters: Any) -> list[str]:
         ) from e
 
 
-def normalize_data_item(raw_name: Any) -> str:
-    """Normalizes QuickStats short_desc/domaincat_desc keys to lowercase tokens."""
-    return re.sub(r'[^a-z0-9]+', ' ', str(raw_name or '').lower()).strip()
-
-
-def _parse_numeric_value(raw_value: Any) -> str | None:
-    """Normalizes numeric strings and filters out USDA suppression placeholders."""
-    cleaned = str(raw_value or '').strip().replace(',', '')
-    if not cleaned or cleaned in SKIPPED_VALUES or cleaned.startswith('('):
-        return None
-    try:
-        parsed = float(cleaned)
-    except ValueError:
-        return None
-    if not math.isfinite(parsed):
-        return None
-    if re.fullmatch(r'[+-]?\d+', cleaned):
-        return str(int(cleaned))
-    return cleaned
-
-
-def extract_staged_rows(api_data: dict[str, Any]) -> list[dict[str, str]]:
-    """Extracts flat long-format rows from a normalized QuickStats JSON payload."""
-    staged_rows: list[dict[str, str]] = []
-    for row in (api_data or {}).get('data', []):
-        if not isinstance(row, dict):
-            continue
-        short_desc = str(row.get('short_desc') or '').strip()
-        if not short_desc:
-            continue
-
-        domaincat_desc = str(row.get('domaincat_desc') or '').strip()
-        if domaincat_desc and domaincat_desc != 'NOT SPECIFIED':
-            raw_name = f'{short_desc}%%{domaincat_desc}'
-        else:
-            raw_name = short_desc
-        data_item = normalize_data_item(raw_name)
-        if not data_item:
-            continue
-
-        county_code = str(row.get('county_code') or '').strip()
-        if not county_code or county_code in SKIPPED_COUNTY_CODES:
-            continue
-
-        raw_val = row['value'] if 'value' in row else row.get('Value', '')
-        obs_value = _parse_numeric_value(raw_val)
-        if obs_value is None:
-            continue
-
-        obs_date = str(row.get('year') or '').strip()
-        if not obs_date:
-            continue
-
-        state_fips = str(row.get('state_fips_code') or '').strip()
-        observation_about = (f'geoId/{state_fips}{county_code}'
-                             if state_fips else 'country/USA')
-
-        staged_rows.append({
-            'observationAbout': observation_about,
-            'observationDate': obs_date,
-            'data_item': data_item,
-            'obs_value': obs_value,
-        })
-    return staged_rows
-
-
-def stage_csv_from_raw_responses(
-    output_dir: str,
-    years: list[int] | range,
-    output_csv_path: str,
-) -> int:
-    """Flattens raw JSON files into one deduplicated, sorted CSV for StatVarProcessor."""
-    seen: set[tuple[str, str, str, str]] = set()
-    all_rows: list[dict[str, str]] = []
-
-    for year in years:
-        raw_dir = get_raw_dir(output_dir, int(year))
-        if not os.path.exists(raw_dir):
-            logging.warning(f'Raw response directory not found: {raw_dir}')
-            continue
-        json_files = sorted(
-            f for f in os.listdir(raw_dir) if f.endswith('.json'))
-        for fname in json_files:
-            file_path = os.path.join(raw_dir, fname)
-            with open(file_path, 'r', encoding='utf-8') as f:
-                payload = json.load(f)
-            normalized = _normalize_data_payload(payload, f'file {file_path}')
-            for staged_row in extract_staged_rows(normalized):
-                dedup_key = tuple(staged_row[col] for col in STAGED_CSV_COLUMNS)
-                if dedup_key not in seen:
-                    seen.add(dedup_key)
-                    all_rows.append(staged_row)
-
-    if not all_rows:
-        raise RuntimeError(
-            f'No staged observations extracted from {output_dir} for years '
-            f'{list(years)}.')
-
-    all_rows.sort(key=lambda r: (
-        r['observationDate'],
-        r['data_item'],
-        r['observationAbout'],
-        r['obs_value'],
-    ))
-
-    os.makedirs(os.path.dirname(os.path.abspath(output_csv_path)),
-                exist_ok=True)
-    tmp_path = f'{output_csv_path}.{os.getpid()}.tmp'
-    with open(tmp_path, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.DictWriter(f,
-                                fieldnames=STAGED_CSV_COLUMNS,
-                                lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(all_rows)
-    os.replace(tmp_path, output_csv_path)
-    logging.info(f'Wrote {len(all_rows)} staged rows to {output_csv_path}')
-    return len(all_rows)
-
-
 def download_multiple_years(
     start_year: int | None = None,
     end_year: int | None = None,
     output_dir: str | None = None,
-    input_filename: str | None = None,
-    mode: str | None = None,
 ) -> None:
-    """Downloads raw JSON responses across years and stages the combined CSV."""
+    """Downloads raw JSON responses across configured survey years."""
     start = datetime.datetime.now()
-    logging.info(f'Start USDA Agriculture Survey pipeline: {start}')
+    logging.info(f'Start USDA Agriculture Survey download: {start}')
 
     resolved_start = start_year if start_year is not None else _get_start_year()
     resolved_end = end_year if end_year is not None else _get_end_year()
@@ -1037,35 +871,19 @@ def download_multiple_years(
         )
     resolved_output_dir = (output_dir
                            if output_dir is not None else _get_output_dir())
-    resolved_filename = (input_filename if input_filename is not None else
-                         _get_input_filename())
-    resolved_mode = mode if mode is not None else _get_mode()
     years = list(range(resolved_start, resolved_end + 1))
 
-    if resolved_mode != 'process':
-        logging.info('Getting state_alpha values once for all years')
-        states = get_param_values('state_alpha')
-        for year in years:
-            download_year_data(year,
-                               resolved_output_dir,
-                               states=states,
-                               mode=resolved_mode)
-
-    if resolved_mode in ('', 'process'):
-        output_csv_path = os.path.join(resolved_output_dir, resolved_filename)
-        stage_csv_from_raw_responses(resolved_output_dir, years,
-                                     output_csv_path)
+    logging.info('Getting state_alpha values once for all years')
+    states = get_param_values('state_alpha')
+    for year in years:
+        download_year_data(year, resolved_output_dir, states=states)
 
     end = datetime.datetime.now()
-    logging.info(f'Completed USDA Agriculture Survey pipeline in {end - start}')
+    logging.info(f'Completed USDA Agriculture Survey download in {end - start}')
 
 
 def load_usda_api_key() -> str:
     """Validates and caches the USDA API key."""
-    global _CACHED_API_KEY
-    if _get_mode() == 'process':
-        _CACHED_API_KEY = 'mock-key-for-process-mode'
-        return _CACHED_API_KEY
     api_key = get_usda_api_key()
     if not api_key:
         raise ValueError(
@@ -1093,9 +911,8 @@ def get_usda_api_key() -> str:
 
 
 def main(_) -> None:
-    if _get_mode() != 'process':
-        load_usda_api_key()
-        logging.info('USDA API key successfully loaded.')
+    load_usda_api_key()
+    logging.info('USDA API key successfully loaded.')
     download_multiple_years()
 
 

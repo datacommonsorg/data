@@ -1,0 +1,239 @@
+Node: dcid:AmountFarmInventory_WinterWheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Winter Wheat Grain Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:WinterWheatForGrain
+
+Node: dcid:Amount_FarmInventory_BarleyForGrain
+typeOf: dcid:StatisticalVariable
+name: "Barley Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:BarleyForGrain
+
+Node: dcid:Amount_FarmInventory_CornForGrain
+typeOf: dcid:StatisticalVariable
+name: "Corn Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:CornForGrain
+
+Node: dcid:Amount_FarmInventory_CornForSilageOrGreenchop
+typeOf: dcid:StatisticalVariable
+name: "Silage Produced"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:CornForSilageOrGreenchop
+
+Node: dcid:Amount_FarmInventory_DurumWheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Durum Wheat Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:DurumWheatForGrain
+
+Node: dcid:Amount_FarmInventory_OatsForGrain
+typeOf: dcid:StatisticalVariable
+name: "Oats Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:OatsForGrain
+
+Node: dcid:Amount_FarmInventory_OtherSpringWheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Spring Wheat Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:OtherSpringWheatForGrain
+
+Node: dcid:Amount_FarmInventory_PeanutsForNuts
+typeOf: dcid:StatisticalVariable
+name: "Peanuts Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:PeanutsForNuts
+
+Node: dcid:Amount_FarmInventory_Rice
+typeOf: dcid:StatisticalVariable
+name: "Rice Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:Rice
+
+Node: dcid:Amount_FarmInventory_SorghumForGrain
+typeOf: dcid:StatisticalVariable
+name: "Sorghum Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:SorghumForGrain
+
+Node: dcid:Area_Farm_BarleyForGrain
+typeOf: dcid:StatisticalVariable
+name: "Total Area of Barley Farms"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:BarleyForGrain
+
+Node: dcid:Area_Farm_CornForGrain
+typeOf: dcid:StatisticalVariable
+name: "Total Area of Farms Growing Corn"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:CornForGrain
+
+Node: dcid:Area_Farm_CornForSilageOrGreenchop
+typeOf: dcid:StatisticalVariable
+name: "Total Area of Farms for Silage"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:CornForSilageOrGreenchop
+
+Node: dcid:Area_Farm_DurumWheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Durum Wheat"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:DurumWheatForGrain
+
+Node: dcid:Area_Farm_OatsForGrain
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Oats"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:OatsForGrain
+
+Node: dcid:Area_Farm_OtherSpringWheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Area of Farm: Other Spring Wheat for Grain"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:OtherSpringWheatForGrain
+
+Node: dcid:Area_Farm_PeanutsForNuts
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Peanuts"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:PeanutsForNuts
+
+Node: dcid:Area_Farm_PimaCotton
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Pima Cotton"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:PimaCotton
+
+Node: dcid:Area_Farm_Rice
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Rice"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:Rice
+
+Node: dcid:Area_Farm_SorghumForGrain
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Sorghum"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:SorghumForGrain
+
+Node: dcid:Area_Farm_SweetPotatoes
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Sweet Potatoes"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:SweetPotatoes
+
+Node: dcid:Area_Farm_UplandCotton
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Upland Cotton"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:UplandCotton
+
+Node: dcid:Area_Farm_WinterWheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Area of Farms Growing Winter Wheat"
+populationType: dcid:Farm
+measuredProperty: dcid:area
+statType: dcid:measuredValue
+farmInventoryType: dcid:WinterWheatForGrain
+
+Node: dcid:Count_1000OnwardsAcre
+typeOf: dcid:StatisticalVariable
+name: "Farms of More Than 1000 Acres"
+populationType: dcid:Farm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmSize: [1000 - Acre]
+
+Node: dcid:Count_FarmInventory_BeefCows
+typeOf: dcid:StatisticalVariable
+name: "Beef Cows on a Farm"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmInventoryType: dcid:BeefCows
+
+Node: dcid:Count_FarmInventory_CattleAndCalves
+typeOf: dcid:StatisticalVariable
+name: "Cattle and Calves on a Farm"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmInventoryType: dcid:CattleAndCalves
+
+Node: dcid:Count_FarmInventory_HogsAndPigs
+typeOf: dcid:StatisticalVariable
+name: "Hogs and Pigs on a Farm"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmInventoryType: dcid:HogsAndPigs
+
+Node: dcid:Count_FarmInventory_Layers
+typeOf: dcid:StatisticalVariable
+name: "Laying Hens on a Farm"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmInventoryType: dcid:Layers
+
+Node: dcid:Count_FarmInventory_MilkCows
+typeOf: dcid:StatisticalVariable
+name: "Milk Cows on a Farm"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmInventoryType: dcid:MilkCows
+
+Node: dcid:Count_FarmInventory_SheepAndLambs
+typeOf: dcid:StatisticalVariable
+name: "Sheep and Lambs on a Farm"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+farmInventoryType: dcid:SheepAndLambs

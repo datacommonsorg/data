@@ -4,3 +4,4 @@ header_rows,1
 mapped_columns,3
 word_delimiter,""
 input_encoding,utf-8-sig
+spell_allow_words,greenchop

@@ -13,7 +13,6 @@
 # limitations under the License.
 """Unit tests for download.py."""
 
-import csv
 import json
 import os
 import sys
@@ -32,14 +31,10 @@ if _REPO_ROOT not in sys.path:
 from statvar_imports.us_usda.agriculture_survey import download
 from statvar_imports.us_usda.agriculture_survey.download import QueryLimitExceededError
 from statvar_imports.us_usda.agriculture_survey.download import QuickStatsClientError
-from statvar_imports.us_usda.agriculture_survey.download import download_multiple_years
 from statvar_imports.us_usda.agriculture_survey.download import download_year_data
-from statvar_imports.us_usda.agriculture_survey.download import extract_staged_rows
 from statvar_imports.us_usda.agriculture_survey.download import fetch_state_responses
 from statvar_imports.us_usda.agriculture_survey.download import get_data
 from statvar_imports.us_usda.agriculture_survey.download import get_param_values
-from statvar_imports.us_usda.agriculture_survey.download import normalize_data_item
-from statvar_imports.us_usda.agriculture_survey.download import stage_csv_from_raw_responses
 
 
 class DownloadTest(unittest.TestCase):
@@ -70,152 +65,6 @@ class DownloadTest(unittest.TestCase):
                 },
             ]
         }
-
-    def test_normalize_data_item_and_parse_numeric_value(self):
-        """Tests key normalization and numeric/suppression parsing."""
-        self.assertEqual(
-            normalize_data_item(
-                'FARM OPERATIONS - NUMBER OF OPERATIONS%%AREA OPERATED: (1,000 OR MORE ACRES)'
-            ),
-            'farm operations number of operations area operated 1 000 or more acres',
-        )
-        self.assertEqual(download._parse_numeric_value(' 15,000 '), '15000')
-        self.assertEqual(download._parse_numeric_value('185.4'), '185.4')
-        self.assertIsNone(download._parse_numeric_value('(D)'))
-        self.assertIsNone(download._parse_numeric_value('(NA)'))
-        self.assertIsNone(download._parse_numeric_value(''))
-        self.assertIsNone(download._parse_numeric_value('NaN'))
-
-    def test_extract_staged_rows_filtering_and_places(self):
-        """Tests extraction, domaincat handling, skipped counties, and USA fallback."""
-        payload = {
-            'data': [
-                {
-                    'short_desc': 'CORN, GRAIN - ACRES HARVESTED',
-                    'domaincat_desc': 'NOT SPECIFIED',
-                    'county_code': '001',
-                    'state_fips_code': '45',
-                    'year': 2024,
-                    'Value': '15,000',
-                },
-                {
-                    'short_desc': 'FARM OPERATIONS - NUMBER OF OPERATIONS',
-                    'domaincat_desc': 'AREA OPERATED: (1,000 OR MORE ACRES)',
-                    'county_code': '001',
-                    'state_fips_code': '',
-                    'year': '2024',
-                    'Value': '12',
-                },
-                {
-                    'short_desc': 'CATTLE, INCL CALVES - INVENTORY',
-                    'domaincat_desc': 'NOT SPECIFIED',
-                    'county_code': '998',
-                    'state_fips_code': '45',
-                    'year': '2024',
-                    'Value': '4500',
-                },
-                {
-                    'short_desc': 'CATTLE, INCL CALVES - INVENTORY',
-                    'domaincat_desc': 'NOT SPECIFIED',
-                    'county_code': '001',
-                    'state_fips_code': '45',
-                    'year': '2024',
-                    'Value': '(D)',
-                },
-                {
-                    'short_desc': 'CORN, GRAIN - YIELD, MEASURED IN BU / ACRE',
-                    'domaincat_desc': 'NOT SPECIFIED',
-                    'county_code': '001',
-                    'state_fips_code': '45',
-                    'year': '2024',
-                    'Value': '185.4',
-                },
-            ]
-        }
-        rows = extract_staged_rows(payload)
-        self.assertEqual(
-            rows,
-            [
-                {
-                    'observationAbout': 'geoId/45001',
-                    'observationDate': '2024',
-                    'data_item': 'corn grain acres harvested',
-                    'obs_value': '15000',
-                },
-                {
-                    'observationAbout':
-                        'country/USA',
-                    'observationDate':
-                        '2024',
-                    'data_item':
-                        'farm operations number of operations area operated 1 000 or more acres',
-                    'obs_value':
-                        '12',
-                },
-                {
-                    'observationAbout': 'geoId/45001',
-                    'observationDate': '2024',
-                    'data_item': 'corn grain yield measured in bu acre',
-                    'obs_value': '185.4',
-                },
-            ],
-        )
-
-    def test_stage_csv_from_raw_responses_fixture(self):
-        """Tests offline staging directly from the test_data/raw_json fixture."""
-        test_data_dir = os.path.join(_SCRIPT_DIR, 'test_data')
-        with tempfile.TemporaryDirectory() as tmpdir:
-            raw_2025 = os.path.join(tmpdir, 'raw', '2025')
-            os.makedirs(raw_2025, exist_ok=True)
-            fixture_src = os.path.join(test_data_dir, 'raw_json', '2025',
-                                       'ABBEVILLE.json')
-            with open(fixture_src, 'r', encoding='utf-8') as f:
-                fixture_payload = json.load(f)
-            with open(os.path.join(raw_2025, 'SC.json'), 'w',
-                      encoding='utf-8') as f:
-                json.dump(fixture_payload, f)
-            # Duplicate payload in another file to verify cross-partition dedup.
-            with open(os.path.join(raw_2025, 'SC_dup.json'),
-                      'w',
-                      encoding='utf-8') as f:
-                json.dump(fixture_payload, f)
-
-            download_multiple_years(
-                start_year=2025,
-                end_year=2025,
-                output_dir=tmpdir,
-                input_filename='staged.csv',
-                mode='process',
-            )
-
-            out_csv = os.path.join(tmpdir, 'staged.csv')
-            self.assertTrue(os.path.exists(out_csv))
-            with open(out_csv, newline='', encoding='utf-8') as f:
-                rows = list(csv.DictReader(f))
-            self.assertEqual(len(rows), 4)
-            self.assertEqual(
-                [r['data_item'] for r in rows],
-                [
-                    'corn grain acres harvested',
-                    'corn grain yield measured in bu acre',
-                    'farm operations number of operations area operated 1 000 or more acres',
-                    'wheat winter production measured in bu',
-                ],
-            )
-            self.assertEqual(rows[0]['obs_value'], '15000')
-            self.assertEqual(rows[1]['obs_value'], '185.4')
-
-    def test_stage_csv_raises_when_no_rows_extracted(self):
-        """Tests that staging raises RuntimeError if zero valid rows exist."""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            os.makedirs(os.path.join(tmpdir, 'raw', '2025'), exist_ok=True)
-            with open(os.path.join(tmpdir, 'raw', '2025', 'EMPTY.json'),
-                      'w',
-                      encoding='utf-8') as f:
-                json.dump({'data': []}, f)
-            with self.assertRaises(RuntimeError):
-                stage_csv_from_raw_responses(tmpdir, [2025],
-                                             os.path.join(tmpdir, 'out.csv'))
 
     @mock.patch.object(download, '_get_http_session')
     @mock.patch.object(download, 'is_rate_limited', return_value=False)
@@ -462,15 +311,10 @@ class DownloadTest(unittest.TestCase):
         mock_exec_batch.side_effect = side_effect
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            download_year_data(2024, tmpdir, states=['SC', 'NH'], mode='')
+            download_year_data(2024, tmpdir, states=['SC', 'NH'])
             self.assertEqual(mock_exec_batch.call_count, 2)
             mock_sleep.assert_called_once_with(
                 download.SECOND_PASS_COOLDOWN_SECONDS)
-            stage_csv_from_raw_responses(tmpdir, [2024],
-                                         os.path.join(tmpdir, 'out.csv'))
-            with open(os.path.join(tmpdir, 'out.csv'), newline='') as f:
-                rows = list(csv.DictReader(f))
-            self.assertEqual(len(rows), 2)
 
     @mock.patch.object(download.time, 'sleep')
     @mock.patch.object(download, 'get_data')
@@ -492,7 +336,7 @@ class DownloadTest(unittest.TestCase):
                 json.dump(self.mock_api_data, f)
 
             with self.assertRaises(RuntimeError):
-                download_year_data(2024, tmpdir, states=['NH'], mode='')
+                download_year_data(2024, tmpdir, states=['NH'])
 
             self.assertFalse(os.path.exists(os.path.join(raw_dir, 'NH.json')))
             self.assertFalse(
@@ -523,7 +367,7 @@ class DownloadTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(RuntimeError):
-                download_year_data(2026, tmpdir, states=['SC', 'NH'], mode='')
+                download_year_data(2026, tmpdir, states=['SC', 'NH'])
 
     @mock.patch('retry.api.time.sleep')
     @mock.patch.object(download, '_get_http_session')
@@ -625,7 +469,7 @@ class DownloadTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(RuntimeError):
-                download_year_data(2024, tmpdir, states=['SC'], mode='')
+                download_year_data(2024, tmpdir, states=['SC'])
 
         self.assertEqual(mock_session.return_value.get.call_count, 1)
         mock_retry_sleep.assert_not_called()
@@ -662,11 +506,8 @@ class DownloadTest(unittest.TestCase):
                 ('SC', True, '', False),
                 ('NC', True, '', False),
             ])
-            stage_csv_from_raw_responses(tmpdir, [2024],
-                                         os.path.join(tmpdir, 'out.csv'))
-            with open(os.path.join(tmpdir, 'out.csv'), newline='') as f:
-                rows = list(csv.DictReader(f))
-            self.assertEqual(len(rows), 2)
+            self.assertTrue(os.path.exists(os.path.join(raw_dir, 'SC.json')))
+            self.assertTrue(os.path.exists(os.path.join(raw_dir, 'NC.json')))
 
     @mock.patch('retry.api.time.sleep')
     @mock.patch.object(download, 'get_param_values')
@@ -828,12 +669,6 @@ class DownloadTest(unittest.TestCase):
             self.assertFalse(
                 os.path.exists(os.path.join(raw_dir, 'SC_ABBEVILLE.json')))
 
-            stage_csv_from_raw_responses(tmpdir, [2024],
-                                         os.path.join(tmpdir, 'out.csv'))
-            with open(os.path.join(tmpdir, 'out.csv'), newline='') as f:
-                rows = list(csv.DictReader(f))
-            self.assertEqual(len(rows), 3)
-
     @mock.patch.object(download, 'QUICKSTATS_ROW_LIMIT', 2)
     @mock.patch.object(download, 'get_data')
     @mock.patch.object(download, 'get_param_values')
@@ -883,7 +718,7 @@ class DownloadTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(RuntimeError):
-                download_year_data(2024, tmpdir, states=['SC'], mode='')
+                download_year_data(2024, tmpdir, states=['SC'])
         mock_sleep.assert_not_called()
 
     @mock.patch.object(download.logging, 'warning')
@@ -904,14 +739,6 @@ class DownloadTest(unittest.TestCase):
                     for call in mock_warning.call_args_list),
                 f'Expected warning about missing data key, got: {mock_warning.call_args_list}',
             )
-
-            mock_warning.reset_mock()
-            with self.assertRaises(RuntimeError):
-                stage_csv_from_raw_responses(tmpdir, [2024],
-                                             os.path.join(tmpdir, 'out.csv'))
-            self.assertTrue(
-                any("missing 'data'" in str(call.args[0])
-                    for call in mock_warning.call_args_list))
 
             mock_warning.reset_mock()
             mock_get_data.return_value = {'data': []}
