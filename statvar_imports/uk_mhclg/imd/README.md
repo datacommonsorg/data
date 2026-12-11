@@ -64,7 +64,6 @@ Commons using the StatVar Processor.
      --input_data=input_files/iod2019_file7.csv \
      --pv_map=uk_imd_pvmap.csv \
      --config_file=uk_imd_statvar_processor_config.csv \
-     --statvar_dcid_remap_csv=uk_imd_statvar_remap.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=output/uk_imd_2019 \
      --output_counters=counters/uk_imd_2019_counters.csv
@@ -73,9 +72,6 @@ Commons using the StatVar Processor.
      (`stat_vars/uk_imd_stat_vars.mcf`) and
      `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`, so no new
      `_stat_vars.mcf` is emitted on normal runs.
-   - `uk_imd_statvar_remap.csv` maps auto-generated DCIDs to the existing
-     production DCIDs so local/offline runs without GCS access produce identical
-     `variableMeasured` values.
 3. **Lint / GenMCF & Validation (optional local check):**
    ```bash
    ../../../import-automation/executor/scripts/run_import_tool.sh \
@@ -94,7 +90,6 @@ Commons using the StatVar Processor.
 | `download.py` | Queries GOV.UK Content API, resolves the current File 7 CSV URL, validates headers/soft-404s, and saves raw JSON + CSV atomically. |
 | `download_test.py` | Hermetic unit tests for `download.py` (no `stat_var_processor` calls). |
 | `uk_imd_pvmap.csv` | Lowercase prefix PV map covering all 48 deprivation columns, `gss/{Data}` place mapping, and exact filename `observationDate` keys (resilient to IoD2025 header shifts). |
-| `uk_imd_statvar_remap.csv` | 48-row DCID remap from auto-generated StatVar DCIDs to existing production DCIDs. |
 | `uk_imd_statvar_processor_config.csv` | StatVar Processor metadata and non-default layout config. |
 | `manifest.json` | Cloud Batch auto-refresh manifest (`UnitedKingdomMHCLG_IMD2019`). |
 | `validation_config.json` | Import-specific validation rules (48 StatVars, 32,844 LSOAs, year `2019`, rank/decile bounds). |
@@ -112,7 +107,7 @@ Commons using the StatVar Processor.
     --input_data=test_data/iod2019_file7.csv \
     --pv_map=uk_imd_pvmap.csv \
     --config_file=uk_imd_statvar_processor_config.csv \
-    --statvar_dcid_remap_csv=uk_imd_statvar_remap.csv \
+    --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
     --output_path=/tmp/uk_imd_check/uk_imd_2019_output \
     --output_counters=/tmp/uk_imd_check/counters.csv
   for ext in .csv .tmcf; do
