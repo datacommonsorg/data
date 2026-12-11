@@ -9,7 +9,7 @@
             "provenance_description": "The Small Area Health Insurance Estimates (SAHIE) program provides the only up-to-date, state-based estimates of health insurance coverage for all counties in the United States.",
             "scripts": [
                 "download_script.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/*.csv --pv_map=census_sahie_pv_map.csv --config_file=census_sahie_metadata.csv --output_path=output_files/census_sahie --output_counters=output_files/census_sahie_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+                "run.sh"
             ],
             "import_inputs": [
                 {
@@ -21,7 +21,7 @@
             "source_files": [
                 "raw_files/*.csv",
                 "input_files/*.csv",
-                "output_files/census_sahie_counters.csv",
+                "counters/*.csv",
                 "validation_config.json"
             ],
             "cron_schedule": "0 11 * * 4",
