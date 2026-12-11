@@ -575,6 +575,34 @@ def download_with_retry(
                         continue
                     raise last_error
 
+                content_encoding = (response.headers.get('Content-Encoding') or
+                                    '').strip().lower()
+                content_length_hdr = response.headers.get('Content-Length')
+                expected_content_length: Optional[int] = None
+                if (content_length_hdr is not None and
+                        content_encoding in ('', 'identity')):
+                    try:
+                        parsed_len = int(str(content_length_hdr).strip())
+                        if parsed_len >= 0:
+                            expected_content_length = parsed_len
+                    except (TypeError, ValueError):
+                        expected_content_length = None
+
+                if (expected_content_length is not None and
+                        total_bytes != expected_content_length):
+                    reason = (
+                        f'Downloaded file size mismatch ({total_bytes} bytes '
+                        f'!= Content-Length {expected_content_length} bytes) '
+                        f'for URL: {url}')
+                    _log_structured_event('warning',
+                                          FailureClass.SOURCE_TRANSIENT,
+                                          'GET_TRUNCATED_FILE', url, reason)
+                    last_error = TransientDownloadError(reason)
+                    if attempt < attempts:
+                        time.sleep(_compute_backoff(attempt))
+                        continue
+                    raise last_error
+
                 if (expected_min_bytes is not None and
                         total_bytes < expected_min_bytes):
                     reason = (
@@ -599,7 +627,8 @@ def download_with_retry(
                 return dest_path
 
         except (requests.exceptions.Timeout,
-                requests.exceptions.ConnectionError) as exc:
+                requests.exceptions.ConnectionError,
+                requests.exceptions.ChunkedEncodingError) as exc:
             last_error = exc
             _log_structured_event('warning', FailureClass.SOURCE_TRANSIENT,
                                   'GET_NETWORK_ERROR', url,

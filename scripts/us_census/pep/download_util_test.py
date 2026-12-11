@@ -296,6 +296,86 @@ class TestDownloadUtil(unittest.TestCase):
         self.assertFalse(breaker.tripped)
         session.close()
 
+    @mock.patch('us_census.pep.download_util.time.sleep')
+    def test_download_retries_on_content_length_mismatch_and_skips_for_gzip(
+            self, mock_sleep):
+        """Truncated bodies with Content-Length (and no/identity Content-Encoding) must retry; gzip skips check."""
+        session = download_util.create_retry_session(min_request_interval=0)
+        truncated_resp = _make_mock_response(
+            200,
+            {
+                'Content-Type': 'text/csv',
+                'Content-Length': '100',
+            },
+            [b'partial'],
+        )
+        full_body = b'a,b\n1,2\n'
+        full_resp = _make_mock_response(
+            200,
+            {
+                'Content-Type': 'text/csv',
+                'Content-Length': str(len(full_body)),
+            },
+            [full_body],
+        )
+        session.get = mock.MagicMock(side_effect=[truncated_resp, full_resp])
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'out.csv')
+            download_util.download_with_retry(
+                session, 'https://www2.census.gov/data.csv', dest)
+            with open(dest, 'rb') as f:
+                self.assertEqual(f.read(), full_body)
+        self.assertEqual(session.get.call_count, 2)
+        mock_sleep.assert_called_once()
+
+        # Compressed response: decoded body length differs from wire Content-Length and must succeed.
+        gzip_resp = _make_mock_response(
+            200,
+            {
+                'Content-Type': 'text/csv',
+                'Content-Encoding': 'gzip',
+                'Content-Length': '5',
+            },
+            [b'decompressed,body,longer,than,5\n'],
+        )
+        session.get = mock.MagicMock(return_value=gzip_resp)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'gzip.csv')
+            download_util.download_with_retry(
+                session, 'https://www2.census.gov/gzip.csv', dest)
+            with open(dest, 'rb') as f:
+                self.assertEqual(f.read(), b'decompressed,body,longer,than,5\n')
+        self.assertEqual(session.get.call_count, 1)
+        session.close()
+
+    @mock.patch('us_census.pep.download_util.time.sleep')
+    def test_download_retries_on_chunked_encoding_error(self, mock_sleep):
+        """Mid-stream ChunkedEncodingError must retry and succeed on subsequent attempt."""
+        import requests as req_lib
+
+        session = download_util.create_retry_session(min_request_interval=0)
+
+        def broken_chunks(chunk_size=65536):
+            yield b'col1,col2\n'
+            raise req_lib.exceptions.ChunkedEncodingError('premature EOF')
+
+        broken_resp = _make_mock_response(200, {'Content-Type': 'text/csv'})
+        broken_resp.iter_content.side_effect = broken_chunks
+        ok_resp = _make_mock_response(200, {'Content-Type': 'text/csv'},
+                                      [b'col1,col2\n1,2\n'])
+        session.get = mock.MagicMock(side_effect=[broken_resp, ok_resp])
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'out.csv')
+            download_util.download_with_retry(
+                session, 'https://www2.census.gov/chunked.csv', dest)
+            with open(dest, 'rb') as f:
+                self.assertEqual(f.read(), b'col1,col2\n1,2\n')
+        self.assertEqual(session.get.call_count, 2)
+        mock_sleep.assert_called_once()
+        session.close()
+
 
 if __name__ == '__main__':
     unittest.main()
