@@ -1,0 +1,24 @@
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_0To4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_5To9Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 5 - 9 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+gender: dcid:Male

@@ -1,0 +1,156 @@
+[
+  {
+    "test_name": "Test_SouthAfrica_Census_alndfrg",
+    "statvar_processor_args": {
+      "pv_map": "southafrica_census_pvmap.csv",
+      "config_file": "southafrica_census_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/alndfrg_input.csv",
+      "output_path": "output/alndfrg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Census_alndfrg_output_csv",
+        "output_file": "output/alndfrg_output.csv",
+        "expected_output_file": "test_data/alndfrg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Census_alndfrg_output_tmcf",
+        "output_file": "output/alndfrg_output.tmcf",
+        "expected_output_file": "test_data/alndfrg_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Census_alndfrg_output_stat_vars",
+        "output_file": "output/alndfrg_output_stat_vars.mcf",
+        "expected_output_file": "test_data/alndfrg_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthAfrica_Census_topryig",
+    "statvar_processor_args": {
+      "pv_map": "southafrica_census_pvmap.csv",
+      "config_file": "southafrica_census_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/topryig_input.csv",
+      "output_path": "output/topryig_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Census_topryig_output_csv",
+        "output_file": "output/topryig_output.csv",
+        "expected_output_file": "test_data/topryig_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Census_topryig_output_tmcf",
+        "output_file": "output/topryig_output.tmcf",
+        "expected_output_file": "test_data/topryig_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Census_topryig_output_stat_vars",
+        "output_file": "output/topryig_output_stat_vars.mcf",
+        "expected_output_file": "test_data/topryig_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthAfrica_Census_laxzswd",
+    "statvar_processor_args": {
+      "pv_map": "southafrica_census_pvmap.csv",
+      "config_file": "southafrica_census_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/laxzswd_input.csv",
+      "output_path": "output/laxzswd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Census_laxzswd_output_csv",
+        "output_file": "output/laxzswd_output.csv",
+        "expected_output_file": "test_data/laxzswd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Census_laxzswd_output_tmcf",
+        "output_file": "output/laxzswd_output.tmcf",
+        "expected_output_file": "test_data/laxzswd_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Census_laxzswd_output_stat_vars",
+        "output_file": "output/laxzswd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/laxzswd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthAfrica_Census_cyaiujd",
+    "statvar_processor_args": {
+      "pv_map": "southafrica_census_pvmap.csv",
+      "config_file": "southafrica_census_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/cyaiujd_input.csv",
+      "output_path": "output/cyaiujd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Census_cyaiujd_output_csv",
+        "output_file": "output/cyaiujd_output.csv",
+        "expected_output_file": "test_data/cyaiujd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Census_cyaiujd_output_tmcf",
+        "output_file": "output/cyaiujd_output.tmcf",
+        "expected_output_file": "test_data/cyaiujd_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Census_cyaiujd_output_stat_vars",
+        "output_file": "output/cyaiujd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/cyaiujd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthAfrica_Census_uylwxab",
+    "statvar_processor_args": {
+      "pv_map": "southafrica_census_pvmap.csv",
+      "config_file": "southafrica_census_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/uylwxab_input.csv",
+      "output_path": "output/uylwxab_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Census_uylwxab_output_csv",
+        "output_file": "output/uylwxab_output.csv",
+        "expected_output_file": "test_data/uylwxab_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Census_uylwxab_output_tmcf",
+        "output_file": "output/uylwxab_output.tmcf",
+        "expected_output_file": "test_data/uylwxab_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Census_uylwxab_output_stat_vars",
+        "output_file": "output/uylwxab_output_stat_vars.mcf",
+        "expected_output_file": "test_data/uylwxab_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
