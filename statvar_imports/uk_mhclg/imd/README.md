@@ -76,7 +76,7 @@ Commons using the StatVar Processor.
    ```bash
    ../../../import-automation/executor/scripts/run_import_tool.sh \
      -o /tmp/uk_imd_genmcf genmcf output/uk_imd_2019.tmcf output/uk_imd_2019.csv
-   python3 -m tools.import_validation.runner \
+   PYTHONPATH=../../.. python3 -m tools.import_validation.runner \
      --validation_config=validation_config.json \
      --stats_summary=/tmp/uk_imd_genmcf/summary_report.csv \
      --lint_report=/tmp/uk_imd_genmcf/report.json \
@@ -93,27 +93,21 @@ Commons using the StatVar Processor.
 | `uk_imd_statvar_processor_config.csv` | StatVar Processor metadata and non-default layout config. |
 | `manifest.json` | Cloud Batch auto-refresh manifest (`UnitedKingdomMHCLG_IMD2019`). |
 | `validation_config.json` | Import-specific validation rules (48 StatVars, 32,844 LSOAs, year `2019`, rank/decile bounds). |
-| `test_data/` | Representative raw API JSON, 10-row raw File 7 CSV sample, and expected SVP CSV/TMCF outputs. |
+| `statvar_test_config.json` | Hermetic StatVar Processor regression test config run by `statvar_imports/statvar_imports_test.py`. |
+| `test_data/` | Representative raw API JSON, 2-row raw File 7 CSV sample, local `existing_stat_vars.mcf` (48 England IMD StatVars), and expected SVP CSV/TMCF/StatVar MCF outputs. |
 
 ## Testing & Regenerating Fixtures
 
-- **Unit tests (from repo root):**
+- **Unit & SVP regression tests (from repo root):**
   ```bash
   ./run_tests.sh -p statvar_imports/uk_mhclg/
+  python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/uk_mhclg/imd
   ```
-- **Verify or regenerate StatVar Processor `test_data/` fixtures (from this directory):**
+- **Regenerate StatVar Processor `test_data/` fixtures (from repo root):**
   ```bash
-  python3 ../../../tools/statvar_importer/stat_var_processor.py \
-    --input_data=test_data/iod2019_file7.csv \
-    --pv_map=uk_imd_pvmap.csv \
-    --config_file=uk_imd_statvar_processor_config.csv \
-    --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-    --output_path=/tmp/uk_imd_check/uk_imd_2019_output \
-    --output_counters=/tmp/uk_imd_check/counters.csv
-  for ext in .csv .tmcf; do
-    diff <(sort /tmp/uk_imd_check/uk_imd_2019_output$ext) \
-      <(sort test_data/uk_imd_2019_output$ext) && echo "Same: uk_imd_2019_output$ext"
-  done
+  python3 tools/statvar_importer/stat_var_test_runner.py \
+    --test_config=statvar_imports/uk_mhclg/imd/statvar_test_config.json \
+    --quiet --keep_temp_dir --test_output=/tmp/uk_imd_test.json
   ```
 
 ## Refresh Procedure & Future `IoD2025` Notes
