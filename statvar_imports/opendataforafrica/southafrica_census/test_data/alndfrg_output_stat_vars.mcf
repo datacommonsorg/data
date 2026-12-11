@@ -1,0 +1,74 @@
+Node: dcid:Count_BirthEvent_StillBirth_AsAFractionOf_Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Still Birth (As Fraction of Count Birth Event)"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent
+medicalStatus: dcid:StillBirth
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMalaria
+typeOf: dcid:StatisticalVariable
+name: "Count of Malaria incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalCondition: dcid:Malaria
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Malaria (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalCondition: dcid:Malaria
+
+Node: dcid:Count_MedicalConditionIncident_ConditionTuberculosis_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Tuberculosis (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalCondition: dcid:Tuberculosis
+
+Node: dcid:Count_MortalityEvent_Tuberculosis_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Tuberculosis (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:Tuberculosis
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:FertilityRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Fertility Rate"
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male

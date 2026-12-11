@@ -1,0 +1,9 @@
+Node: E:topryig_output->E0
+observationAbout: C:topryig_output->observationAbout
+observationDate: C:topryig_output->observationDate
+value: C:topryig_output->value
+variableMeasured: C:topryig_output->variableMeasured
+unit: C:topryig_output->unit
+scalingFactor: C:topryig_output->scalingFactor
+observationPeriod: C:topryig_output->observationPeriod
+typeOf: dcs:StatVarObservation

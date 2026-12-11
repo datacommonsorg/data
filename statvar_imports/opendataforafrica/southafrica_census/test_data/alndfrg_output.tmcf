@@ -1,0 +1,9 @@
+Node: E:alndfrg_output->E0
+observationAbout: C:alndfrg_output->observationAbout
+observationDate: C:alndfrg_output->observationDate
+value: C:alndfrg_output->value
+variableMeasured: C:alndfrg_output->variableMeasured
+unit: C:alndfrg_output->unit
+scalingFactor: C:alndfrg_output->scalingFactor
+observationPeriod: C:alndfrg_output->observationPeriod
+typeOf: dcs:StatVarObservation

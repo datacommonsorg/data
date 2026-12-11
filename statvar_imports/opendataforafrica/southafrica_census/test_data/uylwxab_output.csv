@@ -1,0 +1,5 @@
+observationAbout,observationDate,value,variableMeasured,unit,scalingFactor,observationPeriod
+country/ZAF,2005,28419000,dcid:Count_Person_Urban,,,
+country/ZAF,2007,29266000,dcid:Count_Person_Urban,,,
+country/ZAF,2005,8179000,dcid:Count_Person_SlumArea,,,
+country/ZAF,2007,6814000,dcid:Count_Person_SlumArea,,,
