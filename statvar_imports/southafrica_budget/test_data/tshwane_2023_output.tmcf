@@ -1,0 +1,8 @@
+Node: E:tshwane_2023_output->E0
+observationAbout: C:tshwane_2023_output->observationAbout
+observationDate: C:tshwane_2023_output->observationDate
+value: C:tshwane_2023_output->value
+variableMeasured: C:tshwane_2023_output->variableMeasured
+unit: ZAR
+typeOf: dcs:StatVarObservation
+observationPeriod: P1Y
