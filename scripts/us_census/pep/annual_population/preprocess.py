@@ -1121,7 +1121,7 @@ for path_entry in (_SCRIPTS_DIR, _PEP_DIR):
         sys.path.insert(0, path_entry)
 from us_census.pep.download_util import TransientDownloadError
 from us_census.pep.download_util import create_retry_session as _create_retry_session
-from us_census.pep.download_util import download_with_retry as download_with_retry
+from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_historic_census_url
 
