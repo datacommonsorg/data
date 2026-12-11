@@ -187,6 +187,7 @@ def emit_place_mcfs(
             line = line.strip()
             if not line:
                 continue
+            counters.add_counter('processed', 1)
             rec = json.loads(line)
             dcid = rec['dcid']
             qids = sorted(set(rec.get('qids', [])))

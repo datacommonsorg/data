@@ -479,6 +479,7 @@ def validate_anomalies(
                 'value': int(r['value']),
             })
     counters.set_counter('input_rows', len(rows))
+    counters.set_counter('total', len(rows))
 
     with tempfile.TemporaryDirectory(prefix='wd_val_cache_') as cache_dir:
         if gcs_base_path:

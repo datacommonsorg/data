@@ -239,6 +239,7 @@ def process_population(
 
         redirects = load_redirects(redirects_csv)
         qid_to_dcid = load_qid_to_dcid(qid_to_dcid_csv, redirects=redirects)
+        counters.set_counter('total', len(qid_to_dcid))
 
         try:
             with open(dropped_tmp, 'w', encoding='utf-8', newline='') as drop_f:
@@ -256,6 +257,7 @@ def process_population(
                         [qid, dcid, stmt_id, reason, raw_date, raw_value])
 
                 for rec in _iter_snapshot_records(snapshot_dir):
+                    counters.add_counter('processed', 1)
                     counters.add_counter('entities_scanned', 1)
                     qid = rec.get('qid', '')
                     resolved_qid = redirects.get(qid, qid)

@@ -630,6 +630,7 @@ def run_extract(
     force_extract: bool = False,
     min_global_audit: int = 500,
     min_stratified_count: int = 20,
+    expected_total_entities: int = 118_000_000,
     gcs_client=None,
 ) -> Dict[str, Any]:
     """Runs Stage 1 streaming extraction (single-process or ProcessPoolExecutor parallel)."""
@@ -728,6 +729,8 @@ def run_extract(
     seen_qids_path = os.path.join(output_local_dir, 'seen_qids.txt')
 
     counters = Counters()
+    if expected_total_entities > 0:
+        counters.set_counter('total', expected_total_entities)
     counters.set_counter('total_scanned', 0)
     counters.set_counter('total_matched', 0)
     counters.set_counter('matched_existing', 0)
@@ -738,6 +741,7 @@ def run_extract(
 
     def _consume_result(res_tuple, seen_f):
         sc, m_ex, m_new, emitted, audit_state = res_tuple
+        counters.add_counter('processed', sc)
         counters.add_counter('total_scanned', sc)
         counters.add_counter('matched_existing', m_ex)
         counters.add_counter('matched_new', m_new)
@@ -753,15 +757,19 @@ def run_extract(
             elapsed = max(0.001, now - t0)
             rate = cur_scanned / elapsed
             cur_matched = counters.get_counter('total_matched')
+            eta_min = (max(0, expected_total_entities - cur_scanned) / rate /
+                       60.0
+                       if expected_total_entities > 0 and rate > 0 else 0.0)
             logging.info(
                 'Stage 1 progress: scanned=%d matched=%d (existing=%d, new=%d), '
-                '%.0f entities/s, elapsed=%.1f min',
+                '%.0f entities/s, elapsed=%.1f min, ETA=%.1f min',
                 cur_scanned,
                 cur_matched,
                 counters.get_counter('matched_existing'),
                 counters.get_counter('matched_new'),
                 rate,
                 elapsed / 60.0,
+                eta_min,
             )
             gcs_cache.write_json_atomic(
                 progress_path, {
@@ -777,6 +785,8 @@ def run_extract(
                         round(rate, 1),
                     'elapsed_sec':
                         round(elapsed, 1),
+                    'eta_min':
+                        round(eta_min, 1),
                 })
             last_log_state['t'] = now
             last_log_state['scanned'] = cur_scanned
