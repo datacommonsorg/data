@@ -1,32 +1,6 @@
 year_type,year,frequency,indicator,state,gender,sector,quarter,month,value,unit
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,rural,Apr-Jun,,14023.9,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,urban,Jul-Sep,,17314.5,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,rural + urban,Oct-Dec,,17230.9,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,female,rural,Jan-Mar,,8549.0,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,female,urban,Apr-Jun,,14487.1,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,female,rural + urban,Jul-Sep,,13208.6,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,person,rural,Oct-Dec,,12132.7,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,person,urban,Jan-Mar,,17483.0,₹
-Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,person,rural + urban,Apr-Jun,,16847.7,₹
-Agriculture Year,2022-23,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Andhra Pradesh,person,rural + urban,APR-JUN,,20454.4,₹
-Agriculture Year,2022-23,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Andhra Pradesh,person,rural + urban,JUL-SEP,,20626.6,₹
-Agriculture Year,2022-23,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Andhra Pradesh,person,rural + urban,OCT-DEC,,21107.3,₹
-Agriculture Year,2022-23,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Andhra Pradesh,person,rural + urban,JAN-MAR,,20825.3,₹
-Agriculture Year,2023-24,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Karnataka,person,rural + urban,apr-jun,,25621.5,₹
-Agriculture Year,2023-24,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Karnataka,person,rural + urban,jul-sep,,25556.3,₹
-Agriculture Year,2023-24,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Karnataka,person,rural + urban,oct-dec,,25445.8,₹
-Agriculture Year,2023-24,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Karnataka,person,rural + urban,jan-mar,,25264.4,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,rural,,,19300.35,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,urban,,,27972.55,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,rural + urban,,,24216.74,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,female,rural,,,13208.29,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,female,urban,,,21652.51,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,female,rural + urban,,,18353.28,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,person,rural,,,17840.79,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,person,urban,,,26246.82,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,person,rural + urban,,,22698.65,₹
-Calendar Year,2022,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Delhi,person,urban,,,22440.25,₹
-Calendar Year,2023,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Maharashtra,male,rural + urban,,,24670.93,₹
-Calendar Year,2024,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Tamil Nadu,female,rural + urban,,,17538.29,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Uttar Pradesh,person,rural + urban,,,18425.63,₹
-Calendar Year,2025,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,West Bengal,person,rural + urban,,,16618.2,₹
+Calendar Year,2024,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Chandigarh,male,rural,,,NaN,₹
+Calendar Year,2024,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Chandigarh,female,rural,,,NaN,₹
+Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,rural,Jul-Sep,,12658.6,₹
+Agriculture Year,2017-18,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,All India,male,urban,Oct-Dec,,18013.7,₹
+Agriculture Year,2020-21,Annually,Average wage/salary earnings (Rs. 0.00) during the preceding calendar month from regular wage/salaried employment,Ladakh,female,rural,Oct-Dec,,0.0,₹

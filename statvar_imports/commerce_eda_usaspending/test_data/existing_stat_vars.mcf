@@ -1,0 +1,8 @@
+Node: dcid:Amount_Investment_EconomicAdjustmentAssistance
+typeOf: dcs:StatisticalVariable
+name: "Amount of Investment: Economic Adjustment Assistance"
+populationType: dcid:Investment
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+investmentProgram: dcid:EconomicAdjustmentAssistance
+

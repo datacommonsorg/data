@@ -1,0 +1,412 @@
+Node: dcid:Count_Person_50To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 64 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 64 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_50To64Years_Female_NoHealthInsurance
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 64 Years, Female, No Health Insurance"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:NoHealthInsurance
+
+Node: dcid:Count_Person_50To64Years_Female_WithHealthInsurance
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 64 Years, Female, With Health Insurance"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:WithHealthInsurance
+
+Node: dcid:Count_Person_Upto64Years_RatioToPovertyLineUpto1.38_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 1.4 Ratio To Poverty Line or Less, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+race: dcid:HispanicOrLatino
+
+Node: dcid:Count_Person_Upto64Years_RatioToPovertyLineUpto2.5_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 2.5 Ratio To Poverty Line or Less, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:MarginOfError_Count_Person_50To64Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [50 64 Years]
+gender: dcid:Female
+
+Node: dcid:MarginOfError_Count_Person_64OrLessYears_1.38OrLessRatioToPovertyLine_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+race: dcid:HispanicOrLatino
+
+Node: dcid:MarginOfError_Count_Person_64OrLessYears_2.5OrLessRatioToPovertyLine_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:MarginOfError_Count_Person_64OrLessYears_2OrLessRatioToPovertyLine_Male_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:Percent_Person_50To64Years_Female_NoHealthInsurance
+typeOf: dcid:StatisticalVariable
+name: "Percent: 50 - 64 Years, Female, No Health Insurance"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:NoHealthInsurance
+
+Node: dcid:Percent_Person_50To64Years_Female_WithHealthInsurance
+typeOf: dcid:StatisticalVariable
+name: "Percent: 50 - 64 Years, Female, With Health Insurance"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:WithHealthInsurance
+
+Node: dcid:dc/2dct4b8vf1z8f
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/56hqbm2rzp519
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 1.4 Ratio To Poverty Line or Less, No Health Insurance, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/638924n6d2qtg
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 2 Ratio To Poverty Line or Less, Male, No Health Insurance, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/639h9m9vnrhe9
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/65d71j9tegcl3
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 2.5 Ratio To Poverty Line or Less, With Health Insurance, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/6gvhef3lpk6m4
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 2 Ratio To Poverty Line or Less, Male, With Health Insurance, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/877hh4h8pgg41
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 2 Ratio To Poverty Line or Less, Male, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:dc/99xvvpy6kr68g
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/b7drqygz3pfm7
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:NoHealthInsurance
+
+Node: dcid:dc/dl1ssczmv44e1
+typeOf: dcid:StatisticalVariable
+name: "Percent: 64 Years or Less, 2 Ratio To Poverty Line or Less, Male, With Health Insurance, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/dptvn9jcmspe5
+typeOf: dcid:StatisticalVariable
+name: "Percent: 64 Years or Less, 1.4 Ratio To Poverty Line or Less, No Health Insurance, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/hd34lpgpr85q8
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/j7kk6lep4fhch
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/kyqzy77c0e4lc
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/l138s1ldx3mtg
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/ldcj9ws7vt07d
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:WithHealthInsurance
+
+Node: dcid:dc/lg6gr0c7tvqmc
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:NoHealthInsurance
+
+Node: dcid:dc/n3mzc0gcp2g72
+typeOf: dcid:StatisticalVariable
+name: "Percent: 64 Years or Less, 2 Ratio To Poverty Line or Less, Male, No Health Insurance, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2 RatioToPovertyLine]
+gender: dcid:Male
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:WhiteAlone
+
+Node: dcid:dc/p7kghtrdn5mt4
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/qdljyt18z00s5
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/qkxc651myczj5
+typeOf: dcid:StatisticalVariable
+name: "Percent: 64 Years or Less, 2.5 Ratio To Poverty Line or Less, No Health Insurance, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/ryzs3sgvsby29
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 2.5 Ratio To Poverty Line or Less, No Health Insurance, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:NoHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/smfyt5hbw93r2
+typeOf: dcid:StatisticalVariable
+name: "Percent: 64 Years or Less, 1.4 Ratio To Poverty Line or Less, With Health Insurance, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/szy19mrbjpbm9
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/tdkm5xb4b3n
+typeOf: dcid:StatisticalVariable
+name: "Population: 64 Years or Less, 1.4 Ratio To Poverty Line or Less, With Health Insurance, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/tlxrkzb32h9q9
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [50 64 Years]
+gender: dcid:Female
+healthInsurance: dcid:WithHealthInsurance
+
+Node: dcid:dc/txstjvftfr772
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:dc/wth50hrhbrh1b
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:marginOfError
+age: [- 64 Years]
+familyIncome: [- 1.38 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:HispanicOrLatino
+
+Node: dcid:dc/xrhm4fh8lg9h7
+typeOf: dcid:StatisticalVariable
+name: "Percent: 64 Years or Less, 2.5 Ratio To Poverty Line or Less, With Health Insurance, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: [- 64 Years]
+familyIncome: [- 2.5 RatioToPovertyLine]
+healthInsurance: dcid:WithHealthInsurance
+race: dcid:BlackOrAfricanAmericanAlone
+

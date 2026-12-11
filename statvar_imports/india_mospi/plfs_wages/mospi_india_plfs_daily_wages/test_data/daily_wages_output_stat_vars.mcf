@@ -1,0 +1,18 @@
+Node: dcid:Mean_WagesDaily_Person__No_matching_pre-existing_StatVars_in_sample_Female_WorkerOtherThanPublicWorkerOccupation_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Female
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Mean_WagesDaily_Person__No_matching_pre-existing_StatVars_in_sample_Male_WorkerOtherThanPublicWorkerOccupation_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Male
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Rural
+

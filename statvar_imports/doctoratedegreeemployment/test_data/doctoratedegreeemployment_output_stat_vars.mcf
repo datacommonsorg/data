@@ -1,0 +1,107 @@
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_HispanicOrLatino_UniversityAndCollegeTeacher
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+facultyType: dcid:UniversityAndCollegeTeacher
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_HispanicOrLatino_UniversityAndCollegeTeacher_NotOnTenureTrack
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+facultyType: dcid:UniversityAndCollegeTeacher
+tenureStatus: dcid:NotOnTenureTrack
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_HispanicOrLatino_UniversityAndCollegeTeacher_TenureNotApplicable
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+facultyType: dcid:UniversityAndCollegeTeacher
+tenureStatus: dcid:TenureNotApplicable
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_HispanicOrLatino_UniversityAndCollegeTeacher_Tenured
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+facultyType: dcid:UniversityAndCollegeTeacher
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_WhiteAlone_NotOnTenureTrack
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+race: dcid:WhiteAlone
+tenureStatus: dcid:NotOnTenureTrack
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_WhiteAlone_OnTenureTrack
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+race: dcid:WhiteAlone
+tenureStatus: dcid:OnTenureTrack
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_WhiteAlone_TenureNotApplicable
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+race: dcid:WhiteAlone
+tenureStatus: dcid:TenureNotApplicable
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_WhiteAlone_Tenured
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+race: dcid:WhiteAlone
+tenureStatus: dcid:Tenured
+
