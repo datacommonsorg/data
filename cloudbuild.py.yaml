@@ -1,7 +1,7 @@
 # Run Python tests, lint, etc.
 steps:
 
-- id: python_install
+- id: "Install dependencies"
   name: python:3.12.8
   entrypoint: /bin/sh
   waitFor: ['-']
@@ -10,11 +10,11 @@ steps:
     - |
       ./run_tests.sh -r
 
-- id: python_test
+- id: "Run unit tests"
   name: python:3.12.8
   entrypoint: /bin/sh
   waitFor:
-  - python_install
+  - "Install dependencies"
   env:
     - PYTHON_REQUIREMENTS_INSTALLED=true
   secretEnv:
@@ -24,11 +24,11 @@ steps:
     - |
       ./run_tests.sh -u
 
-- id: python_format_check
+- id: "Lint and format checks"
   name: python:3.12.8
   entrypoint: /bin/sh
   waitFor:
-  - python_install
+  - "Install dependencies"
   env:
     - PYTHON_REQUIREMENTS_INSTALLED=true
   args:
