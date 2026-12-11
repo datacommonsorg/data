@@ -1,0 +1,8 @@
+Node: dcid:dc/base/Commerce_EDA_Poverty
+typeOf: dcid:Provenance
+url: "https://www.eda.gov/performance/resources/persistent-poverty-counties"
+description: "U.S. Economic Development Administration (EDA) - Persistent Poverty Counties."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/commerce_eda_poverty"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"

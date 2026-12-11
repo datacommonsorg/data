@@ -1,0 +1,16 @@
+Node: dcid:dc/base/India_RBIStateDomesticProduct
+typeOf: dcid:Provenance
+source: dcid:dc/s/ReserveBankOfIndia
+isPartOf: dcid:dc/d/ReserveBankOfIndia_DatabaseOnIndianEconomy
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://rbi.org.in/Scripts/Righttoinfoact.aspx"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_rbistatedomesticproduct"
+sourceDataUrl: "https://rbi.org.in/"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshSchedule: "0 8 * * 3"
+descriptionUrl: "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=22237"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+url: "https://rbi.org.in/"
+description: "The total value of goods and services produced during any financial year within the geographical boundaries of a state"

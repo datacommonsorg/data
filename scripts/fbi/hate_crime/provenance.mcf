@@ -1,0 +1,19 @@
+Node: dcid:dc/base/FBIHateCrimePublications
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsFederalBureauOfInvestigationFbi
+isPartOf: dcid:dc/d/UsFederalBureauOfInvestigationFbi_HateCrimeStatistics
+url: "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/explorer/crime/hate-crime"
+sourceDataUrl: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_2020.zip","https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_2021.zip","https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_2022.zip","https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_2023.zip","https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_2024.zip","https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_2025.zip"
+descriptionUrl: "https://www.justice.gov/hatecrimes/hate-crime-statistics"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/fbi/hate_crime/20250107/input_files/"
+description: "Federal Bureau of Investigation (FBI) Uniform Crime Reporting (UCR) Hate Crime Statistics Publications dataset containing annual reported hate crime incidents, offenses, victims, and known offenders categorized by bias motivation, offense type, offender demographics, victim type, and participating law enforcement agency."
+citation: "Federal Bureau of Investigation (FBI), Uniform Crime Reporting (UCR) Program, Hate Crime Statistics Publications."
+license: "https://www.justice.gov/legalpolicies"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/fbi/hate_crime"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 2 * * 0"
+sourceReleaseFrequency: "P1Y"

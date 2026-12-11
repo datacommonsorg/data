@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/WorldBank.tmcf",
-                    "cleaned_csv": "output/WorldBank.csv"
+                    "cleaned_csv": "output/WorldBank.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

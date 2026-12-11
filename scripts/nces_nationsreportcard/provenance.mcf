@@ -1,0 +1,16 @@
+Node: dcid:dc/base/NCES_NationsReportCard
+typeOf: dcid:Provenance
+description: "National educational performance - Assessment score data across different grades, subjects and student categories (such as race, disability, etc)."
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://nces.ed.gov/nationsreportcard/"
+sourceDataUrl: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx"
+descriptionUrl: "https://nces.ed.gov/nationsreportcard/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/nces_nationsreportcard/NCES_NationsReportCard"
+license: "https://ies.ed.gov/about/privacy-security"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/nces_nationsreportcard"
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 3"
+sourceReleaseFrequency: "P2Y"

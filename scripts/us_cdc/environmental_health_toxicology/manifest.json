@@ -27,7 +27,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "PM25CensusTractPollution_part1.tmcf",
-                    "cleaned_csv": "output/PM2.5CensusTract_0.csv"
+                    "cleaned_csv": "output/PM2.5CensusTract_0.csv",
+                    "node_mcf": "CDC_PM25CensusTract_provenance.mcf"
                 },
                 {
                     "template_mcf": "PM25CensusTractPollution_part2.tmcf",
@@ -72,7 +73,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "OzoneCensusTractPollution_part1.tmcf",
-                    "cleaned_csv": "output/Census_Tract_Level_Ozone_Concentrations_0.csv"
+                    "cleaned_csv": "output/Census_Tract_Level_Ozone_Concentrations_0.csv",
+                    "node_mcf": "CDC_OzoneCensusTract_provenance.mcf"
                 },
                 {
                     "template_mcf": "OzoneCensusTractPollution_part2.tmcf",
@@ -117,7 +119,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "PM25CountyPollution.tmcf",
-                    "cleaned_csv": "output/PM25county_0.csv"
+                    "cleaned_csv": "output/PM25county_0.csv",
+                    "node_mcf": "CDC_PM25County_provenance.mcf"
                 },
                 {
                     "template_mcf": "PM25CountyPollution.tmcf",
@@ -162,7 +165,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "OzoneCountyPollution.tmcf",
-                    "cleaned_csv": "output/OzoneCounty.csv"
+                    "cleaned_csv": "output/OzoneCounty.csv",
+                    "node_mcf": "CDC_OzoneCounty_provenance.mcf"
                 }
             ],
             "cron_schedule": "30 3 * * 3",

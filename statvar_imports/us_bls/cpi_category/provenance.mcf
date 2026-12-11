@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_CPI_Category
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_ConsumerPriceIndexByCategory
+url: "https://www.bls.gov/cpi/"
+sourceDataUrl: "https://www.bls.gov/cpi/tables/supplemental-files/"
+descriptionUrl: "https://www.bls.gov/cpi/overview.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bls/cpi_category/input_files/"
+description: "Consumer Price Index (CPI) data broken down by spending category, tracking inflation and price changes over time across detailed expenditure classes for CPI-U, CPI-W, and C-CPI-U."
+citation: "U.S. Bureau of Labor Statistics, Consumer Price Index by Category, https://www.bls.gov/cpi/tables/supplemental-files/"
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/cpi_category"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 9 * * 4"
+sourceReleaseFrequency: "P1M"

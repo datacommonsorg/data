@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "EPA_AQI.tmcf",
-                    "cleaned_csv": "output/EPA_AQI.csv"
+                    "cleaned_csv": "output/EPA_AQI.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 10 * * 3",

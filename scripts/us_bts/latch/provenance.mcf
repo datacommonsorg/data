@@ -1,0 +1,17 @@
+Node: dcid:dc/base/USBTS_Tract_Household_Transportation
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesBureauOfTransportationStatistics
+isPartOf: dcid:dc/d/UnitedStatesBureauOfTransportationStatistics_UsTractTransportationCharacteristicsForHouseholds
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.transportation.gov/foia"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bts/latch"
+sourceDataUrl: "https://data.cdc.gov/Environmental-Health-Toxicology/Standardized-Precipitation-Evapotranspiration-Inde/6nbv-ifib/about_data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/StandardizedPrecipitationEvapotranspirationIndex"
+descriptionUrl: "https://data.cdc.gov/Environmental-Health-Toxicology/Standardized-Precipitation-Evapotranspiration-Inde/6nbv-ifib/about_data"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 3 * * 4"
+url: "https://www.bts.dot.gov/latch/latch-data"
+description: "The import brings the data for tract transport characteristics for household in US."
+sourceReleaseFrequency: "P1Y"

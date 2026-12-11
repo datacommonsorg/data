@@ -27,7 +27,10 @@
                         "output_files/dartmouth_state_hedis.csv",
                         "output_files/dartmouth_hsa_mortality.csv"
                     ],
-                    "node_mcf": "output_files/*.mcf"
+                    "node_mcf": [
+                        "output_files/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

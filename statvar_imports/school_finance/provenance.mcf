@@ -1,0 +1,16 @@
+Node: dcid:dc/base/US_UrbanSchool_Finances
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsOfficeForCivilRights
+isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsSchoolFinance
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
+licenseType: dcid:CreativeCommonsAttributionLicense
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/school_finance"
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_finance/latest/input_files"
+sourceDataUrl: "https://ocrdata.ed.gov/data"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 3 * * 5"
+url: "https://ocrdata.ed.gov/data"
+description: "School Finance dataset contains financial and identifying information for educational institutions, including details on salaries and expenditures for teachers."

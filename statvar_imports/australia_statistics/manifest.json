@@ -16,7 +16,10 @@
                 {
                     "template_mcf": "output_files/australia_statistics_output.tmcf",
                     "cleaned_csv": "output_files/australia_statistics_output.csv",
-                    "node_mcf": "output_files/*.mcf"
+                    "node_mcf": [
+                        "output_files/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

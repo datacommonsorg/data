@@ -1,0 +1,16 @@
+Node: dcid:dc/base/Sweden_Census_Demographic
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsSweden
+isPartOf: dcid:dc/d/StatisticsSweden_SwedenCensus
+description: "Population by region, marital status, age and sex from Statistics Sweden (SCB) (1860-present National and 1968-present Sub-National)."
+earliestObservationDate: "1860"
+license: "https://www.scb.se/en/services/open-data-api/"
+licenseType: dcid:PublicDomain
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.statistikdatabasen.scb.se/pxweb/en/ssd/START__BE__BE0101__BE0101A/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/sweden_census/demographic/Sweden_Census_Demographic"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/sweden_census/demographic"
+sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://www.statistikdatabasen.scb.se/pxweb/en/ssd/START__BE__BE0101__BE0101A/"

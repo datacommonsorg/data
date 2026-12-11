@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "PalmerDroughtSeverityIndex.tmcf",
-                    "cleaned_csv": "output/CDC_PalmerDroughtSeverityIndex_output.csv"
+                    "cleaned_csv": "output/CDC_PalmerDroughtSeverityIndex_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

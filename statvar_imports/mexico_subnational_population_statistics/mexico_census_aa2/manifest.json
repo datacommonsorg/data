@@ -22,7 +22,10 @@
                 {
                     "template_mcf": "output_files/mexico_output_aa0.tmcf",
                     "cleaned_csv": "output_files/mexico_output_aa0.csv",
-                    "node_mcf": "output_files/mexico_output_aa0*.mcf"
+                    "node_mcf": [
+                        "output_files/mexico_output_aa0*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output_files/mexico_output_aa1.tmcf",

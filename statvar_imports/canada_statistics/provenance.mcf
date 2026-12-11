@@ -1,0 +1,17 @@
+Node: dcid:dc/base/CanadaStatistics
+typeOf: dcid:Provenance
+url: "https://www150.statcan.gc.ca/n1/en/type/data?MM=1"
+description: "Canada Demographics, Health, Economy, and Education Statistics at Country, Province, Territory, and Municipality levels from Statistics Canada."
+earliestObservationDate: "1966-08"
+license: "https://www.statcan.gc.ca/en/reference/licence"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/canada_statistics"
+sourceDataUrl: "https://www150.statcan.gc.ca/n1/en/type/data?MM=1#tables"
+sourceReleaseFrequency: "P1Y"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/canada_statistics/CanadaStatistics"
+descriptionUrl: "https://www.statcan.gc.ca/en/statistical-programs/document/3233_D4_T9_V2","https://www.statcan.gc.ca/en/statistical-programs/instrument/3901_Q1_V7","https://www23.statcan.gc.ca/imdb/p2SV.pl?Function=getSurvey&Id=314270","https://www23.statcan.gc.ca/imdb/p2SV.pl?Function=getSurvey&SDDS=5102#a3","https://www23.statcan.gc.ca/imdb/p2SV.pl?Function=getSurvey&SDDS=5046"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 3"

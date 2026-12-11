@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_OzoneCounty
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/browse?category=Environmental+Health+%26+Toxicology"
+sourceDataUrl: "https://data.cdc.gov/api/views/3vxk-q2jk/rows.csv?accessType=DOWNLOAD"
+descriptionUrl: "https://data.cdc.gov/Environmental-Health-Toxicology/Daily-County-Level-Ozone-Concentrations-2001-2022/3vxk-q2jk"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/OzoneCounty/latest/input_files/"
+description: "County-level daily ambient ozone pollution estimates tracking exceedances of the National Ambient Air Quality Standard (NAAQS)."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Environmental Health, Environmental Public Health Tracking Network - Ozone County."
+license: "https://www.cdc.gov/nchs/policy/data-user-agreement.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/environmental_health_toxicology"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 3 * * 3"
+sourceReleaseFrequency: "P1Y"

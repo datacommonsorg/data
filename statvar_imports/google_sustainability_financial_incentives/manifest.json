@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "financial_incentives_final.tmcf",
-                    "cleaned_csv": "output/financial_incentives.csv"
+                    "cleaned_csv": "output/financial_incentives.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

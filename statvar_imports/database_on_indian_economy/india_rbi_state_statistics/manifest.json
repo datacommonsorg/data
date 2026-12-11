@@ -24,7 +24,10 @@
                 {
                     "template_mcf": "output_files/agriculture/agriculture_output.tmcf",
                     "cleaned_csv": "output_files/agriculture/agriculture_output.csv",
-                    "node_mcf": "output_files/agriculture/agriculture_output*.mcf"
+                    "node_mcf": [
+                        "output_files/agriculture/agriculture_output*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output_files/environment/state_wise_expenditure_on_relief_on_natural_calamities_output.tmcf",

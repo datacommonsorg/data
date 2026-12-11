@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/tuberculosis_hiv_output.tmcf",
-                    "cleaned_csv": "output/tuberculosis_hiv_output.csv"
+                    "cleaned_csv": "output/tuberculosis_hiv_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

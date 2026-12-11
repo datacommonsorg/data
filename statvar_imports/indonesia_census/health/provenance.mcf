@@ -1,0 +1,8 @@
+Node: dcid:dc/base/Indonesia_Census_Health
+typeOf: dcid:Provenance
+url: "https://webapi.bps.go.id/developer/"
+description: "Health Statistics for Indonesia across provinces and regencies/cities from Statistics Indonesia (Badan Pusat Statistik - BPS)."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/indonesia_census/health"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"

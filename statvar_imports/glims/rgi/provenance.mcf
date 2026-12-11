@@ -1,0 +1,18 @@
+Node: dcid:dc/base/RandolphGlacierInventory_Area
+typeOf: dcid:Provenance
+source: dcid:dc/s/GlobalLandIceMeasurementsFromSpaceGlims
+isPartOf: dcid:dc/d/GlobalLandIceMeasurementsFromSpaceGlims_RandolphGlacierInventory
+url: "https://rgidata.org/"
+description: "Surface area measurements of large glaciers (>= 50 sq km) from the Randolph Glacier Inventory (RGI v6.0), mirrored via OGGM."
+earliestObservationDate: "1970"
+license: "https://creativecommons.org/licenses/by/4.0/"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/glims/rgi"
+sourceDataUrl: "https://cluster.klima.uni-bremen.de/~oggm/rgi/www.glims.org/RGI/rgi60_files/00_rgi60_attribs.zip"
+sourceReleaseFrequency: "P5Y"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/glims/rgi/RandolphGlacierInventory_Area"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"

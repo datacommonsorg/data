@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Adolescent_Birth_Rate
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldHealthOrganizationWho
+isPartOf: dcid:dc/d/WorldHealthOrganizationWho_AdolescentBirthRate
+url: "https://data.who.int/indicators/i/24C65FE/27D371A"
+sourceDataUrl: "https://srhdpeuwpubsa.blob.core.windows.net/whdh/DATADOT/INDICATOR/27D371A_ALL_LATEST.csv"
+descriptionUrl: "https://data.who.int/indicators/i/24C65FE/27D371A"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/who/Adolescent_Birth_Rate_Per_1000_Women/input_files/"
+description: "The annual number of births to females aged 10-14 or 15-19 years per 1,000 females in the respective age group across global countries and regions."
+citation: "World Health Organization (WHO), Global Health Observatory - Adolescent Birth Rate Indicator (27D371A)."
+license: "https://data.who.int/about/data/terms-and-conditions"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/who/adolescent_birth_rate"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 10 * * 0"
+sourceReleaseFrequency: "P1Y"

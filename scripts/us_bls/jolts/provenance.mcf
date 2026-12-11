@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_JOLTS
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_JobOpeningsAndLaborTurnoverSurvey
+url: "https://www.bls.gov/jlt/"
+sourceDataUrl: "https://download.bls.gov/pub/time.series/jt/jt.series","https://download.bls.gov/pub/time.series/jt/jt.data.2.JobOpenings","https://download.bls.gov/pub/time.series/jt/jt.data.3.Hires","https://download.bls.gov/pub/time.series/jt/jt.data.4.TotalSeparations","https://download.bls.gov/pub/time.series/jt/jt.data.5.Quits","https://download.bls.gov/pub/time.series/jt/jt.data.6.LayoffsDischarges","https://download.bls.gov/pub/time.series/jt/jt.data.7.OtherSeparations"
+descriptionUrl: "https://www.bls.gov/jlt/contact.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bls/jolts/latest/input_files/"
+description: "Job Openings and Labor Turnover Survey (JOLTS) datasets produced by the U.S. Bureau of Labor Statistics (BLS), measuring job openings, hires, quits, layoffs and discharges, and total separations at national, regional, and industry sector levels."
+citation: "U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey, https://www.bls.gov/jlt/"
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bls/jolts"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 02 * * 5"
+sourceReleaseFrequency: "P1M"

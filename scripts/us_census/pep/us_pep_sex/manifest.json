@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/population_estimate_sex.tmcf",
-                    "cleaned_csv": "output/population_estimate_sex.csv"
+                    "cleaned_csv": "output/population_estimate_sex.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 03 * * 1",

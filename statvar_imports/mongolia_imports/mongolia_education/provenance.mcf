@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Mongolia_Education
+typeOf: dcid:Provenance
+source: dcid:dc/s/MongolianStatisticalService
+isPartOf: dcid:dc/d/MongolianStatisticalService_MongoliaStatistics
+url: "https://www.1212.mn/en/statcate"
+sourceDataUrl: "https://data.1212.mn/api/v1/en/NSO/Regional%20development/Education%2C%20Science%2C%20and%20Intellectual%20Property/DT_NSO_2001_013V1.px","https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Universities%2C%20institutes%20and%20colleges/DT_NSO_2001_013V2.px","https://data.1212.mn/api/v1/en/NSO/Regional%20development/Education%2C%20Science%2C%20and%20Intellectual%20Property/DT_NSO_2001_011V1.px","https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Universities%2C%20institutes%20and%20colleges/DT_NSO_2001_016V1.px","https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Universities%2C%20institutes%20and%20colleges/DT_NSO_2001_014V1.px","https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Universities%2C%20institutes%20and%20colleges/DT_NSO_2001_015V2.px"
+descriptionUrl: "https://www.1212.mn/en/statcate/table/Education%2C%20health/General%20educational%20schools","https://www.1212.mn/en/statcate/table/Education%2C%20health/General%20indicators%20for%20Education","https://www.1212.mn/en/statcate/table/Education%2C%20health/Pre-school%20education","https://www.1212.mn/en/statcate/table/Education%2C%20health/Universities%2C%20institutes%20and%20colleges","https://www.1212.mn/en/statcate/table/Education%2C%20health/Vocational%20education"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/mongolia/mongolia_education/latest/Input_files/"
+description: "National Statistics Office of Mongolia (NSO) education statistics providing tertiary institution student enrollments by region and field, university graduates, faculty and full-time teacher counts by sex, and kindergarten counts across Mongolia and its Aimags."
+citation: "National Statistics Office of Mongolia (NSO), 1212.mn Open Data."
+license: "https://www.1212.mn/en/terms_of_use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mongolia_imports/mongolia_education"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 04 * * 6"
+sourceReleaseFrequency: "P1Y"

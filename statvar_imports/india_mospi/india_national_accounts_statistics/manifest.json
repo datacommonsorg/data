@@ -19,7 +19,10 @@
                 {
                     "template_mcf": "output/india_nas_gdp.tmcf",
                     "cleaned_csv": "output/india_nas_*.csv",
-                    "node_mcf": "output/india_nas_*.mcf"
+                    "node_mcf": [
+                        "output/india_nas_*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

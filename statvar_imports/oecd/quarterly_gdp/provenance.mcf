@@ -1,0 +1,18 @@
+Node: dcid:dc/base/OECDQuarterlyGDP
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_OecdGdp
+url: "https://www.oecd.org/en/data/indicators/real-gross-domestic-product-gdp.html"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,/Q.....B1GQ.......?startPeriod=2020&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_NAMAIN1%40DF_QNA_EXPENDITURE_GROWTH_OECD&df[ag]=OECD.SDD.NAD&dq=Q............&lom=LASTNPERIODS&lo=5&to[TIME_PERIOD]=false"
+description: "Quarterly Gross Domestic Product (GDP) expenditure growth rate statistics measuring quarter-on-quarter and year-on-year growth across OECD member and partner countries."
+citation: "OECD (2026), 'Quarterly GDP', OECD National Accounts Statistics (database), https://www.oecd.org/en/data/indicators/real-gross-domestic-product-gdp.html"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/oecd/quarterly_gdp"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 9 * * 1"
+sourceReleaseFrequency: "P3M"

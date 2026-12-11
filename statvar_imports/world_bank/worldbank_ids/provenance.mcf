@@ -1,0 +1,16 @@
+Node: dcid:dc/base/WorldBank_IDS
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldBank
+isPartOf: dcid:dc/d/WorldBank_WorldBankInternationalDebtStatistics
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets"
+licenseType: dcid:CreativeCommonsAttributionIntergovernmentalOrganizationLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/world_bank/worldbank_ids"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/world_bank_ids/input_files.zip"
+sourceDataUrl: "https://databank.worldbank.org/source/international-debt-statistics"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 9 * * 6"
+url: "https://databank.worldbank.org/source/international-debt-statistics"
+description: "World Bank principal, currency composition, interest and disbursed and outstanding of debt for different countries."

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/AustraliaStatistics
+typeOf: dcid:Provenance
+source: dcid:dc/s/AustralianBureauOfStatistics
+isPartOf: dcid:dc/d/AustralianBureauOfStatistics_AustraliaStatistics
+url: "https://www.abs.gov.au/"
+sourceDataUrl: "https://data.api.abs.gov.au/rest/data/ABS,LF,1.0.0/M3+M6+M13.1+2+3.1599.10.AUS+1+2+3+4+5+6+7+8.M?startPeriod=1978-02&format=csv","https://data.api.abs.gov.au/rest/data/ABS,ERP_Q,1.0.0/1.1+2+3.A04+A59+A10+A15+A20+A25+A30+A35+A40+A45+A50+A55+A60+A65+A70+A75+A80+8599+TOT.AUS+1+2+3+4+5+6+7+8.Q?startPeriod=2017-Q2&format=csv","https://www.abs.gov.au/statistics/people/population/population-census/2021/Population%20data%20summary.xlsx","https://www.abs.gov.au/statistics/people/population/historical-population/2016/3105065001ds0002_2019.xls","https://www.abs.gov.au/statistics/people/population/historical-population/2016/3105065001ds0006_2019.xls","https://www.abs.gov.au/statistics/health/health-conditions-and-risks/health-census/2021/Health%20data%20summary%20-%20first%20and%20second%20release.xlsx","https://www.abs.gov.au/statistics/economy/finance/household-income-and-wealth-australia/2019-20/1.%20Household%20income%20and%20income%20distribution%2C%20Australia.xlsx","https://www.abs.gov.au/statistics/people/population/life-expectancy/2016-2018/3302055001DO001_20162018.xls","https://www.abs.gov.au/statistics/people/population/life-expectancy/2017-2019/3302055001DO001_20172019.xls","https://www.abs.gov.au/statistics/people/population/life-expectancy/2018-2020/3302055001DO001_20182020.xlsx","https://www.abs.gov.au/statistics/people/population/life-expectancy/2019-2021/3302055001DO001_20192021.xlsx","https://www.abs.gov.au/statistics/people/population/life-expectancy/2020-2022/3302055001DO001_20202022.xlsx","https://www.abs.gov.au/statistics/people/population/life-expectancy/2021-2023/3302055001DO001_20212023.xlsx","https://www.abs.gov.au/statistics/people/population/life-expectancy/2022-2024/3302055001DO001_20222024.xlsx"
+descriptionUrl: "https://www.abs.gov.au/statistics/standards"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/australia/latest/input_files"
+description: "Australia Population Census, Estimated Resident Population, Labour Force, Life Expectancy, Household Income, and Long-Term Health Condition Statistics from the Australian Bureau of Statistics (ABS) at Country, States, and Territories level."
+citation: "Australian Bureau of Statistics (ABS). Population Census, Estimated Resident Population, Labour Force, Life Expectancy, Household Income, and Long-Term Health Condition Statistics."
+license: "https://www.abs.gov.au/website-privacy-copyright-and-disclaimer#copyright-and-creative-commons"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/australia_statistics"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1M"

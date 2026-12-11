@@ -1,0 +1,17 @@
+Node: dcid:dc/base/ClimateTrace_GHG_Emissions
+typeOf: dcid:Provenance
+source: dcid:dc/s/ClimateTrace
+isPartOf: dcid:dc/d/ClimateTrace_ClimateTraceGhgEmissions
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://climatetrace.org/terms"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/climate_trace"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/climate_trace/gas/"
+sourceDataUrl: "https://climatetrace.org/data"
+descriptionUrl: "https://climatetrace.org/news/beyond-the-ui-what039s-in-the-asset-metadata"
+automaticRefreshSchedule: "30 05 7,24 * *"
+url: "https://climatetrace.org/"
+description: "Greenhouse gas emissions estimates for various sectors and countries as tracked by Climate TRACE."
+sourceReleaseFrequency: "P1Y"

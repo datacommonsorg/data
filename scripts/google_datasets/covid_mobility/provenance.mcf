@@ -1,0 +1,8 @@
+Node: dcid:dc/base/Google_CovidMobility
+typeOf: dcid:Provenance
+url: "https://www.google.com/covid19/mobility"
+description: "These Community Mobility Reports aim to provide insights into what has changed in response to policies aimed at combating COVID-19. The reports chart movement trends over time by geography, across different categories of places such as retail and recreation, groceries and pharmacies, parks, transit stations, workplaces, and residential."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/google_datasets/covid_mobility"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 11 * * *"

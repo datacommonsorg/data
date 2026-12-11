@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CanadaStatisticsAgeGender
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsCanada
+isPartOf: dcid:dc/d/StatisticsCanada_CanadaStatistics
+url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000501"
+sourceDataUrl: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000501"
+descriptionUrl: "https://www150.statcan.gc.ca/n1/en/catalogue/1710000501"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/canada_statistics_age_gender/input_files/"
+description: "Annual July 1st population estimates for Canada, provinces, and territories broken down by single year of age (0 to 100+) and age groups, and by gender (Total, Men+, Women+) published by Statistics Canada (Table 17-10-0005-01)."
+citation: "Statistics Canada. Table 17-10-0005-01: Population estimates on July 1, by age and gender. Ottawa: Statistics Canada."
+license: "https://www.statcan.gc.ca/en/reference/licence"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/canada_statistics_age_gender"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 6 * * 3"
+sourceReleaseFrequency: "P1Y"

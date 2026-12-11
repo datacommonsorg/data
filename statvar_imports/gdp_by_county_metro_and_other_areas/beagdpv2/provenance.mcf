@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BEAGDPv2
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfEconomicAnalysisBea
+isPartOf: dcid:dc/d/UsBureauOfEconomicAnalysisBea_GdpByCountyMetroAndOtherAreas
+url: "https://www.bea.gov/data/gdp/gdp-by-county"
+sourceDataUrl: "https://apps.bea.gov/regional/zip/CAGDP9.zip"
+descriptionUrl: "https://www.bea.gov/news/2024/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp-0"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bea/gdp_chained_dollar_county_msa/latest/input_files/"
+description: "Gross Domestic Product (GDP) by County, Metropolitan Area, and Other Areas. This dataset includes Real GDP (chained dollars) and Current-dollar GDP, broken down by NAICS industry sectors."
+citation: "U.S. Bureau of Economic Analysis (BEA)."
+license: "https://www.bea.gov/privacy"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/gdp_by_county_metro_and_other_areas/beagdpv2"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 2"
+sourceReleaseFrequency: "P1Y"

@@ -1,0 +1,18 @@
+Node: dcid:dc/base/CDC_Mortality_UnderlyingCause_County
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_UnderlyingCauseOfDeath
+url: "https://wonder.cdc.gov/deaths-by-underlying-cause.html"
+sourceDataUrl: "https://wonder.cdc.gov/ucd-icd10-expanded.html","https://wonder.cdc.gov/ucd-icd10.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/UnderlyingCause/county_mortality_underlyingCause/input_files"
+description: "County-level Underlying Cause of Death mortality statistics for all 50 US states and Washington, D.C."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Health Statistics (NCHS), Underlying Cause of Death on CDC WONDER Online Database."
+license: "https://wonder.cdc.gov/datause.html#"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_cdc/county_mortality_underlyingCause"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 1 * *"
+sourceReleaseFrequency: "P1Y"
