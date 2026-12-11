@@ -30,7 +30,8 @@
 | `us_ita_country_metadata.csv` | `stat_var_processor.py` metadata config for `us_ita_country` (`mapped_columns,4`, `recon_property,variableMeasured`) |
 | `us_ita_geo_region_metadata.csv` | `stat_var_processor.py` metadata config for `us_ita_geo_region` (`mapped_columns,5`, `recon_property,variableMeasured`) |
 | `statvar_remap.csv` | `28` StatVar DCID overrides (4 flows × 7 NAICS codes) mapping generated DCIDs onto canonical existing Data Commons StatVars |
-| `test_data/` | Sample fixtures (`{country,geo_region}_sample_{input.csv,output.csv,output.tmcf}`) verifying PV mapping, places, and remaps |
+| `statvar_test_config.json` | Hermetic `stat_var_processor.py` regression test config (`us_ita_country` and `us_ita_geo_region`) discovered by `statvar_imports/statvar_imports_test.py` |
+| `test_data/` | Sample fixtures (`{country,geo_region}_sample_{input.csv,output.csv,output.tmcf,output_stat_vars.mcf}`) verifying PV mapping, places, and remaps |
 | `README.md` | This documentation |
 | `source_files/`, `output/`, `counters/` | Runtime-generated directories (raw downloads, processed CSV/TMCF/MCF files, processor counters; excluded from committed source) |
 
@@ -160,28 +161,23 @@ EOF
 
 ## 6. Testing
 
-Run the Python unit tests from the repository root (`data/`):
+Run the Python unit tests and `stat_var_processor` regression tests from the repository root (`data/`):
 
 ```bash
+# Downloader unit tests
 PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -p statvar_imports/us_ita
+
+# Hermetic stat_var_processor regression tests (country + geo_region fixtures)
+python3 statvar_imports/statvar_imports_test.py \
+  --test_root=statvar_imports/us_ita/economic_activity
 ```
 
-Verify the `test_data/` processor fixtures from `statvar_imports/us_ita/economic_activity/` (outputs written to `/tmp/` so no runtime files dirty the tree):
+To inspect temporary outputs and processor counters when updating `test_data/` fixtures:
 
 ```bash
-../../../tools/statvar_importer/stat_var_processor.py \
-  --input_data=test_data/country_sample_input.csv \
-  --pv_map=us_ita_common_pvmap.csv,us_ita_places_pvmap.csv \
-  --config_file=us_ita_country_metadata.csv \
-  --statvar_dcid_remap_csv=statvar_remap.csv \
-  --output_path=/tmp/country_sample_check
-
-../../../tools/statvar_importer/stat_var_processor.py \
-  --input_data=test_data/geo_region_sample_input.csv \
-  --pv_map=us_ita_common_pvmap.csv,us_ita_places_pvmap.csv \
-  --config_file=us_ita_geo_region_metadata.csv \
-  --statvar_dcid_remap_csv=statvar_remap.csv \
-  --output_path=/tmp/geo_region_sample_check
+python3 tools/statvar_importer/stat_var_test_runner.py \
+  --test_config=statvar_imports/us_ita/economic_activity/statvar_test_config.json \
+  --quiet --keep_temp_dir
 ```
 
 ---
