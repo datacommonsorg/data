@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "us_ita_country",
+    "statvar_processor_args": {
+      "pv_map": "us_ita_common_pvmap.csv,us_ita_places_pvmap.csv",
+      "config_file": "us_ita_country_metadata.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "input_data": "test_data/country_sample_input.csv",
+      "output_path": "output/country_sample_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "us_ita_country_output_csv",
+        "output_file": "output/country_sample_output.csv",
+        "expected_output_file": "test_data/country_sample_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "us_ita_country_output_tmcf",
+        "output_file": "output/country_sample_output.tmcf",
+        "expected_output_file": "test_data/country_sample_output.tmcf"
+      },
+      {
+        "output_name": "us_ita_country_output_stat_vars",
+        "output_file": "output/country_sample_output_stat_vars.mcf",
+        "expected_output_file": "test_data/country_sample_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "us_ita_geo_region",
+    "statvar_processor_args": {
+      "pv_map": "us_ita_common_pvmap.csv,us_ita_places_pvmap.csv",
+      "config_file": "us_ita_geo_region_metadata.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "input_data": "test_data/geo_region_sample_input.csv",
+      "output_path": "output/geo_region_sample_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "us_ita_geo_region_output_csv",
+        "output_file": "output/geo_region_sample_output.csv",
+        "expected_output_file": "test_data/geo_region_sample_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "us_ita_geo_region_output_tmcf",
+        "output_file": "output/geo_region_sample_output.tmcf",
+        "expected_output_file": "test_data/geo_region_sample_output.tmcf"
+      },
+      {
+        "output_name": "us_ita_geo_region_output_stat_vars",
+        "output_file": "output/geo_region_sample_output_stat_vars.mcf",
+        "expected_output_file": "test_data/geo_region_sample_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
