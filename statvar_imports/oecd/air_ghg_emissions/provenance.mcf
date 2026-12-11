@@ -1,0 +1,19 @@
+Node: dcid:dc/base/OECD_Air_GHG_emissions
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_AirAndGhgEmissions
+url: "https://data-explorer.oecd.org/"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.ENV.EPI,DSD_AIR_GHG@DF_AIR_GHG,/.A.GHG._T.T_CO2E+KG_CO2E_PS?dimensionAtObservation=AllDimensions&format=csvfile","https://sdmx.oecd.org/public/rest/data/OECD.ENV.EPI,DSD_AIR_EMISSIONS@DF_AIR_EMISSIONS,/.A.CO+NOX+SOX+NMVOC.T_EM_MM.T+KG_PS?dimensionAtObservation=AllDimensions&format=csvfile","https://sdmx.oecd.org/public/rest/data/OECD.ENV.EPI,DSD_GG@DF_GREEN_GROWTH,/.A.CO2_PBEM+CO2_PBEMCAP+CO2_PBPROD.T+T_CO2E_PS+USD_CO2._T?dimensionAtObservation=AllDimensions&format=csvfile"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AIR_GHG%40DF_AIR_GHG&df[ag]=OECD.ENV.EPI"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/oecd/oecd_air_and_ghg_emissions/latest/input_files"
+description: "Air pollutant, greenhouse gas (GHG) emissions, and production-based CO2 productivity statistics from the Organisation for Economic Co-operation and Development (OECD) across countries and World."
+citation: "OECD (2026), Air and Greenhouse Gas Emissions and Green Growth Indicators, OECD Environment Statistics (database), https://data-explorer.oecd.org/"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/oecd/air_ghg_emissions"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 6 * * 2"
+sourceReleaseFrequency: "P1Y"

@@ -1,0 +1,18 @@
+Node: dcid:dc/base/Copernicus_ECMWF_ERA5_Monthly
+typeOf: dcid:Provenance
+source: dcid:dc/s/EuropeanUnionEuCopernicus
+isPartOf: dcid:dc/d/EuropeanUnionEuCopernicus_CopernicusEcmwf-Era5ClimateReanalysisData
+url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
+sourceDataUrl: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
+descriptionUrl: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/copernicus_ecmwf_era5_monthly/Copernicus_ECMWF_ERA5_Monthly"
+license: "https://www.copernicus.eu/en/access-data/copyright-and-licences"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/copernicus_ecmwf_era5_monthly"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 0"
+sourceReleaseFrequency: "P1M"
+description: "Generated using Copernicus Climate Change Service information (2022)"

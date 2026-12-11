@@ -1,0 +1,16 @@
+Node: dcid:dc/base/UNEnergy
+licenseType: dcid:PublicDomain
+license: "https://unstats.un.org/unsd/energystats/data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_fema/national_risk_index/20250115/input_files"
+processingMethod: dcid:CustomScript
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedNationsUn
+isPartOf: dcid:dc/d/UnitedNationsUn_EnergyStatistics
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://unstats.un.org/unsd/energystats/data/"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/un/energy"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 0 * * 6"
+url: "https://unstats.un.org/unsd/energystats/data/"
+description: "Global energy statistics tracking production, trade, and consumption of energy resources collected by the United Nations."
+sourceReleaseFrequency: "P1Y"

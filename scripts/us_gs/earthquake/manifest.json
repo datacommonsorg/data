@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "earthquake.tmcf",
-                    "cleaned_csv": "earthquake.csv"
+                    "cleaned_csv": "earthquake.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

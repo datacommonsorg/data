@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EPA_AirPollutantEmission_Level1
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_NationalEmissionsInventory
+url: "https://www.epa.gov/air-emissions-inventories/national-emissions-inventory-nei"
+sourceDataUrl: "https://gaftp.epa.gov/air/nei/2008/data_summaries/2008neiv3_nonpoint.zip","https://gaftp.epa.gov/air/nei/2011/data_summaries/2011v2/2011neiv2_nonpoint.zip","https://gaftp.epa.gov/air/nei/2014/data_summaries/2014v2/2014neiv2_nonpoint.zip","https://gaftp.epa.gov/air/nei/2017/data_summaries/2017v1/2017neiApr_nonpoint.zip","https://gaftp.epa.gov/air/nei/2020/data_summaries/2020neiMar_nonpoint.zip","https://gaftp.epa.gov/air/nei/2008/data_summaries/2008neiv3_nonroad_byregions.zip","https://gaftp.epa.gov/air/nei/2011/data_summaries/2011v2/2011neiv2_nonroad_byregions.zip","https://gaftp.epa.gov/air/nei/2014/data_summaries/2014v2/2014neiv2_nonroad_byregions.zip","https://gaftp.epa.gov/air/nei/2017/data_summaries/2017v1/2017neiApr_nonroad_byregions.zip","https://gaftp.epa.gov/air/nei/2020/data_summaries/2020nei_nonroad_byregion.zip","https://gaftp.epa.gov/air/nei/2008/data_summaries/2008neiv3_onroad_byregions.zip","https://gaftp.epa.gov/air/nei/2011/data_summaries/2011v2/2011neiv2_onroad_byregions.zip","https://gaftp.epa.gov/air/nei/2014/data_summaries/2014v2/2014neiv2_onroad_byregions.zip","https://gaftp.epa.gov/air/nei/2017/data_summaries/2017v1/2017neiApr_onroad_byregions.zip","https://gaftp.epa.gov/air/nei/2020/data_summaries/2020nei_onroad_byregion.zip","https://gaftp.epa.gov/air/nei/2008/data_summaries/2008neiv3_facility_process_byregions.zip","https://gaftp.epa.gov/air/nei/2011/data_summaries/2011v2/2011neiv2_facility_process_byregions.zip","https://gaftp.epa.gov/air/nei/2014/data_summaries/2014v2/2014neiv2_facility_process_byregions.zip","https://gaftp.epa.gov/air/nei/2017/data_summaries/2017v1/2017neiJan_facility_process_byregions.zip","https://gaftp.epa.gov/air/nei/2020/data_summaries/2020nei_facility_process_byregions.zip"
+descriptionUrl: "https://www.epa.gov/air-emissions-inventories/national-emissions-inventory-nei"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_epa/national_emissions_inventory_level1/latest/"
+description: "U.S. EPA National Emissions Inventory (NEI) Level 1 summary emissions estimates covering criteria air pollutants and hazardous air pollutants across source categories."
+citation: "U.S. Environmental Protection Agency (EPA), National Emissions Inventory (NEI) Level 1. https://www.epa.gov/air-emissions-inventories/national-emissions-inventory-nei"
+license: "https://edg.epa.gov/EPA_Data_License.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_epa/national_emissions_inventory"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 9 * * 2"
+sourceReleaseFrequency: "P3Y"

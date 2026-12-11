@@ -1,0 +1,17 @@
+Node: dcid:dc/base/Argentina_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/NationalInstituteOfStatisticsAndCensusesIndec
+isPartOf: dcid:dc/d/NationalInstituteOfStatisticsAndCensusesIndec_ArgentinaCensus
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.indec.gob.ar/indec/web/Institucional-Indec-Transparencia"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/argentina_census"
+sourceDataUrl: "https://www.indec.gob.ar/indec/web/Nivel4-Tema-2-24-84"
+sourceReleaseFrequency: "P1Y"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/argentina_census/Argentina_Census"
+descriptionUrl: "https://www.indec.gob.ar/indec/web/Institucional-Indec-Metodologias-1"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+description: "Population Census and Statistics for Argentina."
+url: "https://www.indec.gob.ar"

@@ -1,0 +1,17 @@
+Node: dcid:dc/base/NOAA_GPCC_StandardardizedPrecipitationIndex
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+isPartOf: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_GpccMonthlySpiData
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.dwd.de/EN/service/legal_notice/legal_notice_node.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/gpcc_spi"
+sourceDataUrl: "https://www.ncei.noaa.gov/pub/data/nidis/gpcc/spi-pearson/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/noaa/gpcc_spi/input_files/"
+descriptionUrl: "https://www.drought.gov/data-maps-tools/global-precipitation-climatology-centre-gpcc-standardized-precipitation-index-spi"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 1 * * 3"
+url: "https://www.drought.gov/data-maps-tools/global-precipitation-climatology-centre-gpcc-standardized-precipitation-index-spi"
+description: "SPI for 1 degree grids calculated from monthly precipitation data using the Pearson distribution."
+sourceReleaseFrequency: "P1M"

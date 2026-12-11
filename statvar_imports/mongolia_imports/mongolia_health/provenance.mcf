@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Mongolia_Health
+typeOf: dcid:Provenance
+source: dcid:dc/s/MongolianStatisticalService
+isPartOf: dcid:dc/d/MongolianStatisticalService_MongoliaStatistics
+url: "https://www.1212.mn/en/statcate"
+sourceDataUrl: "https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Main%20indicators%20for%20Health%20sector/DT_NSO_2100_001V1.px","https://data.1212.mn/api/v1/en/NSO/Regional%20development/Health/DT_NSO_2100_015V1.px","https://data.1212.mn/api/v1/en/NSO/Regional%20development/Health/DT_NSO_2100_017V3.px","https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Births%2C%20deaths/DT_NSO_2100_018V5.px","https://data.1212.mn/api/v1/en/NSO/Regional%20development/Health/DT_NSO_2100_005V3.px","https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Births%2C%20deaths/DT_NSO_2100_027V2.px"
+descriptionUrl: "https://www.1212.mn/en/statcate/table/Education%2C%20health/Births%2C%20deaths"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/mongolia/mongolia_health/latest/input_files/"
+description: "National Statistics Office of Mongolia (NSO) health statistics providing annual and monthly counts of live births, deaths, infant mortality rates per 1,000 live births, mothers delivered, abortions, and hospital bed counts by type across Mongolia and its Aimags."
+citation: "National Statistics Office of Mongolia (NSO), 1212.mn Open Data."
+license: "https://www.1212.mn/en/terms_of_use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mongolia_imports/mongolia_health"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 03 * * 6"
+sourceReleaseFrequency: "P1Y"

@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/central_bank_policy_rate.tmcf",
-                    "cleaned_csv": "output/central_bank_policy_rate.csv"
+                    "cleaned_csv": "output/central_bank_policy_rate.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 05 * * 6",

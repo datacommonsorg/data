@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/chronic_absenteeism_output.tmcf",
-                    "cleaned_csv": "output_files/chronic_absenteeism_output.csv"
+                    "cleaned_csv": "output_files/chronic_absenteeism_output.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_files/offenses_output.tmcf",

@@ -1,39 +1,42 @@
 {
-  "import_specifications": [
-    {
-      "import_name": "IndiaNHM",
-      "curator_emails": [
-        "support@datacommons.org"
-      ],
-      "provenance_url": "https://hmis.mohfw.gov.in/",
-      "provenance_description": "Healthcare data for India from the Health Management Information System (HMIS) portal of the National Health Mission (NHM), Ministry of Health and Family Welfare (MoHFW).",
-      "scripts": [
-        "preprocess.py --gcs_source_prefix=gs://unresolved_mcf/india_nhm/raw_source_files --raw_dir=raw_files --output_dir=input_files",
-        "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/india_nhm_states.csv,input_files/india_nhm_districts.csv --pv_map=india_nhm_pvmap.csv --config_file=india_nhm_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/india_nhm_output --output_counters=counters/india_nhm_counters.csv"
-      ],
-      "import_inputs": [
+    "import_specifications": [
         {
-          "template_mcf": "output_files/india_nhm_output.tmcf",
-          "cleaned_csv": "output_files/india_nhm_output.csv",
-          "node_mcf": "output_files/*_stat_vars.mcf"
+            "import_name": "IndiaNHM",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://hmis.mohfw.gov.in/",
+            "provenance_description": "Healthcare data for India from the Health Management Information System (HMIS) portal of the National Health Mission (NHM), Ministry of Health and Family Welfare (MoHFW).",
+            "scripts": [
+                "preprocess.py --gcs_source_prefix=gs://unresolved_mcf/india_nhm/raw_source_files --raw_dir=raw_files --output_dir=input_files",
+                "../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/india_nhm_states.csv,input_files/india_nhm_districts.csv --pv_map=india_nhm_pvmap.csv --config_file=india_nhm_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/india_nhm_output --output_counters=counters/india_nhm_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output_files/india_nhm_output.tmcf",
+                    "cleaned_csv": "output_files/india_nhm_output.csv",
+                    "node_mcf": [
+                        "output_files/*_stat_vars.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "raw_files/states/*",
+                "raw_files/districts/*",
+                "input_files/*.csv",
+                "counters/*.csv",
+                "india_nhm_pvmap.csv",
+                "india_nhm_metadata.csv",
+                "india_nhm_lgd_districts.csv"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 5 * * 1",
+            "resource_limits": {
+                "cpu": 4,
+                "memory": 8,
+                "disk": 50
+            }
         }
-      ],
-      "source_files": [
-        "raw_files/states/*",
-        "raw_files/districts/*",
-        "input_files/*.csv",
-        "counters/*.csv",
-        "india_nhm_pvmap.csv",
-        "india_nhm_metadata.csv",
-        "india_nhm_lgd_districts.csv"
-      ],
-      "validation_config_file": "validation_config.json",
-      "cron_schedule": "0 5 * * 1",
-      "resource_limits": {
-        "cpu": 4,
-        "memory": 8,
-        "disk": 50
-      }
-    }
-  ]
+    ]
 }

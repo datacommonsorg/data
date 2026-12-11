@@ -1,0 +1,16 @@
+Node: dcid:dc/base/USFEMA_FloodInsuranceClaims
+typeOf: dcid:Provenance
+source: dcid:dc/s/FederalEmergencyManagementAgency
+isPartOf: dcid:dc/d/FederalEmergencyManagementAgency_NationalFloodInsuranceProgramNfip
+provenanceCategory: dcid:StatisticsProvenance
+licenseType: dcid:PublicDomain
+license: "https://www.fema.gov/about/website-information#copyright"
+descriptionUrl: "https://www.fema.gov/openfema-data-page/fima-nfip-redacted-claims-v2"
+sourceDataUrl: "https://www.fema.gov/about/reports-and-data/openfema/v2/FimaNfipClaimsV2.csv"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/fema/flood_insurance_claims"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_fema/floods/nfip_insurance_claims/latest/input_files/"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 1 * * 5"
+url: "https://www.fema.gov/openfema-data-page/fima-nfip-redacted-claims-v2"
+description: "Data on flood insurance claims filed under the US National Flood Insurance Program (NFIP)."

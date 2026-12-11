@@ -1,0 +1,17 @@
+Node: dcid:dc/base/NCES_PrivateSchool
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
+isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsPrivateSchoolData
+provenanceCategory: dcid:PlaceProvenance
+license: "https://ies.ed.gov/about/privacy-security"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_nces/demographics/private_school"
+sourceDataUrl: "https://nces.ed.gov/surveys/pss/pssdata.asp"
+sourceReleaseFrequency: "P2Y"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/private_school/latest/input_files"
+descriptionUrl: "https://nces.ed.gov/programs/coe/indicator/cgc/private-school-enrollment"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 11 * * 3"
+url: "https://nces.ed.gov/surveys/pss"
+description: "Private Schools in US from National Center of Educational Statistics."

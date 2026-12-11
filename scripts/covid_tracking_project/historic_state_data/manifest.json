@@ -14,7 +14,10 @@
                 {
                     "template_mcf": "COVIDTracking_States.tmcf",
                     "cleaned_csv": "COVIDTracking_States.csv",
-                    "node_mcf": "COVIDTracking_States_StatisticalVariables.mcf"
+                    "node_mcf": [
+                        "COVIDTracking_States_StatisticalVariables.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

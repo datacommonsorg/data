@@ -1,0 +1,18 @@
+Node: dcid:dc/base/USCensusPEP_AgeSexRaceHispanicOrigin
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_PopulationEstimatesProgramPep
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.census.gov/about/policies/section-508.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_census/pep/population_estimates_by_asrh/20241020/input_files/"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/"
+importedSourceReleaseDate: "2024-05-16"
+descriptionUrl: "https://www.census.gov/newsroom/blogs/random-samplings/2021/08/measuring-racial-ethnic-diversity-2020-census.html"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/pep/us_census_pep_asrh"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"
+url: "https://www2.census.gov/programs-surveys/popest/tables"
+description: "The import has variables that are directly available from Census PEP source and aggregated for different year ranges"

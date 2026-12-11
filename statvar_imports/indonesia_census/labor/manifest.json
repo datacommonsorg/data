@@ -18,7 +18,10 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/indonesia_lfpr_output.tmcf",
-                    "node_mcf": "output_files/indonesia_lfpr_output*.mcf",
+                    "node_mcf": [
+                        "output_files/indonesia_lfpr_output*.mcf",
+                        "provenance.mcf"
+                    ],
                     "cleaned_csv": "output_files/indonesia_lfpr_output.csv"
                 },
                 {

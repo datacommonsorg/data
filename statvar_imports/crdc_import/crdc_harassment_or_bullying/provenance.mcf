@@ -1,0 +1,17 @@
+Node: dcid:dc/base/CRDC_EducationSchool_HarassmentOrBullying
+typeOf: dcid:Provenance
+source: dcid:dc/s/CivilRightsDataCollectionCrdc
+isPartOf: dcid:dc/d/CivilRightsDataCollectionCrdc_Crdc_educationschool_harassmentorbullying
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://ocrdata.ed.gov/about/crdc"
+license: "https://civilrightsdata.ed.gov/data"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/crdc_import/crdc_harassment_or_bullying"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/crdc/harassment_or_bullying/input_files/"
+sourceDataUrl: "https://ocrdata.ed.gov/data"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 6 * * 5"
+url: "https://ocrdata.ed.gov/data"
+description: "This data is from the Office of the Coordinator for Data and Information (OCDATA) of the U.S. Department of Education, that describes about the harassment or bullying in the schools of the U.S."
+sourceReleaseFrequency: "P1Y"

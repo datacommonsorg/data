@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "cdc_places.tmcf",
-                    "cleaned_csv": "gcs_output/cleaned_csv/County.csv"
+                    "cleaned_csv": "gcs_output/cleaned_csv/County.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "cdc_places_city.tmcf",

@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/cpi_u/cpi_u.tmcf",
-                    "cleaned_csv": "output/*/*.csv"
+                    "cleaned_csv": "output/*/*.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

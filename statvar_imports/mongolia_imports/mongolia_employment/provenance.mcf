@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Mongolia_Employment
+typeOf: dcid:Provenance
+source: dcid:dc/s/MongolianStatisticalService
+isPartOf: dcid:dc/d/MongolianStatisticalService_MongoliaStatistics
+url: "https://www.1212.mn/en/statcate"
+sourceDataUrl: "https://data.1212.mn/api/v1/en/NSO/Labour%2C%20business/Labour/EMPLOYMENT%2C%20by%20economic%20activities%2C%20sex%2C%20age%20group%2C%20aimags%20and%20the%20Capital/DT_NSO_0400_035V7_1.px","https://data.1212.mn/api/v1/en/NSO/Labour%2C%20business/Labour/EMPLOYMENT%2C%20by%20occupation%2C%20sex%2C%20age%20group%2C%20region%2C%20aimags%20and%20the%20Capital/DT_NSO_0400_006V12_1.px","https://data.1212.mn/api/v1/en/NSO/Labour%2C%20business/Labour/EMPLOYMENT%20TO%20POPULATION%20RATIO%2C%20by%20sex%2C%20age%20group%2C%20aimags%20and%20the%20Capital/DT_NSO_0400_035V3_1.px","https://data.1212.mn/api/v1/en/NSO/Labour%2C%20business/Labour/LABOUR%20FORCE%2C%20by%20sex%2C%20age%20group%2C%20aimags%20and%20the%20Capital/DT_NSO_0400_012V1_1.px","https://data.1212.mn/api/v1/en/NSO/Labour%2C%20business/Labour/LABOUR%20UNDERUTILIZATION%2C%20by%20sex%2C%20age%20group%2C%20aimags%20and%20the%20Capital/DT_NSO_0400_014V3_1.px","https://data.1212.mn/api/v1/en/NSO/Labour%2C%20business/Labour/DT_NSO_0400_002V5.px"
+descriptionUrl: "https://www.1212.mn/en/statcate/table/Labour%2C%20business/Labour"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/mongolia/mongolia_employment/latest/input_files/"
+description: "National Statistics Office of Mongolia (NSO) labour force and employment statistics providing employment by economic activity, occupation, employment-to-population ratio, labour underutilization, labour force participation, and registered unemployment by education level and gender across Mongolia and its Aimags."
+citation: "National Statistics Office of Mongolia (NSO), 1212.mn Open Data."
+license: "https://www.1212.mn/en/terms_of_use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mongolia_imports/mongolia_employment"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 02 * * 6"
+sourceReleaseFrequency: "P1Y"

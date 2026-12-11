@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "Eurostats_NUTS3_FRate_Age.tmcf",
-                    "cleaned_csv": "Eurostats_NUTS3_FRate_Age.csv"
+                    "cleaned_csv": "Eurostats_NUTS3_FRate_Age.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -1,0 +1,14 @@
+Node: dcid:dc/base/US_CDC_PRAMS
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_PregnancyRiskAssessmentMonitoringSystemPrams
+description: "It is a population-based surveillance system designed to identify groups of women and infants at high risk for health problems, to monitor changes in health status, and to measure progress towards goals in improving the health of mothers and infants for USA."
+earliestObservationDate: "2016"
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.cdc.gov/prams/php/data-research/mch-indicators-by-site.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/cdc_prams/US_CDC_PRAMS/latest/"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 0 * * 4"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/cdc_prams"
+sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://www.cdc.gov/prams/php/data-research/mch-indicators-by-site.html"

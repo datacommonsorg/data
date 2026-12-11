@@ -20,7 +20,10 @@
                 {
                     "template_mcf": "output/naep_performance.tmcf",
                     "cleaned_csv": "output/naep_performance.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "validation_config_file": "validation_config.json",

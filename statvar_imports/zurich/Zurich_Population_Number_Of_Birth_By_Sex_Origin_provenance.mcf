@@ -1,0 +1,17 @@
+Node: dcid:dc/base/Zurich_Population_Number_Of_Birth_By_Sex_Origin
+typeOf: dcid:Provenance
+source: dcid:dc/s/StadtZurichOpenData
+isPartOf: dcid:dc/d/StadtZurichOpenData_ZurichNumberOfBirthsBySexAndOrigin
+name: "Zurich_Population_Number_Of_Birth_By_Sex_Origin"
+description: "Number of live births by statistical city district, gender, age group and origin."
+url: "https://data.stadt-zuerich.ch/dataset/bev_tag_geburten_quartier_geschl_ag_herkunft_od4031"
+sourceDataUrl: "https://data.stadt-zuerich.ch/dataset/bev_tag_geburten_quartier_geschl_ag_herkunft_od4031/download/BEV403OD4031.csv"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/zurich/Zurich_Population_Number_Of_Birth_By_Sex_Origin"
+license: "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/rahmenbedingungen.html#nutzungsbedingungen"
+licenseType: dcid:CreativeCommons0
+processingMethod: dcid:StatVarProcessor
+provenanceCategory: dcid:StatisticsProvenance
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/zurich"
+automaticRefreshSchedule: "0 20 * * 5"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+sourceReleaseFrequency: "P1W"

@@ -1,0 +1,8 @@
+Node: dcid:dc/base/USFed_ConstantMaturityRates_Test
+typeOf: dcid:Provenance
+url: "https://www.federalreserve.gov/releases/h15/"
+description: "U.S. Federal Reserve Treasury Nominal and Inflation-Indexed Constant Maturity Series"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_fed/treasury_constant_maturity_rates"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "15 3 * * *"

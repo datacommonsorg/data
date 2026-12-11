@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "import_data/observations.tmcf",
-                    "cleaned_csv": "import_data/all_data.csv"
+                    "cleaned_csv": "import_data/all_data.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 5 * * 3",

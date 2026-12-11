@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_OzoneCensusTract
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/browse?category=Environmental+Health+%26+Toxicology"
+sourceDataUrl: "https://data.cdc.gov/resource/v76h-zdce.csv","https://data.cdc.gov/resource/xm94-zmtx.csv","https://data.cdc.gov/resource/847z-pxin.csv","https://data.cdc.gov/resource/hf2a-3ebq.csv"
+descriptionUrl: "https://www.cdc.gov/environmental-health-tracking/php/data-research/air-quality-outdoor.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/CDC_OzoneCensusTract/latest/input_files/"
+description: "Census tract level daily ambient ozone air pollution concentration estimates across the United States."
+citation: "Centers for Disease Control and Prevention (CDC), Environmental Public Health Tracking Network - Census Tract Ozone."
+license: "https://www.cdc.gov/nchs/policy/data-user-agreement.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/environmental_health_toxicology"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 1 * * 6"
+sourceReleaseFrequency: "P1Y"

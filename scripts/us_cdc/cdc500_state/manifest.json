@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "cdc500_state.tmcf",
-                    "cleaned_csv": "CDC500State_Output/CDC500State_Output.csv"
+                    "cleaned_csv": "CDC500State_Output/CDC500State_Output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "resource_limits": {

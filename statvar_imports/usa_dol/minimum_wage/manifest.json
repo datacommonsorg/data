@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/us_dol_wages.tmcf",
-                    "cleaned_csv": "output/us_dol_wages.csv"
+                    "cleaned_csv": "output/us_dol_wages.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

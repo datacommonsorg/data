@@ -1,0 +1,16 @@
+Node: dcid:dc/base/EuroStatHealth_PhysicalActivity
+typeOf: dcid:Provenance
+source: dcid:dc/s/EuropeanUnionEuEurostat
+isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_EurostatHealth
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://ec.europa.eu/eurostat/web/health/database"
+license: "https://commission.europa.eu/legal-notice_en"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/health_determinants"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_pe9e?format=TSV&compressed=true"
+sourceReleaseFrequency: "P5Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 1 * * 4"
+url: "https://ec.europa.eu/eurostat/web/health/database"
+description: "Survey data regarding the frequency and duration of physical activity among European populations."

@@ -1,0 +1,12 @@
+Node: dcid:dc/base/INPE_Fire_Event_Count
+typeOf: dcid:Provenance
+source: dcid:dc/s/BrazilInpe-NationalInstituteForSpaceResearch
+isPartOf: dcid:dc/d/BrazilInpe-NationalInstituteForSpaceResearch_BrazilInpeFireEventCount
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://www.gov.br/inpe/pt-br/acesso-a-informacao/dados-abertos/repositorio-de-arquivos/pda_inpe_2021-2023_versao_1-0_jun_2022.pdf"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 8 * * 4"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/inpe_fire"
+url: "https://terrabrasilis.dpi.inpe.br/queimadas/situacao-atual/estatisticas/estatisticas_estados/"
+description: "This dataset represents count of occurrence of fire event in Brazil.Data available for Country and state level."
+sourceReleaseFrequency: "P1M"

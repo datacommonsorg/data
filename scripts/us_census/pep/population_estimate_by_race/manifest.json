@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/USA_Population_Count_by_Race_National_state_2000.tmcf",
-                    "cleaned_csv": "output/USA_Population_Count_by_Race_National_state_2000.csv"
+                    "cleaned_csv": "output/USA_Population_Count_by_Race_National_state_2000.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output/USA_Population_Count_by_Race_before_2000.tmcf",

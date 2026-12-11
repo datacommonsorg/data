@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EPA_GHGRP
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_GreenhouseGasReportingProgram
+url: "https://www.epa.gov/ghgreporting"
+sourceDataUrl: "https://www.epa.gov/system/files/other-files/2024-10/2023_data_summary_spreadsheets.zip"
+descriptionUrl: "https://www.epa.gov/ghgreporting/ghgrp-reported-data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/epa/ghgrp_emissions/latest/input_files/"
+description: "U.S. EPA Greenhouse Gas Reporting Program (GHGRP) direct facility emissions reporting covering power plants, refineries, chemical plants, and manufacturing."
+citation: "U.S. Environmental Protection Agency (EPA), Greenhouse Gas Reporting Program (GHGRP). https://www.epa.gov/ghgreporting"
+license: "https://edg.epa.gov/EPA_Data_License.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_epa/ghgrp"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 5 * * 3"
+sourceReleaseFrequency: "P1Y"

@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "PopulationDensity_Eurostat_NUTS3.tmcf",
-                    "cleaned_csv": "PopulationDensity_Eurostat_NUTS3.csv"
+                    "cleaned_csv": "PopulationDensity_Eurostat_NUTS3.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

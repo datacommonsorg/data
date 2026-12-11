@@ -19,7 +19,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/commodity_monthly_price.tmcf",
-                    "cleaned_csv": "output/commodity_monthly_price.csv"
+                    "cleaned_csv": "output/commodity_monthly_price.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output/commodity_annual_real_price.tmcf",

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_PM25County
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/browse?category=Environmental+Health+%26+Toxicology"
+sourceDataUrl: "https://data.cdc.gov/resource/53mz-4zqd.csv?$limit=24923825&$offset=0"
+descriptionUrl: "https://www.cdc.gov/environmental-health-tracking/php/data-research/air-quality-outdoor.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/PM25County/latest/input_files/"
+description: "Daily PM2.5 concentrations (maximum, median, mean, and population-weighted) for all U.S. counties from 2001 to 2016, compiled by CDC Environmental Health Toxicology."
+citation: "Centers for Disease Control and Prevention (CDC), National Environmental Public Health Tracking Network."
+license: "https://www.cdc.gov/nchs/policy/data-user-agreement.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/environmental_health_toxicology"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 4 * * 0"
+sourceReleaseFrequency: "P1Y"

@@ -23,7 +23,10 @@
                 {
                     "template_mcf": "output/state_domestic_product_output.tmcf",
                     "cleaned_csv": "output/state_domestic_product_output.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 8 * * 3",

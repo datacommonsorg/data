@@ -19,7 +19,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/PRAMS.tmcf",
-                    "cleaned_csv": "output/PRAMS.csv"
+                    "cleaned_csv": "output/PRAMS.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 0 * * 4",
