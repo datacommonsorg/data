@@ -68,6 +68,7 @@ Example usage within a Python script:
 """
 
 import concurrent.futures
+import contextlib
 import functools
 import hashlib
 import importlib
@@ -110,6 +111,10 @@ from file_dict_io import is_mcf_file
 from file_dict_io import open_dict_file
 from file_dict_io import record_to_canonical_str
 from file_dict_io import str_to_int_hash
+from file_dict_io.sharded_io import extract_record_key
+from file_dict_io.sharded_io import format_output_shard_filename
+from file_dict_io.sharded_io import infer_default_shard_key
+from file_dict_io.sharded_io import parse_output_shard_pattern
 import file_util
 import mcf_file_util
 
@@ -125,7 +130,7 @@ _PROGRESS_BATCH_SIZE = 100000
 # Separator between property-value items in `shard_default_pvs` and
 # `shard_output_columns`. Not ',', since a value can be a comma separated list.
 _PV_ITEM_SEPARATOR = ';'
-_VALID_SHARD_ROUTING = frozenset({'hash', 'task'})
+_VALID_SHARD_ROUTING = frozenset({'key', 'task'})
 
 # Counters specific to a `Counters` instance (timestamps, rates, and totals set
 # separately) that must not be summed when merging counters.
@@ -198,10 +203,12 @@ flags.DEFINE_string(
     'shard_encoding', None,
     'Optional character encoding for reading text-based input files.')
 flags.DEFINE_string(
-    'shard_routing', 'hash',
-    'Output shard routing strategy: "hash" routes records by shard key hash '
-    'through ShardedFileDictIO; "task" writes each parallel work unit directly '
-    'to its own output shard without cross-worker locks or key hashing.')
+    'shard_routing', 'key',
+    'Output shard routing strategy: "key" routes records by shard key (hash or '
+    '{column} value) through ShardedFileDictIO; "task" writes each parallel '
+    'work unit directly to its own output shard without cross-worker locks or '
+    'key hashing (@N sets the maximum/target work-unit count, and tasks that '
+    'emit no records write no file so shard numbering may be sparse).')
 flags.DEFINE_bool(
     'shard_use_processes', False,
     'When True with shard_routing="task", executes parallel work units in a '
@@ -383,28 +390,47 @@ def is_seekable_file(filename: str) -> bool:
 is_splittable_file = is_seekable_file
 
 
-def _ensure_worker_pythonpath() -> None:
-    """Ensures forkserver/spawn worker processes can import repo modules."""
+@contextlib.contextmanager
+def _scoped_worker_pythonpath():
+    """Appends repo module dirs to `PYTHONPATH` for worker spawn, then restores it."""
     data_dir = os.path.dirname(_SCRIPT_DIR)
     required = [
         data_dir,
         _SCRIPT_DIR,
         os.path.join(data_dir, 'tools', 'statvar_importer'),
     ]
-    existing = os.environ.get('PYTHONPATH', '')
-    existing_parts = [p for p in existing.split(os.pathsep) if p]
+    old_pythonpath = os.environ.get('PYTHONPATH')
+    existing_parts = [p for p in (old_pythonpath or '').split(os.pathsep) if p]
     missing = [p for p in required if p not in existing_parts]
     if missing:
-        os.environ['PYTHONPATH'] = os.pathsep.join(missing + existing_parts)
+        os.environ['PYTHONPATH'] = os.pathsep.join(existing_parts + missing)
+    try:
+        yield
+    finally:
+        if missing:
+            if old_pythonpath is None:
+                os.environ.pop('PYTHONPATH', None)
+            else:
+                os.environ['PYTHONPATH'] = old_pythonpath
 
 
 def _get_mp_context() -> multiprocessing.context.BaseContext:
     """Returns a forkserver context on Linux or spawn elsewhere."""
-    _ensure_worker_pythonpath()
     available = multiprocessing.get_all_start_methods()
     if 'forkserver' in available:
         return multiprocessing.get_context('forkserver')
     return multiprocessing.get_context('spawn')
+
+
+@contextlib.contextmanager
+def create_process_pool(max_workers: int):
+    """Yields a forkserver/spawn `ProcessPoolExecutor` with scoped repo `PYTHONPATH`."""
+    with _scoped_worker_pythonpath():
+        with concurrent.futures.ProcessPoolExecutor(
+                max_workers=max_workers,
+                mp_context=_get_mp_context(),
+        ) as pool:
+            yield pool
 
 
 def _resolve_record_transform(transform):
@@ -435,56 +461,36 @@ def _resolve_record_transform(transform):
 
 
 def _transform_accepts_stats(transform_fn) -> bool:
-    """Returns True if `transform_fn` accepts a second positional stats dict argument."""
+    """Returns True if `transform_fn` expects a second `stats` dict argument."""
     if transform_fn is None:
         return False
     try:
         sig = inspect.signature(transform_fn)
     except (TypeError, ValueError):
         return False
+    params = list(sig.parameters.values())
+    if any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params):
+        return True
     positional = [
-        p for p in sig.parameters.values()
-        if p.kind in (inspect.Parameter.POSITIONAL_ONLY,
-                      inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        p for p in params if p.kind in (inspect.Parameter.POSITIONAL_ONLY,
+                                        inspect.Parameter.POSITIONAL_OR_KEYWORD)
     ]
-    has_varargs = any(p.kind == inspect.Parameter.VAR_POSITIONAL
-                      for p in sig.parameters.values())
-    return has_varargs or len(positional) >= 2
+    if len(positional) < 2:
+        return False
+    second = positional[1]
+    return (second.default is inspect.Parameter.empty or second.name == 'stats')
 
 
-def _format_task_shard_path(output_path: str, index: int,
-                            shard_count: int) -> str:
-    """Formats the output path for task shard `index` of `shard_count`."""
-    is_gcs = file_util.file_is_gcs(output_path)
-    if is_gcs:
-        dirname, basename = output_path.rsplit('/', 1)
-    else:
-        dirname = os.path.dirname(output_path)
-        basename = os.path.basename(output_path)
-
-    if '@' in basename:
-        prefix, shard_spec = basename.rsplit('@', 1)
-        suffix = ''
-        if '.' in shard_spec:
-            _, suffix_part = shard_spec.split('.', 1)
-            suffix = '.' + suffix_part
-        formatted = f'{prefix}-{index:05d}-of-{shard_count:05d}{suffix}'
-    elif '*' in basename:
-        prefix, suffix = basename.split('*', 1)
-        formatted = f'{prefix}{index:05d}-of-{shard_count:05d}{suffix}'
-    elif '{index' in basename:
-        formatted = basename.format(index=index, shard_count=shard_count)
-    else:
-        base, suffix = os.path.splitext(basename)
-        if not base:
-            base = 'shard'
-        formatted = f'{base}-{index:05d}-of-{shard_count:05d}{suffix}'
-
-    if not dirname:
-        return formatted
-    if is_gcs:
-        return f'{dirname}/{formatted}'
-    return os.path.join(dirname, formatted)
+def _remove_files_best_effort(paths: list[str]) -> None:
+    """Best-effort parallel deletion of local or GCS shard files."""
+    if not paths:
+        return
+    if len(paths) == 1:
+        file_util.file_remove(paths[0])
+        return
+    with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(16, len(paths))) as pool:
+        list(pool.map(file_util.file_remove, paths))
 
 
 def _plan_task_work_units(
@@ -544,6 +550,12 @@ def _plan_task_work_units(
     if small_bundle:
         work_units.append(small_bundle)
 
+    if explicit_shard_count > 0 and len(work_units) > explicit_shard_count:
+        capped = work_units[:explicit_shard_count]
+        for idx, extra_unit in enumerate(work_units[explicit_shard_count:]):
+            capped[idx % explicit_shard_count].extend(extra_unit)
+        work_units = capped
+
     return work_units
 
 
@@ -551,59 +563,34 @@ def _run_task_shard_worker(
     slices: list[tuple[str, int, int | None]],
     output_shard_path: str,
     worker_config: dict,
+    parent_headers: tuple[list, list] = (None, None),
 ) -> tuple[int, int, str | None, dict[str, int]]:
     """Worker entrypoint that transforms one work unit directly into its own output shard."""
-    encoding = worker_config.get('encoding')
-    headers = list(worker_config.get('headers') or [])
-    default_pvs = worker_config.get('default_pvs') or {}
-    add_pvs = worker_config.get('add_pvs') or {}
-    output_pvs = worker_config.get('output_pvs') or {}
-    ignore_patterns = [
-        re.compile(p) for p in (worker_config.get('ignore_patterns') or [])
-    ]
-    explicit_output_cols = frozenset(
-        worker_config.get('explicit_output_cols') or [])
-    generate_dcid = bool(worker_config.get('generate_dcid', False))
-    dcid_ignore_props = frozenset(
-        worker_config.get('dcid_ignore_props') or _DCID_IGNORE_PROPS)
-    sample_rate = float(worker_config.get('sample_rate', 1.0))
-    shard_key = worker_config.get('shard_key')
-    shard_key_prefix_length = int(
-        worker_config.get('shard_key_prefix_length', 0))
-    max_records = int(worker_config.get('max_records', sys.maxsize))
-    transform_fn = _resolve_record_transform(
-        worker_config.get('record_transform'))
-    transform_takes_stats = _transform_accepts_stats(transform_fn)
-    is_mcf_out = is_mcf_file(output_shard_path)
+    task_counters = Counters(options=CounterOptions(show_every_n_sec=0))
+    worker_sharder = FileSharder(
+        None,
+        output_shard_path,
+        worker_config,
+        counters=task_counters,
+    )
+    parent_input_headers, parent_output_headers = parent_headers
+    if parent_input_headers and not worker_sharder._input_headers:
+        worker_sharder._input_headers = list(parent_input_headers)
+    if parent_output_headers and not worker_sharder._headers:
+        worker_sharder._headers = list(parent_output_headers)
 
-    stats: dict[str, int] = {}
+    max_records = int(
+        worker_sharder._config.get('shard_input_records', sys.maxsize))
+    sample_enabled = worker_sharder._sample_rate < 1.0
+    is_mcf_out = is_mcf_file(output_shard_path)
+    is_json_out = is_json_file(output_shard_path)
+
+    transform_stats: dict[str, int] = {}
     input_records = 0
     output_records = 0
-
-    helper_sharder = None
-    if add_pvs or output_pvs:
-        # Lightweight helper for expression evaluation when column expressions are configured.
-        helper_sharder = FileSharder.__new__(FileSharder)
-        helper_sharder._default_pvs = default_pvs
-        helper_sharder._add_pvs = add_pvs
-        helper_sharder._output_pvs = output_pvs
-        helper_sharder._input_headers = headers
-        helper_sharder._explicit_output_cols = explicit_output_cols
-        helper_sharder._ignore_column_regexes = ignore_patterns
-        helper_sharder._output_path = output_shard_path
-        helper_sharder._headers = headers
-        helper_sharder._dcid_ignore_props = dcid_ignore_props
-
-    def _is_ignored(col) -> bool:
-        if col is None or not ignore_patterns:
-            return False
-        col_str = str(col)
-        if col_str in explicit_output_cols:
-            return False
-        return any(rx.fullmatch(col_str) for rx in ignore_patterns)
-
     writer = None
     created_path: str | None = None
+    failed = False
     try:
         for input_file, start_offset, end_offset in slices:
             if input_records >= max_records:
@@ -611,112 +598,94 @@ def _run_task_shard_worker(
             with open_dict_file(
                     input_file,
                     mode='r',
-                    encoding=encoding,
+                    encoding=worker_sharder._encoding,
                     start_offset=start_offset,
                     end_offset=end_offset,
             ) as reader:
                 if start_offset == 0:
-                    stats['shard-input-files'] = stats.get(
-                        'shard-input-files', 0) + 1
+                    task_counters.add_counter('shard-input-files', 1)
+                file_headers = reader.headers()
+                if file_headers:
+                    expected_headers = worker_sharder._get_output_headers(
+                        file_headers)
+                    if not worker_sharder._headers:
+                        worker_sharder._headers = expected_headers
+                    elif (worker_sharder._headers != expected_headers and
+                          not str(expected_headers[0]).startswith('#')):
+                        logging.error(
+                            f'Mismatched headers in {input_file}: '
+                            f'{expected_headers} != {worker_sharder._headers}')
+                        task_counters.add_counter(
+                            'error-shard-mismatched-headers', 1)
+
                 for record in reader:
                     if input_records >= max_records:
                         break
                     input_records += 1
 
-                    if default_pvs:
-                        for prop, default_val in default_pvs.items():
-                            if prop not in record or record[prop] in (None, ''):
-                                record[prop] = default_val
-                        stats['shard-default-pvs-applied'] = stats.get(
-                            'shard-default-pvs-applied', 0) + 1
-
-                    if add_pvs and helper_sharder is not None:
-                        helper_sharder.apply_add_columns(record)
-                        stats['shard-add-columns-applied'] = stats.get(
-                            'shard-add-columns-applied', 0) + 1
-
-                    if output_pvs and helper_sharder is not None:
-                        record = helper_sharder.get_output_record(record)
-                    elif ignore_patterns:
-                        record = {
-                            col: val
-                            for col, val in record.items()
-                            if not _is_ignored(col)
-                        }
-
-                    if generate_dcid or (
-                            transform_fn is None and
-                        ('dcid' in record or 'Node' in record) and
-                            not FileSharder._has_valid_dcid(record)):
-                        if not FileSharder._has_valid_dcid(record):
-                            generated = generate_node_dcid(
-                                record, dcid_ignore_props)
-                            if generated:
-                                if ('Node' in record or is_mcf_out or
-                                    (headers and 'Node' in headers)):
-                                    record['Node'] = (
-                                        mcf_file_util.add_namespace(generated))
-                                else:
-                                    record['dcid'] = generated
-                                stats['shard-dcid-generated'] = stats.get(
-                                    'shard-dcid-generated', 0) + 1
-
-                    if transform_fn is not None:
-                        record = (transform_fn(record, stats)
-                                  if transform_takes_stats else
-                                  transform_fn(record))
-                        if record is None:
-                            stats['shard-transform-dropped'] = stats.get(
-                                'shard-transform-dropped', 0) + 1
-                            continue
-
-                    if sample_rate < 1.0:
-                        if shard_key and '{' in shard_key:
-                            try:
-                                key = shard_key.format(**record)
-                            except KeyError:
-                                key = ''
-                        elif shard_key and shard_key not in ('dcid', 'Node'):
-                            val = record.get(shard_key)
-                            key = '' if val is None else str(val)
-                        else:
-                            key = get_record_dcid(
-                                record) or record_to_canonical_str(record)
-                        if shard_key_prefix_length > 0:
-                            key = key[:shard_key_prefix_length]
-                        if _get_sample_fraction(key) >= sample_rate:
-                            stats['shard-sampled-dropped'] = stats.get(
-                                'shard-sampled-dropped', 0) + 1
-                            continue
+                    prepared, _, pre_filter_record = (
+                        worker_sharder._prepare_output_record(
+                            record,
+                            task_counters,
+                            skip_duplicates=False,
+                            sample_enabled=sample_enabled,
+                            always_resolve_key=sample_enabled,
+                            transform_stats=transform_stats,
+                        ))
+                    if prepared is None:
+                        continue
 
                     if writer is None:
-                        shard_headers = headers
-                        if not shard_headers and not (
-                                is_mcf_out or is_json_file(output_shard_path)):
-                            shard_headers = [
-                                prop for prop in record.keys()
+                        shard_headers = list(worker_sharder._headers)
+                        if not shard_headers and not (is_mcf_out or
+                                                      is_json_out):
+                            inferred = worker_sharder._get_output_headers([
+                                prop for prop in pre_filter_record.keys()
+                                if prop is not None and
+                                not str(prop).startswith('#')
+                            ])
+                            shard_headers = inferred or [
+                                prop for prop in prepared.keys()
                                 if prop is not None and
                                 not str(prop).startswith('#')
                             ]
+                            worker_sharder._headers = list(shard_headers)
                         writer = open_dict_file(
                             output_shard_path,
                             mode='w',
-                            headers=shard_headers or None,
-                            encoding=encoding,
+                            headers=(None if is_json_out else
+                                     (shard_headers or None)),
+                            encoding=worker_sharder._encoding,
                         )
                         created_path = output_shard_path
-                        stats['shard-output-files'] = stats.get(
-                            'shard-output-files', 0) + 1
+                        task_counters.add_counter('shard-output-files', 1)
 
-                    writer.write_record(record)
+                    writer.write_record(prepared)
                     output_records += 1
+    except Exception:
+        failed = True
+        raise
     finally:
         if writer is not None:
-            writer.close()
+            try:
+                writer.close()
+            except Exception as close_exc:
+                logging.warning('Failed closing shard %s: %s',
+                                output_shard_path, close_exc)
+        if failed and created_path:
+            file_util.file_remove(created_path)
 
-    stats['shard-output-records'] = stats.get('shard-output-records',
-                                              0) + output_records
-    return input_records, output_records, created_path, stats
+    for stat_k, stat_v in transform_stats.items():
+        task_counters.add_counter(stat_k, stat_v)
+    task_counters.add_counter('shard-output-records', output_records)
+    merged_stats = {
+        k: v
+        for k, v in task_counters.get_counters().items()
+        if k not in _NON_ADDITIVE_COUNTERS and
+        not k.startswith(_NON_ADDITIVE_COUNTER_PREFIXES) and
+        not (k == 'processed' and v == 0)
+    }
+    return input_records, output_records, created_path, merged_stats
 
 
 def _get_flag_value(name: str):
@@ -816,11 +785,13 @@ class FileSharder:
         # Validate before creating any state so invalid configs fail cleanly.
         self.setup_sample_rate()
         self._routing = str(self._config.get('shard_routing') or
-                            'hash').strip().lower()
+                            'key').strip().lower()
         if self._routing not in _VALID_SHARD_ROUTING:
             raise ValueError(
                 f'Invalid shard_routing {self._routing!r}: expected one of '
                 f'{sorted(_VALID_SHARD_ROUTING)}')
+        self._shard_key_prefix_length = int(
+            self._config.get('shard_key_prefix_length') or 0)
         self._use_processes = bool(
             self._config.get('shard_use_processes', False))
         self._external_process_pool = self._config.get('shard_process_pool')
@@ -922,7 +893,7 @@ class FileSharder:
             self._headers = self._get_output_headers(self._headers)
 
         self._writer = None
-        if self._routing == 'hash':
+        if self._routing == 'key':
             raw_estimate = self.get_input_records_estimate()
             max_records = int(
                 self._config.get('shard_input_records', sys.maxsize))
@@ -1041,10 +1012,14 @@ class FileSharder:
                               record: dict,
                               key_record: dict = None,
                               always_resolve: bool = False) -> str | None:
-        """Returns the shard routing key for `record`, generating a DCID when needed for schema records."""
+        """Returns the shard routing/sampling key for `record`, generating a DCID when needed for schema records."""
         target = key_record if key_record is not None else record
-        if not self._writer._shard_by_column_value and (
-                self._shard_key is None or self._shard_key in ('dcid', 'Node')):
+        by_col = (bool(self._writer._shard_by_column_value)
+                  if self._writer is not None else False)
+        prefix_len = (self._writer._shard_key_prefix_length if self._writer
+                      is not None else self._shard_key_prefix_length)
+        if not by_col and (self._shard_key is None or
+                           self._shard_key in ('dcid', 'Node')):
             key = None
             if self._has_valid_dcid(target):
                 key = get_record_dcid(target)
@@ -1052,13 +1027,107 @@ class FileSharder:
                   self._is_schema_record(target)):
                 key = generate_node_dcid(target, self._dcid_ignore_props)
             if key:
-                prefix_len = self._writer._shard_key_prefix_length
                 if prefix_len > 0:
                     key = key[:prefix_len]
                 return key
         if always_resolve:
-            return self._writer.get_key_for_record(target)
+            if self._writer is not None:
+                return self._writer.get_key_for_record(target)
+            effective_key = self._shard_key
+            if effective_key is None:
+                candidate_keys = self._headers or [
+                    k for k in target.keys()
+                    if k is not None and not str(k).startswith('#')
+                ]
+                effective_key = infer_default_shard_key(self._output_path,
+                                                        candidate_keys)
+            return extract_record_key(target, effective_key, prefix_len)
         return None
+
+    def _prepare_output_record(
+        self,
+        record: dict,
+        file_counters: Counters,
+        *,
+        skip_duplicates: bool = False,
+        sample_enabled: bool = False,
+        always_resolve_key: bool = False,
+        transform_stats: dict[str, int] | None = None,
+    ) -> tuple[dict | None, str | None, dict]:
+        """Runs per-record defaults, column transforms, DCID, custom transform, dedup, and sampling."""
+        has_column_filter = bool(self._output_pvs or
+                                 self._ignore_column_regexes)
+        if self._default_pvs:
+            self.apply_default_pvs(record)
+            file_counters.add_counter('shard-default-pvs-applied', 1)
+        pre_filter_record = dict(record) if has_column_filter else record
+        if self._add_pvs:
+            self.apply_add_columns(record, file_counters)
+            file_counters.add_counter('shard-add-columns-applied', 1)
+        if self._output_pvs:
+            record = self.get_output_record(record, file_counters)
+        elif self._ignore_column_regexes:
+            record = self.filter_ignored_columns(record)
+
+        if self._generate_dcid or (self._record_transform is None and
+                                   ('dcid' in record or 'Node' in record) and
+                                   not self._has_valid_dcid(record)):
+            had_valid_dcid = self._has_valid_dcid(record)
+            prev_dcid = get_record_dcid(record)
+            new_dcid = self.maybe_generate_dcid(record)
+            if new_dcid and (not had_valid_dcid or new_dcid != prev_dcid):
+                file_counters.add_counter('shard-dcid-generated', 1)
+
+        if self._record_transform is not None:
+            if self._record_transform_takes_stats:
+                if transform_stats is not None:
+                    record = self._record_transform(record, transform_stats)
+                else:
+                    local_stats: dict[str, int] = {}
+                    record = self._record_transform(record, local_stats)
+                    for stat_k, stat_v in local_stats.items():
+                        file_counters.add_counter(stat_k, stat_v)
+            else:
+                record = self._record_transform(record)
+            if record is None:
+                file_counters.add_counter('shard-transform-dropped', 1)
+                return None, None, pre_filter_record
+
+        if skip_duplicates and self.is_duplicate_record(record):
+            file_counters.add_counter('shard-duplicate-dropped', 1)
+            return None, None, pre_filter_record
+
+        if not self._headers and self._writer is not None:
+            with self._lock:
+                if not self._headers:
+                    inferred_headers = self._get_output_headers([
+                        prop for prop in pre_filter_record.keys()
+                        if prop is not None and not str(prop).startswith('#')
+                    ])
+                    self._headers = inferred_headers or [
+                        prop for prop in record.keys()
+                        if prop is not None and not str(prop).startswith('#')
+                    ]
+                    self._writer.set_headers(self._headers)
+
+        writer_key = (self._writer._shard_key
+                      if self._writer is not None else None)
+        key_record = ({
+            **pre_filter_record,
+            **record
+        } if (has_column_filter and
+              (self._shard_key or writer_key)) else record)
+        key = self._get_record_shard_key(
+            record,
+            key_record=key_record,
+            always_resolve=(always_resolve_key or sample_enabled or
+                            has_column_filter),
+        )
+        if sample_enabled and not self.should_sample_key(key):
+            file_counters.add_counter('shard-sampled-dropped', 1)
+            return None, None, pre_filter_record
+
+        return record, key, pre_filter_record
 
     def is_duplicate_record(self, record: dict) -> bool:
         """Returns True if `record` is a duplicate of a previously seen record.
@@ -1387,11 +1456,7 @@ class FileSharder:
         max_records = int(self._config.get('shard_input_records', sys.maxsize))
         skip_duplicates = bool(self._config.get('shard_skip_duplicates', False))
         sample_enabled = self._sample_rate < 1.0
-        default_pvs = self._default_pvs
-        add_pvs = self._add_pvs
-        generate_dcid = self._generate_dcid
-        has_column_filter = bool(self._output_pvs or
-                                 self._ignore_column_regexes)
+        transform_stats: dict[str, int] = {}
 
         # Per-file progress is printed only with a single worker so progress
         # from parallel workers doesn't interleave. Global progress is updated
@@ -1447,77 +1512,21 @@ class FileSharder:
                     self._add_processed_records(file_counters, batch_processed)
                     batch_processed = 0
 
-                if default_pvs:
-                    self.apply_default_pvs(record)
-                    file_counters.add_counter('shard-default-pvs-applied', 1)
-                pre_filter_record = dict(
-                    record) if has_column_filter else record
-                if add_pvs:
-                    self.apply_add_columns(record, file_counters)
-                    file_counters.add_counter('shard-add-columns-applied', 1)
-                if self._output_pvs:
-                    record = self.get_output_record(record, file_counters)
-                elif self._ignore_column_regexes:
-                    record = self.filter_ignored_columns(record)
-
-                if generate_dcid or (self._record_transform is None and
-                                     ('dcid' in record or 'Node' in record) and
-                                     not self._has_valid_dcid(record)):
-                    had_valid_dcid = self._has_valid_dcid(record)
-                    prev_dcid = get_record_dcid(record)
-                    new_dcid = self.maybe_generate_dcid(record)
-                    if new_dcid and (not had_valid_dcid or
-                                     new_dcid != prev_dcid):
-                        file_counters.add_counter('shard-dcid-generated', 1)
-
-                if self._record_transform is not None:
-                    if self._record_transform_takes_stats:
-                        local_stats: dict[str, int] = {}
-                        record = self._record_transform(record, local_stats)
-                        for stat_k, stat_v in local_stats.items():
-                            file_counters.add_counter(stat_k, stat_v)
-                    else:
-                        record = self._record_transform(record)
-                    if record is None:
-                        file_counters.add_counter('shard-transform-dropped', 1)
-                        continue
-
-                if skip_duplicates and self.is_duplicate_record(record):
-                    file_counters.add_counter('shard-duplicate-dropped', 1)
-                    continue
-
-                if not self._headers:
-                    with self._lock:
-                        if not self._headers:
-                            inferred_headers = self._get_output_headers([
-                                prop for prop in pre_filter_record.keys()
-                                if prop is not None and
-                                not str(prop).startswith('#')
-                            ])
-                            self._headers = inferred_headers or [
-                                prop for prop in record.keys()
-                                if prop is not None and
-                                not str(prop).startswith('#')
-                            ]
-                            self._writer.set_headers(self._headers)
-
-                key_record = ({
-                    **pre_filter_record,
-                    **record
-                } if (has_column_filter and
-                      (self._shard_key or self._writer._shard_key)) else record)
-                key = self._get_record_shard_key(
+                prepared, key, _ = self._prepare_output_record(
                     record,
-                    key_record=key_record,
-                    always_resolve=sample_enabled or has_column_filter,
+                    file_counters,
+                    skip_duplicates=skip_duplicates,
+                    sample_enabled=sample_enabled,
+                    transform_stats=transform_stats,
                 )
-                if sample_enabled and not self.should_sample_key(key):
-                    file_counters.add_counter('shard-sampled-dropped', 1)
+                if prepared is None:
                     continue
 
-                self._writer.write_record(record, key=key)
+                self._writer.write_record(prepared, key=key)
                 file_output_records += 1
 
+        for stat_k, stat_v in transform_stats.items():
+            file_counters.add_counter(stat_k, stat_v)
         self._add_processed_records(file_counters, batch_processed)
         with self._lock:
             # 'processed' is already added by _add_processed_records().
@@ -1557,6 +1566,10 @@ class FileSharder:
         min_chunk_size = int(
             self._config.get('shard_min_chunk_size') or _DEFAULT_MIN_CHUNK_SIZE)
         explicit_shard_count = int(self._config.get('shard_count') or 0)
+        output_pattern, parsed_shard_count = parse_output_shard_pattern(
+            self._output_path, explicit_shard_count)
+        effective_shard_count = explicit_shard_count or parsed_shard_count
+        max_records = int(self._config.get('shard_input_records', sys.maxsize))
 
         seekable_count = sum(
             1 for f in self._input_files if is_seekable_file(f))
@@ -1573,12 +1586,19 @@ class FileSharder:
             self._input_files_with_sizes,
             max_workers=shard_workers,
             min_chunk_size=min_chunk_size,
-            explicit_shard_count=explicit_shard_count,
+            explicit_shard_count=effective_shard_count,
         )
         num_tasks = len(work_units)
         max_workers = max(1, min(num_tasks, shard_workers))
         self._num_workers = max_workers
 
+        total_estimate = self.get_input_records_estimate()
+        if 0 <= max_records < sys.maxsize:
+            total_estimate = min(total_estimate, max_records)
+        self._counters.set_counter('total', total_estimate)
+        self._reader_counters.set_counter('total', total_estimate)
+        self._counters.set_counter('processed', 0)
+        self._reader_counters.set_counter('processed', 0)
         self._counters.set_counter('shard-chunks', num_tasks)
         self._reader_counters.set_counter('shard-chunks', num_tasks)
         self._counters.set_counter('shard-workers', max_workers)
@@ -1590,41 +1610,17 @@ class FileSharder:
         self._counters.set_counter('shard-tasks-completed', 0)
         self._reader_counters.set_counter('shard-tasks-completed', 0)
 
-        worker_config = {
-            'encoding':
-                self._encoding,
-            'headers':
-                list(self._headers),
-            'default_pvs':
-                dict(self._default_pvs),
-            'add_pvs':
-                dict(self._add_pvs),
-            'output_pvs':
-                dict(self._output_pvs),
-            'ignore_patterns': [
-                rx.pattern for rx in self._ignore_column_regexes
-            ],
-            'explicit_output_cols':
-                list(self._explicit_output_cols),
-            'generate_dcid':
-                self._generate_dcid,
-            'dcid_ignore_props':
-                list(self._dcid_ignore_props),
-            'sample_rate':
-                self._sample_rate,
-            'shard_key':
-                self._shard_key,
-            'shard_key_prefix_length':
-                int(self._config.get('shard_key_prefix_length', 0)),
-            'max_records':
-                int(self._config.get('shard_input_records', sys.maxsize)),
-            'record_transform':
-                self._raw_record_transform,
-        }
+        worker_config = dict(self._config)
+        worker_config['shard_process_pool'] = None
+        parent_headers = (list(self._input_headers), list(self._headers))
 
         shard_paths = [
-            _format_task_shard_path(self._output_path, idx, num_tasks)
-            for idx in range(num_tasks)
+            format_output_shard_filename(
+                output_pattern,
+                idx,
+                shard_count=num_tasks,
+                shard_key=self._shard_key or '',
+            ) for idx in range(num_tasks)
         ]
 
         num_input_records = 0
@@ -1641,41 +1637,61 @@ class FileSharder:
             for stat_k, stat_v in stats.items():
                 self._counters.add_counter(stat_k, stat_v)
                 self._reader_counters.add_counter(stat_k, stat_v)
+            self._counters.add_counter('processed', in_cnt)
+            self._reader_counters.add_counter('processed', in_cnt)
             self._counters.add_counter('shard-tasks-completed', 1)
             self._reader_counters.add_counter('shard-tasks-completed', 1)
 
-        if max_workers == 1 or num_tasks == 1:
-            for slices, out_path in zip(work_units, shard_paths):
-                _absorb_result(
-                    _run_task_shard_worker(slices, out_path, worker_config))
-        elif self._use_processes:
-            owned_pool = self._external_process_pool is None
-            pool = (self._external_process_pool if self._external_process_pool
-                    is not None else concurrent.futures.ProcessPoolExecutor(
-                        max_workers=max_workers,
-                        mp_context=_get_mp_context(),
-                    ))
-            try:
-                futures = [
-                    pool.submit(_run_task_shard_worker, slices, out_path,
-                                worker_config)
-                    for slices, out_path in zip(work_units, shard_paths)
-                ]
-                for future in futures:
-                    _absorb_result(future.result())
-            finally:
-                if owned_pool:
-                    pool.shutdown(wait=True)
-        else:
-            with concurrent.futures.ThreadPoolExecutor(
-                    max_workers=max_workers) as executor:
-                futures = [
-                    executor.submit(_run_task_shard_worker, slices, out_path,
-                                    worker_config)
-                    for slices, out_path in zip(work_units, shard_paths)
-                ]
-                for future in futures:
-                    _absorb_result(future.result())
+        try:
+            if (max_records < sys.maxsize or max_workers == 1 or
+                    num_tasks == 1):
+                for slices, out_path in zip(work_units, shard_paths):
+                    remaining = (max_records - num_input_records
+                                 if max_records < sys.maxsize else sys.maxsize)
+                    if remaining <= 0:
+                        break
+                    task_cfg = (dict(worker_config,
+                                     shard_input_records=remaining)
+                                if max_records < sys.maxsize else worker_config)
+                    _absorb_result(
+                        _run_task_shard_worker(slices, out_path, task_cfg,
+                                               parent_headers))
+            elif self._use_processes:
+                with (contextlib.nullcontext(self._external_process_pool)
+                      if self._external_process_pool is not None else
+                      create_process_pool(max_workers)) as pool:
+                    futures = [
+                        pool.submit(_run_task_shard_worker, slices, out_path,
+                                    worker_config, parent_headers)
+                        for slices, out_path in zip(work_units, shard_paths)
+                    ]
+                    try:
+                        for future in futures:
+                            _absorb_result(future.result())
+                    except Exception:
+                        for future in futures:
+                            future.cancel()
+                        concurrent.futures.wait(futures)
+                        raise
+            else:
+                with concurrent.futures.ThreadPoolExecutor(
+                        max_workers=max_workers) as executor:
+                    futures = [
+                        executor.submit(_run_task_shard_worker, slices,
+                                        out_path, worker_config, parent_headers)
+                        for slices, out_path in zip(work_units, shard_paths)
+                    ]
+                    try:
+                        for future in futures:
+                            _absorb_result(future.result())
+                    except Exception:
+                        for future in futures:
+                            future.cancel()
+                        concurrent.futures.wait(futures)
+                        raise
+        except Exception:
+            _remove_files_best_effort(shard_paths)
+            raise
 
         self._output_files = created_shards
         self._counters.set_counter('total', num_input_records)
@@ -1706,7 +1722,7 @@ class FileSharder:
         if self._use_processes:
             logging.warning(
                 'shard_use_processes=True requires shard_routing="task"; '
-                'falling back to ThreadPoolExecutor for hash-routed sharding.')
+                'falling back to ThreadPoolExecutor for key-routed sharding.')
 
         total_estimate = self.get_input_records_estimate()
         self._counters.set_counter('total', total_estimate)

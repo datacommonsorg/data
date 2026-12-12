@@ -107,6 +107,7 @@ class FileIO:
         newline: str = None,
         use_tempfile: bool = True,
         errors: str = None,
+        gcs_chunk_size: int = None,
     ):
         self._filename = filename
         self._mode = mode
@@ -114,6 +115,7 @@ class FileIO:
         self._newline = newline
         self._tmp_filename = None
         self._errors = errors
+        self._gcs_chunk_size = gcs_chunk_size
         self._fd = None
 
         try:
@@ -183,21 +185,13 @@ class FileIO:
         """Open the underlying local or GCS file handle."""
         if file_is_gcs(filename):
             logging.debug(f'Opening GCSFile:{filename} mode:{self._mode}')
+            chunk_size = self._gcs_chunk_size or _GCS_STREAM_CHUNK_SIZE
             if self._mode.startswith('r'):
                 blob = file_get_gcs_blob(filename, exists=True)
                 if not blob:
                     raise FileNotFoundError(f'GCS blob not found: {filename}')
-                raw_stream = storage.fileio.BlobReader(
-                    blob, chunk_size=_GCS_STREAM_CHUNK_SIZE)
-                if 'b' in self._mode:
-                    self._fd = raw_stream
-                else:
-                    self._fd = io.TextIOWrapper(
-                        raw_stream,
-                        encoding=self._encoding or 'utf-8',
-                        newline=self._newline,
-                        errors=self._errors or 'replace',
-                    )
+                raw_stream = storage.fileio.BlobReader(blob,
+                                                       chunk_size=chunk_size)
             else:
                 blob = file_get_gcs_blob(filename, exists=False)
                 if not blob:
@@ -205,18 +199,18 @@ class FileIO:
                         f'Failed to create GCS blob for write: {filename}')
                 raw_stream = storage.fileio.BlobWriter(
                     blob,
-                    chunk_size=_GCS_STREAM_CHUNK_SIZE,
+                    chunk_size=chunk_size,
                     ignore_flush=True,
                 )
-                if 'b' in self._mode:
-                    self._fd = raw_stream
-                else:
-                    self._fd = io.TextIOWrapper(
-                        raw_stream,
-                        encoding=self._encoding or 'utf-8',
-                        newline=self._newline,
-                        errors=self._errors,
-                    )
+            if 'b' in self._mode:
+                self._fd = raw_stream
+            else:
+                self._fd = io.TextIOWrapper(
+                    raw_stream,
+                    encoding=self._encoding or 'utf-8',
+                    newline=self._newline,
+                    errors=self._errors,
+                )
         else:
             logging.debug(f'Opening file:{filename} mode:{self._mode}')
             self._fd = open(
@@ -407,6 +401,49 @@ def _gcs_list_matching_blobs(file: str) -> list[tuple[str, storage.blob.Blob]]:
     return [(f'gs://{bucket.name}/{blob.name}', blob)]
 
 
+def _expand_file_patterns(filepat: Union[str, list]) -> list[str]:
+    """Expands a string/list of comma-separated file patterns into unique entries."""
+    if not filepat:
+        return []
+    queue = [filepat] if isinstance(filepat, str) else list(filepat)
+    expanded: list[str] = []
+    seen: set[str] = set()
+    for item in queue:
+        if isinstance(item, str):
+            for part in item.split(','):
+                part = part.strip()
+                if part and part not in seen:
+                    seen.add(part)
+                    expanded.append(part)
+        elif isinstance(item, list):
+            queue.extend(item)
+    return expanded
+
+
+def _match_pattern_with_sizes(file: str,
+                              *,
+                              include_dirs: bool = False
+                             ) -> list[tuple[str, int]]:
+    """Resolves a single local, GCS, or spreadsheet pattern to `(path, size)` pairs."""
+    if file_is_local(file):
+        matches: list[tuple[str, int]] = []
+        for f in sorted(glob.glob(file, recursive=True)):
+            if os.path.isfile(f):
+                matches.append((f, os.path.getsize(f)))
+            elif include_dirs:
+                matches.append((f, 0))
+        return matches
+    if file_is_gcs(file):
+        return [(uri, int(blob.size or 0))
+                for uri, blob in _gcs_list_matching_blobs(file)]
+    if file_is_google_spreadsheet(file):
+        ws = file_get_gspread_worksheet(file)
+        return [(file, 0)] if ws else []
+    if file:
+        return [(file, 0)]
+    return []
+
+
 def file_get_matching(filepat: Union[str, list]) -> list:
     """Returns a list of files that match the file pattern.
 
@@ -416,36 +453,13 @@ def file_get_matching(filepat: Union[str, list]) -> list:
   Returns:
     list of matching filenames.
   """
-    if not filepat:
-        return []
-    # Get a list of input file patterns, splitting comma separated strings.
-    input_files = filepat
-    if isinstance(filepat, str):
-        input_files = [filepat]
-    if isinstance(input_files, list):
-        for files in input_files:
-            if isinstance(files, str):
-                _add_to_list(files, input_files)
-            elif isinstance(files, list):
-                input_files.extend(files)
-    # Get all matching files for each file pattern.
-    files = set()
-    if input_files:
-        for file in input_files:
-            if file_is_local(file):
-                # Expand local file pattern.
-                for f in glob.glob(file, recursive=True):
-                    files.add(f)
-            elif file_is_gcs(file):
-                files.update(uri for uri, _ in _gcs_list_matching_blobs(file))
-            elif file_is_google_spreadsheet(file):
-                # Check if worksheet is accessible.
-                ws = file_get_gspread_worksheet(file)
-                if ws:
-                    files.add(file)
-            elif file:
-                # Add any unsupported file
-                files.add(file)
+    files: set[str] = set()
+    for file in _expand_file_patterns(filepat):
+        if file_is_gcs(file):
+            files.update(uri for uri, _ in _gcs_list_matching_blobs(file))
+        else:
+            files.update(path for path, _ in _match_pattern_with_sizes(
+                file, include_dirs=True))
     return sorted(files)
 
 
@@ -468,41 +482,10 @@ def file_list_with_sizes(filepat: Union[str, list]) -> list[tuple[str, int]]:
   For GCS wildcards, blob sizes are read directly from `list_blobs()` metadata
   without extra per-blob `get_blob()` RPCs.
   """
-    if not filepat:
-        return []
-    input_files = [filepat] if isinstance(filepat, str) else list(filepat)
-    expanded: list[str] = []
-    for item in input_files:
-        if isinstance(item, str):
-            for part in item.split(','):
-                part = part.strip()
-                if part and part not in expanded:
-                    expanded.append(part)
-        elif isinstance(item, list):
-            for sub in item:
-                if sub and sub not in expanded:
-                    expanded.append(sub)
-
     results: list[tuple[str, int]] = []
     seen: set[str] = set()
-    for file in expanded:
-        pattern_matches: list[tuple[str, int]] = []
-        if file_is_local(file):
-            for f in sorted(glob.glob(file, recursive=True)):
-                if os.path.isfile(f):
-                    pattern_matches.append((f, os.path.getsize(f)))
-        elif file_is_gcs(file):
-            pattern_matches.extend(
-                (uri, int(blob.size or 0))
-                for uri, blob in _gcs_list_matching_blobs(file))
-        elif file_is_google_spreadsheet(file):
-            ws = file_get_gspread_worksheet(file)
-            if ws:
-                pattern_matches.append((file, 0))
-        elif file:
-            pattern_matches.append((file, 0))
-
-        for path, size in pattern_matches:
+    for file in _expand_file_patterns(filepat):
+        for path, size in _match_pattern_with_sizes(file, include_dirs=False):
             if path not in seen:
                 seen.add(path)
                 results.append((path, size))

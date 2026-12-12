@@ -158,6 +158,23 @@ def _open_output_stream(path: str):
         yield stream
 
 
+def _build_obs_cte(table: str) -> str:
+    """Returns the SELECT body extracting normalized observation fields from `table`."""
+    return f"""
+      SELECT
+        dcid AS node_id,
+        COALESCE(JSON_VALUE(properties, '$.variableMeasured'), '') AS variableMeasured,
+        COALESCE(JSON_VALUE(properties, '$.observationAbout'), '') AS observationAbout,
+        COALESCE(JSON_VALUE(properties, '$.observationDate'), '') AS observationDate,
+        COALESCE(JSON_VALUE(properties, '$.observationPeriod'), '') AS observationPeriod,
+        COALESCE(JSON_VALUE(properties, '$.measurementMethod'), '') AS measurementMethod,
+        COALESCE(JSON_VALUE(properties, '$.unit'), '') AS unit,
+        COALESCE(JSON_VALUE(properties, '$.scalingFactor'), '') AS scalingFactor,
+        COALESCE(JSON_VALUE(properties, '$.value'), '') AS value
+      FROM `{table}`
+      WHERE CONTAINS_SUBSTR(COALESCE(typeOf, ''), 'StatVarObservation')"""
+
+
 def _build_obs_diff_sql(curr_table: str, prev_table: str) -> str:
     """Builds the BigQuery SQL query for diffing observation rows in unified MCF tables.
 
@@ -169,33 +186,9 @@ def _build_obs_diff_sql(curr_table: str, prev_table: str) -> str:
     emitted diff MCF files. Only changed rows are returned.
     """
     return f"""
-    WITH curr_obs AS (
-      SELECT
-        dcid AS node_id,
-        COALESCE(JSON_VALUE(properties, '$.variableMeasured'), '') AS variableMeasured,
-        COALESCE(JSON_VALUE(properties, '$.observationAbout'), '') AS observationAbout,
-        COALESCE(JSON_VALUE(properties, '$.observationDate'), '') AS observationDate,
-        COALESCE(JSON_VALUE(properties, '$.observationPeriod'), '') AS observationPeriod,
-        COALESCE(JSON_VALUE(properties, '$.measurementMethod'), '') AS measurementMethod,
-        COALESCE(JSON_VALUE(properties, '$.unit'), '') AS unit,
-        COALESCE(JSON_VALUE(properties, '$.scalingFactor'), '') AS scalingFactor,
-        COALESCE(JSON_VALUE(properties, '$.value'), '') AS value
-      FROM `{curr_table}`
-      WHERE CONTAINS_SUBSTR(COALESCE(typeOf, ''), 'StatVarObservation')
+    WITH curr_obs AS ({_build_obs_cte(curr_table)}
     ),
-    prev_obs AS (
-      SELECT
-        dcid AS node_id,
-        COALESCE(JSON_VALUE(properties, '$.variableMeasured'), '') AS variableMeasured,
-        COALESCE(JSON_VALUE(properties, '$.observationAbout'), '') AS observationAbout,
-        COALESCE(JSON_VALUE(properties, '$.observationDate'), '') AS observationDate,
-        COALESCE(JSON_VALUE(properties, '$.observationPeriod'), '') AS observationPeriod,
-        COALESCE(JSON_VALUE(properties, '$.measurementMethod'), '') AS measurementMethod,
-        COALESCE(JSON_VALUE(properties, '$.unit'), '') AS unit,
-        COALESCE(JSON_VALUE(properties, '$.scalingFactor'), '') AS scalingFactor,
-        COALESCE(JSON_VALUE(properties, '$.value'), '') AS value
-      FROM `{prev_table}`
-      WHERE CONTAINS_SUBSTR(COALESCE(typeOf, ''), 'StatVarObservation')
+    prev_obs AS ({_build_obs_cte(prev_table)}
     )
     SELECT *
     FROM (
@@ -339,9 +332,8 @@ def run_bigquery_differ(
             'Steps 1-2/3: Loading current and previous MCF datasets in parallel (workers=%d)...',
             workers,
         )
-        with concurrent.futures.ProcessPoolExecutor(
-                max_workers=workers,
-                mp_context=bq_loader.get_mp_context(),
+        with bq_loader.create_process_pool(
+                workers
         ) as shared_proc_pool, concurrent.futures.ThreadPoolExecutor(
                 max_workers=2) as step_pool:
             curr_future = step_pool.submit(
