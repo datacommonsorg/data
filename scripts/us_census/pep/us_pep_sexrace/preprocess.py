@@ -39,6 +39,8 @@ from us_census.pep.download_util import create_retry_session as _create_retry_se
 from us_census.pep.download_util import fetch_url_bytes
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_html_response as _is_html_response
+from us_census.pep.download_util import save_raw_download_bytes
+from us_census.pep.download_util import validate_historic_before
 
 if __name__ == '__main__':
     import us_census.pep.us_pep_sexrace as _sexrace_pkg
@@ -66,7 +68,7 @@ def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
 
 
 def load_url_or_path(url_or_path: str):
-    """Returns a BytesIO buffer for HTTP/HTTPS URLs (live fetch with retries and WAF checks) or the local path."""
+    """Returns a BytesIO buffer for HTTP/HTTPS URLs (live fetch with retries, WAF checks, and raw archival) or the local path."""
     global _LAST_FETCHED_URL
     if isinstance(url_or_path, str):
         if url_or_path.lower().startswith(('http://', 'https://')):
@@ -74,6 +76,8 @@ def load_url_or_path(url_or_path: str):
                     1] is not None:
                 return io.BytesIO(_LAST_FETCHED_URL[1])
             content = _fetch_url_bytes(url_or_path)
+            save_raw_download_bytes(os.path.join(_MODULE_DIR, 'raw_data'),
+                                    url_or_path, content)
             _LAST_FETCHED_URL = (url_or_path, content)
             return io.BytesIO(content)
         if not os.path.isabs(url_or_path) and not os.path.exists(url_or_path):
@@ -224,6 +228,7 @@ def downloadFiles(config_files: list, test=False, historic_before: int = 0):
         config_files: List of config file
         test=False
     '''
+    validate_historic_before(historic_before)
     os.makedirs(os.path.join(_MODULE_DIR, _OUTPUTFINAL), exist_ok=True)
     os.makedirs(os.path.join(_MODULE_DIR, _OUTPUTINTERMEDIATE), exist_ok=True)
     os.makedirs(os.path.join(_MODULE_DIR, __INPUTFILES), exist_ok=True)
@@ -326,6 +331,7 @@ def process(config_files: list, test=False, historic_before: int = 0):
     Returns:
         None.
     """
+    validate_historic_before(historic_before)
     if test:
         downloadFiles(config_files, test=True)
 

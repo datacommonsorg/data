@@ -21,6 +21,7 @@
                 }
             ],
             "source_files": [
+                "raw_data/*",
                 "input_files/*"
             ],
             "cron_schedule": "0 10 * * 6"

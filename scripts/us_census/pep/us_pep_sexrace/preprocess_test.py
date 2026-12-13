@@ -1,3 +1,5 @@
+import tempfile
+
 # Copyright 2024 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -163,7 +165,9 @@ class TestPreprocess(unittest.TestCase):
         self.addCleanup(setattr, preprocess, '_LAST_FETCHED_URL', orig_cache)
         preprocess._LAST_FETCHED_URL = (None, None)
         url = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/asrh/cc-est2025-alldata.csv"
-        with mock.patch.object(preprocess,
+        with tempfile.TemporaryDirectory() as tmp_dir, \
+             mock.patch.object(preprocess, "_MODULE_DIR", tmp_dir), \
+             mock.patch.object(preprocess,
                                "_fetch_url_bytes",
                                return_value=b"col1,col2\n1,2\n") as mock_fetch:
             buf1 = preprocess.load_url_or_path(url)
@@ -171,6 +175,11 @@ class TestPreprocess(unittest.TestCase):
             self.assertEqual(mock_fetch.call_count, 1)
             self.assertEqual(buf1.read(), b"col1,col2\n1,2\n")
             self.assertEqual(buf2.read(), b"col1,col2\n1,2\n")
+            saved_raw = os.path.join(tmp_dir, "raw_data",
+                                     "2020-2025_cc-est2025-alldata.csv")
+            self.assertTrue(os.path.exists(saved_raw))
+            with open(saved_raw, "rb") as f:
+                self.assertEqual(f.read(), b"col1,col2\n1,2\n")
 
     @mock.patch.object(preprocess,
                        "_head_with_html_retry",

@@ -17,6 +17,7 @@
                 }
             ],
             "source_files": [
+                "raw_data/*",
                 "input_files/*",
                 "golden_data/*.csv"
             ],

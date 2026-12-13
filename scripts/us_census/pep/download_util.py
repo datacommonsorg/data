@@ -116,6 +116,56 @@ def is_html_response(response_or_content_type='',
     return False
 
 
+def validate_historic_before(
+        historic_before: int,
+        supported_values: tuple = (0, DEFAULT_HISTORIC_BEFORE_YEAR),
+) -> int:
+    """Validates that `--historic_before` uses a supported cutoff value.
+
+    Scripts with decade-grouped processing stages only support full runs (`0`)
+    or the frozen pre-2010 split (`2010`). Rejecting unsupported intermediate
+    values (e.g., `1..2009`) prevents download/process mismatches.
+    """
+    if historic_before not in supported_values:
+        raise ValueError(f'Unsupported --historic_before={historic_before}; '
+                         f'supported values are {supported_values}.')
+    return historic_before
+
+
+def save_raw_download_bytes(raw_dir: str, url: str, data: bytes) -> str:
+    """Atomically saves unmodified downloaded bytes for `url` into `raw_dir`.
+
+    Includes the Census decade segment (when present in the URL) as a filename
+    prefix to prevent collisions across decades while keeping the original
+    filename visible for debugging and GCS `source_files` archiving.
+    """
+    os.makedirs(raw_dir, exist_ok=True)
+    parsed_path = urlparse.urlsplit(url).path
+    basename = os.path.basename(parsed_path) or 'downloaded_payload.bin'
+    match = _HISTORICAL_YEAR_SEGMENT_RE.search(url or '')
+    if match:
+        filename = f'{match.group(1)}-{match.group(2)}_{basename}'
+    else:
+        filename = basename
+    dest_path = os.path.join(raw_dir, filename)
+    suffix = os.path.splitext(filename)[1] or '.tmp'
+    fd, tmp_path = tempfile.mkstemp(dir=raw_dir, suffix=suffix)
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(data)
+        os.replace(tmp_path, dest_path)
+        tmp_path = None
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+    logging.info(f'Saved unmodified raw download: {dest_path} '
+                 f'({len(data)} bytes)')
+    return dest_path
+
+
 def is_historic_census_url(
     url: str,
     historic_before: int = DEFAULT_HISTORIC_BEFORE_YEAR,

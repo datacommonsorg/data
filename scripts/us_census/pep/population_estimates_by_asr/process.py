@@ -37,6 +37,8 @@ from us_census.pep.download_util import create_retry_session as _create_retry_se
 from us_census.pep.download_util import fetch_url_bytes
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_html_response as _is_html_response
+from us_census.pep.download_util import save_raw_download_bytes
+from us_census.pep.download_util import validate_historic_before
 
 if __name__ == '__main__':
     import us_census.pep.population_estimates_by_asr as _asr_pkg
@@ -71,11 +73,12 @@ def _fetch_url_bytes(url: str, session: requests.Session = None) -> bytes:
 
 
 def load_url_or_path(url_or_path: str):
-    """Returns a BytesIO buffer for HTTP/HTTPS URLs (live fetch with retries and WAF checks) or the local path."""
-    ensure_raw_data_dir()
+    """Returns a BytesIO buffer for HTTP/HTTPS URLs (live fetch with retries, WAF checks, and raw archival) or the local path."""
+    raw_dir = ensure_raw_data_dir()
     if isinstance(url_or_path, str):
         if url_or_path.lower().startswith(('http://', 'https://')):
             data = _fetch_url_bytes(url_or_path)
+            save_raw_download_bytes(raw_dir, url_or_path, data)
             return io.BytesIO(data)
         if not os.path.isabs(url_or_path) and not os.path.exists(url_or_path):
             candidate = os.path.join(_MODULE_DIR, url_or_path)
@@ -198,10 +201,11 @@ def _measurement_aggregate(df: pd.DataFrame, historic_before: int = 0) -> list:
 
     Args:
         df (Pandas Dataframe) : Divided Dataframe to check
-        historic_before (int) : Pre-historic cutoff year (e.g. 2010).
+        historic_before (int) : Pre-historic cutoff year (0 or 2010).
     Returns:
         list
     """
+    validate_historic_before(historic_before)
     derived_df = df[df['Measurement_Method'].str.contains('dcAggregate')]
     aggregated_rows = set(derived_df['SVs'] + derived_df['geo_ID'])
     if historic_before >= 2010:
@@ -392,6 +396,7 @@ def download_files(historic_before: int = 0):
     Returns:
     True if there was no errors
     """
+    validate_historic_before(historic_before)
     national_url_file = "national.json"
     state_url_file = "state.json"
     county_url_file = "county.json"

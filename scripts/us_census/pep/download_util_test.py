@@ -376,6 +376,25 @@ class TestDownloadUtil(unittest.TestCase):
         mock_sleep.assert_called_once()
         session.close()
 
+    def test_validate_historic_before_accepts_supported_and_rejects_intermediate(
+            self):
+        self.assertEqual(download_util.validate_historic_before(0), 0)
+        self.assertEqual(download_util.validate_historic_before(2010), 2010)
+        for bad in (-1, 1990, 2000, 2009, 2020):
+            with self.assertRaises(ValueError):
+                download_util.validate_historic_before(bad)
+
+    def test_save_raw_download_bytes_preserves_unmodified_content(self):
+        payload = b'SUMLEV,STATE,COUNTY,POPESTIMATE2025\n040,01,000,5100000\n'
+        url = ('https://www2.census.gov/programs-surveys/popest/datasets/'
+               '2020-2025/counties/asrh/cc-est2025-alldata.csv')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            saved = download_util.save_raw_download_bytes(tmp_dir, url, payload)
+            self.assertEqual(os.path.basename(saved),
+                             '2020-2025_cc-est2025-alldata.csv')
+            with open(saved, 'rb') as f:
+                self.assertEqual(f.read(), payload)
+
 
 if __name__ == '__main__':
     unittest.main()

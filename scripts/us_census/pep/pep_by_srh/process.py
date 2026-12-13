@@ -75,6 +75,7 @@ from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
 from us_census.pep.download_util import is_historic_census_url
 from us_census.pep.download_util import is_html_response as _is_html_response
+from us_census.pep.download_util import validate_historic_before
 from us_census.pep.pep_by_srh.constants import DOWNLOAD_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AGG_DIR
 from us_census.pep.pep_by_srh.constants import PROCESS_AS_IS_DIR
@@ -1740,6 +1741,7 @@ def download_files(historic_before: int = 0):
   """
 
     global _FILES_TO_DOWNLOAD, _SESSION
+    validate_historic_before(historic_before)
     session = _get_session()
     try:
         for file_to_download in _FILES_TO_DOWNLOAD:
@@ -1777,6 +1779,7 @@ def download_files(historic_before: int = 0):
 
 
 def _process_files(download_dir, historic_before: int = 0):
+    validate_historic_before(historic_before)
     """
     Process county, state and national files.
     This is helper method which will give call to geo level file processing 
