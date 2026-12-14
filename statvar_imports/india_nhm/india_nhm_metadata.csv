@@ -1,0 +1,10 @@
+parameter,value
+dataset,india_nhm
+url,https://hmis.mohfw.gov.in/
+description,"Healthcare data for India from the Health Management Information System (HMIS) portal of the National Health Mission (NHM)."
+release_frequency,P1Y
+output_columns,"observationAbout,observationDate,value,variableMeasured,observationPeriod,measurementMethod,scalingFactor"
+header_rows,1
+header_columns,3
+mapped_rows,1
+mapped_columns,3

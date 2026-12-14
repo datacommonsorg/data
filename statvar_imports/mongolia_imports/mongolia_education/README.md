@@ -25,9 +25,13 @@ The workflow for this data import involves two main steps: downloading the neces
 - **Source:** [Mongolia education data](https://www.1212.mn/en/statcate)
 - **Description:** The provided URL links to the official website of the National Statistical Office (NSO) of Mongolia. This specific page presents official statistics and data related to the country's population and households.
 
-To get the necessary data files, you'll need to run download script `common_download_script.py`.
+To get the necessary data files, run `common_download_script.py` scoped to this dataset from the `mongolia_education` directory:
 
-All downloaded files will be located into the `mongolia_education/input_files` folder.
+```bash
+python3 ../common_download_script.py --dataset=education
+```
+
+All downloaded files will be saved in the `mongolia_education/input_files` folder.
 
 -----
 
