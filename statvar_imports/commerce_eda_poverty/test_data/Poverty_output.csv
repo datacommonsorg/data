@@ -1,0 +1,4 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+geoId/01001,1990,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person,15.7,Percent,100,P1Y,dcs:USDecennialCensus
+geoId/01001,2000,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person,10.9,Percent,100,P1Y,dcs:USDecennialCensus
+geoId/01001,2021,dcs:Count_Person_BelowPovertyLevelInThePast12Months_AsFractionOf_Count_Person,13.3,Percent,100,P1Y,dcs:EDA_Estimate

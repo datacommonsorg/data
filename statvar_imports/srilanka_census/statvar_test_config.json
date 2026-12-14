@@ -1,0 +1,27 @@
+[
+  {
+    "test_name": "Test_Srilanka_Census",
+    "statvar_processor_args": {
+      "input_data": "test_data/srilanka_census_input.csv",
+      "pv_map": "srilanka_census_pvmap.csv",
+      "config_file": "srilanka_census_metadata.csv",
+      "places_resolved_csv": "srilanka_places_resolved.csv",
+      "output_path": "output/srilanka_census_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Srilanka_Census_output_csv",
+        "output_file": "output/srilanka_census_output.csv",
+        "expected_output_file": "test_data/srilanka_census_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Srilanka_Census_output_tmcf",
+        "output_file": "output/srilanka_census_output.tmcf",
+        "expected_output_file": "test_data/srilanka_census_output.tmcf"
+      }
+    ]
+  }
+]

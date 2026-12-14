@@ -1,0 +1,9 @@
+observationAbout,observationDate,value,variableMeasured,unit,scalingFactor
+dcid:country/LKA,2023,153.93732,dcid:Consumption_FarmInventory_Fertilizer_AsAFractionOf_Area_Farm,KilogramPerHectare,
+dcid:country/LKA,2024,30170.4,dcid:Area_LandCover,SquareKilometer,
+dcid:country/LKA,2024,48.77207,dcid:Area_LandCover_Cropland_AsAFractionOf_Area_Farm,Percent,100
+dcid:country/LKA,2024,1372000,dcid:Area_LandCover_ArableLand,Hectare,
+dcid:country/LKA,2024,0.0626,dcid:Area_LandCover_ArableLand,HectarePerPerson,
+dcid:country/LKA,2022,1712,dcid:Annual_Mean_Precipitation_Place,Millimeter,
+dcid:country/LKA,2015,1.46227,dcid:Count_Person_5OrLessMeter_Rural_AsAFractionOf_Count_Person,,100
+dcid:country/LKA,2025,-0.92167,dcid:Annual_GrowthRate_Count_Person_Rural,,

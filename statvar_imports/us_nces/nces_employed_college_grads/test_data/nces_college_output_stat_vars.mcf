@@ -1,0 +1,41 @@
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed
+typeOf: dcid:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+race: dcid:Asian
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_SOCLifeScientistsOccupation_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Life Scientists, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+occupation: dcid:SOCv2018/19-1000
+race: dcid:Asian
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_ScienceAndEngineeringOccupation_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Science And Engineering, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+race: dcid:Asian
+

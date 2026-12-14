@@ -1,0 +1,308 @@
+Node: dcid:Median_Earnings_Person_29OrLessYears_Citizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_NoDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_WithDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_30To39Years_Citizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_30To39Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_30To39Years_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_30To39Years_WithDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_40To49Years_Citizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [40 49 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_40To49Years_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [40 49 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_40To49Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [40 49 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_40To49Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [40 49 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_50To75Years_Citizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_50To75Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_50To75Years_WithDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
