@@ -56,7 +56,8 @@ statistical areas, counties, and cities/towns.
 | `validation_config.json` | Import validation rules layered over the global defaults (`MAX_DATE_CONSISTENT`, freshness, coverage, numeric bounds). |
 | `download_test.py` | Unit tests for `download.py` (retry/backoff, soft-404 rejection, session reuse). |
 | `preprocess_test.py` | Unit tests for `preprocess.py`, place overrides, fixture staging, and manifest/config contracts. |
-| `test_data/` | Representative raw samples (`sample_la.area`, `sample_la.data.tsv`) and StatVar Processor fixture pair (`bls_laus_input.csv`, `bls_laus_output.csv`, `bls_laus_output.tmcf`). |
+| `statvar_test_config.json` | Automated StatVar Processor regression test config run by `statvar_imports/statvar_imports_test.py` in CI. |
+| `test_data/` | Representative raw samples (`sample_la.area`, `sample_la.data.tsv`), local existing StatVars (`existing_stat_vars.mcf`), and StatVar Processor fixtures (`bls_laus_input.csv`, `bls_laus_output.csv`, `bls_laus_output.tmcf`, `bls_laus_output_stat_vars.mcf`). |
 
 ## Place Coverage & Area Mapping
 
@@ -161,32 +162,23 @@ Run unit tests from the repository root:
 ./run_tests.sh -p statvar_imports/us_bls/bls_laus
 ```
 
-Sample raw BLS files (`test_data/sample_la.area`, `test_data/sample_la.data.tsv`),
-staged wide input (`test_data/bls_laus_input.csv`), and expected StatVar
-Processor output (`test_data/bls_laus_output.csv`,
-`test_data/bls_laus_output.tmcf`) cover all 5 area types (`A,B,F,G,H`), an
-overridden `CS*` county subdivision, all 4 numeric StatVars, both seasonal
-adjustments, both periods (`P1M`, `P1Y`), integer float normalization, and
-filtering of suppressed `"-"` rows.
-
-To verify that `stat_var_processor.py` matches the committed `test_data/`
-fixtures (from `statvar_imports/us_bls/bls_laus/`):
+Run the hermetic StatVar Processor regression test (also run automatically in CI
+via `statvar_imports/statvar_imports_test.py` using `statvar_test_config.json`
+and `test_data/existing_stat_vars.mcf`):
 
 ```bash
-TMP_CHECK="$(mktemp -d)"
-python3 ../../../tools/statvar_importer/stat_var_processor.py \
-  --input_data=test_data/bls_laus_input.csv \
-  --pv_map=bls_laus_pvmap.csv \
-  --config_file=bls_laus_metadata.csv \
-  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-  --output_path="${TMP_CHECK}/bls_laus_output" \
-  --output_counters="${TMP_CHECK}/counters.csv"
-for ext in .csv .tmcf; do
-  diff <(sort "${TMP_CHECK}/bls_laus_output${ext}") \
-    <(sort "test_data/bls_laus_output${ext}") && echo "Same: bls_laus_output${ext}"
-done
-rm -rf "${TMP_CHECK}"
+python3 statvar_imports/statvar_imports_test.py \
+  --test_root=statvar_imports/us_bls/bls_laus
 ```
+
+Sample raw BLS files (`test_data/sample_la.area`, `test_data/sample_la.data.tsv`),
+local reused StatVar definitions (`test_data/existing_stat_vars.mcf`), staged
+wide input (`test_data/bls_laus_input.csv`), and expected StatVar Processor
+outputs (`test_data/bls_laus_output.csv`, `test_data/bls_laus_output.tmcf`,
+`test_data/bls_laus_output_stat_vars.mcf`) cover all 5 area types (`A,B,F,G,H`),
+an overridden `CS*` county subdivision, all 4 numeric StatVars, both seasonal
+adjustments, both periods (`P1M`, `P1Y`), integer float normalization, and
+filtering of suppressed `"-"` rows.
 
 ## Validation
 
