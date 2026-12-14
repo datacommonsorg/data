@@ -382,8 +382,15 @@ class ManifestRunScriptAndValidationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             out_dir = os.path.join(tmp_dir, 'output_files')
             os.makedirs(out_dir)
+            with open(os.path.join(tmp_dir, 'provenance.mcf'),
+                      'w',
+                      encoding='utf-8') as f:
+                f.write('Node: dcid:dc/base/US_Urban_MathsAndScience_Course_Enrollment\n')
             for imp_input in spec['import_inputs']:
-                self.assertIn('*', imp_input['node_mcf'])
+                node_mcfs = imp_input['node_mcf']
+                if isinstance(node_mcfs, str):
+                    node_mcfs = [node_mcfs]
+                self.assertTrue(any('*' in p for p in node_mcfs))
                 csv_path = os.path.join(tmp_dir, imp_input['cleaned_csv'])
                 tmcf_path = os.path.join(tmp_dir, imp_input['template_mcf'])
                 with open(csv_path, 'w', encoding='utf-8') as f:
@@ -392,7 +399,8 @@ class ManifestRunScriptAndValidationTest(unittest.TestCase):
                     f.write('Node: E:X->E0\n')
                 resolved = manifest_utils.get_import_input_files(
                     imp_input, tmp_dir)
-                self.assertEqual(len(resolved), 2)
+                expected_count = 3 if 'provenance.mcf' in node_mcfs else 2
+                self.assertEqual(len(resolved), expected_count)
 
     def test_run_sh_enforces_recon_property_and_fails_on_missing_or_partial_future_inputs(
             self):
