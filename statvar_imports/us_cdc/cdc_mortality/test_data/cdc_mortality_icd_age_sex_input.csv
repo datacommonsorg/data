@@ -8,4 +8,5 @@ Notes,Year,Year Code,County,County Code,ICD Chapter,ICD Chapter Code,Ten-Year Ag
 ,2024 ,2024,"Kent County, DE",10001,"Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified",R00-R99,"55-64 years",55-64,Male,M,12
 ,2024 ,2024,"Kent County, DE",10001,"Codes for special purposes",U00-U99,"55-64 years",55-64,Male,M,11
 ,2024 ,2024,"Kent County, DE",10001,"External causes of morbidity and mortality",V01-Y89,"25-34 years",25-34,Male,M,19
-Total,2024 ,2024,,,,,,,,,278
+,2024 ,2024,"Kent County, DE",10001,"Codes for special purposes",U00-U99,"15-24 years",15-24,Female,F,12
+Total,2024 ,2024,,,,,,,,,290

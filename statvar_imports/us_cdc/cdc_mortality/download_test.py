@@ -145,9 +145,9 @@ class GcsSyncTest(unittest.TestCase):
     @mock.patch.object(download.storage, "Client")
     def test_sync_staged_inputs_atomic_and_cleans_stale(self, mock_client_cls):
         with tempfile.TemporaryDirectory() as temp_dir:
-            stale = Path(temp_dir) / "stale_old_file.csv"
+            stale = Path(temp_dir) / "stale_old_file.tsv"
             stale.write_text(
-                "Notes,Year Code,County Code,Deaths\n,2018,01001,10\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2018\t01001\t10\n",
                 encoding="utf-8")
 
             mock_client = mock.MagicMock()
@@ -158,21 +158,22 @@ class GcsSyncTest(unittest.TestCase):
             dir_blob = mock.MagicMock()
             dir_blob.name = "cdc/wonder/cdc_mortality/input_files/"
             txt_blob = mock.MagicMock()
-            txt_blob.name = "cdc/wonder/cdc_mortality/input_files/README.txt"
+            txt_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
+                             "README.txt")
 
-            csv_blob = mock.MagicMock()
-            csv_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
-                             "cdc_mortality_allcause_01.csv")
+            tsv_blob = mock.MagicMock()
+            tsv_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
+                             "cdc_mortality_allcause_01.tsv")
 
             def fake_download(dest_filename, timeout=300):
                 self.assertTrue(dest_filename.endswith(".tmp"))
                 Path(dest_filename).write_text(
-                    "Notes,Year Code,County Code,Deaths\n,2024,01001,532\n",
+                    "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t01001\t532\n",
                     encoding="utf-8",
                 )
 
-            csv_blob.download_to_filename.side_effect = fake_download
-            mock_bucket.list_blobs.return_value = [dir_blob, txt_blob, csv_blob]
+            tsv_blob.download_to_filename.side_effect = fake_download
+            mock_bucket.list_blobs.return_value = [dir_blob, txt_blob, tsv_blob]
 
             synced = download.sync_staged_inputs_from_gcs(output_dir=temp_dir,
                                                           timeout=180)
@@ -181,7 +182,7 @@ class GcsSyncTest(unittest.TestCase):
                 delimiter="/",
                 timeout=180,
             )
-            expected_path = Path(temp_dir) / "cdc_mortality_allcause_01.csv"
+            expected_path = Path(temp_dir) / "cdc_mortality_allcause_01.tsv"
             self.assertEqual(synced, [str(expected_path)])
             self.assertTrue(expected_path.exists())
             self.assertFalse(stale.exists())
@@ -196,14 +197,14 @@ class GcsSyncTest(unittest.TestCase):
             mock_client.bucket.return_value = mock_bucket
 
             blob_a = mock.MagicMock()
-            blob_a.name = "prefix/cdc_mortality_allcause_01.csv"
+            blob_a.name = "prefix/cdc_mortality_allcause_01.tsv"
             blob_b = mock.MagicMock()
-            blob_b.name = "prefix/sub/cdc_mortality_allcause_01.csv"
+            blob_b.name = "prefix/sub/cdc_mortality_allcause_01.tsv"
 
             def fake_download(dest_filename, timeout=300):
                 del timeout
                 Path(dest_filename).write_text(
-                    "Notes,Year Code,County Code,Deaths\n,2024,01001,532\n",
+                    "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t01001\t532\n",
                     encoding="utf-8",
                 )
 
@@ -251,9 +252,9 @@ class GcsSyncTest(unittest.TestCase):
             mock_bucket = mock.MagicMock()
             mock_client.bucket.return_value = mock_bucket
 
-            csv_blob = mock.MagicMock()
-            csv_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
-                             "cdc_mortality_allcause_10.csv")
+            tsv_blob = mock.MagicMock()
+            tsv_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
+                             "cdc_mortality_allcause_10.tsv")
 
             attempts = {"count": 0}
 
@@ -263,51 +264,51 @@ class GcsSyncTest(unittest.TestCase):
                 if attempts["count"] == 1:
                     raise google_exceptions.ServiceUnavailable("503 transient")
                 Path(dest_filename).write_text(
-                    "Notes,Year Code,County Code,Deaths\n,2024,10001,2074\n",
+                    "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t10001\t2074\n",
                     encoding="utf-8",
                 )
 
-            csv_blob.download_to_filename.side_effect = flaky_download
-            mock_bucket.list_blobs.return_value = [csv_blob]
+            tsv_blob.download_to_filename.side_effect = flaky_download
+            mock_bucket.list_blobs.return_value = [tsv_blob]
 
             synced = download.sync_staged_inputs_from_gcs(output_dir=temp_dir)
             self.assertEqual(len(synced), 1)
             self.assertEqual(attempts["count"], 2)
 
     @mock.patch.object(download.storage, "Client")
-    def test_sync_rejects_empty_csv_blob_without_retry(self, mock_client_cls):
+    def test_sync_rejects_empty_tsv_blob_without_retry(self, mock_client_cls):
         with tempfile.TemporaryDirectory() as temp_dir:
             mock_client = mock.MagicMock()
             mock_client_cls.return_value = mock_client
             mock_bucket = mock.MagicMock()
             mock_client.bucket.return_value = mock_bucket
 
-            csv_blob = mock.MagicMock()
-            csv_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
-                             "cdc_mortality_allcause_10.csv")
+            tsv_blob = mock.MagicMock()
+            tsv_blob.name = ("cdc/wonder/cdc_mortality/input_files/"
+                             "cdc_mortality_allcause_10.tsv")
 
             def empty_download(dest_filename, timeout=300):
                 del timeout
                 Path(dest_filename).write_text(
-                    "Notes,Year Code,County Code,Deaths\nTotal,2024,,100\n",
+                    "Notes\tYear Code\tCounty Code\tDeaths\nTotal\t2024\t\t100\n",
                     encoding="utf-8",
                 )
 
-            csv_blob.download_to_filename.side_effect = empty_download
-            mock_bucket.list_blobs.return_value = [csv_blob]
+            tsv_blob.download_to_filename.side_effect = empty_download
+            mock_bucket.list_blobs.return_value = [tsv_blob]
 
             with self.assertRaises(ValueError):
                 download.sync_staged_inputs_from_gcs(output_dir=temp_dir)
-            self.assertEqual(csv_blob.download_to_filename.call_count, 1)
+            self.assertEqual(tsv_blob.download_to_filename.call_count, 1)
             self.assertFalse(
-                (Path(temp_dir) / "cdc_mortality_allcause_10.csv").exists())
+                (Path(temp_dir) / "cdc_mortality_allcause_10.tsv").exists())
             self.assertFalse(
-                (Path(temp_dir) / "cdc_mortality_allcause_10.csv.tmp").exists())
+                (Path(temp_dir) / "cdc_mortality_allcause_10.tsv.tmp").exists())
 
 
 class TsvCleaningAndDownloaderTest(unittest.TestCase):
 
-    def test_save_tsv_as_csv_strips_total_and_caveat_footer(self):
+    def test_write_raw_tsv_temp_preserves_raw_content_and_counts_rows(self):
         raw_tsv = (
             "Notes\tYear\tYear Code\tCounty\tCounty Code\tDeaths\n"
             "\t2024 \t2024\tAutauga County, AL\t01001\t532\n"
@@ -317,31 +318,25 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             "---\n"
             "Dataset: Underlying Cause of Death, 2018-2024, Single Race\n")
         with tempfile.TemporaryDirectory() as temp_dir:
-            output_csv = os.path.join(temp_dir, "cleaned.csv")
-            data_rows = download.save_tsv_as_csv(raw_tsv, output_csv)
+            output_tsv = os.path.join(temp_dir, "raw.tsv.tmp")
+            data_rows = download._write_raw_tsv_temp(raw_tsv, output_tsv,
+                                                     "raw.tsv")
 
             self.assertEqual(data_rows, 2)
-            lines = Path(output_csv).read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(lines), 3)
-            self.assertEqual(lines[0],
-                             "Notes,Year,Year Code,County,County Code,Deaths")
-            self.assertEqual(lines[1],
-                             ',2024 ,2024,"Autauga County, AL",01001,532')
-            self.assertEqual(lines[2],
-                             ',2024 ,2024,"Kent County, DE",10001,2074')
+            self.assertEqual(
+                Path(output_tsv).read_text(encoding="utf-8"), raw_tsv)
 
-    def test_save_tsv_as_csv_rejects_total_only_or_soft_404(self):
+    def test_write_raw_tsv_temp_rejects_total_only_or_soft_404(self):
         total_only_tsv = ("Notes\tYear Code\tCounty Code\tDeaths\n"
                           "Total\t2024\t\t100\n"
                           "---\n")
         soft_404_html = "<html><body><h1>404 Not Found</h1></body></html>"
         with tempfile.TemporaryDirectory() as temp_dir:
             for payload in (total_only_tsv, soft_404_html):
-                output_csv = os.path.join(temp_dir, "bad.csv")
+                output_tsv = os.path.join(temp_dir, "bad.tsv.tmp")
                 with self.assertRaises(ValueError):
-                    download.save_tsv_as_csv(payload, output_csv)
-                self.assertFalse(os.path.exists(output_csv))
-                self.assertFalse(os.path.exists(f"{output_csv}.tmp"))
+                    download._write_raw_tsv_temp(payload, output_tsv, "bad.tsv")
+                self.assertFalse(os.path.exists(output_tsv))
 
     @mock.patch.object(download.requests, "Session")
     def test_init_session_discovers_years(self, mock_session_cls):
@@ -447,8 +442,8 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
 
     def test_slice_filenames_do_not_collide(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            (Path(temp_dir) / "cdc_mortality_allcause_age_01.csv").write_text(
-                "Notes,Year Code,County Code,Deaths\n,2024,01001,10\n",
+            (Path(temp_dir) / "cdc_mortality_allcause_age_01.tsv").write_text(
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t01001\t10\n",
                 encoding="utf-8",
             )
             self.assertFalse(
@@ -491,7 +486,7 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                 )
             self.assertIn("Delaware", str(ctx.exception))
             self.assertTrue(
-                (Path(temp_dir) / "cdc_mortality_allcause_11.csv").exists())
+                (Path(temp_dir) / "cdc_mortality_allcause_11.tsv").exists())
 
     @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
     def test_execute_query_session_expired_body_and_400_too_much_data(
@@ -540,9 +535,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
     def test_download_live_lazy_session_skips_and_purges_stale(
             self, mock_dl_slice, mock_init):
         with tempfile.TemporaryDirectory() as temp_dir:
-            existing = Path(temp_dir) / "cdc_mortality_allcause_10.csv"
+            existing = Path(temp_dir) / "cdc_mortality_allcause_10.tsv"
             existing.write_text(
-                "Notes,Year Code,County Code,Deaths\n,2024,10001,20\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t10001\t20\n",
                 encoding="utf-8",
             )
             download.download_live_mortality_data(
@@ -559,9 +554,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             # Re-downloading with skip_existing=False purges stale chunk files.
             existing.unlink()
             stale_chunk = (Path(temp_dir) /
-                           "cdc_mortality_allcause_10_2018_2019.csv")
+                           "cdc_mortality_allcause_10_2018_2019.tsv")
             stale_chunk.write_text(
-                "Notes,Year Code,County Code,Deaths\n,2018,10001,15\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2018\t10001\t15\n",
                 encoding="utf-8",
             )
             mock_dl_slice.return_value = [(
@@ -712,9 +707,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             self, mock_dl_slice, mock_init):
         del mock_init
         with tempfile.TemporaryDirectory() as temp_dir:
-            existing = Path(temp_dir) / "cdc_mortality_allcause_10.csv"
+            existing = Path(temp_dir) / "cdc_mortality_allcause_10.tsv"
             original_content = (
-                "Notes,Year Code,County Code,Deaths\n,2023,10001,99\n")
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2023\t10001\t99\n")
             existing.write_text(original_content, encoding="utf-8")
 
             # Chunk 1 is valid, chunk 2 is invalid (no data rows). Existing
@@ -738,7 +733,7 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                              original_content)
             self.assertFalse(
                 (Path(temp_dir) /
-                 "cdc_mortality_allcause_10_2018_2019.csv").exists())
+                 "cdc_mortality_allcause_10_2018_2019.tsv").exists())
             self.assertEqual(list(Path(temp_dir).glob("*.tmp")), [])
 
     def test_build_post_data_age_groups_and_soft_html_detection(self):
@@ -823,10 +818,11 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             for label in ("a1", "a2", "a3"):
                 (Path(temp_dir) /
-                 f"cdc_mortality_icd_age_sex_48_2024_{label}.csv").write_text(
-                     "Notes,Year Code,County Code,Deaths\n,2024,48001,15\n",
-                     encoding="utf-8",
-                 )
+                 f"cdc_mortality_icd_age_sex_48_2024_{label}.tsv"
+                ).write_text(
+                    "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t48001\t15\n",
+                    encoding="utf-8",
+                )
             # Missing a4 -> must NOT be considered downloaded.
             self.assertFalse(
                 download.is_state_slice_downloaded(temp_dir,
@@ -834,8 +830,8 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                                                    "48",
                                                    years=["2024"]))
             (Path(temp_dir) /
-             "cdc_mortality_icd_age_sex_48_2024_a4.csv").write_text(
-                 "Notes,Year Code,County Code,Deaths\n,2024,48001,25\n",
+             "cdc_mortality_icd_age_sex_48_2024_a4.tsv").write_text(
+                 "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t48001\t25\n",
                  encoding="utf-8",
              )
             self.assertTrue(
@@ -872,10 +868,10 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             )
             a1_marker = (Path(temp_dir) /
                          "cdc_mortality_icd_age_sex_48_2024_a1.empty")
-            a1_csv = (Path(temp_dir) /
-                      "cdc_mortality_icd_age_sex_48_2024_a1.csv")
+            a1_tsv = (Path(temp_dir) /
+                      "cdc_mortality_icd_age_sex_48_2024_a1.tsv")
             self.assertTrue(a1_marker.exists())
-            self.assertFalse(a1_csv.exists())
+            self.assertFalse(a1_tsv.exists())
             self.assertTrue(
                 download.is_state_slice_downloaded(temp_dir,
                                                    "icd_age_sex",
@@ -909,7 +905,7 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             )
             self.assertFalse(a1_marker.exists())
             self.assertTrue((Path(temp_dir) /
-                             "cdc_mortality_icd_age_sex_48_2024.csv").exists())
+                             "cdc_mortality_icd_age_sex_48_2024.tsv").exists())
 
     @mock.patch.object(download.time, "sleep")
     @mock.patch.object(download.requests, "Session")
@@ -953,9 +949,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         self.assertEqual([lbl for lbl, _ in res_partial], ["2023_2024"])
 
         with tempfile.TemporaryDirectory() as temp_dir:
-            prior = Path(temp_dir) / "cdc_mortality_allcause_10_2018_2022.csv"
+            prior = Path(temp_dir) / "cdc_mortality_allcause_10_2018_2022.tsv"
             prior_content = (
-                "Notes,Year Code,County Code,Deaths\n,2018,10001,11\n")
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2018\t10001\t11\n")
             prior.write_text(prior_content, encoding="utf-8")
             download.download_live_mortality_data(
                 states=["10"],
@@ -965,12 +961,12 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                 delay=0.0,
                 skip_existing=False,
             )
-            # Prior 2018-2022 CSV must remain intact (purge_all must be False).
+            # Prior 2018-2022 TSV must remain intact (purge_all must be False).
             self.assertTrue(prior.exists())
             self.assertEqual(prior.read_text(encoding="utf-8"), prior_content)
             self.assertTrue(
                 (Path(temp_dir) /
-                 "cdc_mortality_allcause_10_2023_2024.csv").exists())
+                 "cdc_mortality_allcause_10_2023_2024.tsv").exists())
 
     @mock.patch.object(download.time, "sleep")
     @mock.patch.object(download.requests, "Session")
@@ -1037,17 +1033,17 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         del mock_init, mock_sleep
         with tempfile.TemporaryDirectory() as temp_dir:
             base = Path(temp_dir)
-            combined = base / "cdc_mortality_allcause_10.csv"
+            combined = base / "cdc_mortality_allcause_10.tsv"
             combined.write_text(
-                "Notes,Year Code,County Code,Deaths\n"
-                ",2021,10001,100\n"
-                ",2022,10001,110\n"
-                ",2023,10001,120\n"
-                ",2024,10001,130\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n"
+                "\t2021\t10001\t100\n"
+                "\t2022\t10001\t110\n"
+                "\t2023\t10001\t120\n"
+                "\t2024\t10001\t130\n",
                 encoding="utf-8",
             )
 
-            # 1. Adding a new year (2025) writes _2025.csv and keeps combined.
+            # 1. Adding a new year (2025) writes _2025.tsv and keeps combined.
             mock_query.return_value = (
                 "Notes\tYear Code\tCounty Code\tDeaths\n\t2025\t10001\t140\n")
             download.download_live_mortality_data(
@@ -1060,12 +1056,12 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             )
             self.assertTrue(combined.exists())
             self.assertEqual(
-                download._get_csv_years(combined),
+                download._get_tsv_years(combined),
                 {"2021", "2022", "2023", "2024"},
             )
-            new_2025 = base / "cdc_mortality_allcause_10_2025.csv"
+            new_2025 = base / "cdc_mortality_allcause_10_2025.tsv"
             self.assertTrue(new_2025.exists())
-            self.assertEqual(download._get_csv_years(new_2025), {"2025"})
+            self.assertEqual(download._get_tsv_years(new_2025), {"2025"})
             self.assertTrue(
                 download.is_state_slice_downloaded(
                     temp_dir,
@@ -1075,7 +1071,7 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                 ))
 
             # 2. Refreshing an existing year (2024) strips 2024 from combined
-            #    (preserving 2021-2023) and writes refreshed _2024.csv.
+            #    (preserving 2021-2023) and writes refreshed _2024.tsv.
             mock_query.return_value = (
                 "Notes\tYear Code\tCounty Code\tDeaths\n\t2024\t10001\t135\n")
             download.download_live_mortality_data(
@@ -1088,12 +1084,12 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             )
             self.assertTrue(combined.exists())
             self.assertEqual(
-                download._get_csv_years(combined),
+                download._get_tsv_years(combined),
                 {"2021", "2022", "2023"},
             )
-            refreshed_2024 = base / "cdc_mortality_allcause_10_2024.csv"
+            refreshed_2024 = base / "cdc_mortality_allcause_10_2024.tsv"
             self.assertTrue(refreshed_2024.exists())
-            self.assertIn(",2024,10001,135",
+            self.assertIn("\t2024\t10001\t135",
                           refreshed_2024.read_text(encoding="utf-8"))
             self.assertTrue(new_2025.exists())
             self.assertTrue(
@@ -1105,9 +1101,9 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                 ))
 
             # 3. Overlapping combined + chunk year must fail resume check.
-            overlap_chunk = base / "cdc_mortality_allcause_10_2023.csv"
+            overlap_chunk = base / "cdc_mortality_allcause_10_2023.tsv"
             overlap_chunk.write_text(
-                "Notes,Year Code,County Code,Deaths\n,2023,10001,120\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n\t2023\t10001\t120\n",
                 encoding="utf-8",
             )
             self.assertFalse(
@@ -1126,18 +1122,18 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         del mock_init, mock_sleep
         with tempfile.TemporaryDirectory() as temp_dir:
             base = Path(temp_dir)
-            chunk_21_22 = base / "cdc_mortality_allcause_01_2021_2022.csv"
+            chunk_21_22 = base / "cdc_mortality_allcause_01_2021_2022.tsv"
             chunk_21_22.write_text(
-                "Notes,Year Code,County Code,Deaths\n"
-                ",2021,01001,10\n"
-                ",2022,01001,12\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n"
+                "\t2021\t01001\t10\n"
+                "\t2022\t01001\t12\n",
                 encoding="utf-8",
             )
-            chunk_23_24 = base / "cdc_mortality_allcause_01_2023_2024.csv"
+            chunk_23_24 = base / "cdc_mortality_allcause_01_2023_2024.tsv"
             chunk_23_24.write_text(
-                "Notes,Year Code,County Code,Deaths\n"
-                ",2023,01001,14\n"
-                ",2024,01001,16\n",
+                "Notes\tYear Code\tCounty Code\tDeaths\n"
+                "\t2023\t01001\t14\n"
+                "\t2024\t01001\t16\n",
                 encoding="utf-8",
             )
             mock_query.return_value = (
@@ -1153,12 +1149,12 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
             )
             self.assertTrue(chunk_21_22.exists())
             self.assertFalse(chunk_23_24.exists())
-            kept_2023 = base / "cdc_mortality_allcause_01_2023.csv"
+            kept_2023 = base / "cdc_mortality_allcause_01_2023.tsv"
             self.assertTrue(kept_2023.exists())
-            self.assertEqual(download._get_csv_years(kept_2023), {"2023"})
-            refreshed_2024 = base / "cdc_mortality_allcause_01_2024.csv"
+            self.assertEqual(download._get_tsv_years(kept_2023), {"2023"})
+            refreshed_2024 = base / "cdc_mortality_allcause_01_2024.tsv"
             self.assertTrue(refreshed_2024.exists())
-            self.assertIn(",2024,01001,19",
+            self.assertIn("\t2024\t01001\t19",
                           refreshed_2024.read_text(encoding="utf-8"))
             self.assertTrue(
                 download.is_state_slice_downloaded(
@@ -1167,6 +1163,35 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
                     "01",
                     years=["2021", "2022", "2023", "2024"],
                 ))
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderMortalityDownloader, "execute_query")
+    def test_age_bucket_fallback_not_sticky_across_years(
+            self, mock_query, mock_init, mock_sleep):
+        del mock_init, mock_sleep
+        calls = []
+
+        def side_effect(slice_name, state_fips, yrs, age_groups=None, **kw):
+            del slice_name, state_fips, kw
+            calls.append((list(yrs), age_groups))
+            if yrs == ["2018"] and age_groups is None:
+                raise requests.exceptions.ReadTimeout("transient timeout")
+            if age_groups is not None:
+                return ("Notes\tYear Code\tCounty Code\tDeaths\n"
+                        f"\t{yrs[0]}\t48001\t10\n")
+            return ("Notes\tYear Code\tCounty Code\tDeaths\n"
+                    f"\t{yrs[0]}\t48001\t25\n")
+
+        mock_query.side_effect = side_effect
+        dl = download.CdcWonderMortalityDownloader(delay=0.0)
+        results = dl.download_state_slice("icd_age_sex", "48", ["2018", "2019"])
+        # 2018 fell back to a1..a4, but 2019 must still try single-year first.
+        self.assertEqual(
+            [lbl for lbl, _ in results],
+            ["2018_a1", "2018_a2", "2018_a3", "2018_a4", "2019"],
+        )
+        self.assertIn((["2019"], None), calls)
 
 
 class ManifestAndValidationConfigTest(unittest.TestCase):
@@ -1188,7 +1213,11 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
         self.assertNotIn("disable_import_workflow",
                          spec.get("config_override", {}))
         self.assertEqual(spec["import_inputs"][0]["node_mcf"], "output/*.mcf")
-        self.assertEqual(spec["user_script_timeout"], 14400)
+        self.assertEqual(spec["scripts"][0], "download.py")
+        self.assertEqual(spec["scripts"][1], "preprocess.py")
+        self.assertIn("input_files/*.tsv", spec["source_files"])
+        self.assertIn("staged_input_files/*.csv", spec["source_files"])
+        self.assertNotIn("user_script_timeout", spec)
         self.assertEqual(spec["resource_limits"], {
             "cpu": 8,
             "memory": 64,

@@ -15,16 +15,17 @@
 
 Supports two operating modes controlled by --refresh_live:
 - Default Cloud Batch semi-automated mode (--refresh_live=False):
-  Atomically syncs operator-staged 2018+ cleaned CDC WONDER D158 county CSVs
+  Atomically syncs operator-staged 2018+ raw CDC WONDER D158 county TSVs
   from GCS (gs://unresolved_mcf/cdc/wonder/cdc_mortality/input_files/) into
-  input_files/ with zero live CDC WONDER network calls and stale-file cleanup.
+  input_files/ with zero live CDC WONDER network calls and stale-file
+  cleanup.
 - Operator live refresh mode (--refresh_live=True):
   Queries CDC WONDER Database D158 (Underlying Cause of Death, 2018-present,
   Single Race) across all 8 county-level non-race slices (4 all-cause + 4
   ICD-10 chapter slices) and 51 US jurisdictions (50 states + DC), automatically
   discovering published years on F_D158.V1, partitioning around the 75,000-row
-  export limit, handling HTTP 429 cooldowns and session expirations, and
-  stripping "---" caveat footers and "Notes == Total" summary rows.
+  export limit, handling HTTP 429 cooldowns and session expirations, and saving
+  raw unmodified TSV responses for downstream preprocessing by preprocess.py.
 
 Historical 1999-2017 observations (including discontinued CDC_* bridged-race
 StatVars) are stored as frozen resolved MCF shards in GCS historic/ and
@@ -53,7 +54,7 @@ from retry import retry
 from urllib3.util import Retry
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_INPUT_DIR = os.path.join(_SCRIPT_DIR, "input_files")
+DEFAULT_RAW_DIR = os.path.join(_SCRIPT_DIR, "input_files")
 
 GCS_BUCKET_NAME = "unresolved_mcf"
 GCS_STAGED_PREFIX = "cdc/wonder/cdc_mortality/input_files"
@@ -239,24 +240,24 @@ def _define_flags() -> None:
     flags.DEFINE_boolean(
         "refresh_live",
         False,
-        "If False (default Cloud Batch mode), syncs staged 2018+ D158 CSVs "
-        "from GCS. If True (operator refresh mode), scrapes live 8-slice "
-        "county CSVs from CDC WONDER D158.",
+        "If False (default Cloud Batch mode), syncs staged 2018+ raw D158 "
+        "TSVs from GCS. If True (operator refresh mode), scrapes live 8-slice "
+        "county TSVs from CDC WONDER D158.",
     )
     flags.DEFINE_string(
         "gcs_bucket",
         GCS_BUCKET_NAME,
-        "GCS bucket containing staged 2018+ cleaned D158 CSV files.",
+        "GCS bucket containing staged 2018+ raw D158 TSV files.",
     )
     flags.DEFINE_string(
         "gcs_prefix",
         GCS_STAGED_PREFIX,
-        "GCS prefix containing staged 2018+ cleaned D158 CSV files.",
+        "GCS prefix containing staged 2018+ raw D158 TSV files.",
     )
     flags.DEFINE_string(
         "output_dir",
-        DEFAULT_INPUT_DIR,
-        "Directory where synced or downloaded CSV files will be saved.",
+        DEFAULT_RAW_DIR,
+        "Directory where synced or downloaded raw TSV files will be saved.",
     )
     flags.DEFINE_string(
         "states",
@@ -289,7 +290,7 @@ def _define_flags() -> None:
     flags.DEFINE_boolean(
         "skip_existing",
         True,
-        "In live mode, skip (slice, state) pairs that already have valid CSV "
+        "In live mode, skip (slice, state) pairs that already have valid TSV "
         "files covering all requested years in output_dir.",
     )
     flags.DEFINE_integer(
@@ -355,12 +356,14 @@ def parse_state_list(state_str: str) -> List[str]:
 
 
 def _has_data_rows(file_path: Path) -> bool:
-    """Checks whether a CSV file has a valid header and >= 1 data row."""
+    """Checks whether a TSV or CSV file has a valid header and >= 1 data row."""
     if not file_path.exists() or file_path.stat().st_size == 0:
         return False
+    is_tsv = ".tsv" in [s.lower() for s in file_path.suffixes]
+    delimiter = "\t" if is_tsv else ","
     try:
         with open(file_path, "r", encoding="utf-8", errors="replace") as f:
-            reader = csv.reader(f)
+            reader = csv.reader(f, delimiter=delimiter)
             header = next(reader, None)
             if not header or "County Code" not in header:
                 return False
@@ -454,98 +457,79 @@ def _summarize_payload(payload: Sequence[Tuple[str, str]]) -> str:
                      for k, vals in sorted(grouped.items()))
 
 
-def _write_tsv_to_temp_csv(raw_tsv: str, temp_csv_path: str,
-                           target_label: str) -> int:
-    """Writes a cleaned CDC WONDER TSV export to a temporary CSV file.
-
-    Strips "---" caveat footers and "Notes == Total" summary rows, verifies that
-    the header contains "County Code" and at least one county data row exists,
-    and cleans up temp_csv_path on any validation or I/O error.
+def _count_tsv_data_rows(raw_tsv: str, target_label: str) -> int:
+    """Validates a CDC WONDER TSV export and counts non-Total county rows.
 
     Args:
         raw_tsv: Raw tab-separated response body from CDC WONDER.
-        temp_csv_path: Temporary destination CSV path.
         target_label: Target path label used in error messages.
 
     Returns:
-        Number of county observation data rows written (excluding header).
+        Number of county observation data rows (excluding header/Total/footer).
 
     Raises:
         ValueError: If the TSV lacks a valid header or contains no data rows.
     """
-    parent_dir = os.path.dirname(temp_csv_path)
-    if parent_dir:
-        Path(parent_dir).mkdir(parents=True, exist_ok=True)
+    if not _is_valid_county_tsv(raw_tsv):
+        raise ValueError(
+            f"Extracted TSV for {target_label} is not a valid county TSV.")
     tsv_reader = csv.reader(io.StringIO(raw_tsv), delimiter="\t")
-
     header: Optional[List[str]] = None
     notes_idx = 0
     data_row_count = 0
 
-    try:
-        with open(temp_csv_path, "w", newline="", encoding="utf-8") as f:
-            csv_writer = csv.writer(f)
-            for row in tsv_reader:
-                if not row:
-                    continue
-                if row[0].startswith("---") or (len(row) > 1 and
-                                                row[1].startswith("---")):
-                    break
-                if header is None:
-                    header = row
-                    if "County Code" not in header:
-                        raise ValueError(
-                            f"TSV header for {target_label} missing "
-                            f"'County Code': {header[:5]}")
-                    notes_idx = (header.index("Notes")
-                                 if "Notes" in header else 0)
-                    csv_writer.writerow(header)
-                    continue
-                if (len(row) > notes_idx and
-                        row[notes_idx].strip().lower() == "total"):
-                    continue
-                csv_writer.writerow(row)
-                data_row_count += 1
+    for row in tsv_reader:
+        if not row:
+            continue
+        if row[0].startswith("---") or (len(row) > 1 and
+                                        row[1].startswith("---")):
+            break
+        if header is None:
+            header = row
+            if "County Code" not in header:
+                raise ValueError(
+                    f"TSV header for {target_label} missing 'County Code': "
+                    f"{header[:5]}")
+            notes_idx = header.index("Notes") if "Notes" in header else 0
+            continue
+        if len(row) > notes_idx and row[notes_idx].strip().lower() == "total":
+            continue
+        data_row_count += 1
 
-        if header is None or data_row_count == 0:
-            raise ValueError(
-                f"Extracted TSV for {target_label} contains no observation "
-                f"data rows (data_row_count={data_row_count}).")
-
-        return data_row_count
-    except Exception:
-        if os.path.exists(temp_csv_path):
-            os.unlink(temp_csv_path)
-        raise
+    if header is None or data_row_count == 0:
+        raise ValueError(
+            f"Extracted TSV for {target_label} contains no observation data "
+            f"rows (data_row_count={data_row_count}).")
+    return data_row_count
 
 
-def save_tsv_as_csv(raw_tsv: str, output_csv_path: str) -> int:
-    """Converts a CDC WONDER TSV export to a cleaned CSV atomically.
-
-    Strips "---" caveat footers and "Notes == Total" summary rows, verifies that
-    the header contains "County Code" and at least one county data row exists,
-    and publishes atomically via a .tmp file and os.replace().
+def _write_raw_tsv_temp(raw_tsv: str, temp_tsv_path: str,
+                        target_label: str) -> int:
+    """Validates and writes a raw unmodified CDC WONDER TSV to a temp file.
 
     Args:
         raw_tsv: Raw tab-separated response body from CDC WONDER.
-        output_csv_path: Destination CSV path.
+        temp_tsv_path: Temporary destination TSV path.
+        target_label: Target path label used in error messages.
 
     Returns:
-        Number of county observation data rows written (excluding header).
+        Number of county observation data rows in the TSV.
 
     Raises:
         ValueError: If the TSV lacks a valid header or contains no data rows.
     """
-    temp_csv_path = f"{output_csv_path}.tmp"
-    data_row_count = _write_tsv_to_temp_csv(raw_tsv, temp_csv_path,
-                                            output_csv_path)
+    data_row_count = _count_tsv_data_rows(raw_tsv, target_label)
+    parent_dir = os.path.dirname(temp_tsv_path)
+    if parent_dir:
+        Path(parent_dir).mkdir(parents=True, exist_ok=True)
     try:
-        os.replace(temp_csv_path, output_csv_path)
+        with open(temp_tsv_path, "w", newline="", encoding="utf-8") as f:
+            f.write(raw_tsv)
+        return data_row_count
     except Exception:
-        if os.path.exists(temp_csv_path):
-            os.unlink(temp_csv_path)
+        if os.path.exists(temp_tsv_path):
+            os.unlink(temp_tsv_path)
         raise
-    return data_row_count
 
 
 @retry(
@@ -554,12 +538,12 @@ def save_tsv_as_csv(raw_tsv: str, output_csv_path: str) -> int:
     backoff=2,
     exceptions=TRANSIENT_GCS_EXCEPTIONS,
 )
-def _list_gcs_csv_blobs(
+def _list_gcs_tsv_blobs(
     bucket: storage.Bucket,
     prefix: str,
     timeout: int = 300,
 ) -> List[object]:
-    """Lists direct-child CSV blobs under a GCS prefix with transient retries."""
+    """Lists direct-child TSV blobs under a GCS prefix with transient retries."""
     normalized_prefix = f"{prefix.rstrip('/')}/" if prefix.strip("/") else ""
     blobs = []
     for blob in bucket.list_blobs(
@@ -569,7 +553,7 @@ def _list_gcs_csv_blobs(
     ):
         if blob.name.endswith("/"):
             continue
-        if not blob.name.lower().endswith(".csv"):
+        if not blob.name.lower().endswith(".tsv"):
             continue
         blobs.append(blob)
     return sorted(blobs, key=lambda b: b.name)
@@ -586,7 +570,7 @@ def _download_gcs_blob_atomic(
     dest_path: Path,
     timeout: int = 300,
 ) -> None:
-    """Downloads a single GCS blob atomically and validates its CSV rows."""
+    """Downloads a single GCS blob atomically and validates its TSV rows."""
     temp_path = Path(f"{dest_path}.tmp")
     try:
         blob.download_to_filename(str(temp_path), timeout=timeout)
@@ -607,41 +591,41 @@ def sync_staged_inputs_from_gcs(
     gcs_prefix: str = GCS_STAGED_PREFIX,
     timeout: int = 300,
 ) -> List[str]:
-    """Atomically syncs staged 2018+ cleaned D158 CSVs from GCS to output_dir.
+    """Atomically syncs staged 2018+ raw D158 TSVs from GCS to output_dir.
 
-    Lists direct child CSV blobs under gs://<gcs_bucket>/<gcs_prefix>/ using
+    Lists direct child TSV blobs under gs://<gcs_bucket>/<gcs_prefix>/ using
     delimiter="/", downloads each atomically via .tmp + os.replace(), verifies
-    each file has valid county rows, and removes stale local CSV files in
+    each file has valid county rows, and removes stale local TSV files in
     output_dir that are not present in GCS.
 
     Args:
         output_dir: Local destination directory (typically input_files/).
         gcs_bucket: Source GCS bucket name.
-        gcs_prefix: Source GCS prefix containing staged cleaned CSVs.
+        gcs_prefix: Source GCS prefix containing staged raw TSVs.
         timeout: Per-request GCS timeout in seconds.
 
     Returns:
-        Sorted list of synced local CSV file paths.
+        Sorted list of synced local TSV file paths.
 
     Raises:
-        FileNotFoundError: If no staged CSV blobs exist under the GCS prefix.
-        ValueError: If a GCS blob filename is unsafe/duplicate or empty CSV.
+        FileNotFoundError: If no staged TSV blobs exist under the GCS prefix.
+        ValueError: If a GCS blob filename is unsafe/duplicate or empty TSV.
         google.api_core.exceptions.GoogleAPIError: If GCS access fails.
     """
     dest_dir = Path(output_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
     normalized_prefix = gcs_prefix.strip("/")
     source_uri = f"gs://{gcs_bucket}/{normalized_prefix}/"
-    logging.info("Syncing staged 2018+ D158 CSVs from %s to %s", source_uri,
+    logging.info("Syncing staged 2018+ D158 TSVs from %s to %s", source_uri,
                  dest_dir)
 
     client = storage.Client()
     bucket = client.bucket(gcs_bucket)
-    blobs = _list_gcs_csv_blobs(bucket, normalized_prefix, timeout=timeout)
+    blobs = _list_gcs_tsv_blobs(bucket, normalized_prefix, timeout=timeout)
     if not blobs:
         raise FileNotFoundError(
-            f"No staged CSV files found under {source_uri}. "
-            f"Run download.py --refresh_live=True and stage outputs to GCS "
+            f"No staged TSV files found under {source_uri}. "
+            f"Run download.py --refresh_live=True and stage raw TSVs to GCS "
             f"before running semi-automated sync.")
 
     synced_filenames = set()
@@ -661,16 +645,16 @@ def sync_staged_inputs_from_gcs(
         synced_filenames.add(filename)
         synced_paths.append(str(dest_path))
 
-    # Remove stale local CSV files that are no longer in GCS.
+    # Remove stale local TSV files that are no longer in GCS.
     removed_stale = 0
-    for local_csv in sorted(dest_dir.glob("*.csv")):
-        if local_csv.name not in synced_filenames:
-            logging.info("Removing stale local CSV file: %s", local_csv)
-            local_csv.unlink()
+    for local_tsv in sorted(dest_dir.glob("*.tsv")):
+        if local_tsv.name not in synced_filenames:
+            logging.info("Removing stale local TSV file: %s", local_tsv)
+            local_tsv.unlink()
             removed_stale += 1
 
     logging.info(
-        "GCS sync complete from %s: synced %d CSV file(s), removed %d stale "
+        "GCS sync complete from %s: synced %d TSV file(s), removed %d stale "
         "local file(s).",
         source_uri,
         len(synced_paths),
@@ -1174,7 +1158,6 @@ class CdcWonderMortalityDownloader:
             (slice_name in SINGLE_YEAR_SLICES_ON_LARGE_STATES and
              state_fips in LARGE_STATES))
         can_age_split = "D158.V5" in SLICE_DEFINITIONS[slice_name]
-        use_age_buckets = False
         idx = 0
         while idx < len(years):
             can_pair_next = (not use_single_years and (idx + 1 < len(years)) and
@@ -1224,55 +1207,52 @@ class CdcWonderMortalityDownloader:
                 use_single_years = True
 
             single_year = years[idx]
-            if not use_age_buckets:
-                logging.info("Querying single year %s for slice=%s state=%s...",
-                             single_year, slice_name, state_name)
-                time.sleep(self.delay)
-                try:
-                    sy_text = self.execute_query(
-                        slice_name,
-                        state_fips,
-                        [single_year],
-                        max_retries=2 if can_age_split else 5,
-                    )
-                    if _is_valid_county_tsv(sy_text):
-                        results.append((single_year, sy_text))
-                        idx += 1
-                        continue
-                    if not can_age_split:
-                        raise ValueError(
-                            f"Failed to query TSV for slice={slice_name} "
-                            f"state={state_name} ({state_fips}) single year "
-                            f"{single_year}.")
-                    logging.warning(
-                        "Single-year query %s for slice=%s state=%s was not "
-                        "valid TSV; falling back to age-group buckets.",
-                        single_year,
-                        slice_name,
-                        state_name,
-                    )
-                except (requests.RequestException, ValueError,
-                        RuntimeError) as e:
-                    if _is_non_retryable_4xx(e) or not can_age_split:
-                        raise
-                    logging.warning(
-                        "Single-year query %s for slice=%s state=%s failed "
-                        "(%s); falling back to age-group buckets.",
-                        single_year,
-                        slice_name,
-                        state_name,
-                        e,
-                    )
+            logging.info("Querying single year %s for slice=%s state=%s...",
+                         single_year, slice_name, state_name)
+            time.sleep(self.delay)
+            try:
+                sy_text = self.execute_query(
+                    slice_name,
+                    state_fips,
+                    [single_year],
+                    max_retries=2 if can_age_split else 5,
+                )
+                if _is_valid_county_tsv(sy_text):
+                    results.append((single_year, sy_text))
+                    idx += 1
+                    continue
+                if not can_age_split:
+                    raise ValueError(
+                        f"Failed to query TSV for slice={slice_name} "
+                        f"state={state_name} ({state_fips}) single year "
+                        f"{single_year}.")
+                logging.warning(
+                    "Single-year query %s for slice=%s state=%s was not "
+                    "valid TSV; falling back to age-group buckets.",
+                    single_year,
+                    slice_name,
+                    state_name,
+                )
+            except (requests.RequestException, ValueError, RuntimeError) as e:
+                if _is_non_retryable_4xx(e) or not can_age_split:
+                    raise
+                logging.warning(
+                    "Single-year query %s for slice=%s state=%s failed "
+                    "(%s); falling back to age-group buckets.",
+                    single_year,
+                    slice_name,
+                    state_name,
+                    e,
+                )
 
-                use_age_buckets = True
-                try:
-                    self.init_session()
-                except Exception as init_err:
-                    logging.warning(
-                        "Session renewal before age-bucket fallback failed: %s",
-                        init_err,
-                    )
-                    self.action_url = None
+            try:
+                self.init_session()
+            except Exception as init_err:
+                logging.warning(
+                    "Session renewal before age-bucket fallback failed: %s",
+                    init_err,
+                )
+                self.action_url = None
 
             for bucket_label, age_codes in AGE_GROUP_FALLBACK_BUCKETS:
                 logging.info(
@@ -1316,20 +1296,20 @@ class CdcWonderMortalityDownloader:
         return results
 
 
-def _get_state_slice_csv_files(
+def _get_state_slice_raw_files(
     output_dir: str,
     slice_name: str,
     state_fips: str,
 ) -> List[Path]:
-    """Returns CSV files in output_dir for an exact (slice_name, state_fips)."""
+    """Returns raw TSV files in output_dir for an exact (slice_name, state_fips)."""
     base_dir = Path(output_dir)
     if not base_dir.exists():
         return []
     prefix = f"cdc_mortality_{slice_name}_{state_fips}"
     pattern = re.compile(
-        rf"^{re.escape(prefix)}(?:_\d{{4}}(?:_\d{{4}}|_a\d+)?)?\.csv$")
+        rf"^{re.escape(prefix)}(?:_\d{{4}}(?:_\d{{4}}|_a\d+)?)?\.tsv$")
     return sorted(
-        p for p in base_dir.glob(f"{prefix}*.csv") if pattern.match(p.name))
+        p for p in base_dir.glob(f"{prefix}*.tsv") if pattern.match(p.name))
 
 
 def _get_state_slice_empty_marker_files(
@@ -1356,12 +1336,12 @@ def _find_year_col_idx(header: Sequence[str]) -> int:
     return 1
 
 
-def _get_csv_years(csv_path: Path) -> Optional[Set[str]]:
-    """Returns the set of non-empty year values present in a WONDER CSV."""
+def _get_tsv_years(tsv_path: Path) -> Optional[Set[str]]:
+    """Returns the set of non-empty year values present in a WONDER TSV."""
     found_years: Set[str] = set()
     try:
-        with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
-            reader = csv.reader(f)
+        with open(tsv_path, "r", encoding="utf-8", errors="replace") as f:
+            reader = csv.reader(f, delimiter="\t")
             header = next(reader, None)
             if not header or "County Code" not in header:
                 return None
@@ -1385,16 +1365,16 @@ def _get_csv_years(csv_path: Path) -> Optional[Set[str]]:
     return found_years
 
 
-def _write_csv_rows_atomic(
+def _write_tsv_rows_atomic(
     dest_path: Path,
     header: Sequence[str],
     rows: Sequence[Sequence[str]],
 ) -> None:
-    """Atomically writes CSV header and rows to dest_path via a .tmp file."""
+    """Atomically writes TSV header and rows to dest_path via a .tmp file."""
     tmp_path = Path(f"{dest_path}.tmp")
     try:
         with open(tmp_path, "w", encoding="utf-8", newline="") as f:
-            writer = csv.writer(f)
+            writer = csv.writer(f, delimiter="\t")
             writer.writerow(header)
             writer.writerows(rows)
         os.replace(tmp_path, dest_path)
@@ -1407,18 +1387,18 @@ def _write_csv_rows_atomic(
         raise
 
 
-def _prune_csv_years(
-    csv_path: Path,
+def _prune_tsv_years(
+    tsv_path: Path,
     prefix: str,
     years_to_remove: Set[str],
     rename_by_remaining: bool,
 ) -> None:
-    """Removes rows for years_to_remove from csv_path, preserving other years."""
-    with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
-        reader = csv.reader(f)
+    """Removes rows for years_to_remove from tsv_path, preserving other years."""
+    with open(tsv_path, "r", encoding="utf-8", errors="replace") as f:
+        reader = csv.reader(f, delimiter="\t")
         header = next(reader, None)
         if not header:
-            csv_path.unlink()
+            tsv_path.unlink()
             return
         year_col_idx = _find_year_col_idx(header)
         kept_rows: List[List[str]] = []
@@ -1427,6 +1407,9 @@ def _prune_csv_years(
         for row in reader:
             if not row:
                 continue
+            if row[0].startswith("---") or (len(row) > 1 and
+                                            row[1].startswith("---")):
+                break
             year_val = (row[year_col_idx].strip()
                         if len(row) > year_col_idx else "")
             if year_val in years_to_remove:
@@ -1437,35 +1420,35 @@ def _prune_csv_years(
                 kept_by_year.setdefault(year_val, []).append(row)
 
     if not kept_rows:
-        csv_path.unlink()
+        tsv_path.unlink()
         return
 
     if not rename_by_remaining:
         if removed_any:
-            _write_csv_rows_atomic(csv_path, header, kept_rows)
+            _write_tsv_rows_atomic(tsv_path, header, kept_rows)
         return
 
     rem_years = sorted(kept_by_year.keys())
     if len(rem_years) == 1:
-        target = csv_path.parent / f"{prefix}_{rem_years[0]}.csv"
-        _write_csv_rows_atomic(target, header, kept_rows)
-        if target != csv_path:
-            csv_path.unlink()
+        target = tsv_path.parent / f"{prefix}_{rem_years[0]}.tsv"
+        _write_tsv_rows_atomic(target, header, kept_rows)
+        if target != tsv_path:
+            tsv_path.unlink()
     elif (rem_years and all(y.isdigit() for y in rem_years) and
           int(rem_years[-1]) - int(rem_years[0]) + 1 == len(rem_years)):
-        target = (csv_path.parent /
-                  f"{prefix}_{rem_years[0]}_{rem_years[-1]}.csv")
-        _write_csv_rows_atomic(target, header, kept_rows)
-        if target != csv_path:
-            csv_path.unlink()
+        target = (tsv_path.parent /
+                  f"{prefix}_{rem_years[0]}_{rem_years[-1]}.tsv")
+        _write_tsv_rows_atomic(target, header, kept_rows)
+        if target != tsv_path:
+            tsv_path.unlink()
     else:
         written_targets: Set[Path] = set()
         for yr in rem_years:
-            target = csv_path.parent / f"{prefix}_{yr}.csv"
-            _write_csv_rows_atomic(target, header, kept_by_year[yr])
+            target = tsv_path.parent / f"{prefix}_{yr}.tsv"
+            _write_tsv_rows_atomic(target, header, kept_by_year[yr])
             written_targets.add(target)
-        if csv_path not in written_targets:
-            csv_path.unlink()
+        if tsv_path not in written_targets:
+            tsv_path.unlink()
 
 
 def _purge_stale_state_slice_files(
@@ -1476,10 +1459,10 @@ def _purge_stale_state_slice_files(
     purge_all: bool = True,
     keep_names: Optional[Set[str]] = None,
 ) -> None:
-    """Removes or prunes superseded CSV files for one (slice_name, state_fips).
+    """Removes or prunes superseded TSV files for one (slice_name, state_fips).
 
-    When purge_all is True (e.g. a full-range combined CSV was published), all
-    other CSV files for this (slice, state) are unlinked. When purge_all is
+    When purge_all is True (e.g. a full-range combined TSV was published), all
+    other TSV files for this (slice, state) are unlinked. When purge_all is
     False and years is provided (partial or single-year refresh), only rows and
     chunks covering the refreshed years are pruned/removed while prior years
     remain intact. Propagates OSError so stale and fresh chunks never silently
@@ -1488,21 +1471,21 @@ def _purge_stale_state_slice_files(
     prefix = f"cdc_mortality_{slice_name}_{state_fips}"
     year_set = set(years or ())
     protected = keep_names or set()
-    for stale_file in _get_state_slice_csv_files(output_dir, slice_name,
+    for stale_file in _get_state_slice_raw_files(output_dir, slice_name,
                                                  state_fips):
         if stale_file.name in protected:
             continue
         if not purge_all and year_set:
-            if stale_file.name == f"{prefix}.csv":
-                _prune_csv_years(
+            if stale_file.name == f"{prefix}.tsv":
+                _prune_tsv_years(
                     stale_file,
                     prefix,
                     year_set,
                     rename_by_remaining=False,
                 )
                 continue
-            range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", stale_file.name)
-            yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.csv$", stale_file.name)
+            range_match = re.search(r"_(\d{4})_(\d{4})\.tsv$", stale_file.name)
+            yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.tsv$", stale_file.name)
             if range_match:
                 s_yr = int(range_match.group(1))
                 e_yr = int(range_match.group(2))
@@ -1510,7 +1493,7 @@ def _purge_stale_state_slice_files(
                 if not (range_years & year_set):
                     continue
                 if not range_years.issubset(year_set):
-                    _prune_csv_years(
+                    _prune_tsv_years(
                         stale_file,
                         prefix,
                         year_set,
@@ -1538,20 +1521,20 @@ def is_state_slice_downloaded(
     state_fips: str,
     years: Optional[List[str]] = None,
 ) -> bool:
-    """Checks if valid CSV files exist covering all requested years."""
-    matches = _get_state_slice_csv_files(output_dir, slice_name, state_fips)
+    """Checks if valid TSV files exist covering all requested years."""
+    matches = _get_state_slice_raw_files(output_dir, slice_name, state_fips)
     empty_markers = _get_state_slice_empty_marker_files(output_dir, slice_name,
                                                         state_fips)
     if not matches and not empty_markers:
         return False
 
     single_file = Path(
-        output_dir) / f"cdc_mortality_{slice_name}_{state_fips}.csv"
+        output_dir) / f"cdc_mortality_{slice_name}_{state_fips}.tsv"
     single_file_years: Set[str] = set()
     if single_file.exists():
         if not _has_data_rows(single_file):
             return False
-        parsed_years = _get_csv_years(single_file)
+        parsed_years = _get_tsv_years(single_file)
         if not parsed_years:
             return False
         single_file_years = parsed_years
@@ -1562,11 +1545,11 @@ def is_state_slice_downloaded(
                 any(_has_data_rows(f) for f in chunk_files) or
                 bool(empty_markers))
 
-    # Detect duplicate overlap between combined <prefix>.csv and year chunks.
+    # Detect duplicate overlap between combined <prefix>.tsv and year chunks.
     if single_file_years and (chunk_files or empty_markers):
         for path in chunk_files:
-            range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", path.name)
-            yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.csv$", path.name)
+            range_match = re.search(r"_(\d{4})_(\d{4})\.tsv$", path.name)
+            yr_match = re.search(r"_(\d{4})(?:_a\d+)?\.tsv$", path.name)
             if range_match:
                 s_yr = int(range_match.group(1))
                 e_yr = int(range_match.group(2))
@@ -1589,15 +1572,15 @@ def is_state_slice_downloaded(
         for path in chunk_files:
             if not _has_data_rows(path):
                 continue
-            age_match = re.search(rf"_{re.escape(year)}_(a\d+)\.csv$",
+            age_match = re.search(rf"_{re.escape(year)}_(a\d+)\.tsv$",
                                   path.name)
             if age_match:
                 age_buckets_found.add(age_match.group(1))
                 continue
-            if path.name.endswith(f"_{year}.csv"):
+            if path.name.endswith(f"_{year}.tsv"):
                 year_covered = True
                 break
-            range_match = re.search(r"_(\d{4})_(\d{4})\.csv$", path.name)
+            range_match = re.search(r"_(\d{4})_(\d{4})\.tsv$", path.name)
             if range_match and year.isdigit():
                 start_yr = int(range_match.group(1))
                 end_yr = int(range_match.group(2))
@@ -1648,7 +1631,7 @@ def download_live_mortality_data(
         if skip_existing and is_state_slice_downloaded(
                 output_dir, slice_name, state_fips, years=years):
             logging.info(
-                "[%d/%d] Skipping slice=%s state=%s (%s): valid CSVs exist.",
+                "[%d/%d] Skipping slice=%s state=%s (%s): valid TSVs exist.",
                 idx,
                 total_jobs,
                 slice_name,
@@ -1696,7 +1679,7 @@ def download_live_mortality_data(
                                  f"state={state_name} ({state_fips}).")
 
             # Stage and validate every chunk to .tmp before publishing any file
-            # or removing previously valid CSVs for this (slice, state).
+            # or removing previously valid TSVs for this (slice, state).
             for chunk_label, tsv_data in results:
                 is_empty_age_bucket = (tsv_data == "" and bool(
                     re.match(r"^\d{4}_a\d+$", chunk_label)))
@@ -1710,14 +1693,14 @@ def download_live_mortality_data(
                     staged_chunks.append((temp_path, final_path, 0))
                     continue
                 if chunk_label == "all":
-                    filename = f"cdc_mortality_{slice_name}_{state_fips}.csv"
+                    filename = f"cdc_mortality_{slice_name}_{state_fips}.tsv"
                 else:
                     filename = (f"cdc_mortality_{slice_name}_{state_fips}_"
-                                f"{chunk_label}.csv")
+                                f"{chunk_label}.tsv")
                 final_path = Path(output_dir) / filename
                 temp_path = Path(f"{final_path}.tmp")
-                rows = _write_tsv_to_temp_csv(tsv_data, str(temp_path),
-                                              str(final_path))
+                rows = _write_raw_tsv_temp(tsv_data, str(temp_path),
+                                           str(final_path))
                 staged_chunks.append((temp_path, final_path, rows))
 
             published_names = set()
