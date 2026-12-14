@@ -5,7 +5,7 @@
 > proposed in the
 > [DCP ingestion validation design](https://docs.google.com/document/d/19Gqf6DJ1DMAaCqLOGi-laAfBYLFgV4L8p9rMM90lUuU/edit).
 > The preprocessor side is in
-> [datacommonsorg/import: Run node-level validation in the preprocessor](https://github.com/datacommonsorg/import/pulls?q=is%3Apr+%22node-level+validation%22).
+> [datacommonsorg/import#911](https://github.com/datacommonsorg/import/pull/911).
 
 ## Why
 
@@ -198,7 +198,8 @@ abridged):
 The node engine is an installable package with no dependencies.
 `pyproject.toml` packages only `nodes/`, as `import_validation.nodes`, and the
 code uses relative imports only (no `sys.path` changes). The preprocessor pins
-a commit of this repo in its `requirements.txt`:
+a commit of this repo in its `requirements.txt`
+([datacommonsorg/import#911](https://github.com/datacommonsorg/import/pull/911)):
 
 ```
 import-validation @ https://github.com/datacommonsorg/data/archive/<commit-sha>.tar.gz#subdirectory=tools/import_validation
