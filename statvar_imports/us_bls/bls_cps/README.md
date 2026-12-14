@@ -95,9 +95,11 @@ From `statvar_imports/us_bls/bls_cps/`:
 - `manifest.json`: Auto-refresh import specification (`BLS_CPS`).
 - `validation_config.json`: Custom consistency, freshness, coverage, and value
   bounds validation rules.
+- `statvar_test_config.json`: Hermetic `stat_var_processor.py` regression test
+  configuration run by `statvar_imports/statvar_imports_test.py`.
 - `download_test.py` / `preprocess_test.py`: Unit tests for custom scripts.
-- `test_data/`: Small raw sample, staged input, and expected `stat_var_processor`
-  CSV/TMCF outputs.
+- `test_data/`: Small raw sample, staged input, local `existing_stat_vars.mcf`,
+  and expected `stat_var_processor` CSV/TMCF/StatVar MCF outputs.
 
 ## Testing
 
@@ -105,6 +107,7 @@ From the repository root:
 
 ```bash
 ./run_tests.sh -p statvar_imports/us_bls/bls_cps
+.env/bin/python statvar_imports/statvar_imports_test.py --test_root=statvar_imports/us_bls/bls_cps
 ./run_tests.sh -l
 ```
 
