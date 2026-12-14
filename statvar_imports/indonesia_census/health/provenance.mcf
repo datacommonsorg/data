@@ -1,5 +1,7 @@
 Node: dcid:dc/base/Indonesia_Census_Health
 typeOf: dcid:Provenance
+source: dcid:dc/s/TheCentralBureauOfStatisticsIndonesia
+isPartOf: dcid:dc/d/TheCentralBureauOfStatisticsIndonesia_IndonesiaCensus
 url: "https://webapi.bps.go.id/developer/"
 description: "Health Statistics for Indonesia across provinces and regencies/cities from Statistics Indonesia (Badan Pusat Statistik - BPS)."
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/indonesia_census/health"

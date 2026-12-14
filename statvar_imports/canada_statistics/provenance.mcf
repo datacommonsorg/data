@@ -1,5 +1,7 @@
 Node: dcid:dc/base/CanadaStatistics
 typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsCanada
+isPartOf: dcid:dc/d/StatisticsCanada_CanadaStatistics
 url: "https://www150.statcan.gc.ca/n1/en/type/data?MM=1"
 description: "Canada Demographics, Health, Economy, and Education Statistics at Country, Province, Territory, and Municipality levels from Statistics Canada."
 earliestObservationDate: "1966-08"
