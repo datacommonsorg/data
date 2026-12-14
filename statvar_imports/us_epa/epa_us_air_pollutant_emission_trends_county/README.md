@@ -8,7 +8,7 @@
 
 - Import Type: Automated
 
-- Data Availability: 2008 onwards (every 3-year NEI cycle: 2008, 2011, 2014, 2017, 2020, etc.)
+- Data Availability: 2008 onwards (every 3-year NEI cycle: 2008, 2011, 2014, 2017, 2020, 2023, etc.)
 
 - Release Frequency: P3Y (every 3 years)
 
@@ -19,12 +19,12 @@
 - Download: Automated (`download_preprocess.py`)
 
 The `download_preprocess.py` script automatically:
-1. Checks EPA NEI directories (`https://gaftp.epa.gov/air/nei/<year>/tier_summaries/`) for 3-year NEI cycles starting from 2008 up to the current year.
-2. Downloads the latest version of the Tier 1 summary archive/database (`.zip`, `.accdb`, or `.mdb`).
-3. Extracts the Microsoft Access database files and exports tables to CSV using `mdb-tables` and `mdb-export`, prepending the `year` column (and normalizing 2014 Tribal state FIPS codes to `88`).
+1. Checks EPA NEI directories (`https://gaftp.epa.gov/air/nei/<year>/tier_summaries/`) for 3-year NEI cycles starting from 2008 up to the current year, falling back to `https://gaftp.epa.gov/air/nei/<year>/data_summaries/` for cycles after 2020 (e.g., 2023) when `tier_summaries/` returns HTTP 404.
+2. Downloads the latest matching Tier 1 summary archive/database (`tier1_summary` `.zip`, `.accdb`, or `.mdb` from `tier_summaries/`, or the regional `tiers_caps` `.zip` such as `2023NEI_Tiers_CAPs_EC_OC.zip` from `data_summaries/`).
+3. For 2008–2020 cycles, extracts Microsoft Access database files and exports tables to CSV using `mdb-tables` and `mdb-export`, prepending the `year` column (and normalizing 2014 Tribal state FIPS codes to `88`). For 2023+ `data_summaries/` archives, exports the `CTY_TIER1` sheet from each regional `StCty` `.xlsx` workbook via `openpyxl` for the target pollutants (`CO`, `NH3`, `NOX`, `PM10-PRI`, `PM25-PRI`, `SO2`, `VOC`) in `TON` to a normalized county CSV (tribal Tier 1 rows with `88xxx` FIPS codes are already included in the regional sheets, so the standalone `tribal_tier1` workbook is not merged separately).
 4. Moves all county-level CSV files into `input_files/county_input_file/`.
 
-Note: `mdbtools` (`mdb-tables` and `mdb-export`) must be installed in the environment to export the `.mdb`/`.accdb` database files.
+Note: `mdbtools` (`mdb-tables` and `mdb-export`) must be installed in the environment to export the `.mdb`/`.accdb` database files (2008–2020 cycles), and `openpyxl` is required to read the regional `.xlsx` workbooks (2023+ cycles).
 
 ### Data Processing
 
