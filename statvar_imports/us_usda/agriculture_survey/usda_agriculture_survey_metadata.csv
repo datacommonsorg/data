@@ -1,7 +1,7 @@
 parameter,value
 output_columns,"observationAbout,observationDate,variableMeasured,value,unit,observationPeriod"
 header_rows,1
-mapped_columns,3
+mapped_columns,"[0,0]"
 word_delimiter,""
 input_encoding,utf-8-sig
-spell_allow_words,greenchop
+spell_allow_words,"greenchop,sugarbeets"

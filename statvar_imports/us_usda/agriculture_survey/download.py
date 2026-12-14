@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads raw USDA QuickStats Agriculture Survey JSON responses.
+"""Downloads raw USDA QuickStats Agriculture Survey CSV responses.
 
 To run this script, supply a USDA QuickStats API key (resolved in order):
 1. `--api_key=/path/to/key.json` (containing `{"api_key": "..."}`) when passed explicitly
@@ -23,9 +23,10 @@ You can request a free API key at: https://quickstats.nass.usda.gov/api/
 """
 
 from collections import deque
+import csv
 import datetime
+import io
 from itertools import repeat
-import json
 import multiprocessing
 import os
 import re
@@ -77,7 +78,7 @@ def _define_flags() -> None:
         flags.DEFINE_string(
             'output_dir',
             os.path.join(_SCRIPT_PATH, 'input_files'),
-            'Directory for raw JSON responses (raw/<year>/).',
+            'Directory for raw CSV responses (raw/<year>/).',
         )
     if 'start_year' not in _FLAGS:
         flags.DEFINE_integer(
@@ -250,29 +251,38 @@ def _is_empty_query_400(err_text: str) -> bool:
     ))
 
 
-def _normalize_data_payload(payload: Any, context: str) -> dict[str, Any]:
-    """Validates a QuickStats JSON payload and warns if 'data' is missing or invalid."""
-    if not isinstance(payload, dict) or 'data' not in payload:
-        payload_info = (f'keys={list(payload.keys())}' if isinstance(
-            payload, dict) else f'type={type(payload).__name__}')
-        logging.warning(
-            f"JSON payload missing 'data' key for {context} "
-            f'({_redact_secrets(payload_info)}); treating as empty.')
-        return {'data': []}
-    if not isinstance(payload['data'], list):
-        logging.warning(
-            f"JSON payload has non-list 'data' "
-            f"(type={type(payload['data']).__name__}) for {context}; "
-            'treating as empty.')
-        return {'data': []}
-    return payload
+REQUIRED_CSV_COLUMNS = frozenset({
+    'short_desc',
+    'domaincat_desc',
+    'state_fips_code',
+    'county_code',
+    'year',
+    'value',
+})
 
 
-def _write_json_atomic(file_path: str, payload: Any) -> None:
+def _validate_and_count_csv_rows(csv_text: str, context: str) -> int:
+    """Validates QuickStats CSV headers and returns non-empty data row count."""
+    if not isinstance(csv_text, str) or not csv_text.strip():
+        return 0
+    reader = csv.reader(io.StringIO(csv_text.lstrip('\ufeff')))
+    header = next(reader, None)
+    if not header:
+        return 0
+    cols = {col.strip().lower() for col in header}
+    if not REQUIRED_CSV_COLUMNS.issubset(cols):
+        missing = sorted(REQUIRED_CSV_COLUMNS - cols)
+        logging.error(f'Unexpected CSV header for {context}: missing {missing}')
+        raise RuntimeError(
+            f'Unexpected CSV header for {context}: missing {missing}')
+    return sum(1 for row in reader if any(cell.strip() for cell in row))
+
+
+def _write_text_atomic(file_path: str, content: str) -> None:
     os.makedirs(os.path.dirname(file_path), exist_ok=True)
     tmp_path = f'{file_path}.{os.getpid()}.tmp'
-    with open(tmp_path, 'w', encoding='utf-8') as f:
-        json.dump(payload, f, indent=2)
+    with open(tmp_path, 'w', encoding='utf-8', newline='') as f:
+        f.write(content)
     os.replace(tmp_path, file_path)
 
 
@@ -282,7 +292,7 @@ def get_raw_dir(output_dir: str, year: int) -> str:
 
 def get_response_file_path(output_dir: str, year: int, partition: str) -> str:
     return os.path.join(get_raw_dir(output_dir, year),
-                        f'{_sanitize_filename(partition)}.json')
+                        f'{_sanitize_filename(partition)}.csv')
 
 
 def _init_worker(cached_api_key: str | None) -> None:
@@ -372,14 +382,14 @@ def download_year_data(
     output_dir: str,
     states: list[str] | None = None,
 ) -> None:
-    """Downloads raw county-level QuickStats JSON responses for a single year."""
+    """Downloads raw county-level QuickStats CSV responses for a single year."""
     start = datetime.datetime.now()
     logging.info(f'Start downloading year {year} at {start}')
     try:
         raw_dir = get_raw_dir(output_dir, year)
         if os.path.exists(raw_dir):
             for fname in os.listdir(raw_dir):
-                if fname.endswith('.json') or fname.endswith('.tmp'):
+                if fname.endswith(('.csv', '.json', '.tmp')):
                     os.remove(os.path.join(raw_dir, fname))
         os.makedirs(raw_dir, exist_ok=True)
 
@@ -435,18 +445,17 @@ def fetch_state_responses(
     year: int,
     output_dir: str,
     reuse_existing: bool = False,
-) -> dict[str, Any]:
-    """Fetches county-level survey responses for a state, splitting if >= 50k rows."""
+) -> int:
+    """Fetches county-level survey CSV responses for a state, splitting if >= 50k rows."""
     logging.info(f'Fetching data for state: {state_alpha} (year: {year})')
     response_file = get_response_file_path(output_dir, year, state_alpha)
 
     if reuse_existing and os.path.exists(response_file):
         try:
             with open(response_file, 'r', encoding='utf-8') as f:
-                cached = json.load(f)
-            if isinstance(cached, dict):
-                return _normalize_data_payload(cached,
-                                               f'cached file {response_file}')
+                cached = f.read()
+            return _validate_and_count_csv_rows(cached,
+                                                f'cached file {response_file}')
         except Exception:
             pass
 
@@ -456,23 +465,24 @@ def fetch_state_responses(
         'agg_level_desc': 'COUNTY',
         'year': year,
         'state_alpha': state_alpha,
+        'format': 'CSV',
     }
     try:
-        response = get_data(params)
-        if response is None:
+        csv_text = get_data(params)
+        if csv_text is None:
             raise RuntimeError(
                 f'get_data() returned None for state: {state_alpha}')
-        if (isinstance(response, dict) and
-                isinstance(response.get('data'), list) and
-                len(response['data']) >= QUICKSTATS_ROW_LIMIT):
+        row_count = _validate_and_count_csv_rows(
+            csv_text, f'state {state_alpha} (year {year})')
+        if row_count >= QUICKSTATS_ROW_LIMIT:
             raise QueryLimitExceededError(
-                f"State {state_alpha} returned {len(response['data'])} rows "
+                f'State {state_alpha} returned {row_count} rows '
                 f'(>= {QUICKSTATS_ROW_LIMIT}).')
 
-        logging.info(f'Writing response to file: {response_file}')
-        _write_json_atomic(response_file, response)
-        return _normalize_data_payload(response,
-                                       f'state {state_alpha} (year {year})')
+        if csv_text.strip():
+            logging.info(f'Writing response to file: {response_file}')
+            _write_text_atomic(response_file, csv_text)
+        return row_count
 
     except QueryLimitExceededError as limit_err:
         logging.warning(
@@ -498,7 +508,7 @@ def _fetch_state_by_counties(
     state_alpha: str,
     output_dir: str,
     reuse_existing: bool = False,
-) -> dict[str, Any]:
+) -> int:
     """Fallback when a single state's COUNTY survey rows exceed QuickStats' 50,000-row cap."""
     counties = get_param_values(
         'county_name',
@@ -512,7 +522,7 @@ def _fetch_state_by_counties(
             f'County fallback returned no counties for state {state_alpha} (year {year}).'
         )
 
-    combined_rows = []
+    total_rows = 0
     failed_counties = []
     for county in counties:
         partition_key = f'{state_alpha}_{_sanitize_filename(county)}'
@@ -520,12 +530,10 @@ def _fetch_state_by_counties(
         if reuse_existing and os.path.exists(county_file):
             try:
                 with open(county_file, 'r', encoding='utf-8') as f:
-                    cached = json.load(f)
-                if isinstance(cached, dict):
-                    combined_rows.extend(
-                        _normalize_data_payload(
-                            cached, f'cached file {county_file}')['data'])
-                    continue
+                    cached = f.read()
+                total_rows += _validate_and_count_csv_rows(
+                    cached, f'cached file {county_file}')
+                continue
             except Exception:
                 pass
 
@@ -536,34 +544,33 @@ def _fetch_state_by_counties(
             'year': year,
             'state_alpha': state_alpha,
             'county_name': county,
+            'format': 'CSV',
         }
         try:
-            resp = get_data(params)
-            if resp is None:
+            csv_text = get_data(params)
+            if csv_text is None:
                 raise RuntimeError(
                     f'get_data() returned None for {state_alpha}/{county}')
-            if (isinstance(resp, dict) and
-                    isinstance(resp.get('data'), list) and
-                    len(resp['data']) >= QUICKSTATS_ROW_LIMIT):
+            row_count = _validate_and_count_csv_rows(
+                csv_text, f'county {state_alpha}/{county} (year {year})')
+            if row_count >= QUICKSTATS_ROW_LIMIT:
                 raise QueryLimitExceededError(
                     f'County {state_alpha}/{county} returned '
-                    f"{len(resp['data'])} rows (>= {QUICKSTATS_ROW_LIMIT}).")
-            _write_json_atomic(county_file, resp)
-            normalized = _normalize_data_payload(
-                resp, f'county {state_alpha}/{county} (year {year})')
-            combined_rows.extend(normalized['data'])
+                    f'{row_count} rows (>= {QUICKSTATS_ROW_LIMIT}).')
+            if csv_text.strip():
+                _write_text_atomic(county_file, csv_text)
+            total_rows += row_count
         except QueryLimitExceededError as limit_err:
             logging.warning(
                 f'{limit_err} Falling back to commodity-level queries for '
                 f'county {state_alpha}/{county}.')
             try:
-                county_resp = _fetch_county_by_commodities(
+                total_rows += _fetch_county_by_commodities(
                     year,
                     state_alpha,
                     county,
                     output_dir,
                     reuse_existing=reuse_existing)
-                combined_rows.extend(county_resp.get('data', []))
             except (QuickStatsClientError, QueryLimitExceededError):
                 raise
             except Exception as e:
@@ -579,7 +586,7 @@ def _fetch_state_by_counties(
             f'Failed {len(failed_counties)}/{len(counties)} counties in state '
             f'{state_alpha}: {sample}')
 
-    return {'data': combined_rows}
+    return total_rows
 
 
 def _fetch_county_by_commodities(
@@ -588,7 +595,7 @@ def _fetch_county_by_commodities(
     county: str,
     output_dir: str,
     reuse_existing: bool = False,
-) -> dict[str, Any]:
+) -> int:
     """Fallback when a single county's COUNTY survey rows exceed QuickStats' 50,000-row cap."""
     commodities = get_param_values(
         'commodity_desc',
@@ -603,7 +610,7 @@ def _fetch_county_by_commodities(
             f'Commodity fallback returned no commodities for county '
             f'{state_alpha}/{county} (year {year}).')
 
-    combined_rows = []
+    total_rows = 0
     failed_commodities = []
     for commodity in commodities:
         partition_key = (f'{state_alpha}_{_sanitize_filename(county)}'
@@ -612,12 +619,10 @@ def _fetch_county_by_commodities(
         if reuse_existing and os.path.exists(commodity_file):
             try:
                 with open(commodity_file, 'r', encoding='utf-8') as f:
-                    cached = json.load(f)
-                if isinstance(cached, dict):
-                    combined_rows.extend(
-                        _normalize_data_payload(
-                            cached, f'cached file {commodity_file}')['data'])
-                    continue
+                    cached = f.read()
+                total_rows += _validate_and_count_csv_rows(
+                    cached, f'cached file {commodity_file}')
+                continue
             except Exception:
                 pass
 
@@ -629,23 +634,23 @@ def _fetch_county_by_commodities(
             'state_alpha': state_alpha,
             'county_name': county,
             'commodity_desc': commodity,
+            'format': 'CSV',
         }
         try:
-            resp = get_data(params)
-            if resp is None:
+            csv_text = get_data(params)
+            if csv_text is None:
                 raise RuntimeError(f'get_data() returned None for '
                                    f'{state_alpha}/{county}/{commodity}')
-            if (isinstance(resp, dict) and
-                    isinstance(resp.get('data'), list) and
-                    len(resp['data']) >= QUICKSTATS_ROW_LIMIT):
+            row_count = _validate_and_count_csv_rows(
+                csv_text,
+                f'commodity {state_alpha}/{county}/{commodity} (year {year})')
+            if row_count >= QUICKSTATS_ROW_LIMIT:
                 raise QueryLimitExceededError(
                     f'Commodity {state_alpha}/{county}/{commodity} returned '
-                    f"{len(resp['data'])} rows (>= {QUICKSTATS_ROW_LIMIT}).")
-            _write_json_atomic(commodity_file, resp)
-            normalized = _normalize_data_payload(
-                resp,
-                f'commodity {state_alpha}/{county}/{commodity} (year {year})')
-            combined_rows.extend(normalized['data'])
+                    f'{row_count} rows (>= {QUICKSTATS_ROW_LIMIT}).')
+            if csv_text.strip():
+                _write_text_atomic(commodity_file, csv_text)
+            total_rows += row_count
         except (QuickStatsClientError, QueryLimitExceededError):
             raise
         except Exception as e:
@@ -657,7 +662,7 @@ def _fetch_county_by_commodities(
             f'Failed {len(failed_commodities)}/{len(commodities)} commodities '
             f'in county {state_alpha}/{county}: {sample}')
 
-    return {'data': combined_rows}
+    return total_rows
 
 
 def is_rate_limited() -> bool:
@@ -675,21 +680,23 @@ def is_rate_limited() -> bool:
     jitter=RETRY_JITTER,
     exceptions=requests.exceptions.RequestException,
 )
-def get_data(params: dict[str, Any]) -> dict[str, Any]:
-    """Downloads data from QuickStats /api_GET with rate limiting and retry handling."""
+def get_data(params: dict[str, Any]) -> str:
+    """Downloads CSV data from QuickStats /api_GET with rate limiting and retry handling."""
     while is_rate_limited():
         time_until_reset = max(
             0.0, RATE_LIMIT_WINDOW - (time.time() - request_times[0]))
         logging.info(f'Rate limit hit. Waiting {time_until_reset:.1f} seconds.')
         time.sleep(time_until_reset)
 
-    safe_params = _redact_params(params)
+    request_params = dict(params)
+    request_params.setdefault('format', 'CSV')
+    safe_params = _redact_params(request_params)
     url = f'{API_BASE}/api_GET'
     logging.info(f'Outbound request: GET {url} params={safe_params}')
 
     try:
         response = _get_http_session().get(url,
-                                           params=params,
+                                           params=request_params,
                                            timeout=REQUEST_TIMEOUT)
         if response.status_code == 413:
             raise QueryLimitExceededError(
@@ -716,7 +723,7 @@ def get_data(params: dict[str, Any]) -> dict[str, Any]:
                     f'Response: GET {url} params={safe_params} '
                     f'status={response.status_code} rows=0 (empty query)')
                 request_times.append(time.time())
-                return {'data': []}
+                return ''
 
         if (400 <= response.status_code < 500 and
                 response.status_code not in RETRYABLE_4XX_STATUS_CODES):
@@ -737,12 +744,12 @@ def get_data(params: dict[str, Any]) -> dict[str, Any]:
                 f'Non-200 status code: {response.status_code}')
 
         request_times.append(time.time())
-        payload = response.json()
-        data_rows = payload.get('data') if isinstance(payload, dict) else None
-        rows = len(data_rows) if isinstance(data_rows, list) else 0
+        csv_text = getattr(response, 'text', '')
+        rows = _validate_and_count_csv_rows(csv_text,
+                                            f'GET {url} params={safe_params}')
         logging.info(f'Response: GET {url} params={safe_params} '
                      f'status={response.status_code} rows={rows}')
-        return payload
+        return csv_text
 
     except (QueryLimitExceededError, QuickStatsClientError):
         raise
@@ -859,7 +866,7 @@ def download_multiple_years(
     end_year: int | None = None,
     output_dir: str | None = None,
 ) -> None:
-    """Downloads raw JSON responses across configured survey years."""
+    """Downloads raw CSV responses across configured survey years."""
     start = datetime.datetime.now()
     logging.info(f'Start USDA Agriculture Survey download: {start}')
 

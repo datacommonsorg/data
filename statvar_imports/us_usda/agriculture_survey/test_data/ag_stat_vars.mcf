@@ -237,3 +237,4 @@ populationType: dcid:FarmInventory
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 farmInventoryType: dcid:SheepAndLambs
+

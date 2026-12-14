@@ -36,40 +36,52 @@ from statvar_imports.us_usda.agriculture_survey.download import fetch_state_resp
 from statvar_imports.us_usda.agriculture_survey.download import get_data
 from statvar_imports.us_usda.agriculture_survey.download import get_param_values
 
+_CSV_HEADER = (
+    'source_desc,short_desc,domaincat_desc,state_fips_code,county_code,year,Value'
+)
+_ROW_CORN = (
+    'SURVEY,"CORN, GRAIN - ACRES HARVESTED",NOT SPECIFIED,45,001,2024,"15,000"')
+_ROW_WHEAT = (
+    'SURVEY,"WHEAT, WINTER - PRODUCTION, MEASURED IN BU",,45,001,2024,5000')
+_ROW_NC_WHEAT = (
+    'SURVEY,"WHEAT, WINTER - PRODUCTION, MEASURED IN BU",,37,001,2024,5000')
+_ROW_AIKEN_CORN = (
+    'SURVEY,"CORN, GRAIN - ACRES HARVESTED",NOT SPECIFIED,45,003,2024,9000')
+
 
 class DownloadTest(unittest.TestCase):
 
     def setUp(self):
-        """Sets up mock data and resets cached client state."""
+        """Sets up mock CSV payloads and resets cached client state."""
         download._CACHED_API_KEY = None
         download._HTTP_SESSION = None
         download._HTTP_SESSION_PID = None
         download.request_times.clear()
-        self.mock_api_data = {
-            'data': [
-                {
-                    'short_desc': 'CORN, GRAIN - ACRES HARVESTED',
-                    'domaincat_desc': 'NOT SPECIFIED',
-                    'county_code': '001',
-                    'state_fips_code': '45',
-                    'year': '2024',
-                    'value': '15,000',
-                },
-                {
-                    'short_desc': 'WHEAT, WINTER - PRODUCTION, MEASURED IN BU',
-                    'domaincat_desc': '',
-                    'county_code': '001',
-                    'state_fips_code': '45',
-                    'year': '2024',
-                    'value': '5000',
-                },
-            ]
-        }
+        self.mock_csv_two_rows = f'{_CSV_HEADER}\n{_ROW_CORN}\n{_ROW_WHEAT}\n'
+        self.mock_csv_corn = f'{_CSV_HEADER}\n{_ROW_CORN}\n'
+        self.mock_csv_wheat = f'{_CSV_HEADER}\n{_ROW_WHEAT}\n'
+        self.mock_csv_header_only = f'{_CSV_HEADER}\n'
+
+    @mock.patch.object(download, '_get_http_session')
+    @mock.patch.object(download, 'is_rate_limited', return_value=False)
+    def test_get_data_requests_csv_format(self, mock_rate_limit, mock_session):
+        """Tests that get_data passes format=CSV and returns raw CSV text."""
+        mock_resp = mock.Mock(status_code=200, text=self.mock_csv_two_rows)
+        mock_session.return_value.get.return_value = mock_resp
+
+        result = get_data({
+            'source_desc': 'SURVEY',
+            'year': 2024,
+            'state_alpha': 'SC'
+        })
+        self.assertEqual(result, self.mock_csv_two_rows)
+        _, kwargs = mock_session.return_value.get.call_args
+        self.assertEqual(kwargs['params']['format'], 'CSV')
 
     @mock.patch.object(download, '_get_http_session')
     @mock.patch.object(download, 'is_rate_limited', return_value=False)
     def test_get_data_400_no_data_found(self, mock_rate_limit, mock_session):
-        """Tests that get_data returns {'data': []} cleanly when API returns 400 'no data found'."""
+        """Tests that get_data returns '' when API returns 400 'no data found'."""
         mock_resp = mock.Mock()
         mock_resp.status_code = 400
         mock_resp.json.return_value = {
@@ -82,12 +94,12 @@ class DownloadTest(unittest.TestCase):
             'year': 2024,
             'county_name': 'FAKECOUNTY'
         })
-        self.assertEqual(result, {'data': []})
+        self.assertEqual(result, '')
 
     @mock.patch.object(download, '_get_http_session')
     @mock.patch.object(download, 'is_rate_limited', return_value=False)
     def test_get_data_400_invalid_query(self, mock_rate_limit, mock_session):
-        """Tests that get_data returns {'data': []} cleanly on 400 'invalid query'."""
+        """Tests that get_data returns '' cleanly on 400 'invalid query'."""
         mock_resp = mock.Mock()
         mock_resp.status_code = 400
         mock_resp.json.return_value = {'error': ['bad request - invalid query']}
@@ -98,7 +110,7 @@ class DownloadTest(unittest.TestCase):
             'year': 2024,
             'county_name': 'WASHABAUGH'
         })
-        self.assertEqual(result, {'data': []})
+        self.assertEqual(result, '')
 
     @mock.patch.object(download, '_get_http_session')
     @mock.patch.object(download, 'is_rate_limited', return_value=False)
@@ -247,6 +259,22 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(mock_session.return_value.get.call_count,
                          download.RETRY_TRIES)
 
+    @mock.patch.object(download, '_get_http_session')
+    @mock.patch.object(download, 'is_rate_limited', return_value=False)
+    def test_get_data_malformed_csv_header_raises(self, mock_rate_limit,
+                                                  mock_session):
+        """Tests that an HTTP 200 payload missing required QuickStats columns raises RuntimeError."""
+        mock_resp = mock.Mock(status_code=200,
+                              text='<html><body>Unexpected</body></html>')
+        mock_session.return_value.get.return_value = mock_resp
+
+        with self.assertRaises(RuntimeError):
+            get_data({
+                'source_desc': 'SURVEY',
+                'year': 2024,
+                'state_alpha': 'SC'
+            })
+
     @mock.patch.object(download, 'get_data', return_value=None)
     @mock.patch.object(download,
                        'get_usda_api_key',
@@ -256,6 +284,20 @@ class DownloadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(RuntimeError):
                 fetch_state_responses('SC', 2025, tmpdir)
+
+    @mock.patch.object(download, 'get_data', return_value='')
+    @mock.patch.object(download,
+                       'get_usda_api_key',
+                       return_value='mock-api-key')
+    def test_fetch_state_responses_empty_400_skips_file_write(
+            self, mock_key, mock_get_data):
+        """Tests that an empty-query 400 returns 0 rows without writing an empty CSV file."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            row_count = fetch_state_responses('HI', 2024, tmpdir)
+            self.assertEqual(row_count, 0)
+            self.assertFalse(
+                os.path.exists(
+                    download.get_response_file_path(tmpdir, 2024, 'HI')))
 
     @mock.patch.object(download, 'get_data')
     @mock.patch.object(download,
@@ -269,17 +311,13 @@ class DownloadTest(unittest.TestCase):
         """Tests automatic fallback to per-county queries when a state exceeds QuickStats' 50k limit."""
         mock_get_data.side_effect = [
             QueryLimitExceededError('exceeds limit=50000'),
-            {
-                'data': [self.mock_api_data['data'][0]]
-            },
-            {
-                'data': [self.mock_api_data['data'][1]]
-            },
+            self.mock_csv_corn,
+            self.mock_csv_wheat,
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = fetch_state_responses('SC', 2024, tmpdir)
-            self.assertEqual(len(result['data']), 2)
+            row_count = fetch_state_responses('SC', 2024, tmpdir)
+            self.assertEqual(row_count, 2)
             mock_param_values.assert_called_once_with(
                 'county_name',
                 source_desc='SURVEY',
@@ -287,6 +325,11 @@ class DownloadTest(unittest.TestCase):
                 year=2024,
                 state_alpha='SC',
             )
+            raw_dir = download.get_raw_dir(tmpdir, 2024)
+            self.assertTrue(
+                os.path.exists(os.path.join(raw_dir, 'SC_ABBEVILLE.csv')))
+            self.assertTrue(
+                os.path.exists(os.path.join(raw_dir, 'SC_AIKEN.csv')))
 
     @mock.patch.object(download.time, 'sleep')
     @mock.patch.object(download, '_execute_partition_batch')
@@ -297,10 +340,10 @@ class DownloadTest(unittest.TestCase):
         def side_effect(partitions, year, output_dir, reuse_existing):
             if not reuse_existing:
                 raw_dir = download.get_raw_dir(output_dir, year)
-                with open(os.path.join(raw_dir, 'SC.json'),
+                with open(os.path.join(raw_dir, 'SC.csv'),
                           'w',
                           encoding='utf-8') as f:
-                    json.dump(self.mock_api_data, f)
+                    f.write(self.mock_csv_two_rows)
                 return [
                     ('SC', True, '', False),
                     ('NH', False, '504 Gateway Timeout', True),
@@ -321,24 +364,27 @@ class DownloadTest(unittest.TestCase):
     @mock.patch.object(download,
                        'get_usda_api_key',
                        return_value='mock-api-key')
-    def test_stale_response_jsons_cleaned_before_download_run(
+    def test_stale_response_files_cleaned_before_download_run(
             self, mock_key, mock_get_data, mock_sleep):
-        """Tests that prior-run response JSONs are cleared so Pass 2 retries API instead of reading stale cache."""
+        """Tests that prior-run response files are cleared so Pass 2 retries API instead of reading stale cache."""
         mock_get_data.side_effect = requests.exceptions.RequestException(
             '504 Gateway Timeout')
 
         with tempfile.TemporaryDirectory() as tmpdir:
             raw_dir = download.get_raw_dir(tmpdir, 2024)
             os.makedirs(raw_dir, exist_ok=True)
-            with open(os.path.join(raw_dir, 'NH.json'), 'w') as f:
-                json.dump(self.mock_api_data, f)
-            with open(os.path.join(raw_dir, 'ORPHAN.json'), 'w') as f:
-                json.dump(self.mock_api_data, f)
+            with open(os.path.join(raw_dir, 'NH.csv'), 'w',
+                      encoding='utf-8') as f:
+                f.write(self.mock_csv_two_rows)
+            with open(os.path.join(raw_dir, 'ORPHAN.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                f.write('{}')
 
             with self.assertRaises(RuntimeError):
                 download_year_data(2024, tmpdir, states=['NH'])
 
-            self.assertFalse(os.path.exists(os.path.join(raw_dir, 'NH.json')))
+            self.assertFalse(os.path.exists(os.path.join(raw_dir, 'NH.csv')))
             self.assertFalse(
                 os.path.exists(os.path.join(raw_dir, 'ORPHAN.json')))
             self.assertEqual(mock_get_data.call_count, 2)
@@ -475,24 +521,19 @@ class DownloadTest(unittest.TestCase):
         mock_retry_sleep.assert_not_called()
         mock_cooldown_sleep.assert_not_called()
 
-    def test_spawn_workers_read_cached_json_on_reuse(self):
+    def test_spawn_workers_read_cached_csv_on_reuse(self):
         """Tests that reuse_existing propagates cleanly to spawned pool workers."""
         spawn_ctx = download.multiprocessing.get_context('spawn')
 
         with tempfile.TemporaryDirectory() as tmpdir:
             raw_dir = download.get_raw_dir(tmpdir, 2024)
             os.makedirs(raw_dir, exist_ok=True)
-            with open(os.path.join(raw_dir, 'SC.json'), 'w') as f:
-                json.dump({'data': [self.mock_api_data['data'][0]]}, f)
-            with open(os.path.join(raw_dir, 'NC.json'), 'w') as f:
-                json.dump(
-                    {
-                        'data': [{
-                            **self.mock_api_data['data'][1],
-                            'state_fips_code':
-                                '37',
-                        }]
-                    }, f)
+            with open(os.path.join(raw_dir, 'SC.csv'), 'w',
+                      encoding='utf-8') as f:
+                f.write(self.mock_csv_corn)
+            with open(os.path.join(raw_dir, 'NC.csv'), 'w',
+                      encoding='utf-8') as f:
+                f.write(f'{_CSV_HEADER}\n{_ROW_NC_WHEAT}\n')
 
             with mock.patch.object(download.multiprocessing,
                                    'Pool',
@@ -506,8 +547,8 @@ class DownloadTest(unittest.TestCase):
                 ('SC', True, '', False),
                 ('NC', True, '', False),
             ])
-            self.assertTrue(os.path.exists(os.path.join(raw_dir, 'SC.json')))
-            self.assertTrue(os.path.exists(os.path.join(raw_dir, 'NC.json')))
+            self.assertTrue(os.path.exists(os.path.join(raw_dir, 'SC.csv')))
+            self.assertTrue(os.path.exists(os.path.join(raw_dir, 'NC.csv')))
 
     @mock.patch('retry.api.time.sleep')
     @mock.patch.object(download, 'get_param_values')
@@ -614,13 +655,6 @@ class DownloadTest(unittest.TestCase):
     def test_county_limit_exceeded_falls_back_to_commodities(
             self, mock_key, mock_param_values, mock_get_data):
         """Tests that a single county hitting the 50k cap falls back to per-commodity queries."""
-        corn_row = self.mock_api_data['data'][0]
-        wheat_row = self.mock_api_data['data'][1]
-        aiken_row = {
-            **corn_row,
-            'county_code': '003',
-            'value': '9000',
-        }
 
         def param_values_side_effect(param, **kwargs):
             if param == 'county_name':
@@ -641,33 +675,26 @@ class DownloadTest(unittest.TestCase):
         mock_get_data.side_effect = [
             QueryLimitExceededError('state exceeds limit=50000'),
             QueryLimitExceededError('county exceeds limit=50000'),
-            {
-                'data': [corn_row]
-            },
-            {
-                'data': [wheat_row]
-            },
-            {
-                'data': [aiken_row]
-            },
+            self.mock_csv_corn,
+            self.mock_csv_wheat,
+            f'{_CSV_HEADER}\n{_ROW_AIKEN_CORN}\n',
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = fetch_state_responses('SC', 2024, tmpdir)
-            self.assertEqual(len(result['data']), 3)
+            row_count = fetch_state_responses('SC', 2024, tmpdir)
+            self.assertEqual(row_count, 3)
 
             raw_dir = download.get_raw_dir(tmpdir, 2024)
             self.assertTrue(
                 os.path.exists(
-                    os.path.join(raw_dir, 'SC_ABBEVILLE__commodity_CORN.json')))
+                    os.path.join(raw_dir, 'SC_ABBEVILLE__commodity_CORN.csv')))
             self.assertTrue(
                 os.path.exists(
-                    os.path.join(raw_dir,
-                                 'SC_ABBEVILLE__commodity_WHEAT.json')))
+                    os.path.join(raw_dir, 'SC_ABBEVILLE__commodity_WHEAT.csv')))
             self.assertTrue(
-                os.path.exists(os.path.join(raw_dir, 'SC_AIKEN.json')))
+                os.path.exists(os.path.join(raw_dir, 'SC_AIKEN.csv')))
             self.assertFalse(
-                os.path.exists(os.path.join(raw_dir, 'SC_ABBEVILLE.json')))
+                os.path.exists(os.path.join(raw_dir, 'SC_ABBEVILLE.csv')))
 
     @mock.patch.object(download, 'QUICKSTATS_ROW_LIMIT', 2)
     @mock.patch.object(download, 'get_data')
@@ -684,20 +711,14 @@ class DownloadTest(unittest.TestCase):
         ]
         mock_get_data.side_effect = [
             QueryLimitExceededError('state exceeds limit'),
-            {
-                'data': self.mock_api_data['data']
-            },
-            {
-                'data': [self.mock_api_data['data'][0]]
-            },
-            {
-                'data': [self.mock_api_data['data'][1]]
-            },
+            self.mock_csv_two_rows,
+            self.mock_csv_corn,
+            self.mock_csv_wheat,
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = fetch_state_responses('SC', 2024, tmpdir)
-            self.assertEqual(len(result['data']), 2)
+            row_count = fetch_state_responses('SC', 2024, tmpdir)
+            self.assertEqual(row_count, 2)
             self.assertEqual(mock_param_values.call_count, 2)
 
     @mock.patch.object(download.time, 'sleep')
@@ -721,31 +742,6 @@ class DownloadTest(unittest.TestCase):
                 download_year_data(2024, tmpdir, states=['SC'])
         mock_sleep.assert_not_called()
 
-    @mock.patch.object(download.logging, 'warning')
-    @mock.patch.object(download, 'get_data')
-    @mock.patch.object(download,
-                       'get_usda_api_key',
-                       return_value='mock-api-key')
-    def test_missing_data_key_logs_warning_and_returns_empty(
-            self, mock_key, mock_get_data, mock_warning):
-        """Tests that a JSON payload missing 'data' logs a warning and returns {'data': []}."""
-        mock_get_data.return_value = {'status': 'unexpected'}
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            result = fetch_state_responses('SC', 2024, tmpdir)
-            self.assertEqual(result, {'data': []})
-            self.assertTrue(
-                any("missing 'data'" in str(call.args[0])
-                    for call in mock_warning.call_args_list),
-                f'Expected warning about missing data key, got: {mock_warning.call_args_list}',
-            )
-
-            mock_warning.reset_mock()
-            mock_get_data.return_value = {'data': []}
-            empty_result = fetch_state_responses('NC', 2024, tmpdir)
-            self.assertEqual(empty_result, {'data': []})
-            mock_warning.assert_not_called()
-
     @mock.patch.object(download, 'is_rate_limited', return_value=False)
     @mock.patch.object(download.logging, 'info')
     @mock.patch.object(download, '_get_http_session')
@@ -755,12 +751,10 @@ class DownloadTest(unittest.TestCase):
         mock_session = mock.MagicMock()
         mock_session_fn.return_value = mock_session
 
-        ok_data_resp = mock.MagicMock(status_code=200)
-        ok_data_resp.json.return_value = self.mock_api_data
-
-        null_data_resp = mock.MagicMock(status_code=200)
-        null_data_resp.json.return_value = {'data': None}
-
+        ok_data_resp = mock.MagicMock(status_code=200,
+                                      text=self.mock_csv_two_rows)
+        header_only_resp = mock.MagicMock(status_code=200,
+                                          text=self.mock_csv_header_only)
         empty_data_resp = mock.MagicMock(status_code=400,
                                          text='{"error": ["no data found"]}')
         empty_data_resp.json.return_value = {'error': ['no data found']}
@@ -774,15 +768,14 @@ class DownloadTest(unittest.TestCase):
 
         mock_session.get.side_effect = [
             ok_data_resp,
-            null_data_resp,
+            header_only_resp,
             empty_data_resp,
             ok_param_resp,
             empty_param_resp,
         ]
 
         data_params = {'key': 'secret-key', 'year': 2024, 'state_alpha': 'SC'}
-        self.assertEqual(get_data(data_params), self.mock_api_data)
-        ok_data_resp.json.assert_called_once()
+        self.assertEqual(get_data(data_params), self.mock_csv_two_rows)
         msgs = [str(call.args[0]) for call in mock_info.call_args_list]
         self.assertTrue(
             any('Response: GET https://quickstats.nass.usda.gov/api/api_GET' in
@@ -790,13 +783,13 @@ class DownloadTest(unittest.TestCase):
                 'secret-key' not in m for m in msgs))
 
         mock_info.reset_mock()
-        self.assertEqual(get_data(data_params), {'data': None})
+        self.assertEqual(get_data(data_params), self.mock_csv_header_only)
         msgs = [str(call.args[0]) for call in mock_info.call_args_list]
         self.assertTrue(
             any('status=200 rows=0' in m and '[REDACTED]' in m for m in msgs))
 
         mock_info.reset_mock()
-        self.assertEqual(get_data(data_params), {'data': []})
+        self.assertEqual(get_data(data_params), '')
         msgs = [str(call.args[0]) for call in mock_info.call_args_list]
         self.assertTrue(
             any('Response: GET https://quickstats.nass.usda.gov/api/api_GET' in

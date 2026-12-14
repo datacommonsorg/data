@@ -1,33 +1,42 @@
-observationAbout,observationDate,data_item,obs_value
-geoId/01001,2024,cattle cows beef inventory,8300
-geoId/04013,2024,cattle cows milk inventory,95000
-geoId/01001,2024,cattle incl calves inventory,14300
-geoId/37001,2024,chickens layers inventory,295000
-geoId/01003,2024,corn grain acres harvested,6800
-geoId/01003,2024,corn grain production measured in bu,1183000
-geoId/19017,2024,corn silage acres harvested,1590
-geoId/19017,2024,corn silage production measured in tons,33400
-geoId/06019,2024,cotton pima acres harvested,33600
-geoId/01001,2024,cotton upland acres harvested,7610
-geoId/37001,2024,hogs inventory,200
-geoId/17011,2024,oats acres harvested,630
-geoId/17011,2024,oats production measured in bu,75000
-geoId/01003,2024,peanuts acres harvested,17400
-geoId/01003,2024,peanuts production measured in lb,63250000
-geoId/05001,2024,rice acres harvested,82800
-geoId/05001,2024,rice production measured in cwt,6404000
-geoId/30003,2024,sheep incl lambs inventory,300
-geoId/08001,2024,sorghum grain acres harvested,29800
-geoId/08001,2024,sorghum grain production measured in bu,921000
-geoId/37047,2024,sweet potatoes acres harvested,500
-geoId/17001,2024,wheat winter acres harvested,5730
-geoId/17001,2024,wheat winter production measured in bu,438000
-geoId/08021,2025,barley acres harvested,3600
-geoId/08021,2025,barley production measured in bu,460000
-geoId/04021,2025,wheat spring durum acres harvested,5400
-geoId/04021,2025,wheat spring durum production measured in bu,627000
-geoId/16001,2025,wheat spring excl durum acres harvested,1550
-geoId/16001,2025,wheat spring excl durum production measured in bu,173000
-geoId/45001,2025,farm operations number of operations area operated 1 000 or more acres,12
-geoId/10005,2024,corn grain irrigated acres harvested,57300
-geoId/01003,2024,soybeans acres harvested,9590
+source_desc,sector_desc,group_desc,commodity_desc,class_desc,prodn_practice_desc,util_practice_desc,statisticcat_desc,unit_desc,short_desc,domain_desc,domaincat_desc,agg_level_desc,state_ansi,state_fips_code,state_alpha,state_name,asd_code,asd_desc,county_ansi,county_code,county_name,region_desc,zip_5,watershed_code,watershed_desc,congr_district_code,country_code,country_name,location_desc,year,freq_desc,begin_code,end_code,reference_period_desc,week_ending,load_time,Value,CV (%)
+SURVEY,,,,,,,,,"CATTLE, COWS, BEEF - INVENTORY",,NOT SPECIFIED,COUNTY,,01,,,,,,001,,,,,,,9000,,,2024,,,,,,,8300,
+SURVEY,,,,,,,,,"CATTLE, COWS, MILK - INVENTORY",,,COUNTY,,04,,,,,,013,,,,,,,9000,,,2024,,,,,,,95000,
+SURVEY,,,,,,,,,"CATTLE, INCL CALVES - INVENTORY",,NOT SPECIFIED,COUNTY,,01,,,,,,001,,,,,,,9000,,,2024,,,,,,,14300,
+SURVEY,,,,,,,,,"CHICKENS, LAYERS - INVENTORY",,NOT SPECIFIED,COUNTY,,37,,,,,,001,,,,,,,9000,,,2024,,,,,,,295000,
+SURVEY,,,,,,,,,"CORN, GRAIN - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,"6,800",
+SURVEY,,,,,,,,,"CORN, GRAIN - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,"1,183,000",
+SURVEY,,,,,,,,,"CORN, SILAGE - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,19,,,,,,017,,,,,,,9000,,,2024,,,,,,,1590,
+SURVEY,,,,,,,,,"CORN, SILAGE - PRODUCTION, MEASURED IN TONS",,NOT SPECIFIED,COUNTY,,19,,,,,,017,,,,,,,9000,,,2024,,,,,,,33400,
+SURVEY,,,,,,,,,"COTTON, PIMA - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,06,,,,,,019,,,,,,,9000,,,2024,,,,,,,33600,
+SURVEY,,,,,,,,,"COTTON, UPLAND - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,01,,,,,,001,,,,,,,9000,,,2024,,,,,,,7610,
+SURVEY,,,,,,,,,HOGS - INVENTORY,,NOT SPECIFIED,COUNTY,,37,,,,,,001,,,,,,,9000,,,2024,,,,,,,200,
+SURVEY,,,,,,,,,OATS - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,17,,,,,,011,,,,,,,9000,,,2024,,,,,,,630,
+SURVEY,,,,,,,,,"OATS - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,17,,,,,,011,,,,,,,9000,,,2024,,,,,,,75000,
+SURVEY,,,,,,,,,PEANUTS - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,17400,
+SURVEY,,,,,,,,,"PEANUTS - PRODUCTION, MEASURED IN LB",,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,63250000,
+SURVEY,,,,,,,,,RICE - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,05,,,,,,001,,,,,,,9000,,,2024,,,,,,,82800,
+SURVEY,,,,,,,,,"RICE - PRODUCTION, MEASURED IN CWT",,NOT SPECIFIED,COUNTY,,05,,,,,,001,,,,,,,9000,,,2024,,,,,,,6404000,
+SURVEY,,,,,,,,,"SHEEP, INCL LAMBS - INVENTORY",,NOT SPECIFIED,COUNTY,,30,,,,,,003,,,,,,,9000,,,2024,,,,,,,300,
+SURVEY,,,,,,,,,"SORGHUM, GRAIN - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,08,,,,,,001,,,,,,,9000,,,2024,,,,,,,29800,
+SURVEY,,,,,,,,,"SORGHUM, GRAIN - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,08,,,,,,001,,,,,,,9000,,,2024,,,,,,,921000,
+SURVEY,,,,,,,,,SWEET POTATOES - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,37,,,,,,047,,,,,,,9000,,,2024,,,,,,,500,
+SURVEY,,,,,,,,,"WHEAT, WINTER - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,17,,,,,,001,,,,,,,9000,,,2024,,,,,,,5730,
+SURVEY,,,,,,,,,"WHEAT, WINTER - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,17,,,,,,001,,,,,,,9000,,,2024,,,,,,,438000,
+SURVEY,,,,,,,,,BARLEY - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,08,,,,,,021,,,,,,,9000,,,2025,,,,,,,3600,
+SURVEY,,,,,,,,,"BARLEY - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,08,,,,,,021,,,,,,,9000,,,2025,,,,,,,460000,
+SURVEY,,,,,,,,,"WHEAT, SPRING, DURUM - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,04,,,,,,021,,,,,,,9000,,,2025,,,,,,,5400,
+SURVEY,,,,,,,,,"WHEAT, SPRING, DURUM - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,04,,,,,,021,,,,,,,9000,,,2025,,,,,,,627000,
+SURVEY,,,,,,,,,"WHEAT, SPRING, (EXCL DURUM) - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,16,,,,,,001,,,,,,,9000,,,2025,,,,,,,1550,
+SURVEY,,,,,,,,,"WHEAT, SPRING, (EXCL DURUM) - PRODUCTION, MEASURED IN BU",,NOT SPECIFIED,COUNTY,,16,,,,,,001,,,,,,,9000,,,2025,,,,,,,173000,
+SURVEY,,,,,,,,,FARM OPERATIONS - NUMBER OF OPERATIONS,,"AREA OPERATED: (1,000 OR MORE ACRES)",COUNTY,,45,,,,,,001,,,,,,,9000,,,2025,,,,,,,12,
+SURVEY,,,,,,,,,OATS - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,17,,,,,,013,,,,,,,9000,,,2024,,,,,,,0,
+SURVEY,,,,,,,,,FARM OPERATIONS - NUMBER OF OPERATIONS,,"AREA OPERATED: (1,000 OR MORE ACRES)",COUNTY,,,,,,,,001,,,,,,,9000,,,2026,,,,,,,15,
+SURVEY,,,,,,,,,"CORN, GRAIN - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,"6,800",
+SURVEY,,,,,,,,,"CORN, GRAIN - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,(D),
+SURVEY,,,,,,,,,"CORN, GRAIN - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,01,,,,,,998,,,,,,,9000,,,2024,,,,,,,444,
+SURVEY,,,,,,,,,"CORN, GRAIN - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,01,,,,,,,,,,,,,9000,,,2024,,,,,,,555,
+SURVEY,,,,,,,,,"CORN, GRAIN, IRRIGATED - ACRES HARVESTED",,NOT SPECIFIED,COUNTY,,10,,,,,,005,,,,,,,9000,,,2024,,,,,,,57300,
+SURVEY,,,,,,,,,SOYBEANS - ACRES HARVESTED,,NOT SPECIFIED,COUNTY,,01,,,,,,003,,,,,,,9000,,,2024,,,,,,,9590,
+SURVEY,,,,,,,,,FARM OPERATIONS - NUMBER OF OPERATIONS,,"FARM SALES: (100,000 OR MORE $)",COUNTY,,45,,,,,,001,,,,,,,9000,,,2025,,,,,,,99,
+SURVEY,,,,,,,,,COMMODITY TOTALS - OPERATIONS WITH SALES,,NOT SPECIFIED,COUNTY,,45,,,,,,001,,,,,,,9000,,,2025,,,,,,,88,
+SURVEY,,,,,,,,,"CORN, GRAIN - ACRES HARVESTED",,AREA HARVESTED: (1.0 TO 24.9 ACRES),COUNTY,,45,,,,,,001,,,,,,,9000,,,2024,,,,,,,333,

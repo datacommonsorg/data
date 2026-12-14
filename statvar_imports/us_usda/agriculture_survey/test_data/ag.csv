@@ -29,3 +29,5 @@ dcid:geoId/04021,2025,dcid:Amount_FarmInventory_DurumWheatForGrain,627000,dcs:Bu
 dcid:geoId/16001,2025,dcid:Area_Farm_OtherSpringWheatForGrain,1550,dcs:Acre,P1Y
 dcid:geoId/16001,2025,dcid:Amount_FarmInventory_OtherSpringWheatForGrain,173000,dcs:Bushel,P1Y
 dcid:geoId/45001,2025,dcid:Count_1000OnwardsAcre,12,,P1Y
+dcid:geoId/17013,2024,dcid:Area_Farm_OatsForGrain,0,dcs:Acre,P1Y
+dcid:country/USA,2026,dcid:Count_1000OnwardsAcre,15,,P1Y

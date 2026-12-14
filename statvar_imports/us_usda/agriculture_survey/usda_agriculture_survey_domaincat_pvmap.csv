@@ -1,0 +1,15 @@
+#key,p1,v1,p2,v2
+not specified,DomainKind,NONE
+area operated 1 0 to 9 9 acres,farmSize,[Acre 1 9.9],DomainKind,AREA_OPERATED
+area operated 10 0 to 49 9 acres,farmSize,[Acre 10 49.9],DomainKind,AREA_OPERATED
+area operated 50 to 179 acres,farmSize,[Acre 50 179],DomainKind,AREA_OPERATED
+area operated 180 to 499 acres,farmSize,[Acre 180 499],DomainKind,AREA_OPERATED
+area operated 500 to 999 acres,farmSize,[Acre 500 999],DomainKind,AREA_OPERATED
+area operated 1 000 or more acres,farmSize,[Acre 1000 -],DomainKind,AREA_OPERATED
+farm sales less than 2 500 $,valueOfSales,[USDollar - 1000],DomainKind,FARM_SALES
+farm sales 2 500 to 4 999 $,valueOfSales,[USDollar 2500 4999],DomainKind,FARM_SALES
+farm sales 5 000 to 9 999 $,valueOfSales,[USDollar 5000 9999],DomainKind,FARM_SALES
+farm sales 10 000 to 24 999 $,valueOfSales,[USDollar 10000 24999],DomainKind,FARM_SALES
+farm sales 25 000 to 49 999 $,valueOfSales,[USDollar 25000 49999],DomainKind,FARM_SALES
+farm sales 50 000 to 99 999 $,valueOfSales,[USDollar 50000 99999],DomainKind,FARM_SALES
+farm sales 100 000 or more $,valueOfSales,[USDollar 100000 -],DomainKind,FARM_SALES
