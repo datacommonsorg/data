@@ -128,6 +128,18 @@ class RulePartial:
                            referenced=referenced,
                            defined=self.defined | other.defined)
 
+    def merge_in_place(self, other: "RulePartial") -> None:
+        """Folds `other` into `self` in place."""
+        self.checked += other.checked
+        self.violations += other.violations
+        if other.samples:
+            self.samples = _first_samples(self.samples + other.samples)
+        if other.referenced:
+            for dcid, sample in other.referenced.items():
+                _keep_first(self.referenced, dcid, sample)
+        if other.defined:
+            self.defined.update(other.defined)
+
 
 def _keep_first(samples: dict[str, Sample], dcid: str, sample: Sample) -> None:
     """Keeps, for `dcid`, whichever sample comes first by location."""
@@ -147,6 +159,15 @@ class BatchResult:
             mine = partials.get(rule_id)
             partials[rule_id] = partial if mine is None else mine.merge(partial)
         return BatchResult(partials)
+
+    def merge_in_place(self, other: "BatchResult") -> None:
+        """Folds `other` into `self` in place."""
+        for rule_id, partial in other.partials.items():
+            mine = self.partials.get(rule_id)
+            if mine is None:
+                self.partials[rule_id] = partial
+            else:
+                mine.merge_in_place(partial)
 
     def shift_rows(self, file: str, offset: int) -> "BatchResult":
         """Returns a copy with the sample rows of `file` moved down by `offset`.

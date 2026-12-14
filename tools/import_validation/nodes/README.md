@@ -168,6 +168,7 @@ from import_validation.nodes import DEFAULT_RULES_PATH, NodeEngine, merge_result
 
 engine = NodeEngine.from_json(DEFAULT_RULES_PATH)  # a path or a parsed dict; ConfigError on bad rules
 result = engine.evaluate(nodes)                    # nodes: list[Node], validated together
+result = engine.evaluate_columns(...)              # columnar fast-path for tabular chunks
 merged = merge_results(*results)                   # across batches, files and workers
 report = engine.finalize(merged)                   # once, at the end
 report.passed                                      # False if any ERROR rule didn't pass
@@ -180,7 +181,13 @@ report.to_json()                                   # validation_output.json
    sent to workers.
 2. **Evaluate.** `engine.evaluate(nodes)` takes a `list[Node]` and returns a
    `BatchResult`: per rule, `checked`, `violations` and up to 20 samples. It
-   is pure (no I/O) and never raises on bad data: it counts it.
+   is pure (no I/O) and never raises on bad data: it counts it. For large
+   tabular batches of one node type (such as `StatVarObservation` CSV chunks),
+   `engine.evaluate_columns(...)` evaluates the same compiled rules directly
+   over column arrays (NumPy arrays, pandas Series, or Python sequences)
+   without allocating per-row `Node`/`Value`/`SourceLocation` objects on the
+   happy path, falling back to per-row evaluation for custom `when` clauses or
+   multi-valued cells.
 3. **Merge.** `merge_results(...)` combines any number of batch results.
    Samples are kept sorted by location and capped, so the merged result is
    the same however the nodes were split into batches. A caller that reads
@@ -281,5 +288,6 @@ python3 -m unittest discover -s tools/import_validation -t tools -p "*_test.py"
 | `rules.py` | The checks, and `Rule`: a compiled rule that evaluates and finalizes |
 | `model.py` | `Node`, `Value`, `ValueKind`, `SourceLocation` |
 | `results.py` | `RulePartial`, `BatchResult`, `merge_results`, `RuleResult`, `ValidationReport` |
-| `engine.py` | `NodeEngine` |
+| `engine.py` | `NodeEngine` (`evaluate`, `evaluate_columns`, `finalize`) |
+| `columnar.py` | Vectorized columnar fast-path compiled from the same JSON rules |
 | `default_rules.json` | The 11 default rules |

@@ -247,27 +247,74 @@ class Rule:
             prop for prop, checks in self.require.items() if any(
                 isinstance(c, RefExists) for c in checks)
         ]
+        self._type_when: frozenset[str] | None = self.when.get(TYPE_OF)
+        self._prop_when: tuple[tuple[str, frozenset[str]], ...] = tuple(
+            (k, v) for k, v in self.when.items() if k != TYPE_OF)
+        ref_set = frozenset(self._ref_props)
+        self._require_items: tuple[tuple[str, tuple[Check, ...], bool],
+                                   ...] = tuple(
+                                       (prop, checks, prop in ref_set)
+                                       for prop, checks in self.require.items())
 
     def evaluate(self, nodes: list[Node]) -> RulePartial:
         partial = RulePartial()
+        has_ref_props = bool(self._ref_props)
+        type_when = self._type_when
+        prop_when = self._prop_when
+        require_items = self._require_items
+
         for node in nodes:
-            if self._ref_props and node.dcid:
+            if has_ref_props and node.dcid:
                 partial.defined.add(node.dcid)
-            if not self._selects(node):
+            if type_when is not None and type_when.isdisjoint(node.types):
                 continue
-            for prop, checks in self.require.items():
-                raw = _values(node, prop)
-                values = [v for v in raw if v.value != ""]
+            if prop_when:
+                matched = True
+                props = node.properties
+                for key, wanted in prop_when:
+                    vals = props.get(key)
+                    if not vals or all(v.value not in wanted for v in vals):
+                        matched = False
+                        break
+                if not matched:
+                    continue
+
+            props = node.properties
+            for prop, checks, is_ref in require_items:
+                if prop == TYPE_OF:
+                    # Fast path for the common `typeOf: ["present"]` rule
+                    # without allocating Value objects per node.
+                    if (len(checks) == 1 and isinstance(checks[0], Present)
+                            and not is_ref):
+                        partial.checked += 1
+                        if not any(node.types):
+                            partial.add_violation(
+                                Sample(node.value_location(None),
+                                       f"missing {prop}"))
+                        continue
+                    raw = [Value.reference(t) for t in node.types]
+                else:
+                    raw = props.get(prop, [])
+
+                if len(raw) == 1 and raw[0].value != "":
+                    values = raw
+                elif not raw:
+                    values = raw
+                else:
+                    values = [v for v in raw if v.value != ""]
+
                 partial.checked += 1
-                failure = next(
-                    (f for f in (c.failure(prop, values) for c in checks) if f),
-                    None)
-                if failure:
+                failure = None
+                for check in checks:
+                    failure = check.failure(prop, values)
+                    if failure is not None:
+                        break
+                if failure is not None:
                     # A missing value points at its empty cell, if any.
                     at = failure.value or (raw[0] if raw else None)
                     partial.add_violation(
                         Sample(node.value_location(at), failure.message))
-                if prop in self._ref_props:
+                if is_ref:
                     for v in values:
                         if v.kind == ValueKind.REFERENCE:
                             partial.add_reference(
@@ -277,8 +324,12 @@ class Rule:
         return partial
 
     def _selects(self, node: Node) -> bool:
-        for key, wanted in self.when.items():
-            if wanted.isdisjoint(v.value for v in _values(node, key)):
+        if self._type_when is not None and self._type_when.isdisjoint(
+                node.types):
+            return False
+        for key, wanted in self._prop_when:
+            vals = node.properties.get(key)
+            if not vals or all(v.value not in wanted for v in vals):
                 return False
         return True
 
