@@ -385,7 +385,9 @@ class ManifestRunScriptAndValidationTest(unittest.TestCase):
             with open(os.path.join(tmp_dir, 'provenance.mcf'),
                       'w',
                       encoding='utf-8') as f:
-                f.write('Node: dcid:dc/base/US_Urban_MathsAndScience_Course_Enrollment\n')
+                f.write(
+                    'Node: dcid:dc/base/US_Urban_MathsAndScience_Course_Enrollment\n'
+                )
             for imp_input in spec['import_inputs']:
                 node_mcfs = imp_input['node_mcf']
                 if isinstance(node_mcfs, str):
