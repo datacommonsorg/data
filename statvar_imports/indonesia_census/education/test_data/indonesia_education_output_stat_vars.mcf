@@ -1,4 +1,4 @@
-Node: dcid:Count_CollegeOrUniversity__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_CollegeOrUniversity_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:CollegeOrUniversity
@@ -8,7 +8,7 @@ alternateName: "Jumlah Perguruan Tinggi di Bawah Kementerian Riset, Teknologi da
 establishmentOwnership: dcid:LocalGovernmentOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_CollegeOrUniversity__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_CollegeOrUniversity_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:CollegeOrUniversity
@@ -18,7 +18,7 @@ alternateName: "Jumlah Perguruan Tinggi di Bawah Kementerian Riset, Teknologi da
 establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_CollegeOrUniversity__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_CollegeOrUniversity_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:CollegeOrUniversity
@@ -28,7 +28,7 @@ alternateName: "Jumlah Perguruan Tinggi di Bawah Kementerian Riset, Teknologi da
 establishmentOwnership: dcid:PrivatelyOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -39,7 +39,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -50,7 +50,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -61,7 +61,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -72,7 +72,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -83,7 +83,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -94,7 +94,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -105,7 +105,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -116,7 +116,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -127,7 +127,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -138,7 +138,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -149,7 +149,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -160,7 +160,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -171,7 +171,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned Raudatul Athfal schools under Ministry of Religion"
 populationType: dcid:School
@@ -182,7 +182,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:RaudatulAthfal
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of local government owned or privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -193,7 +193,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -204,7 +204,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -215,7 +215,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -226,7 +226,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:School
@@ -237,7 +237,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -248,7 +248,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -259,7 +259,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_School__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_School_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:School
@@ -270,7 +270,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -280,7 +280,7 @@ alternateName: "Jumlah Mahasiswa di Bawah Kementerian Riset, Teknologi dan Pendi
 establishmentOwnership: dcid:LocalGovernmentOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -291,7 +291,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -302,7 +302,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -313,7 +313,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -324,7 +324,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -335,7 +335,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -346,7 +346,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -357,7 +357,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -367,7 +367,7 @@ alternateName: "Jumlah Mahasiswa di Bawah Kementerian Riset, Teknologi dan Pendi
 establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -378,7 +378,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -389,7 +389,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -400,7 +400,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -411,7 +411,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -422,7 +422,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -433,7 +433,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned Raudatul Athfal schools under Ministry of Religion"
 populationType: dcid:Student
@@ -444,7 +444,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:RaudatulAthfal
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in local government owned or privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -455,7 +455,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -465,7 +465,7 @@ alternateName: "Jumlah Mahasiswa di Bawah Kementerian Riset, Teknologi dan Pendi
 establishmentOwnership: dcid:PrivatelyOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -476,7 +476,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -487,7 +487,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -498,7 +498,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:Student
@@ -509,7 +509,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -520,7 +520,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -531,7 +531,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Student__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Student_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of students in privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Student
@@ -542,7 +542,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -552,7 +552,7 @@ alternateName: "Jumlah Pendidik di Bawah Kemenristekdikti - Negara@id"
 establishmentOwnership: dcid:LocalGovernmentOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -563,7 +563,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -574,7 +574,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -585,7 +585,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -596,7 +596,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -607,7 +607,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -618,7 +618,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -629,7 +629,7 @@ establishmentOwnership: dcid:LocalGovernmentOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -639,7 +639,7 @@ alternateName: "Pendidik di Bawah Kementerian Riset, Teknologi, dan Pendidikan T
 establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -650,7 +650,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -661,7 +661,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -672,7 +672,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -683,7 +683,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -694,7 +694,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -705,7 +705,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_RaudatulAthfal_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned Raudatul Athfal schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -716,7 +716,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:RaudatulAthfal
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_LocalGovernmentOwnedOrPrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in local government owned or privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -727,7 +727,7 @@ establishmentOwnership: dcid:LocalGovernmentOwnedOrPrivatelyOwned
 schoolGradeLevel: dcid:VocationalSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned colleges or universities under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -737,7 +737,7 @@ alternateName: "Pendidik di Bawah Kemenristekdikti - Swasta@id"
 establishmentOwnership: dcid:PrivatelyOwned
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_HighSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned high schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -748,7 +748,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:HighSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_MadrasahAliyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned Madrasah Aliyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -759,7 +759,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahAliyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_MadrasahIbtidaiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned Madrasah Ibtidaiyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -770,7 +770,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahIbtidaiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_MadrasahTsanawiyah_EducationalInstitutionUnderMinistryOfReligion
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned Madrasah Tsanawiyah schools under Ministry of Religion"
 populationType: dcid:Teacher
@@ -781,7 +781,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MadrasahTsanawiyah
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfReligion
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_MiddleSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned middle schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -792,7 +792,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:MiddleSchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_PrimarySchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned primary schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher
@@ -803,7 +803,7 @@ establishmentOwnership: dcid:PrivatelyOwned
 schoolGradeLevel: dcid:PrimarySchool
 schoolManagement: dcid:EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 
-Node: dcid:Count_Teacher__No_matching_pre-existing_StatVars_in_sample_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
+Node: dcid:Count_Teacher_PrivatelyOwnedEstablishment_VocationalSchool_EducationalInstitutionUnderMinistryOfResearchTechnologyAndHigherEducation
 typeOf: dcid:StatisticalVariable
 name: "Count of teachers in privately owned vocational schools under Ministry of Research, Technology, and Higher Education"
 populationType: dcid:Teacher

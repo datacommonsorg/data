@@ -1,4 +1,4 @@
 observationAbout,observationDate,value,variableMeasured
-dcid:wikidataId/Q1823,2000,4286,dcid:Count_CriminalActivities__No_matching_pre-existing_StatVars_in_sample
-dcid:wikidataId/Q1823,2002,1668,dcid:Count_CriminalActivities__No_matching_pre-existing_StatVars_in_sample
-dcid:country/IDN,2001,187226,dcid:Count_CriminalActivities__No_matching_pre-existing_StatVars_in_sample
+dcid:wikidataId/Q1823,2000,4286,dcid:Count_CriminalActivities
+dcid:wikidataId/Q1823,2002,1668,dcid:Count_CriminalActivities
+dcid:country/IDN,2001,187226,dcid:Count_CriminalActivities
