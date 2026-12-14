@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.0",
+  "passed": false,
+  "results": [
+    {
+      "rule_id": "dc.obs.required_props",
+      "validator": "PROPERTY_CHECK",
+      "severity": "ERROR",
+      "status": "FAILED",
+      "checked": 20,
+      "violations": 1,
+      "message": "",
+      "samples": [
+        {
+          "location": {
+            "file": "data.csv",
+            "row": 3,
+            "column": "observationDate"
+          },
+          "message": "missing observationDate"
+        }
+      ]
+    },
+    {
+      "rule_id": "dc.obs.date_format",
+      "validator": "PROPERTY_CHECK",
+      "severity": "ERROR",
+      "status": "FAILED",
+      "checked": 4,
+      "violations": 1,
+      "message": "",
+      "samples": [
+        {
+          "location": {
+            "file": "data.csv",
+            "row": 4,
+            "column": "observationDate"
+          },
+          "message": "observationDate '2020/13' is not an ISO-8601 date"
+        }
+      ]
+    },
+    {
+      "rule_id": "dc.obs.value_numeric",
+      "validator": "PROPERTY_CHECK",
+      "severity": "ERROR",
+      "status": "FAILED",
+      "checked": 5,
+      "violations": 1,
+      "message": "",
+      "samples": [
+        {
+          "location": {
+            "file": "data.csv",
+            "row": 5,
+            "column": "value"
+          },
+          "message": "value 'abc' is not a number"
+        }
+      ]
+    }
+  ]
+}
