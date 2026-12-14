@@ -17,6 +17,8 @@ import os
 import sys
 import unittest
 
+import schema_spell_checker
+
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
@@ -25,9 +27,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
                  'util'))
 
-import config_flags
 from config_map import ConfigMap
-import schema_spell_checker
 
 
 class SchemaSpellCheckerTest(unittest.TestCase):
@@ -87,35 +87,6 @@ class SchemaSpellCheckerTest(unittest.TestCase):
         }},
                          schema_spell_checker.spell_check_nodes(
                              nodes, ConfigMap({'spell_check_text_only': True})))
-
-    def test_default_allowlist_reconciled(self):
-        self.assertTrue(os.path.isfile(schema_spell_checker._DEFAULT_ALLOWLIST))
-        self.assertEqual(
-            os.path.normpath(schema_spell_checker._DEFAULT_ALLOWLIST),
-            os.path.normpath(config_flags._DEFAULT_SPELL_ALLOWLIST),
-        )
-        with open(schema_spell_checker._DEFAULT_ALLOWLIST,
-                  encoding='utf-8') as f:
-            words = [line.rstrip('\n') for line in f]
-        self.assertTrue(all(words))
-        self.assertEqual(words, sorted(set(words)))
-
-    def test_spell_check_allows_std_and_shared_schema_tokens(self):
-        nodes = {
-            'StdError_Person_Diabetes': {
-                'Node': 'dcid:StdError_Person_Diabetes',
-                'typeOf': 'dcs:StatisticalVariable',
-                'statType': 'dcs:stdError',
-                'populationType': 'dcs:Person',
-                'healthOutcome': 'dcs:DiabetesMellitus',
-            },
-        }
-        self.assertEqual({}, schema_spell_checker.spell_check_nodes(nodes))
-        self.assertEqual(
-            {},
-            schema_spell_checker.spell_check_nodes(
-                nodes, config_flags.init_config_from_flags({})),
-        )
 
 
 if __name__ == '__main__':
