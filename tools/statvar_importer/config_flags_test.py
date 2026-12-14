@@ -115,6 +115,12 @@ class InitConfigTest(unittest.TestCase):
         self.assertIs(config.get('use_place_names'), False)
         self.assertIs(config.get('output_nodes_with_additions'), True)
 
+    def test_default_spell_allowlist_exists(self):
+        config = config_flags.init_config_from_flags({})
+        allowlist = config.get('spell_allowlist')
+        self.assertEqual(allowlist, config_flags._DEFAULT_SPELL_ALLOWLIST)
+        self.assertTrue(os.path.isfile(allowlist), allowlist)
+
 
 class LookupFlagsTest(unittest.TestCase):
     """Tests for settings for lookups that are also command line flags."""
