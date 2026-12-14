@@ -2261,8 +2261,11 @@ class StatVarDataProcessor:
                     if (value is not None and
                             prop not in self._internal_reference_keys and
                             not self.get_reference_names(value)):
-                        if (prop in row_pvs and
-                                self.get_reference_names(row_pvs[prop])):
+                        existing_val = row_pvs.get(prop)
+                        has_unresolved_ref = (
+                            isinstance(existing_val, str) and
+                            bool(self.get_reference_names(existing_val)))
+                        if has_unresolved_ref:
                             # Replace an unresolved template in row_pvs with its
                             # resolved value instead of appending as multi-value.
                             row_pvs[prop] = value
