@@ -1,0 +1,11 @@
+Node: dcid:dc/base/WikidataPopulation
+typeOf: dcs:Provenance
+name: "Wikidata Population"
+description: "Historical and current human population counts (P1082) extracted from Wikidata JSON dumps."
+url: "https://www.wikidata.org/"
+descriptionUrl: "https://www.wikidata.org/wiki/Property:P1082"
+sourceDataUrl: "https://dumps.wikimedia.org/wikidatawiki/entities/"
+license: "https://creativecommons.org/publicdomain/zero/1.0/"
+licenseType: dcid:CreativeCommons0
+sourceReleaseFrequency: "P7D"
+provenanceCategory: dcid:StatisticsProvenance

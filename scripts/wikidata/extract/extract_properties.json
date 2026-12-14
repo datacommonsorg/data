@@ -1,0 +1,2521 @@
+{
+  "core_properties": {
+    "P131": {
+      "dc_name": "containedInPlace",
+      "name": "located in admin territorial entity"
+    },
+    "P1365": {
+      "dc_name": "replaces",
+      "name": "replaces"
+    },
+    "P1366": {
+      "dc_name": "supersededBy",
+      "name": "replaced by"
+    },
+    "P150": {
+      "dc_name": "containsPlace",
+      "name": "contains admin territorial entity"
+    },
+    "P17": {
+      "dc_name": "country",
+      "name": "country"
+    },
+    "P2044": {
+      "dc_name": "elevation",
+      "name": "elevation above sea level"
+    },
+    "P279": {
+      "dc_name": "subClassOf",
+      "name": "subclass of"
+    },
+    "P30": {
+      "dc_name": "continent",
+      "name": "continent"
+    },
+    "P31": {
+      "dc_name": "typeOf",
+      "name": "instance of"
+    },
+    "P36": {
+      "dc_name": "administrativeCapital",
+      "name": "capital"
+    },
+    "P421": {
+      "dc_name": "timezone",
+      "name": "located in time zone"
+    },
+    "P460": {
+      "dc_name": "sameAs",
+      "name": "said to be the same as"
+    },
+    "P571": {
+      "dc_name": "inceptionDate",
+      "name": "inception"
+    },
+    "P576": {
+      "dc_name": "dissolutionDate",
+      "name": "dissolved, abolished or demolished date"
+    },
+    "P625": {
+      "dc_name": "location",
+      "name": "coordinate location"
+    }
+  },
+  "description": "Compiled exhaustive Wikidata property list for Stage 1 extraction. All dated statements and qualifiers are preserved losslessly.",
+  "external_id_properties": {
+    "P1010": {
+      "dc_name": "iranStatisticsId",
+      "name": "Iran statistics ID"
+    },
+    "P1067": {
+      "dc_name": "thailandCentralAdministrativeUnitCode",
+      "name": "Thailand central administrative unit code"
+    },
+    "P1077": {
+      "dc_name": "ukraineKoatuuIdentifier",
+      "name": "KOATUU identifier"
+    },
+    "P1115": {
+      "dc_name": "latviaAtvkId",
+      "name": "ATVK ID"
+    },
+    "P1116": {
+      "dc_name": "greeceElstatGeographicalCode",
+      "name": "ELSTAT geographical code"
+    },
+    "P1140": {
+      "dc_name": "estoniaEhakId",
+      "name": "EHAK id"
+    },
+    "P1168": {
+      "dc_name": "denmarkMunicipalityCode",
+      "name": "municipality code (Denmark)"
+    },
+    "P1172": {
+      "dc_name": "swedenGeokodId",
+      "name": "Geokod"
+    },
+    "P1203": {
+      "dc_name": "finnishMunicipalityNumber",
+      "name": "Finnish municipality number"
+    },
+    "P1225": {
+      "dc_name": "unitedStatesNationalArchivesIdentifier",
+      "name": "U.S. National Archives Identifier"
+    },
+    "P1262": {
+      "dc_name": "swedishCulturalHeritageDatabaseId",
+      "name": "RA\\u00C4 number"
+    },
+    "P1278": {
+      "dc_name": "legalEntityIdentifier",
+      "name": "Legal Entity Identifier"
+    },
+    "P1281": {
+      "dc_name": "whereOnEarthId",
+      "name": "WOEID"
+    },
+    "P1296": {
+      "dc_name": "granEnciclopediaCatalanaId",
+      "name": "Gran Enciclop\\u00E8dia Catalana ID"
+    },
+    "P1320": {
+      "dc_name": "opencorporatesId",
+      "name": "OpenCorporates ID"
+    },
+    "P1370": {
+      "dc_name": "haitiIhsiId",
+      "name": "IHSI ID"
+    },
+    "P1388": {
+      "dc_name": "germanRegionalKey",
+      "name": "German regional key"
+    },
+    "P1397": {
+      "dc_name": "russiaStateCatalogueGeoNamesId",
+      "name": "State Catalogue of Geographical Names (Russia) ID"
+    },
+    "P1417": {
+      "dc_name": "encyclopediaBritannicaOnlineId",
+      "name": "Encyclop\\u00E6dia Britannica Online ID"
+    },
+    "P1566": {
+      "dc_name": "geoNamesId",
+      "name": "GeoNames ID"
+    },
+    "P1567": {
+      "dc_name": "belgianMunicipalityCode",
+      "name": "NIS/INS code"
+    },
+    "P1585": {
+      "dc_name": "brazilianMunicipalityCode",
+      "name": "Brazilian municipality code"
+    },
+    "P1588": {
+      "dc_name": "villageCodeOfIndonesia",
+      "name": "village code of Indonesia"
+    },
+    "P1616": {
+      "dc_name": "franceSirenNumber",
+      "name": "SIREN number"
+    },
+    "P1617": {
+      "dc_name": "bbcThingsId",
+      "name": "BBC Things ID"
+    },
+    "P1653": {
+      "dc_name": "polandTerytMunicipalityCode",
+      "name": "TERYT municipality code"
+    },
+    "P1667": {
+      "dc_name": "gettyThesaurusOfGeographicNamesId",
+      "name": "TGN ID"
+    },
+    "P1771": {
+      "dc_name": "ipedsId",
+      "name": "Integrated Postsecondary Education Data System ID"
+    },
+    "P1807": {
+      "dc_name": "greatAragoneseEncyclopediaId",
+      "name": "Great Aragonese Encyclopedia ID"
+    },
+    "P1841": {
+      "dc_name": "swedishDistrictCode",
+      "name": "Swedish district code"
+    },
+    "P1850": {
+      "dc_name": "norwaySsrPlaceId",
+      "name": "SSR place name number"
+    },
+    "P1894": {
+      "dc_name": "danishUrbanAreaCode",
+      "name": "Danish urban area code"
+    },
+    "P1936": {
+      "dc_name": "digitalAtlasOfTheRomanEmpireId",
+      "name": "Digital Atlas of the Roman Empire ID"
+    },
+    "P1937": {
+      "dc_name": "unitedNationsLocode",
+      "name": "UN/LOCODE"
+    },
+    "P1976": {
+      "dc_name": "mexicoInegiLocalityId",
+      "name": "INEGI locality ID"
+    },
+    "P1997": {
+      "dc_name": "facebookPlacesId",
+      "name": "Facebook Places ID"
+    },
+    "P2013": {
+      "dc_name": "facebookId",
+      "name": "Facebook ID"
+    },
+    "P2082": {
+      "dc_name": "m49Code",
+      "name": "M.49 code"
+    },
+    "P2099": {
+      "dc_name": "britishColumbiaGeographicalNamesId",
+      "name": "BC Geographical Names ID"
+    },
+    "P2100": {
+      "dc_name": "quebecPlaceNameBankId",
+      "name": "Banque de noms de lieux du Qu\\u00E9bec ID"
+    },
+    "P2123": {
+      "dc_name": "turkeyYerelnetVillageId",
+      "name": "YerelNet village ID"
+    },
+    "P214": {
+      "dc_name": "viafId",
+      "name": "VIAF ID"
+    },
+    "P2163": {
+      "dc_name": "fastId",
+      "name": "FAST ID"
+    },
+    "P227": {
+      "dc_name": "gndId",
+      "name": "GND ID"
+    },
+    "P2290": {
+      "dc_name": "danishParishCode",
+      "name": "Danish parish code"
+    },
+    "P2326": {
+      "dc_name": "gnsUniqueFeatureId",
+      "name": "GNS Unique Feature ID"
+    },
+    "P2347": {
+      "dc_name": "finlandYsoId",
+      "name": "YSO ID"
+    },
+    "P238": {
+      "dc_name": "iataAirportCode",
+      "name": "IATA airport code"
+    },
+    "P2427": {
+      "dc_name": "gridId",
+      "name": "GRID ID"
+    },
+    "P244": {
+      "dc_name": "libraryOfCongressAuthorityId",
+      "name": "Library of Congress authority ID"
+    },
+    "P2483": {
+      "dc_name": "ncesDistrictId",
+      "name": "NCES District ID"
+    },
+    "P2487": {
+      "dc_name": "belarusGeocenterWebpage",
+      "name": "page at website of Belarus Geocenter"
+    },
+    "P2496": {
+      "dc_name": "latvianToponymicNamesDatabaseId",
+      "name": "Latvian toponymic names database ID"
+    },
+    "P2497": {
+      "dc_name": "latvianNationalAddressRegisterId",
+      "name": "Latvian National Address Register ID"
+    },
+    "P2504": {
+      "dc_name": "norwegianMunicipalityNumber",
+      "name": "Norwegian municipality number"
+    },
+    "P2506": {
+      "dc_name": "inseeCantonCode",
+      "name": "INSEE canton code"
+    },
+    "P2581": {
+      "dc_name": "babelnetId",
+      "name": "BabelNet ID"
+    },
+    "P2585": {
+      "dc_name": "inseeRegionCode",
+      "name": "INSEE region code"
+    },
+    "P2586": {
+      "dc_name": "franceInseeDepartmentCode",
+      "name": "INSEE department code"
+    },
+    "P2588": {
+      "dc_name": "administrativeCodeOfIndonesia",
+      "name": "administrative code of Indonesia"
+    },
+    "P2672": {
+      "dc_name": "belarusSoatoId",
+      "name": "SOATO ID"
+    },
+    "P268": {
+      "dc_name": "franceNationalLibraryId",
+      "name": "Biblioth\\u00E8que nationale de France ID"
+    },
+    "P269": {
+      "dc_name": "franceIdRefId",
+      "name": "IdRef ID"
+    },
+    "P2788": {
+      "dc_name": "czechNeighbourhoodIdCode",
+      "name": "Czech neighbourhood ID code"
+    },
+    "P281": {
+      "dc_name": "postalCode",
+      "name": "postal code"
+    },
+    "P2887": {
+      "dc_name": "canadianReserveNumber",
+      "name": "reserve number (Canada)"
+    },
+    "P2898": {
+      "dc_name": "swedishCountyLetter",
+      "name": "Swedish county letter"
+    },
+    "P2924": {
+      "dc_name": "greatRussianEncyclopediaOnlineId",
+      "name": "Great Russian Encyclopedia Online ID"
+    },
+    "P2965": {
+      "dc_name": "euRiverBasinDistrictCode",
+      "name": "EU River Basin District code"
+    },
+    "P297": {
+      "dc_name": "countryAlpha2Code",
+      "name": "ISO 3166-1 alpha-2 code"
+    },
+    "P298": {
+      "dc_name": "countryAlpha3Code",
+      "name": "ISO 3166-1 alpha-3 code"
+    },
+    "P2981": {
+      "dc_name": "uicAlphabeticalCountryCode",
+      "name": "UIC alphabetical country code"
+    },
+    "P2982": {
+      "dc_name": "uicNumericalCountryCode",
+      "name": "UIC numerical country code"
+    },
+    "P299": {
+      "dc_name": "countryNumericCode",
+      "name": "ISO 3166-1 numeric code"
+    },
+    "P300": {
+      "dc_name": "isoCode",
+      "name": "ISO 3166-2 code"
+    },
+    "P3006": {
+      "dc_name": "marineRegionsGeographicId",
+      "name": "Marine Regions Geographic ID"
+    },
+    "P3008": {
+      "dc_name": "australianHeritageDatabasePlaceId",
+      "name": "Australian Heritage Database Place ID"
+    },
+    "P3012": {
+      "dc_name": "statisticsCanadaGeographicCode",
+      "name": "Statistics Canada Geographic code"
+    },
+    "P3024": {
+      "dc_name": "ituLetterCode",
+      "name": "ITU letter code"
+    },
+    "P3067": {
+      "dc_name": "gs1CountryCode",
+      "name": "GS1 country code"
+    },
+    "P3068": {
+      "dc_name": "wipoSt3Id",
+      "name": "WIPO ST.3"
+    },
+    "P3120": {
+      "dc_name": "unitedKingdomToid",
+      "name": "TOID"
+    },
+    "P3175": {
+      "dc_name": "statoidsId",
+      "name": "Statoids ID"
+    },
+    "P3182": {
+      "dc_name": "franceFantoirCode",
+      "name": "FANTOIR code"
+    },
+    "P3206": {
+      "dc_name": "franceOpenDataOrganisationId",
+      "name": "data.gouv.fr organisation ID"
+    },
+    "P3213": {
+      "dc_name": "indianCensusAreaCode2001",
+      "name": "Indian census area code (2001)"
+    },
+    "P3219": {
+      "dc_name": "encyclopediaUniversalisId",
+      "name": "Encyclop\\u00E6dia Universalis ID"
+    },
+    "P3222": {
+      "dc_name": "swedishNationalEncyclopediaId",
+      "name": "NE.se ID"
+    },
+    "P3257": {
+      "dc_name": "queenslandPlaceId",
+      "name": "Queensland place ID"
+    },
+    "P3347": {
+      "dc_name": "permid",
+      "name": "PermID"
+    },
+    "P3401": {
+      "dc_name": "wildernessConnectId",
+      "name": "Wilderness Connect ID"
+    },
+    "P3417": {
+      "dc_name": "quoraTopicId",
+      "name": "Quora topic ID"
+    },
+    "P3419": {
+      "dc_name": "czechBasicUnitOfSettlementCode",
+      "name": "Basic Unit of Settlement code (Czech)"
+    },
+    "P3422": {
+      "dc_name": "inseeCountryCode",
+      "name": "INSEE countries and foreign territories code"
+    },
+    "P3423": {
+      "dc_name": "inseeArrondissementCode",
+      "name": "INSEE arrondissement code"
+    },
+    "P3466": {
+      "dc_name": "israeliCbsMunicipalId",
+      "name": "Israeli CBS municipal ID"
+    },
+    "P3472": {
+      "dc_name": "vicnamesPlaceId",
+      "name": "VICNAMES Place ID"
+    },
+    "P349": {
+      "dc_name": "nationalDietLibraryId",
+      "name": "National Diet Library ID"
+    },
+    "P3500": {
+      "dc_name": "ringgoldId",
+      "name": "Ringgold ID"
+    },
+    "P3517": {
+      "dc_name": "geographicalNamesBoardOfNswId",
+      "name": "Geographical Names Board of NSW ID"
+    },
+    "P3612": {
+      "dc_name": "leMondeDiplomatiqueSubjectId",
+      "name": "Le Monde diplomatique subject ID"
+    },
+    "P3614": {
+      "dc_name": "denmarkDigDagId",
+      "name": "DigDag ID"
+    },
+    "P3615": {
+      "dc_name": "visionOfBritainUnitId",
+      "name": "Vision of Britain unit ID"
+    },
+    "P3616": {
+      "dc_name": "visionOfBritainPlaceId",
+      "name": "Vision of Britain place ID"
+    },
+    "P3628": {
+      "dc_name": "britishHistoryOnlineVchId",
+      "name": "British History Online VCH ID"
+    },
+    "P374": {
+      "dc_name": "inseeMunicipalityCode",
+      "name": "INSEE municipality code"
+    },
+    "P3743": {
+      "dc_name": "ituIsoIecObjectId",
+      "name": "ITU/ISO/IEC object identifier"
+    },
+    "P3794": {
+      "dc_name": "dictionaryOfSydneyId",
+      "name": "Dictionary of Sydney ID"
+    },
+    "P3801": {
+      "dc_name": "mexicoInegiMunicipalityId",
+      "name": "INEGI municipality ID"
+    },
+    "P382": {
+      "dc_name": "dutchCbsMunicipalityCode",
+      "name": "CBS municipality code"
+    },
+    "P3856": {
+      "dc_name": "quebecMunicipalitiesGeographicalCode",
+      "name": "Quebec municipalities geographical code"
+    },
+    "P3911": {
+      "dc_name": "stwThesaurusForEconomicsId",
+      "name": "STW Thesaurus for Economics ID"
+    },
+    "P3916": {
+      "dc_name": "unescoThesaurusId",
+      "name": "UNESCO Thesaurus ID"
+    },
+    "P3990": {
+      "dc_name": "bulgariaNsiPlaceId",
+      "name": "BG EKATTE place ID"
+    },
+    "P3992": {
+      "dc_name": "norwaySsbUrbanSettlementId",
+      "name": "SSB urban settlement number"
+    },
+    "P4005": {
+      "dc_name": "bavarikonId",
+      "name": "Bavarikon ID"
+    },
+    "P4014": {
+      "dc_name": "australianStatisticalGeographyId2011",
+      "name": "Australian Statistical Geography 2011 ID"
+    },
+    "P402": {
+      "dc_name": "osmRelationId",
+      "name": "OSM relation ID"
+    },
+    "P4046": {
+      "dc_name": "polandSimcPlaceId",
+      "name": "SIMC place ID"
+    },
+    "P4083": {
+      "dc_name": "unitedStatesnpsUnitId",
+      "name": "NPS unit ID"
+    },
+    "P4093": {
+      "dc_name": "australianStatisticalGeographyId2016",
+      "name": "Australian Statistical Geography 2016 ID"
+    },
+    "P4094": {
+      "dc_name": "ausStandardGeoClassification2006Id",
+      "name": "Australian Standard Geographic Classification 2006 ID"
+    },
+    "P4156": {
+      "dc_name": "czechRegistrationId",
+      "name": "Czech Registration ID"
+    },
+    "P4223": {
+      "dc_name": "treccanisItalianEncyclopediaId",
+      "name": "Treccani's Enciclopedia Italiana ID"
+    },
+    "P4274": {
+      "dc_name": "tunisianGeographicCode",
+      "name": "Tunisian geographic code"
+    },
+    "P429": {
+      "dc_name": "japanDantaiCode",
+      "name": "dantai code"
+    },
+    "P4335": {
+      "dc_name": "cataloniaIdescatTerritorialCode",
+      "name": "IDESCAT territorial code in Catalonia"
+    },
+    "P4342": {
+      "dc_name": "norwaySnlId",
+      "name": "Store norske leksikon ID"
+    },
+    "P439": {
+      "dc_name": "germanMunicipalityKey",
+      "name": "German municipality key"
+    },
+    "P440": {
+      "dc_name": "germanDistrictKey",
+      "name": "German district key"
+    },
+    "P442": {
+      "dc_name": "chinaAdministrativeDivisionCode",
+      "name": "China administrative division code"
+    },
+    "P4427": {
+      "dc_name": "gacsId",
+      "name": "GACS ID"
+    },
+    "P4527": {
+      "dc_name": "unitedKingdomParliamentThesaurusId",
+      "name": "UK Parliament thesaurus ID"
+    },
+    "P4530": {
+      "dc_name": "bangladeshAdministrativeDivisionCodePre2017",
+      "name": "Bangladesh administrative division code (pre-2017)"
+    },
+    "P4613": {
+      "dc_name": "encyclopediaOfModernUkraineId",
+      "name": "Encyclopedia of Modern Ukraine ID"
+    },
+    "P4711": {
+      "dc_name": "chinaChgisId",
+      "name": "CHGIS ID"
+    },
+    "P4762": {
+      "dc_name": "commonDatabaseOnDesignatedAreasId",
+      "name": "Common Database on Designated Areas ID"
+    },
+    "P4812": {
+      "dc_name": "cyprusStatisticalServiceGeocode",
+      "name": "Statistical Service of Cyprus Geocode"
+    },
+    "P4838": {
+      "dc_name": "kazakhstanCatoId",
+      "name": "CATO ID"
+    },
+    "P4854": {
+      "dc_name": "finlandUppslagsverketId",
+      "name": "Uppslagsverket Finland ID"
+    },
+    "P5019": {
+      "dc_name": "brockhausEncylcopediaOnlineId",
+      "name": "Brockhaus Enzyklop\\u00E4die online ID"
+    },
+    "P5020": {
+      "dc_name": "taiwanAdministrativeDivisionCode",
+      "name": "Code of Household Registration and Conscription Information System (Taiwan)"
+    },
+    "P507": {
+      "dc_name": "swedishCountyCode",
+      "name": "Swedish county code"
+    },
+    "P5086": {
+      "dc_name": "fips52AlphaCode",
+      "name": "FIPS 5-2 alpha code (US states)"
+    },
+    "P5087": {
+      "dc_name": "fips52Numeric",
+      "name": "FIPS 5-2 numeric code"
+    },
+    "P5097": {
+      "dc_name": "logainmId",
+      "name": "Logainm ID"
+    },
+    "P5104": {
+      "dc_name": "newZealandGazetteerPlaceId",
+      "name": "New Zealand Gazetteer place ID"
+    },
+    "P5180": {
+      "dc_name": "civicusMonitorCountryEntry",
+      "name": "CIVICUS Monitor country entry"
+    },
+    "P525": {
+      "dc_name": "swedishMunicipalityCode",
+      "name": "Swedish municipality code"
+    },
+    "P5324": {
+      "dc_name": "swedishNationalArchiveId",
+      "name": "Swedish National Archive ID"
+    },
+    "P5395": {
+      "dc_name": "canadianEncyclopediaArticleId",
+      "name": "Canadian Encyclopedia article ID"
+    },
+    "P5400": {
+      "dc_name": "japanGeoNlpId",
+      "name": "GeoNLP ID"
+    },
+    "P5437": {
+      "dc_name": "eurovocId",
+      "name": "EuroVoc ID"
+    },
+    "P5536": {
+      "dc_name": "swedishPlaceNameRegisterId",
+      "name": "Swedish place name register SOFI"
+    },
+    "P5573": {
+      "dc_name": "archinformLocationId",
+      "name": "archINFORM location ID"
+    },
+    "P5578": {
+      "dc_name": "indianCensusAreaCode2011",
+      "name": "Indian census area code (2011)"
+    },
+    "P5843": {
+      "dc_name": "gynopediaId",
+      "name": "Gynopedia ID"
+    },
+    "P590": {
+      "dc_name": "gnisId",
+      "name": "GNIS ID"
+    },
+    "P5965": {
+      "dc_name": "lubwProtectedAreaId",
+      "name": "LUBW Protected Area No"
+    },
+    "P6015": {
+      "dc_name": "texasHandbookId",
+      "name": "Handbook of Texas ID"
+    },
+    "P605": {
+      "dc_name": "nutsCode",
+      "name": "NUTS code"
+    },
+    "P6058": {
+      "dc_name": "encyclopediaLarousseId",
+      "name": "Larousse ID"
+    },
+    "P6190": {
+      "dc_name": "nswStateArchivesAndRecordsAuthorityAgencyId",
+      "name": "NSW State Archives and Records Authority Agency ID"
+    },
+    "P6192": {
+      "dc_name": "bygdebandId",
+      "name": "Bygdeband ID"
+    },
+    "P6213": {
+      "dc_name": "unitedKingdomParliamentIdentifier",
+      "name": "UK Parliament identifier"
+    },
+    "P6228": {
+      "dc_name": "austriaRegiowikiId",
+      "name": "RegiowikiAT ID"
+    },
+    "P6230": {
+      "dc_name": "bavarianProtectedAreaId",
+      "name": "Bavarian protected area ID"
+    },
+    "P6233": {
+      "dc_name": "estoniaPlaceNamesRegisterId",
+      "name": "Place Names Register ID (Estonia)"
+    },
+    "P6265": {
+      "dc_name": "mindatLocalityId",
+      "name": "MinDat Locality ID"
+    },
+    "P6280": {
+      "dc_name": "berlinProtectedAreaId",
+      "name": "Berlin protected area ID"
+    },
+    "P6283": {
+      "dc_name": "mnopediaId",
+      "name": "MNopedia ID"
+    },
+    "P6324": {
+      "dc_name": "portugalIneId",
+      "name": "INE ID (Portugal)"
+    },
+    "P6335": {
+      "dc_name": "indiaMdwsPlaceId",
+      "name": "MDWS place ID"
+    },
+    "P635": {
+      "dc_name": "istatId",
+      "name": "ISTAT ID"
+    },
+    "P6425": {
+      "dc_name": "indiaLgdLocalBodyCode",
+      "name": "LGD local body code"
+    },
+    "P6434": {
+      "dc_name": "amsterdamCode",
+      "name": "Amsterdam code"
+    },
+    "P6460": {
+      "dc_name": "swedishOrganizationNumber",
+      "name": "Swedish Organization Number"
+    },
+    "P6471": {
+      "dc_name": "denmarkDigitaleByportId",
+      "name": "Den Digitale Byport ID"
+    },
+    "P6478": {
+      "dc_name": "mecklenburg-vorpommernProtectedAreaId",
+      "name": "Mecklenburg-Vorpommern protected area ID"
+    },
+    "P649": {
+      "dc_name": "unitedStatesNrhpReferenceNumber",
+      "name": "NRHP reference number"
+    },
+    "P6503": {
+      "dc_name": "indianCensusAreaCode1991",
+      "name": "Indian census area code (1991)"
+    },
+    "P6555": {
+      "dc_name": "brazilianElectoralUnitId",
+      "name": "Brazilian Electoral Unit ID"
+    },
+    "P6602": {
+      "dc_name": "rhinelandPalatinateProtectedAreaId",
+      "name": "Rhineland-Palatinate protected area ID"
+    },
+    "P6659": {
+      "dc_name": "badenWurttembergProtectedAreaId",
+      "name": "Baden-W\\u00FCrttemberg protected area ID"
+    },
+    "P6671": {
+      "dc_name": "frenchPublicServiceDirectoryId",
+      "name": "French public service directory ID"
+    },
+    "P6766": {
+      "dc_name": "whosOnFirstId",
+      "name": "Who's on First ID"
+    },
+    "P677": {
+      "dc_name": "czechiaUsopCode",
+      "name": "\\u00DASOP code"
+    },
+    "P6814": {
+      "dc_name": "nwbibId",
+      "name": "NWBib ID"
+    },
+    "P6821": {
+      "dc_name": "uppsalaUniversityAlvinId",
+      "name": "Uppsala University Alvin ID"
+    },
+    "P6832": {
+      "dc_name": "indicepaId",
+      "name": "IndicePA ID"
+    },
+    "P6871": {
+      "dc_name": "indiaLokSabhaConstituencyCode",
+      "name": "ECI Lok Sabha constituency code"
+    },
+    "P6895": {
+      "dc_name": "bangladeshAdministrativeDivisionCodePost2017",
+      "name": "Bangladesh administrative division code (2017-)"
+    },
+    "P691": {
+      "dc_name": "czechNkcrAutId",
+      "name": "NKCR AUT ID"
+    },
+    "P7046": {
+      "dc_name": "saxonyHovId",
+      "name": "HOV-ID"
+    },
+    "P721": {
+      "dc_name": "russiaOkatoId",
+      "name": "OKATO ID"
+    },
+    "P7325": {
+      "dc_name": "columbiaDaneCode",
+      "name": "DANE code"
+    },
+    "P7350": {
+      "dc_name": "gazetteerForScotlandPlaceId",
+      "name": "Gazetteer for Scotland place ID"
+    },
+    "P7388": {
+      "dc_name": "greatEncyclopediaOfNavarreId",
+      "name": "Great Encyclopedia of Navarre ID"
+    },
+    "P7434": {
+      "dc_name": "swedenNadId",
+      "name": "NAD place ID"
+    },
+    "P7471": {
+      "dc_name": "inaturalistPlaceId",
+      "name": "iNaturalist place ID"
+    },
+    "P7526": {
+      "dc_name": "czechCadastralAreaId",
+      "name": "Czech cadastral area ID"
+    },
+    "P757": {
+      "dc_name": "worldHeritageSiteId",
+      "name": "World Heritage Site ID"
+    },
+    "P7577": {
+      "dc_name": "czechCityDistrictId",
+      "name": "Czech city district ID"
+    },
+    "P7579": {
+      "dc_name": "pragueAdministrativeDistrictId",
+      "name": "Prague administrative district ID"
+    },
+    "P7606": {
+      "dc_name": "czechMunicipalityId",
+      "name": "Czech municipality ID"
+    },
+    "P7635": {
+      "dc_name": "czechAuthorizedMunicipalityId",
+      "name": "administrative district of Czech municipality with authorized municipal office ID"
+    },
+    "P7636": {
+      "dc_name": "czechExpandedPowerMunicipalityId",
+      "name": "administrative district of Czech municipality with expanded powers ID"
+    },
+    "P764": {
+      "dc_name": "russiaOktmoId",
+      "name": "OKTMO ID"
+    },
+    "P7673": {
+      "dc_name": "czechDistrictId",
+      "name": "Czech district ID"
+    },
+    "P771": {
+      "dc_name": "swissMunicipalityCode",
+      "name": "Swiss municipality code"
+    },
+    "P772": {
+      "dc_name": "spainIneMunicipalityCode",
+      "name": "INE municipality code"
+    },
+    "P773": {
+      "dc_name": "iso31663Id",
+      "name": "ISO 3166-3"
+    },
+    "P774": {
+      "dc_name": "fips553",
+      "name": "FIPS 55-3 (locations in the US)"
+    },
+    "P775": {
+      "dc_name": "swedishUrbanAreaCode",
+      "name": "Swedish urban area code"
+    },
+    "P776": {
+      "dc_name": "swedishMinorUrbanAreaCode",
+      "name": "Swedish minor urban area code"
+    },
+    "P777": {
+      "dc_name": "swedishCivilParishCode",
+      "name": "Swedish civil parish code/ATA code"
+    },
+    "P778": {
+      "dc_name": "churchOfSwedenParishCode",
+      "name": "Church of Sweden parish code"
+    },
+    "P782": {
+      "dc_name": "lauCode",
+      "name": "LAU"
+    },
+    "P7859": {
+      "dc_name": "worldcatIdentitiesId",
+      "name": "WorldCat Identities ID"
+    },
+    "P806": {
+      "dc_name": "italianCadastreCode",
+      "name": "Italian cadastre code"
+    },
+    "P809": {
+      "dc_name": "wdpaId",
+      "name": "WDPA ID"
+    },
+    "P821": {
+      "dc_name": "cgndbUniqueId",
+      "name": "CGNDB Unique ID"
+    },
+    "P836": {
+      "dc_name": "unitedKingdomGssCode2011",
+      "name": "GSS code (2011)"
+    },
+    "P843": {
+      "dc_name": "romaniaSirutaCode",
+      "name": "SIRUTA code"
+    },
+    "P844": {
+      "dc_name": "peruUbigeoCode",
+      "name": "UBIGEO code"
+    },
+    "P882": {
+      "dc_name": "fips64",
+      "name": "FIPS 6-4 (US counties)"
+    },
+    "P901": {
+      "dc_name": "fips104",
+      "name": "FIPS 10-4 (countries and regions)"
+    },
+    "P902": {
+      "dc_name": "hdsId",
+      "name": "HDS ID"
+    },
+    "P906": {
+      "dc_name": "selibrId",
+      "name": "SELIBR ID"
+    },
+    "P911": {
+      "dc_name": "southAfricanMunicipalityCode",
+      "name": "South African municipality code"
+    },
+    "P939": {
+      "dc_name": "hungaryKshCode",
+      "name": "KSH code"
+    },
+    "P949": {
+      "dc_name": "israelNationalLibraryId",
+      "name": "National Library of Israel ID"
+    },
+    "P950": {
+      "dc_name": "spainNationalLibraryId",
+      "name": "Biblioteca Nacional de Espa\\u00F1a ID"
+    },
+    "P964": {
+      "dc_name": "austrianMunicipalityKey",
+      "name": "Austrian municipality key"
+    },
+    "P981": {
+      "dc_name": "netherlandsBagId",
+      "name": "BAG residence ID"
+    },
+    "P982": {
+      "dc_name": "musicbrainzAreaId",
+      "name": "MusicBrainz area ID"
+    },
+    "P984": {
+      "dc_name": "iocCountryCode",
+      "name": "IOC country code"
+    },
+    "P988": {
+      "dc_name": "philippineStandardGeographicCode",
+      "name": "Philippine Standard Geographic Code"
+    }
+  },
+  "rejected_properties": {
+    "P1004": {
+      "name": "MusicBrainz place ID",
+      "reason": "Y (music studios, not in KG)"
+    },
+    "P1005": {
+      "name": "Portuguese National Library ID",
+      "reason": "Y (general ID but too few geos)"
+    },
+    "P1014": {
+      "name": "Getty AAT ID",
+      "reason": "Y (too general an ID covering people, etc)"
+    },
+    "P1015": {
+      "name": "NORAF ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P1017": {
+      "name": "Vatican Library ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P1036": {
+      "name": "Dewey Decimal Classification",
+      "reason": "Y (probably not used in source data)"
+    },
+    "P1059": {
+      "name": "CVR number",
+      "reason": "Y (no orgs/businesses in KG)"
+    },
+    "P1133": {
+      "name": "DGO4 identifier",
+      "reason": "Y (no cultural heritage object in KG)"
+    },
+    "P1207": {
+      "name": "NUKAT ID",
+      "reason": "Y (people not in KG)"
+    },
+    "P1216": {
+      "name": "National Heritage List for England number",
+      "reason": "Y (for archaeological sites)"
+    },
+    "P1245": {
+      "name": "OmegaWiki Defined Meaning",
+      "reason": "Y (OmegaWiki is a words dictionary)"
+    },
+    "P1248": {
+      "name": "KulturNav-ID",
+      "reason": "Y (museum ID)"
+    },
+    "P1260": {
+      "name": "Swedish Open Cultural Heritage URI",
+      "reason": "Y (doesn't seem to apply to geos)"
+    },
+    "P1261": {
+      "name": "Rundata",
+      "reason": "Y (no runestones in KG)"
+    },
+    "P1273": {
+      "name": "CANTIC ID",
+      "reason": "Y (library of catalonia, not places)"
+    },
+    "P1280": {
+      "name": "CONOR ID",
+      "reason": "Y (no people in KG; too few geos)"
+    },
+    "P1282": {
+      "name": "OSM tag or key",
+      "reason": "Y (general ID but too few geos)"
+    },
+    "P1305": {
+      "name": "CTBUH Skyscraper Center building ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P1315": {
+      "name": "NLA Trove ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P1329": {
+      "name": "phone number",
+      "reason": "Y (not useful for stats)"
+    },
+    "P1368": {
+      "name": "LNB ID",
+      "reason": "Y (no people in KG; too few geos)"
+    },
+    "P1369": {
+      "name": "Iranian National Heritage registration number",
+      "reason": "Y (heritage site ID)"
+    },
+    "P1371": {
+      "name": "ASI Monument ID",
+      "reason": "Y (no monuments in KG)"
+    },
+    "P1375": {
+      "name": "NSK ID",
+      "reason": "Y (no artistis, etc. in KG)"
+    },
+    "P1430": {
+      "name": "OpenPlaques subject ID",
+      "reason": "Y (no persons in KG)"
+    },
+    "P1438": {
+      "name": "Jewish Encyclopedia ID (Russian)",
+      "reason": "Y (no people in KG)"
+    },
+    "P1459": {
+      "name": "Cadw Building ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P1481": {
+      "name": "vici.org ID",
+      "reason": "Y (archaeological ID)"
+    },
+    "P1483": {
+      "name": "kulturnoe-nasledie.ru ID",
+      "reason": "Y (heritage ID)"
+    },
+    "P1545": {
+      "name": "series ordinal",
+      "reason": "Y (too abstract)"
+    },
+    "P1584": {
+      "name": "Pleiades ID",
+      "reason": "Y (database of ancient places)"
+    },
+    "P1586": {
+      "name": "Catalan object of cultural interest ID",
+      "reason": "Y (no cultural sites in KG)"
+    },
+    "P1587": {
+      "name": "Slovene Cultural Heritage Register ID",
+      "reason": "Y (we won't ingest cultural heritage datasets)"
+    },
+    "P1600": {
+      "name": "Inventari del Patrimoni Arquitect\\u00F2nic de Catalunya code",
+      "reason": "Y (architecture ID)"
+    },
+    "P1602": {
+      "name": "Art UK venue ID",
+      "reason": "Y (venues hosting art with few geos)"
+    },
+    "P1626": {
+      "name": "Thai cultural heritage ID",
+      "reason": "Y (skip heritage properties)"
+    },
+    "P1651": {
+      "name": "YouTube video ID",
+      "reason": "Y (not very relevant ID)"
+    },
+    "P1669": {
+      "name": "CONA ID",
+      "reason": "Y (no cultural object names)"
+    },
+    "P1670": {
+      "name": "Canadiana Authorities ID",
+      "reason": "Y (obsolete ID referring to people, etc.)"
+    },
+    "P1700": {
+      "name": "SIPA ID",
+      "reason": "Y (heritage sites ID)"
+    },
+    "P1702": {
+      "name": "DGPC ID",
+      "reason": "Y (heritage ID)"
+    },
+    "P1708": {
+      "name": "LfDS object ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P1711": {
+      "name": "British Museum person-institution",
+      "reason": "Y (no museums in KG)"
+    },
+    "P1732": {
+      "name": "Naturbase ID",
+      "reason": "Y (no natural/protected places in KG)"
+    },
+    "P1764": {
+      "name": "FOIH relict ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P1770": {
+      "name": "Romania LMI code",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P1814": {
+      "name": "name in kana",
+      "reason": "Y (not an ID)"
+    },
+    "P1838": {
+      "name": "PSS-archi ID",
+      "reason": "Y (no persons)"
+    },
+    "P1842": {
+      "name": "Global Anabaptist Mennonite Encyclopedia Online ID",
+      "reason": "Y (escoteric encylopedia)"
+    },
+    "P1866": {
+      "name": "Catholic Hierarchy diocese ID",
+      "reason": "Y (I don't think this would be relevant)"
+    },
+    "P1871": {
+      "name": "CERL Thesaurus ID",
+      "reason": "Y (no persons in KG)"
+    },
+    "P1886": {
+      "name": "Smithsonian volcano ID",
+      "reason": "Y (no volcanos in KG)"
+    },
+    "P1890": {
+      "name": "CCAB ID",
+      "reason": "Y (bibliographic ID)"
+    },
+    "P1942": {
+      "name": "McCune-Reischauer romanization",
+      "reason": "Y (not an ID)"
+    },
+    "P1949": {
+      "name": "CulturaItalia ID",
+      "reason": "Y (no museums in KG)"
+    },
+    "P1958": {
+      "name": "Trismegistos Geo ID",
+      "reason": "Y (ancient place ID)"
+    },
+    "P1968": {
+      "name": "Foursquare venue ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P2001": {
+      "name": "Revised Romanization",
+      "reason": "Y (not an ID)"
+    },
+    "P2002": {
+      "name": "Twitter username",
+      "reason": "Y (we don't expect data by this)"
+    },
+    "P2003": {
+      "name": "Instagram username",
+      "reason": "Y (not useful for statistics)"
+    },
+    "P2004": {
+      "name": "NALT ID",
+      "reason": "Y (a too general ID covering oxygen, motors)"
+    },
+    "P2025": {
+      "name": "Find A Grave cemetery ID",
+      "reason": "Y (no cemeteries in KG)"
+    },
+    "P213": {
+      "name": "ISNI",
+      "reason": "Y (probably not relevant)"
+    },
+    "P217": {
+      "name": "inventory number",
+      "reason": "Y (not very relevant ID)"
+    },
+    "P2186": {
+      "name": "Wiki Loves Monuments ID",
+      "reason": "Y (monument ID)"
+    },
+    "P2258": {
+      "name": "mobile country code",
+      "reason": "Y (not very relevant ID)"
+    },
+    "P2270": {
+      "name": "Emporis building complex ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P2333": {
+      "name": "Norwegian organisation number",
+      "reason": "Y (no organizations in KG)"
+    },
+    "P2382": {
+      "name": "Chemins de m\\u00E9moire ID",
+      "reason": "Y (no ossuaries in KG)"
+    },
+    "P239": {
+      "name": "ICAO airport code",
+      "reason": "Y (no airports in KG)"
+    },
+    "P2390": {
+      "name": "Ballotpedia ID",
+      "reason": "Y (too general an ID covering people, election, etc)"
+    },
+    "P2397": {
+      "name": "YouTube channel ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P2424": {
+      "name": "Berlin cultural heritage ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P2440": {
+      "name": "transliteration",
+      "reason": "Y (not an ID)"
+    },
+    "P245": {
+      "name": "ULAN ID",
+      "reason": "Y (unrelated union list of artist names)"
+    },
+    "P2468": {
+      "name": "Theatricalia theatre ID",
+      "reason": "Y (no theaters in KG)"
+    },
+    "P2473": {
+      "name": "IGPCV ID",
+      "reason": "Y (heritage ID)"
+    },
+    "P2488": {
+      "name": "page at Belarus Globe website",
+      "reason": "Y (website ID)"
+    },
+    "P2491": {
+      "name": "Radzima.org ID",
+      "reason": "Y (no landmarks/historic sites, too few geos)"
+    },
+    "P2494": {
+      "name": "Latvian cultural heritage register ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P2503": {
+      "name": "Historical Gazetteer (GOV) ID",
+      "reason": "Y (place ID for the GOV geneaology project)"
+    },
+    "P2520": {
+      "name": "UNESCO Biosphere Reserve url",
+      "reason": "Y (natural reserves, not in KG)"
+    },
+    "P2525": {
+      "name": "Ramsar Sites Information Service ID",
+      "reason": "Y (lakes/parks, not in KG)"
+    },
+    "P2526": {
+      "name": "National Historic Sites of Canada ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P2618": {
+      "name": "inHerit Place Number",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P2621": {
+      "name": "Site of Special Scientific Interest (England) ID",
+      "reason": "Y (reservoirs and lakes not in KG)"
+    },
+    "P2671": {
+      "name": "Google Knowledge Graph ID",
+      "reason": "Y ( :-)"
+    },
+    "P271": {
+      "name": "CiNii author ID (books)",
+      "reason": "Y (no author in KG)"
+    },
+    "P2845": {
+      "name": "RAN ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P2847": {
+      "name": "Google+ ID",
+      "reason": "Y (unrelated ID)"
+    },
+    "P2888": {
+      "name": "exact match",
+      "reason": "Y (not an ID)"
+    },
+    "P2900": {
+      "name": "fax number",
+      "reason": "Y (not very related ID)"
+    },
+    "P2938": {
+      "name": "Pleiades category identifier",
+      "reason": "Y (a general sounding id with very few geos, so skip)"
+    },
+    "P2948": {
+      "name": "Estonian cultural monument ID",
+      "reason": "Y (no monuments in KG)"
+    },
+    "P2950": {
+      "name": "Nomisma ID",
+      "reason": "Y (nomisma.org is an escoteric database)"
+    },
+    "P2951": {
+      "name": "Cultural heritage database in Austria ObjektID",
+      "reason": "Y (monument ID)"
+    },
+    "P3003": {
+      "name": "zanikleobce.cz abandoned objects ID",
+      "reason": "Y (we don't care about abandoned objects)"
+    },
+    "P3007": {
+      "name": "Cadw Monument ID",
+      "reason": "Y (no monuments in KG)"
+    },
+    "P3021": {
+      "name": "Iranica ID",
+      "reason": "Y (general ID with few geos)"
+    },
+    "P3038": {
+      "name": "IWM memorial ID",
+      "reason": "Y (no war memorials in KG)"
+    },
+    "P3059": {
+      "name": "Architectuurgids building ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P3065": {
+      "name": "RERO ID",
+      "reason": "Y (no persons in KG)"
+    },
+    "P3106": {
+      "name": "Guardian topic ID",
+      "reason": "Y (a too general ID)"
+    },
+    "P3108": {
+      "name": "Yelp ID",
+      "reason": "Y (not very useful commercial ID)"
+    },
+    "P3118": {
+      "name": "OpenDomesday settlement ID",
+      "reason": "Y (historical survey from 1086 AD)"
+    },
+    "P3134": {
+      "name": "TripAdvisor ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P3153": {
+      "name": "Crossref funder ID",
+      "reason": "Y (no orgs in KG)"
+    },
+    "P3170": {
+      "name": "Cultural Heritage Armenia ID",
+      "reason": "Y (we won't use cultural heritage data)"
+    },
+    "P3177": {
+      "name": "Patrimonio Web JCyL ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P3185": {
+      "name": "VK username",
+      "reason": "Y (university names, etc.)"
+    },
+    "P3198": {
+      "name": "JewishGen Locality ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P3218": {
+      "name": "Au\\u00F1amendi ID",
+      "reason": "Y (no persons in KG)"
+    },
+    "P3221": {
+      "name": "New York Times topic ID",
+      "reason": "Y (too general and ID covering people, buildings, etc)"
+    },
+    "P3225": {
+      "name": "Corporate Number (Japan)",
+      "reason": "Y (corporate number probably not useful)"
+    },
+    "P3227": {
+      "name": "Cultural Heritage Kosovo ID",
+      "reason": "Y (heritage ID)"
+    },
+    "P3238": {
+      "name": "trunk prefix",
+      "reason": "Y (not very useful ID)"
+    },
+    "P3241": {
+      "name": "Catholic Encyclopedia ID",
+      "reason": "Y (not useful)"
+    },
+    "P3267": {
+      "name": "Flickr user ID",
+      "reason": "Y (not very relevant ID)"
+    },
+    "P3280": {
+      "name": "BanQ author ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P3309": {
+      "name": "SummitPost mountain ID",
+      "reason": "Y (no mountains in KG)"
+    },
+    "P3318": {
+      "name": "Patrimonio Inmueble de Andaluc\\u00EDa ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P3324": {
+      "name": "petit-patrimoine.com ID",
+      "reason": "Y (no ancient sites)"
+    },
+    "P3348": {
+      "name": "National Library of Greece ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P3365": {
+      "name": "Treccani ID",
+      "reason": "Y (URL)"
+    },
+    "P3393": {
+      "name": "LittleSis organisation ID",
+      "reason": "Y (no govt orgs in KG)"
+    },
+    "P3396": {
+      "name": "French Catholic Church structure ID",
+      "reason": "Y (no church structures in KG)"
+    },
+    "P3407": {
+      "name": "Klosterdatenbank ID",
+      "reason": "Y (no chucrches, etc in KG)"
+    },
+    "P3412": {
+      "name": "Canadian Environmental Sustainability Indicators ID (Protected areas)",
+      "reason": "Y (no parks in KG)"
+    },
+    "P3418": {
+      "name": "Google Play Store app ID",
+      "reason": "Y (not relevant)"
+    },
+    "P3424": {
+      "name": "Polish cultural heritage register number",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P3425": {
+      "name": "Natura 2000 site ID",
+      "reason": "Y (an obscure ID with few geos)"
+    },
+    "P3449": {
+      "name": "NSW Heritage database ID",
+      "reason": "Y (no heritage sites)"
+    },
+    "P345": {
+      "name": "IMDb ID",
+      "reason": "Y (no movies)"
+    },
+    "P3479": {
+      "name": "Omni topic ID",
+      "reason": "Y (no people, bands etc in KG; too few geos)"
+    },
+    "P3481": {
+      "name": "Parks & Gardens UK Record ID",
+      "reason": "Y (no parks/gardens in KG)"
+    },
+    "P3503": {
+      "name": "LombardiaBeniCulturali building ID",
+      "reason": "Y (building ID)"
+    },
+    "P3509": {
+      "name": "Dagens Nyheter topic ID",
+      "reason": "Y (too general an ID covering people, buildings, etc.)"
+    },
+    "P3515": {
+      "name": "NPCA ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P3516": {
+      "name": "National Park Foundation ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P3518": {
+      "name": "Smithsonian trinomial",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P3553": {
+      "name": "Zhihu topic ID",
+      "reason": "Y (a not very relevant ID)"
+    },
+    "P3569": {
+      "name": "Cultureel Woordenboek ID",
+      "reason": "Y (a not very relevant ID)"
+    },
+    "P3580": {
+      "name": "SIPCA code",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P359": {
+      "name": "Rijksmonument ID",
+      "reason": "Y ( we don't care about monuments)"
+    },
+    "P3596": {
+      "name": "Danish ancient monument ID",
+      "reason": "Y (we don't care about monuments now)"
+    },
+    "P3608": {
+      "name": "EU VAT number",
+      "reason": "Y (not useful for stats)"
+    },
+    "P3609": {
+      "name": "Recreation.gov gateway ID",
+      "reason": "Y (not useful)"
+    },
+    "P3611": {
+      "name": "Borden Code",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P3613": {
+      "name": "Naturv\\u00E5rdsregistret ID",
+      "reason": "Y (no natural reserves in KG)"
+    },
+    "P3639": {
+      "name": "KEPN ID",
+      "reason": "Y (KEPN is a radio site)"
+    },
+    "P3642": {
+      "name": "ARCHON code",
+      "reason": "Y (no archival locations in KG)"
+    },
+    "P3710": {
+      "name": "Jewish Encyclopedia Daat ID",
+      "reason": "Y (not very related DB with few geos)"
+    },
+    "P3714": {
+      "name": "Recreation.gov point of interest ID",
+      "reason": "Y (no park/museum like recreation places)"
+    },
+    "P3728": {
+      "name": "New Zealand Heritage List number",
+      "reason": "Y (no heritage sites)"
+    },
+    "P3735": {
+      "name": "Yad Vashem Encyclopedia of the Ghettos ID",
+      "reason": "Y (escoteric encyclopedia ID)"
+    },
+    "P3749": {
+      "name": "Google Maps Customer ID",
+      "reason": "Y (not useful)"
+    },
+    "P3762": {
+      "name": "openMLOL author ID",
+      "reason": "Y (no authors in KG)"
+    },
+    "P3793": {
+      "name": "IPv6 routing prefix",
+      "reason": "Y (unrelated ID)"
+    },
+    "P380": {
+      "name": "M\\u00E9rim\\u00E9e ID",
+      "reason": "Y (monument ID)"
+    },
+    "P381": {
+      "name": "PCP reference number",
+      "reason": "Y (cultural property ID)"
+    },
+    "P3810": {
+      "name": "Parks.it ID",
+      "reason": "Y (no protected areas/parks in KG)"
+    },
+    "P3820": {
+      "name": "Flanders Arts Institute venue ID",
+      "reason": "Y (obscure unrelated ID)"
+    },
+    "P3824": {
+      "name": "VTJ-PRT building ID",
+      "reason": "Y (we don't have buildings)"
+    },
+    "P3827": {
+      "name": "JSTOR topic ID",
+      "reason": "Y (no books in KG)"
+    },
+    "P3836": {
+      "name": "Pinterest username",
+      "reason": "Y (not relevant)"
+    },
+    "P3847": {
+      "name": "Open Library subject ID",
+      "reason": "Y (a too general ID)"
+    },
+    "P3850": {
+      "name": "LombardiaBeniCulturali toponym ID",
+      "reason": "Y (cultural heritage database)"
+    },
+    "P3904": {
+      "name": "VIVC grape variety ID",
+      "reason": "Y (grape variety ID)"
+    },
+    "P3920": {
+      "name": "Canadian Coastguard Lighthouse ID",
+      "reason": "Y (no lighthouses in KG)"
+    },
+    "P3941": {
+      "name": "Israel Antiquities Authority ID",
+      "reason": "Y (too general an ID covering river, etc)"
+    },
+    "P395": {
+      "name": "licence plate code",
+      "reason": "Y (not useful for geo resolution)"
+    },
+    "P3964": {
+      "name": "BDCYL authority ID",
+      "reason": "Y (general ID covering author, place, but too few geos)"
+    },
+    "P3974": {
+      "name": "nature preserve in North Rhine-Westphalia ID",
+      "reason": "Y (nature preserve data doesn't seem useful)"
+    },
+    "P3984": {
+      "name": "subreddit",
+      "reason": "Y (not useful)"
+    },
+    "P4003": {
+      "name": "Facebook ID name/number",
+      "reason": "Y (unrelated to places)"
+    },
+    "P4009": {
+      "name": "RKY national built heritage environment ID",
+      "reason": "Y (heritage ID)"
+    },
+    "P4057": {
+      "name": "Irish Sites and Monuments Record ID",
+      "reason": "Y (no monument in KG)"
+    },
+    "P4059": {
+      "name": "Irish National Monument ID",
+      "reason": "Y (no monument in KG)"
+    },
+    "P4075": {
+      "name": "Czech Monument Catalogue Number",
+      "reason": "Y (monument ID)"
+    },
+    "P4081": {
+      "name": "BHL creator ID",
+      "reason": "Y (no author in KG)"
+    },
+    "P4088": {
+      "name": "Irish National Inventory of Architectural Heritage ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P409": {
+      "name": "Libraries Australia ID",
+      "reason": "Y (a too general ID covering people etc)"
+    },
+    "P4098": {
+      "name": "BVMC place id",
+      "reason": "Y (a general sounding id with very few geos, so skip)"
+    },
+    "P4102": {
+      "name": "Atlas of Hillforts ID",
+      "reason": "Y (no historic places in KG)"
+    },
+    "P4106": {
+      "name": "Finnish archaeological heritage ID",
+      "reason": "Y (skip archaeological ID)"
+    },
+    "P4115": {
+      "name": "INSPIRE ID",
+      "reason": "Y (too broad an ID covering house of prayers, etc)"
+    },
+    "P4117": {
+      "name": "National Record of the Historic Environment ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P4120": {
+      "name": "Ontario Heritage Act Register ID",
+      "reason": "Y (no heritage sites)"
+    },
+    "P4129": {
+      "name": "Cinema Treasures ID",
+      "reason": "Y (not very relevant ID)"
+    },
+    "P4141": {
+      "name": "Gatehouse Gazetteer place ID",
+      "reason": "Y (no castle sites in KG)"
+    },
+    "P4154": {
+      "name": "National Forest Foundation ID",
+      "reason": "Y (parks/forests, not in KG)"
+    },
+    "P4161": {
+      "name": "Michelin Voyages ID",
+      "reason": "Y (commercial website ID, too few geos)"
+    },
+    "P4170": {
+      "name": "America's National Parks ID",
+      "reason": "Y (no parks in KG)"
+    },
+    "P4171": {
+      "name": "World Heritage Tentative List ID",
+      "reason": "Y (heritage site ID)"
+    },
+    "P4173": {
+      "name": "Instagram location ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P4182": {
+      "name": "National Natural Landmarks site ID",
+      "reason": "Y (no natural landmarks in KG)"
+    },
+    "P4210": {
+      "name": "Bashkir encyclopedia (Bashkir version) ID",
+      "reason": "Y (a too general ID covering taxons etc)"
+    },
+    "P4211": {
+      "name": "Bashkir encyclopedia (Russian version) ID",
+      "reason": "Y (too general an ID covering people, taxon, etc.)"
+    },
+    "P4212": {
+      "name": "PACTOLS thesaurus ID",
+      "reason": "Y (archaeology ID)"
+    },
+    "P4219": {
+      "name": "Tyrolean Art Cadastre inventory ID",
+      "reason": "Y (no churches in KG)"
+    },
+    "P4244": {
+      "name": "Bavarian monument authority ID",
+      "reason": "Y (monuments not useful)"
+    },
+    "P4254": {
+      "name": "Banglapedia (Bengali version) ID",
+      "reason": "Y"
+    },
+    "P4255": {
+      "name": "Banglapedia (English version) ID",
+      "reason": "Y"
+    },
+    "P4264": {
+      "name": "LinkedIn company ID",
+      "reason": "Y (no companies in KG)"
+    },
+    "P4266": {
+      "name": "Bavarian geotope ID",
+      "reason": "Y (no geotopes in KG)"
+    },
+    "P4334": {
+      "name": "Heritage Conservation District of Ontario ID",
+      "reason": "Y (no heritage places in KG)"
+    },
+    "P4356": {
+      "name": "Megalithic Portal ID",
+      "reason": "Y (no ancient sites)"
+    },
+    "P4372": {
+      "name": "iPatrim\\u00F4nio ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P4509": {
+      "name": "National Monuments of Namibia Site Reference",
+      "reason": "Y (don't want monuments)"
+    },
+    "P4533": {
+      "name": "Czech street ID",
+      "reason": "Y (No streets in KG)"
+    },
+    "P454": {
+      "name": "Structurae structure ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P455": {
+      "name": "Emporis building ID",
+      "reason": "Y (no buildings)"
+    },
+    "P4619": {
+      "name": "National Library of Brazil ID",
+      "reason": "Y (no persons in KG)"
+    },
+    "P4658": {
+      "name": "Coflein ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P4672": {
+      "name": "EMLO location ID",
+      "reason": "Y (ELMO is a database of letters)"
+    },
+    "P4689": {
+      "name": "Environmental Register code (Estonia)",
+      "reason": "Y (no rivers, trees etc.)"
+    },
+    "P4702": {
+      "name": "Google Arts & Culture partner ID",
+      "reason": "Y (no museums in KG)"
+    },
+    "P4708": {
+      "name": "VOGRIPA ID",
+      "reason": "Y (no volcanos in KG)"
+    },
+    "P4725": {
+      "name": "C-SPAN organization ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P473": {
+      "name": "local dialing code",
+      "reason": "Y"
+    },
+    "P474": {
+      "name": "country calling code",
+      "reason": "Y (not useful for stats)"
+    },
+    "P477": {
+      "name": "Canadian Register of Historic Places ID",
+      "reason": "Y (historic places ID)"
+    },
+    "P4800": {
+      "name": "EUAP ID",
+      "reason": "Y (no parks / protected areas in KG)"
+    },
+    "P4801": {
+      "name": "LoC and MARC vocabularies ID",
+      "reason": "Y (not useful)"
+    },
+    "P4813": {
+      "name": "PARES ID",
+      "reason": "Y (general ID but too few entities)"
+    },
+    "P4820": {
+      "name": "TORA ID",
+      "reason": "Y (historic building ID)"
+    },
+    "P4848": {
+      "name": "Libraries.org ID",
+      "reason": "Y (no libraries in KG)"
+    },
+    "P486": {
+      "name": "MeSH descriptor ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P4868": {
+      "name": "Hispania Nostra Red List code",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P4903": {
+      "name": "New Georgia Encyclopedia ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P4977": {
+      "name": "IDA place ID",
+      "reason": "Y (no parks, protected areas in KG)"
+    },
+    "P4986": {
+      "name": "Routard.com place ID",
+      "reason": "Y (commercial website ID, too few geos)"
+    },
+    "P5002": {
+      "name": "Orthodox Encyclopedia ID",
+      "reason": "Y (too general an ID covering people, etc)"
+    },
+    "P5011": {
+      "name": "Prazdne Domy building ID",
+      "reason": "Y (no building in KG)"
+    },
+    "P5048": {
+      "name": "Church of Sweden ID",
+      "reason": "Y (church ID)"
+    },
+    "P508": {
+      "name": "BNCF Thesaurus ID",
+      "reason": "Y (obscure ID in library)"
+    },
+    "P5094": {
+      "name": "HPIP ID",
+      "reason": "Y (obscure portugese influence ID)"
+    },
+    "P5198": {
+      "name": "ASC Leiden Thesaurus ID",
+      "reason": "Y (too general and ID covering people, topics, etc)"
+    },
+    "P5200": {
+      "name": "eBird hotspot ID",
+      "reason": "Y (no parks, protected areas in KG)"
+    },
+    "P5208": {
+      "name": "BAG building ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P5247": {
+      "name": "Giant Bomb ID",
+      "reason": "Y (not very relevant to places)"
+    },
+    "P5250": {
+      "name": "IAB code",
+      "reason": "Y (too general and ID covering people, topics, etc)"
+    },
+    "P5266": {
+      "name": "Finnish national bibliography corporate name ID",
+      "reason": "Y (no orgs in KG)"
+    },
+    "P528": {
+      "name": "catalog code",
+      "reason": "Y (not useful for geo resolution)"
+    },
+    "P5310": {
+      "name": "Protected Buildings Register in Finland ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P5313": {
+      "name": "Protected Buildings Register in Finland Building ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P5334": {
+      "name": "Rom Galil settlement ID",
+      "reason": "Y (too obscure)"
+    },
+    "P5335": {
+      "name": "Or Movement settlement ID",
+      "reason": "Y (too esoteric an ID)"
+    },
+    "P5337": {
+      "name": "Google News topics ID",
+      "reason": "Y (general ID but too few geos)"
+    },
+    "P5357": {
+      "name": "The Encyclopedia of Science Fiction ID",
+      "reason": "Y (not very relevant ID)"
+    },
+    "P5381": {
+      "name": "EGROKN ID",
+      "reason": "Y (no monuments in KG)"
+    },
+    "P5383": {
+      "name": "archINFORM project ID",
+      "reason": "Y (architectural project ID)"
+    },
+    "P5391": {
+      "name": "Norwegian Polar Institute place name ID",
+      "reason": "Y (obsure institute id with few geos)"
+    },
+    "P5456": {
+      "name": "TasteAtlas ID",
+      "reason": "Y (a bit too esoteric)"
+    },
+    "P5556": {
+      "name": "KLEKs ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P5633": {
+      "name": "Amphi-Theatrum ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P5634": {
+      "name": "Theatrum ID",
+      "reason": "Y (no theaters in KG)"
+    },
+    "P5652": {
+      "name": "Carthalia ID",
+      "reason": "Y (no theaters in KG)"
+    },
+    "P5694": {
+      "name": "Moroccan cultural heritage ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P5698": {
+      "name": "Invasive Species Compendium Datasheet ID",
+      "reason": "Y (not specific to place, but taxons)"
+    },
+    "P5760": {
+      "name": "Petit Fut\\u00E9 site ID",
+      "reason": "Y (commercial website ID, too few geos)"
+    },
+    "P5782": {
+      "name": "DBUnico MIBACT ID",
+      "reason": "Y (no buildings in KG)"
+    },
+    "P5785": {
+      "name": "EU Research participant ID",
+      "reason": "Y (ID focussed on orgs, not in KG)"
+    },
+    "P5827": {
+      "name": "National Trust for Historic Preservation ID",
+      "reason": "Y (no parks, cemeteries in KG)"
+    },
+    "P5887": {
+      "name": "Arkivportalen agent ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P5918": {
+      "name": "Sprockhoff Number",
+      "reason": "Y (no megalithic installations in KG)"
+    },
+    "P5957": {
+      "name": "ID of Inventory of the Archaeological and Paleontological Heritage of Catalonia",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P6006": {
+      "name": "Museum Universe Data File ID",
+      "reason": "Y (no museumsin KG)"
+    },
+    "P6010": {
+      "name": "Encyclopedia of Alabama ID",
+      "reason": "Y (too broad an ID covering people, monuments, etc.)"
+    },
+    "P6012": {
+      "name": "California Office of Historic Preservation ID",
+      "reason": "Y (no historic things in KG)"
+    },
+    "P6016": {
+      "name": "Tennessee Encyclopedia ID",
+      "reason": "Y (too general an ID covering people, etc)"
+    },
+    "P6081": {
+      "name": "RIA Novosti reference",
+      "reason": "Y (db on events and people)"
+    },
+    "P6102": {
+      "name": "Schleswig-Holstein object ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P6144": {
+      "name": "ortsnamen.ch ID",
+      "reason": "Y (no toponym object in KG)"
+    },
+    "P6181": {
+      "name": "Disney A to Z ID",
+      "reason": "Y (lol, no)"
+    },
+    "P6262": {
+      "name": "Fandom article ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P6277": {
+      "name": "Objectif Gard topic ID",
+      "reason": "Y (not useful for Id)"
+    },
+    "P6284": {
+      "name": "NCpedia ID",
+      "reason": "Y (a too general ID)"
+    },
+    "P6293": {
+      "name": "YSA ID",
+      "reason": "Y (too general with too few geos)"
+    },
+    "P630": {
+      "name": "Paris city digital code",
+      "reason": "Y (no streets in KG)"
+    },
+    "P6303": {
+      "name": "Swedish Anbytarforum",
+      "reason": "Y (geneaology ID)"
+    },
+    "P632": {
+      "name": "cultural properties of Belarus reference number",
+      "reason": "Y (no cultural sites in KG)"
+    },
+    "P633": {
+      "name": "Quebec cultural heritage directory ID",
+      "reason": "Y (no heritage places in KG)"
+    },
+    "P6363": {
+      "name": "WordLift URL",
+      "reason": "Y (a general sounding id with very few geos, so skip)"
+    },
+    "P6366": {
+      "name": "Microsoft Academic ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P6375": {
+      "name": "street address",
+      "reason": "Y (we aren't interested in places with street addresses)"
+    },
+    "P6404": {
+      "name": "Treccani's Dizionario di Storia ID",
+      "reason": "Y (not useful)"
+    },
+    "P6413": {
+      "name": "JORFSearch organization ID",
+      "reason": "Y (ID focussed on orgs, not in KG)"
+    },
+    "P646": {
+      "name": "Freebase ID",
+      "reason": "Y"
+    },
+    "P648": {
+      "name": "Open Library ID",
+      "reason": "Y (a general sounding id with very few geos, so skip)"
+    },
+    "P6482": {
+      "name": "Image Archive, Herder Institute",
+      "reason": "Y (image archive ID)"
+    },
+    "P6520": {
+      "name": "Lokalhistoriewiki.no ID",
+      "reason": "Y (URL)"
+    },
+    "P6539": {
+      "name": "Cat\\u00E1logo de Patrimonio Cultural de Castilla-La Mancha ID",
+      "reason": "Y (no monuments in KG)"
+    },
+    "P6560": {
+      "name": "Saxony-Anhalt protected area ID",
+      "reason": "Y (protected area ID)"
+    },
+    "P6567": {
+      "name": "Florida Historical Marker List ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P6573": {
+      "name": "Klexikon article ID",
+      "reason": "Y (article ID)"
+    },
+    "P6618": {
+      "name": "Federal-State Cooperative System ID",
+      "reason": "Y (a general sounding id with very few geos, so skip)"
+    },
+    "P6698": {
+      "name": "Japan Search name ID",
+      "reason": "Y (search portal Id)"
+    },
+    "P6700": {
+      "name": "Saxony protected area ID",
+      "reason": "Y (skip protected areas)"
+    },
+    "P6703": {
+      "name": "Shanghai Library place ID",
+      "reason": "Y (general ID but too few geos)"
+    },
+    "P6706": {
+      "name": "De Agostini ID",
+      "reason": "Y (no people in KG)"
+    },
+    "P6713": {
+      "name": "Australian War Memorial ID",
+      "reason": "Y (no war memorials in KG)"
+    },
+    "P672": {
+      "name": "MeSH code",
+      "reason": "Y (general not-place-related ID)"
+    },
+    "P6723": {
+      "name": "BlackPast.org ID",
+      "reason": "Y (a too general ID)"
+    },
+    "P6744": {
+      "name": "FragDenStaat public body ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P6747": {
+      "name": "Recreation.gov campground ID",
+      "reason": "Y (no campgrounds in KG)"
+    },
+    "P6751": {
+      "name": "Heritage Gazetteer of Libya ID",
+      "reason": "Y (no heritage sites in KG)"
+    },
+    "P6773": {
+      "name": "HAL structure ID",
+      "reason": "Y (no research institutions)"
+    },
+    "P6782": {
+      "name": "ROR ID",
+      "reason": "Y (not a place ID)"
+    },
+    "P6788": {
+      "name": "Messes.info Catholic parish ID",
+      "reason": "Y (no churches in KG)"
+    },
+    "P6842": {
+      "name": "Campendium ID",
+      "reason": "Y (no recreational areas/campgrounds in KG)"
+    },
+    "P6849": {
+      "name": "DR topic ID",
+      "reason": "Y (escoteric)"
+    },
+    "P6900": {
+      "name": "NicoNicoPedia ID",
+      "reason": "Y (no artistis, etc. in KG)"
+    },
+    "P6916": {
+      "name": "Heritage Gazetteer of Cyprus",
+      "reason": "Y (heritage ID)"
+    },
+    "P7006": {
+      "name": "BIC of the Canary Islands ID",
+      "reason": "Y (no cultural sites in KG)"
+    },
+    "P7012": {
+      "name": "World Encyclopedia of Puppetry Arts ID",
+      "reason": "Y (not very relevant to places)"
+    },
+    "P7068": {
+      "name": "Gotlands museum",
+      "reason": "Y (no museums in KG)"
+    },
+    "P709": {
+      "name": "Historic Scotland ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P7102": {
+      "name": "Grand Canyon Trust ID",
+      "reason": "Y (no trains and campgrounds in KG)"
+    },
+    "P7127": {
+      "name": "AllTrails trail ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P7129": {
+      "name": "PEPC park ID",
+      "reason": "Y (not useful for stats)"
+    },
+    "P7135": {
+      "name": "Rijksmonument complex ID",
+      "reason": "Y (no monument in KG)"
+    },
+    "P7140": {
+      "name": "M\\u00FCnchen Wiki article ID",
+      "reason": "Y (too general an ID)"
+    },
+    "P7149": {
+      "name": "OhRanger.com ID",
+      "reason": "Y (no parks / trails in KG)"
+    },
+    "P7157": {
+      "name": "The Top Tens ID",
+      "reason": "Y (not very related ID)"
+    },
+    "P718": {
+      "name": "Canmore ID",
+      "reason": "Y (no monuments in KG)"
+    },
+    "P7181": {
+      "name": "PLIA ID",
+      "reason": "Y (no campgrounds/recreational areas in KG)"
+    },
+    "P7197": {
+      "name": "OpenWeatherMap city ID",
+      "reason": "Y (general ID but too few geos)"
+    },
+    "P722": {
+      "name": "UIC station code",
+      "reason": "Y (we don't have raliway stations)"
+    },
+    "P7225": {
+      "name": "BEACON ID",
+      "reason": "Y (no beaches in KG)"
+    },
+    "P7304": {
+      "name": "Highland Historic Environment Record ID",
+      "reason": "Y (no heritage features in KG)"
+    },
+    "P7308": {
+      "name": "National Wildlife Refuge Trails ID",
+      "reason": "Y (no trails in KG)"
+    },
+    "P7314": {
+      "name": "TDV \\u0130slam Ansiklopedisi ID",
+      "reason": "Y (too general an ID covering people, buildings, etc.)"
+    },
+    "P7352": {
+      "name": "GENUKI ID",
+      "reason": "Y (geneaology database ID)"
+    },
+    "P758": {
+      "name": "Kulturminne ID",
+      "reason": "Y (no heritage places in KG)"
+    },
+    "P759": {
+      "name": "Alberta Register of Historic Places ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P7607": {
+      "name": "WikiTree category or space",
+      "reason": "Y (Wikitree is for family trees)"
+    },
+    "P7614": {
+      "name": "Dictionary of Wisconsin History ID",
+      "reason": "Y (no people, moument, etc.)"
+    },
+    "P7618": {
+      "name": "Virginia Landmarks Register ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P762": {
+      "name": "Czech cultural heritage ID",
+      "reason": "Y (heritage ID)"
+    },
+    "P7680": {
+      "name": "Colorado Encyclopedia ID",
+      "reason": "Y (no people, buildings etc in KG; too few geos)"
+    },
+    "P7685": {
+      "name": "CALS Encyclopedia of Arkansas ID",
+      "reason": "Y (too broad an ID covering people, highways, etc.)"
+    },
+    "P7687": {
+      "name": "Kansaspedia ID",
+      "reason": "Y (a too general ID)"
+    },
+    "P7688": {
+      "name": "Mississippi Encyclopedia ID",
+      "reason": "Y (no people, museums in KG; too few geos)"
+    },
+    "P7692": {
+      "name": "Utah History Encyclopedia ID",
+      "reason": "Y (no historic sites in KG)"
+    },
+    "P7693": {
+      "name": "WyoHistory.org Encyclopedia ID",
+      "reason": "Y (obscure ID with few geos)"
+    },
+    "P7695": {
+      "name": "e-WV: The West Virginia Encyclopedia ID",
+      "reason": "Y (no people, buildings etc in KG; too few geos)"
+    },
+    "P7697": {
+      "name": "Maine: An Encyclopedia ID",
+      "reason": "Y (general ID but too few geos)"
+    },
+    "P7723": {
+      "name": "The Encyclopedia of Oklahoma History and Culture ID",
+      "reason": "Y (no cultural things in KG)"
+    },
+    "P7772": {
+      "name": "Atlas Obscura identifier",
+      "reason": "Y (too specific places like monument, building, etc.)"
+    },
+    "P779": {
+      "name": "Church of Sweden Pastoratskod",
+      "reason": "Y (we probably won't use church of Sweden data)"
+    },
+    "P7818": {
+      "name": "French Vikidia ID",
+      "reason": "Y (Vikidia is an encyclopedia)"
+    },
+    "P7822": {
+      "name": "Italian Vikidia ID",
+      "reason": "Y (too general an ID covering things, languages, etc)"
+    },
+    "P7827": {
+      "name": "Spanish Vikidia ID",
+      "reason": "Y (vikida is an encyclopedia)"
+    },
+    "P7829": {
+      "name": "English Vikidia ID",
+      "reason": "Y (too general and ID covering people, topics, etc)"
+    },
+    "P7832": {
+      "name": "Basque Vikidia ID",
+      "reason": "Y (seems like an esoteric ID)"
+    },
+    "P7846": {
+      "name": "Beta ma\\u1E63\\u0101\\u1E25\\u01DDft ID",
+      "reason": "Y (no people/historic sites in KG)"
+    },
+    "P7870": {
+      "name": "Analysis & Policy Observatory term ID",
+      "reason": "Y (too general an ID covering people, etc)"
+    },
+    "P7901": {
+      "name": "Encyclopedia of Chicago ID",
+      "reason": "Y (general ID but too few entities)"
+    },
+    "P791": {
+      "name": "International Standard Identifier for Libraries",
+      "reason": "Y (no libraries in KG)"
+    },
+    "P7958": {
+      "name": "Chicago Landmarks ID",
+      "reason": "Y (no protected property in KG)"
+    },
+    "P7982": {
+      "name": "Hrvatska enciklopedija ID",
+      "reason": "Y (too general an ID)"
+    },
+    "P808": {
+      "name": "Bien de Inter\\u00E9s Cultural (BIC) code",
+      "reason": "Y (we don't expect data by this)"
+    },
+    "P886": {
+      "name": "Lexicon istoric retic ID",
+      "reason": "Y (no rivers, parks in KG)"
+    },
+    "P933": {
+      "name": "heritagefoundation.ca ID",
+      "reason": "Y (skip heritage sites)"
+    },
+    "P980": {
+      "name": "code for weekend and holiday homes (Sweden)",
+      "reason": "Y (no homes in KG)"
+    },
+    "P998": {
+      "name": "DMOZ ID",
+      "reason": "Y (not useful for geo resolution)"
+    }
+  },
+  "stat_properties": {
+    "P1082": {
+      "dc_name": "Count_Person",
+      "extract_all_dates": true,
+      "name": "population"
+    },
+    "P1198": {
+      "dc_name": "UnemploymentRate_Person",
+      "extract_all_dates": true,
+      "name": "unemployment rate"
+    },
+    "P2046": {
+      "dc_name": "area",
+      "extract_all_dates": true,
+      "name": "area"
+    },
+    "P2131": {
+      "dc_name": "Amount_EconomicActivity_GrossDomesticProduction_Nominal",
+      "extract_all_dates": true,
+      "name": "nominal GDP"
+    },
+    "P2132": {
+      "dc_name": "Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita",
+      "extract_all_dates": true,
+      "name": "nominal GDP per capita"
+    },
+    "P2250": {
+      "dc_name": "LifeExpectancy_Person",
+      "extract_all_dates": true,
+      "name": "life expectancy"
+    }
+  }
+}
