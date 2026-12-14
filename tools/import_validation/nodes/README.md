@@ -19,21 +19,101 @@ The goal is **one validation framework for both DCP and Base DC**: the same
 rules, config format and report wherever an import is processed. The existing
 validators check *artifacts* produced after the fact. The checks that genmcf's
 lint does today need to look at the data itself, node by node, while it is
-being processed. This package adds that: a **node-level engine** next to the
-existing validators.
+being processed. This package adds that: a **node-level engine**, configured
+with a small **JSON rule language**, next to the existing validators.
 
-## The node engine next to the existing validators
+## Rules in JSON
 
-| | Existing validators (`runner.py`, `validator.py`) | Node engine (`nodes/`) |
-|---|---|---|
-| Input | Artifacts: StatVar summary (`stats`), lint report (`lint`), differ output (`differ`, `differ_summary`) | Lists of `Node`s |
-| When | Once, after the import ran | Batch by batch, while the caller processes the data, in any number of processes |
-| Rule config | `rule_id`, `validator`, `params`, `scope` | Same shape: `rule_id`, `validator`, `params`, plus `severity` |
-| Validators | `MAX_DATE_LATEST`, `DELETED_RECORDS_PERCENT`, `SQL_VALIDATOR`, ... | `PROPERTY_CHECK`, `REFERENCE_EXISTS` |
-| Dispatch | `ValidationRunner.validation_dispatch` | `rules.RULE_TYPES` |
-| Result | One pass/fail per rule | Per rule: status, severity, counts, samples with file/row/column |
+A rule says: **when** a node matches, it must have the **required**
+properties, and each must pass its checks.
 
-The existing runner, validators and CLI are unchanged.
+```json
+{
+  "id": "dc.obs.value",
+  "description": "Every observation has one numeric value.",
+  "severity": "ERROR",
+  "when": {"typeOf": "StatVarObservation"},
+  "require": {"value": ["present", "single_value", "number"]}
+}
+```
+
+reads as: *when `typeOf` is `StatVarObservation`, `value` must be present,
+have a single value, and parse as a number.*
+
+### Grammar
+
+```
+rule file := {"schema_version": "1.0", "rules": [rule, ...]}
+
+rule      := {
+               "id":          string,            unique; reported with results
+               "description": string,            optional
+               "severity":    "ERROR" | "WARNING",  default "ERROR"
+               "when":        selector,          optional; {} = every node
+               "require":     {property: checks, ...},
+               "enabled":     boolean            optional; default true
+             }
+
+selector  := {property: value | [value, ...], ...}
+             A node matches if, for every key, it has one of the values.
+             Keys are ANDed, list items ORed. "typeOf" matches the node's types.
+
+checks    := check | [check, ...]                ANDed, in order
+check     := "present" | "single_value" | "number" | "iso_date"
+           | "reference" | "url" | "ref_exists"
+           | {"one_of": [value, ...]} | {"regex": pattern}
+```
+
+`require` can also name `typeOf`, e.g. `"require": {"typeOf": ["present"]}`.
+
+### Checks
+
+| Check | Passes when |
+|---|---|
+| `present` | The property has a non-empty value |
+| `single_value` | The property has at most one value |
+| `number` | Every value is a finite number (`42`, `-1.5e3`) |
+| `iso_date` | Every value is `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, optionally with a time |
+| `reference` | Every value is a reference to a node (a DCID), not a literal |
+| `url` | Every value is an `http(s)://` URL |
+| `{"one_of": [...]}` | Every value is one of the listed values |
+| `{"regex": "..."}` | Every value fully matches the pattern |
+| `ref_exists` | Every referenced DCID exists: defined in the same run, or found by a `ReferenceResolver` at finalize. The prototype has no Mixer resolver yet (TODO), so external references are `NOT_VERIFIED` |
+
+Only `present` fails on an absent property; the other checks pass when there
+is no value, so optional properties are written without `present`, e.g.
+`"unit": ["single_value", "reference"]`.
+
+### How a rule is enforced
+
+- Each selected node is checked once per required property. That's what a
+  rule's `checked` counts.
+- A property's checks run in order and the **first failure** is the
+  violation. A missing value is reported as `missing value`, not also as
+  not a number.
+- Each violation has a sample with its location (file, row, column) and a
+  message, e.g. `observationDate '2020/13' is not an ISO-8601 date`.
+- An `ERROR` rule with any violation **fails** the import. A `WARNING`
+  rule is only reported.
+
+### The default rules
+
+[`default_rules.json`](default_rules.json) has 11 rules for Data Commons
+nodes:
+
+| Rule | When | Requires | Severity |
+|---|---|---|---|
+| `dc.node.type` | every node | `typeOf`: present | ERROR |
+| `dc.obs.variable_measured` | `StatVarObservation` | `variableMeasured`: present, single_value, reference | ERROR |
+| `dc.obs.observation_about` | `StatVarObservation` | `observationAbout`: present, single_value, reference | ERROR |
+| `dc.obs.observation_date` | `StatVarObservation` | `observationDate`: present, single_value, iso_date | ERROR |
+| `dc.obs.value` | `StatVarObservation` | `value`: present, single_value, number | ERROR |
+| `dc.obs.optional_properties` | `StatVarObservation` | if given: `unit` and `measurementMethod` single references, `scalingFactor` a single number, `observationPeriod` a single `P<n>Y/M/W/D` | ERROR |
+| `dc.sv.population_type` | `StatisticalVariable` | `populationType`: present, single_value, reference | ERROR |
+| `dc.sv.measured_property` | `StatisticalVariable` | `measuredProperty`: present, single_value, reference | ERROR |
+| `dc.sv.stat_type` | `StatisticalVariable` | `statType`: present, single_value, one_of the known stat types | ERROR |
+| `dc.sv.constraint_properties` | `StatisticalVariable` | `constraintProperties`: present (advisory: unconstrained variables such as `Count_Person` have none) | WARNING |
+| `dc.provenance.source` | `Provenance` | `source`: present, single_value, reference; `url`, if given: single_value, url | ERROR |
 
 ## The node model
 
@@ -71,7 +151,7 @@ turns each observation CSV row into a `StatVarObservation` node
 
 ```mermaid
 flowchart LR
-  C["Catalog JSON"] -->|compile once| E["NodeEngine"]
+  C["Rules JSON"] -->|compile once| E["NodeEngine"]
   subgraph W1["Worker 1"]
     N1["list[Node]"] -->|evaluate| P1["BatchResult"]
     N2["list[Node]"] -->|evaluate| P2["BatchResult"]
@@ -84,88 +164,37 @@ flowchart LR
 ```
 
 ```python
-from import_validation.nodes import NodeEngine, merge_results
+from import_validation.nodes import DEFAULT_RULES_PATH, NodeEngine, merge_results
 
-engine = NodeEngine.from_file("catalog.json")  # compile: ConfigError on bad config
-result = engine.evaluate(nodes)                # nodes: list[Node], validated together
-merged = merge_results(*results)               # across batches, files and workers
-report = engine.finalize(merged)               # once, at the end
-report.passed                                  # False if any ERROR rule didn't pass
-report.to_json()                               # validation_output.json
+engine = NodeEngine.from_json(DEFAULT_RULES_PATH)  # a path or a parsed dict; ConfigError on bad rules
+result = engine.evaluate(nodes)                    # nodes: list[Node], validated together
+merged = merge_results(*results)                   # across batches, files and workers
+report = engine.finalize(merged)                   # once, at the end
+report.passed                                      # False if any ERROR rule didn't pass
+report.to_json()                                   # validation_output.json
 ```
 
-1. **Compile.** `NodeEngine(...)` checks every rule's params and fails with a
-   `ConfigError` before any data is read. The engine is picklable, so it can
-   be compiled once and sent to workers.
+1. **Compile.** `NodeEngine.from_json(...)` parses every rule and check and
+   fails with a `ConfigError` (unknown check, bad regex, ...) before any
+   data is read. The engine is picklable, so it can be compiled once and
+   sent to workers.
 2. **Evaluate.** `engine.evaluate(nodes)` takes a `list[Node]` and returns a
-   `BatchResult`: one `RulePartial` per rule, holding `checked`,
-   `violations` and up to 20 samples with their location. It is pure (no
-   I/O) and never raises on bad data: it counts it.
+   `BatchResult`: per rule, `checked`, `violations` and up to 20 samples. It
+   is pure (no I/O) and never raises on bad data: it counts it.
 3. **Merge.** `merge_results(...)` combines any number of batch results.
    Samples are kept sorted by location and capped, so the merged result is
    the same however the nodes were split into batches. A caller that reads
    one file in parts, each numbering its rows from the start of the part,
    shifts each part's result with `BatchResult.shift_rows(file, offset)`
    before merging.
-4. **Finalize.** `engine.finalize(merged)` returns a `ValidationReport` with
-   one `RuleResult` per rule. This is where lookups would happen (see
-   `REFERENCE_EXISTS`).
-
-An import fails if any `ERROR` rule is not `PASSED`. `WARNING` rules are
-reported but never block.
-
-## Rule types
-
-### PROPERTY_CHECK
-
-Selects nodes with `when` and applies one `check` to `properties`.
-
-- `when`: `{property: value or [values]}`, ANDed across keys; `typeOf`
-  matches the node's types. `{}` selects every node.
-- `check`:
-  - `present`: the node has a non-empty value for each property;
-  - `iso_date`: every value is `YYYY`, `YYYY-MM` or `YYYY-MM-DD` (optionally
-    with a time);
-  - `number`: every value is a finite number.
-
-```json
-{
-  "rule_id": "dc.obs.date_format",
-  "validator": "PROPERTY_CHECK",
-  "severity": "ERROR",
-  "params": {
-    "when": {"typeOf": "StatVarObservation"},
-    "properties": ["observationDate"],
-    "check": "iso_date"
-  }
-}
-```
-
-### REFERENCE_EXISTS
-
-Checks that the DCIDs referenced by `properties` exist. Each batch records
-the DCIDs it defines and the ones it references; at finalize, references to
-nodes defined in the same run pass. The rest need a `ReferenceResolver`. The
-prototype has no Mixer resolver yet (TODO), so without one the rule reports
-`NOT_VERIFIED`, which blocks if the rule is an `ERROR`.
-
-```json
-{
-  "rule_id": "dc.ref.exists",
-  "validator": "REFERENCE_EXISTS",
-  "params": {"properties": ["variableMeasured", "unit", "measurementMethod"]}
-}
-```
-
-### Example catalog
-
-[`example_catalog.json`](example_catalog.json) has three rules for
-observations: required properties (`variableMeasured`, `observationAbout`,
-`observationDate`, `value`), ISO-8601 dates and numeric values.
+4. **Finalize.** `engine.finalize(merged, resolver=None)` returns a
+   `ValidationReport` with one result per rule. `ref_exists` lookups would
+   happen here, once, in the main process.
 
 ## Sample report
 
-For five observations with a missing date, a bad date and a non-numeric value
+For observations with a missing date, a bad date and a non-numeric value, and
+a StatVar without a `measuredProperty`
 ([`testdata/expected_report.json`](testdata/expected_report.json),
 abridged):
 
@@ -175,23 +204,47 @@ abridged):
   "passed": false,
   "results": [
     {
-      "rule_id": "dc.obs.date_format",
-      "validator": "PROPERTY_CHECK",
+      "rule_id": "dc.obs.observation_date",
+      "description": "Every observation has one ISO-8601 date: YYYY, YYYY-MM or YYYY-MM-DD.",
       "severity": "ERROR",
       "status": "FAILED",
-      "checked": 4,
+      "checked": 5,
+      "violations": 2,
+      "message": "",
+      "samples": [
+        {"location": {"file": "data.csv", "row": 3, "column": "observationDate"},
+         "message": "missing observationDate"},
+        {"location": {"file": "data.csv", "row": 4, "column": "observationDate"},
+         "message": "observationDate '2020/13' is not an ISO-8601 date"}
+      ]
+    },
+    {
+      "rule_id": "dc.sv.measured_property",
+      "description": "Every statistical variable has one measured property.",
+      "severity": "ERROR",
+      "status": "FAILED",
+      "checked": 1,
       "violations": 1,
       "message": "",
       "samples": [
-        {
-          "location": {"file": "data.csv", "row": 4, "column": "observationDate"},
-          "message": "observationDate '2020/13' is not an ISO-8601 date"
-        }
+        {"location": {"file": "schema.mcf", "row": null, "column": null},
+         "message": "missing measuredProperty"}
       ]
     }
   ]
 }
 ```
+
+## The node engine next to the existing validators
+
+| | Existing validators (`runner.py`, `validator.py`) | Node engine (`nodes/`) |
+|---|---|---|
+| Input | Artifacts: StatVar summary (`stats`), lint report (`lint`), differ output (`differ`, `differ_summary`) | Lists of `Node`s |
+| When | Once, after the import ran | Batch by batch, while the caller processes the data, in any number of processes |
+| Config | `rule_id`, `validator`, `params`, `scope` | `id`, `when`, `require`, `severity` |
+| Result | One pass/fail per rule | Per rule: status, severity, counts, samples with file/row/column |
+
+The existing runner, validators and CLI are unchanged.
 
 ## Packaging
 
@@ -213,11 +266,10 @@ python3 -m unittest discover -s tools/import_validation -t tools -p "*_test.py"
 
 ## Out of scope for this prototype
 
-- Rebuilding the existing summary and differ validators on the engine (the
-  "artifact" rule types), and running them from the same catalog.
+- Rebuilding the existing summary and differ validators on the engine, and
+  running them from the same rule file.
 - Schema conformance (`domainIncludes` / `rangeIncludes`).
-- Mixer lookups for `REFERENCE_EXISTS`: only the `ReferenceResolver` hook is
-  there.
+- Mixer lookups for `ref_exists`: only the `ReferenceResolver` hook is there.
 - Cross-node checks such as StatVar series, and the StatVar summary.
 - Moving the existing modules into the package and a `python -m` CLI.
 
@@ -225,8 +277,9 @@ python3 -m unittest discover -s tools/import_validation -t tools -p "*_test.py"
 
 | File | What |
 |---|---|
+| `config.py` | The rule file format: `RuleConfig`, `Severity`, `load_rules`, `ConfigError` |
+| `rules.py` | The checks, and `Rule`: a compiled rule that evaluates and finalizes |
 | `model.py` | `Node`, `Value`, `ValueKind`, `SourceLocation` |
-| `config.py` | `RuleConfig`, `Severity`, catalog loading, `ConfigError` |
-| `rules.py` | `PROPERTY_CHECK`, `REFERENCE_EXISTS`, `RULE_TYPES` |
 | `results.py` | `RulePartial`, `BatchResult`, `merge_results`, `RuleResult`, `ValidationReport` |
 | `engine.py` | `NodeEngine` |
+| `default_rules.json` | The 11 default rules |

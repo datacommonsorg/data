@@ -20,8 +20,8 @@ a `ValidationReport`.
 
 Merging is order-independent: samples are kept sorted by location and capped,
 so the merged result doesn't depend on how the nodes were split into batches.
-Partials are small (counts plus at most MAX_SAMPLES samples, plus a set of
-DCIDs for REFERENCE_EXISTS) and picklable, so they can cross processes.
+Partials are small (counts plus at most MAX_SAMPLES samples, plus sets of
+DCIDs for `ref_exists` checks) and picklable, so they can cross processes.
 """
 
 from dataclasses import dataclass
@@ -80,18 +80,28 @@ def _first_samples(samples: list[Sample]) -> list[Sample]:
 class RulePartial:
     """A rule's result over some of the nodes, before finalize.
 
-    `checked` counts what the rule applied to (e.g. node and property pairs),
-    `violations` how many of them failed.
+    `checked` counts the (node, property) pairs the rule applied to, and
+    `violations` how many of them failed a check.
+
+    Rules with a `ref_exists` check also record the DCIDs they saw
+    referenced (each with its first sample, reported if the DCID turns out
+    not to exist) and the DCIDs the nodes define. These grow with the number
+    of distinct DCIDs, not with the number of nodes.
     """
     checked: int = 0
     violations: int = 0
     samples: list[Sample] = field(default_factory=list)
+    referenced: dict[str, Sample] = field(default_factory=dict)
+    defined: set[str] = field(default_factory=set)
 
     def add_violation(self, sample: Sample) -> None:
         self.violations += 1
         self.samples.append(sample)
         if len(self.samples) > 2 * MAX_SAMPLES:  # Keep memory bounded.
             self.samples = _first_samples(self.samples)
+
+    def add_reference(self, dcid: str, sample: Sample) -> None:
+        _keep_first(self.referenced, dcid, sample)
 
     def first_samples(self) -> list[Sample]:
         """Returns the samples to report: the first MAX_SAMPLES by location."""
@@ -101,45 +111,22 @@ class RulePartial:
         """Returns a copy with the rows of `file` moved down by `offset`."""
         return replace(
             self,
-            samples=[_shift_sample(s, file, offset) for s in self.samples])
+            samples=[_shift_sample(s, file, offset) for s in self.samples],
+            referenced={
+                dcid: _shift_sample(s, file, offset)
+                for dcid, s in self.referenced.items()
+            })
 
     def merge(self, other: "RulePartial") -> "RulePartial":
         """Returns the partial over the nodes of both `self` and `other`."""
-        return RulePartial(checked=self.checked + other.checked,
-                           violations=self.violations + other.violations,
-                           samples=_first_samples(self.samples + other.samples))
-
-
-@dataclass
-class ReferencePartial(RulePartial):
-    """A REFERENCE_EXISTS partial: the DCIDs referenced and defined so far.
-
-    `referenced` maps each referenced DCID to its first sample, which is
-    reported if the DCID turns out not to exist. Its size grows with the
-    number of distinct references, not with the number of nodes.
-    """
-    referenced: dict[str, Sample] = field(default_factory=dict)
-    defined: set[str] = field(default_factory=set)
-
-    def add_reference(self, dcid: str, sample: Sample) -> None:
-        self.checked += 1
-        _keep_first(self.referenced, dcid, sample)
-
-    def shift_rows(self, file: str, offset: int) -> "ReferencePartial":
-        return replace(super().shift_rows(file, offset),
-                       referenced={
-                           dcid: _shift_sample(s, file, offset)
-                           for dcid, s in self.referenced.items()
-                       })
-
-    def merge(self, other: RulePartial) -> "ReferencePartial":
-        assert isinstance(other, ReferencePartial)
         referenced = dict(self.referenced)
         for dcid, sample in other.referenced.items():
             _keep_first(referenced, dcid, sample)
-        return ReferencePartial(checked=self.checked + other.checked,
-                                referenced=referenced,
-                                defined=self.defined | other.defined)
+        return RulePartial(checked=self.checked + other.checked,
+                           violations=self.violations + other.violations,
+                           samples=_first_samples(self.samples + other.samples),
+                           referenced=referenced,
+                           defined=self.defined | other.defined)
 
 
 def _keep_first(samples: dict[str, Sample], dcid: str, sample: Sample) -> None:
@@ -194,7 +181,7 @@ class Status(str, Enum):
 class RuleResult:
     """The final result of one rule."""
     rule_id: str
-    validator: str
+    description: str
     severity: Severity
     status: Status
     checked: int = 0
@@ -209,7 +196,7 @@ class RuleResult:
     def to_dict(self) -> dict[str, Any]:
         return {
             "rule_id": self.rule_id,
-            "validator": self.validator,
+            "description": self.description,
             "severity": self.severity.value,
             "status": self.status.value,
             "checked": self.checked,

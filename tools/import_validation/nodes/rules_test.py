@@ -11,28 +11,37 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Tests for the node-level rule types."""
+"""Tests for the JSON rule language: selectors, checks and rules."""
 
 import unittest
 
 from .config import ConfigError
 from .config import RuleConfig
+from .config import parse_rules
 from .model import Node
 from .model import SourceLocation
 from .model import Value
 from .results import Status
-from .rules import compile_rule
+from .rules import Rule
 
 FILE = "data.csv"
+_REFERENCES = {"variableMeasured", "observationAbout", "unit"}
 
 
-def obs(row: int, **props: str) -> Node:
-    """A StatVarObservation from CSV row `row`; each prop from its column."""
+def obs(row: int, **props: str | list[str]) -> Node:
+    """A StatVarObservation from CSV row `row`, each prop from its column.
+
+    variableMeasured, observationAbout and unit are references; a list gives
+    several values.
+    """
+    properties = {}
+    for prop, values in props.items():
+        make = Value.reference if prop in _REFERENCES else Value.literal
+        values = values if isinstance(values, list) else [values]
+        properties[prop] = [make(v, column=prop) for v in values]
     return Node(dcid="",
                 types=("StatVarObservation",),
-                properties={
-                    p: [Value.literal(v, column=p)] for p, v in props.items()
-                },
+                properties=properties,
                 location=SourceLocation(FILE, row))
 
 
@@ -42,97 +51,132 @@ GOOD = dict(variableMeasured="Count_Person",
             value="10")
 
 
-def rule(validator: str, **params) -> RuleConfig:
-    return RuleConfig(rule_id="r", validator=validator, params=params)
+def rule(require: dict,
+         when: dict | None = None,
+         severity: str = "ERROR") -> Rule:
+    return Rule(
+        RuleConfig.from_dict({
+            "id": "r",
+            "severity": severity,
+            "when": {
+                "typeOf": "StatVarObservation"
+            } if when is None else when,
+            "require": require
+        }))
 
 
-def property_check(check: str, *properties: str, **when) -> RuleConfig:
-    return rule("PROPERTY_CHECK",
-                properties=list(properties),
-                check=check,
-                when=when or {"typeOf": "StatVarObservation"})
+def violations(r: Rule, nodes: list[Node]) -> list[tuple]:
+    return [(s.location.row, s.location.column, s.message)
+            for s in r.evaluate(nodes).first_samples()]
 
 
-class PropertyCheckTest(unittest.TestCase):
+class ChecksTest(unittest.TestCase):
 
     def test_present(self):
-        r = compile_rule(property_check("present", "observationDate", "value"))
+        r = rule({"observationDate": ["present"]})
         nodes = [
             obs(2, **GOOD),
             obs(3, **{
                 **GOOD, "observationDate": ""
             }),
-            obs(4, variableMeasured="Count_Person", value="1"),
+            obs(4, value="1")
+        ]
+        self.assertEqual(violations(r, nodes), [
+            (3, "observationDate", "missing observationDate"),
+            (4, None, "missing observationDate"),
+        ])
+
+    def test_single_value(self):
+        r = rule({"value": ["single_value"]})
+        self.assertEqual(violations(
+            r, [obs(2, value=["1", "2"]), obs(3)]),
+                         [(2, "value", "value has 2 values")])
+
+    def test_value_checks(self):
+        cases = [
+            ("number", ["1.5e3", "-2"], "abc", "'abc' is not a number"),
+            ("iso_date", ["2020", "2020-01", "2020-01-31"], "2020/13",
+             "'2020/13' is not an ISO-8601 date"),
+            ("url", ["https://x.org/a"], "x.org", "'x.org' is not a URL"),
+            ({
+                "one_of": ["A", "B"]
+            }, ["A", "B"], "C", "'C' is not one of ['A', 'B']"),
+            ({
+                "regex": "P[0-9]+Y"
+            }, ["P1Y", "P10Y"], "P1M", "'P1M' does not match 'P[0-9]+Y'"),
+        ]
+        for check, good, bad, problem in cases:
+            with self.subTest(check=check):
+                r = rule({"p": [check]})
+                nodes = [obs(i + 2, p=v) for i, v in enumerate(good + [bad])]
+                partial = r.evaluate(nodes + [obs(99)])  # Absent: passes.
+                self.assertEqual(partial.checked, len(nodes) + 1)
+                self.assertEqual([s.message for s in partial.samples],
+                                 [f"p {problem}"])
+
+    def test_reference(self):
+        r = rule({"variableMeasured": ["reference"], "value": ["reference"]})
+        self.assertEqual(violations(r, [obs(2, **GOOD)]),
+                         [(2, "value", "value '10' is not a reference")])
+
+    def test_checks_are_anded_and_the_first_failure_is_reported(self):
+        r = rule({"value": ["present", "single_value", "number"]})
+        nodes = [
+            obs(2, **GOOD),
+            obs(3, variableMeasured="X"),
+            obs(4, value=["a", "b"]),
+            obs(5, value="a")
         ]
         partial = r.evaluate(nodes)
-        self.assertEqual(partial.checked, 6)
-        self.assertEqual(partial.violations, 2)
-        self.assertEqual([(s.location.row, s.message) for s in partial.samples],
-                         [(3, "missing observationDate"),
-                          (4, "missing observationDate")])
-
-    def test_iso_date(self):
-        r = compile_rule(property_check("iso_date", "observationDate"))
-        dates = ["2020", "2020-01", "2020-01-31", "2020/13", "2020-13", "Jan"]
-        nodes = [obs(i + 2, observationDate=d) for i, d in enumerate(dates)
-                ] + [obs(9)]  # No date: not this check's job.
-        partial = r.evaluate(nodes)
-        self.assertEqual(partial.checked, 6)
-        self.assertEqual([s.message for s in partial.samples], [
-            "observationDate '2020/13' is not an ISO-8601 date",
-            "observationDate '2020-13' is not an ISO-8601 date",
-            "observationDate 'Jan' is not an ISO-8601 date",
+        self.assertEqual((partial.checked, partial.violations), (4, 3))
+        self.assertEqual([s.message for s in partial.first_samples()], [
+            "missing value", "value has 2 values", "value 'a' is not a number"
         ])
-        self.assertEqual(partial.samples[0].location,
-                         SourceLocation(FILE, 5, "observationDate"))
 
-    def test_number(self):
-        r = compile_rule(property_check("number", "value"))
-        nodes = [obs(2, value="1.5e3"), obs(3, value="abc"), obs(4, value="-2")]
-        partial = r.evaluate(nodes)
-        self.assertEqual((partial.checked, partial.violations), (3, 1))
-        self.assertEqual(partial.samples[0].message,
-                         "value 'abc' is not a number")
-
-    def test_when_selects_nodes(self):
-        r = compile_rule(property_check("present", "name", typeOf="Place"))
-        place = Node("geoId/06", ("Place",), location=SourceLocation(FILE))
-        partial = r.evaluate([place, obs(2)])
-        self.assertEqual((partial.checked, partial.violations), (1, 1))
-        self.assertEqual(partial.samples[0].location, SourceLocation(FILE))
-
-    def test_bad_params(self):
-        for params in [
-                dict(properties=["value"], check="regex"),
-                dict(properties=[], check="present"),
-                dict(properties=["value"]),
-                dict(properties=["value"], check="present", typo=1),
-                dict(properties=["value"], check="present", when=["x"]),
-        ]:
-            with self.subTest(params=params):
-                with self.assertRaises(ConfigError):
-                    compile_rule(rule("PROPERTY_CHECK", **params))
-
-    def test_unknown_validator(self):
-        with self.assertRaisesRegex(ConfigError, "unknown node validator"):
-            compile_rule(rule("MAX_DATE_LATEST"))
+    def test_every_required_property_is_checked(self):
+        r = rule({
+            "variableMeasured": ["present"],
+            "observationDate": ["present"]
+        })
+        partial = r.evaluate([obs(2, **GOOD), obs(3)])
+        self.assertEqual((partial.checked, partial.violations), (4, 2))
 
 
-class ReferenceExistsTest(unittest.TestCase):
+class WhenTest(unittest.TestCase):
 
     def setUp(self):
-        self.rule = compile_rule(
-            rule("REFERENCE_EXISTS", properties=["variableMeasured"]))
+        self.sv = Node("Count_Person", ("StatisticalVariable",),
+                       {"statType": [Value.reference("measuredValue")]},
+                       SourceLocation("schema.mcf"))
+        self.untyped = Node("x", (), location=SourceLocation("schema.mcf"))
+
+    def test_type_list(self):
+        r = rule({"name": ["present"]},
+                 when={"typeOf": ["StatisticalVariable", "Place"]})
+        self.assertEqual(r.evaluate([self.sv, obs(2)]).checked, 1)
+
+    def test_property_value(self):
+        r = rule({"name": ["present"]}, when={"statType": "measuredValue"})
+        self.assertEqual(r.evaluate([self.sv, obs(2)]).checked, 1)
+
+    def test_empty_when_selects_every_node(self):
+        r = rule({"typeOf": ["present"]}, when={})
+        partial = r.evaluate([self.sv, obs(2), self.untyped])
+        self.assertEqual((partial.checked, partial.violations), (3, 1))
+        self.assertEqual(partial.samples[0].message, "missing typeOf")
+
+
+class RefExistsTest(unittest.TestCase):
+
+    def setUp(self):
+        self.rule = rule({"variableMeasured": ["reference", "ref_exists"]})
         sv = Node("Count_Person", ("StatisticalVariable",),
                   location=SourceLocation("schema.mcf"))
-
-        def ref(row: int, dcid: str) -> Node:
-            return Node(
-                "", ("StatVarObservation",),
-                {"variableMeasured": [Value.reference(dcid, "variable")]},
-                SourceLocation(FILE, row))
-
-        self.nodes = [sv, ref(2, "Count_Person"), ref(3, "Count_Persn")]
+        self.nodes = [
+            sv,
+            obs(2, variableMeasured="Count_Person"),
+            obs(3, variableMeasured="Count_Persn")
+        ]
 
     def test_defined_in_import_passes(self):
         result = self.rule.finalize(self.rule.evaluate(self.nodes[:2]), None)
@@ -154,7 +198,68 @@ class ReferenceExistsTest(unittest.TestCase):
         self.assertEqual(result.samples[0].message,
                          "variableMeasured 'Count_Persn' does not exist")
         self.assertEqual(result.samples[0].location,
-                         SourceLocation(FILE, 3, "variable"))
+                         SourceLocation(FILE, 3, "variableMeasured"))
+
+
+class ConfigTest(unittest.TestCase):
+
+    def test_check_shorthand_string(self):
+        r = rule({"value": "number"})
+        self.assertEqual(r.evaluate([obs(2, value="x")]).violations, 1)
+
+    def test_invalid_rules(self):
+        base = {"id": "a", "require": {"value": ["present"]}}
+        for bad in [
+            {
+                "require": {
+                    "value": ["presnt"]
+                }
+            },
+            {
+                "require": {
+                    "value": [{
+                        "one_of": "A"
+                    }]
+                }
+            },
+            {
+                "require": {
+                    "value": [{
+                        "regex": "("
+                    }]
+                }
+            },
+            {
+                "require": {
+                    "value": []
+                }
+            },
+            {
+                "require": {}
+            },
+            {
+                "severity": "FATAL"
+            },
+            {
+                "when": ["StatVarObservation"]
+            },
+            {
+                "when": {
+                    "typeOf": []
+                }
+            },
+            {
+                "validator": "PROPERTY_CHECK"
+            },
+        ]:
+            with self.subTest(rule=bad):
+                with self.assertRaises(ConfigError):
+                    Rule(RuleConfig.from_dict({**base, **bad}))
+
+    def test_duplicate_ids(self):
+        rule_ = {"id": "a", "require": {"value": ["present"]}}
+        with self.assertRaisesRegex(ConfigError, "Duplicate"):
+            parse_rules({"rules": [rule_, rule_]})
 
 
 if __name__ == "__main__":

@@ -3,12 +3,42 @@
   "passed": false,
   "results": [
     {
-      "rule_id": "dc.obs.required_props",
-      "validator": "PROPERTY_CHECK",
+      "rule_id": "dc.node.type",
+      "description": "Every node has a type.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 6,
+      "violations": 0,
+      "message": "",
+      "samples": []
+    },
+    {
+      "rule_id": "dc.obs.variable_measured",
+      "description": "Every observation measures one variable, given as a reference.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 5,
+      "violations": 0,
+      "message": "",
+      "samples": []
+    },
+    {
+      "rule_id": "dc.obs.observation_about",
+      "description": "Every observation is about one entity, given as a reference.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 5,
+      "violations": 0,
+      "message": "",
+      "samples": []
+    },
+    {
+      "rule_id": "dc.obs.observation_date",
+      "description": "Every observation has one ISO-8601 date: YYYY, YYYY-MM or YYYY-MM-DD.",
       "severity": "ERROR",
       "status": "FAILED",
-      "checked": 20,
-      "violations": 1,
+      "checked": 5,
+      "violations": 2,
       "message": "",
       "samples": [
         {
@@ -18,18 +48,7 @@
             "column": "observationDate"
           },
           "message": "missing observationDate"
-        }
-      ]
-    },
-    {
-      "rule_id": "dc.obs.date_format",
-      "validator": "PROPERTY_CHECK",
-      "severity": "ERROR",
-      "status": "FAILED",
-      "checked": 4,
-      "violations": 1,
-      "message": "",
-      "samples": [
+        },
         {
           "location": {
             "file": "data.csv",
@@ -41,8 +60,8 @@
       ]
     },
     {
-      "rule_id": "dc.obs.value_numeric",
-      "validator": "PROPERTY_CHECK",
+      "rule_id": "dc.obs.value",
+      "description": "Every observation has one numeric value.",
       "severity": "ERROR",
       "status": "FAILED",
       "checked": 5,
@@ -58,6 +77,84 @@
           "message": "value 'abc' is not a number"
         }
       ]
+    },
+    {
+      "rule_id": "dc.obs.optional_properties",
+      "description": "Optional observation properties, when given, are single and well formed.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 20,
+      "violations": 0,
+      "message": "",
+      "samples": []
+    },
+    {
+      "rule_id": "dc.sv.population_type",
+      "description": "Every statistical variable has one population type.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 1,
+      "violations": 0,
+      "message": "",
+      "samples": []
+    },
+    {
+      "rule_id": "dc.sv.measured_property",
+      "description": "Every statistical variable has one measured property.",
+      "severity": "ERROR",
+      "status": "FAILED",
+      "checked": 1,
+      "violations": 1,
+      "message": "",
+      "samples": [
+        {
+          "location": {
+            "file": "schema.mcf",
+            "row": null,
+            "column": null
+          },
+          "message": "missing measuredProperty"
+        }
+      ]
+    },
+    {
+      "rule_id": "dc.sv.stat_type",
+      "description": "Every statistical variable has one known stat type.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 1,
+      "violations": 0,
+      "message": "",
+      "samples": []
+    },
+    {
+      "rule_id": "dc.sv.constraint_properties",
+      "description": "Advisory: statistical variables list their constraintProperties. Unconstrained variables (e.g. Count_Person) have none, so this only warns.",
+      "severity": "WARNING",
+      "status": "FAILED",
+      "checked": 1,
+      "violations": 1,
+      "message": "",
+      "samples": [
+        {
+          "location": {
+            "file": "schema.mcf",
+            "row": null,
+            "column": null
+          },
+          "message": "missing constraintProperties"
+        }
+      ]
+    },
+    {
+      "rule_id": "dc.provenance.source",
+      "description": "Every provenance names one source, and its URL, if any, is an http(s) URL.",
+      "severity": "ERROR",
+      "status": "PASSED",
+      "checked": 0,
+      "violations": 0,
+      "message": "",
+      "samples": []
     }
   ]
 }

@@ -11,18 +11,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Node-level rule types: the `validator`s a node rule config can name.
+"""Checks and compiled rules.
 
-Each rule type parses and checks its `params` when it is constructed
-(compile), evaluates lists of nodes into a `RulePartial` (pure, no I/O) and
-turns the merged partial into a `RuleResult` (finalize). `RULE_TYPES` is the
-dispatch table, like `ValidationRunner.validation_dispatch` for the existing
-validators.
+A `Rule` is a `RuleConfig` whose `when` and `require` have been parsed. It
+evaluates lists of nodes into a `RulePartial` (pure, no I/O, never raises on
+data) and turns the merged partial into a `RuleResult` (finalize).
+
+Checks come in two kinds:
+  - node checks look at all the values of a property: `present`,
+    `single_value`;
+  - value checks look at each value: `number`, `iso_date`, `reference`,
+    `url`, `one_of`, `regex`.
+`ref_exists` is resolved at finalize, across all nodes (see Rule.finalize).
 """
 
 from abc import ABC
 from abc import abstractmethod
 from collections.abc import Collection
+from dataclasses import dataclass
 import re
 from typing import Any, Protocol
 
@@ -33,7 +39,6 @@ from .model import Value
 from .model import ValueKind
 from .model import is_number
 from .results import MAX_SAMPLES
-from .results import ReferencePartial
 from .results import RulePartial
 from .results import RuleResult
 from .results import Sample
@@ -44,6 +49,7 @@ TYPE_OF = "typeOf"
 # YYYY, YYYY-MM or YYYY-MM-DD, optionally with a time.
 _ISO_DATE = re.compile(r"\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01])"
                        r"(?:T\d{2}:\d{2}(?::\d{2})?)?)?)?")
+_URL = re.compile(r"https?://\S+")
 
 
 class ReferenceResolver(Protocol):
@@ -57,199 +63,260 @@ class ReferenceResolver(Protocol):
         ...
 
 
-class NodeRule(ABC):
-    """A compiled rule: a rule config whose params have been checked."""
+@dataclass(frozen=True)
+class Failure:
+    """Why a property failed a check, and the value at fault, if any."""
+    message: str
+    value: Value | None = None
 
-    def __init__(self, config: RuleConfig) -> None:
-        self.config = config
+
+class Check(ABC):
+    """One check on the (non-empty) values of a property of a node."""
 
     @abstractmethod
-    def evaluate(self, nodes: list[Node]) -> RulePartial:
-        """Evaluates the rule on `nodes`. Pure: no I/O, never raises on data."""
-
-    def finalize(self, partial: RulePartial,
-                 resolver: ReferenceResolver | None) -> RuleResult:
-        """Turns the merged partial over all nodes into the rule's result."""
-        del resolver  # Only rules that look things up use it.
-        return self._result(partial.checked, partial.violations,
-                            partial.first_samples())
-
-    def _result(self,
-                checked: int,
-                violations: int,
-                samples: list[Sample],
-                status: Status | None = None,
-                message: str = "") -> RuleResult:
-        if status is None:
-            status = Status.FAILED if violations else Status.PASSED
-        return RuleResult(rule_id=self.config.rule_id,
-                          validator=self.config.validator,
-                          severity=self.config.severity,
-                          status=status,
-                          checked=checked,
-                          violations=violations,
-                          message=message,
-                          samples=tuple(samples))
-
-    def _params(self, required: set[str], optional: set[str]) -> dict[str, Any]:
-        params = self.config.params
-        unknown = sorted(set(params) - required - optional)
-        missing = sorted(required - set(params))
-        if unknown or missing:
-            raise ConfigError(f"Rule {self.config.rule_id!r}: unknown params "
-                              f"{unknown}, missing params {missing}")
-        return params
-
-    def _string_list(self, name: str, value: Any) -> list[str]:
-        if isinstance(value, str):
-            value = [value]
-        if (not isinstance(value, list) or not value or
-                not all(isinstance(v, str) and v for v in value)):
-            raise ConfigError(f"Rule {self.config.rule_id!r}: {name!r} must "
-                              f"be a non-empty list of strings, got {value!r}")
-        return value
+    def failure(self, prop: str, values: list[Value]) -> Failure | None:
+        """Returns why `values` fail the check, or None if they pass."""
 
 
-class PropertyCheck(NodeRule):
-    """PROPERTY_CHECK: applies one check to some properties of some nodes.
+class Present(Check):
+    """`present`: the property has a non-empty value."""
 
-    Params:
-      when: Selects the nodes the rule applies to; {} for all. Each key is a
-        property (or "typeOf") and each value a value or list of values that
-        the node must have. Keys are ANDed, list items ORed.
-      properties: The properties to check.
-      check: "present" (the node has a non-empty value), "iso_date" or
-        "number" (every value has that format; absent values aren't checked,
-        use "present" for that).
+    def failure(self, prop: str, values: list[Value]) -> Failure | None:
+        return None if values else Failure(f"missing {prop}")
+
+
+class SingleValue(Check):
+    """`single_value`: the property has at most one value."""
+
+    def failure(self, prop: str, values: list[Value]) -> Failure | None:
+        if len(values) <= 1:
+            return None
+        return Failure(f"{prop} has {len(values)} values", values[1])
+
+
+class ValueCheck(Check):
+    """A check that every value must pass. Absent properties pass."""
+    problem = ""
+
+    @abstractmethod
+    def accepts(self, value: Value) -> bool:
+        ...
+
+    def failure(self, prop: str, values: list[Value]) -> Failure | None:
+        for value in values:
+            if not self.accepts(value):
+                return Failure(f"{prop} {value.value!r} {self.problem}", value)
+        return None
+
+
+class IsNumber(ValueCheck):
+    """`number`: a finite number, e.g. 42 or -1.5e3."""
+    problem = "is not a number"
+
+    def accepts(self, value: Value) -> bool:
+        return value.kind != ValueKind.REFERENCE and is_number(value.value)
+
+
+class IsoDate(ValueCheck):
+    """`iso_date`: YYYY, YYYY-MM or YYYY-MM-DD, optionally with a time."""
+    problem = "is not an ISO-8601 date"
+
+    def accepts(self, value: Value) -> bool:
+        return (value.kind != ValueKind.REFERENCE and
+                _ISO_DATE.fullmatch(value.value) is not None)
+
+
+class IsReference(ValueCheck):
+    """`reference`: a reference to another node (a DCID), not a literal."""
+    problem = "is not a reference"
+
+    def accepts(self, value: Value) -> bool:
+        return value.kind == ValueKind.REFERENCE
+
+
+class IsUrl(ValueCheck):
+    """`url`: an http(s) URL."""
+    problem = "is not a URL"
+
+    def accepts(self, value: Value) -> bool:
+        return _URL.fullmatch(value.value) is not None
+
+
+class OneOf(ValueCheck):
+    """`{"one_of": [...]}`: one of the listed values."""
+
+    def __init__(self, allowed: Any) -> None:
+        if (not isinstance(allowed, list) or not allowed or
+                not all(isinstance(a, str) for a in allowed)):
+            raise ConfigError(
+                f"one_of needs a list of strings, got {allowed!r}")
+        self.allowed = frozenset(allowed)
+        self.problem = f"is not one of {sorted(self.allowed)}"
+
+    def accepts(self, value: Value) -> bool:
+        return value.value in self.allowed
+
+
+class Regex(ValueCheck):
+    """`{"regex": "..."}`: the whole value matches the pattern."""
+
+    def __init__(self, pattern: Any) -> None:
+        try:
+            self.pattern = re.compile(pattern)
+        except (TypeError, re.error) as e:
+            raise ConfigError(f"Invalid regex {pattern!r}: {e}") from None
+        self.problem = f"does not match {pattern!r}"
+
+    def accepts(self, value: Value) -> bool:
+        return self.pattern.fullmatch(value.value) is not None
+
+
+class RefExists(Check):
+    """`ref_exists`: the referenced DCIDs exist; checked at finalize."""
+
+    def failure(self, prop: str, values: list[Value]) -> Failure | None:
+        return None
+
+
+# The checks a rule can name, as strings or as {"name": argument}.
+CHECKS: dict[str, Check] = {
+    "present": Present(),
+    "single_value": SingleValue(),
+    "number": IsNumber(),
+    "iso_date": IsoDate(),
+    "reference": IsReference(),
+    "url": IsUrl(),
+    "ref_exists": RefExists(),
+}
+PARAMETERIZED_CHECKS: dict[str, type[ValueCheck]] = {
+    "one_of": OneOf,
+    "regex": Regex,
+}
+
+
+def parse_check(spec: Any) -> Check:
+    """Returns the check for `spec`, e.g. "present" or {"regex": "P\\d+Y"}."""
+    if isinstance(spec, str) and spec in CHECKS:
+        return CHECKS[spec]
+    if isinstance(spec, dict) and len(spec) == 1:
+        [(name, argument)] = spec.items()
+        if name in PARAMETERIZED_CHECKS:
+            return PARAMETERIZED_CHECKS[name](argument)
+    raise ConfigError(
+        f"Unknown check {spec!r}; expected one of {sorted(CHECKS)} or an "
+        f"object with one of {sorted(PARAMETERIZED_CHECKS)}")
+
+
+def _string_set(rule_id: str, key: str, values: Any) -> frozenset[str]:
+    if isinstance(values, str):
+        values = [values]
+    if (not isinstance(values, list) or not values or
+            not all(isinstance(v, str) and v for v in values)):
+        raise ConfigError(f"Rule {rule_id!r}: when.{key} must be a string or "
+                          f"a non-empty list of strings, got {values!r}")
+    return frozenset(values)
+
+
+class Rule:
+    """A compiled rule: selects nodes with `when`, checks `require`.
+
+    Every selected node is checked once per required property: the checks of
+    a property run in order and the first that fails is the violation, so a
+    missing value is reported as missing, not also as not a number.
     """
-    CHECKS = ("present", "iso_date", "number")
 
     def __init__(self, config: RuleConfig) -> None:
-        super().__init__(config)
-        params = self._params({"properties", "check"}, {"when"})
-        self.properties = self._string_list("properties", params["properties"])
-        self.check = params["check"]
-        if self.check not in self.CHECKS:
-            raise ConfigError(f"Rule {config.rule_id!r}: check must be one of "
-                              f"{list(self.CHECKS)}, got {self.check!r}")
-        when = params.get("when", {})
-        if not isinstance(when, dict):
-            raise ConfigError(f"Rule {config.rule_id!r}: 'when' must be an "
-                              f"object, got {when!r}")
+        """Parses `when` and the checks. Raises ConfigError on a bad rule."""
+        self.config = config
         self.when = {
-            prop: frozenset(self._string_list(f"when.{prop}", values))
-            for prop, values in when.items()
+            key: _string_set(config.id, key, values)
+            for key, values in config.when.items()
         }
+        try:
+            self.require = {
+                prop: tuple(parse_check(spec) for spec in specs)
+                for prop, specs in config.require.items()
+            }
+        except ConfigError as e:
+            raise ConfigError(f"Rule {config.id!r}: {e}") from None
+        for prop, checks in self.require.items():
+            if not checks:
+                raise ConfigError(
+                    f"Rule {config.id!r}: {prop!r} needs at least one check")
+        self._ref_props = [
+            prop for prop, checks in self.require.items() if any(
+                isinstance(c, RefExists) for c in checks)
+        ]
 
     def evaluate(self, nodes: list[Node]) -> RulePartial:
         partial = RulePartial()
         for node in nodes:
+            if self._ref_props and node.dcid:
+                partial.defined.add(node.dcid)
             if not self._selects(node):
                 continue
-            for prop in self.properties:
-                raw = node.values(prop)
+            for prop, checks in self.require.items():
+                raw = _values(node, prop)
                 values = [v for v in raw if v.value != ""]
-                if self.check == "present":
-                    partial.checked += 1
-                    if not values:  # Point at the empty cell, if any.
-                        location = node.value_location(raw[0] if raw else None)
-                        partial.add_violation(
-                            Sample(location, f"missing {prop}"))
-                    continue
-                for value in values:
-                    partial.checked += 1
-                    error = self._format_error(prop, value)
-                    if error:
-                        partial.add_violation(
-                            Sample(node.value_location(value), error))
+                partial.checked += 1
+                failure = next(
+                    (f for f in (c.failure(prop, values) for c in checks) if f),
+                    None)
+                if failure:
+                    # A missing value points at its empty cell, if any.
+                    at = failure.value or (raw[0] if raw else None)
+                    partial.add_violation(
+                        Sample(node.value_location(at), failure.message))
+                if prop in self._ref_props:
+                    for v in values:
+                        if v.kind == ValueKind.REFERENCE:
+                            partial.add_reference(
+                                v.value,
+                                Sample(node.value_location(v),
+                                       f"{prop} {v.value!r} does not exist"))
         return partial
 
     def _selects(self, node: Node) -> bool:
-        for prop, wanted in self.when.items():
-            have = (node.types if prop == TYPE_OF else
-                    [v.value for v in node.values(prop)])
-            if wanted.isdisjoint(have):
+        for key, wanted in self.when.items():
+            if wanted.isdisjoint(v.value for v in _values(node, key)):
                 return False
         return True
 
-    def _format_error(self, prop: str, value: Value) -> str | None:
-        if self.check == "iso_date":
-            if value.kind == ValueKind.REFERENCE or not _ISO_DATE.fullmatch(
-                    value.value):
-                return f"{prop} {value.value!r} is not an ISO-8601 date"
-        elif self.check == "number":
-            if value.kind == ValueKind.REFERENCE or not is_number(value.value):
-                return f"{prop} {value.value!r} is not a number"
-        return None
-
-
-class ReferenceExists(NodeRule):
-    """REFERENCE_EXISTS: referenced DCIDs must exist.
-
-    Each batch records the DCIDs its nodes define and the DCIDs that the
-    given properties reference ("typeOf" checks the node types). At finalize,
-    references to nodes defined in the same run pass. The rest need a
-    `ReferenceResolver`; without one the rule is NOT_VERIFIED.
-
-    Params:
-      properties: The properties whose REFERENCE values are checked.
-    """
-
-    def __init__(self, config: RuleConfig) -> None:
-        super().__init__(config)
-        params = self._params({"properties"}, set())
-        self.properties = self._string_list("properties", params["properties"])
-
-    def evaluate(self, nodes: list[Node]) -> ReferencePartial:
-        partial = ReferencePartial()
-        for node in nodes:
-            if node.dcid:
-                partial.defined.add(node.dcid)
-            for prop in self.properties:
-                for value in self._references(node, prop):
-                    partial.add_reference(
-                        value.value,
-                        Sample(node.value_location(value),
-                               f"{prop} {value.value!r} does not exist"))
-        return partial
-
-    def _references(self, node: Node, prop: str) -> list[Value]:
-        if prop == TYPE_OF:
-            return [Value.reference(t) for t in node.types]
-        return [v for v in node.values(prop) if v.kind == ValueKind.REFERENCE]
-
     def finalize(self, partial: RulePartial,
                  resolver: ReferenceResolver | None) -> RuleResult:
-        assert isinstance(partial, ReferencePartial)
+        """Turns the merged partial over all nodes into the rule's result.
+
+        References that the import itself defines pass. Others are looked up
+        with `resolver`; without one, the rule is NOT_VERIFIED (unless it has
+        already FAILED).
+        """
+        violations = partial.violations
+        samples = partial.first_samples()
+        status, message = None, ""
         external = sorted(set(partial.referenced) - partial.defined)
-        if not external:
-            return self._result(partial.checked, 0, [])
-        if resolver is None:
-            return self._result(
-                partial.checked,
-                0, [],
-                status=Status.NOT_VERIFIED,
-                message=f"{len(external)} referenced DCIDs are not defined "
-                "in the import, and no resolver was given to look them up")
-        missing = sorted(resolver.missing(external))
-        samples = sorted((partial.referenced[d] for d in missing),
-                         key=Sample.sort_key)
-        return self._result(partial.checked, len(missing),
-                            samples[:MAX_SAMPLES])
+        if external and resolver is None:
+            status = Status.NOT_VERIFIED
+            message = (f"{len(external)} referenced DCIDs are not defined in "
+                       "the import, and no resolver was given to look them up")
+        elif external:
+            missing = sorted(resolver.missing(external))
+            violations += len(missing)
+            samples = sorted(samples + [partial.referenced[d] for d in missing],
+                             key=Sample.sort_key)[:MAX_SAMPLES]
+        if violations:
+            status = Status.FAILED
+        return RuleResult(rule_id=self.config.id,
+                          description=self.config.description,
+                          severity=self.config.severity,
+                          status=status or Status.PASSED,
+                          checked=partial.checked,
+                          violations=violations,
+                          message=message,
+                          samples=tuple(samples))
 
 
-# The node-level validators, by the name a rule config uses.
-RULE_TYPES: dict[str, type[NodeRule]] = {
-    "PROPERTY_CHECK": PropertyCheck,
-    "REFERENCE_EXISTS": ReferenceExists,
-}
-
-
-def compile_rule(config: RuleConfig) -> NodeRule:
-    """Returns the rule for `config`, or raises ConfigError."""
-    rule_type = RULE_TYPES.get(config.validator)
-    if rule_type is None:
-        raise ConfigError(
-            f"Rule {config.rule_id!r}: unknown node validator "
-            f"{config.validator!r}; expected one of {sorted(RULE_TYPES)}")
-    return rule_type(config)
+def _values(node: Node, prop: str) -> list[Value]:
+    """The values of `prop`; for "typeOf", the node's types as references."""
+    if prop == TYPE_OF:
+        return [Value.reference(t) for t in node.types]
+    return node.values(prop)

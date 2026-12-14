@@ -33,14 +33,14 @@ from .results import ValidationReport
 from .results import merge_results
 from .rules import ReferenceResolver
 
-# Example catalog: required StatVarObservation properties and their formats.
-EXAMPLE_CATALOG_PATH = os.path.join(os.path.dirname(__file__),
-                                    "example_catalog.json")
+# Default rules for Data Commons nodes, in the JSON rule language.
+DEFAULT_RULES_PATH = os.path.join(os.path.dirname(__file__),
+                                  "default_rules.json")
 
 __all__ = [
     "BatchResult",
     "ConfigError",
-    "EXAMPLE_CATALOG_PATH",
+    "DEFAULT_RULES_PATH",
     "Node",
     "NodeEngine",
     "ReferenceResolver",
