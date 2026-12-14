@@ -731,8 +731,11 @@ def presample_large_csv(
 ) -> str:
     """Streams src_csv into a bounded pre-sample preserving unique cell values.
 
-    Returns src_csv unchanged if it already has <= max_rows data rows.
+    Returns src_csv unchanged if it already has <= max_rows data rows or is an
+    Excel workbook (.xls/.xlsx).
     """
+    if src_csv.lower().endswith(('.xls', '.xlsx')):
+        return src_csv
     seen_per_col: dict[int, set[str]] = collections.defaultdict(set)
     kept_rows: list[list[str]] = []
     headers: list[list[str]] = []
@@ -950,7 +953,10 @@ def _generate_existing_statvars_mcf(
     """Generates minimal existing_stat_vars.mcf for the sampled input."""
     if not os.path.isfile(stat_vars_cache):
         raise FileNotFoundError(
-            f'Local existing_statvar_mcf cache not found: {stat_vars_cache}')
+            f'Local existing_statvar_mcf cache not found: {stat_vars_cache}. '
+            f'Download it once via: gcloud storage cp '
+            f'gs://unresolved_mcf/scripts/statvar/stat_vars.mcf '
+            f'{stat_vars_cache}')
     ex_dir = os.path.join(work_dir, 'existing_sv')
     os.makedirs(ex_dir, exist_ok=True)
     runner = stat_var_test_runner.StatVarProcessorTestRunner(

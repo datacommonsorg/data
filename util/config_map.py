@@ -282,9 +282,8 @@ def load_config_dict(config_spec: str, base_dir: str = '') -> dict:
         entry = entry.strip()
         if not entry:
             continue
-        full = (entry if
-                (os.path.isabs(entry) or not base_dir) else os.path.join(
-                    base_dir, entry))
+        full = (entry if (os.path.isabs(entry) or '://' in entry or
+                          not base_dir) else os.path.join(base_dir, entry))
         cfg_files.extend(file_util.file_get_matching(full))
     if not cfg_files:
         return {}
