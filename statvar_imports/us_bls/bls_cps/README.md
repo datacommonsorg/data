@@ -98,8 +98,8 @@ From `statvar_imports/us_bls/bls_cps/`:
 - `statvar_test_config.json`: Hermetic `stat_var_processor.py` regression test
   configuration run by `statvar_imports/statvar_imports_test.py`.
 - `download_test.py` / `preprocess_test.py`: Unit tests for custom scripts.
-- `test_data/`: Small raw sample, staged input, local `existing_stat_vars.mcf`,
-  and expected `stat_var_processor` CSV/TMCF/StatVar MCF outputs.
+- `test_data/`: Small raw sample, staged input, and expected
+  `stat_var_processor` CSV and TMCF outputs.
 
 ## Testing
 
