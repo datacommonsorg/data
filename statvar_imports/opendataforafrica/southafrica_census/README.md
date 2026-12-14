@@ -21,7 +21,8 @@
 | `places_resolved.csv` | Unified place resolution table across all South Africa sub-national places and `country/ZAF` (`South Africa`) |
 | `southafrica_census_pvmap.csv` | Single unified PVMap covering all 8 input datasets across the 5 dataset families (`alndfrg_1..4`, `topryig`, `laxzswd`, `cyaiujd`, `uylwxab`) with column-scoped keys (`COLUMN:value`) to prevent cross-dataset collisions |
 | `southafrica_census_metadata.csv` | Single unified StatVar processor config (`url`, `description`, `output_columns`, `header_rows=1`, `mapped_rows=1`, `mapped_columns=13`) shared across all 5 dataset families |
-| `test_data/` | Compact paired `*_input.csv`, `*_output.csv`, and `*_output.tmcf` fixtures for all 5 dataset families |
+| `statvar_test_config.json` | Regression test config for `statvar_imports/statvar_imports_test.py` covering all 5 dataset families (`alndfrg`, `topryig`, `laxzswd`, `cyaiujd`, `uylwxab`) |
+| `test_data/` | Compact paired `*_input.csv`, `*_output.csv`, `*_output.tmcf`, `*_output_stat_vars.mcf`, and hermetic `existing_stat_vars.mcf` fixtures for all 5 dataset families |
 | `input_files/`, `output/`, `counters/` | Runtime directories (git-ignored; uploaded to GCS via `manifest.json`) |
 
 ## 3. Dataset Mapping Index
@@ -147,6 +148,10 @@ bash statvar_imports/opendataforafrica/southafrica_census/run.sh
 ```bash
 # Python lint and formatting checks
 ./run_tests.sh -l
+
+# StatVar regression tests (all 5 dataset families via statvar_test_config.json)
+.env/bin/python statvar_imports/statvar_imports_test.py \
+  --test_root=statvar_imports/opendataforafrica/southafrica_census
 
 # Generate observation MCFs from TMCF + CSV (using datacommons-import-tool)
 java -jar datacommons-import-tool.jar genmcf \
