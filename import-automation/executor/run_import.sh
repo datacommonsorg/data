@@ -36,23 +36,20 @@ DATA_REPO=$(realpath $(dirname $0)/../../)
 DEFAULT_CPU=8
 DEFAULT_MEMORY=32Gi
 DEFAULT_DISK=100
-DEFAULT_TIMEOUT=30m
 RUN_MODE="executor"
 DOCKER_IMAGE="dc-import-executor"
 MACHINE_TYPE=${MACHINE_TYPE:-"n2-standard-8"}
 CONFIG="$SCRIPT_DIR/config_override_test.json"
 CONFIG_OVERRIDE=""
 TMP_DIR=${TMP_DIR:-"/tmp"}
-CLOUD_JOB_WAIT="--wait"
 NOTES_FILE=${NOTES_FILE:-"notes.txt"}
 USAGE="$(basename $0) <import-name> [Options]
-Script to run an import through docker in cloud run or locally.
+Script to run an import through cloud batch, docker, or locally.
 Options:
   -executor    Run the import executor directly with the local repo.
-  -cloud       Run import as a cloud run job.
+  -batch       Run import as a cloud batch job.
   -docker      Run import locally through docker.
   -d <image-name>  Build a docker image with name and run the docker.
-  -n <name>    Use <name> for cloud run jobs. Default: $USER-<import-name>
   -i <import-name> Run the import for <import-name> in the manifest.json.
   -p <project> GCP project. Default: $GCP_PROJECT
   -region <region>  Region. Default: $REGION
@@ -64,7 +61,6 @@ Options:
   -machine <typ> Machine type for cloud batch jobs. Default:$MACHINE_TYPE
                  Refer to https://cloud.google.com/compute/docs/general-purpose-machines#n4_series for more machine types.
   -disk <G>     Disk in Gb. Default: $DEFAULT_DISK
-  -timeout <secs>    Timeout. Default:$DEFAULT_TIMEOUT
   -config <json> JSON file with import executor configs. Default: $CONFIG
   -cfg <config>=<value> Config values for jobs used as overrides.
                See the following for supported config options:
@@ -89,15 +85,6 @@ To run an import locally within a locally built docker container:
 To run an import locally with prod docker image:
   ./run_import.sh -d prod -docker <manifest.json>
 
-To run an import on cloud run using a local repo:
-  ./run_import.sh -d dc-test-executor-$USER -cloud <manifest.json>
-
-  This builds a docker image from the local repo, pushes it to the artifact registry and
-  launches a cloud run job for the import using it.
-
-To run an import on cloud run with prod docker image:
-  ./run_import.sh -cloud <manifest.json>
-
 To run an import on cloud batch using a locally build docker image:
   ./run_import.sh -d dc-test-executor-$USER -batch <manifest.json>
 
@@ -117,16 +104,16 @@ function echo_fatal {
 }
 
 function run_cmd {
-  local cmd="$@"
-  [[ -n "$DRY_RUN" ]] && echo_log "Command: $@" && return
+  local cmd="$*"
+  [[ -n "$DRY_RUN" ]] && echo_log "Command: $cmd" && return
 
   echo_log "Running command: $cmd"
   local start_time=$(date +%s)
-  $cmd >> $LOG 2>&1
+  "$@" >> "$LOG" 2>&1
   local st=$?
   local end_time=$(date +%s)
   [[ "$st" == "0" ]] || echo_fatal "Failed to run command: $cmd"
-  echo_log "Completed $cmd, status:$status, time:$(( $end_time - $start_time ))s"
+  echo_log "Completed $cmd, status:$st, time:$(( $end_time - $start_time ))s"
   return $st
 }
 
@@ -136,7 +123,6 @@ function parse_options {
     case $1 in
       -p) shift; GCP_PROJECT="$1";;
       -e*) RUN_MODE="executor";;
-      -cl*) RUN_MODE="cloud";;
       -do*) RUN_MODE="docker";;
       -ba*) RUN_MODE="batch";;
       -reg*) shift; REGION="$1";;
@@ -146,14 +132,10 @@ function parse_options {
       -cp*) shift; CPU="$1";;
       -me*) shift; MEMORY="$1";;
       -ma*) shift; MACHINE_TYPE="$1";;
-      -n) shift; NAME="$1";;
       -i) shift; IMPORT_NAME="$1";;
-      -ti*) shift; TIMEOUT="$1";;
       -d) shift; DOCKER_IMAGE="$1";;
       -dr*) DRY_RUN="1";;
       -o) shift; OUTPUT_DIR="$1";;
-      -w) CLOUD_JOB_WAIT="--wait";;
-      -nw) CLOUD_JOB_WAIT="";;
       -c*) shift; CONFIG_OVERRIDE="$CONFIG_OVERRIDE, $1";;
       -l) shift; IMPORT_VERSION="$1";;
       -no*) shift; NOTE="$1";;
@@ -217,7 +199,6 @@ function load_manifest {
   CPU=$(get_param_value_json "cpu" "$CPU" "$MANIFEST" "$DEFAULT_CPU")
   MEMORY=$(get_param_value_json "memory" "$MEMORY" "$MANIFEST" "$DEFAULT_MEMORY")
   DISK=$(get_param_value_json "disk" "$DISK" "$MANIFEST" "$DEFAULT_DISK")
-  TIMEOUT=$(get_param_value_json "user_script_timeout" "$TIMEOUT" "$MANIFEST" "$DEFAULT_TIMEOUT")
 
   echo_log "Loaded manifest for $IMPORT_DIR:$IMPORT_NAME"
 }
@@ -232,7 +213,6 @@ function build_docker {
   fi
   # Skip docker build if running locally
   [[ "$RUN_MODE" == "executor" ]] && return
-  DOCKER_IMAGE=${DOCKER_IMAGE:-$NAME}
   echo_log "Building docker image $ARTIFACT_REGISTRY:$DOCKER_IMAGE from $DATA_REPO..."
   cwd="$PWD"
   cd $SCRIPT_DIR
@@ -335,10 +315,24 @@ function get_import_config {
     sed -i "s|^ *   }|    , \"$param\": $val\n&|;s/'/\"/g;" $config_file
   done
 
-  IMPORT_CONFIG=$(echo $(cat $config_file) | \
-    sed -e 's/.*"configs" *: *//;s/"/\\"/g;s/} *$//;s/ //g')
+  jq -e 'type == "object"' "$config_file" > /dev/null || echo_fatal "Invalid JSON in config file: $config_file"
+  IMPORT_CONFIG_JSON=$(jq -c '.configs // {}' "$config_file")
+  BATCH_IMPORT_CONFIG_JSON=$(jq -c '(.configs // {}) + {"invoke_import_validation": false, "invoke_differ_tool": false}' "$config_file")
+  SKIP_VALIDATION=$(jq -r '((.configs // {}).invoke_import_validation | if . == null then true else . end | tostring | ascii_downcase) == "false"' "$config_file")
+  SKIP_GCS_UPLOAD=$(jq -r '((.configs // {}).skip_gcs_upload | if . == null then false else . end | tostring | ascii_downcase) == "true"' "$config_file")
+  if [[ "$SKIP_VALIDATION" == "true" || "$SKIP_GCS_UPLOAD" == "true" ]]; then
+    RUN_SEPARATE_VALIDATOR="false"
+    EXECUTOR_IMPORT_CONFIG_JSON="$IMPORT_CONFIG_JSON"
+  else
+    RUN_SEPARATE_VALIDATOR="true"
+    EXECUTOR_IMPORT_CONFIG_JSON="$BATCH_IMPORT_CONFIG_JSON"
+  fi
+  IMPORT_CONFIG=$(echo "$IMPORT_CONFIG_JSON" | sed -e 's/"/\\"/g')
   IMPORT_CONFIG_FILE=$config_file
-  echo_log  "Using import config: $IMPORT_CONFIG" 
+  echo_log "Using import config: $IMPORT_CONFIG_JSON"
+  if [[ "$RUN_SEPARATE_VALIDATOR" == "true" ]]; then
+    echo_log "Executor import config (inline validation disabled): $EXECUTOR_IMPORT_CONFIG_JSON"
+  fi
 }
 
 # Add a unit to the value if it doesn't have it.
@@ -349,41 +343,6 @@ function add_value_unit {
   has_unit=$(egrep "[^0-9\.]" <<< "$val")
   [[ -z "$has_unit" ]] && val="${val}${unit}"
   echo "$val"
-}
-
-# Run an import as cloud run job
-# Assumes docker image has been built.
-function run_import_cloud {
-  NAME=${NAME:-"import-$USER-$IMPORT_NAME"}
-  job_name=$(sed -e 's/[^A-Za-z0-9-]/-/g' <<< "$NAME" | tr '[:upper:]' '[:lower:]' | \
-    cut -c1-60 | sed -e 's/-*$//')
-  echo_log "Creating cloud run job $job_name for $IMPORT_DIR:$IMPORT_NAME on project:$GCP_PROJECT using docker:$DOCKER_REMOTE"
-  existing_jobs=$(gcloud --project=$GCP_PROJECT run jobs list --region=$REGION | \
-    grep "\<$job_name\>")
-  if [[ -n "$existing_jobs" ]]; then
-    run_cmd gcloud --project=$GCP_PROJECT run jobs delete "$job_name" --region=$REGION --quiet
-  fi
-
-  get_import_config
-  IMPORT_CONFIG=${IMPORT_CONFIG//\\/}
-  run_cmd gcloud --project=$GCP_PROJECT run jobs create $job_name \
-    --add-volume name=datcom-volume,type=cloud-storage,bucket=$GCS_BUCKET \
-    --add-volume-mount volume=datcom-volume,mount-path=$GCS_MOUNT_PATH \
-    --region=$REGION \
-    --image $DOCKER_REMOTE:latest \
-    --args="^|^--import_name=$IMPORT_DIR:$IMPORT_NAME|--import_config=$IMPORT_CONFIG|--enable_cloud_logging" \
-    --cpu=$CPU --memory=$(add_value_unit $MEMORY "Gi") \
-    --task-timeout=$TIMEOUT --max-retries=1
-  [[ $? != 0 ]] && echo_fatal "Failed to create cloud run job: $job_name"
-
-  echo_log "Executing cloud run job $job_name"
-  run_cmd gcloud --project=$GCP_PROJECT run jobs execute "$job_name" $CLOUD_JOB_WAIT --region=$REGION
-
-  gcloud --project=$GCP_PROJECT run jobs list --region=$REGION | \
-    egrep "$job_name|JOB"
-
-  echo_log "View cloud run job at: https://pantheon.corp.google.com/run/jobs?project=$GCP_PROJECT"
-  get_latest_gcs_import_output
 }
 
 # Run an import locally
@@ -425,11 +384,21 @@ function run_import_docker {
   # Run the import within docker container
   export GCLOUD_CONFIG_DIR=$HOME/.config/gcloud
   get_import_config
-  IMPORT_CONFIG=${IMPORT_CONFIG//\\/}
   run_cmd docker run --mount type=bind,source=$GCLOUD_CONFIG_DIR,target=/root/.config/gcloud \
     --cpus=$CPU --memory=$(add_value_unit $MEMORY "G") $img \
     --import_name=$IMPORT_DIR:$IMPORT_NAME \
-    --import_config="$IMPORT_CONFIG"
+    --import_config="$EXECUTOR_IMPORT_CONFIG_JSON"
+
+  if [[ "$RUN_SEPARATE_VALIDATOR" == "true" ]]; then
+    echo_log "Running validator (BQ differ) for $IMPORT_DIR:$IMPORT_NAME on docker locally..."
+    run_cmd docker run --mount type=bind,source=$GCLOUD_CONFIG_DIR,target=/root/.config/gcloud \
+      --cpus=$CPU --memory=$(add_value_unit $MEMORY "G") \
+      --entrypoint python $img \
+      /data/import-automation/validator/main.py \
+      --import_name=$IMPORT_DIR:$IMPORT_NAME \
+      --import_config="$IMPORT_CONFIG_JSON" \
+      --run_bq_differ
+  fi
 
   echo_log "Completed docker run for $IMPORT_DIR:$IMPORT_NAME"
   echo_log "To view logs, see 'docker ps -a; docker log <container>'"
@@ -440,68 +409,113 @@ function run_import_docker {
 
 # Generate the json config for cloud batch job
 function get_cloud_batch_config {
-  local config_file="$1"; shift
+  local batch_config_file="$1"
 
   cpu_milli=$(($CPU * 1000))
   memory_mib=$(( $(grep -o "[0-9]*" <<< $MEMORY) * 1024 ))
-  disk_gib=${DISK:-"$(($memory_mib / 1000 * 5))"}
+  disk_gib=$(( 10#$(grep -o "[0-9]*" <<< "${DISK:-$(($memory_mib / 1000 * 5))}" | head -1) ))
 
-  config_file=${config_file:-"$TMP_DIR/cloud-batch-config-$IMPORT_NAME.json"}
+  batch_config_file=${batch_config_file:-"$TMP_DIR/cloud-batch-config-$IMPORT_NAME.json"}
   get_import_config
-  cat > $config_file  <<EOF
-{
-  "taskGroups": [
-    {
-      "taskSpec": {
-        "runnables": [
-          {
-            "container": {
-              "imageUri": "${DOCKER_REMOTE}:latest",
-              "commands": [
-                "--import_name=${IMPORT_DIR}:${IMPORT_NAME}",
-                "--import_config=$IMPORT_CONFIG"
-              ]
-            }
+
+  local runnables_json
+  if [[ "$RUN_SEPARATE_VALIDATOR" == "true" ]]; then
+    runnables_json=$(jq -n \
+      --arg image "${DOCKER_REMOTE}:latest" \
+      --arg import_name "${IMPORT_DIR}:${IMPORT_NAME}" \
+      --arg exec_config "${EXECUTOR_IMPORT_CONFIG_JSON}" \
+      --arg val_config "${IMPORT_CONFIG_JSON}" \
+      '[
+        {
+          "container": {
+            "imageUri": $image,
+            "commands": [
+              "--import_name=\($import_name)",
+              "--import_config=\($exec_config)"
+            ]
           }
-        ],
-        "computeResource": {
-          "cpuMilli": "${cpu_milli}",
-          "memoryMib": "${memory_mib}"
         },
-        "volumes": [
-          {
-            "gcs": {
-              "remotePath": "${GCS_BUCKET}"
+        {
+          "container": {
+            "imageUri": $image,
+            "entrypoint": "python",
+            "commands": [
+              "/data/import-automation/validator/main.py",
+              "--import_name=\($import_name)",
+              "--import_config=\($val_config)",
+              "--run_bq_differ"
+            ]
+          }
+        }
+      ]')
+  else
+    runnables_json=$(jq -n \
+      --arg image "${DOCKER_REMOTE}:latest" \
+      --arg import_name "${IMPORT_DIR}:${IMPORT_NAME}" \
+      --arg exec_config "${EXECUTOR_IMPORT_CONFIG_JSON}" \
+      '[
+        {
+          "container": {
+            "imageUri": $image,
+            "commands": [
+              "--import_name=\($import_name)",
+              "--import_config=\($exec_config)"
+            ]
+          }
+        }
+      ]')
+  fi
+
+  jq -n \
+    --argjson runnables "$runnables_json" \
+    --argjson cpu_milli "${cpu_milli}" \
+    --argjson memory_mib "${memory_mib}" \
+    --arg gcs_bucket "${GCS_BUCKET}" \
+    --arg gcs_mount_path "${GCS_MOUNT_PATH}" \
+    --arg machine_type "${MACHINE_TYPE}" \
+    --argjson disk_gib "${disk_gib}" \
+    '{
+      "taskGroups": [
+        {
+          "taskSpec": {
+            "runnables": $runnables,
+            "computeResource": {
+              "cpuMilli": $cpu_milli,
+              "memoryMib": $memory_mib
             },
-            "mountPath": "${GCS_MOUNT_PATH}"
+            "volumes": [
+              {
+                "gcs": {
+                  "remotePath": $gcs_bucket
+                },
+                "mountPath": $gcs_mount_path
+              }
+            ]
+          },
+          "taskCount": 1,
+          "parallelism": 1
+        }
+      ],
+      "allocationPolicy": {
+        "instances": [
+          {
+            "policy": {
+              "machineType": $machine_type,
+              "provisioningModel": "STANDARD",
+              "bootDisk": {
+                "image": "projects/debian-cloud/global/images/family/debian-12",
+                "size_gb": $disk_gib
+              }
+            },
+            "installOpsAgent": true
           }
         ]
       },
-      "taskCount": 1,
-      "parallelism": 1
-    }
-  ],
-  "allocationPolicy": {
-    "instances": [
-      {
-        "policy": {
-          "machineType": "${MACHINE_TYPE}",
-          "provisioningModel": "STANDARD",
-          "bootDisk": {
-            "image": "projects/debian-cloud/global/images/family/debian-12",
-            "size_gb": "${disk_gib}"
-          }
-        },
-        "installOpsAgent": true
+      "logsPolicy": {
+        "destination": "CLOUD_LOGGING"
       }
-    ]
-  },
-  "logsPolicy": {
-    "destination": "CLOUD_LOGGING"
-  }
-}
-EOF
-  echo $config_file
+    }' > "$batch_config_file"
+  echo "$batch_config_file"
 }
 
 # Run an import as a cloud batch job
@@ -524,7 +538,7 @@ function run_import_batch {
     echo_log "ERROR: Job submission failed for $JOB_NAME"
   fi
 
-  run_cmd "gcloud --project=$GCP_PROJECT batch jobs describe --location=$REGION $JOB_NAME"
+  run_cmd gcloud --project="$GCP_PROJECT" batch jobs describe --location="$REGION" "$JOB_NAME"
   echo_log "To view the jobs status, run the command:
 gcloud --project=$GCP_PROJECT batch jobs describe --location=$REGION $JOB_NAME"
 }
@@ -544,9 +558,6 @@ if [[ "$RUN_MODE" == "executor" ]]; then
 fi
 if [[ "$RUN_MODE" == "docker" ]]; then
   run_import_docker
-fi
-if [[ "$RUN_MODE" == "cloud" ]]; then
-  run_import_cloud
 fi
 if [[ "$RUN_MODE" == "batch" ]]; then
   run_import_batch

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_india_nhm_max_date_consistent",
+      "description": "Verify all 36 IndiaNHM StatVars reach the same latest Indian financial year end date (YYYY-03).",
+      "validator": "MAX_DATE_CONSISTENT",
+      "scope": {
+        "data_source": "stats"
+      },
+      "params": {}
+    },
+    {
+      "rule_id": "check_india_nhm_min_value",
+      "description": "Verify all IndiaNHM counts and percentages are non-negative.",
+      "validator": "MIN_VALUE_CHECK",
+      "scope": {
+        "data_source": "stats"
+      },
+      "params": {
+        "minimum": 0
+      }
+    },
+    {
+      "rule_id": "check_india_nhm_coverage_and_freshness",
+      "description": "Verify all 36 IndiaNHM StatVars are present with >= 260,000 observations, >= 37 places on every StatVar, and MaxDate >= 2020-03.",
+      "validator": "SQL_VALIDATOR",
+      "scope": {
+        "data_source": "stats"
+      },
+      "params": {
+        "query": "SELECT COUNT(*) AS MatchedStatVars, COALESCE(SUM(NumObservations), 0) AS TotalObs, MIN(NumPlaces) AS MinPlaces, MIN(CAST(MaxDate AS VARCHAR)) AS MinMaxDate FROM stats",
+        "condition": "MatchedStatVars = 36 AND TotalObs >= 260000 AND MinPlaces >= 37 AND MinMaxDate >= '2020-03'",
+        "failure_message": "IndiaNHM StatVar coverage, observation volume, or freshness check failed."
+      }
+    },
+    {
+      "rule_id": "check_india_nhm_gated_statvars",
+      "description": "Guard the 3 NL/Golden-gated IndiaNHM StatVars against place, observation, or freshness regressions.",
+      "validator": "SQL_VALIDATOR",
+      "scope": {
+        "data_source": "stats",
+        "variables": {
+          "dcids": [
+            "Count_BirthEvent_LiveBirth",
+            "Count_Death_Infant",
+            "Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent"
+          ]
+        }
+      },
+      "params": {
+        "query": "SELECT COUNT(*) AS MatchedStatVars, MIN(NumPlaces) AS MinPlaces, MIN(NumObservations) AS MinObs, MIN(CAST(MaxDate AS VARCHAR)) AS MinMaxDate FROM stats WHERE StatVar IN ('Count_BirthEvent_LiveBirth', 'Count_Death_Infant', 'Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent')",
+        "condition": "MatchedStatVars = 3 AND MinPlaces >= 700 AND MinObs >= 7500 AND MinMaxDate >= '2020-03'",
+        "failure_message": "One or more NL/Golden-gated IndiaNHM StatVars fell below expected place, observation, or date thresholds."
+      }
+    }
+  ]
+}

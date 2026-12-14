@@ -208,25 +208,6 @@ def normalize_batch_resources(
     }
 
 
-def create_job_request(import_name: str, import_config: dict,
-                       import_spec: dict) -> str:
-    resources = {}
-    if import_spec.get('resource_limits'):
-        resources = normalize_batch_resources(import_spec['resource_limits'],
-                                              context=import_name)
-
-    import_config_string = json.dumps(import_config)
-    argument_payload = {
-        "importName": import_name,
-        "importConfig": import_config_string,
-    }
-    if resources:
-        argument_payload["resources"] = resources
-    final_payload = {"argument": json.dumps(argument_payload)}
-    json_encoded_body = json.dumps(final_payload, indent=2)
-    return json_encoded_body
-
-
 def execute_cloud_batch_job(project_id: str, location: str, job_name: str,
                             import_name: str, gcs_bucket: str,
                             image_uri: str) -> batch_v1.Job | None:

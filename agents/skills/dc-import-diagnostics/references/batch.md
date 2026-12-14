@@ -10,8 +10,10 @@
 
 ### Use when
 
-Job-level evidence is needed for an exact Batch job identified by current
-`ImportStatus.JobId` or a validated GCS summary `job_id`.
+Job-level evidence is needed for an exact Batch job identified by an ET status
+`JobId`, a validated GCS summary `job_id`, or an ID derived for one exact DAG
+run. One DAG run has up to two jobs: the import job and the validation job,
+whose ID ends in `-val`.
 
 ### Required inputs
 
@@ -19,7 +21,8 @@ Exact Batch job ID, its evidence source, project, and location.
 
 ### Clarify when
 
-The job ID was inferred from a name prefix instead of recorded evidence.
+The job ID was inferred from a name prefix instead of recorded evidence or the
+Airflow reference's derivation for one exact DAG run.
 
 ### Read-only operation
 
@@ -64,7 +67,7 @@ Describe one exact job. Do not list candidate jobs when no exact ID is known.
 ### Evidence to retain
 
 Full job resource, UID, exact import match, state, timestamps, resources, image
-URI, and the `ImportStatus` or summary job-ID correlation.
+URI, and the status-event, summary, or derived job-ID correlation.
 
 ### Common failures
 

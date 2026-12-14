@@ -12,7 +12,7 @@
             ],
             "cleanup_gcs_volume_mount": false,
             "source_files": [
-                "input_files/*.tsv"
+                "input_files/*.[tT][sS][vV]"
             ],
             "import_inputs": [
                 {

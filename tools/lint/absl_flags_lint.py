@@ -45,6 +45,7 @@ import ast
 import os
 import re
 import sys
+import time
 from typing import NamedTuple
 
 # absl.flags functions, other than DEFINE*, that need the flags they refer to
@@ -95,7 +96,6 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'import-automation/executor/schedule_update_import.py',
     'import-automation/executor/scripts/generate_provisional_nodes.py',
     'import-automation/validator/main.py',
     'scripts/biomedical/proteinInteractionMINT/parse_mint.py',
@@ -407,6 +407,7 @@ def run(paths, repo_root=_REPO_ROOT, excluded_files=EXCLUDED_FILES):
     Returns:
       The exit code: 0 if everything passes, 1 otherwise.
     """
+    start = time.monotonic()
     missing = [path for path in paths if not os.path.exists(path)]
     if missing:
         for path in missing:
@@ -453,8 +454,9 @@ def run(paths, repo_root=_REPO_ROOT, excluded_files=EXCLUDED_FILES):
 
     for message in stale_entries:
         print(message)
+    duration = time.monotonic() - start
     print(f'Checked {num_checked} Python files, {num_failed} failed, '
-          f'{num_skipped} skipped (in EXCLUDED_FILES).')
+          f'{num_skipped} skipped in EXCLUDED_FILES ({duration:.1f}s).')
     if found_violations:
         print(
             'ERROR: Define absl flags only when a script runs, not when it '

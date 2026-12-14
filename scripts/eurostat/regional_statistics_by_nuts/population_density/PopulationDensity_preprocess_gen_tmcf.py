@@ -12,22 +12,22 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import sys
-
-sys.path.insert(1, '../../../../util')
 import csv
 import os
+import sys
+import urllib.request
 
 from absl import app
 from absl import flags
 from absl import logging
-from alpha2_to_dcid import COUNTRY_MAP
-from nuts_codes_names import NUTS1_CODES_NAMES
 import pandas as pd
-from six.moves import urllib
 
 _FLAGS = flags.FLAGS
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(1, os.path.join(_MODULE_DIR, '../../../../util'))
+
+from alpha2_to_dcid import COUNTRY_MAP
+from nuts_codes_names import NUTS1_CODES_NAMES
 
 
 def _define_flags() -> None:
