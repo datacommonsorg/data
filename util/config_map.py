@@ -56,6 +56,7 @@ Usage:
 
 import ast
 import collections.abc
+import os
 import pprint
 from typing import Union
 
@@ -249,6 +250,45 @@ def get_config_map_from_file(filename: str) -> ConfigMap:
     ConfigMap object with all the parameters loaded into the config_dict.
   """
     return ConfigMap(filename=filename)
+
+
+def load_config_dict(config_spec: str, base_dir: str = '') -> dict:
+    """Loads a config dictionary from an inline dict literal or file path(s).
+
+  Args:
+    config_spec: Either an inline Python dict literal (e.g.
+      ``"{'header_rows': 2}"``) or a comma-separated list of file paths/globs.
+    base_dir: Optional directory used to resolve relative file paths in
+      ``config_spec``.
+
+  Returns:
+    Dictionary of loaded config parameters, or an empty dict if ``config_spec``
+    is empty, unmatched, or cannot be parsed.
+  """
+    if not config_spec:
+        return {}
+    spec = config_spec.strip()
+    if not spec:
+        return {}
+    if spec.startswith('{'):
+        try:
+            parsed = ConfigMap(config_string=spec).get_configs()
+            return parsed if isinstance(parsed, dict) else {}
+        except (ValueError, SyntaxError) as err:
+            logging.warning(f'Unable to parse inline config dict {spec}: {err}')
+            return {}
+    cfg_files = []
+    for entry in spec.split(','):
+        entry = entry.strip()
+        if not entry:
+            continue
+        full = (entry if
+                (os.path.isabs(entry) or not base_dir) else os.path.join(
+                    base_dir, entry))
+        cfg_files.extend(file_util.file_get_matching(full))
+    if not cfg_files:
+        return {}
+    return file_util.file_load_py_dict(cfg_files)
 
 
 def _deep_update(src: dict, add_dict: dict) -> dict:

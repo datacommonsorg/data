@@ -28,7 +28,7 @@ Given an import directory under statvar_imports/, this tool:
        < 100 KB).
 4. Generates a minimal test_data/existing_stat_vars.mcf containing only the
    StatVars produced by the sample input (reusing authoritative DCIDs from a
-   local --existing_statvar_mcf_cache such as /tmp/stat_vars.mcf).
+   local --existing_statvar_mcf_cache copy of stat_vars.mcf).
 5. Writes statvar_test_config.json, generates expected CSV/TMCF/MCF outputs
    (stripping local '# Auto generated...' line-1 headers), and verifies the
    test passes deterministically twice via statvar_imports_test.py.
@@ -36,10 +36,10 @@ Given an import directory under statvar_imports/, this tool:
 
 from __future__ import annotations
 
-import ast
 import collections
 import csv
 import fnmatch
+import getpass
 import glob
 import json
 import os
@@ -61,7 +61,7 @@ sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(_REPO_DIR)
 sys.path.append(os.path.join(_REPO_DIR, 'util'))
 
-import file_util
+import config_map
 import mcf_file_util
 import stat_var_test_runner
 
@@ -71,7 +71,7 @@ _DEFAULT_GCS_BUCKET = 'datcom-prod-imports'
 _DEFAULT_GCS_PROJECT = 'datcom-204919'
 _DEFAULT_READONLY_SA = (
     'sa-dev-datacommons-readonly@datcom-dev-keys.iam.gserviceaccount.com')
-_DEFAULT_GCLOUD_BIN = '/google/data/ro/teams/cloud-sdk/gcloud'
+_DEFAULT_STATVAR_CACHE = os.path.join(tempfile.gettempdir(), 'stat_vars.mcf')
 
 # Properties in PVMap/MCF that identify observations or metadata rather than
 # StatVar schema dimensions.
@@ -127,7 +127,7 @@ def _define_flags():
         'Optional local source CSV/XLSX input file to sample instead of '
         'fetching from GCS.')
     flags.DEFINE_string(
-        'existing_statvar_mcf_cache', '/tmp/stat_vars.mcf',
+        'existing_statvar_mcf_cache', _DEFAULT_STATVAR_CACHE,
         'Local copy of gs://unresolved_mcf/scripts/statvar/stat_vars.mcf used '
         'to generate minimal test_data/existing_stat_vars.mcf.')
     flags.DEFINE_string('gcs_bucket', _DEFAULT_GCS_BUCKET,
@@ -149,9 +149,9 @@ def _define_flags():
         '(properties with <= 5 distinct values cover all values).')
     flags.DEFINE_integer(
         'max_dry_run_rows', 5000,
-        'If a GCS source CSV exceeds this many rows, pre-sample (preserving '
-        'distinct column values across the full file) before the dry-run '
-        'trace.')
+        'If a GCS source CSV exceeds this many rows, pre-sample up to this '
+        'row budget (preserving distinct column values seen so far) before '
+        'the dry-run trace.')
     flags.DEFINE_bool(
         'dry_run_only', False,
         'Only analyze coverage and print the report without writing files into '
@@ -606,34 +606,27 @@ def _get_header_rows(svp_args: dict[str, str], import_dir: str) -> int:
             return max(1, int(svp_args['header_rows']))
         except ValueError:
             pass
-    cfg_spec = svp_args.get('config_file', '')
-    if cfg_spec and not cfg_spec.strip().startswith('{'):
-        cfg_files = []
-        for entry in cfg_spec.split(','):
-            entry = entry.strip()
-            if not entry:
-                continue
-            full = entry if os.path.isabs(entry) else os.path.join(
-                import_dir, entry)
-            cfg_files.extend(file_util.file_get_matching(full))
-        if cfg_files:
-            cfg = file_util.file_load_py_dict(cfg_files)
-            if 'header_rows' in cfg:
-                try:
-                    return max(1, int(cfg['header_rows']))
-                except ValueError:
-                    pass
+    cfg = config_map.load_config_dict(svp_args.get('config_file', ''),
+                                      base_dir=import_dir)
+    if 'header_rows' in cfg:
+        try:
+            return max(1, int(cfg['header_rows']))
+        except ValueError:
+            pass
     return 1
+
+
+def _get_gcloud_bin() -> str:
+    return shutil.which('gcloud') or 'gcloud'
 
 
 def _mint_readonly_token(token_file: str) -> str:
     """Mints an OAuth access token for sa-dev-datacommons-readonly via ADC."""
     if token_file and os.path.isfile(token_file):
         return token_file
-    gcloud = _DEFAULT_GCLOUD_BIN if os.path.exists(
-        _DEFAULT_GCLOUD_BIN) else 'gcloud'
+    gcloud = _get_gcloud_bin()
     out_path = token_file or os.path.join(tempfile.gettempdir(),
-                                          'dc_ro_tok.txt')
+                                          f'dc_ro_tok_{getpass.getuser()}.txt')
     cmd = [
         gcloud,
         'auth',
@@ -653,8 +646,7 @@ def _run_gcloud_storage(
     project: str,
     token_file: str,
 ) -> subprocess.CompletedProcess:
-    gcloud = _DEFAULT_GCLOUD_BIN if os.path.exists(
-        _DEFAULT_GCLOUD_BIN) else 'gcloud'
+    gcloud = _get_gcloud_bin()
     env = dict(os.environ)
     # Prevent double-impersonation when active gcloud config sets an SA.
     env['CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT'] = ''
@@ -723,8 +715,10 @@ def fetch_gcs_latest_source_files(
         local_path = os.path.join(dest_dir, rel)
         os.makedirs(os.path.dirname(local_path), exist_ok=True)
         cp_res = _run_gcloud_storage(['cp', uri, local_path], gcs_project, tok)
-        if cp_res.returncode == 0:
-            downloaded.append(local_path)
+        if cp_res.returncode != 0:
+            raise RuntimeError(f'Failed to download {uri} to {local_path}: '
+                               f'{cp_res.stderr.strip()}')
+        downloaded.append(local_path)
     return sorted(downloaded)
 
 
@@ -743,6 +737,7 @@ def presample_large_csv(
     kept_rows: list[list[str]] = []
     headers: list[list[str]] = []
     total_data_rows = 0
+    truncated = False
     with open(src_csv, encoding='utf-8-sig', errors='replace', newline='') as f:
         reader = csv.reader(f)
         for row_num, row in enumerate(reader, start=1):
@@ -750,26 +745,33 @@ def presample_large_csv(
                 headers.append(row)
                 continue
             total_data_rows += 1
-            if len(kept_rows) < max_rows:
-                is_novel = False
-                for col_idx, cell in enumerate(row):
-                    val = cell.strip()
-                    if not val:
-                        continue
-                    seen = seen_per_col[col_idx]
-                    if len(seen) < max_uniques_per_col and val not in seen:
-                        seen.add(val)
-                        is_novel = True
-                if is_novel or total_data_rows <= 200 or total_data_rows % 50 == 0:
-                    kept_rows.append(row)
-    if total_data_rows <= max_rows:
+            if len(kept_rows) >= max_rows:
+                # TODO(datacommonsorg/data): Consider reservoir or strided
+                # sampling if later rows in very large CSVs carry schema values
+                # not seen in the first max_rows kept rows.
+                truncated = True
+                break
+            is_novel = False
+            for col_idx, cell in enumerate(row):
+                val = cell.strip()
+                if not val:
+                    continue
+                seen = seen_per_col[col_idx]
+                if len(seen) < max_uniques_per_col and val not in seen:
+                    seen.add(val)
+                    is_novel = True
+            if is_novel or total_data_rows <= 200 or total_data_rows % 50 == 0:
+                kept_rows.append(row)
+    if not truncated and total_data_rows <= max_rows:
         return src_csv
     os.makedirs(os.path.dirname(os.path.abspath(dst_csv)), exist_ok=True)
     with open(dst_csv, 'w', encoding='utf-8', newline='') as f_out:
         writer = csv.writer(f_out)
         writer.writerows(headers)
         writer.writerows(kept_rows)
-    logging.info(f'Pre-sampled {src_csv} ({total_data_rows} data rows) -> '
+    row_count_desc = (f'>={total_data_rows}'
+                      if truncated else str(total_data_rows))
+    logging.info(f'Pre-sampled {src_csv} ({row_count_desc} data rows) -> '
                  f'{dst_csv} ({len(kept_rows)} data rows)')
     return dst_csv
 
@@ -863,22 +865,8 @@ def _trace_dry_run(
     override_cfg['output_counters'] = os.path.join(dry_dir, 'counters.csv')
 
     # Merge import's config_file if any.
-    merged_cfg = {}
-    cfg_spec = svp_args.get('config_file', '')
-    if cfg_spec:
-        if cfg_spec.strip().startswith('{'):
-            merged_cfg.update(ast.literal_eval(cfg_spec.strip()))
-        else:
-            cfg_files = []
-            for entry in cfg_spec.split(','):
-                entry = entry.strip()
-                if not entry:
-                    continue
-                full = entry if os.path.isabs(entry) else os.path.join(
-                    import_dir, entry)
-                cfg_files.extend(file_util.file_get_matching(full))
-            if cfg_files:
-                merged_cfg.update(file_util.file_load_py_dict(cfg_files))
+    merged_cfg = config_map.load_config_dict(svp_args.get('config_file', ''),
+                                             base_dir=import_dir)
     merged_cfg.update(override_cfg)
     merged_cfg['input_data'] = source_csv
     merged_cfg['output_path'] = os.path.join(dry_dir, 'out')
@@ -1010,7 +998,7 @@ def generate_test_for_import(
     import_dir: str,
     import_name: str = '',
     source_input: str = '',
-    existing_statvar_mcf_cache: str = '/tmp/stat_vars.mcf',
+    existing_statvar_mcf_cache: str = _DEFAULT_STATVAR_CACHE,
     gcs_bucket: str = _DEFAULT_GCS_BUCKET,
     gcs_project: str = _DEFAULT_GCS_PROJECT,
     gcs_access_token_file: str = '',

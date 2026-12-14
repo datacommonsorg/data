@@ -23,6 +23,7 @@ sys.path.append(_SCRIPT_DIR)
 
 from config_map import ConfigMap
 from config_map import get_config_map_from_file
+from config_map import load_config_dict
 
 
 class TestConfigMap(unittest.TestCase):
@@ -117,3 +118,21 @@ class TestConfigMap(unittest.TestCase):
         self.assertEqual(cfg.get('param', 0), 0)
         cfg.set_config('param', 123)
         self.assertEqual(cfg.get('param', 0), 123)
+
+    def test_load_config_dict_inline_and_files(self):
+        self.assertEqual(load_config_dict(''), {})
+        self.assertEqual(load_config_dict("{'header_rows': 2, 'flag': True}"), {
+            'header_rows': 2,
+            'flag': True,
+        })
+        self.assertEqual(load_config_dict('{invalid'), {})
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            cfg1 = os.path.join(tmp_dir, 'a.py')
+            cfg2 = os.path.join(tmp_dir, 'b.py')
+            with open(cfg1, 'w') as f:
+                f.write("{'header_rows': 2, 'a': 1}")
+            with open(cfg2, 'w') as f:
+                f.write("{'a': 2, 'b': 3}")
+            loaded = load_config_dict('a.py, b.py', base_dir=tmp_dir)
+            self.assertEqual(loaded, {'header_rows': 2, 'a': 2, 'b': 3})

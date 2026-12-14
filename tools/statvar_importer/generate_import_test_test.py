@@ -15,9 +15,11 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -224,6 +226,71 @@ class GenerateImportTestUnitTest(unittest.TestCase):
             content = f.read()
         self.assertIn('RARE_CATEGORY', content)
         self.assertLessEqual(len(content.splitlines()), 251)
+
+    def test_presample_large_csv_truncates_early_at_budget(self):
+        lines = ['place,value\n'] + [f'country/USA,{i}\n' for i in range(500)]
+        src = self._write('early.csv', ''.join(lines))
+        dst = os.path.join(self._dir, 'early_out.csv')
+        out = generate_import_test.presample_large_csv(src,
+                                                       dst,
+                                                       header_rows=1,
+                                                       max_rows=50)
+        self.assertEqual(out, dst)
+        with open(dst, encoding='utf-8') as f:
+            self.assertEqual(len(f.read().splitlines()), 51)
+
+    def test_get_header_rows_supports_inline_dict(self):
+        self.assertEqual(
+            generate_import_test._get_header_rows(
+                {'config_file': "{'header_rows': 3}"}, self._dir),
+            3,
+        )
+
+    def test_mint_readonly_token_uses_user_specific_path(self):
+        fake_proc = subprocess.CompletedProcess(args=['gcloud'],
+                                                returncode=0,
+                                                stdout='fake-token\n',
+                                                stderr='')
+        with mock.patch.object(generate_import_test.subprocess,
+                               'run',
+                               return_value=fake_proc), \
+             mock.patch.object(generate_import_test.tempfile,
+                               'gettempdir',
+                               return_value=self._dir), \
+             mock.patch.object(generate_import_test.getpass,
+                               'getuser',
+                               return_value='alice'):
+            tok_path = generate_import_test._mint_readonly_token('')
+        self.assertEqual(tok_path, os.path.join(self._dir,
+                                                'dc_ro_tok_alice.txt'))
+        with open(tok_path, encoding='utf-8') as f:
+            self.assertEqual(f.read(), 'fake-token')
+
+    def test_fetch_gcs_latest_source_files_raises_on_cp_failure(self):
+        responses = [
+            subprocess.CompletedProcess(['gcloud'], 0, '2026_01_01\n', ''),
+            subprocess.CompletedProcess(
+                ['gcloud'],
+                0,
+                'gs://b/statvar_imports/demo/Demo/2026_01_01/source_files/a.csv\n',
+                '',
+            ),
+            subprocess.CompletedProcess(['gcloud'], 1, '', '403 Forbidden'),
+        ]
+        with mock.patch.object(generate_import_test,
+                               '_mint_readonly_token',
+                               return_value=os.path.join(self._dir, 'tok')), \
+             mock.patch.object(generate_import_test,
+                               '_run_gcloud_storage',
+                               side_effect=responses):
+            with self.assertRaisesRegex(RuntimeError, '403 Forbidden'):
+                generate_import_test.fetch_gcs_latest_source_files(
+                    import_dir=os.path.join(generate_import_test._REPO_DIR,
+                                            'statvar_imports', 'demo'),
+                    import_name='Demo',
+                    dest_dir=self._dir,
+                    gcs_bucket='b',
+                )
 
 
 if __name__ == '__main__':
