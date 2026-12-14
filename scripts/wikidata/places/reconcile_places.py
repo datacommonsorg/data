@@ -46,6 +46,16 @@ from scripts.wikidata.common import wikidata_json
 
 EARTH_DCID = 'Earth'
 EARTH_QID = 'Q2'
+DEFAULT_ROOT_ANCHORS = frozenset({
+    EARTH_DCID,
+    'africa',
+    'antarctica',
+    'asia',
+    'europe',
+    'northamerica',
+    'oceania',
+    'southamerica',
+})
 
 
 def dcid_precedence_key(dcid: str, qid: str) -> Tuple[int, int, int, str]:
@@ -181,10 +191,14 @@ def extract_active_item_qids(
 def break_cycles_and_check_earth(
     parent_graph: Dict[str, List[str]],
     root_dcid: str = EARTH_DCID,
+    root_anchors: Optional[Set[str]] = None,
 ) -> Tuple[Dict[str, List[str]], List[Tuple[str, str, str]]]:
     """Runs iterative DFS cycle detection (breaking back-edges) and Earth reachability check."""
     cleaned: Dict[str, List[str]] = {k: list(v) for k, v in parent_graph.items()}
     audit_rows: List[Tuple[str, str, str]] = []
+    anchors = set(DEFAULT_ROOT_ANCHORS) if root_anchors is None else set(
+        root_anchors)
+    anchors.add(root_dcid)
 
     # 0 = unvisited, 1 = on current DFS stack, 2 = fully explored
     state: Dict[str, int] = {}
@@ -213,17 +227,25 @@ def break_cycles_and_check_earth(
                 stack.pop()
 
     # Check Earth reachability via memoized traversal.
-    reaches_earth: Dict[str, bool] = {root_dcid: True}
+    # Countries (country/*) and continents are valid top-level DC KG root anchors
+    # because Wikidata does not assert P131=Earth on sovereign states.
+    reaches_earth: Dict[str, bool] = {a: True for a in anchors}
+
+    def _is_root_anchor(node: str) -> bool:
+        return node in anchors or node.startswith('country/')
 
     def _can_reach_earth(node: str) -> bool:
         if node in reaches_earth:
             return reaches_earth[node]
+        if _is_root_anchor(node):
+            reaches_earth[node] = True
+            return True
         visited: Set[str] = set()
         queue = [node]
         found = False
         while queue:
             curr = queue.pop()
-            if curr == root_dcid or reaches_earth.get(curr, False):
+            if _is_root_anchor(curr) or reaches_earth.get(curr, False):
                 found = True
                 break
             if curr in visited:
@@ -236,7 +258,7 @@ def break_cycles_and_check_earth(
         return found
 
     for dcid in sorted(cleaned):
-        if dcid == root_dcid:
+        if _is_root_anchor(dcid):
             continue
         if not _can_reach_earth(dcid):
             audit_rows.append((
@@ -245,6 +267,7 @@ def break_cycles_and_check_earth(
                 f"parents={'|'.join(cleaned.get(dcid, [])) or 'NONE'}",
             ))
 
+    audit_rows.sort()
     return cleaned, audit_rows
 
 

@@ -240,38 +240,43 @@ def _run_undata_outlier_filter(
 
     # Evaluate colliding effective-day rows against the place's non-colliding
     # kept series so no observation ever bypasses filter_data_outliers.py.
-    for row, norm_date, eff_day in colliding_rows:
-        dcid = row['observationAbout']
-        mini_svobs: Dict[str, Dict[str, Any]] = {
-            'target': {
-                'observationAbout': dcid,
-                'observationDate': norm_date,
-                'value': str(row['value']),
-            }
-        }
-        for c_idx, (c_eff, c_norm,
-                    c_val) in enumerate(kept_context_by_dcid.get(dcid, [])):
-            if c_eff == eff_day:
-                continue
-            mini_svobs[f'ctx_{c_idx}'] = {
-                'observationAbout': dcid,
-                'observationDate': c_norm,
-                'value': c_val,
-            }
-        kept_mini = filter_data_outliers.filter_data_svobs(mini_svobs,
-                                                           config=config,
-                                                           counters=Counters())
-        if 'target' in kept_mini:
-            kept_rows.append(row)
-        else:
-            anomalies.append((
-                dcid,
-                row['observationDate'],
-                str(row['value']),
-                'time_series_outlier',
-                'dropped',
-                f'filter_data_outliers(max_yearly_change_ratio={max_yearly_change_ratio})',
-            ))
+    if colliding_rows:
+        prev_verbosity = logging.get_verbosity()
+        logging.set_verbosity(logging.WARNING)
+        try:
+            for row, norm_date, eff_day in colliding_rows:
+                dcid = row['observationAbout']
+                mini_svobs: Dict[str, Dict[str, Any]] = {
+                    'target': {
+                        'observationAbout': dcid,
+                        'observationDate': norm_date,
+                        'value': str(row['value']),
+                    }
+                }
+                for c_idx, (c_eff, c_norm, c_val) in enumerate(
+                        kept_context_by_dcid.get(dcid, [])):
+                    if c_eff == eff_day:
+                        continue
+                    mini_svobs[f'ctx_{c_idx}'] = {
+                        'observationAbout': dcid,
+                        'observationDate': c_norm,
+                        'value': c_val,
+                    }
+                kept_mini = filter_data_outliers.filter_data_svobs(
+                    mini_svobs, config=config, counters=Counters())
+                if 'target' in kept_mini:
+                    kept_rows.append(row)
+                else:
+                    anomalies.append((
+                        dcid,
+                        row['observationDate'],
+                        str(row['value']),
+                        'time_series_outlier',
+                        'dropped',
+                        f'filter_data_outliers(max_yearly_change_ratio={max_yearly_change_ratio})',
+                    ))
+        finally:
+            logging.set_verbosity(prev_verbosity)
 
     # Keep zero rows (uninhabited places), unless the same place has a >10k
     # positive observation, in which case flag (or drop) as anomalous zero.
@@ -544,6 +549,7 @@ def validate_anomalies(
         anomalies.extend(cs_anomalies)
         counters.set_counter('anomalies_cross_source', len(cs_anomalies))
 
+    anomalies.sort()
     counters.set_counter('output_rows', len(kept))
     counters.set_counter('anomalies_total', len(anomalies))
 

@@ -496,6 +496,24 @@ class PlacesPipelineTest(unittest.TestCase):
                     text,
                     msg=f'Failed Place fallback typeOf in {key}')
 
+    def test_break_cycles_treats_country_and_continent_as_root_anchors(self):
+        parent_graph = {
+            'country/USA': [],
+            'geoId/06': ['country/USA'],
+            'geoId/06085': ['geoId/06'],
+            'wikidataId/Q_ORPHAN': ['wikidataId/Q_MISSING'],
+        }
+        cleaned, audit = reconcile_places.break_cycles_and_check_earth(
+            parent_graph)
+        self.assertEqual(cleaned['geoId/06085'], ['geoId/06'])
+        unreachable = {
+            dcid for dcid, issue, _ in audit if issue == 'unreachable_earth'
+        }
+        self.assertNotIn('country/USA', unreachable)
+        self.assertNotIn('geoId/06', unreachable)
+        self.assertNotIn('geoId/06085', unreachable)
+        self.assertIn('wikidataId/Q_ORPHAN', unreachable)
+
 
 if __name__ == '__main__':
     unittest.main()

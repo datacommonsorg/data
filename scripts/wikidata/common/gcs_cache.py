@@ -275,8 +275,8 @@ def find_latest_valid_dump(
 
 def copy_file(src_path: str, dst_path: str, client=None) -> None:
     """Copies a file between local disk and/or GCS using util/file_util or mock client."""
-    if os.path.abspath(src_path) == os.path.abspath(dst_path) and not (
-            is_gcs_path(src_path) or is_gcs_path(dst_path)):
+    if (not is_gcs_path(src_path) and not is_gcs_path(dst_path) and
+            os.path.abspath(src_path) == os.path.abspath(dst_path)):
         return
     if client is not None and (is_gcs_path(src_path) or is_gcs_path(dst_path)):
         if is_gcs_path(dst_path) and not is_gcs_path(src_path):

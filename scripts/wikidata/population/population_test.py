@@ -165,7 +165,7 @@ class PopulationPipelineTest(unittest.TestCase):
                 for r in kept
             }
             self.assertEqual(by_key[('country/FRA', '2020')], 67500000)
-            self.assertEqual(by_key[('country/FRA', '2021-01-01')], 67750000)
+            self.assertEqual(by_key[('country/FRA', '2021')], 67750000)
             self.assertEqual(by_key[('wikidataId/Q888', '2021-06')], 0)
 
             with open(res['dropped_rows_audit_csv'], 'r',
@@ -412,6 +412,17 @@ class PopulationPipelineTest(unittest.TestCase):
             self.assertEqual(pop_res['counters']['observations_kept'], 1)
             self.assertFalse(
                 os.path.exists(pop_res['dropped_rows_audit_csv'] + '.tmp'))
+
+    def test_maybe_round_to_year(self):
+        self.assertEqual(process_population.maybe_round_to_year('2020-01-01'),
+                         '2020')
+        self.assertEqual(process_population.maybe_round_to_year('2020-12-31'),
+                         '2021')
+        self.assertEqual(process_population.maybe_round_to_year('2020-04-01'),
+                         '2020-04-01')
+        self.assertEqual(process_population.maybe_round_to_year('2020-06'),
+                         '2020-06')
+        self.assertEqual(process_population.maybe_round_to_year('2020'), '2020')
 
 
 if __name__ == '__main__':

@@ -119,6 +119,17 @@ def _is_future_date(obs_date: str, run_date_iso: str) -> bool:
     return obs_parts > run_parts
 
 
+def maybe_round_to_year(obs_date: str) -> str:
+    """Rounds YYYY-01-01 -> YYYY and YYYY-12-31 -> YYYY+1 for parity with google3."""
+    if len(obs_date) != 10:
+        return obs_date
+    if obs_date.endswith('-12-31'):
+        return f'{int(obs_date[:4]) + 1:04d}'
+    if obs_date.endswith('-01-01'):
+        return obs_date[:4]
+    return obs_date
+
+
 def _extract_p585_date(
     stmt: Dict[str, Any],
     run_date_iso: str,
@@ -138,7 +149,7 @@ def _extract_p585_date(
     assert obs_date is not None
     if _is_future_date(obs_date, run_date_iso):
         return None, 'future_date', str(raw_time)
-    return obs_date, None, str(raw_time)
+    return maybe_round_to_year(obs_date), None, str(raw_time)
 
 
 def _is_census_statement(stmt: Dict[str, Any]) -> bool:
