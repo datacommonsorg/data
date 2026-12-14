@@ -20,8 +20,16 @@
             }
         },
         {
+            "rule_id": "check_goldens_summary_report",
+            "description": "Verifies that all 114 expected ACS-ED StatVar DCIDs are present with expected MinDate, measurementMethod, and unit.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        },
+        {
             "rule_id": "check_statvar_count",
-            "description": "Verifies that all 114 expected ACS-ED StatVars are present in the output.",
+            "description": "Verifies that no unexpected extra StatVars beyond the 114 whitelisted ACS-ED StatVars are emitted.",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT COUNT(DISTINCT StatVar) AS statvar_count FROM stats",

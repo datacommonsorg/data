@@ -1,0 +1,915 @@
+Node: E:acsed_5yr_output->E0
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Child_5OrMoreYears_OnlyEnglishSpokenAtHome_EnrolledInPublicSchool
+value: C:acsed_5yr_output->child_lang_english_only_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E1
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/6h8h6w8rlj4gh
+value: C:acsed_5yr_output->child_lang_english_only_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E2
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Child_5OrMoreYears_OnlyEnglishSpokenAtHome_EnrolledInPublicSchool
+value: C:acsed_5yr_output->child_lang_english_only_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E3
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/lszgjf15g4ye
+value: C:acsed_5yr_output->child_lang_english_only_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E4
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Child_5OrMoreYears_LanguageOtherThanEnglishSpokenAtHome_EnrolledInPublicSchool
+value: C:acsed_5yr_output->child_lang_other_than_english_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E5
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/z72dfzfbk8944
+value: C:acsed_5yr_output->child_lang_other_than_english_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E6
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Child_5OrMoreYears_LanguageOtherThanEnglishSpokenAtHome_EnrolledInPublicSchool
+value: C:acsed_5yr_output->child_lang_other_than_english_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E7
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/e7l0ppvlw394g
+value: C:acsed_5yr_output->child_lang_other_than_english_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E8
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/hjrb4yb5gfxq6
+value: C:acsed_5yr_output->child_lang_speak_english_less_than_very_well_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E9
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/j042937cvqjg9
+value: C:acsed_5yr_output->child_lang_speak_english_less_than_very_well_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E10
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/8vdfl8kx0pftg
+value: C:acsed_5yr_output->child_lang_speak_english_less_than_very_well_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E11
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/8v6y8vq9bwnt9
+value: C:acsed_5yr_output->child_lang_speak_english_less_than_very_well_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E12
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/myqyvhce0pz17
+value: C:acsed_5yr_output->child_no_health_insurance_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E13
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/xx8hq54jcq6b1
+value: C:acsed_5yr_output->child_no_health_insurance_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E14
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/dl680h6l9250b
+value: C:acsed_5yr_output->child_no_health_insurance_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E15
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/6zy34ggs8w2y8
+value: C:acsed_5yr_output->child_no_health_insurance_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E16
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/kvdv7541h2wg1
+value: C:acsed_5yr_output->child_with_disability_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E17
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/0p6txl3lpmxf4
+value: C:acsed_5yr_output->child_with_disability_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E18
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/ze7yl6c34l5n9
+value: C:acsed_5yr_output->child_with_disability_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E19
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/s9epbxrb1tj4d
+value: C:acsed_5yr_output->child_with_disability_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E20
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/d6pzpeq8v9kx7
+value: C:acsed_5yr_output->child_with_health_insurance_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E21
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/9m7fd0qchbfw9
+value: C:acsed_5yr_output->child_with_health_insurance_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E22
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/kbkkkyerm7ls4
+value: C:acsed_5yr_output->child_with_health_insurance_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E23
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/7d972d301m7yh
+value: C:acsed_5yr_output->child_with_health_insurance_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E24
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/l81bkq93ypbs3
+value: C:acsed_5yr_output->family_below_poverty_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E25
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/dh1rdcjyz4qe6
+value: C:acsed_5yr_output->family_below_poverty_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E26
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Median_Income_Household_ChildEnrolledInPublicSchool_FamilyHousehold_WithChild
+value: C:acsed_5yr_output->family_median_income_dollars
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+unit: dcs:USDollar
+
+Node: E:acsed_5yr_output->E27
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/8vws5ln3pm05f
+value: C:acsed_5yr_output->family_median_income_dollars_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+unit: dcs:USDollar
+
+Node: E:acsed_5yr_output->E28
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Household_WithFoodStampsInThePast12Months_ChildEnrolledInPublicSchool_WithChild
+value: C:acsed_5yr_output->household_food_stamps_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E29
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/vjs83scntgb3d
+value: C:acsed_5yr_output->household_food_stamps_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E30
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Household_WithFoodStampsInThePast12Months_ChildEnrolledInPublicSchool_WithChild
+value: C:acsed_5yr_output->household_food_stamps_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E31
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/g1p3rvfegn678
+value: C:acsed_5yr_output->household_food_stamps_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E32
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Household_ChildEnrolledInPublicSchool_MarriedCoupleFamilyHousehold_WithChild
+value: C:acsed_5yr_output->household_married_couple_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E33
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/vrxcxmyc245hf
+value: C:acsed_5yr_output->household_married_couple_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E34
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Household_ChildEnrolledInPublicSchool_MarriedCoupleFamilyHousehold_WithChild
+value: C:acsed_5yr_output->household_married_couple_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E35
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/4dtzfq4hxcvv7
+value: C:acsed_5yr_output->household_married_couple_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E36
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Median_Income_Household_ChildEnrolledInPublicSchool_WithChild
+value: C:acsed_5yr_output->household_median_income_dollars
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+unit: dcs:USDollar
+
+Node: E:acsed_5yr_output->E37
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/nflhqy9t06j22
+value: C:acsed_5yr_output->household_median_income_dollars_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+unit: dcs:USDollar
+
+Node: E:acsed_5yr_output->E38
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Household_ChildEnrolledInPublicSchool_SingleFatherFamilyHousehold_WithChild
+value: C:acsed_5yr_output->household_single_father_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E39
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/vkmzysrrjvb9
+value: C:acsed_5yr_output->household_single_father_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E40
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Household_ChildEnrolledInPublicSchool_SingleFatherFamilyHousehold_WithChild
+value: C:acsed_5yr_output->household_single_father_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E41
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/9rr62pqtdtskc
+value: C:acsed_5yr_output->household_single_father_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E42
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Household_ChildEnrolledInPublicSchool_SingleMotherFamilyHousehold_WithChild
+value: C:acsed_5yr_output->household_single_mother_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E43
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/k80bsvsrlsem8
+value: C:acsed_5yr_output->household_single_mother_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E44
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Household_ChildEnrolledInPublicSchool_SingleMotherFamilyHousehold_WithChild
+value: C:acsed_5yr_output->household_single_mother_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E45
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/y98rt1c6fk6k5
+value: C:acsed_5yr_output->household_single_mother_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E46
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/tghxmf0dr2f86
+value: C:acsed_5yr_output->housing_owner_occupied_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E47
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/mf978k196e86d
+value: C:acsed_5yr_output->housing_owner_occupied_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E48
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/klwbfcrm2wq0g
+value: C:acsed_5yr_output->housing_owner_occupied_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E49
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/879rtjxq2wj9
+value: C:acsed_5yr_output->housing_owner_occupied_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E50
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/0tdx8yd47y2g4
+value: C:acsed_5yr_output->housing_renter_occupied_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E51
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/h31ynt81xewt
+value: C:acsed_5yr_output->housing_renter_occupied_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E52
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/2bcp5d9fqyjg2
+value: C:acsed_5yr_output->housing_renter_occupied_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E53
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/ekx0zhvybmgx2
+value: C:acsed_5yr_output->housing_renter_occupied_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E54
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainment9ThTo12ThGradeNoDiploma
+value: C:acsed_5yr_output->parent_edu_9th_to_12th_no_diploma_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E55
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/eee3wmdmt1lq9
+value: C:acsed_5yr_output->parent_edu_9th_to_12th_no_diploma_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E56
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainment9ThTo12ThGradeNoDiploma
+value: C:acsed_5yr_output->parent_edu_9th_to_12th_no_diploma_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E57
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/4jzdl0jwzs2r7
+value: C:acsed_5yr_output->parent_edu_9th_to_12th_no_diploma_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E58
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentAssociatesDegree
+value: C:acsed_5yr_output->parent_edu_associates_degree_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E59
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/hycm1tbeqdlk4
+value: C:acsed_5yr_output->parent_edu_associates_degree_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E60
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentAssociatesDegree
+value: C:acsed_5yr_output->parent_edu_associates_degree_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E61
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/k5g7hezmn2py7
+value: C:acsed_5yr_output->parent_edu_associates_degree_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E62
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentBachelorsDegree
+value: C:acsed_5yr_output->parent_edu_bachelors_degree_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E63
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/4z6qvyl6t0xw4
+value: C:acsed_5yr_output->parent_edu_bachelors_degree_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E64
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentBachelorsDegree
+value: C:acsed_5yr_output->parent_edu_bachelors_degree_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E65
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/qeh8rmhnq1lb7
+value: C:acsed_5yr_output->parent_edu_bachelors_degree_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E66
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentBachelorsDegreeOrHigher
+value: C:acsed_5yr_output->parent_edu_bachelors_or_higher_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E67
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/w8v1xlqclmt48
+value: C:acsed_5yr_output->parent_edu_bachelors_or_higher_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E68
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentGraduateOrProfessionalDegree
+value: C:acsed_5yr_output->parent_edu_grad_or_prof_degree_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E69
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/gev337s3t4dj7
+value: C:acsed_5yr_output->parent_edu_grad_or_prof_degree_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E70
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentGraduateOrProfessionalDegree
+value: C:acsed_5yr_output->parent_edu_grad_or_prof_degree_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E71
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/yzn8n3lcw8x26
+value: C:acsed_5yr_output->parent_edu_grad_or_prof_degree_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E72
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentHighSchoolGraduateIncludesEquivalency
+value: C:acsed_5yr_output->parent_edu_high_school_grad_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E73
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/y7r1yhlspxx56
+value: C:acsed_5yr_output->parent_edu_high_school_grad_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E74
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentHighSchoolGraduateIncludesEquivalency
+value: C:acsed_5yr_output->parent_edu_high_school_grad_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E75
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/q4gpy0ykm2lr1
+value: C:acsed_5yr_output->parent_edu_high_school_grad_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E76
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentHighSchoolGraduateOrHigher
+value: C:acsed_5yr_output->parent_edu_high_school_or_higher_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E77
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/v6tzh3fl3jr49
+value: C:acsed_5yr_output->parent_edu_high_school_or_higher_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E78
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentLessThan9ThGrade
+value: C:acsed_5yr_output->parent_edu_less_than_9th_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E79
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/9qy3eyg3vhd8c
+value: C:acsed_5yr_output->parent_edu_less_than_9th_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E80
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentLessThan9ThGrade
+value: C:acsed_5yr_output->parent_edu_less_than_9th_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E81
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/7v238bbpq4f37
+value: C:acsed_5yr_output->parent_edu_less_than_9th_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E82
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentSomeCollegeNoDegree
+value: C:acsed_5yr_output->parent_edu_some_college_no_degree_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E83
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/5fq3rhz63wcm3
+value: C:acsed_5yr_output->parent_edu_some_college_no_degree_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E84
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_25OrMoreYears_ChildEnrolledInPublicSchool_EducationalAttainmentSomeCollegeNoDegree
+value: C:acsed_5yr_output->parent_edu_some_college_no_degree_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E85
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/788xmv16c16d9
+value: C:acsed_5yr_output->parent_edu_some_college_no_degree_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E86
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_16OrMoreYears_ChildEnrolledInPublicSchool_InLaborForce
+value: C:acsed_5yr_output->parent_in_labor_force_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E87
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/qqjvvj6qdetn
+value: C:acsed_5yr_output->parent_in_labor_force_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E88
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_16OrMoreYears_ChildEnrolledInPublicSchool_InLaborForce
+value: C:acsed_5yr_output->parent_in_labor_force_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E89
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/11ydeldbdmq25
+value: C:acsed_5yr_output->parent_in_labor_force_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E90
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Count_Parent_16OrMoreYears_ChildEnrolledInPublicSchool_NotInLaborForce
+value: C:acsed_5yr_output->parent_not_in_labor_force_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E91
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/ylvc03j3w4ewd
+value: C:acsed_5yr_output->parent_not_in_labor_force_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E92
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:Percent_Parent_16OrMoreYears_ChildEnrolledInPublicSchool_NotInLaborForce
+value: C:acsed_5yr_output->parent_not_in_labor_force_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E93
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/nfcpw3ep86hbh
+value: C:acsed_5yr_output->parent_not_in_labor_force_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E94
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/zvmdlctml84sb
+value: C:acsed_5yr_output->parent_occ_mgmt_bus_sci_arts_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E95
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/mjwcxrxc08ep8
+value: C:acsed_5yr_output->parent_occ_mgmt_bus_sci_arts_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E96
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/cvbe8q2fy9c9
+value: C:acsed_5yr_output->parent_occ_mgmt_bus_sci_arts_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E97
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/wlt72egdnwn8d
+value: C:acsed_5yr_output->parent_occ_mgmt_bus_sci_arts_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E98
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/fsrwm5cy84lmf
+value: C:acsed_5yr_output->parent_occ_nat_res_const_maint_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E99
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/jphzhbwt569p7
+value: C:acsed_5yr_output->parent_occ_nat_res_const_maint_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E100
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/5jlz20tv8j1gd
+value: C:acsed_5yr_output->parent_occ_nat_res_const_maint_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E101
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/gfhy9k259y67d
+value: C:acsed_5yr_output->parent_occ_nat_res_const_maint_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E102
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/jbyb43crb1t37
+value: C:acsed_5yr_output->parent_occ_prod_trans_mat_moving_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E103
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/m74s4grrlhs66
+value: C:acsed_5yr_output->parent_occ_prod_trans_mat_moving_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E104
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/bsq1qr9r7cvhd
+value: C:acsed_5yr_output->parent_occ_prod_trans_mat_moving_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E105
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/wn51m8067tjk2
+value: C:acsed_5yr_output->parent_occ_prod_trans_mat_moving_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E106
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/p029jbzf00pw6
+value: C:acsed_5yr_output->parent_occ_sales_office_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E107
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/lxmgssd81dvdh
+value: C:acsed_5yr_output->parent_occ_sales_office_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E108
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/rdw63tm62h1t6
+value: C:acsed_5yr_output->parent_occ_sales_office_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E109
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/vgkm5gr6wbg51
+value: C:acsed_5yr_output->parent_occ_sales_office_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E110
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/bstxmnb4k1wrb
+value: C:acsed_5yr_output->parent_occ_service_count
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E111
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/vdplb2cee2lw9
+value: C:acsed_5yr_output->parent_occ_service_count_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E112
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/9ldstvbte9yx8
+value: C:acsed_5yr_output->parent_occ_service_percent
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
+
+Node: E:acsed_5yr_output->E113
+typeOf: dcs:StatVarObservation
+observationAbout: C:acsed_5yr_output->geo_dcid
+observationDate: C:acsed_5yr_output->year
+variableMeasured: dcs:dc/6e1ndpfmx5p18
+value: C:acsed_5yr_output->parent_occ_service_percent_moe
+measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation
