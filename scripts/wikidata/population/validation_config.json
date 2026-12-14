@@ -2,11 +2,22 @@
   "schema_version": "1.0",
   "rules": [
     {
+      "rule_id": "check_goldens_summary_report",
+      "description": "Verifies Count_Person with measurementMethod WikidataPopulation is present in summary_report.csv",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_summary_report.csv",
+        "goldens_key_property": ["StatVar", "MeasurementMethods"]
+      }
+    },
+    {
       "rule_id": "check_goldens_observations",
+      "description": "Verifies top representative places across country/, geoId/, nuts/, and wikidataId/ are present",
       "validator": "GOLDENS_CHECK",
       "params": {
         "golden_files": "../../../../golden_data/golden_observations.csv",
-        "input_files": "../../../../output/wikidata_population.csv"
+        "input_files": "../../../../output/wikidata_population.csv",
+        "goldens_key_property": ["observationAbout"]
       }
     },
     {
@@ -17,6 +28,29 @@
         "query": "SELECT MAX(CAST(SUBSTRING(CAST(MaxDate AS VARCHAR), 1, 4) AS INT)) AS max_year FROM stats",
         "condition": "max_year >= (EXTRACT(YEAR FROM CURRENT_DATE) - 2)"
       }
+    },
+    {
+      "rule_id": "check_min_places_and_obs",
+      "description": "Verifies minimum coverage (>= 800K places and >= 3.5M observations)",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT MAX(CAST(NumPlaces AS BIGINT)) AS num_places, MAX(CAST(NumObservations AS BIGINT)) AS num_obs FROM stats",
+        "condition": "num_places >= 800000 AND num_obs >= 3500000"
+      }
+    },
+    {
+      "rule_id": "check_lint_errors",
+      "description": "Verifies zero MCF lint errors in import-tool report.json",
+      "validator": "LINT_ERROR_COUNT",
+      "params": {
+        "maximum": 0
+      }
+    },
+    {
+      "rule_id": "check_empty_import",
+      "description": "Verifies import is non-empty",
+      "validator": "EMPTY_IMPORT_CHECK",
+      "params": {}
     }
   ]
 }
