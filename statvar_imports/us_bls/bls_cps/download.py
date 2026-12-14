@@ -11,29 +11,42 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Download the unmodified raw BLS Current Population Survey (CPS) TSV file.
+"""Download and filter the BLS Current Population Survey (CPS) TSV file.
 
 Uses curl_cffi with browser TLS impersonation rather than
 util/download_util.py or util/download_util_script.py because
 download.bls.gov Akamai WAF blocks standard Python requests TLS fingerprints
 with HTTP 403 on GCP virtual machines.
+
+Saves the unmodified raw TSV to input_files/raw/ln.data.1.AllData and writes a
+filtered CSV to input_files/staged/bls_cps_input.csv containing only the 8
+seasonally adjusted national LNS* series (~5,048 of ~9.37M rows). Filtering is
+done here with chunked pandas reads because stat_var_processor.py does not
+support an allowlist pre-filter across ~200,000+ arbitrary unmapped series IDs,
+while keeping all schema mapping, date assembly, 1000x count scaling, and '-'
+placeholder dropping in stat_var_processor.py (kept in download.py per review
+feedback because the pandas filter is minimal).
 """
 
+import csv
 import os
 from pathlib import Path
-import time
-from typing import Mapping, Optional, Sequence
+from typing import Dict, Mapping, Optional, Sequence, Tuple
 from urllib import parse as urllib_parse
 
 from absl import app
 from absl import flags
 from absl import logging
 from curl_cffi import requests as curl_requests
+import pandas as pd
+from retry import retry
 
 _FLAGS = flags.FLAGS
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_RAW_DIR = os.path.join(SCRIPT_DIR, 'input_files', 'raw')
+DEFAULT_STAGED_FILE = os.path.join(SCRIPT_DIR, 'input_files', 'staged',
+                                   'bls_cps_input.csv')
 
 BLS_CPS_URL = 'https://download.bls.gov/pub/time.series/ln/ln.data.1.AllData'
 RAW_FILENAME = 'ln.data.1.AllData'
@@ -41,15 +54,33 @@ RAW_FILENAME = 'ln.data.1.AllData'
 DOWNLOAD_TIMEOUT_SECS = 600
 DOWNLOAD_MAX_ATTEMPTS = 3
 DOWNLOAD_RETRY_DELAY_SECS = 5.0
+DOWNLOAD_RETRY_BACKOFF = 2.0
+DOWNLOAD_RETRY_MAX_DELAY_SECS = 60.0
 DOWNLOAD_CHUNK_BYTES = 1024 * 1024
 DOWNLOAD_IMPERSONATE = 'chrome124'
 SOFT_404_PREFIX_BYTES = 2048
 RETRYABLE_STATUS_CODES = frozenset({403, 408, 429, 500, 502, 503, 504})
-EXPECTED_REQUIRED_COLUMNS = frozenset({'series_id', 'year', 'period', 'value'})
+
+REQUIRED_COLUMNS: Tuple[str, ...] = ('series_id', 'year', 'period', 'value')
+TARGET_SERIES_IDS = frozenset({
+    'LNS11000000',
+    'LNS11000000Q',
+    'LNS12000000',
+    'LNS12000000Q',
+    'LNS13000000',
+    'LNS13000000Q',
+    'LNS14000000',
+    'LNS14000000Q',
+})
+FILTER_CHUNK_SIZE = 500_000
 
 
 class PermanentDownloadError(IOError):
     """Non-retryable HTTP download error (e.g., 404 Not Found)."""
+
+
+class _RetryableDownloadError(IOError):
+    """Transient download error retried with exponential backoff."""
 
 
 def _define_flags() -> None:
@@ -63,6 +94,11 @@ def _define_flags() -> None:
         'source_url',
         BLS_CPS_URL,
         'Source URL for the BLS CPS ln.data.1.AllData TSV file.',
+    )
+    flags.DEFINE_string(
+        'staged_file',
+        DEFAULT_STAGED_FILE,
+        'Path to the filtered staged CSV file for stat_var_processor.py.',
     )
 
 
@@ -159,7 +195,7 @@ def _validate_raw_tsv(filepath: str, log_url: str) -> None:
     header_cols = {
         col.strip().lower() for col in first_line.split('\t') if col.strip()
     }
-    missing_cols = EXPECTED_REQUIRED_COLUMNS - header_cols
+    missing_cols = set(REQUIRED_COLUMNS) - header_cols
     if missing_cols:
         raise ValueError(
             f'Unexpected TSV header in {filepath} from {log_url}: missing '
@@ -189,17 +225,21 @@ def download_bls_cps_file(
     filename: str = RAW_FILENAME,
     max_attempts: int = DOWNLOAD_MAX_ATTEMPTS,
     retry_delay_secs: float = DOWNLOAD_RETRY_DELAY_SECS,
+    retry_backoff: float = DOWNLOAD_RETRY_BACKOFF,
+    retry_max_delay_secs: Optional[float] = DOWNLOAD_RETRY_MAX_DELAY_SECS,
     timeout_secs: int = DOWNLOAD_TIMEOUT_SECS,
     session: Optional[curl_requests.Session] = None,
 ) -> str:
-    """Download the raw BLS CPS TSV file atomically with bounded retries.
+    """Download the raw BLS CPS TSV atomically with exponential backoff retries.
 
     Args:
       raw_dir: Destination directory for the unmodified raw TSV file.
       source_url: Source URL to fetch via HTTP GET.
       filename: Output filename inside raw_dir.
       max_attempts: Maximum number of download attempts (must be >= 1).
-      retry_delay_secs: Initial backoff delay in seconds between retries.
+      retry_delay_secs: Initial backoff delay in seconds between retries (>= 0).
+      retry_backoff: Exponential backoff multiplier applied per retry (>= 1).
+      retry_max_delay_secs: Optional upper cap in seconds on backoff delay.
       timeout_secs: Request timeout in seconds.
       session: Optional curl_cffi Session for connection reuse or testing.
 
@@ -207,20 +247,27 @@ def download_bls_cps_file(
       Absolute or normalized path to the atomically saved raw file.
 
     Raises:
-      ValueError: If max_attempts < 1.
+      ValueError: If retry parameters are out of range.
       PermanentDownloadError: On non-retryable HTTP errors (e.g., 404).
       RuntimeError: If all retry attempts fail.
     """
     if max_attempts < 1:
         raise ValueError(f'max_attempts must be >= 1, got {max_attempts}')
+    if retry_delay_secs < 0:
+        raise ValueError(
+            f'retry_delay_secs must be >= 0, got {retry_delay_secs}')
+    if retry_backoff < 1:
+        raise ValueError(f'retry_backoff must be >= 1, got {retry_backoff}')
+    if retry_max_delay_secs is not None and retry_max_delay_secs < 0:
+        raise ValueError(
+            f'retry_max_delay_secs must be >= 0, got {retry_max_delay_secs}')
 
     Path(raw_dir).mkdir(parents=True, exist_ok=True)
     dest_path = os.path.join(raw_dir, filename)
     tmp_path = f'{dest_path}.tmp'
     log_url = _redact_url_for_log(source_url)
 
-    delay = retry_delay_secs
-    last_error: Optional[Exception] = None
+    attempt = 0
     last_status: Optional[int] = None
 
     owned_session = None
@@ -229,88 +276,86 @@ def download_bls_cps_file(
         owned_session = curl_requests.Session(impersonate=DOWNLOAD_IMPERSONATE)
         active_session = owned_session
 
-    try:
-        for attempt in range(1, max_attempts + 1):
-            last_status = None
-            _cleanup_file(tmp_path)
-            response = None
-            committed = False
-            try:
-                logging.info(
-                    'Download attempt %d/%d: GET %s (params=None, body=None, '
-                    'impersonate=%s, timeout=%ds)',
-                    attempt,
-                    max_attempts,
-                    log_url,
-                    DOWNLOAD_IMPERSONATE,
-                    timeout_secs,
-                )
-                response = active_session.get(
-                    source_url,
-                    timeout=timeout_secs,
-                    stream=True,
-                )
-                status_code = response.status_code
-                last_status = status_code
+    @retry(
+        exceptions=(_RetryableDownloadError,),
+        tries=max_attempts,
+        delay=retry_delay_secs,
+        backoff=retry_backoff,
+        max_delay=retry_max_delay_secs,
+        logger=None,
+    )
+    def _attempt_download() -> str:
+        nonlocal attempt, last_status
+        attempt += 1
+        last_status = None
+        _cleanup_file(tmp_path)
+        response = None
+        committed = False
+        try:
+            logging.info(
+                'Download attempt %d/%d: GET %s (params=None, body=None, '
+                'impersonate=%s, timeout=%ds)',
+                attempt,
+                max_attempts,
+                log_url,
+                DOWNLOAD_IMPERSONATE,
+                timeout_secs,
+            )
+            response = active_session.get(
+                source_url,
+                timeout=timeout_secs,
+                stream=True,
+            )
+            status_code = response.status_code
+            last_status = status_code
 
-                if status_code != 200:
-                    msg = (f'HTTP {status_code} downloading GET {log_url} '
-                           f'(attempt {attempt}/{max_attempts})')
-                    if status_code not in RETRYABLE_STATUS_CODES:
-                        logging.error(
-                            'Download status=FAILED: GET %s (params=None, '
-                            'body=None, status=%d, attempt=%d/%d, '
-                            'retryable=False)',
-                            log_url,
-                            status_code,
-                            attempt,
-                            max_attempts,
-                        )
-                        raise PermanentDownloadError(msg)
-                    logging.warning(
-                        'Download status=RETRY: GET %s (params=None, '
-                        'body=None, status=%d, attempt=%d/%d); will retry.',
+            if status_code != 200:
+                msg = (f'HTTP {status_code} downloading GET {log_url} '
+                       f'(attempt {attempt}/{max_attempts})')
+                if status_code not in RETRYABLE_STATUS_CODES:
+                    logging.error(
+                        'Download status=FAILED: GET %s (params=None, '
+                        'body=None, status=%d, attempt=%d/%d, retryable=False)',
                         log_url,
                         status_code,
                         attempt,
                         max_attempts,
                     )
-                    last_error = IOError(msg)
-                else:
-                    expected_length = _validate_response_headers(
-                        response, log_url)
-                    bytes_written = 0
-                    with open(tmp_path, 'wb') as out_fh:
-                        for chunk in response.iter_content(
-                                chunk_size=DOWNLOAD_CHUNK_BYTES):
-                            if chunk:
-                                out_fh.write(chunk)
-                                bytes_written += len(chunk)
+                    raise PermanentDownloadError(msg)
+                raise _RetryableDownloadError(msg)
 
-                    if (expected_length is not None and
-                            bytes_written != expected_length):
-                        raise IOError(
-                            f'Truncated download from {log_url}: wrote '
-                            f'{bytes_written} bytes, expected Content-Length '
-                            f'{expected_length} bytes')
+            expected_length = _validate_response_headers(response, log_url)
+            bytes_written = 0
+            with open(tmp_path, 'wb') as out_fh:
+                for chunk in response.iter_content(
+                        chunk_size=DOWNLOAD_CHUNK_BYTES):
+                    if chunk:
+                        out_fh.write(chunk)
+                        bytes_written += len(chunk)
 
-                    _validate_raw_tsv(tmp_path, log_url)
-                    os.replace(tmp_path, dest_path)
-                    committed = True
-                    logging.info(
-                        'Download status=SUCCESS: GET %s -> %s (params=None, '
-                        'body=None, status=%d, bytes=%d)',
-                        log_url,
-                        dest_path,
-                        status_code,
-                        bytes_written,
-                    )
-                    return dest_path
+            if (expected_length is not None and
+                    bytes_written != expected_length):
+                raise IOError(f'Truncated download from {log_url}: wrote '
+                              f'{bytes_written} bytes, expected Content-Length '
+                              f'{expected_length} bytes')
 
-            except PermanentDownloadError:
-                raise
-            except (OSError, ValueError, curl_requests.RequestsError) as exc:
-                last_error = exc
+            _validate_raw_tsv(tmp_path, log_url)
+            os.replace(tmp_path, dest_path)
+            committed = True
+            logging.info(
+                'Download status=SUCCESS: GET %s -> %s (params=None, '
+                'body=None, status=%d, bytes=%d)',
+                log_url,
+                dest_path,
+                status_code,
+                bytes_written,
+            )
+            return dest_path
+
+        except PermanentDownloadError:
+            raise
+        except (OSError, ValueError, curl_requests.RequestsError) as exc:
+            if attempt < max_attempts:
                 logging.warning(
                     'Download status=RETRY: GET %s (params=None, body=None, '
                     'status=%s, attempt=%d/%d) failed with %s',
@@ -320,38 +365,174 @@ def download_bls_cps_file(
                     max_attempts,
                     exc,
                 )
-            finally:
-                if response is not None:
-                    _close_response(response)
-                if not committed:
-                    _cleanup_file(tmp_path)
+            if isinstance(exc, _RetryableDownloadError):
+                raise
+            raise _RetryableDownloadError(str(exc)) from exc
+        finally:
+            if response is not None:
+                _close_response(response)
+            if not committed:
+                _cleanup_file(tmp_path)
 
-            if attempt < max_attempts:
-                time.sleep(delay)
-                delay *= 2
-
+    try:
+        return _attempt_download()
+    except _RetryableDownloadError as exc:
         logging.error(
             'Download status=FAILED: GET %s (params=None, body=None, '
             'status=%s) exhausted %d attempts: %s',
             log_url,
             last_status,
             max_attempts,
-            last_error,
+            exc,
         )
         raise RuntimeError(
             f'Failed to download GET {log_url} after {max_attempts} '
-            f'attempts (last_status={last_status}): {last_error}'
-        ) from last_error
+            f'attempts (last_status={last_status}): {exc}') from exc
     finally:
         if owned_session is not None:
             owned_session.close()
 
 
+def filter_bls_cps_file(
+    raw_file: str,
+    output_file: str = DEFAULT_STAGED_FILE,
+    chunk_size: int = FILTER_CHUNK_SIZE,
+) -> Dict[str, int]:
+    """Filter the raw BLS CPS TSV to the 8 target series using pandas.
+
+    Reads the ~376 MB TSV in bounded chunks so memory stays low while applying
+    vectorized pandas filtering. Preserves raw value tokens (including '-') so
+    stat_var_processor.py drops non-numeric placeholders without converting
+    them to 0.
+
+    Args:
+      raw_file: Path to the unmodified raw ln.data.1.AllData TSV file.
+      output_file: Path to the staged CSV written atomically.
+      chunk_size: Number of rows per pandas chunk (must be >= 1).
+
+    Returns:
+      Dictionary of counters: total_rows, matched_rows, placeholder_rows.
+
+    Raises:
+      FileNotFoundError: If raw_file does not exist.
+      ValueError: If chunk_size < 1, raw_file is empty, required columns are
+        missing, a target row is malformed, or any target series is absent.
+    """
+    if chunk_size < 1:
+        raise ValueError(f'chunk_size must be >= 1, got {chunk_size}')
+    if not os.path.exists(raw_file):
+        raise FileNotFoundError(f'Raw BLS CPS input file not found: {raw_file}')
+
+    try:
+        header_df = pd.read_csv(
+            raw_file,
+            sep='\t',
+            nrows=0,
+            encoding='utf-8-sig',
+            encoding_errors='replace',
+            quoting=csv.QUOTE_NONE,
+        )
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError(f'Raw BLS CPS file {raw_file} is empty.') from exc
+
+    col_map: Dict[str, str] = {}
+    for col in header_df.columns:
+        normalized = str(col).strip().lower()
+        if normalized and normalized not in col_map:
+            col_map[normalized] = col
+    if not col_map:
+        raise ValueError(f'Raw BLS CPS file {raw_file} is empty.')
+
+    missing_cols = [col for col in REQUIRED_COLUMNS if col not in col_map]
+    if missing_cols:
+        raise ValueError(
+            f'Raw BLS CPS file {raw_file} is missing required TSV columns '
+            f'{missing_cols}; found columns {sorted(col_map.keys())}')
+
+    rename_map = {col_map[col]: col for col in REQUIRED_COLUMNS}
+    required_list = list(REQUIRED_COLUMNS)
+    value_cols = required_list[1:]
+
+    total_rows = 0
+    matched_chunks = []
+    with pd.read_csv(
+            raw_file,
+            sep='\t',
+            dtype=str,
+            keep_default_na=False,
+            encoding='utf-8-sig',
+            encoding_errors='replace',
+            quoting=csv.QUOTE_NONE,
+            usecols=list(rename_map.keys()),
+            chunksize=chunk_size,
+            skip_blank_lines=True,
+    ) as reader:
+        for chunk in reader:
+            total_rows += len(chunk)
+            chunk = chunk.rename(columns=rename_map)
+            series_ids = chunk['series_id'].str.strip().str.upper()
+            filtered = chunk.loc[series_ids.isin(TARGET_SERIES_IDS),
+                                 required_list].copy()
+            if filtered.empty:
+                continue
+            filtered['series_id'] = series_ids.loc[filtered.index]
+            for col in value_cols:
+                filtered[col] = filtered[col].str.strip()
+            if (filtered[value_cols] == '').any(axis=None):
+                bad_series = sorted(
+                    filtered.loc[(filtered[value_cols] == '').any(axis=1),
+                                 'series_id'].unique().tolist())
+                raise ValueError(
+                    f'Malformed TSV row in {raw_file} for series {bad_series}: '
+                    f'missing required value in {value_cols}')
+            matched_chunks.append(filtered)
+
+    result = (pd.concat(matched_chunks, ignore_index=True)
+              if matched_chunks else pd.DataFrame(columns=required_list))
+    series_counts = result['series_id'].value_counts().to_dict()
+    missing_series = sorted(TARGET_SERIES_IDS - set(series_counts.keys()))
+    if missing_series:
+        raise ValueError(
+            f'Raw BLS CPS file {raw_file} is missing expected target series: '
+            f'{missing_series} (scanned {total_rows} rows, '
+            f'matched {len(result)} rows)')
+
+    output_dir = os.path.dirname(os.path.abspath(output_file))
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+    tmp_output = f'{output_file}.tmp'
+    try:
+        result.to_csv(tmp_output, index=False, lineterminator='\n')
+        os.replace(tmp_output, output_file)
+    except Exception:
+        _cleanup_file(tmp_output)
+        raise
+
+    placeholder_rows = int((result['value'] == '-').sum())
+    logging.info(
+        'Filter complete: scanned=%d raw rows, matched=%d staged rows '
+        '(including %d "-" placeholder rows), series_counts=%s -> %s',
+        total_rows,
+        len(result),
+        placeholder_rows,
+        dict(sorted(series_counts.items())),
+        output_file,
+    )
+    return {
+        'total_rows': total_rows,
+        'matched_rows': len(result),
+        'placeholder_rows': placeholder_rows,
+    }
+
+
 def main(argv: Sequence[str]) -> None:
     del argv
-    download_bls_cps_file(
+    raw_path = download_bls_cps_file(
         raw_dir=_FLAGS.raw_dir,
         source_url=_FLAGS.source_url,
+    )
+    filter_bls_cps_file(
+        raw_file=raw_path,
+        output_file=_FLAGS.staged_file,
     )
 
 

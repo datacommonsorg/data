@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for statvar_imports/us_bls/bls_cps/download.py."""
 
+import csv
 import os
 import tempfile
 import unittest
@@ -25,6 +26,7 @@ from statvar_imports.us_bls.bls_cps import download
 _TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                               'test_data')
 _SAMPLE_RAW_FILE = os.path.join(_TEST_DATA_DIR, 'sample_ln.data.1.AllData')
+_EXPECTED_STAGED_FILE = os.path.join(_TEST_DATA_DIR, 'bls_cps_input.csv')
 
 
 class _FakeResponse:
@@ -124,20 +126,38 @@ class DownloadTest(unittest.TestCase):
             impersonate=download.DOWNLOAD_IMPERSONATE)
         fake_session.close.assert_called_once()
 
-    def test_invalid_max_attempts_raises_value_error(self):
-        with self.assertRaises(ValueError):
-            download.download_bls_cps_file(
-                raw_dir=self.temp_dir.name,
-                source_url='https://example.test/ln.data.1.AllData',
-                max_attempts=0,
-            )
+    def test_invalid_retry_args_raise_value_error(self):
+        invalid_cases = [
+            {
+                'max_attempts': 0
+            },
+            {
+                'retry_delay_secs': -1.0
+            },
+            {
+                'retry_backoff': 0.5
+            },
+            {
+                'retry_max_delay_secs': -1.0
+            },
+        ]
+        for kwargs in invalid_cases:
+            with self.subTest(**kwargs), self.assertRaises(ValueError):
+                download.download_bls_cps_file(
+                    raw_dir=self.temp_dir.name,
+                    source_url='https://example.test/ln.data.1.AllData',
+                    **kwargs,
+                )
 
-    @mock.patch.object(download.time, 'sleep')
-    def test_retries_transient_http_503_then_succeeds(self, mock_sleep):
+    @mock.patch('retry.api.time.sleep')
+    def test_retries_transient_http_503_with_exponential_backoff(
+            self, mock_sleep):
         session = mock.MagicMock()
         session.get.side_effect = [
             _FakeResponse(503, b'Service Unavailable'),
             _FakeResponse(403, b'Blocked transiently'),
+            _FakeResponse(429, b'Too Many Requests'),
+            _FakeResponse(500, b'Server Error'),
             _FakeResponse(200, self.sample_bytes),
         ]
 
@@ -145,16 +165,23 @@ class DownloadTest(unittest.TestCase):
             raw_dir=self.temp_dir.name,
             source_url='https://example.test/ln.data.1.AllData',
             session=session,
-            max_attempts=3,
+            max_attempts=5,
             retry_delay_secs=1.0,
+            retry_backoff=2.0,
+            retry_max_delay_secs=3.0,
         )
 
         self.assertTrue(os.path.exists(dest))
-        self.assertEqual(session.get.call_count, 3)
-        self.assertEqual(mock_sleep.call_args_list,
-                         [mock.call(1.0), mock.call(2.0)])
+        self.assertEqual(session.get.call_count, 5)
+        self.assertEqual(
+            mock_sleep.call_args_list,
+            [mock.call(1.0),
+             mock.call(2.0),
+             mock.call(3.0),
+             mock.call(3.0)],
+        )
 
-    @mock.patch.object(download.time, 'sleep')
+    @mock.patch('retry.api.time.sleep')
     def test_exhausts_retries_on_http_503_and_preserves_existing_file(
             self, mock_sleep):
         dest_path = os.path.join(self.temp_dir.name, 'ln.data.1.AllData')
@@ -183,7 +210,7 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(fh.read(), b'existing-good-content')
         self.assertFalse(os.path.exists(f'{dest_path}.tmp'))
 
-    @mock.patch.object(download.time, 'sleep')
+    @mock.patch('retry.api.time.sleep')
     def test_permanent_http_404_fails_immediately_without_retry(
             self, mock_sleep):
         session = mock.MagicMock()
@@ -202,7 +229,7 @@ class DownloadTest(unittest.TestCase):
         mock_sleep.assert_not_called()
         self.assertEqual(os.listdir(self.temp_dir.name), [])
 
-    @mock.patch.object(download.time, 'sleep')
+    @mock.patch('retry.api.time.sleep')
     def test_rejects_truncated_content_length_and_retries(self, mock_sleep):
         session = mock.MagicMock()
         session.get.side_effect = [
@@ -230,7 +257,7 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(session.get.call_count, 2)
         self.assertEqual(mock_sleep.call_count, 1)
 
-    @mock.patch.object(download.time, 'sleep')
+    @mock.patch('retry.api.time.sleep')
     def test_rejects_html_content_type_and_multiline_soft_404(self, mock_sleep):
         session = mock.MagicMock()
         session.get.side_effect = [
@@ -307,7 +334,7 @@ class DownloadTest(unittest.TestCase):
 
         self.assertIn("missing columns ['value']", str(ctx.exception))
 
-    @mock.patch.object(download.time, 'sleep')
+    @mock.patch('retry.api.time.sleep')
     def test_retries_network_exception_then_fails(self, mock_sleep):
         session = mock.MagicMock()
         session.get.side_effect = curl_requests.RequestsError('timeout')
@@ -335,6 +362,139 @@ class DownloadTest(unittest.TestCase):
             download._redact_url_for_log('https://example.test/file'),
             'https://example.test/file',
         )
+
+
+class FilterTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+
+    def test_filter_target_series_across_chunks_matches_fixture(self):
+        out_path = os.path.join(self.temp_dir.name, 'bls_cps_input.csv')
+        counts = download.filter_bls_cps_file(
+            raw_file=_SAMPLE_RAW_FILE,
+            output_file=out_path,
+            chunk_size=5,
+        )
+
+        self.assertEqual(counts['total_rows'], 18)
+        self.assertEqual(counts['matched_rows'], 16)
+        self.assertEqual(counts['placeholder_rows'], 4)
+        self.assertFalse(os.path.exists(f'{out_path}.tmp'))
+
+        with open(out_path, 'r', encoding='utf-8') as fh:
+            rows = list(csv.reader(fh))
+
+        self.assertEqual(rows[0], ['series_id', 'year', 'period', 'value'])
+        self.assertEqual(len(rows), 17)
+        self.assertEqual({row[0] for row in rows[1:]},
+                         set(download.TARGET_SERIES_IDS))
+        self.assertIn(['LNS11000000', '2025', 'M10', '-'], rows)
+        self.assertIn(['LNS14000000Q', '2025', 'Q04', '-'], rows)
+
+        with (open(out_path, 'r', encoding='utf-8') as
+              actual_fh, open(_EXPECTED_STAGED_FILE, 'r',
+                              encoding='utf-8') as expected_fh):
+            self.assertEqual(actual_fh.read(), expected_fh.read())
+
+    def test_case_insensitive_headers_series_bom_and_ignores_unrelated_bad_rows(
+            self):
+        raw_path = os.path.join(self.temp_dir.name, 'mixed_case.tsv')
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        lines = [
+            '\ufeffSERIES_ID\tYear\tPeriod\tValue\tFootnote_Codes',
+            'BAD_UNRELATED_SHORT_ROW',
+            'lns11000000\t1948\tM01\t60095\t',
+            'Lns11000000q\t1948\tQ01\t60231\t',
+            'lns12000000\t1948\tM01\t58061\t',
+            'lns12000000q\t1948\tQ01\t57977\t',
+            'lns13000000\t1948\tM01\t2034\t',
+            'lns13000000q\t1948\tQ01\t2254\t',
+            'lns14000000\t1948\tM01\t3.4\t',
+            'lns14000000q\t1948\tQ01\t3.7\t',
+        ]
+        with open(raw_path, 'w', encoding='utf-8') as fh:
+            fh.write('\n'.join(lines) + '\n')
+
+        counts = download.filter_bls_cps_file(raw_file=raw_path,
+                                              output_file=out_path)
+        self.assertEqual(counts['matched_rows'], 8)
+        with open(out_path, 'r', encoding='utf-8') as fh:
+            rows = list(csv.reader(fh))
+        self.assertEqual({row[0] for row in rows[1:]},
+                         set(download.TARGET_SERIES_IDS))
+
+    def test_invalid_chunk_size_raises_value_error(self):
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        with self.assertRaises(ValueError):
+            download.filter_bls_cps_file(raw_file=_SAMPLE_RAW_FILE,
+                                         output_file=out_path,
+                                         chunk_size=0)
+
+    def test_missing_raw_file_raises_file_not_found(self):
+        missing = os.path.join(self.temp_dir.name, 'does_not_exist.tsv')
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        with self.assertRaises(FileNotFoundError):
+            download.filter_bls_cps_file(raw_file=missing, output_file=out_path)
+
+    def test_empty_raw_file_raises_and_preserves_existing_output(self):
+        empty_raw = os.path.join(self.temp_dir.name, 'empty.tsv')
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        with open(empty_raw, 'w', encoding='utf-8') as fh:
+            fh.write('')
+        with open(out_path, 'w', encoding='utf-8') as fh:
+            fh.write('existing-staged-data\n')
+
+        with self.assertRaises(ValueError) as ctx:
+            download.filter_bls_cps_file(raw_file=empty_raw,
+                                         output_file=out_path)
+
+        self.assertIn('is empty', str(ctx.exception))
+        with open(out_path, 'r', encoding='utf-8') as fh:
+            self.assertEqual(fh.read(), 'existing-staged-data\n')
+        self.assertFalse(os.path.exists(f'{out_path}.tmp'))
+
+    def test_missing_target_series_fails_fast_without_writing_output(self):
+        partial_raw = os.path.join(self.temp_dir.name, 'partial.tsv')
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        with open(partial_raw, 'w', encoding='utf-8') as fh:
+            fh.write('series_id\tyear\tperiod\tvalue\tfootnote_codes\n')
+            fh.write('LNS11000000\t1948\tM01\t60095\t\n')
+
+        with self.assertRaises(ValueError) as ctx:
+            download.filter_bls_cps_file(raw_file=partial_raw,
+                                         output_file=out_path)
+
+        self.assertIn('missing expected target series', str(ctx.exception))
+        self.assertFalse(os.path.exists(out_path))
+        self.assertFalse(os.path.exists(f'{out_path}.tmp'))
+
+    def test_missing_required_column_raises_value_error(self):
+        bad_raw = os.path.join(self.temp_dir.name, 'bad_header.tsv')
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        with open(bad_raw, 'w', encoding='utf-8') as fh:
+            fh.write('series_id\tyear\tperiod\n')
+            fh.write('LNS11000000\t1948\tM01\n')
+
+        with self.assertRaises(ValueError) as ctx:
+            download.filter_bls_cps_file(raw_file=bad_raw, output_file=out_path)
+
+        self.assertIn("missing required TSV columns ['value']",
+                      str(ctx.exception))
+
+    def test_malformed_target_row_raises_value_error(self):
+        bad_raw = os.path.join(self.temp_dir.name, 'short_row.tsv')
+        out_path = os.path.join(self.temp_dir.name, 'out.csv')
+        with open(bad_raw, 'w', encoding='utf-8') as fh:
+            fh.write('series_id\tyear\tperiod\tvalue\n')
+            fh.write('LNS11000000\t1948\n')
+
+        with self.assertRaises(ValueError) as ctx:
+            download.filter_bls_cps_file(raw_file=bad_raw, output_file=out_path)
+
+        self.assertIn('Malformed TSV row', str(ctx.exception))
 
 
 if __name__ == '__main__':
