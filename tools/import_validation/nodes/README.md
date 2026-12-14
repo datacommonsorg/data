@@ -103,7 +103,7 @@ nodes:
 
 | Rule | When | Requires | Severity |
 |---|---|---|---|
-| `dc.node.type` | every node | `typeOf`: present | ERROR |
+| `dc.node.type` | every node | `typeOf`: present (warns only: an MCF block may add properties to a node typed elsewhere) | WARNING |
 | `dc.obs.variable_measured` | `StatVarObservation` | `variableMeasured`: present, single_value, reference | ERROR |
 | `dc.obs.observation_about` | `StatVarObservation` | `observationAbout`: present, single_value, reference | ERROR |
 | `dc.obs.observation_date` | `StatVarObservation` | `observationDate`: present, single_value, iso_date | ERROR |
@@ -113,7 +113,7 @@ nodes:
 | `dc.sv.measured_property` | `StatisticalVariable` | `measuredProperty`: present, single_value, reference | ERROR |
 | `dc.sv.stat_type` | `StatisticalVariable` | `statType`: present, single_value, one_of the known stat types | ERROR |
 | `dc.sv.constraint_properties` | `StatisticalVariable` | `constraintProperties`: present (advisory: unconstrained variables such as `Count_Person` have none) | WARNING |
-| `dc.provenance.source` | `Provenance` | `source`: present, single_value, reference; `url`, if given: single_value, url | ERROR |
+| `dc.provenance.source` | `Provenance` | `source`: single_value, reference; `url`: single_value, url (the preprocessor's metadata check requires the source) | ERROR |
 
 ## The node model
 

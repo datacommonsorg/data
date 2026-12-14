@@ -3,8 +3,8 @@
   "rules": [
     {
       "id": "dc.node.type",
-      "description": "Every node has a type.",
-      "severity": "ERROR",
+      "description": "Every node has a type. Only warns: an MCF block may add properties to a node that another block or file types.",
+      "severity": "WARNING",
       "when": {},
       "require": {"typeOf": ["present"]}
     },
@@ -85,11 +85,11 @@
     },
     {
       "id": "dc.provenance.source",
-      "description": "Every provenance names one source, and its URL, if any, is an http(s) URL.",
+      "description": "A provenance's source is a single reference, and its URL a single http(s) URL. (That the source is given and defined is checked with the import's metadata.)",
       "severity": "ERROR",
       "when": {"typeOf": "Provenance"},
       "require": {
-        "source": ["present", "single_value", "reference"],
+        "source": ["single_value", "reference"],
         "url": ["single_value", "url"]
       }
     }
