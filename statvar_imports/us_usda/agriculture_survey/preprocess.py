@@ -149,7 +149,9 @@ def normalize_data_item(raw_name: Any) -> str:
 
 def _parse_numeric_value(raw_value: Any) -> str | None:
     """Normalizes numeric strings and filters out USDA suppression placeholders."""
-    cleaned = str(raw_value or '').strip().replace(',', '')
+    if raw_value is None or isinstance(raw_value, bool):
+        return None
+    cleaned = str(raw_value).strip().replace(',', '')
     if not cleaned or cleaned in SKIPPED_VALUES or cleaned.startswith('('):
         return None
     try:
@@ -223,8 +225,8 @@ def stage_csv_from_raw_responses(
     for year in years:
         raw_dir = get_raw_dir(input_dir, int(year))
         if not os.path.exists(raw_dir):
-            logging.warning(f'Raw response directory not found: {raw_dir}')
-            continue
+            raise FileNotFoundError(
+                f'Raw response directory not found: {raw_dir}')
         json_files = sorted(
             f for f in os.listdir(raw_dir) if f.endswith('.json'))
         for fname in json_files:

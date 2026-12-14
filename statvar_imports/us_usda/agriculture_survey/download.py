@@ -13,9 +13,9 @@
 # limitations under the License.
 """Downloads raw USDA QuickStats Agriculture Survey JSON responses.
 
-To run this script, supply a USDA QuickStats API key via one of:
-1. Environment variable `USDA_API_KEY`
-2. `--api_key=/path/to/key.json` (containing `{"api_key": "..."}`)
+To run this script, supply a USDA QuickStats API key (resolved in order):
+1. `--api_key=/path/to/key.json` (containing `{"api_key": "..."}`) when passed explicitly
+2. Environment variable `USDA_API_KEY`
 3. Default GCS config `gs://unresolved_mcf/us_usda/ag_survey/api_key.json`
    (available to Data Commons automation/team members)
 
