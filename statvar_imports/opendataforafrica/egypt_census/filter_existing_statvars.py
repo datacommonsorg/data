@@ -217,25 +217,32 @@ def filter_statvar_mcf_file(mcf_path: str,
     node_list = mcf_dict_util.mcf_to_dict_list(normalized_text)
 
     total_nodes = 0
-    drop_util_keys: set[str] = set()
+    candidate_drop_keys: list[tuple[str, str]] = []
     kept_non_util_indices: set[int] = set()
+    kept_util_keys: set[str] = set()
     for idx, (raw_block, node_dict) in enumerate(zip(raw_blocks, node_list)):
         if 'Node' not in node_dict:
             continue
         total_nodes += 1
         canonical_dcid = _node_dict_canonical_dcid(node_dict)
+        util_key = mcf_dict_util.get_dcid_node(node_dict)
         if canonical_dcid and canonical_dcid in existing_dcids:
-            util_key = mcf_dict_util.get_dcid_node(node_dict)
-            if util_key:
-                drop_util_keys.add(util_key)
+            if util_key and util_key == canonical_dcid:
+                candidate_drop_keys.append((util_key, canonical_dcid))
             continue
         _validate_statvar_block(canonical_dcid, raw_block, mcf_path)
         _repair_quoted_colon_values(node_dict, raw_block)
         kept_non_util_indices.add(idx)
+        if util_key:
+            kept_util_keys.add(util_key)
 
-    # Filter through mcf_dict_util.drop_nodes for standard dcid-keyed nodes,
-    # also dropping non-dcid-prefixed existing nodes (e.g. Node: schema:...)
-    # where mcf_dict_util.get_dcid_node() returns ''.
+    # Filter through mcf_dict_util.drop_nodes only for exact, unaliased dcid
+    # keys that do not collide with any kept node's Node: label, while dropping
+    # aliased or non-dcid-prefixed existing nodes directly via index filtering.
+    drop_util_keys = {
+        util_key for util_key, _ in candidate_drop_keys
+        if util_key not in kept_util_keys
+    }
     filtered_candidates = [
         node_dict for idx, node_dict in enumerate(node_list)
         if 'Node' not in node_dict or idx in kept_non_util_indices or

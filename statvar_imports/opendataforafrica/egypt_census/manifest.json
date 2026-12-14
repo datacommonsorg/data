@@ -118,7 +118,6 @@
             "source_files": [
                 "input_files/*.csv",
                 "counters/*",
-                "common_pvmap.csv",
                 "*_pvmap.csv",
                 "*_metadata.csv",
                 "places_resolved.csv",

@@ -414,6 +414,14 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
                     'Node: dcs:AnotherLocalLabel\n'
                     'dcid: "dc/7hlfs8swh22v3"\n'
                     'typeOf: dcs:StatisticalVariable\n\n'
+                    'Node: dcid:SharedAliasLabel\n'
+                    'dcid: "Count_Person"\n'
+                    'typeOf: dcs:StatisticalVariable\n\n'
+                    'Node: dcid:SharedAliasLabel\n'
+                    'typeOf: dcs:StatisticalVariable\n\n'
+                    'Node: dcid:Count_Death\n'
+                    'dcid: "KeptOverrideNewId"\n'
+                    'typeOf: dcs:StatisticalVariable\n\n'
                     'Node: dcid:LocalOnlyLabel\n'
                     'typeOf: dcs:StatisticalVariable\n\n'
                     'Node: dcid:Count_Person_18OrMoreYears_NeverMarried\n'
@@ -428,10 +436,14 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(mixed_mcf))
         with open(mixed_mcf, encoding='utf-8') as f:
             filtered_txt = f.read()
+        self.assertIn('Node: dcid:SharedAliasLabel\n', filtered_txt)
+        self.assertEqual(filtered_txt.count('Node: dcid:SharedAliasLabel\n'), 1)
+        self.assertIn('dcid: "KeptOverrideNewId"\n', filtered_txt)
+        self.assertEqual(filtered_txt.count('Node: dcid:Count_Death\n'), 1)
         self.assertIn('Node: dcid:LocalOnlyLabel\n', filtered_txt)
         self.assertIn('Count_Person_18OrMoreYears_NeverMarried', filtered_txt)
         self.assertNotIn('dcid:Count_Person\n', filtered_txt)
-        self.assertNotIn('dcid:Count_Death\n', filtered_txt)
+        self.assertNotIn('dcid: "Count_Person"\n', filtered_txt)
         self.assertNotIn('dc/7hlfs8swh22v3', filtered_txt)
         self.assertNotIn('AnotherLocalLabel', filtered_txt)
 
@@ -544,6 +556,8 @@ class ConvertSdmxXmlToCsvTest(unittest.TestCase):
 
         self.assertNotIn('raw_inputs/*', spec['source_files'])
         self.assertNotIn('validation_config.json', spec['source_files'])
+        self.assertNotIn('common_pvmap.csv', spec['source_files'])
+        self.assertIn('*_pvmap.csv', spec['source_files'])
         self.assertIn('statvar_remap.csv', spec['source_files'])
         self.assertIn('existing_schema.mcf', spec['source_files'])
         self.assertIn('filter_existing_statvars.py', spec['source_files'])
