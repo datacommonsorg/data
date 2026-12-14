@@ -1,0 +1,39 @@
+Node: dcid:Count_Person_0To4Years_Male_BlackAfrican
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male, Black African"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+race: dcid:BlackAfrican
+
+Node: dcid:Count_Person_0To4Years_Male_IndianOrAsian
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male, Indian & Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+race: dcid:Asian__Indian
+
+Node: dcid:Count_Person_0To4Years_Male_SouthAfricaColoured
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male, South Africa_Coloured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+race: dcid:SouthAfrica_Coloured
+
+Node: dcid:Count_Person_0To4Years_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male, White"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+race: dcid:White
