@@ -25,13 +25,15 @@ frozen `1999–2017` historical `StatVarObservation` shards in GCS `historic/`.
 | `statvar_dcid_remap.csv` | Remaps the 17 newly observed `Count_MortalityEvent_*` DCIDs from auto-generated `ICD10<code>` suffixes to full ICD-10 chapter names. |
 | `manifest.json` | Semi-automated Cloud Batch refresh specification (`cron_schedule: "0 6 * * 6"`, `node_mcf: "output/*.mcf"`, `resource_limits: 8 vCPU / 64 GiB RAM / 100 GB disk`). |
 | `validation_config.json` | Fail-closed aggregate `SQL_VALIDATOR` rules scoped to active `2018+` non-race `input0` (active SV count `>= 450`, zero `Count_Person*`/race leaks, `2018` start boundary, 3-year rolling freshness on all 11 headline/landing-page StatVars, and `>= 2500` counties coverage). |
-| `test_data/` | Representative `D158` slice inputs (`*_input.csv`) paired with expected `stat_var_processor` outputs (`*_output.csv`, `*_output.tmcf`). |
+| `test_data/` | Representative `D158` slice inputs (`*_input.csv`), local `existing_stat_vars.mcf`, and expected `stat_var_processor` outputs (`*_output.csv`, `*_output.tmcf`). |
+| `statvar_test_config.json` | Hermetic StatVar Processor regression test config run by `statvar_imports/statvar_imports_test.py` across all 4 slice fixtures (including `statvar_dcid_remap.csv` coverage). |
 | `download_test.py` | Offline unit tests covering GCS sync, all 8 `D158` slices, `"Total"`/`"---"` stripping, `429`/`403`/`400`/permanent-`4xx` handling, year and `a1..a4` age-bucket fallback (including verified empty-bucket markers), atomic multi-chunk publishing, manifest validation, and fail-closed DuckDB SQL validation. |
+| `preprocess_test.py` | Offline unit tests covering raw TSV-to-CSV conversion, `"---"` caveat footer and `"Notes == Total"` stripping, empty/soft-404 rejection, and stale CSV cleanup. |
 
 ## Additional Processing Beyond Schema Mapping
 
 - `preprocess.py` converts raw CDC WONDER TSV exports (`input_files/*.tsv`) into cleaned CSVs (`staged_input_files/*.csv`), stripping `"---"` query-parameter/caveat footers and `"Notes == Total"` summary rows before writing files atomically (`.tmp` + `os.replace()`). `Notes:Total` is also defensively `#ignore`d in `cdc_mortality_pvmap.csv`.
-- **Age-bucket fallback omission of `NS` (`Not Stated`):** When a large state (e.g., Texas) triggers the 4-bucket `V_D158.V5` fallback (`a1..a4` covering `< 1 year` through `85+ years`), `NS` (`Not Stated`) is intentionally omitted because CDC WONDER returns HTTP 500 when `NS` is combined with other age codes and times out (`>120s`) on single-value `NS` queries for large states. Any unsuppressed `Not Stated` county mortality rows in states hitting fallback are therefore omitted; verify during annual live scrapes whether non-suppressed `NS` rows exist in large states. Legitimately empty `a1..a4` buckets record a local `.empty` marker file (never a 0-row `.csv`) so `--skip_existing=True` resumes cleanly.
+- **Age-bucket fallback omission of `NS` (`Not Stated`):** When a large state (e.g., Texas) triggers the 4-bucket `V_D158.V5` fallback (`a1..a4` covering `< 1 year` through `85+ years`), `NS` (`Not Stated`) is intentionally omitted because CDC WONDER returns HTTP 500 when `NS` is combined with other age codes and times out (`>120s`) on single-value `NS` queries for large states. Any unsuppressed `Not Stated` county mortality rows in states hitting fallback are therefore omitted; verify during annual live scrapes whether non-suppressed `NS` rows exist in large states. Legitimately empty `a1..a4` buckets record a local `.empty` marker file (never a 0-row `.tsv`) so `--skip_existing=True` resumes cleanly.
 - `stat_var_processor.py` runs with `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` to reuse existing `Count_Death*` StatVars and emits only any new StatVar nodes to `output/cdc_mortality_stat_vars.mcf` (matched by `node_mcf: "output/*.mcf"`).
 
 ## Prerequisites & Working Directory
@@ -97,5 +99,6 @@ From the repository root:
 
 ```bash
 ./run_tests.sh -p statvar_imports/us_cdc/cdc_mortality
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/us_cdc/cdc_mortality
 ./run_tests.sh -l
 ```

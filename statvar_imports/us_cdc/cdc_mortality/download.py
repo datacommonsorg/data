@@ -1419,7 +1419,7 @@ def _prune_tsv_years(
             if year_val:
                 kept_by_year.setdefault(year_val, []).append(row)
 
-    if not kept_rows:
+    if not kept_by_year:
         tsv_path.unlink()
         return
 

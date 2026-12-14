@@ -1193,6 +1193,25 @@ class TsvCleaningAndDownloaderTest(unittest.TestCase):
         )
         self.assertIn((["2019"], None), calls)
 
+    def test_prune_tsv_years_unlinks_total_only_combined_tsv(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            tsv_path = Path(temp_dir) / "cdc_mortality_allcause_01.tsv"
+            tsv_path.write_text(
+                "Notes\tYear Code\tCounty Code\tDeaths\n"
+                "\t2024\t01001\t532\n"
+                "Total\t\t\t532\n"
+                "---\n"
+                "Dataset: Underlying Cause of Death\n",
+                encoding="utf-8",
+            )
+            download._prune_tsv_years(
+                tsv_path,
+                years_to_remove={"2024"},
+                prefix="cdc_mortality_allcause_01",
+                rename_by_remaining=False,
+            )
+            self.assertFalse(tsv_path.exists())
+
 
 class ManifestAndValidationConfigTest(unittest.TestCase):
 

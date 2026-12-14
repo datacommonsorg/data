@@ -77,11 +77,21 @@ def convert_tsv_file_to_csv(raw_tsv_path: Path, output_csv_path: Path) -> int:
                                                  "w",
                                                  newline="",
                                                  encoding="utf-8") as fout:
+            # [rule-svp-no-preprocess] TSV-to-CSV conversion: normalize raw
+            # CDC WONDER tab-delimited exports to standard comma-separated CSV
+            # while stripping the multi-line caveat footer below so staged
+            # inputs match the committed test_data/*.csv fixtures and avoid
+            # delimiter ambiguity with comma-containing county/chapter names.
             tsv_reader = csv.reader(fin, delimiter="\t")
             csv_writer = csv.writer(fout)
             for row in tsv_reader:
                 if not row:
                     continue
+                # [rule-svp-no-preprocess] "---" caveat footer stripping:
+                # CDC WONDER appends ~60+ lines of free-text citation/caveat
+                # prose after a "---" sentinel row. stat_var_processor cannot
+                # stop reading at a mid-file sentinel and would parse footer
+                # prose containing years, state names, and age phrases as rows.
                 if row[0].startswith("---") or (len(row) > 1 and
                                                 row[1].startswith("---")):
                     break
@@ -95,6 +105,11 @@ def convert_tsv_file_to_csv(raw_tsv_path: Path, output_csv_path: Path) -> int:
                                  if "Notes" in header else 0)
                     csv_writer.writerow(header)
                     continue
+                # [rule-svp-no-preprocess] "Notes == Total" filtering:
+                # Required before data_row_count validation below so a
+                # Total-only/suppressed WONDER export (0 county rows) fails
+                # fast here instead of producing a silent empty CSV; Notes:Total
+                # is also defensively #ignore'd in cdc_mortality_pvmap.csv.
                 if (len(row) > notes_idx and
                         row[notes_idx].strip().lower() == "total"):
                     continue
