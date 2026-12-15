@@ -173,6 +173,35 @@ class RunImportTest(unittest.TestCase):
                 f'{repo.resolve()}|scripts/example:Example',
             )
 
+    def test_parse_options_repo_flag_rejects_missing_or_invalid_dir(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir).resolve()
+            missing_dir = tmp / 'does-not-exist'
+            manifest = _write_manifest(tmp / 'repo', 'scripts/example')
+            cases = [
+                ('missing_arg', ['-repo']),
+                ('missing_dir', ['-repo',
+                                 str(missing_dir),
+                                 str(manifest)]),
+            ]
+            for name, args in cases:
+                with self.subTest(name=name):
+                    script = ('source "$1"\n'
+                              'shift\n'
+                              'tail() { :; }\n'
+                              'parse_options "$@"\n')
+                    res = subprocess.run(
+                        ['bash', '-c', script, '_',
+                         str(_RUN_IMPORT_SH), *args],
+                        cwd=tmp,
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual(res.returncode, 1)
+                    self.assertIn('-repo requires a valid directory',
+                                  res.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

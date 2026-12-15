@@ -128,7 +128,14 @@ function parse_options {
       -reg*) shift; REGION="$1";;
       -a) shift; ARTIFACT_REGISTRY="$1";;
       -b) shift; GCS_BUCKET="$1";;
-      -re*) shift; DATA_REPO=$(realpath "$1");;
+      -re*)
+        shift
+        if [[ -z "$1" || ! -d "$1" ]]; then
+          echo "Error: -repo requires a valid directory" >&2
+          exit 1
+        fi
+        DATA_REPO=$(realpath "$1")
+        ;;
       -cp*) shift; CPU="$1";;
       -me*) shift; MEMORY="$1";;
       -ma*) shift; MACHINE_TYPE="$1";;
