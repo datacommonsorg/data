@@ -1,0 +1,396 @@
+Node: dcid:Count_Person_15OrLessYears_Male_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban, male, under 15 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 15 Years]
+alternateName: "عقد قران,حضر,ذكور,أقل من 15 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_15OrLessYears_Male_Married_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, urban, male, under 15 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 15 Years]
+alternateName: "متزوج,حضر,ذكور,أقل من 15 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_18OrMoreYears_Female_NeverMarried
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, female, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,اناث,18 سنة فأكثر@ar"
+gender: dcid:Female
+maritalStatus: dcid:NeverMarried
+
+Node: dcid:Count_Person_18OrMoreYears_Female_NeverMarried_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, rural, female, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,ريف,اناث,18 سنة فأكثر@ar"
+gender: dcid:Female
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_18OrMoreYears_Female_NeverMarried_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, urban, female, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,حضر,اناث,18 سنة فأكثر@ar"
+gender: dcid:Female
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_18OrMoreYears_Male_NeverMarried
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, male, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,ذكور,18 سنة فأكثر@ar"
+gender: dcid:Male
+maritalStatus: dcid:NeverMarried
+
+Node: dcid:Count_Person_18OrMoreYears_Male_NeverMarried_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, rural, male, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,ريف,ذكور,18 سنة فأكثر@ar"
+gender: dcid:Male
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_18OrMoreYears_Male_NeverMarried_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, urban, male, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,حضر,ذكور,18 سنة فأكثر@ar"
+gender: dcid:Male
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_18OrMoreYears_NeverMarried
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,18 سنة فأكثر@ar"
+maritalStatus: dcid:NeverMarried
+
+Node: dcid:Count_Person_18OrMoreYears_NeverMarried_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, rural, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,ريف,18 سنة فأكثر@ar"
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_18OrMoreYears_NeverMarried_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, urban, 18 years or older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 - Years]
+alternateName: "لم يتزوج,حضر,18 سنة فأكثر@ar"
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_18Years_Male_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban, male, 18 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 Years]
+alternateName: "عقد قران,حضر,ذكور,18 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_18Years_Male_Married_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, urban, male, 18 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 Years]
+alternateName: "متزوج,حضر,ذكور,18 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_18Years_Male_NeverMarried_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, urban, male, 18 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [18 Years]
+alternateName: "لم يتزوج,حضر,ذكور,18 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_25To29Years_Male_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban, male, 25 to 29 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+alternateName: "عقد قران,حضر,ذكور,25 29 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_25To29Years_Male_Married_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, urban, male, 25 to 29 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+alternateName: "متزوج,حضر,ذكور,25 29 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_25To29Years_Male_NeverMarried_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of never-married persons, urban, male, 25 to 29 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+alternateName: "لم يتزوج,حضر,ذكور,25 29 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:NeverMarried
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_60To64Years_Male_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban, male, 60 to 64 years old"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+alternateName: "عقد قران,حضر,ذكور,60 64 سنة@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_ContractMarriage
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران@ar"
+maritalStatus: dcid:ContractMarriage
+
+Node: dcid:Count_Person_ContractMarriage_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,ريف@ar"
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,حضر@ar"
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Female_ContractMarriage
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,اناث@ar"
+gender: dcid:Female
+maritalStatus: dcid:ContractMarriage
+
+Node: dcid:Count_Person_Female_ContractMarriage_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,ريف,اناث@ar"
+gender: dcid:Female
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Female_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,حضر,اناث@ar"
+gender: dcid:Female
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Female_Married
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,اناث@ar"
+gender: dcid:Female
+maritalStatus: dcid:Married
+
+Node: dcid:Count_Person_Female_Married_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,ريف,اناث@ar"
+gender: dcid:Female
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Female_Married_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,حضر,اناث@ar"
+gender: dcid:Female
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Male_ContractMarriage
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,ذكور@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+
+Node: dcid:Count_Person_Male_ContractMarriage_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,ريف,ذكور@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Male_ContractMarriage_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons in contract marriage, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "عقد قران,حضر,ذكور@ar"
+gender: dcid:Male
+maritalStatus: dcid:ContractMarriage
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Male_Married
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,ذكور@ar"
+gender: dcid:Male
+maritalStatus: dcid:Married
+
+Node: dcid:Count_Person_Male_Married_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,ريف,ذكور@ar"
+gender: dcid:Male
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Male_Married_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,حضر,ذكور@ar"
+gender: dcid:Male
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Married
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج@ar"
+maritalStatus: dcid:Married
+
+Node: dcid:Count_Person_Married_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,ريف@ar"
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Married_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of married persons, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "متزوج,حضر@ar"
+maritalStatus: dcid:Married
+placeOfResidenceClassification: dcid:Urban
+
