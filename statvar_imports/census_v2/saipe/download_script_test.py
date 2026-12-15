@@ -13,19 +13,13 @@
 # limitations under the License.
 """Unit tests for Census SAIPE download_script.py."""
 
-import os
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import pandas as pd
-
-_SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, _SCRIPT_PATH)
-sys.modules.pop("download_script", None)
-import download_script
+from statvar_imports.census_v2.saipe import download_script
 
 
 class DownloadScriptTest(unittest.TestCase):
