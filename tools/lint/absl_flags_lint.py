@@ -101,8 +101,6 @@ EXCLUDED_FILES = frozenset({
     'scripts/earthengine/events_pipeline.py',
     'scripts/earthengine/process_events.py',
     'scripts/earthengine/raster_to_csv.py',
-    'scripts/eurostat/health_determinants/common/denominator_mcf_generator.py',
-    'scripts/eurostat/health_determinants/common/euro_stat.py',
     'scripts/fires/firms/process.py',
     'scripts/floods/generate_floods_events.py',
     'scripts/us_census/acs5yr/subject_tables/common/acs_spec_generator.py',
