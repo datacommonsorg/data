@@ -6,7 +6,7 @@
       "provenance_url": "https://www.1212.mn/en/statcate",
       "provenance_description": "Data related to the Mongolia's labour and business at country level",
       "scripts": [
-        "../common_download_script.py",
+        "../common_download_script.py --dataset=employment",
         "run.sh"
       ],
       "source_files": [

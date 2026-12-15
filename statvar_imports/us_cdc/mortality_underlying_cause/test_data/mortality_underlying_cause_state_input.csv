@@ -1,0 +1,7 @@
+Notes,State,State Code,Year,Year Code,ICD-10 113 Cause List,ICD-10 113 Cause List Code,Ten-Year Age Groups,Ten-Year Age Groups Code,Sex,Sex Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,Delaware,10,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,,,147,1051917,14.0,11.7,16.2
+,Delaware,10,2024 ,2024,#Malignant neoplasms (C00-C97),GR113-019,,,,,2349,1051917,223.3,214.3,232.3
+,Delaware,10,2024 ,2024,#Septicemia (A40-A41),GR113-010,65-74 years,65-74,,,38,136512,27.8,19.7,38.2
+,Delaware,10,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,Female,F,65,543363,12.0,9.2,15.2
+,Delaware,10,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,Male,M,82,508554,16.1,12.8,20.0
+,Alabama,01,2024 ,2024,#Septicemia (A40-A41),GR113-010,,,,,1100,5157699,21.3,20.1,22.6

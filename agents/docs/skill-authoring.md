@@ -90,8 +90,8 @@ when they differ.
 - Explicitly ban unverified assumptions: Instruct the agent to trace code paths,
   verify edge cases, and ground findings in actual tool/code output rather than
   guessing.
-- State the situation and action together. For example, "If no Batch job ID
-  exists, inspect Scheduler."
+- State the situation and action together. For example, "If a scheduled run did
+  not start, describe the import DAG."
 - Use short sentences and consistent terms.
 - Prefer one source for detailed information. Repeat small details when useful.
   For example, keep a full Batch command in `batch.md` and a short route to it

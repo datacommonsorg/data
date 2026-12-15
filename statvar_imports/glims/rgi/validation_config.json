@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_min_glacier_area",
+      "description": "Verify all glacier SurfaceArea observations satisfy the >= 50 sq km filter.",
+      "validator": "MIN_VALUE_CHECK",
+      "params": {
+        "minimum": 50
+      }
+    },
+    {
+      "rule_id": "check_num_glacier_places",
+      "description": "Verify glacier count meets expected RGI v6.0 floor (1,902 large glaciers >= 50 sq km).",
+      "validator": "NUM_PLACES_COUNT",
+      "params": {
+        "minimum": 1900
+      }
+    },
+    {
+      "rule_id": "check_rgi_area_summary",
+      "description": "Verify exactly 1 StatVar (SurfaceArea), unit [SquareKilometer], date range covering 1970..2017+, MinValue >= 50, and place/observation floors via aggregate SQL so empty stats cannot pass.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(*) AS total_svs, COALESCE(SUM(CASE WHEN StatVar = 'SurfaceArea' AND Units = '[SquareKilometer]' AND COALESCE(TRY_CAST(SUBSTR(TRIM(CAST(MinDate AS VARCHAR)), 1, 4) AS INTEGER) BETWEEN 1900 AND 1970, FALSE) AND COALESCE(TRY_CAST(SUBSTR(TRIM(CAST(MaxDate AS VARCHAR)), 1, 4) AS INTEGER) >= 2017, FALSE) AND MinValue >= 50 AND NumPlaces >= 1900 AND NumObservations >= 1900 THEN 1 ELSE 0 END), 0) AS valid_svs FROM stats",
+        "condition": "total_svs = 1 AND valid_svs = 1"
+      }
+    }
+  ]
+}

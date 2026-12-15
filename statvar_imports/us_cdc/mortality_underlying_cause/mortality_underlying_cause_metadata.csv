@@ -1,0 +1,6 @@
+parameter,value
+output_columns,"observationAbout,observationDate,value,variableMeasured,measurementMethod,scalingFactor"
+header_rows,1
+#spell_check_note,"Disabled because CDC ICD-10 medical terminology and abbreviations trigger false-positive spell check warnings."
+spell_check,False
+default_svobs_pvs,"typeOf=dcs:StatVarObservation,observationAbout=country/USA,observationDate=,value=,observationPeriod=,measurementMethod=,unit=,scalingFactor=,variableMeasured=,measurementResult=,#Aggregate="
