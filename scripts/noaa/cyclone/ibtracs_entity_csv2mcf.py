@@ -14,7 +14,6 @@
 """Script to import entities for IBTrACS hurricane/cyclone data."""
 
 import csv
-import glob
 import os
 import sys
 
@@ -26,46 +25,52 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.append(_SCRIPT_DIR)
 
-from ibtracs_utils import _AGENCIES
 from ibtracs_utils import _ALL_BASINS
 from ibtracs_utils import _HURR
-from ibtracs_utils import DEFAULT_IBTRACS_CSV_URL
 from ibtracs_utils import DEFAULT_LATLON_CACHE
 from ibtracs_utils import PlaceResolver
-from ibtracs_utils import download_file
+from ibtracs_utils import parse_agency_int
+from ibtracs_utils import prefetch_landfall_coords
 from ibtracs_utils import reformat_date
+from ibtracs_utils import resolve_csv_input_file
 
-_INPUT_URL = flags.DEFINE_string(
-    "entity_input_url",
-    DEFAULT_IBTRACS_CSV_URL,
-    "URL to download IBTrACS CSV file from if input file is not present.",
-)
-_INPUT_FILE = flags.DEFINE_string(
-    "entity_input_file",
-    "gcs_output/source_files/ibtracs.ALL.list.v04r01.csv",
-    "Path to input IBTrACS CSV file.",
-)
-_INPUT_DIR = flags.DEFINE_string(
-    "entity_input_dir",
-    "gcs_output/source_files/",
-    "Directory of input file (used if entity_input_file is empty).",
-)
-_OUTPUT_DIR = flags.DEFINE_string(
-    "entity_output_path",
-    "gcs_output/output/",
-    "Directory to write MCF output.",
-)
-_LATLON_MAP = flags.DEFINE_string(
-    "entity_latlon_map",
-    DEFAULT_LATLON_CACHE,
-    "Path (local or gs://) to the CSV caching latlon to place map.",
-)
-_CACHE_ONLY = flags.DEFINE_boolean(
-    "entity_cache_only",
-    False,
-    ("If False, PlaceResolver will issue DC API calls for reverse geocoding "
-     "on cache misses. If True, it will only reference entity_latlon_map."),
-)
+_FLAGS = flags.FLAGS
+
+
+def _define_flags() -> None:
+    flags.DEFINE_string(
+        "entity_input_file",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "source_files",
+                     "ibtracs.ALL.list.v04r01.csv"),
+        "Path to input IBTrACS CSV file.",
+    )
+    flags.DEFINE_string(
+        "entity_input_dir",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "source_files"),
+        "Directory of input file (used if entity_input_file is empty).",
+    )
+    flags.DEFINE_string(
+        "entity_output_path",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "output"),
+        "Directory to write MCF output.",
+    )
+    flags.DEFINE_string(
+        "entity_latlon_map",
+        DEFAULT_LATLON_CACHE,
+        "Path (local or gs://) to the CSV caching latlon to place map.",
+    )
+    flags.DEFINE_boolean(
+        "entity_cache_only",
+        False,
+        ("If False, PlaceResolver will issue DC API calls for reverse "
+         "geocoding on cache misses. If True, it will only reference "
+         "entity_latlon_map."),
+    )
+    flags.DEFINE_boolean(
+        "entity_update_cache",
+        True,
+        "Whether to persist newly resolved coordinates back to entity_latlon_map.",
+    )
 
 
 class Processor:
@@ -133,14 +138,14 @@ class Processor:
         ]
         if speed:
             node.append(f"maxWindSpeed: [Knot {speed}]")
-        if pres:
+        if pres is not None:
             node.append(f"minPressure: [Millibar {pres}]")
         if htype != "NotReported" and htype != "MixtureOfContradictingReports":
             node.append("maxClassification: dcs:" + htype)
         if locations:
             node.append("affectedPlace: dcid:" +
                         ", dcid:".join(sorted(locations)))
-        if landfall_lat:
+        if landfall_lat is not None:
             location_str = f"location: [LatLong {landfall_lat} {landfall_lon}]"
         else:
             # If the storm did not make landfall, associate it with first lat
@@ -156,10 +161,11 @@ class Processor:
 
     def process_file(self):
         """Reads CSV file and writes MCF."""
+        prefetch_landfall_coords(self._in_path, self._place_map)
         storm_id = ""
         max_line = None
         max_speed = 0
-        min_pres = 1000000
+        min_pres = None
         landfall = []
         start_date = None
         end_date = None
@@ -206,40 +212,26 @@ class Processor:
                 row["NATURE"])  # Only keep records with valid type
             if not htype:
                 continue
-            windspeed = None
-            for agency in _AGENCIES:
-                windspeed_text = row[agency + "_WIND"].strip()
-                try:
-                    windspeed = int(windspeed_text)
-                    break  # success if we got an int
-                except ValueError:
-                    windspeed = None
-                    continue
+            windspeed = parse_agency_int(row, "WIND")
             if windspeed and windspeed >= max_speed:
                 max_line = row
                 max_speed = windspeed
-            pressure = None
-            for agency in _AGENCIES:
-                try:
-                    pressure = row[agency + "_PRES"].strip()
-                    pressure = int(pressure)
-                    if not min_pres or pressure <= min_pres:
-                        min_pres = pressure
-                    break  # success if we got an int
-                except ValueError:
-                    continue
+            pressure = parse_agency_int(row, "PRES")
+            if pressure is not None and (min_pres is None or
+                                         pressure <= min_pres):
+                min_pres = pressure
             end_date = row["ISO_TIME"]  # keep pushing back end_date
             if not start_date:
                 start_date = row["ISO_TIME"]
             lat = float(row["LAT"].strip())
             lon = float(row["LON"].strip())
             if lon > 180:
-                lon = lon - 180
-            if not first_recorded_lat:
+                lon = lon - 360
+            if first_recorded_lat is None:
                 first_recorded_lat, first_recorded_lon = lat, lon
             if int(row["DIST2LAND"]) == 0:
                 landfall.append((lat, lon))
-                if not landfall_lat:
+                if landfall_lat is None:
                     landfall_lat, landfall_lon = lat, lon
 
         # Covers the very last storm's max stats.
@@ -264,40 +256,32 @@ def processor_fn(
     output_dir: str,
     latlong_map: str = DEFAULT_LATLON_CACHE,
     cache_only: bool = False,
+    update_cache: bool = True,
 ) -> None:
     """Processes an IBTrACS CSV file and writes ibtracs_entity.mcf."""
     place_map = PlaceResolver(cache_file=latlong_map, cache_only=cache_only)
     output_path = os.path.join(output_dir, "ibtracs_entity.mcf")
     with Processor(input_file, output_path, place_map) as processor:
         processor.process_file()
-    place_map.save_cache()
-
-
-def _resolve_input_file() -> str:
-    input_file = _INPUT_FILE.value
-    if not input_file and _INPUT_DIR.value:
-        matches = sorted(
-            glob.glob(os.path.join(_INPUT_DIR.value, "ibtracs*.csv")))
-        if matches:
-            input_file = matches[-1]
-        else:
-            input_file = os.path.join(_INPUT_DIR.value,
-                                      "ibtracs.ALL.list.v04r01.csv")
-    if not os.path.exists(input_file) and _INPUT_URL.value:
-        download_file(_INPUT_URL.value, input_file)
-    return input_file
+    if update_cache:
+        place_map.save_cache()
 
 
 def main(argv: list[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError("Too many command-line arguments.")
     processor_fn(
-        input_file=_resolve_input_file(),
-        output_dir=_OUTPUT_DIR.value,
-        latlong_map=_LATLON_MAP.value,
-        cache_only=_CACHE_ONLY.value,
+        input_file=resolve_csv_input_file(
+            _FLAGS.entity_input_file,
+            _FLAGS.entity_input_dir,
+        ),
+        output_dir=_FLAGS.entity_output_path,
+        latlong_map=_FLAGS.entity_latlon_map,
+        cache_only=_FLAGS.entity_cache_only,
+        update_cache=_FLAGS.entity_update_cache,
     )
 
 
 if __name__ == "__main__":
+    _define_flags()
     app.run(main)

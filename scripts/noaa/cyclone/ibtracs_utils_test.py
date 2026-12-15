@@ -87,6 +87,90 @@ class IbtracsUtilsTest(unittest.TestCase):
             self.assertEqual(resolver2.resolve(15.5, -85.0),
                              ["country/HND", "wikidataId/Q4043"])
 
+    def test_place_resolver_prefetch_and_concurrent_save(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            cache_path = os.path.join(tmp_dir, "cache.csv")
+            with open(cache_path, "w", encoding="utf-8") as f:
+                f.write("9.14992,-82.5001,country/PAN\n")
+
+            resolver = ibtracs_utils.PlaceResolver(cache_file=cache_path,
+                                                   cache_only=False)
+            with open(cache_path, "a", encoding="utf-8") as f:
+                f.write("10.0,20.0,country/TCD\n")
+
+            with mock.patch.object(
+                    ibtracs_utils.dc_api_wrapper,
+                    "dc_api_resolve_latlng",
+                    return_value={
+                        "placeCoordinates": [
+                            {
+                                "latitude":
+                                    15.5,
+                                "longitude":
+                                    -85.0,
+                                "places": [{
+                                    "dcid": "country/HND",
+                                    "dominantType": "Country",
+                                }],
+                            },
+                            {
+                                "latitude": 0.0,
+                                "longitude": 0.0,
+                                "places": [],
+                            },
+                        ]
+                    },
+            ) as mock_resolve:
+                resolver.prefetch([(9.14992, -82.5001), (15.5, -85.0),
+                                   (15.5, -85.0), (0.0, 0.0)])
+                mock_resolve.assert_called_once_with(
+                    [{
+                        "latitude": 15.5,
+                        "longitude": -85.0
+                    }, {
+                        "latitude": 0.0,
+                        "longitude": 0.0
+                    }],
+                    return_v1_response=True,
+                )
+                self.assertEqual(resolver.resolve(0.0, 0.0), [])
+                resolver.save_cache()
+
+            reloaded = ibtracs_utils.PlaceResolver(cache_file=cache_path,
+                                                   cache_only=True)
+            self.assertEqual(reloaded.resolve(10.0, 20.0), ["country/TCD"])
+            self.assertEqual(reloaded.resolve(15.5, -85.0), ["country/HND"])
+            self.assertEqual(reloaded.resolve(0.0, 0.0), [])
+
+    def test_resolve_csv_input_file_missing_raises(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with self.assertRaises(FileNotFoundError):
+                ibtracs_utils.resolve_csv_input_file("", tmp_dir)
+
+    def test_parse_agency_int_skips_negative_sentinels(self):
+        row = {"WMO_WIND": "-99", "USA_WIND": "", "TOKYO_WIND": "45"}
+        self.assertEqual(ibtracs_utils.parse_agency_int(row, "WIND"), 45)
+        self.assertIsNone(
+            ibtracs_utils.parse_agency_int({"WMO_WIND": "-37"}, "WIND"))
+
+    def test_track_type_measurement_method(self):
+        self.assertEqual(
+            ibtracs_utils.track_type_measurement_method("main"),
+            "dcs:IBTrACS_MainCycloneTrack",
+        )
+        self.assertEqual(
+            ibtracs_utils.track_type_measurement_method("US-PROVISIONAL"),
+            "dcs:IBTrACS_ProvisionalCycloneTrack",
+        )
+        self.assertEqual(
+            ibtracs_utils.track_type_measurement_method("PROVISIONAL_spur"),
+            "dcs:IBTrACS_ProvisionalSpurCycloneTrack",
+        )
+        self.assertEqual(
+            ibtracs_utils.track_type_measurement_method("spur-split"),
+            "dcs:IBTrACS_SpurCycloneTrack",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

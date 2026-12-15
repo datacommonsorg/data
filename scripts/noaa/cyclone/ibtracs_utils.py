@@ -13,15 +13,14 @@
 # limitations under the License.
 """Utility and constants for IBTrACS CSV and shapefile to MCF processing."""
 
+from collections.abc import Iterable
+import csv
+import glob
 import os
 import sys
 import threading
-import zipfile
 
 from absl import logging
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
@@ -34,31 +33,11 @@ if _UTIL_DIR not in sys.path:
 from util import dc_api_wrapper
 from util import file_util
 
-# Default NOAA IBTrACS v04r01 download URLs.
-DEFAULT_IBTRACS_CSV_URL = (
-    "https://www.ncei.noaa.gov/data/"
-    "international-best-track-archive-for-climate-stewardship-ibtracs/"
-    "v04r01/access/csv/ibtracs.ALL.list.v04r01.csv")
-DEFAULT_IBTRACS_SHAPEFILE_ZIP_URL = (
-    "https://www.ncei.noaa.gov/data/"
-    "international-best-track-archive-for-climate-stewardship-ibtracs/"
-    "v04r01/access/shapefile/IBTrACS.ALL.list.v04r01.lines.zip")
-
 # Default GCS path to cached latlong -> place mapping.
 DEFAULT_LATLON_CACHE = (
-    "gs://datcom-import-cache/cyclone/ibtracs_latlon2place_cache_new.csv")
+    "gs://unresolved_mcf/cyclone/ibtracs_latlon2place_cache_new.csv")
 
-# Mapping of IBTrACS "BASIN" to the basins they represent.
-_BASINS = {
-    "WP": "WesternNorthPacific",
-    "SI": "SouthIndian",  # includes Western Australia (WA)
-    "EP": "EasternNorthPacific",  # includes Central Pacific (CP)
-    "NI": "NorthIndian",  # includes Bay of Bengal (BB) and Arabian Sea (AS)
-    "SA": "SouthAtlantic",
-    "NA": "NorthAtlantic",
-    "SP": "SouthernPacific",  # includes Eastern Australia (EA)
-    "MM": "Missing",
-}
+_RESOLVE_BATCH_SIZE = 50
 
 # Mapping of IBTrACS (Basin, Subbasin) shorthand to the basins they represent.
 _ALL_BASINS = {
@@ -120,41 +99,45 @@ _ALLOWED_PLACE_TYPES = frozenset({
     "EurostatNUTS3",
 })
 
+# Normalized IBTrACS TRACK_TYPE -> Data Commons IBTrACS_CycloneTrackTypeEnum.
+_TRACK_TYPE_ENUM = {
+    "main": "IBTrACS_MainCycloneTrack",
+    "provisional": "IBTrACS_ProvisionalCycloneTrack",
+    "us-provisional": "IBTrACS_ProvisionalCycloneTrack",
+    "provisional_spur": "IBTrACS_ProvisionalSpurCycloneTrack",
+    "spur": "IBTrACS_SpurCycloneTrack",
+    "spur-merge": "IBTrACS_SpurCycloneTrack",
+    "spur-split": "IBTrACS_SpurCycloneTrack",
+    "spur-other": "IBTrACS_SpurCycloneTrack",
+}
+
 
 def reformat_date(date: str) -> str:
     """Reformats IBTrACS dates into ISO 8601 compatible dates."""
     return date.strip().replace(" ", "T")
 
 
-def download_file(url: str,
-                  output_path: str,
-                  extract_dir: str = "",
-                  timeout: int = 120) -> str:
-    """Downloads a file from a URL with retry logic and optionally unzips it."""
-    if os.path.dirname(output_path):
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    logging.info("Downloading %s to %s", url, output_path)
-    session = requests.Session()
-    retries = Retry(
-        total=3,
-        backoff_factor=2,
-        status_forcelist=[429, 500, 502, 503, 504],
-    )
-    session.mount("https://", HTTPAdapter(max_retries=retries))
-    session.mount("http://", HTTPAdapter(max_retries=retries))
-    with session.get(url, stream=True, timeout=timeout) as response:
-        response.raise_for_status()
-        with open(output_path, "wb") as out_f:
-            for chunk in response.iter_content(chunk_size=1024 * 1024):
-                if chunk:
-                    out_f.write(chunk)
-    logging.info("Finished downloading %s", output_path)
-    if extract_dir and output_path.endswith(".zip"):
-        os.makedirs(extract_dir, exist_ok=True)
-        logging.info("Extracting %s into %s", output_path, extract_dir)
-        with zipfile.ZipFile(output_path, "r") as zf:
-            zf.extractall(extract_dir)
-    return output_path
+def track_type_measurement_method(track_type: str) -> str:
+    """Maps an IBTrACS TRACK_TYPE value to a valid schema measurementMethod."""
+    cleaned = track_type.strip()
+    enum_val = _TRACK_TYPE_ENUM.get(cleaned.lower())
+    if enum_val:
+        return f"dcs:{enum_val}"
+    return f"dcs:IBTrACS_{cleaned.title()}CycloneTrack"
+
+
+def _extract_allowed_dcids(entity: dict) -> list[str]:
+    places = entity.get("places", [])
+    dcids = []
+    for candidate in places:
+        dcid = candidate.get("dcid")
+        dominant_type = candidate.get("dominantType")
+        if dcid and (not dominant_type or
+                     dominant_type in _ALLOWED_PLACE_TYPES):
+            dcids.append(dcid)
+    if not dcids and entity.get("placeDcids") and not places:
+        dcids = list(entity["placeDcids"])
+    return dcids
 
 
 class PlaceResolver:
@@ -170,82 +153,175 @@ class PlaceResolver:
         self._cache_only = cache_only
         self._lock = threading.Lock()
         self._latlng2place: dict[str, list[str]] = {}
-        self._updated = False
+        self._dirty_entries: dict[str, list[str]] = {}
 
         if cache_file:
-            self._load_cache(cache_file)
+            self._latlng2place = self._read_cache_file(cache_file)
 
-    def _load_cache(self, cache_file: str) -> None:
+    @staticmethod
+    def _read_cache_file(cache_file: str) -> dict[str, list[str]]:
         """Loads cached lat/lng -> DCIDs mappings from local or GCS file."""
+        entries: dict[str, list[str]] = {}
         try:
             if not file_util.file_get_matching(cache_file):
                 logging.warning("Cache file %s not found; starting empty.",
                                 cache_file)
-                return
+                return entries
             with file_util.FileIO(cache_file, "r", encoding="utf-8") as cf:
                 for line in cf:
                     parts = line.strip().split(",")
                     if len(parts) < 2:
                         continue
                     latlng = f"{parts[0]},{parts[1]}"
-                    self._latlng2place[latlng] = [p for p in parts[2:] if p]
-            logging.info("Loaded %d entries from place cache %s",
-                         len(self._latlng2place), cache_file)
+                    entries[latlng] = [p for p in parts[2:] if p]
+            logging.info("Loaded %d entries from place cache %s", len(entries),
+                         cache_file)
         except Exception as exc:  # pylint: disable=broad-except
             logging.warning("Failed to load place cache %s: %s", cache_file,
                             exc)
+        return entries
 
     def save_cache(self) -> None:
-        """Writes updated cache entries back to local or GCS cache file."""
-        if not self._updated or not self._cache_file:
-            return
+        """Merges and writes newly resolved entries back to local or GCS cache."""
+        with self._lock:
+            if not self._dirty_entries or not self._cache_file:
+                return
+            dirty_copy = dict(self._dirty_entries)
+
+        merged: dict[str, list[str]] = {}
+        if file_util.file_get_matching(self._cache_file):
+            merged.update(self._read_cache_file(self._cache_file))
+        with self._lock:
+            merged.update(self._latlng2place)
+            merged.update(dirty_copy)
+
         try:
             with file_util.FileIO(self._cache_file, "w",
                                   encoding="utf-8") as cf:
-                for latlng, dcids in self._latlng2place.items():
+                for latlng, dcids in merged.items():
                     if dcids:
                         cf.write(f"{latlng},{','.join(dcids)}\n")
                     else:
                         cf.write(f"{latlng}\n")
-            self._updated = False
-            logging.info("Saved %d entries to place cache %s",
-                         len(self._latlng2place), self._cache_file)
+            with self._lock:
+                self._latlng2place = merged
+                self._dirty_entries.clear()
+            logging.info("Saved %d entries to place cache %s", len(merged),
+                         self._cache_file)
         except Exception as exc:  # pylint: disable=broad-except
             logging.warning("Failed to save place cache %s: %s",
                             self._cache_file, exc)
 
-    def _resolve_via_dc_api(self, lat: float, lng: float) -> list[str]:
-        """Resolves a single (lat, lng) coordinate using the Data Commons API."""
-        resp = dc_api_wrapper.dc_api_resolve_latlng([{
-            "latitude": lat,
-            "longitude": lng
-        }])
-        key = f"{lat}{lng}"
-        entity = resp.get(key, {}) if resp else {}
-        places = entity.get("places", [])
-        dcids = []
-        for candidate in places:
-            dcid = candidate.get("dcid")
-            dominant_type = candidate.get("dominantType")
-            if dcid and (not dominant_type or
-                         dominant_type in _ALLOWED_PLACE_TYPES):
-                dcids.append(dcid)
-        if not dcids and entity.get("placeDcids") and not places:
-            dcids = list(entity["placeDcids"])
-        return dcids
+    def _resolve_batch_via_dc_api(
+            self, batch: list[tuple[float, float]]) -> dict[str, list[str]]:
+        """Resolves a batch of (lat, lng) coordinates using the Data Commons API."""
+        payload = [{"latitude": lat, "longitude": lng} for lat, lng in batch]
+        resp = dc_api_wrapper.dc_api_resolve_latlng(payload,
+                                                    return_v1_response=True)
+        resolved: dict[str, list[str]] = {
+            f"{lat},{lng}": [] for lat, lng in batch
+        }
+        if not resp:
+            return resolved
+        if "placeCoordinates" in resp:
+            for entity in resp.get("placeCoordinates", []):
+                lat = entity.get("latitude")
+                lng = entity.get("longitude")
+                if lat is None or lng is None:
+                    continue
+                latlng = f"{float(lat)},{float(lng)}"
+                if latlng in resolved:
+                    resolved[latlng] = _extract_allowed_dcids(entity)
+        else:
+            for lat, lng in batch:
+                entity = resp.get(f"{lat}{lng}", {})
+                resolved[f"{lat},{lng}"] = _extract_allowed_dcids(entity)
+        return resolved
+
+    def prefetch(self, coords: Iterable[tuple[float, float]]) -> None:
+        """Batch-resolves any uncached (lat, lng) coordinates via the DC API."""
+        if self._cache_only:
+            return
+        uncached: list[tuple[float, float]] = []
+        seen: set[str] = set()
+        with self._lock:
+            for lat, lng in coords:
+                lat_f = float(lat)
+                lng_f = float(lng)
+                latlng = f"{lat_f},{lng_f}"
+                if latlng not in self._latlng2place and latlng not in seen:
+                    seen.add(latlng)
+                    uncached.append((lat_f, lng_f))
+
+        for start in range(0, len(uncached), _RESOLVE_BATCH_SIZE):
+            batch = uncached[start:start + _RESOLVE_BATCH_SIZE]
+            try:
+                batch_results = self._resolve_batch_via_dc_api(batch)
+            except Exception as exc:  # pylint: disable=broad-except
+                logging.error(
+                    "DC coordinate resolution failed for batch of %d coords: %s",
+                    len(batch),
+                    exc,
+                )
+                continue
+            with self._lock:
+                for latlng, dcids in batch_results.items():
+                    self._latlng2place[latlng] = dcids
+                    self._dirty_entries[latlng] = dcids
 
     def resolve(self, lat: float, lng: float) -> list[str]:
         """Returns containing place DCIDs for (lat, lng)."""
-        latlng = f"{lat},{lng}"
+        lat_f = float(lat)
+        lng_f = float(lng)
+        latlng = f"{lat_f},{lng_f}"
         with self._lock:
             if latlng in self._latlng2place:
                 return self._latlng2place[latlng]
         if self._cache_only:
             return []
-        dcids = self._resolve_via_dc_api(lat, lng)
-        if not dcids:
-            raise LookupError(f"Could not resolve ({lat}, {lng}) to DCID")
+        self.prefetch([(lat_f, lng_f)])
         with self._lock:
-            self._latlng2place[latlng] = dcids
-            self._updated = True
-        return dcids
+            return self._latlng2place.get(latlng, [])
+
+
+def resolve_csv_input_file(input_file: str, input_dir: str) -> str:
+    """Resolves the input IBTrACS CSV path or raises FileNotFoundError."""
+    if not input_file and input_dir:
+        matches = sorted(glob.glob(os.path.join(input_dir, "ibtracs*.csv")))
+        input_file = (matches[-1] if matches else os.path.join(
+            input_dir, "ibtracs.ALL.list.v04r01.csv"))
+    if not os.path.exists(input_file):
+        raise FileNotFoundError(
+            f"Input IBTrACS CSV not found: {input_file}. "
+            "Download it via util/download_util_script.py first.")
+    return input_file
+
+
+def parse_agency_int(row: dict[str, str], suffix: str) -> int | None:
+    """Returns the first non-negative integer value across agencies for `suffix`."""
+    for agency in _AGENCIES:
+        val_text = row.get(f"{agency}_{suffix}", "").strip()
+        try:
+            val = int(val_text)
+        except ValueError:
+            continue
+        if val >= 0:
+            return val
+    return None
+
+
+def prefetch_landfall_coords(in_path: str, place_map: PlaceResolver) -> None:
+    """Batch-resolves unique landfall coordinates from an IBTrACS CSV."""
+    coords: list[tuple[float, float]] = []
+    skip = True
+    with open(in_path, "r", encoding="utf-8") as in_f:
+        for row in csv.DictReader(in_f):
+            if skip:
+                skip = False
+                continue
+            if _HURR.get(row["NATURE"]) and int(row["DIST2LAND"]) == 0:
+                lat = float(row["LAT"].strip())
+                lon = float(row["LON"].strip())
+                coords.append((lat, lon - 360 if lon > 180 else lon))
+    if coords:
+        place_map.prefetch(coords)

@@ -15,7 +15,6 @@
 
 import collections
 import csv
-import glob
 import os
 import sys
 
@@ -27,45 +26,52 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.append(_SCRIPT_DIR)
 
-from ibtracs_utils import _AGENCIES
 from ibtracs_utils import _HURR
-from ibtracs_utils import DEFAULT_IBTRACS_CSV_URL
 from ibtracs_utils import DEFAULT_LATLON_CACHE
 from ibtracs_utils import PlaceResolver
-from ibtracs_utils import download_file
+from ibtracs_utils import parse_agency_int
+from ibtracs_utils import prefetch_landfall_coords
 from ibtracs_utils import reformat_date
+from ibtracs_utils import resolve_csv_input_file
+from ibtracs_utils import track_type_measurement_method
 
-_INPUT_URL = flags.DEFINE_string(
-    "stats_input_url",
-    DEFAULT_IBTRACS_CSV_URL,
-    "URL to download IBTrACS CSV file from if input file is not present.",
-)
-_INPUT_FILE = flags.DEFINE_string(
-    "stats_input_file",
-    "gcs_output/source_files/ibtracs.ALL.list.v04r01.csv",
-    "Path to input IBTrACS CSV file.",
-)
-_INPUT_DIR = flags.DEFINE_string(
-    "stats_input_dir",
-    "gcs_output/source_files/",
-    "Directory of input file (used if stats_input_file is empty).",
-)
-_OUTPUT_DIR = flags.DEFINE_string(
-    "stats_output_dir",
-    "gcs_output/output/",
-    "Directory to write MCF output.",
-)
-_LATLON_MAP = flags.DEFINE_string(
-    "stats_latlon_map",
-    DEFAULT_LATLON_CACHE,
-    "Path (local or gs://) to the CSV caching latlon to place map.",
-)
-_CACHE_ONLY = flags.DEFINE_boolean(
-    "stats_cache_only",
-    False,
-    ("If False, PlaceResolver will issue DC API calls for reverse geocoding "
-     "on cache misses. If True, it will only reference stats_latlon_map."),
-)
+_FLAGS = flags.FLAGS
+
+
+def _define_flags() -> None:
+    flags.DEFINE_string(
+        "stats_input_file",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "source_files",
+                     "ibtracs.ALL.list.v04r01.csv"),
+        "Path to input IBTrACS CSV file.",
+    )
+    flags.DEFINE_string(
+        "stats_input_dir",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "source_files"),
+        "Directory of input file (used if stats_input_file is empty).",
+    )
+    flags.DEFINE_string(
+        "stats_output_dir",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "output"),
+        "Directory to write MCF output.",
+    )
+    flags.DEFINE_string(
+        "stats_latlon_map",
+        DEFAULT_LATLON_CACHE,
+        "Path (local or gs://) to the CSV caching latlon to place map.",
+    )
+    flags.DEFINE_boolean(
+        "stats_cache_only",
+        False,
+        ("If False, PlaceResolver will issue DC API calls for reverse "
+         "geocoding on cache misses. If True, it will only reference "
+         "stats_latlon_map."),
+    )
+    flags.DEFINE_boolean(
+        "stats_update_cache",
+        True,
+        "Whether to persist newly resolved coordinates back to stats_latlon_map.",
+    )
 
 
 class Processor:
@@ -140,10 +146,10 @@ class Processor:
 
     def process_file(self):
         """Reads CSV file and writes MCF."""
+        prefetch_landfall_coords(self._in_path, self._place_map)
         storm_id = ""
         max_line = None
         max_speed = 0
-        min_pres = 1000000
         landfall = []
 
         skip = True  # Just skip first row (units)
@@ -160,59 +166,36 @@ class Processor:
                 storm_id = row["SID"]
                 max_line = None
                 max_speed = 0
-                min_pres = None
                 landfall = []
             htype = _HURR.get(
                 row["NATURE"])  # Only keep records with valid type
             if not htype:
                 continue
-            windspeed = None
-            for agency in _AGENCIES:
-                windspeed_text = row[agency + "_WIND"].strip()
-                try:
-                    windspeed = int(windspeed_text)
-                    break  # success if we got an int
-                except ValueError:
-                    windspeed = None
-                    continue
+            windspeed = parse_agency_int(row, "WIND")
             if windspeed and windspeed >= max_speed:
                 max_line = row
                 max_speed = windspeed
-            pressure = None
-            for agency in _AGENCIES:
-                try:
-                    pressure = row[agency + "_PRES"].strip()
-                    pressure = int(pressure)
-                    if not min_pres or pressure <= min_pres:
-                        min_pres = pressure
-                    break  # success if we got an int
-                except ValueError:
-                    continue
+            pressure = parse_agency_int(row, "PRES")
             cyc_dcid = "cyclone/ibtracs_" + storm_id
             obs_date = reformat_date(row["ISO_TIME"])
+            measurement_method = track_type_measurement_method(
+                row["TRACK_TYPE"])
             lat = float(row["LAT"].strip())
             lon = float(row["LON"].strip())
             if lon > 180:
-                lon = lon - 180
+                lon = lon - 360
             if int(row["DIST2LAND"]) == 0:
                 landfall.append((lat, lon))
 
             # Write location obs
-            if lat and lon:
+            if lat is not None and lon is not None:
                 obs_pvs = {
-                    "typeOf":
-                        "dcs:StatVarObservation",
-                    "observationAbout":
-                        "dcid:" + cyc_dcid,
-                    "variableMeasured":
-                        "dcs:Location_CycloneEvent",
-                    "value":
-                        f"[LatLong {lat} {lon}]",
-                    "observationDate":
-                        f'"{obs_date}"',
-                    "measurementMethod":
-                        (f"dcs:IBTrACS_{row['TRACK_TYPE'].title()}CycloneTrack"
-                        ),
+                    "typeOf": "dcs:StatVarObservation",
+                    "observationAbout": "dcid:" + cyc_dcid,
+                    "variableMeasured": "dcs:Location_CycloneEvent",
+                    "value": f"[LatLong {lat} {lon}]",
+                    "observationDate": f'"{obs_date}"',
+                    "measurementMethod": measurement_method,
                 }
                 node = "Node: {}-{}-{}-{}-{}".format(cyc_dcid, "location", lat,
                                                      lon, obs_date)
@@ -221,21 +204,13 @@ class Processor:
             # Write windspeed obs
             if windspeed:
                 obs_pvs = {
-                    "typeOf":
-                        "dcs:StatVarObservation",
-                    "observationAbout":
-                        "dcid:" + cyc_dcid,
-                    "variableMeasured":
-                        "dcs:WindSpeed_CycloneEvent",
-                    "unit":
-                        "dcs:Knot",
-                    "value":
-                        str(windspeed),
-                    "observationDate":
-                        f'"{obs_date}"',
-                    "measurementMethod":
-                        (f"dcs:IBTrACS_{row['TRACK_TYPE'].title()}CycloneTrack"
-                        ),
+                    "typeOf": "dcs:StatVarObservation",
+                    "observationAbout": "dcid:" + cyc_dcid,
+                    "variableMeasured": "dcs:WindSpeed_CycloneEvent",
+                    "unit": "dcs:Knot",
+                    "value": str(windspeed),
+                    "observationDate": f'"{obs_date}"',
+                    "measurementMethod": measurement_method,
                 }
                 node = "Node: {}-{}-{}-{}-{}".format(cyc_dcid, "windspeed", lat,
                                                      lon, obs_date)
@@ -244,21 +219,13 @@ class Processor:
             # Write pressure obs
             if pressure:
                 obs_pvs = {
-                    "typeOf":
-                        "dcs:StatVarObservation",
-                    "observationAbout":
-                        "dcid:" + cyc_dcid,
-                    "variableMeasured":
-                        "dcs:BarometricPressure_CycloneEvent",
-                    "unit":
-                        "dcs:Millibar",
-                    "value":
-                        str(pressure),
-                    "observationDate":
-                        f'"{obs_date}"',
-                    "measurementMethod":
-                        (f"dcs:IBTrACS_{row['TRACK_TYPE'].title()}CycloneTrack"
-                        ),
+                    "typeOf": "dcs:StatVarObservation",
+                    "observationAbout": "dcid:" + cyc_dcid,
+                    "variableMeasured": "dcs:BarometricPressure_CycloneEvent",
+                    "unit": "dcs:Millibar",
+                    "value": str(pressure),
+                    "observationDate": f'"{obs_date}"',
+                    "measurementMethod": measurement_method,
                 }
                 node = "Node: {}-{}-{}-{}-{}".format(cyc_dcid, "pressure", lat,
                                                      lon, obs_date)
@@ -266,20 +233,13 @@ class Processor:
 
             # Write dist2land obs
             obs_pvs = {
-                "typeOf":
-                    "dcs:StatVarObservation",
-                "observationAbout":
-                    "dcid:" + cyc_dcid,
-                "variableMeasured":
-                    "dcs:DistanceToLand_CycloneEvent",
-                "unit":
-                    "dcs:Kilometer",
-                "value":
-                    str(row["DIST2LAND"]),
-                "observationDate":
-                    f'"{obs_date}"',
-                "measurementMethod":
-                    (f"dcs:IBTrACS_{row['TRACK_TYPE'].title()}CycloneTrack"),
+                "typeOf": "dcs:StatVarObservation",
+                "observationAbout": "dcid:" + cyc_dcid,
+                "variableMeasured": "dcs:DistanceToLand_CycloneEvent",
+                "unit": "dcs:Kilometer",
+                "value": str(row["DIST2LAND"]),
+                "observationDate": f'"{obs_date}"',
+                "measurementMethod": measurement_method,
             }
             node = "Node: {}-{}-{}-{}-{}".format(cyc_dcid, "distanceToLand",
                                                  lat, lon, obs_date)
@@ -289,19 +249,12 @@ class Processor:
             if (htype != "NotReported" and
                     htype != "MixtureOfContradictingReports"):
                 obs_pvs = {
-                    "typeOf":
-                        "dcs:StatVarObservation",
-                    "observationAbout":
-                        "dcid:" + cyc_dcid,
-                    "variableMeasured":
-                        "dcs:Classification_CycloneEvent",
-                    "value":
-                        "dcs:" + htype,
-                    "observationDate":
-                        f'"{obs_date}"',
-                    "measurementMethod":
-                        (f"dcs:IBTrACS_{row['TRACK_TYPE'].title()}CycloneTrack"
-                        ),
+                    "typeOf": "dcs:StatVarObservation",
+                    "observationAbout": "dcid:" + cyc_dcid,
+                    "variableMeasured": "dcs:Classification_CycloneEvent",
+                    "value": "dcs:" + htype,
+                    "observationDate": f'"{obs_date}"',
+                    "measurementMethod": measurement_method,
                 }
                 node = "Node: {}-{}-{}-{}-{}".format(cyc_dcid, "classification",
                                                      lat, lon, obs_date)
@@ -377,6 +330,7 @@ def processor_fn(
     output_dir: str,
     latlong_map: str = DEFAULT_LATLON_CACHE,
     cache_only: bool = False,
+    update_cache: bool = True,
 ) -> None:
     """Processes an IBTrACS CSV file and writes ibtracs_stats.mcf."""
     place_map = PlaceResolver(cache_file=latlong_map, cache_only=cache_only)
@@ -385,34 +339,25 @@ def processor_fn(
         processor.process_file()
         processor.weather_event_yearly_counts()
         processor.weather_event_monthly_counts()
-    place_map.save_cache()
-
-
-def _resolve_input_file() -> str:
-    input_file = _INPUT_FILE.value
-    if not input_file and _INPUT_DIR.value:
-        matches = sorted(
-            glob.glob(os.path.join(_INPUT_DIR.value, "ibtracs*.csv")))
-        if matches:
-            input_file = matches[-1]
-        else:
-            input_file = os.path.join(_INPUT_DIR.value,
-                                      "ibtracs.ALL.list.v04r01.csv")
-    if not os.path.exists(input_file) and _INPUT_URL.value:
-        download_file(_INPUT_URL.value, input_file)
-    return input_file
+    if update_cache:
+        place_map.save_cache()
 
 
 def main(argv: list[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError("Too many command-line arguments.")
     processor_fn(
-        input_file=_resolve_input_file(),
-        output_dir=_OUTPUT_DIR.value,
-        latlong_map=_LATLON_MAP.value,
-        cache_only=_CACHE_ONLY.value,
+        input_file=resolve_csv_input_file(
+            _FLAGS.stats_input_file,
+            _FLAGS.stats_input_dir,
+        ),
+        output_dir=_FLAGS.stats_output_dir,
+        latlong_map=_FLAGS.stats_latlon_map,
+        cache_only=_FLAGS.stats_cache_only,
+        update_cache=_FLAGS.stats_update_cache,
     )
 
 
 if __name__ == "__main__":
+    _define_flags()
     app.run(main)

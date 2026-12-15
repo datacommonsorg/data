@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_deleted_records_percent",
+      "description": "Allow provisional-to-main IBTrACS reanalysis updates while blocking unexpected mass observation deletions.",
+      "validator": "DELETED_RECORDS_PERCENT",
+      "params": {
+        "threshold": 5.0
+      }
+    },
+    {
+      "rule_id": "check_deleted_entity_count",
+      "description": "Allow coordinate GeoCoordinates node churn when provisional storm tracks are reanalyzed while blocking mass entity deletions.",
+      "validator": "DELETED_ENTITY_COUNT",
+      "params": {
+        "threshold": 5000
+      }
+    },
+    {
+      "rule_id": "check_active_statvars_freshness",
+      "description": "Active NOAA IBTrACS StatVars must stay within one year of the current year.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, TRY_CAST(substr(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) AS LatestYear FROM stats WHERE StatVar IN ('Count_CycloneEvent', 'Count_CycloneEvent_TropicalStorm', 'Location_CycloneEvent', 'DistanceToLand_CycloneEvent', 'WindSpeed_CycloneEvent', 'BarometricPressure_CycloneEvent', 'Classification_CycloneEvent')",
+        "condition": "LatestYear IS NOT NULL AND LatestYear >= EXTRACT(YEAR FROM CURRENT_DATE) - 1"
+      }
+    },
+    {
+      "rule_id": "check_numeric_statvars_non_negative",
+      "description": "Numeric cyclone count, wind speed, pressure, and distance-to-land StatVars must be non-negative.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, TRY_CAST(MinValue AS DOUBLE) AS MinNumValue FROM stats WHERE StatVar LIKE 'Count_CycloneEvent%' OR StatVar IN ('WindSpeed_CycloneEvent', 'BarometricPressure_CycloneEvent', 'DistanceToLand_CycloneEvent')",
+        "condition": "MinNumValue IS NOT NULL AND MinNumValue >= 0"
+      }
+    }
+  ]
+}

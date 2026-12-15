@@ -8,6 +8,7 @@
             "provenance_url": "https://www.ncei.noaa.gov/products/international-best-track-archive",
             "provenance_description": "International cyclone data (including location, air pressure, windspeed, and classification) aggregated from multiple international weather agencies.",
             "scripts": [
+                "../../../util/download_util_script.py --download_url=https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv --output_folder=gcs_output/source_files",
                 "ibtracs_entity_csv2mcf.py --entity_input_file=gcs_output/source_files/ibtracs.ALL.list.v04r01.csv --entity_output_path=gcs_output/output"
             ],
             "import_inputs": [
@@ -15,6 +16,7 @@
                     "node_mcf": "gcs_output/output/ibtracs_entity.mcf"
                 }
             ],
+            "validation_config_file": "validation_config_entities.json",
             "source_files": [
                 "gcs_output/source_files/ibtracs.ALL.list.v04r01.csv"
             ],
@@ -33,20 +35,22 @@
             "provenance_url": "https://www.ncei.noaa.gov/products/international-best-track-archive",
             "provenance_description": "International cyclone data (including location, air pressure, windspeed, and classification) aggregated from multiple international weather agencies.",
             "scripts": [
-                "ibtracs_stats_csv2mcf.py --stats_input_file=gcs_output/source_files/ibtracs.ALL.list.v04r01.csv --stats_output_dir=gcs_output/output"
+                "../../../util/download_util_script.py --download_url=https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv --output_folder=gcs_output/source_files",
+                "ibtracs_stats_csv2mcf.py --stats_input_file=gcs_output/source_files/ibtracs.ALL.list.v04r01.csv --stats_output_dir=gcs_output/output --stats_update_cache=false"
             ],
             "import_inputs": [
                 {
                     "node_mcf": "gcs_output/output/ibtracs_stats.mcf"
                 }
             ],
+            "validation_config_file": "validation_config_stats.json",
             "source_files": [
                 "gcs_output/source_files/ibtracs.ALL.list.v04r01.csv"
             ],
             "cron_schedule": "0 6 * * 1,5",
             "resource_limits": {
-                "cpu": 8,
-                "memory": 32,
+                "cpu": 16,
+                "memory": 128,
                 "disk": 100
             }
         },
@@ -58,6 +62,7 @@
             "provenance_url": "https://www.ncei.noaa.gov/products/international-best-track-archive",
             "provenance_description": "International cyclone data (including shapefiles with cyclone trails) aggregated from multiple international weather agencies",
             "scripts": [
+                "../../../util/download_util_script.py --download_url=https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.ALL.list.v04r01.lines.zip --output_folder=gcs_output/source_files/ibtracs_all_v04r01_lines --unzip=True",
                 "ibtracs_cyclone_path.py --cyclone_path_input_shapefile=gcs_output/source_files/ibtracs_all_v04r01_lines/IBTrACS.ALL.list.v04r01.lines.shp --cyclone_path_output_path=gcs_output/output/cyclone_path.csv"
             ],
             "import_inputs": [
@@ -66,6 +71,7 @@
                     "cleaned_csv": "gcs_output/output/cyclone_path.csv"
                 }
             ],
+            "validation_config_file": "validation_config_entities.json",
             "source_files": [
                 "gcs_output/source_files/ibtracs_all_v04r01_lines/*"
             ],
