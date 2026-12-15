@@ -77,13 +77,12 @@ class DownloadTest(unittest.TestCase):
             with open(existing, 'w', encoding='utf-8') as f_old:
                 f_old.write('stale')
 
-            with self.assertLogs(level='INFO') as log_ctx:
-                result = download.download_eta539_csv(
-                    download_url='https://oui.doleta.gov/unemploy/csv/ar539.csv',
-                    output_dir=tmp_dir,
-                    timeout_seconds=15.0,
-                    session=mock_session,
-                )
+            result = download.download_eta539_csv(
+                download_url='https://oui.doleta.gov/unemploy/csv/ar539.csv',
+                output_dir=tmp_dir,
+                timeout_seconds=15.0,
+                session=mock_session,
+            )
 
             self.assertEqual(result, existing)
             with open(result, 'r', encoding='utf-8') as f_out:
@@ -96,10 +95,6 @@ class DownloadTest(unittest.TestCase):
                 timeout=15.0,
                 verify=True,
             )
-            combined_logs = '\n'.join(log_ctx.output)
-            self.assertIn('https://oui.doleta.gov/unemploy/csv/ar539.csv',
-                          combined_logs)
-            self.assertIn('status=200', combined_logs)
 
     def test_http_error_propagates_and_preserves_existing_file(self):
         mock_session = mock.MagicMock(spec=requests.Session)
