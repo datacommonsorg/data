@@ -1,0 +1,12 @@
+observationAbout,observationDate,value,variableMeasured,measurementMethod,scalingFactor
+geoId/10001,2024,37,dcid:Count_MortalityEvent_Septicemia,,
+geoId/10001,2024,19.2,dcid:Count_MortalityEvent_Septicemia_AsAFractionOf_Count_Person,CrudeRate,100000
+geoId/10001,2024,420,dcid:Count_Death_Neoplasms,,
+geoId/10001,2024,218,dcid:Count_MortalityEvent_ICD10/C00-D48_AsAFractionOf_Count_Person,CrudeRate,100000
+geoId/10001,2024,103,dcid:Count_Death_65To74Years_Neoplasms,,
+geoId/10001,2024,21,dcid:Count_MortalityEvent_Septicemia_Female,,
+geoId/10001,2024,20.9,dcid:Count_MortalityEvent_Septicemia_Female_AsAFractionOf_Count_Person_Female,CrudeRate,100000
+geoId/10001,2024,16,dcid:Count_MortalityEvent_Septicemia_Male,,
+geoId/10001,2024,17.3,dcid:Count_MortalityEvent_Septicemia_Male_AsAFractionOf_Count_Person_Male,CrudeRate,100000
+geoId/01001,2024,12,dcid:Count_MortalityEvent_Septicemia,,
+geoId/01001,2024,19.5,dcid:Count_MortalityEvent_Septicemia_AsAFractionOf_Count_Person,CrudeRate,100000

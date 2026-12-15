@@ -1,0 +1,8 @@
+Node: E:classic_output->E0
+observationAbout: C:classic_output->observationAbout
+observationDate: C:classic_output->observationDate
+value: C:classic_output->value
+variableMeasured: C:classic_output->variableMeasured
+observationPeriod: P1Y
+unit: ZAR
+typeOf: dcs:StatVarObservation

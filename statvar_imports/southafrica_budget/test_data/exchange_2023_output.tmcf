@@ -1,0 +1,8 @@
+Node: E:exchange_2023_output->E0
+observationAbout: C:exchange_2023_output->observationAbout
+observationDate: C:exchange_2023_output->observationDate
+value: C:exchange_2023_output->value
+variableMeasured: C:exchange_2023_output->variableMeasured
+typeOf: dcs:StatVarObservation
+observationPeriod: P1Y
+unit: ZAR

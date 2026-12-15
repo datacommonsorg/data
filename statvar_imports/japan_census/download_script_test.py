@@ -194,9 +194,59 @@ class DownloadScriptTest(unittest.TestCase):
 
         with self.assertRaises(RuntimeError):
             download_script.fetch_dbview_csv(sid='0003410380')
-        self.assertEqual(mock_session.get.call_count, 4)
-        self.assertEqual(mock_sleep.call_count, 3)
-        self.assertEqual(mock_session.close.call_count, 4)
+        self.assertEqual(
+            mock_session.get.call_count,
+            download_script._DBVIEW_MAX_ATTEMPTS,
+        )
+        self.assertEqual(
+            mock_sleep.call_count,
+            download_script._DBVIEW_MAX_ATTEMPTS - 1,
+        )
+        backoffs = download_script._DBVIEW_RETRY_BACKOFF_SECS
+        expected_sleeps = [
+            backoffs[min(i,
+                         len(backoffs) - 1)]
+            for i in range(download_script._DBVIEW_MAX_ATTEMPTS - 1)
+        ]
+        self.assertEqual(
+            [call.args[0] for call in mock_sleep.call_args_list],
+            expected_sleeps,
+        )
+        self.assertEqual(
+            mock_session.close.call_count,
+            download_script._DBVIEW_MAX_ATTEMPTS,
+        )
+
+    @mock.patch.object(download_script.concurrent.futures, 'ThreadPoolExecutor')
+    @mock.patch.object(download_script, 'fetch_dashboard_csv')
+    @mock.patch.object(download_script, 'fetch_dbview_csv')
+    def test_download_all_defaults_to_sequential(
+        self,
+        mock_fetch_dbview,
+        mock_fetch_dashboard,
+        mock_executor,
+    ):
+        mock_fetch_dbview.return_value = '"col1","col2"\n"val1","val2"\n'
+        mock_fetch_dashboard.return_value = '"col1","col2"\n"val1","val2"\n'
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            download_script.download_all(output_dir=tmp_dir)
+            self.assertEqual(len(os.listdir(tmp_dir)), 17)
+        mock_executor.assert_not_called()
+
+    @mock.patch.object(download_script.flags, 'DEFINE_integer')
+    @mock.patch.object(download_script.flags, 'DEFINE_string')
+    def test_define_flags_defaults_max_workers_to_one(
+        self,
+        mock_define_string,
+        mock_define_integer,
+    ):
+        download_script._define_flags()
+        mock_define_string.assert_called_once()
+        mock_define_integer.assert_called_once_with(
+            'max_workers',
+            1,
+            'Maximum number of parallel threads for e-Stat dbview requests.',
+        )
 
     @mock.patch.object(download_script.time, 'sleep')
     @mock.patch.object(download_script, '_create_retry_session')

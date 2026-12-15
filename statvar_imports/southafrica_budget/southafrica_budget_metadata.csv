@@ -1,0 +1,8 @@
+parameter,value
+url,https://github.com/dsfsi/data-commons-data/tree/master/data/budget%20data/csv
+description,Revenue and expenditure budget of South Africa at metropolitan municipality level for different economic sectors.
+release_frequency,P1Y
+header_rows,1
+output_columns,"observationAbout,observationDate,value,variableMeasured"
+generate_statvar_name,True
+spell_allow_words,"durban,ekurhuleni,ethekwini,joburg,mandela,mangaung,metrobus,naledi,soutpan,ushaka"
