@@ -133,9 +133,9 @@ _FLAGS = flags.FLAGS
 
 
 def get_validator_goldens_config(
-        goldens_ignore_property: list = None,
-        goldens_key_property: list = None,
-        goldens_must_include: list = None,
+        goldens_ignore_property: list | None = None,
+        goldens_key_property: list | None = None,
+        goldens_must_include: list | None = None,
         goldens_ignore_comments: str = '#',
         goldens_sample_rows: int = 0,
         goldens_sampler_exhaustive: bool = False) -> dict:
