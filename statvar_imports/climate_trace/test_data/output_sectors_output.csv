@@ -1,0 +1,5 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod
+country/ABW,2015,dcid:Annual_Emissions_Methane_Agriculture,0,MetricTon,dcAggregate/ClimateTraceEstimate,P1Y
+country/ABW,2017,dcid:Annual_Emissions_Methane_Agriculture,0,MetricTon,dcAggregate/ClimateTraceEstimate,P1Y
+country/ABW,2016,dcid:Annual_Emissions_Methane_Agriculture,0,MetricTon,dcAggregate/ClimateTraceEstimate,P1Y
+country/ABW,2016,dcid:Annual_Emissions_Methane_FuelCombustionInBuildings,2.749,MetricTon,dcAggregate/ClimateTraceEstimate,P1Y

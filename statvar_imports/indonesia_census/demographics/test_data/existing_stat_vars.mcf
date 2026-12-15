@@ -1,0 +1,59 @@
+Node: dcid:Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_0To4Years
+typeOf: dcs:StatisticalVariable
+name: "Population: 0 - 4 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To4
+
+Node: dcid:Count_Person_0To4Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 0 - 4 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To4
+gender: dcid:Female
+
+Node: dcid:Count_Person_0To4Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 0 - 4 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To4
+gender: dcid:Male
+
+Node: dcid:Count_Person_55To59Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 55 to 59"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To59
+
+Node: dcid:Count_Person_55To59Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 55 - 59 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To59
+gender: dcid:Female
+
+Node: dcid:Count_Person_55To59Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 55 - 59 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To59
+gender: dcid:Male
+

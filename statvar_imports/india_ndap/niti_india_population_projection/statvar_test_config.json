@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_NITIIndiaPopulationProjection_india_state_population",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/india_state_population_svp_input.csv",
+      "pv_map": "india_state_population_pvmap.csv",
+      "config_file": "india_state_population_metadata.csv",
+      "output_path": "output/india_state_population_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "NITIIndiaPopulationProjection_india_state_population_output_csv",
+        "output_file": "output/india_state_population_output.csv",
+        "expected_output_file": "test_data/india_state_population_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "NITIIndiaPopulationProjection_india_state_population_output_tmcf",
+        "output_file": "output/india_state_population_output.tmcf",
+        "expected_output_file": "test_data/india_state_population_output.tmcf"
+      },
+      {
+        "output_name": "NITIIndiaPopulationProjection_india_state_population_output_stat_vars",
+        "output_file": "output/india_state_population_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_state_population_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_NITIIndiaPopulationProjection_india_state_urban_population",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/india_state_urban_population_svp_input.csv",
+      "pv_map": "india_state_urban_population_pvmap.csv",
+      "config_file": "india_state_urban_population_metadata.csv",
+      "output_path": "output/india_state_urban_population_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "NITIIndiaPopulationProjection_india_state_urban_population_output_csv",
+        "output_file": "output/india_state_urban_population_output.csv",
+        "expected_output_file": "test_data/india_state_urban_population_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "NITIIndiaPopulationProjection_india_state_urban_population_output_tmcf",
+        "output_file": "output/india_state_urban_population_output.tmcf",
+        "expected_output_file": "test_data/india_state_urban_population_output.tmcf"
+      },
+      {
+        "output_name": "NITIIndiaPopulationProjection_india_state_urban_population_output_stat_vars",
+        "output_file": "output/india_state_urban_population_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_state_urban_population_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

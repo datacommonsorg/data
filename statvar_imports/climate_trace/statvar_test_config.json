@@ -1,0 +1,87 @@
+[
+  {
+    "test_name": "Test_ClimateTrace_GHG_Emissions_output_sectors",
+    "statvar_processor_args": {
+      "input_data": "test_data/output_sectors_input.csv",
+      "pv_map": "climate_pvmap_sectors.csv",
+      "config_file": "common_metadata.csv",
+      "output_path": "output/output_sectors_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_sectors_output_csv",
+        "output_file": "output/output_sectors_output.csv",
+        "expected_output_file": "test_data/output_sectors_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_sectors_output_tmcf",
+        "output_file": "output/output_sectors_output.tmcf",
+        "expected_output_file": "test_data/output_sectors_output.tmcf"
+      },
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_sectors_output_stat_vars",
+        "output_file": "output/output_sectors_output_stat_vars.mcf",
+        "expected_output_file": "test_data/output_sectors_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_ClimateTrace_GHG_Emissions_output_subsectors",
+    "statvar_processor_args": {
+      "input_data": "test_data/output_subsectors_input.csv",
+      "pv_map": "climate_pvmap_subsectors.csv",
+      "config_file": "common_metadata.csv",
+      "output_path": "output/output_subsectors_output",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_subsectors_output_csv",
+        "output_file": "output/output_subsectors_output.csv",
+        "expected_output_file": "test_data/output_subsectors_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_subsectors_output_tmcf",
+        "output_file": "output/output_subsectors_output.tmcf",
+        "expected_output_file": "test_data/output_subsectors_output.tmcf"
+      },
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_subsectors_output_stat_vars",
+        "output_file": "output/output_subsectors_output_stat_vars.mcf",
+        "expected_output_file": "test_data/output_subsectors_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_ClimateTrace_GHG_Emissions_output_greenhousegas",
+    "statvar_processor_args": {
+      "input_data": "test_data/output_greenhousegas_input.csv",
+      "pv_map": "climate_pvmap_greenhousegas.csv",
+      "config_file": "common_metadata.csv",
+      "output_path": "output/output_greenhousegas_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_greenhousegas_output_csv",
+        "output_file": "output/output_greenhousegas_output.csv",
+        "expected_output_file": "test_data/output_greenhousegas_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ClimateTrace_GHG_Emissions_output_greenhousegas_output_tmcf",
+        "output_file": "output/output_greenhousegas_output.tmcf",
+        "expected_output_file": "test_data/output_greenhousegas_output.tmcf"
+      }
+    ]
+  }
+]

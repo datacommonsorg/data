@@ -1,0 +1,10 @@
+Node: E:india_state_population_output->E0
+observationDate: C:india_state_population_output->observationDate
+observationAbout: C:india_state_population_output->observationAbout
+variableMeasured: C:india_state_population_output->variableMeasured
+value: C:india_state_population_output->value
+unit: C:india_state_population_output->unit
+measurementMethod: C:india_state_population_output->measurementMethod
+observationPeriod: C:india_state_population_output->observationPeriod
+#Aggregate: sum
+typeOf: dcs:StatVarObservation

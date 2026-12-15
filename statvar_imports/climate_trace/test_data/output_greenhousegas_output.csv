@@ -1,0 +1,4 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod
+country/ABW,2015,dcid:Annual_Emissions_GreenhouseGas,1707432.64348,MetricTonCO2e,dcAggregate/ClimateTraceEstimate,P1Y
+country/AGO,2016,dcid:Annual_Emissions_GreenhouseGas,-490721359.25644,MetricTonCO2e,dcAggregate/ClimateTraceEstimate,P1Y
+country/ABW,2026,dcid:Annual_Emissions_GreenhouseGas_Agriculture,0,MetricTonCO2e,ClimateTraceEstimate,

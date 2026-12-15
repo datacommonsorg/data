@@ -1,0 +1,6 @@
+iso3_country,sector,subsector,start_time,end_time,gas,emissions_quantity,emissions_quantity_units,temporal_granularity,created_date,modified_date
+ABW,agriculture,cropland-fires,2015-01-01 00:00:00,2015-12-31 00:00:00,ch4,0,tonnes,annual,2025-07-09 00:00:00,2026-08-17 18:34:22.421429
+ABW,agriculture,cropland-fires,2017-01-01 00:00:00,2017-12-31 00:00:00,ch4,0,tonnes,annual,2025-07-09 00:00:00,2026-08-17 18:34:22.421429
+ABW,buildings,non-residential-onsite-fuel-usage,2016-01-01 00:00:00,2016-12-31 00:00:00,ch4,2.7490000000000006,tonnes,annual,2025-08-28 00:00:00,2026-08-17 18:34:22.421429
+ABW,forestry-and-land-use,net-soil-organic-carbon,2015-01-01 00:00:00,2015-12-31 00:00:00,ch4,0,tonnes,annual,2026-08-11 05:18:23.835551,2026-08-17 18:34:22.421429
+ABW,forestry-and-land-use,net-soil-organic-carbon,2016-01-01 00:00:00,2016-12-31 00:00:00,ch4,0,tonnes,annual,2026-01-14 00:00:00,2026-08-17 18:34:22.421429

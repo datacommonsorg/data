@@ -1,0 +1,64 @@
+[
+  {
+    "test_name": "Test_Indonesia_Census_Demographics_idn_population",
+    "statvar_processor_args": {
+      "input_data": "test_data/idn_population_svp_input.csv",
+      "pv_map": "idn_population_pvmap.csv",
+      "config_file": "idn_demographic_metadata.csv",
+      "places_resolved_csv": "idn_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/idn_population_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Indonesia_Census_Demographics_idn_population_output_csv",
+        "output_file": "output/idn_population_output.csv",
+        "expected_output_file": "test_data/idn_population_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Indonesia_Census_Demographics_idn_population_output_tmcf",
+        "output_file": "output/idn_population_output.tmcf",
+        "expected_output_file": "test_data/idn_population_output.tmcf"
+      },
+      {
+        "output_name": "Indonesia_Census_Demographics_idn_population_output_stat_vars",
+        "output_file": "output/idn_population_output_stat_vars.mcf",
+        "expected_output_file": "test_data/idn_population_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Indonesia_Census_Demographics_idn_age_gender",
+    "statvar_processor_args": {
+      "input_data": "test_data/idn_age_gender_svp_input.csv",
+      "pv_map": "idn_age_gender_pvmap.csv",
+      "config_file": "idn_demographic_metadata.csv",
+      "places_resolved_csv": "idn_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/idn_age_gender_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Indonesia_Census_Demographics_idn_age_gender_output_csv",
+        "output_file": "output/idn_age_gender_output.csv",
+        "expected_output_file": "test_data/idn_age_gender_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Indonesia_Census_Demographics_idn_age_gender_output_tmcf",
+        "output_file": "output/idn_age_gender_output.tmcf",
+        "expected_output_file": "test_data/idn_age_gender_output.tmcf"
+      },
+      {
+        "output_name": "Indonesia_Census_Demographics_idn_age_gender_output_stat_vars",
+        "output_file": "output/idn_age_gender_output_stat_vars.mcf",
+        "expected_output_file": "test_data/idn_age_gender_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

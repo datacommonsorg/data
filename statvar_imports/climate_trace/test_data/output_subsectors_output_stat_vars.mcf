@@ -1,0 +1,19 @@
+Node: dcid:Annual_Emissions_Methane_CroplandFire
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Cropland Fire, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CroplandFire
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_FuelCombustionForNonResidentialCommercialOnsiteHeating
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionForNonResidentialCommercialOnsiteHeating
+emittedThing: dcid:Methane
+

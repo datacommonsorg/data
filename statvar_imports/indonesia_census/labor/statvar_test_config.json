@@ -1,0 +1,64 @@
+[
+  {
+    "test_name": "Test_Indonesia_Census_Labor_indonesia_lfpr",
+    "statvar_processor_args": {
+      "input_data": "test_data/indonesia_lfpr_input.csv",
+      "pv_map": "indonesia_lfpr_pvmap.csv",
+      "config_file": "indonesia_lfpr_metadata.csv",
+      "places_resolved_csv": "indonesia_labor_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/indonesia_lfpr_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Indonesia_Census_Labor_indonesia_lfpr_output_csv",
+        "output_file": "output/indonesia_lfpr_output.csv",
+        "expected_output_file": "test_data/indonesia_lfpr_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Indonesia_Census_Labor_indonesia_lfpr_output_tmcf",
+        "output_file": "output/indonesia_lfpr_output.tmcf",
+        "expected_output_file": "test_data/indonesia_lfpr_output.tmcf"
+      },
+      {
+        "output_name": "Indonesia_Census_Labor_indonesia_lfpr_output_stat_vars",
+        "output_file": "output/indonesia_lfpr_output_stat_vars.mcf",
+        "expected_output_file": "test_data/indonesia_lfpr_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Indonesia_Census_Labor_indonesia_formal_labor",
+    "statvar_processor_args": {
+      "input_data": "test_data/indonesia_formal_labor_input.csv",
+      "pv_map": "indonesia_formal_labor_pvmap.csv",
+      "config_file": "indonesia_formal_labor_metadata.csv",
+      "places_resolved_csv": "indonesia_labor_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/indonesia_formal_labor_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Indonesia_Census_Labor_indonesia_formal_labor_output_csv",
+        "output_file": "output/indonesia_formal_labor_output.csv",
+        "expected_output_file": "test_data/indonesia_formal_labor_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Indonesia_Census_Labor_indonesia_formal_labor_output_tmcf",
+        "output_file": "output/indonesia_formal_labor_output.tmcf",
+        "expected_output_file": "test_data/indonesia_formal_labor_output.tmcf"
+      },
+      {
+        "output_name": "Indonesia_Census_Labor_indonesia_formal_labor_output_stat_vars",
+        "output_file": "output/indonesia_formal_labor_output_stat_vars.mcf",
+        "expected_output_file": "test_data/indonesia_formal_labor_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

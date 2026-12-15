@@ -1,0 +1,18 @@
+Node: dcid:Count_Person_0To4Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_5To9Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 5 - 9 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+gender: dcid:Male
+

@@ -1,0 +1,30 @@
+Node: dcid:Annual_Emissions_Methane_Agriculture
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Agriculture, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:Agriculture
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_FuelCombustionInBuildings
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Fuel Combustion in Buildings, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionInBuildings
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_CroplandFire
+typeOf: dcs:StatisticalVariable
+name: "Annual Amount of Emissions: Cropland Fire, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CroplandFire
+emittedThing: dcid:Methane
+

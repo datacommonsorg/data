@@ -1,0 +1,10 @@
+Node: E:output_sectors_output->E0
+observationAbout: C:output_sectors_output->observationAbout
+observationDate: C:output_sectors_output->observationDate
+variableMeasured: C:output_sectors_output->variableMeasured
+value: C:output_sectors_output->value
+unit: C:output_sectors_output->unit
+measurementMethod: C:output_sectors_output->measurementMethod
+observationPeriod: C:output_sectors_output->observationPeriod
+typeOf: dcs:StatVarObservation
+#Aggregate: sum

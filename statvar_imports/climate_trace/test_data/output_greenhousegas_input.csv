@@ -1,0 +1,4 @@
+iso3_country,sector,subsector,start_time,end_time,gas,emissions_quantity
+ABW,,,2015-01-01 00:00:00,,co2e_100yr,1707432.6434795654
+AGO,,,2016-01-01 00:00:00,,co2e_100yr,-490721359.2564427
+ABW,,,2026-01-01 00:00:00,,sector_agriculture,0
