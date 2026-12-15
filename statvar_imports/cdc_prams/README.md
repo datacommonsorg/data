@@ -92,7 +92,7 @@ directly from `.xlsx`.
 | `manifest.json` | Cloud Batch auto-refresh specification (`US_CDC_PRAMS`, weekly Thursday schedule `0 0 * * 4`). |
 | `validation_config.json` | Import-specific validation rules (`MaxDate >= 2022` freshness SQL check and `MAX_DATE_CONSISTENT`). |
 | `statvar_test_config.json` | Hermetic StatVar Processor regression test config run by `statvar_imports/statvar_imports_test.py`. |
-| `test_data/` | Compact 3-sheet / 4-row sample workbook (`PRAMS_input.xlsx` covering all 168 StatVars, all 4 place types, `Footnotes`, `0`, and blank cells), local `existing_stat_vars.mcf`, and expected SVP CSV/TMCF/StatVar MCF outputs. |
+| `test_data/` | Compact 3-sheet / 4-row sample workbook (`PRAMS_input.xlsx` covering all 168 StatVars, all 4 place types, `Footnotes`, `0`, and blank cells), shared `existing_stat_vars.mcf` (used as both `--existing_statvar_mcf` and expected StatVar MCF), and expected SVP CSV/TMCF outputs (`PRAMS_output.csv`, `PRAMS_output.tmcf`). |
 
 ## Testing & Regenerating Fixtures
 

@@ -28,7 +28,7 @@
       {
         "output_name": "US_CDC_PRAMS_output_stat_vars",
         "output_file": "output/PRAMS_output_stat_vars.mcf",
-        "expected_output_file": "test_data/PRAMS_output_stat_vars.mcf"
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
       }
     ]
   }
