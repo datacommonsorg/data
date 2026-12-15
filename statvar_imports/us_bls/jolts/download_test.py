@@ -48,12 +48,6 @@ class DownloadTest(unittest.TestCase):
                 self.assertTrue(os.path.exists(path))
                 with open(path, 'rb') as f:
                     self.assertEqual(f.read(), b'series_id\tyear\n')
-            self.assertEqual(
-                len([
-                    n for n in os.listdir(target_dir) if n.startswith('.tmp_')
-                ]),
-                0,
-            )
 
     def test_download_file_none_raises(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -76,6 +70,47 @@ class DownloadTest(unittest.TestCase):
                     download.download_file('https://example.com/jt.series',
                                            out_path)
             self.assertFalse(os.path.exists(out_path))
+
+    def test_download_file_html_soft_404_raises(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_path = os.path.join(tmpdir, 'out.csv')
+            with mock.patch.object(
+                    download.download_util,
+                    'request_url',
+                    return_value=b'<html><body>Maintenance</body></html>'):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_file('https://example.com/jt.series',
+                                           out_path)
+            self.assertIn('https://example.com/jt.series', str(ctx.exception))
+            self.assertIn('<html>', str(ctx.exception))
+            self.assertFalse(os.path.exists(out_path))
+
+    def test_download_file_unexpected_header_raises(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_path = os.path.join(tmpdir, 'out.csv')
+            with mock.patch.object(download.download_util,
+                                   'request_url',
+                                   return_value=b'col1\tcol2\n1\t2\n'):
+                with self.assertRaises(RuntimeError):
+                    download.download_file('https://example.com/jt.series',
+                                           out_path)
+            self.assertFalse(os.path.exists(out_path))
+
+    def test_download_all_removes_stale_files(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target_dir = os.path.join(tmpdir, 'input_files')
+            os.makedirs(target_dir, exist_ok=True)
+            stale_path = os.path.join(target_dir,
+                                      'jolts_input_jt_totlal_separations.csv')
+            with open(stale_path, 'wb') as f:
+                f.write(b'stale')
+            with mock.patch.object(download.download_util,
+                                   'request_url',
+                                   return_value=b'series_id\tyear\n'):
+                written = download.download_all(target_dir)
+
+            self.assertEqual(len(written), 7)
+            self.assertFalse(os.path.exists(stale_path))
 
 
 if __name__ == '__main__':

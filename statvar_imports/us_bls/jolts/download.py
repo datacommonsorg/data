@@ -14,8 +14,8 @@
 """Downloads raw BLS JOLTS TSV files into the import run folder."""
 
 import os
+import shutil
 import sys
-import tempfile
 
 from absl import app
 from absl import flags
@@ -78,25 +78,16 @@ def download_file(
         retries=retries,
         retry_secs=retry_secs,
     )
-    if content is None or len(content) == 0:
+    if not content or not content.startswith(b'series_id'):
+        snippet = (content[:200].decode('utf-8', errors='replace').strip()
+                   if content else '')
         raise RuntimeError(
-            f'Failed to download {url} (GET): empty or error response')
+            f'Failed to download {url} (GET): unexpected content '
+            f'(expected TSV header starting with "series_id", got {snippet!r})')
 
-    parent_dir = os.path.dirname(os.path.abspath(output_path))
-    os.makedirs(parent_dir, exist_ok=True)
-    tmp_path = None
-    try:
-        with tempfile.NamedTemporaryFile(mode='wb',
-                                         dir=parent_dir,
-                                         prefix='.tmp_',
-                                         delete=False) as tmp_file:
-            tmp_path = tmp_file.name
-            tmp_file.write(content)
-        os.replace(tmp_path, output_path)
-        tmp_path = None
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.remove(tmp_path)
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    with open(output_path, 'wb') as f:
+        f.write(content)
 
     logging.info('Downloaded GET %s (%d bytes) -> %s', url, len(content),
                  output_path)
@@ -104,6 +95,8 @@ def download_file(
 
 def download_all(output_folder: str) -> list[str]:
     """Downloads all BLS JOLTS raw files into output_folder."""
+    if os.path.exists(output_folder):
+        shutil.rmtree(output_folder)
     os.makedirs(output_folder, exist_ok=True)
     written = []
     for url, file_name in _DOWNLOAD_FILES:
