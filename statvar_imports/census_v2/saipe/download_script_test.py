@@ -19,6 +19,7 @@ import unittest
 from unittest.mock import patch
 
 import pandas as pd
+
 from statvar_imports.census_v2.saipe import download_script
 
 
