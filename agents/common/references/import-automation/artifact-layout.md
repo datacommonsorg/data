@@ -122,7 +122,7 @@ resolved MCF, in `<gcs_import_base_uri>/historic/`.
 
 To find out whether an import has historic data, list
 `<gcs_import_base_uri>/historic/`. To find out whether a version includes it,
-read `historic_data_size` or list `<version>/historic/genmcf/`.
+read `import_stats.historic_data_size` or list `<version>/historic/genmcf/`.
 
 ## Version pointers
 
