@@ -82,20 +82,20 @@ def _normalize_columns(columns: List[object]) -> List[str]:
     """Normalizes raw SAS column names to canonical SAIPE column names."""
     col_names = [str(c).strip() for c in columns]
     if _STANDARD_HEADER_MARKER in col_names:
-        return col_names
-
-    normalized = []
-    for col in col_names:
-        col_lower = col.lower()
-        if col_lower in _RAW_EXACT_COLUMN_MAP:
-            normalized.append(_RAW_EXACT_COLUMN_MAP[col_lower])
-            continue
-        matched = None
-        for pattern, canonical in _RAW_REGEX_COLUMN_MAP:
-            if pattern.match(col_lower):
-                matched = canonical
-                break
-        normalized.append(matched if matched is not None else col)
+        normalized = col_names
+    else:
+        normalized = []
+        for col in col_names:
+            col_lower = col.lower()
+            if col_lower in _RAW_EXACT_COLUMN_MAP:
+                normalized.append(_RAW_EXACT_COLUMN_MAP[col_lower])
+                continue
+            matched = None
+            for pattern, canonical in _RAW_REGEX_COLUMN_MAP:
+                if pattern.match(col_lower):
+                    matched = canonical
+                    break
+            normalized.append(matched if matched is not None else col)
 
     missing = _REQUIRED_CANONICAL_COLUMNS - set(normalized)
     if missing:
@@ -124,13 +124,11 @@ def _process_xls(filepath: Path, year: int) -> None:
             raise ValueError(f"Header not found in {filepath}")
 
         # Set the found row as header and get data from the next row onwards
-        raw_headers = list(df.iloc[header_row_index])
-        df.columns = _normalize_columns(raw_headers)
+        df.columns = _normalize_columns(list(df.iloc[header_row_index]))
         df = df.iloc[header_row_index + 1:].copy()
-        if _STANDARD_HEADER_MARKER not in [str(c).strip() for c in raw_headers]:
-            ordered_cols = [c for c in _CANONICAL_COLUMNS if c in df.columns]
-            extra_cols = [c for c in df.columns if c not in ordered_cols]
-            df = df[ordered_cols + extra_cols]
+        ordered_cols = [c for c in _CANONICAL_COLUMNS if c in df.columns]
+        extra_cols = [c for c in df.columns if c not in ordered_cols]
+        df = df[ordered_cols + extra_cols]
         df['Year'] = year
 
         df.to_excel(temp_filepath, index=False)

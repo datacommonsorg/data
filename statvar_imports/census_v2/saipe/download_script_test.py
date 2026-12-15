@@ -154,6 +154,23 @@ class DownloadScriptTest(unittest.TestCase):
 
         self.assertFalse((self.tmp_path / "ussd99.xlsx").exists())
 
+    def test_process_xls_incomplete_standard_headers_raises(self):
+        raw_df = pd.DataFrame([
+            [
+                "State Postal Code", "State FIPS Code", "District ID", "Name",
+                "Estimated Total Population"
+            ],
+            ["AL", "01", "00190", "Alabaster City School District", 35716],
+        ])
+        xls_path = self.tmp_path / "ussd25_bad.xls"
+        xls_path.write_bytes(b"placeholder")
+
+        with patch.object(pd, "read_excel", return_value=raw_df):
+            with self.assertRaises(RuntimeError):
+                download_script._process_xls(xls_path, 2025)
+
+        self.assertFalse((self.tmp_path / "ussd25_bad.xlsx").exists())
+
     def test_process_xls_incomplete_raw_headers_raises(self):
         raw_df = pd.DataFrame([
             ["rpopall_24", "state", "distid", "name", "STABREV"],
