@@ -82,6 +82,8 @@ python3 process.py \
   --output_dir=S0804/output
 ```
 
+> **Note on `--clean_numeric_values=True`:** In `common/data_loader.py`, this flag strips commas and trailing `+` or `-` characters from comma-formatted and Census top-/bottom-coded strings in value columns, coercing censored bounds such as `"250,000+"`, `"2,500-"`, and `"100+"` into exact numeric endpoints (`250000`, `2500`, and `100`) and converting whitespace-only results to `NaN`.
+
 ## Output Artifacts and Important Files
 
 Running the command above generates the following files in `S0804/output`:
@@ -94,16 +96,25 @@ Running the command above generates the following files in `S0804/output`:
 
 Checked-in files in `S0804/`:
 
+- `__init__.py`: Package marker enabling `unittest` discovery under `S0804/`.
 - `S0804_spec.json`: JSON specification mapping S0804 column tokens, units, percentage-to-count denominators, DCID overrides, and ignored columns to Data Commons schema properties.
 - `S0804_summary.json`: Year-by-year summary of column counts, row counts, StatVar counts, and observation counts.
+- `s0804_test.py`: Dedicated S0804 unit test verifying `--clean_numeric_values=True` normalization of comma-formatted and top-/bottom-coded earnings values (`"41,486"`, `"250,000+"`, `"2,500-"`, and `"-"`).
 - `testdata/`: Hermetic test fixtures (`ACSST5Y2024.S0804_data_with_overlays_1111-11-11T111111.csv`, `column_map.json`, `S0804_cleaned.csv`, `S0804_output.mcf`, `S0804_output.tmcf`, and `S0804_summary.json`) verified by `subject_table_test.py`.
 
 ## Running Tests
 
-From the repository root, run the directory-scoped test runner:
+From the repository root, run the S0804 unit tests, the `subject_tables` suite, or the full `acs5yr` suite:
 
 ```shell
+# S0804-specific tests (s0804_test.py)
+./run_tests.sh -p scripts/us_census/acs5yr/subject_tables/S0804
+
+# All subject table tests (subject_table_test.py + s0804_test.py)
 ./run_tests.sh -p scripts/us_census/acs5yr/subject_tables
+
+# Full ACS 5-Year test suite
+./run_tests.sh -p scripts/us_census/acs5yr
 ```
 
 ## Refresh Procedure
