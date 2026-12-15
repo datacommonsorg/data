@@ -128,7 +128,7 @@ function parse_options {
       -reg*) shift; REGION="$1";;
       -a) shift; ARTIFACT_REGISTRY="$1";;
       -b) shift; GCS_BUCKET="$1";;
-      -re*) shift; DATA_REPO="$0";;
+      -re*) shift; DATA_REPO=$(realpath "$1");;
       -cp*) shift; CPU="$1";;
       -me*) shift; MEMORY="$1";;
       -ma*) shift; MACHINE_TYPE="$1";;
@@ -191,7 +191,12 @@ function load_manifest {
     echo_fatal "Unable to find file '$manifest_file'"
   fi
   MANIFEST=$(cat "$manifest_file")
-  IMPORT_DIR=$(realpath $(dirname "$manifest_file") | sed -e 's,.*/data/,,')
+  local manifest_dir
+  manifest_dir=$(realpath "$(dirname "$manifest_file")")
+  if [[ -z "$DATA_REPO" || "$manifest_dir" != "$DATA_REPO/"* ]]; then
+    echo_fatal "Manifest '$manifest_file' is not under DATA_REPO '$DATA_REPO'"
+  fi
+  IMPORT_DIR="${manifest_dir#"$DATA_REPO"/}"
   if [[ -n "$IMPORT_NAME" ]]; then
     grep -q "$IMPORT_NAME" "$manifest_file" || echo_fatal "Import $IMPORT_NAME not present in $manifest_file"
   fi
