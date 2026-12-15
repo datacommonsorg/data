@@ -14,6 +14,7 @@ Under that base, expect:
 ```text
 <gcs_import_base_uri>/
 ├── latest_version.txt
+├── historic/*.mcf*
 └── <version>/
     ├── manifest.json
     ├── source_files/...
@@ -28,6 +29,7 @@ Under that base, expect:
     ├── input<N>/validation/nodes-added.mcf
     ├── input<N>/validation/nodes-deleted.mcf
     ├── input<N>/validation/nodes-modified.mcf
+    ├── historic/genmcf/*.mcf*
     └── import_summary.json
 ```
 
@@ -37,7 +39,9 @@ Preserve `input<N>` because one manifest specification can contain multiple
 `merged_validation_config.json` exists only when an import-specific override is
 merged. Differ MCF files exist only when their corresponding output is written.
 `nodes-original.mcf` is written only when modified nodes exist and contains
-their previous-version representations, paired with `nodes-modified.mcf`.
+their previous-version representations, paired with `nodes-modified.mcf`. The
+two `historic/` paths exist only for an import with
+[historic data](#historic-data).
 
 For recent finalized versions, including the most recent one, use the bounded
 summary-list helper and follow its operational reference. Read the exact
@@ -54,9 +58,9 @@ This GCS history contains only attempts that reached summary creation. A Batch
 failure before `import_summary.json` exists has no version-summary entry, so a
 missing summary does not prove that no attempt occurred.
 
-List artifacts only below an already selected `<version>/` directory. Summary
-status and artifact inventory are separate operations; do not list artifacts
-merely to determine status.
+List artifacts only below an already selected `<version>/` directory or below
+`historic/`. Summary status and artifact inventory are separate operations; do
+not list artifacts merely to determine status.
 
 ## Categories
 
@@ -91,6 +95,34 @@ For artifact fields and generation rules, use the component-owned contracts:
 Do not invent a separate unresolved-MCF location. Report legacy/importer-service
 resolved or unresolved objects only when the selected deployment and observed
 objects prove that path.
+
+## Historic data
+
+An import can keep frozen data that its scripts no longer produce, such as early
+years that the source stopped publishing. A person places that data once, as
+resolved MCF, in `<gcs_import_base_uri>/historic/`.
+
+- At the end of each import job, the executor copies every `*.mcf*` file below
+  `historic/`, and no other file, to `<version>/historic/genmcf/`. It records
+  the copied bytes as `import_stats.historic_data_size` in
+  `import_summary.json`.
+- The executor configuration field `ingest_historic_data` controls the copy. Its
+  repository default is true.
+- The version's `graph_path` in `import_summary.json`, by default
+  `/*/genmcf/*.mcf*`, covers `historic/genmcf/` together with each
+  `input<N>/genmcf/`.
+- The job succeeds with a missing or empty `historic/`: it copies nothing and
+  records a size of 0. Import Differ and the validation rules run on the
+  `input<N>` directories only, so no check reports the gap, and the version
+  holds no historic data.
+- The folder belongs to one bucket and one `gcs_object_prefix`. An import that
+  runs in another environment, moves its manifest directory, or changes its
+  import name needs a copy of the folder under the new base before its first run
+  there.
+
+To find out whether an import has historic data, list
+`<gcs_import_base_uri>/historic/`. To find out whether a version includes it,
+read `historic_data_size` or list `<version>/historic/genmcf/`.
 
 ## Version pointers
 
