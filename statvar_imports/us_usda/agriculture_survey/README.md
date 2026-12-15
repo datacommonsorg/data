@@ -6,7 +6,7 @@
 * **Provenance URL:** `https://quickstats.nass.usda.gov/api/`
 * **Release Frequency / Refresh Schedule:** Weekly check (`30 10 * * 6` — Saturday 10:30 UTC; `P1Y` source release frequency)
 * **Date Coverage:**
-  * **Historical (`2000–2023`):** Static historical MCF/CSV tables in CNS (`/cns/jv-d/home/datcom/v3_mcf/us_usda/ag_survey/historical_data/` and GCS `historic/`).
+  * **Historical (`2000–2023`):** Static historical MCF/CSV tables archived separately under the import's `historic/` folder.
   * **Auto-refreshed (`2024+`):** Generated weekly by this pipeline (`download.py` → `stat_var_processor.py`).
 * **Geographic Coverage:** `2,958` U.S. Counties (`dcid:geoId/{state_fips}{county_code}` across 2024–2026 verified output).
 
@@ -27,7 +27,7 @@
 * `usda_agriculture_survey_pvmap.csv` (`GLOBAL` namespace): Maps QuickStats CSV columns (`domaincat_desc`, `state_fips_code`, `county_code`, `year`, `Value`) into `StateFips`, `CountyCode`, `DomainKind`, `RawDomain`, `observationDate`, and `ObsVal`.
 * `usda_agriculture_survey_short_desc_pvmap.csv` (`short_desc` namespace): Maps 146 normalized USDA `short_desc` strings to Data Commons `StatisticalVariable` properties, units (`dcs:*`), `observationPeriod: P1Y`, `#Filter_Domain`, `#Filter_County`, and `#Eval` `observationAbout` synthesis (`dcid:geoId/{StateFips}{CountyCode}` or `dcid:country/USA`).
 * `usda_agriculture_survey_domaincat_pvmap.csv` (`domaincat_desc` namespace): Maps `NOT SPECIFIED` plus the 13 `AREA OPERATED` and `FARM SALES` brackets (`farmSize`, `valueOfSales`, and `DomainKind`) used by `#Filter_Domain`.
-* `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,greenchop`, fixed `output_columns`).
+* `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
 * `statvar_remap.csv`: Maps 6 legacy Data Commons StatVar DCIDs whose existing schema DCIDs differ from `stat_var_processor.py` auto-generated DCIDs (including active production `AmountFarmInventory_WinterWheatForGrain`).
 * `manifest.json` & `validation_config.json`: Auto-refresh schedule, execution commands, artifact retention globs, and freshness/StatVar-count validation rules.
 * `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv`, `test_data/existing_stat_vars.mcf`, and expected outputs `test_data/ag.{csv,tmcf}` and `test_data/ag_stat_vars.mcf`).
@@ -110,9 +110,6 @@ From the repository root (`data/`):
 
 ---
 
-## 6. Refresh & Cutover Notes
-* **Weekly Auto-Refresh:** Runs Saturday at `10:30 UTC` (`30 10 * * 6`) via Cloud Batch, writing outputs to `gs://datcom-prod-imports/statvar_imports/us_usda/agriculture_survey/USDA_AgricultureSurvey/`.
-* **Companion `google3` CL on Cutover:** Because the import path moved from `scripts/us_usda/quickstats/` to `statvar_imports/us_usda/agriculture_survey/`, update:
-  * `//depot/google3/datacommons/import/mcf/manifest/us_stats/USDA_AgricultureSurvey.textproto`: update `src_latest_version_file` and `metadata_mcf_url` to `statvar_imports/us_usda/agriculture_survey/USDA_AgricultureSurvey/...` while keeping `mapping_path: "/cns/jv-d/home/datcom/v3_mcf/us_usda/ag_survey/latest/ag.tmcf"` (matching `--output_path=output_files/ag` in `manifest.json`, avoiding any pre-submit Guitar `manifest_checker_test` deadlock; leave the `2000–2023` `historical_data` block untouched).
-  * `//depot/google3/datacommons/import/mcf/resolved_mcf/import/USDA_AgricultureSurvey.mcf`: change `processingMethod` from `dcs:CustomScript` to `dcid:StatVarProcessor` and update `dataTransformationLogic` to `https://github.com/datacommonsorg/data/blob/master/statvar_imports/us_usda/agriculture_survey/README.md`.
-  * Copy `import_metadata_mcf.mcf` and `historic/` from `gs://datcom-prod-imports/scripts/us_usda/quickstats/USDA_AgricultureSurvey/` to `gs://datcom-prod-imports/statvar_imports/us_usda/agriculture_survey/USDA_AgricultureSurvey/` so Prod validation and AutoCopy references resolve before running the first Prod refresh under the new prefix.
+## 6. Refresh Notes
+* **Weekly Auto-Refresh:** Runs Saturday at `10:30 UTC` (`30 10 * * 6`) via the Data Commons import automation workflow (`manifest.json`), emitting `output_files/ag.csv` and `output_files/ag.tmcf` while keeping legacy `scripts/us_usda/quickstats/manifest.json` excluded (`"exclude_import_workflow": true`).
+* **Historical Data:** Static `2000–2023` historical tables are preserved separately from the weekly `2024+` auto-refresh outputs.
