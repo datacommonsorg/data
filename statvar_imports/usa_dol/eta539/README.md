@@ -16,7 +16,7 @@
 
 ## Processing & Aggregations
 
-No custom preprocessing script is used; all transformations are handled by `stat_var_processor.py` across two runs sharing `eta539_pvmap.csv` and `eta539_statvar_processor_config.csv`:
+No custom preprocessing script is used; all transformations are handled by `stat_var_processor.py` across two runs sharing `eta539_pvmap.csv` and `eta539_metadata.csv`:
 
 1. **State & Territory Run (`eta539_pvmap.csv`, `eta539_places_pvmap.csv`):**
    - Emits all 17 StatVars per state/territory.
@@ -37,10 +37,10 @@ No custom preprocessing script is used; all transformations are handled by `stat
 | `eta539_pvmap.csv` | Main PV mappings (`DEFAULT_PV`, `rptdate`, columns `c3`–`c12`, `c17`, and `c19`) |
 | `eta539_places_pvmap.csv` | Column-scoped (`st:*`) US state/territory mappings (with 3-entity `DC` override) |
 | `eta539_usa_pvmap.csv` | National override (`DEFAULT_PV` for `country/USA` + `dcAggregate/BLSSeasonallyUnadjusted`, and `#ignore` on `c19`) |
-| `eta539_statvar_processor_config.csv` | Shared `stat_var_processor.py` configuration (`recon_property="variableMeasured,measurementMethod"` avoids reconciling numeric/date literals) |
+| `eta539_metadata.csv` | Shared `stat_var_processor.py` configuration (`recon_property="variableMeasured,measurementMethod"` avoids reconciling numeric/date literals) |
 | `validation_config.json` | Import-specific validation rules (`MAX_DATE_CONSISTENT` and 21-day rolling weekly freshness) |
 | `statvar_test_config.json` | Hermetic StatVar Processor regression tests for state/territory and national runs |
-| `test_data/` | Sample input (`eta539_input.csv`), local `existing_stat_vars.mcf`, and expected processor outputs |
+| `test_data/` | Sample input (`eta539_input.csv`) and expected processor outputs |
 
 ## Running Locally
 
@@ -54,7 +54,7 @@ python3 download.py
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/ar539.csv \
   --pv_map=eta539_pvmap.csv,eta539_places_pvmap.csv \
-  --config_file=eta539_statvar_processor_config.csv \
+  --config_file=eta539_metadata.csv \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
   --output_path=output/eta539 \
   --output_counters=counters/eta539_counters.csv
@@ -63,7 +63,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/ar539.csv \
   --pv_map=eta539_pvmap.csv,eta539_usa_pvmap.csv \
-  --config_file=eta539_statvar_processor_config.csv \
+  --config_file=eta539_metadata.csv \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
   --output_path=output/eta539_usa \
   --output_counters=counters/eta539_usa_counters.csv
