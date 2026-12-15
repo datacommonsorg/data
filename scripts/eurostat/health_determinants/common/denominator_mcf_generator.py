@@ -241,7 +241,9 @@ def run(import_names: list[str]) -> None:
                            "{xtra_pvs}\n")
     for import_name in import_names:
         if import_name not in _IMPORT_MCF_PREFIXES:
-            continue
+            raise ValueError(
+                f"Invalid import name: '{import_name}'. "
+                f"Allowed values are: {list(_IMPORT_MCF_PREFIXES.keys())}")
         input_mcf_file_path, output_mcf_file_path = _get_mcf_paths(import_name)
         with open(input_mcf_file_path, "r", encoding="UTF-8") as mcf_file:
             sv_mcf = mcf_file.read()
