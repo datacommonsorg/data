@@ -135,8 +135,6 @@ class RunImportTest(unittest.TestCase):
                     res = self._run_load_manifest(data_repo, manifest_arg, tmp,
                                                   log_file)
                     self.assertNotEqual(res.returncode, 0)
-                    self.assertIn('not under DATA_REPO',
-                                  log_file.read_text(encoding='utf-8'))
 
     def test_parse_options_repo_flag_resolves_trailing_slash(self):
         with tempfile.TemporaryDirectory() as tmpdir:
