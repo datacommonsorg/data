@@ -657,6 +657,7 @@ def trigger_environment_ingestion(
             "importList": [import_entry],
             "dryRun": cfg.get("dryRunIngestion", False),
             "forceIngestion": cfg.get("forceIngestion", False),
+            "skipDelete": cfg.get("skipDeleteData", False),
         })
 
     if ingest_res.get("status") == "SKIPPED":
@@ -795,6 +796,8 @@ def resolve_workflow_context(context: dict[str, Any],
         import_config_dict.get("skip_staging_ingestion", False))
     skip_prod_cfg = _is_true(
         import_config_dict.get("skip_prod_ingestion", False))
+    skip_delete_cfg = _is_true(import_config_dict.get("skip_delete_data",
+                                                      False))
     if "skipStagingIngestion" in conf:
         skip_staging_ingestion = _is_true(conf["skipStagingIngestion"])
     else:
@@ -804,6 +807,10 @@ def resolve_workflow_context(context: dict[str, Any],
         skip_prod_ingestion = _is_true(conf["skipProdIngestion"])
     else:
         skip_prod_ingestion = to_bool("skipProdIngestion") or skip_prod_cfg
+    if "skipDeleteData" in conf:
+        skip_delete_data = _is_true(conf["skipDeleteData"])
+    else:
+        skip_delete_data = to_bool("skipDeleteData") or skip_delete_cfg
     batch_config_dict = dict(import_config_dict)
     batch_config_dict["invoke_import_validation"] = False
     batch_config_dict["invoke_differ_tool"] = False
@@ -870,6 +877,8 @@ def resolve_workflow_context(context: dict[str, Any],
             skip_staging_ingestion,
         "skipProdIngestion":
             skip_prod_ingestion,
+        "skipDeleteData":
+            skip_delete_data,
         "dryRunIngestion":
             to_bool("dryRunIngestion"),
         "forceIngestion":
@@ -1107,6 +1116,11 @@ base_dag_params = {
               description="Skip staging ingestion"),
     "skipProdIngestion":
         Param(default=False, type="boolean", description="Skip prod ingestion"),
+    "skipDeleteData":
+        Param(
+            default=False,
+            type="boolean",
+            description="Skip deleting existing data during Spanner ingestion"),
     "resources":
         Param(default=DEFAULT_RESOURCES,
               type="object",
@@ -1164,17 +1178,21 @@ def build_dag(
     is_paused_upon_creation: bool | None = None,
     pre_prod_gate_factory: Callable[[], Any] | None = None,
     golden_test_allowlist: set[str] | None = None,
-) -> DAG:
+) -> DAG | None:
     """Builds and returns an Airflow DAG instance for import automation."""
+    cfg_override = config_override if isinstance(config_override, dict) else {}
+    if _is_true(cfg_override.get("exclude_import_workflow", False)):
+        return None
+
     allowlist = golden_test_allowlist if golden_test_allowlist is not None else get_golden_test_imports(
     )
     has_golden_check = (is_golden_test_import(import_name, allowlist=allowlist)
                         or is_golden_test_import(dag_id, allowlist=allowlist))
 
-    cfg_override = config_override if isinstance(config_override, dict) else {}
     skip_staging_default = _is_true(
         cfg_override.get("skip_staging_ingestion", False))
     skip_prod_default = _is_true(cfg_override.get("skip_prod_ingestion", False))
+    skip_delete_default = _is_true(cfg_override.get("skip_delete_data", False))
     disable_workflow = _is_true(
         cfg_override.get("disable_import_workflow", False))
     if is_paused_upon_creation is None:
@@ -1193,6 +1211,11 @@ def build_dag(
             Param(default=skip_prod_default,
                   type="boolean",
                   description="Skip prod ingestion"),
+        "skipDeleteData":
+            Param(default=skip_delete_default,
+                  type="boolean",
+                  description=
+                  "Skip deleting existing data during Spanner ingestion"),
         **({
             "importName":
                 Param(import_name,

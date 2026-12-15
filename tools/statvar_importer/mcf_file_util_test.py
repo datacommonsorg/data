@@ -475,3 +475,19 @@ class TestAddPVToNode(unittest.TestCase):
         node = {"prop1": 'value1'}
         mcf_file_util.add_pv_to_node("prop1", 10, node, normalize=False)
         self.assertEqual(node, {"prop1": 'value1,10'})
+
+    def test_load_mcf_nodes_csv_multi_file_and_blank_dcid(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            csv1 = os.path.join(tmp_dir, 'part1.csv')
+            csv2 = os.path.join(tmp_dir, 'part2.csv')
+            with open(csv1, 'w') as f:
+                f.write('dcid,observationAbout,value\n'
+                        ',country/USA,10\n'
+                        '   ,country/CAN,20\n')
+            with open(csv2, 'w') as f:
+                f.write('dcid,observationAbout,value\n'
+                        ',country/MEX,30\n')
+            nodes = mcf_file_util.load_mcf_nodes([csv1, csv2])
+            self.assertEqual(len(nodes), 3)
+            values = sorted(n['value'] for n in nodes.values())
+            self.assertEqual(values, ['10', '20', '30'])

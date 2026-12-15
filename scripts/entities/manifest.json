@@ -64,11 +64,12 @@
             ],
             "import_inputs": [
                 {
-                    "node_mcf": "**/*.mcf*"
+                    "node_mcf": "Provenance/**/*.mcf*"
                 }
             ],
             "source_files": [],
             "config_override": {
+                "graph_data_path": "/**/*.mcf*",
                 "invoke_import_validation": false,
                 "invoke_import_tool": false,
                 "invoke_differ_tool": false,

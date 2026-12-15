@@ -1,0 +1,35 @@
+{
+  "import_specifications": [
+    {
+      "import_name": "RandolphGlacierInventory_Area",
+      "curator_emails": [
+        "support@datacommons.org"
+      ],
+      "provenance_url": "https://rgidata.org/",
+      "provenance_description": "Surface area measurements of large glaciers (>= 50 sq km) from the Randolph Glacier Inventory (RGI v6.0), mirrored via OGGM.",
+      "scripts": [
+        "download.py --output_dir=input_files/raw --cleaned_dir=input_files/cleaned",
+        "run.sh"
+      ],
+      "import_inputs": [
+        {
+          "template_mcf": "output/rgi6_glaciers_area.tmcf",
+          "cleaned_csv": "output/rgi6_glaciers_area.csv",
+          "node_mcf": "output/*.mcf"
+        }
+      ],
+      "source_files": [
+        "input_files/raw/00_rgi60_attribs.zip",
+        "input_files/raw/*_rgi60_*.csv",
+        "input_files/cleaned/*_rgi60_*.csv",
+        "counters/*.csv",
+        "rgi_area_pvmap.csv",
+        "rgi_area_metadata.csv",
+        "rgi_area_statvar_remap.csv",
+        "validation_config.json"
+      ],
+      "validation_config_file": "validation_config.json",
+      "cron_schedule": "0 05 * * 1"
+    }
+  ]
+}

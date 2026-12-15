@@ -96,7 +96,7 @@ steps:
           --region="${_LOCATION}" \
           --project="${_TEST_PROJECT_ID}" \
           --no-allow-unauthenticated \
-          --set-env-vars="PROJECT_ID=${_TEST_PROJECT_ID},LOCATION=${_LOCATION},PROJECT_NUMBER=${_TEST_PROJECT_NUMBER},BQ_DATASET_ID=${_BQ_DATASET_ID},GCS_BUCKET_ID=${_TEST_GCS_BUCKET_ID},INGESTION_HELPER_SERVICE=ingestion-helper-service-staging,SPANNER_INGESTION_WORKFLOW_NAME=spanner-ingestion-workflow-staging,IMPORT_AUTOMATION_WORKFLOW_NAME=import-automation-workflow,AIRFLOW_WEB_SERVER_URL=${_AIRFLOW_WEB_SERVER_URL}"
+          --set-env-vars="PROJECT_ID=${_TEST_PROJECT_ID},LOCATION=${_LOCATION},PROJECT_NUMBER=${_TEST_PROJECT_NUMBER},BQ_DATASET_ID=${_BQ_DATASET_ID},GCS_BUCKET_ID=${_TEST_GCS_BUCKET_ID},INGESTION_HELPER_SERVICE=ingestion-helper-service-staging,SPANNER_INGESTION_WORKFLOW_NAME=spanner-ingestion-workflow-staging,AIRFLOW_WEB_SERVER_URL=${_AIRFLOW_WEB_SERVER_URL}"
     waitFor: ['push-image']
 
 images:

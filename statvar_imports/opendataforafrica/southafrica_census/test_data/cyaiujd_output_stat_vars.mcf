@@ -1,0 +1,112 @@
+Node: dcid:Count_Person_15To64Years_IndianOrAsian
+typeOf: dcid:StatisticalVariable
+name: "Number of people 15 to 64 years Indian or Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 64 Years]
+race: dcid:Asian__Indian
+
+Node: dcid:Count_Person_Agriculture_Employed
+typeOf: dcid:StatisticalVariable
+name: "Number of people employed in the agriculture sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:Agriculture
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Agriculture_Employed_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of females employed in the agriculture sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:Agriculture
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Agriculture_Employed_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of males employed in the agriculture sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:Agriculture
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Count_Person_Employed
+typeOf: dcid:StatisticalVariable
+name: "Population With Current Employment"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:BLS_Employed
+
+Node: dcid:Count_Person_Employed_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Employed, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Employed_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Employed, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Count_Person_Unemployed
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:BLS_Unemployed
+
+Node: dcid:Count_Person_Unemployed_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Unemployed_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:UnemploymentRate_Person
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+
+Node: dcid:UnemploymentRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female unemployment rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:UnemploymentRate_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male unemployment rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+gender: dcid:Male

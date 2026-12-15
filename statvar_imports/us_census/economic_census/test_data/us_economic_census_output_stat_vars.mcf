@@ -1,0 +1,280 @@
+# Auto generated using command: "tools/statvar_importer/stat_var_processor.py --input_data=statvar_imports/us_census/economic_census/test_data/us_economic_census_input.csv --pv_map=statvar_imports/us_census/economic_census/us_economic_census_pvmap.csv --config_file=statvar_imports/us_census/economic_census/us_economic_census_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=statvar_imports/us_census/economic_census/test_data/us_economic_census_output"
+
+Node: dcid:Count_Establishment_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Establishment_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscestablishment: Business Operation Type Usc_ Merchant Wholesalers, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:USC_MerchantWholesalers
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:SubjectToFederalIncomeTax
+
+Node: dcid:Count_Establishment_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscestablishment: Naics Naics/ 56 12 10, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/561210
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Firm_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Firm_ManufacturerSalesBranchesAndOffices_NAICSMotorVehicleSuppliesAndNewPartsMerchantWholesalers_NAICS423120_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 42 31 20, Payroll Status With Payroll"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/423120
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Firm_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Business Operation Type Usc_ Merchant Wholesalers, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:USC_MerchantWholesalers
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:SubjectToFederalIncomeTax
+
+Node: dcid:Count_Firm_NAICSConstruction_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Naics Naics/ 23, Payroll Status With Payroll"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/23
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Firm_NAICSDrinkingPlaces_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Naics Naics/ 72 24, Payroll Status With Payroll"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/7224
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Firm_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Naics Naics/ 56 12 10, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/561210
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Firm_NAICSMiningQuarryingOilGasExtraction_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Naics Naics/ 21, Payroll Status With Payroll"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/21
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Firm_NAICSOtherServices_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscfirm: Naics Naics/ 81, Payroll Status With Payroll"
+populationType: dcid:USCFirm
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/81
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Worker_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Worker_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Business Operation Type Usc_ Merchant Wholesalers, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+businessOperationType: dcid:USC_MerchantWholesalers
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:SubjectToFederalIncomeTax
+
+Node: dcid:Count_Worker_NAICSConstruction_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Naics Naics/ 23, Payroll Status With Payroll"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/23
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Worker_NAICSDrinkingPlaces_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Naics Naics/ 72 24, Payroll Status With Payroll"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/7224
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Worker_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Naics Naics/ 56 12 10, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/561210
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Count_Worker_NAICSMiningQuarryingOilGasExtraction_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Naics Naics/ 21, Payroll Status With Payroll"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/21
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Count_Worker_NAICSOtherServices_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Count Uscworker: Naics Naics/ 81, Payroll Status With Payroll"
+populationType: dcid:USCWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/81
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:Receipts_Establishment_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Receipts Uscestablishment: Naics Naics/ 56 12 10, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:receipts
+statType: dcid:measuredValue
+naics: dcid:NAICS/561210
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Revenue_Establishment_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Revenue Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:Revenue_Establishment_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Revenue Uscestablishment: Business Operation Type Usc_ Merchant Wholesalers, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+businessOperationType: dcid:USC_MerchantWholesalers
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:SubjectToFederalIncomeTax
+
+Node: dcid:WagesAnnual_Establishment_ManufacturerSalesBranchesAndOffices_NAICSManagementOfCompaniesEnterprises_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Business Operation Type Manufacturer Sales Branches And Offices, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+businessOperationType: dcid:ManufacturerSalesBranchesAndOffices
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:WagesAnnual_Establishment_MerchantWholesalers_NAICSManagementOfCompaniesEnterprises_WithPayroll_SubjectToFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Business Operation Type Usc_ Merchant Wholesalers, Naics Naics/ 55, Payroll Status With Payroll, Tax Status Subject To Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+businessOperationType: dcid:USC_MerchantWholesalers
+naics: dcid:NAICS/55
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:SubjectToFederalIncomeTax
+
+Node: dcid:WagesAnnual_Establishment_NAICSConstruction_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Naics Naics/ 23, Payroll Status With Payroll"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+naics: dcid:NAICS/23
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:WagesAnnual_Establishment_NAICSDrinkingPlaces_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Naics Naics/ 72 24, Payroll Status With Payroll"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+naics: dcid:NAICS/7224
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:WagesAnnual_Establishment_NAICSFacilitiesSupportServices_NAICS561210_WithPayroll_ExemptFromFederalIncomeTax
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Naics Naics/ 56 12 10, Payroll Status With Payroll, Tax Status Exempt From Federal Income Tax"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+naics: dcid:NAICS/561210
+payrollStatus: dcid:WithPayroll
+taxStatus: dcid:ExemptFromFederalIncomeTax
+
+Node: dcid:WagesAnnual_Establishment_NAICSMiningQuarryingOilGasExtraction_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Naics Naics/ 21, Payroll Status With Payroll"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+naics: dcid:NAICS/21
+payrollStatus: dcid:WithPayroll
+
+Node: dcid:WagesAnnual_Establishment_NAICSOtherServices_WithPayroll
+typeOf: dcid:StatisticalVariable
+name: "Wages Annual Uscestablishment: Naics Naics/ 81, Payroll Status With Payroll"
+populationType: dcid:USCEstablishment
+measuredProperty: dcid:wagesAnnual
+statType: dcid:measuredValue
+naics: dcid:NAICS/81
+payrollStatus: dcid:WithPayroll
+

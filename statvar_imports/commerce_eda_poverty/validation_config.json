@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_date_span_sql",
+      "description": "Verify that every active StatVar covers historical 1990 benchmarks through at least 2021.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MinDate, MaxDate FROM stats",
+        "condition": "CAST(MinDate AS INTEGER) <= 1990 AND CAST(MaxDate AS INTEGER) >= 2021"
+      }
+    },
+    {
+      "rule_id": "check_num_places_count",
+      "description": "Verify that the import covers all expected U.S. counties, municipios, and territory county equivalents (>= 3200).",
+      "validator": "NUM_PLACES_COUNT",
+      "params": {
+        "minimum": 3200
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4,property-5,value-5,property-6,value-6
+rgiid,observationAbout,dcid:rgiId/{Data},,,,,,,,,,
+enddate,#Eval,"observationDate='2017' if (not Data or Data.startswith('-')) else Data[:4]",,,,,,,,,,
+area,value,{Number},populationType,Thing,measuredProperty,area,statType,measuredValue,unit,SquareKilometer,#Filter,"Allow=float(value) >= 50"

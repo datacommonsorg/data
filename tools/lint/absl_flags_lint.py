@@ -45,6 +45,7 @@ import ast
 import os
 import re
 import sys
+import time
 from typing import NamedTuple
 
 # absl.flags functions, other than DEFINE*, that need the flags they refer to
@@ -95,24 +96,13 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'import-automation/executor/schedule_update_import.py',
-    'import-automation/executor/scripts/generate_provisional_nodes.py',
-    'import-automation/validator/main.py',
-    'scripts/biomedical/proteinInteractionMINT/parse_mint.py',
     'scripts/earthengine/common_flags.py',
     'scripts/earthengine/earthengine_image.py',
     'scripts/earthengine/events_pipeline.py',
     'scripts/earthengine/process_events.py',
     'scripts/earthengine/raster_to_csv.py',
-    'scripts/eurostat/health_determinants/common/denominator_mcf_generator.py',
-    'scripts/eurostat/health_determinants/common/euro_stat.py',
     'scripts/fires/firms/process.py',
     'scripts/floods/generate_floods_events.py',
-    'scripts/noaa_gfs/dc_bq_ingest.py',
-    'scripts/noaa_gfs/download_noaa_gfs_grib.py',
-    'scripts/noaa_gfs/grib_statvar_processor.py',
-    'scripts/us_bea/states_gdp/import_data.py',
-    'scripts/us_bea/states_gdp/import_industry_data_and_gen_mcf.py',
     'scripts/us_census/acs5yr/subject_tables/common/acs_spec_generator.py',
     'scripts/us_census/acs5yr/subject_tables/common/acs_spec_validator.py',
     'scripts/us_census/acs5yr/subject_tables/common/column_map_validator.py',
@@ -121,12 +111,6 @@ EXCLUDED_FILES = frozenset({
     'scripts/us_census/api_utils/census_api_config_fetcher.py',
     'scripts/us_census/api_utils/census_api_helpers.py',
     'scripts/us_census/api_utils/url_list_compiler.py',
-    'scripts/us_eia/opendata/process.py',
-    'scripts/us_epa/airqualityindex/air_quality_aggregate.py',
-    'scripts/us_usda/quickstats/process.py',
-    'tools/import_differ/import_differ.py',
-    'tools/import_validation/validator_goldens.py',
-    'tools/sdmx_import/sdmx_cli.py',
     'tools/statvar_importer/config_flags.py',
     'tools/statvar_importer/data_sampler.py',
     'tools/statvar_importer/filter_data_outliers.py',
@@ -150,7 +134,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/schema_spell_checker.py',
     'tools/statvar_importer/semantic_matcher.py',
     'util/counters.py',
-    'util/file_sharder.py',
     'util/log_util.py',
 })
 
@@ -407,6 +390,7 @@ def run(paths, repo_root=_REPO_ROOT, excluded_files=EXCLUDED_FILES):
     Returns:
       The exit code: 0 if everything passes, 1 otherwise.
     """
+    start = time.monotonic()
     missing = [path for path in paths if not os.path.exists(path)]
     if missing:
         for path in missing:
@@ -453,8 +437,9 @@ def run(paths, repo_root=_REPO_ROOT, excluded_files=EXCLUDED_FILES):
 
     for message in stale_entries:
         print(message)
+    duration = time.monotonic() - start
     print(f'Checked {num_checked} Python files, {num_failed} failed, '
-          f'{num_skipped} skipped (in EXCLUDED_FILES).')
+          f'{num_skipped} skipped in EXCLUDED_FILES ({duration:.1f}s).')
     if found_violations:
         print(
             'ERROR: Define absl flags only when a script runs, not when it '
