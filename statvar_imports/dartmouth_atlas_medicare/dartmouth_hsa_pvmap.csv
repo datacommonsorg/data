@@ -1,0 +1,7 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7
+hsa #,PlaceMapped,False,,,,,,,,,,,,
+geo_code,PlaceMapped,False,,,,,,,,,,,,
+hsa name,#Eval,"IsUsRow='True' if re.sub(' +', ' ', Data.strip().upper()) in ('UNITED STATES', 'US- UNITED STATES') else 'False'",,,,,,,,,,,,
+geo_name,#Eval,"IsUsRow='True' if re.sub(' +', ' ', Data.strip().upper()) in ('UNITED STATES', 'US- UNITED STATES') else 'False'",,,,,,,,,,,,
+medicare enrollees,value,{Number},populationType,MedicareEnrollee,measuredProperty,count,statType,measuredValue,observationPeriod,P1Y,#Filter,"Allow=PlaceMapped == 'True' and float(value) >= 0",#FilterUs,"Allow=IsUsRow != 'True'"
+population,value,{Number},populationType,MedicareEnrollee,measuredProperty,count,statType,measuredValue,observationPeriod,P1Y,#Filter,"Allow=PlaceMapped == 'True' and float(value) >= 0",#FilterUs,"Allow=IsUsRow != 'True'"

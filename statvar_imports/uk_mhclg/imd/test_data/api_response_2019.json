@@ -1,0 +1,25 @@
+{
+  "base_path": "/government/statistics/english-indices-of-deprivation-2019",
+  "document_type": "national_statistics",
+  "public_updated_at": "2019-09-26T09:30:00+01:00",
+  "title": "English indices of deprivation 2019",
+  "details": {
+    "attachments": [
+      {
+        "title": "File 1: index of multiple deprivation",
+        "url": "https://assets.publishing.service.gov.uk/media/5d8b3abded915d0373d3540f/File_1_-_IMD2019_Index_of_Multiple_Deprivation.xlsx",
+        "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      },
+      {
+        "title": "File 7: all ranks, deciles and scores for the indices of deprivation, and population denominators",
+        "url": "https://assets.publishing.service.gov.uk/media/5dc407b440f0b6379a7acc8d/File_7_-_All_IoD2019_Scores__Ranks__Deciles_and_Population_Denominators_3.csv",
+        "content_type": "text/csv"
+      },
+      {
+        "title": "File 8: underlying indicators",
+        "url": "https://assets.publishing.service.gov.uk/media/5d8b3cd740f0b609909b590a/File_8_-_IoD2019_Underlying_Indicators.xlsx",
+        "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      }
+    ]
+  }
+}

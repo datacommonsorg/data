@@ -1,5 +1,7 @@
 # Processing super/enhanced TMCF and mapping files for the CSV data.
 
+> **[Archived]**: This import (`CensusSuperTMCFTable_ECNBASIC2012_EC1200A1`) is no longer refreshed because no new data is published by the U.S. Census Bureau for the 2012 Economic Census table `ECNBASIC2012.EC1200A1` (newer Economic Census vintages are tracked separately under `USEconomicCensus`). Historical 2012 data remains live in Data Commons.
+
 This directory contains scripts to process a super/enhanced TMCF file (see `sample_input_tmcf.tmcf` file) and
 a mappings file which points to data CSV files at a remote location (see `sample_census_mappings.txt`). The output
 is a usual TMCF file with processed data CSV files which can then be used with the dc-import tool for resolution.

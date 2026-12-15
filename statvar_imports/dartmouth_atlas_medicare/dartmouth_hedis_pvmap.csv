@@ -1,0 +1,4 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7
+eventname,Event,{Data},#Eval,"medicareType='MedicareB' if Data.lower() == 'ptbjune_amcare2' else ''",,,,,,,,,,
+race,IsOverall,Invalid,,,,,,,,,,,,
+population,value,{Number},populationType,MedicareEnrollee,measuredProperty,count,statType,measuredValue,observationPeriod,P1Y,#Eval,"medicalCondition='Diabetic' if Event.lower() == 'diab_hgb' else ''",#Filter,"Allow=(Event.lower() == 'ptbjune_amcare2' or Event.lower() == 'diab_hgb') and (IsOverall == 'False' or (Event.lower() == 'ptbjune_amcare2' and IsOverall == 'True')) and PlaceMapped == 'True' and float(value) >= 0 and observationAbout != 'dcid:__UNMAPPED__'"

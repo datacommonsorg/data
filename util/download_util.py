@@ -74,11 +74,12 @@ This contains the following utilities to download data from URLS:
           # server_resp will be set to {'dcid': '123'} set earlier.
   '''
 
+import contextlib
 import gzip
 import os
 import time
 from typing import Union
-import urllib
+import urllib.error
 
 from absl import logging
 from google.cloud import storage
@@ -140,16 +141,23 @@ def request_url(url: str,
         f'Downloading URL: {url} with params: {params}, method: {method}')
     if not retries or retries <= 0:
         retries = 1
-    # Setup request cache
-    if not requests_cache.is_installed():
-        requests_cache.install_cache(expires_after=300)
-    cache_context = None
+    # Setup scoped request cache (preferring DC_HTTP_CACHE_DIR if set).
     if use_cache:
-        cache_context = requests_cache.enabled()
+        if requests_cache.is_installed():
+            cache_context = contextlib.nullcontext()
+        else:
+            cache_dir = os.environ.get('DC_HTTP_CACHE_DIR', '')
+            if cache_dir:
+                os.makedirs(cache_dir, exist_ok=True)
+                cache_name = os.path.join(cache_dir, 'http_cache')
+            else:
+                cache_name = 'http_cache'
+            cache_context = requests_cache.enabled(cache_name=cache_name,
+                                                   expire_after=300)
         logging.debug(f'Using requests_cache for URL {url}')
     else:
         cache_context = requests_cache.disabled()
-        logging.debug(f'Using requests_cache for URL {url}')
+        logging.debug(f'Disabling requests_cache for URL {url}')
     with cache_context:
         for attempt in range(retries):
             try:
@@ -175,18 +183,25 @@ def request_url(url: str,
                         return response.text
                     else:
                         return response.content
+                logging.warning(f'HTTP error status={response.status_code} '
+                                f'reason={response.reason!r} on attempt '
+                                f'{attempt + 1}/{retries} for {method} {url}')
+                if (isinstance(response.status_code, int) and
+                        400 <= response.status_code < 500 and
+                        response.status_code not in (408, 429)):
+                    return None
             except KeyError:
                 # Exception in case of API error.
                 return None
-            except (requests.exceptions.ConnectTimeout,
+            except (requests.exceptions.Timeout,
                     requests.exceptions.ConnectionError, urllib.error.URLError,
                     urllib.error.HTTPError) as e:
-                logging.debug(f'Got exception {e} for {url}, {params}')
+                logging.warning(
+                    f'Request exception ({type(e).__name__}) on attempt '
+                    f'{attempt + 1}/{retries} for {method} {url}: {e}')
 
             # retry in case of errors
-            if attempt >= retries:
-                raise urllib.error.URLError
-            else:
+            if attempt + 1 < retries:
                 logging.debug(f'Retrying URL {url} after {retry_secs} secs ...')
                 time.sleep(retry_secs)
     return None

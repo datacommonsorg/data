@@ -1,0 +1,26 @@
+{
+  "import_specifications": [
+    {
+      "import_name": "FeedingAmerica_MapMealGap",
+      "curator_emails": ["support@datacommons.org"],
+      "provenance_url": "https://map.feedingamerica.org/",
+      "provenance_description": "Estimates of local food insecurity and food costs produced by Feeding America (Map the Meal Gap).",
+      "scripts": [
+        "process.py"
+      ],
+      "import_inputs": [
+        {
+          "template_mcf": "feedingamerica_mapmealgap.tmcf",
+          "cleaned_csv": "output/feedingamerica_mapmealgap.csv"
+        }
+      ],
+      "source_files": [
+        "raw_data/*.json",
+        "input_files/FeedingAmerica_MMG_baseline_2018_2019.csv",
+        "validation_config.json"
+      ],
+      "cron_schedule": "0 09 1 * *",
+      "validation_config_file": "validation_config.json"
+    }
+  ]
+}

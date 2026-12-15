@@ -1,0 +1,4 @@
+#Key,Property1,Value1,Property2,Value2
+overall,IsOverall,True,,
+black,race,DAD_Black,IsOverall,False
+non-black,race,DAD_NonBlack,IsOverall,False

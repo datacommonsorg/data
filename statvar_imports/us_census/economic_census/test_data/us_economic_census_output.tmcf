@@ -1,0 +1,7 @@
+Node: E:us_economic_census_output->E0
+observationAbout: C:us_economic_census_output->observationAbout
+variableMeasured: C:us_economic_census_output->variableMeasured
+observationDate: C:us_economic_census_output->observationDate
+value: C:us_economic_census_output->value
+unit: C:us_economic_census_output->unit
+typeOf: dcs:StatVarObservation
