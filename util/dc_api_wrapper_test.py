@@ -15,6 +15,7 @@
 
 import os
 import sys
+import tempfile
 import unittest
 from unittest import mock
 import urllib
@@ -396,3 +397,20 @@ class TestDCAPIWrapper(unittest.TestCase):
                 'longitude': -122.08
             }],
                                          config=config)
+
+    def test_dc_api_wrapper_scopes_http_cache_to_env_dir(self):
+        """Test use_cache=True scopes requests_cache to DC_HTTP_CACHE_DIR."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            seen_installed = []
+
+            def fake_api():
+                seen_installed.append(dc_api.requests_cache.is_installed())
+                return {'ok': True}
+
+            with mock.patch.dict(os.environ, {'DC_HTTP_CACHE_DIR': tmp_dir}):
+                resp = dc_api.dc_api_wrapper(fake_api, {}, use_cache=True)
+            self.assertEqual(resp, {'ok': True})
+            self.assertEqual(seen_installed, [True])
+            self.assertFalse(dc_api.requests_cache.is_installed())
+            self.assertTrue(
+                os.path.exists(os.path.join(tmp_dir, 'http_cache.sqlite')))

@@ -1,0 +1,9 @@
+Node: E:laxzswd_output->E0
+observationAbout: C:laxzswd_output->observationAbout
+observationDate: C:laxzswd_output->observationDate
+value: C:laxzswd_output->value
+variableMeasured: C:laxzswd_output->variableMeasured
+unit: C:laxzswd_output->unit
+scalingFactor: C:laxzswd_output->scalingFactor
+observationPeriod: C:laxzswd_output->observationPeriod
+typeOf: dcs:StatVarObservation

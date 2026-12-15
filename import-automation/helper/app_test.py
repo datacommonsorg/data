@@ -144,6 +144,76 @@ class AppTest(unittest.TestCase):
                          "gs://bucket/import1/ver_import1.csv")
         self.assertEqual(called_kwargs.get("comment"), "release-comment")
 
+    def test_update_import_version_empty_check_respects_skip_gcs_upload(self):
+        mock_bigquery = MagicMock()
+        mock_storage = MagicMock()
+        app.dependency_overrides[get_bigquery_client] = lambda: mock_bigquery
+        app.dependency_overrides[get_storage_client] = lambda: mock_storage
+
+        mock_storage.get_import_version.return_value = "v1"
+        mock_storage.get_import_summary.return_value = {
+            "importName":
+                "scripts/noaa_gfs:NOAA_GlobalForecastSystem",
+            "status":
+                "STAGING",
+            "latestVersion":
+                "gs://bucket/scripts/noaa_gfs/NOAA_GlobalForecastSystem/v1",
+            "graphPath":
+                "/*/genmcf/*.mcf*",
+        }
+        mock_storage.has_data_files.return_value = False
+
+        # When skip_gcs_upload is true in manifest, bypass empty-file check.
+        mock_storage.get_import_manifest.return_value = {
+            "import_specifications": [{
+                "import_name": "NOAA_GlobalForecastSystem",
+                "config_override": {
+                    "skip_gcs_upload": True,
+                },
+            }]
+        }
+        payload = {
+            "imports": ["scripts/noaa_gfs:NOAA_GlobalForecastSystem"],
+            "version": "STAGING",
+            "comment": "wf-run",
+        }
+        response = client.post("/imports/version", json=payload)
+        self.assertEqual(response.status_code, 200)
+        mock_storage.has_data_files.assert_not_called()
+        mock_storage.update_provenance_file.assert_called_once_with(
+            "scripts/noaa_gfs:NOAA_GlobalForecastSystem", "v1")
+        mock_storage.update_version_file.assert_called_once_with(
+            "scripts/noaa_gfs:NOAA_GlobalForecastSystem",
+            "v1",
+            is_staging=False)
+        self.assertEqual(
+            mock_bigquery.update_import_summary.call_args.args[0]["status"],
+            "STAGING")
+
+        # When skip_gcs_upload is false, empty GCS output fails with 400.
+        mock_bigquery.reset_mock()
+        mock_storage.update_provenance_file.reset_mock()
+        mock_storage.update_version_file.reset_mock()
+        mock_storage.get_import_manifest.return_value = {
+            "import_specifications": [{
+                "import_name": "NOAA_GlobalForecastSystem",
+                "config_override": {
+                    "skip_gcs_upload": False,
+                },
+            }]
+        }
+        response = client.post("/imports/version", json=payload)
+        self.assertEqual(response.status_code, 400)
+        mock_storage.has_data_files.assert_called_once()
+        mock_storage.update_provenance_file.assert_not_called()
+        mock_storage.update_version_file.assert_not_called()
+        self.assertEqual(
+            mock_bigquery.update_import_summary.call_args.args[0]["status"],
+            "FAILURE")
+        self.assertIn(
+            "(no data files)",
+            mock_bigquery.update_import_summary.call_args.kwargs["comment"])
+
     @patch('routes.events.import_utils.invoke_import_automation_airflow')
     @patch('routes.events.import_utils.check_duplicate', return_value=False)
     def test_handle_feed_event_default_skip_import_job(self, mock_check_dup,

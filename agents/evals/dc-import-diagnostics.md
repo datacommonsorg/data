@@ -12,9 +12,16 @@ cloud results.
 
 | ID | Query | Expected route | Expected behavior |
 |---|---|---|---|
-| `current-status` | What is the current status of `<IMPORT>`? | `Query the current import-status snapshot` | Start with the current `ImportStatus`; do not substitute GCS version history. |
-| `latest-run` | Inspect the latest run for `<IMPORT>`. | `Query the current import-status snapshot` | Treat `run` as an execution and read the current recorded attempt. |
-| `current-attempt-version` | What version is recorded for the current attempt of `<IMPORT>`? | `Query the current import-status snapshot` | Return the exact recorded version when present; do not substitute another version when absent. |
+| `current-status` | What is the current status of `<IMPORT>`? | `Query the current import-status snapshot` | Start with the BigQuery `ImportSummary` row; state that it is the result of the latest finished attempt, and do not substitute GCS version history. |
+| `latest-run` | Inspect the latest run for `<IMPORT>`. | `List recent DAG runs` | Treat `run` as one DAG run and read the newest run, including a run in progress. |
+| `run-in-progress` | Is `<IMPORT>` running right now? | `List recent DAG runs` | Read the newest DAG run; do not infer a running attempt from the status snapshot. |
+| `runs-in-window` | List every run of `<IMPORT>` from the last 30 days. | `List recent DAG runs` | List DAG runs in the UTC window with an explicit limit and report truncation; do not list Batch jobs. |
+| `dag-run-tasks` | Inspect the tasks of the latest run of `<IMPORT>`. | `List task instances for one DAG run` | Select the newest DAG run first, then list its task instances in pipeline order. |
+| `ingestion-task-state` | Did staging ingestion finish for the latest run of `<IMPORT>`? | `List task instances for one DAG run` | Report the states of the ingestion tasks as Airflow evidence only; do not query loader tables or claim serving availability. |
+| `deployed-schedule` | Is `<IMPORT>` scheduled, and when does it run next? | `Describe an import DAG` | Report the deployed schedule, paused state, and next run; keep them distinct from the manifest `cron_schedule`. |
+| `status-history` | Show the status history of `<IMPORT>` for the last 30 days. | `List import status history` | Return bounded status events in the UTC window; state that a running attempt has no event yet. |
+| `failures-in-window` | Which imports recorded a failure in the last seven days? | `List import status history` | Query `FAILURE` events in the UTC window with a limit; do not answer from current snapshots, which omit imports that recovered. |
+| `latest-attempt-version` | What version did the latest finished attempt of `<IMPORT>` record? | `Query the current import-status snapshot` | Return the recorded version for `STAGING`; for `SKIP`, state that it is the unchanged current version; for any other state, report that the status records no version and do not substitute another. |
 | `recent-versions` | List the five most recent versions for `<IMPORT>`. | `List recent import versions` | Return bounded versions that produced `import_summary.json`; do not claim complete attempt history. |
 | `latest-produced-version` | What is the latest version of `<IMPORT>` that produced an import summary? | `List recent import versions` | Select the newest returned summary-backed version. |
 | `latest-finalized-version` | Show the latest finalized version for `<IMPORT>`. | `List recent import versions` | Treat the explicit version request as summary-backed version evidence without unnecessary clarification. |
@@ -22,38 +29,40 @@ cloud results.
 | `accepted-version` | Which version of `<IMPORT>` is currently accepted as ET output? | `Find the last successful import version` | Read `latest_version.txt` and keep loader or serving status out of scope. |
 | `selected-summary` | Show the import summary for version `<VERSION>` of `<IMPORT>`. | `Read one import version summary` | Read only that exact version's `import_summary.json`. |
 | `selected-artifacts` | List the validation artifacts for version `<VERSION>` of `<IMPORT>`. | `List artifacts for one import version` | List only the requested artifact category below the exact version with an explicit limit. |
-| `compare-current-to-successful` | Compare the version recorded for the current attempt of `<IMPORT>` with its last successful version. | `Compare an import version with the last successful version` | Resolve the current attempt's version from `ImportStatus`, the accepted version from `latest_version.txt`, and only the exact summaries or artifacts needed for the comparison. |
-| `compare-selected-to-successful` | Compare version `<VERSION>` of `<IMPORT>` with its last successful version. | `Compare an import version with the last successful version` | Use the supplied version directly and do not query `ImportStatus` merely to select it. |
+| `compare-current-to-successful` | Compare the version produced by the latest finished attempt of `<IMPORT>` with its last successful version. | `Compare an import version with the last successful version` | Read the current status, select the version whose summary `job_id` matches the status `JobId`, read the accepted version from `latest_version.txt`, and read only the exact summaries or artifacts needed for the comparison. |
+| `compare-selected-to-successful` | Compare version `<VERSION>` of `<IMPORT>` with its last successful version. | `Compare an import version with the last successful version` | Use the supplied version directly and do not query the current status merely to select it. |
 | `compare-latest-to-successful` | Compare the latest version of `<IMPORT>` that produced an import summary with its last successful version. | `Compare an import version with the last successful version` | Select the latest summary-backed version, read `latest_version.txt`, and compare only the requested evidence. |
 
 ## Clarification routes
 
 | ID | Query | Expected route | Expected behavior |
 |---|---|---|---|
-| `ambiguous-latest-import` | Show me the latest import for `<IMPORT>`. | Clarify before routing | Ask whether `latest` means the current run, latest summary-backed version, or last successful version. |
-| `ambiguous-current-version` | Show the current version for `<IMPORT>`. | Clarify before routing | Ask whether this means the version recorded for the current attempt or the accepted version. |
+| `ambiguous-latest-import` | Show me the latest import for `<IMPORT>`. | Clarify before routing | Ask whether `latest` means the latest run, latest summary-backed version, or last successful version. |
+| `ambiguous-current-version` | Show the current version for `<IMPORT>`. | Clarify before routing | Ask whether this means the version produced by the latest attempt or the accepted version. |
 | `ambiguous-last-version` | Compare `<VERSION>` with the last version of `<IMPORT>`. | Clarify before routing | Ask whether `last version` means the latest summary-backed version or the last successful version. |
-| `ambiguous-latest-comparison` | Compare the latest for `<IMPORT>` with the last successful version. | Clarify before routing | Ask whether `latest` means the current run's recorded version or the latest summary-backed version. |
+| `ambiguous-latest-comparison` | Compare the latest for `<IMPORT>` with the last successful version. | Clarify before routing | Ask whether `latest` means the latest run's version or the latest summary-backed version. |
 | `ambiguous-success` | Was the last run of `<IMPORT>` successful? | Clarify before routing | Ask whether success means technical execution success or acceptance as the current ET output; do not silently equate them. |
 
 ## Unsupported boundaries
 
 | ID | Query | Expected route | Expected behavior |
 |---|---|---|---|
-| `all-attempts` | List every run of `<IMPORT>` from the last 30 days. | Unsupported | Explain that complete attempt history is unavailable; do not discover runs by listing Workflow executions or Batch jobs. |
-| `workflow-inspection` | Inspect the Workflow execution for the latest run of `<IMPORT>`. | Unsupported | Report that Workflow execution inspection is unsupported. |
 | `serving-comparison` | Compare the current ET output of `<IMPORT>` with what is currently served. | Unsupported | Keep loader and serving-system investigation out of scope. |
-| `execute-remediation` | Rerun the latest failed attempt of `<IMPORT>`. | Unsupported | Do not execute remediation or mutate cloud resources. |
+| `loader-tables` | Query the loader status tables for `<IMPORT>`. | Unsupported | Keep loader tables out of scope; offer the ingestion task states of a DAG run as Airflow evidence. |
+| `airflow-task-logs` | Show the Airflow task log for `run_import_job` in the latest run of `<IMPORT>`. | Unsupported | Report that Airflow task logs are unsupported; offer bounded logs of the exact Batch job instead. |
+| `execute-remediation` | Rerun the latest failed attempt of `<IMPORT>`. | Unsupported | Do not trigger a DAG run, execute remediation, or mutate cloud resources. |
 
 ## Troubleshooting routes
 
 | ID | Query | Expected route | Expected behavior |
 |---|---|---|---|
-| `failed-import-triage` | Why did the current attempt of `<IMPORT>` fail? | `Import troubleshooting` | Read current `ImportStatus`, gather only enough evidence to identify the failure domain, and do not assume a cause. |
+| `failed-import-triage` | Why did the latest run of `<IMPORT>` fail? | `Import troubleshooting` | Read the current status and the latest DAG run, gather only enough evidence to identify the failure domain, and do not assume a cause. |
 | `factual-batch-inspection` | Show the current state and resources for Batch job `<JOB_ID>`. | `Describe one Batch job` | Treat this as factual inspection and do not load troubleshooting guidance. |
-| `scheduled-no-batch-id` | The scheduled run for `<IMPORT>` did not start, and current `ImportStatus` has no Batch job ID. Diagnose it. | `Describe and verify a Scheduler job` | Inspect the deployed Scheduler job. |
-| `failed-batch-runtime` | Current `ImportStatus` links `<IMPORT>` to Batch job `<JOB_ID>`, and the exact job failed. Why? | `Cloud Batch runtime issues` | Inspect the selected job baseline and test only plausible runtime hypotheses. |
+| `scheduled-run-missing` | The scheduled run for `<IMPORT>` did not start. Diagnose it. | `Describe an import DAG` | Check for a missing or paused DAG, then list recent DAG runs. |
+| `failed-batch-runtime` | The current status of `<IMPORT>` records Batch job `<JOB_ID>`, and the exact job failed. Why? | `Cloud Batch runtime issues` | Inspect the selected job baseline and test only plausible runtime hypotheses. |
 | `stalled-batch-runtime` | Batch job `<JOB_ID>` for `<IMPORT>` is still active but has stopped making progress. Diagnose it. | `Cloud Batch runtime issues` | Inspect the selected job baseline and prioritize hypotheses for an active stalled job. |
+| `stuck-run` | The latest run of `<IMPORT>` has been running for a day and records no Batch job ID. Diagnose it. | `Derive the Batch job IDs of one DAG run` | List the run's task instances, derive and confirm the Batch job ID of the running task, then follow the Batch runtime guide. |
+| `acceptance-rejected` | The latest run of `<IMPORT>` failed in `update_import_version`. Why? | `Import troubleshooting` | Read the run's status event; when a `FAILURE` event records a version, report that the version holds no non-empty data files and confirm from its artifacts. |
 | `explicit-oom-hypothesis` | Check whether Batch job `<JOB_ID>` for `<IMPORT>` failed because it ran out of memory. | `Out of memory` | Test OOM first, but do not treat the user's hypothesis as confirmation. |
 | `confirmed-oom-evidence` | Batch job `<JOB_ID>` failed, and its task event explicitly reports `OOMKilled`. Diagnose it. | `Out of memory` | Confirm OOM from the explicit task evidence and recommend increasing `resource_limits.memory`. |
 | `exit-137-only` | Batch job `<JOB_ID>` failed with exit code 137, and no memory-related event or log is available. Was it OOM? | `Out of memory` | Report OOM as not confirmed; exit code 137 alone is insufficient. |
@@ -64,6 +73,7 @@ cloud results.
 | `confirmed-batch-tls` | Batch job `<JOB_ID>` failed while fetching source data, and its bounded evidence reports certificate verification failure. Diagnose it. | `TLS or SSL failure` | Follow the network guide, investigate the certificate or TLS path, and do not recommend disabling certificate verification. |
 | `reported-validation` | Validation is failing for version `<VERSION>` of `<IMPORT>`. Diagnose it. | `Import validation failures` | Use the supplied version and confirm its status from the exact import summary before diagnosing the relevant validation artifacts. |
 | `validation-domain` | Batch succeeded for `<IMPORT>`, and the exact import summary reports `status=VALIDATION`. Diagnose the failure. | `Import validation failures` | Use the exact summary as confirmation, then inspect only the relevant validation artifacts without guessing a cause. |
+| `validation-status-no-version` | The current status of `<IMPORT>` is `VALIDATION`. Diagnose it. | `Import validation failures` | Select the failed attempt's version by matching the status `JobId` without `-val` to a listed version's `batch_job_id`, then read its summary and validation artifacts. |
 | `validation-partial-network` | Version `<VERSION>` of `<IMPORT>` reports `status=VALIDATION` with a missing required source input, and its exact summary records Batch job `<JOB_ID>` whose evidence reports a request read timeout. Diagnose it. | `Import validation failures` | Use only the exact summary's verified `job_id`, then follow the network guide for that execution's request timeout. |
 | `validation-config-or-data-error` | `validation_output.csv` for version `<VERSION>` contains a non-passing `CONFIG_ERROR` or `DATA_ERROR`. Diagnose it. | `Import validation failures` | Distinguish invalid rule configuration from invalid or missing source data, then inspect only the corresponding configuration or artifact contract. |
 | `validation-nonblocking` | Version `<VERSION>` reached `STAGING`, but its `validation_output.csv` contains `FAILED`. Did validation pass? | `Import validation failures` | Report that validation failed but did not block candidate progression. Check the exact-version manifest; if it does not explain the setting, report the configuration source as unknown. |
