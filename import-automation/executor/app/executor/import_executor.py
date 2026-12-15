@@ -878,7 +878,7 @@ class ImportExecutor:
         # Copy manifest file
         manifest_file = os.path.join(import_dir, 'manifest.json')
         dest = f'{output_dir}/{version}/{os.path.basename(manifest_file)}'
-        self._upload_file_helper(
+        self.uploader.upload_file(
             src=manifest_file,
             dest=dest,
         )

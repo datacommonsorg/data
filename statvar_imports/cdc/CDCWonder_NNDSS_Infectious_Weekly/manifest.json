@@ -5,7 +5,7 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://data.cdc.gov/api/views/x9gk-5huc/rows.csv?accessType=DOWNLOAD&api_foundry=true",
+            "provenance_url": "https://data.cdc.gov/api/v3/views/x9gk-5huc/export.csv",
             "provenance_description": "Notifiable Infectious Diseases Data: Weekly tables from CDC WONDER which has the incident counts of different infectious diseases per week that are reported by the 50 states, New York City, the District of Columbia, and the U.S. territories.",
             "scripts": [
                 "preprocess.py",
@@ -14,10 +14,12 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/nndss_weekly_output.tmcf",
-                    "cleaned_csv": "output/nndss_weekly_output.csv"
+                    "cleaned_csv": "output/nndss_weekly_output.csv",
+                    "node_mcf": "output/nndss_weekly_output*.mcf"
                 }
             ],
             "source_files": [
+                "input_files/export.csv",
                 "input_files/NNDSS_Weekly_Data.csv",
                 "counters/*.csv"
             ],
@@ -26,13 +28,5 @@
             "validation_config_file": "validation_config.json",
             "resource_limits": {"cpu": 8, "memory": 32, "disk": 100}
         }
-    ],
-    "config_override": {
-        "invoke_import_validation": true,
-        "invoke_import_tool": true,
-        "invoke_differ_tool": true,
-        "skip_input_upload": false,
-        "skip_gcs_upload": false,
-        "cleanup_gcs_volume_mount": false
-    }
+    ]
 }

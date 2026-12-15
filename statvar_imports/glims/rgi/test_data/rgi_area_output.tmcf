@@ -1,0 +1,7 @@
+Node: E:rgi_area_output->E0
+observationAbout: C:rgi_area_output->observationAbout
+observationDate: C:rgi_area_output->observationDate
+value: C:rgi_area_output->value
+variableMeasured: C:rgi_area_output->variableMeasured
+unit: C:rgi_area_output->unit
+typeOf: dcs:StatVarObservation

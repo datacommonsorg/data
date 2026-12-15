@@ -50,8 +50,14 @@ def _ensure_data_files_exist(
     comment_prefix: str,
     bigquery: BigQueryClient,
     storage: StorageClient,
+    manifest: dict | None = None,
 ) -> None:
     """Verifies non-empty data files exist for STAGING updates, failing fast otherwise."""
+    if import_utils.is_gcs_upload_skipped(import_name, manifest):
+        logging.info(f"Skipping empty data file check for {import_name} "
+                     f"(skip_gcs_upload=True).")
+        return
+
     latest_version_path = params.get('latest_version', '')
     if (is_delete_wipeout_path(latest_version_path) or storage.has_data_files(
             latest_version_path, import_name=import_name)):
@@ -97,6 +103,7 @@ def update_import_status(
 
         staging_version = (os.path.basename(item.latestVersion or '')
                            if item.status == ImportState.STAGING else None)
+        manifest = None
         if item.status == ImportState.INACTIVE:
             params['next_refresh'] = None
         elif req.nextRefresh is None:
@@ -114,9 +121,15 @@ def update_import_status(
                 raise HTTPException(
                     status_code=400,
                     detail=f"Empty version for import {item.importName}")
-            _ensure_data_files_exist(item.importName, params,
-                                     f"import-failure:{wf_id or ''}", bigquery,
-                                     storage)
+            if manifest is None:
+                manifest = storage.get_import_manifest(item.importName,
+                                                       version=version)
+            _ensure_data_files_exist(item.importName,
+                                     params,
+                                     f"import-failure:{wf_id or ''}",
+                                     bigquery,
+                                     storage,
+                                     manifest=manifest)
             storage.update_version_file(item.importName,
                                         version,
                                         is_staging=True)
@@ -167,6 +180,7 @@ def update_import_version(
         if not params.get('latest_version'):
             params['latest_version'] = version
 
+        manifest = None
         if params.get('status') == 'INACTIVE':
             params['next_refresh'] = None
         else:
@@ -180,8 +194,12 @@ def update_import_version(
         return_status = params.get('status') or 'FAILURE'
 
         if params['status'] == 'STAGING':
-            _ensure_data_files_exist(import_name, params, comment or '',
-                                     bigquery, storage)
+            _ensure_data_files_exist(import_name,
+                                     params,
+                                     comment or '',
+                                     bigquery,
+                                     storage,
+                                     manifest=manifest)
             storage.update_provenance_file(import_name, version)
             storage.update_version_file(import_name, version, is_staging=False)
             logging.info(f"Updated import {import_name} to version {version}")

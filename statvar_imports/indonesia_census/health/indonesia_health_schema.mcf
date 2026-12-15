@@ -1,0 +1,142 @@
+Node: dcid:healthCareAccessStatus
+typeOf: dcs:Property
+name: "healthCareAccessStatus"
+domainIncludes: dcid:Person
+rangeIncludes: dcid:HealthCareAccessStatusEnum
+
+Node: dcid:HealthCareAccessStatusEnum
+typeOf: schema:Class
+subClassOf: dcs:Enumeration
+name: "HealthCareAccessStatusEnum"
+
+Node: dcid:UnmetNeedForHealthServices
+typeOf: dcs:HealthCareAccessStatusEnum
+name: "Unmet need for health services"
+description: "Experienced unmet need for health services when reporting health complaints or medical need."
+
+Node: dcid:healthCareUtilization
+typeOf: dcs:Property
+name: "healthCareUtilization"
+domainIncludes: dcid:Person
+rangeIncludes: dcid:HealthCareUtilizationEnum
+
+Node: dcid:HealthCareUtilizationEnum
+typeOf: schema:Class
+subClassOf: dcs:Enumeration
+name: "HealthCareUtilizationEnum"
+
+Node: dcid:OutpatientTreatment
+typeOf: dcs:HealthCareUtilizationEnum
+name: "Outpatient treatment"
+description: "Received outpatient medical treatment at a health care facility or provider."
+
+Node: dcid:healthEstablishmentType
+name: "healthEstablishmentType"
+typeOf: schema:Property
+domainIncludes: dcs:HealthEstablishment, dcs:Person
+rangeIncludes: dcs:HealthEstablishmentTypeEnum, dcs:BirthEvent
+
+Node: dcid:ContraceptionMethod
+typeOf: dcs:BirthControlMethodEnum
+name: "Any contraception method"
+description: "Any modern or traditional method of contraception."
+
+Node: dcid:TetanusNeonatorum
+typeOf: dcs:MedicalConditionIncidentTypeEnum
+name: "Tetanus neonatorum"
+description: "Neonatal tetanus infection occurring in newborns."
+
+Node: dcid:DengueHemorrhagicFever
+typeOf: dcs:MedicalConditionIncidentTypeEnum
+name: "Dengue hemorrhagic fever"
+description: "Severe manifestation of dengue virus infection characterized by hemorrhagic symptoms."
+
+Node: dcid:DiseasedPerson
+typeOf: dcs:MedicalConditionIncidentTypeEnum
+name: "Diseased person"
+description: "Person reporting a health complaint or illness."
+
+Node: dcid:NewlyConfirmedCase
+typeOf: dcs:MedicalStatusEnum
+name: "Newly confirmed case"
+description: "Newly diagnosed and confirmed medical case reported within the observation period."
+
+Node: dcid:GeneralHospitals
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "General hospitals"
+description: "General hospitals providing broad inpatient and outpatient medical care."
+
+Node: dcid:SpecialHospitals
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Special hospitals"
+description: "Specialized hospitals focusing on specific medical conditions or patient populations."
+
+Node: dcid:PublicHealthCenters
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Public health centers"
+description: "Government-operated community public health centers (Puskesmas)."
+
+Node: dcid:GovernmentHospital
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Government hospital"
+description: "Hospital owned and operated by the government (Rumah Sakit Pemerintah)."
+
+Node: dcid:PrivateHospital
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Private hospital"
+description: "Hospital owned and operated by a private entity (Rumah Sakit Swasta)."
+
+Node: dcid:DoctorPracticeOrPolyclinic
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Doctor practice or polyclinic"
+description: "Independent physician practice or outpatient polyclinic (Praktek dokter/Poliklinik)."
+
+Node: dcid:CommunityHealthCenter
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Community health center"
+description: "Community health center or auxiliary health center (Puskesmas/Pustu)."
+
+Node: dcid:HealthWorkerPractice
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Health worker practice"
+description: "Outpatient practice run by licensed health workers (Praktek nakes)."
+
+Node: dcid:BatraPractice
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Batra traditional health practice"
+description: "Traditional Indonesian health practitioner (Praktek batra)."
+
+Node: dcid:BirthAttendant
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Birth attendant"
+description: "Traditional birth attendant (Dukun bersalin)."
+
+Node: dcid:BPS_OtherHealthEstablishments
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Other health establishments (BPS)"
+description: "Other health care establishments reported in BPS Susenas surveys (Lainnya)."
+
+Node: dcid:PracticingDoctorOrMidwife
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Practicing doctor or midwife"
+description: "Independent practicing physician or midwife (Praktek dokter/bidan)."
+
+Node: dcid:JointClinicOrDoctorPractice
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Joint clinic or doctor practice"
+description: "Joint medical clinic or group physician practice (Klinik/praktek dokter bersama)."
+
+Node: dcid:VillageMaternityClinicOrIntegratedServiceOrMedicalCenter
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Village maternity clinic, integrated service post, or medical center"
+description: "Village health/maternity post, integrated service post, or treatment center (Poskesdes, Polindes, Posyandu, Balai Pengobatan)."
+
+Node: dcid:PracticeTraditionalOrAlternativeMedicine
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Traditional or alternative medicine practice"
+description: "Traditional or alternative medicine practitioner (Praktek pengobatan tradisional/alternatif)."
+
+Node: dcid:CommunityHealthResource
+typeOf: dcs:HealthEstablishmentTypeEnum
+name: "Community health resource (UKBM)"
+description: "Community-based health effort and health resource center (UKBM)."
