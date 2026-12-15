@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_USDOL_ETA539_States",
+    "statvar_processor_args": {
+      "pv_map": "eta539_pvmap.csv,eta539_places_pvmap.csv",
+      "config_file": "eta539_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/eta539_input.csv",
+      "output_path": "output/eta539_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "USDOL_ETA539_states_output_csv",
+        "output_file": "output/eta539_output.csv",
+        "expected_output_file": "test_data/eta539_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "USDOL_ETA539_states_output_tmcf",
+        "output_file": "output/eta539_output.tmcf",
+        "expected_output_file": "test_data/eta539_output.tmcf"
+      },
+      {
+        "output_name": "USDOL_ETA539_states_output_stat_vars",
+        "output_file": "output/eta539_output_stat_vars.mcf",
+        "expected_output_file": "test_data/eta539_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_USDOL_ETA539_USA",
+    "statvar_processor_args": {
+      "pv_map": "eta539_pvmap.csv,eta539_usa_pvmap.csv",
+      "config_file": "eta539_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/eta539_input.csv",
+      "output_path": "output/eta539_usa_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "USDOL_ETA539_usa_output_csv",
+        "output_file": "output/eta539_usa_output.csv",
+        "expected_output_file": "test_data/eta539_usa_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "USDOL_ETA539_usa_output_tmcf",
+        "output_file": "output/eta539_usa_output.tmcf",
+        "expected_output_file": "test_data/eta539_usa_output.tmcf"
+      },
+      {
+        "output_name": "USDOL_ETA539_usa_output_stat_vars",
+        "output_file": "output/eta539_usa_output_stat_vars.mcf",
+        "expected_output_file": "test_data/eta539_usa_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

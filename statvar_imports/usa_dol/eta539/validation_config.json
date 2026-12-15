@@ -1,0 +1,20 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_consistent",
+            "description": "Verify all USDOL ETA 539 StatVars share the same latest observation date.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_weekly_freshness",
+            "description": "Verify every USDOL ETA 539 StatVar has data within a 21-day rolling window (weekly release cadence).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS sv_count, MIN(TRY_CAST(MaxDate AS DATE)) AS oldest_max_date FROM stats",
+                "condition": "sv_count > 0 AND COALESCE(oldest_max_date >= CURRENT_DATE - INTERVAL '21 days', FALSE)"
+            }
+        }
+    ]
+}

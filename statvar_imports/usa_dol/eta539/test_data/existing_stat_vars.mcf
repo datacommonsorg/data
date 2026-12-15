@@ -1,0 +1,152 @@
+Node: dcid:Count_UnemploymentInsuranceClaim_ShortTimeCompensation
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Short Time Compensation"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:ShortTimeCompensation
+
+Node: dcid:Count_UnemploymentInsuranceClaim_ShortTimeCompensation_ContinuedClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Short Time Compensation, Continued Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:ShortTimeCompensation
+claimType: dcid:ContinuedClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_ShortTimeCompensation_ContinuedClaim_ScaledForPartTimeUnemploymentBenefits
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim (Scaled for Part Time Unemployment Benefits): Short Time Compensation, Continued Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+measurementQualifier: dcid:ScaledForPartTimeUnemploymentBenefits
+statType: dcid:measuredValue
+benefitProgram: dcid:ShortTimeCompensation
+claimType: dcid:ContinuedClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_ShortTimeCompensation_InitialClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Short Time Compensation, Initial Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:ShortTimeCompensation
+claimType: dcid:InitialClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_ShortTimeCompensation_InitialClaim_ScaledForPartTimeUnemploymentBenefits
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim (Scaled for Part Time Unemployment Benefits): Short Time Compensation, Initial Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+measurementQualifier: dcid:ScaledForPartTimeUnemploymentBenefits
+statType: dcid:measuredValue
+benefitProgram: dcid:ShortTimeCompensation
+claimType: dcid:InitialClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_ShortTimeCompensation_ScaledForPartTimeUnemploymentBenefits
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim (Scaled for Part Time Unemployment Benefits): Short Time Compensation"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+measurementQualifier: dcid:ScaledForPartTimeUnemploymentBenefits
+statType: dcid:measuredValue
+benefitProgram: dcid:ShortTimeCompensation
+
+Node: dcid:Count_UnemploymentInsuranceClaim_StateUnemploymentInsurance
+typeOf: dcid:StatisticalVariable
+name: "State Unemployment Insurance Claims"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:StateUnemploymentInsurance
+
+Node: dcid:Count_UnemploymentInsuranceClaim_StateUnemploymentInsuranceOrShortTimeCompensation_ContinuedClaim_MovingAverage1WeekWindow
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim (Moving Average 1 Week Window): State Unemployment Insurance or Short Time Compensation, Continued Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+measurementQualifier: dcid:MovingAverage1WeekWindow
+statType: dcid:measuredValue
+benefitProgram: dcid:StateUnemploymentInsuranceOrShortTimeCompensation
+claimType: dcid:ContinuedClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_StateUnemploymentInsurance_ContinuedClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: State Unemployment Insurance, Continued Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:StateUnemploymentInsurance
+claimType: dcid:ContinuedClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_StateUnemploymentInsurance_InitialClaimExcludingIntrastateTransitional
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: State Unemployment Insurance, Initial Claim Excluding Intrastate Transitional"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:StateUnemploymentInsurance
+claimType: dcid:InitialClaimExcludingIntrastateTransitional
+
+Node: dcid:Count_UnemploymentInsuranceClaim_UCFENoStateUnemploymentInsurance
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Unemployment Compensation for Federal Employees"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:UCFENoStateUnemploymentInsurance
+
+Node: dcid:Count_UnemploymentInsuranceClaim_UCFENoStateUnemploymentInsurance_ContinuedClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Unemployment Compensation for Federal Employees, Continued Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:UCFENoStateUnemploymentInsurance
+claimType: dcid:ContinuedClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_UCFENoStateUnemploymentInsurance_InitialClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Unemployment Compensation for Federal Employees, Initial Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:UCFENoStateUnemploymentInsurance
+claimType: dcid:InitialClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_UCXOnly
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Unemployment Compensation for Ex-servicemembers"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:UCXOnly
+
+Node: dcid:Count_UnemploymentInsuranceClaim_UCXOnly_ContinuedClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Unemployment Compensation for Ex-servicemembers, Continued Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:UCXOnly
+claimType: dcid:ContinuedClaim
+
+Node: dcid:Count_UnemploymentInsuranceClaim_UCXOnly_InitialClaim
+typeOf: dcid:StatisticalVariable
+name: "Count of Unemployment Insurance Claim: Unemployment Compensation for Ex-servicemembers, Initial Claim"
+populationType: dcid:UnemploymentInsuranceClaim
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+benefitProgram: dcid:UCXOnly
+claimType: dcid:InitialClaim
+
+Node: dcid:InsuredUnemploymentRate_Person_WithCoveredEmployment_MovingAverage1WeekWindow
+typeOf: dcid:StatisticalVariable
+name: "Insured Unemployment Rate"
+populationType: dcid:Person
+measuredProperty: dcid:insuredUnemploymentRate
+measurementQualifier: dcid:MovingAverage1WeekWindow
+statType: dcid:measuredValue
+unemploymentInsuranceStatus: dcid:WithCoveredEmployment
+
