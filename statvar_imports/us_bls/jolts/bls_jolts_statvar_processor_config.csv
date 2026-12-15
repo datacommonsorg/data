@@ -1,0 +1,11 @@
+parameter,value
+import_name,BLS_JOLTS
+url,https://www.bls.gov/jlt/
+description,"U.S. Bureau of Labor Statistics Job Openings and Labor Turnover Survey (JOLTS) national job openings, hires, and separations by industry"
+release_frequency,monthly
+start_date,2000-12
+process,"Download the 7 BLS JOLTS TSV files with custom User-Agent header, then run stat_var_processor.py on the 6 data files filtering to national level non-preliminary monthly series"
+input_delimiter,tab
+header_rows,1
+mapped_columns,"1,2,3,5"
+output_columns,"observationAbout,observationDate,variableMeasured,value,observationPeriod,#input"

@@ -1,7 +1,0 @@
-Node: E:BLSJolts->E1
-typeOf: dcs:StatVarObservation
-variableMeasured: C:BLSJolts->StatisticalVariable
-observationDate: C:BLSJolts->Date
-observationPeriod: P1M
-observationAbout: dcid:country/USA
-value: C:BLSJolts->Value
