@@ -1,0 +1,8 @@
+Node: E:cpi_w_output->E0
+observationAbout: C:cpi_w_output->observationAbout
+observationDate: C:cpi_w_output->observationDate
+variableMeasured: C:cpi_w_output->variableMeasured
+value: C:cpi_w_output->value
+unit: C:cpi_w_output->unit
+measurementMethod: C:cpi_w_output->measurementMethod
+typeOf: dcs:StatVarObservation

@@ -1,0 +1,92 @@
+[
+  {
+    "test_name": "Test_BLS_CPI_U",
+    "statvar_processor_args": {
+      "pv_map": "bls_cpi_common_pvmap.csv,cpi_u_pvmap.csv",
+      "config_file": "bls_cpi_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/cpi_u_input.csv",
+      "output_path": "output/cpi_u_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "BLS_CPI_U_output_csv",
+        "output_file": "output/cpi_u_output.csv",
+        "expected_output_file": "test_data/cpi_u_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "BLS_CPI_U_output_tmcf",
+        "output_file": "output/cpi_u_output.tmcf",
+        "expected_output_file": "test_data/cpi_u_output.tmcf"
+      },
+      {
+        "output_name": "BLS_CPI_U_output_stat_vars",
+        "output_file": "output/cpi_u_output_stat_vars.mcf",
+        "expected_output_file": "test_data/cpi_u_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_BLS_CPI_W",
+    "statvar_processor_args": {
+      "pv_map": "bls_cpi_common_pvmap.csv,cpi_w_pvmap.csv",
+      "config_file": "bls_cpi_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/cpi_w_input.csv",
+      "output_path": "output/cpi_w_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "BLS_CPI_W_output_csv",
+        "output_file": "output/cpi_w_output.csv",
+        "expected_output_file": "test_data/cpi_w_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "BLS_CPI_W_output_tmcf",
+        "output_file": "output/cpi_w_output.tmcf",
+        "expected_output_file": "test_data/cpi_w_output.tmcf"
+      },
+      {
+        "output_name": "BLS_CPI_W_output_stat_vars",
+        "output_file": "output/cpi_w_output_stat_vars.mcf",
+        "expected_output_file": "test_data/cpi_w_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_BLS_C_CPI_U",
+    "statvar_processor_args": {
+      "pv_map": "bls_cpi_common_pvmap.csv,c_cpi_u_pvmap.csv",
+      "config_file": "bls_cpi_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/c_cpi_u_input.csv",
+      "output_path": "output/c_cpi_u_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "BLS_C_CPI_U_output_csv",
+        "output_file": "output/c_cpi_u_output.csv",
+        "expected_output_file": "test_data/c_cpi_u_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "BLS_C_CPI_U_output_tmcf",
+        "output_file": "output/c_cpi_u_output.tmcf",
+        "expected_output_file": "test_data/c_cpi_u_output.tmcf"
+      },
+      {
+        "output_name": "BLS_C_CPI_U_output_stat_vars",
+        "output_file": "output/c_cpi_u_output_stat_vars.mcf",
+        "expected_output_file": "test_data/c_cpi_u_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

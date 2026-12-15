@@ -1,0 +1,21 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4
+DEFAULT_PV,observationAbout,country/USA,populationType,ConsumerGoodsAndServices,measuredProperty,consumerPriceIndex,measurementQualifier,BLSSeasonallyUnadjusted
+series_id,SeriesId,{Data}
+year,Year,{Data}
+m01,Month,01
+m02,Month,02
+m03,Month,03
+m04,Month,04
+m05,Month,05
+m06,Month,06
+m07,Month,07
+m08,Month,08
+m09,Month,09
+m10,Month,10
+m11,Month,11
+m12,Month,12
+m13,#ignore,Annual average excluded
+s01,#ignore,Semi-annual average excluded
+s02,#ignore,Semi-annual average excluded
+s03,#ignore,Semi-annual average excluded
+value,value,{Number},observationDate,{Year}-{Month},#FilterYear,"AllowYear=int(Year) > 1946"

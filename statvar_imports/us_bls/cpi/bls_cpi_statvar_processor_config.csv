@@ -1,0 +1,11 @@
+parameter,value
+import_name,BLS_CPI
+url,https://www.bls.gov/cpi/
+description,"U.S. Bureau of Labor Statistics Consumer Price Index (CPI-U, CPI-W, C-CPI-U)"
+release_frequency,monthly
+start_date,1947
+process,"Download raw BLS time-series files (cu, cw, su) and filter to monthly US headline series after 1946 using StatVar Processor."
+input_delimiter,tab
+header_rows,1
+mapped_columns,3
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input"

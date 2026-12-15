@@ -1,0 +1,9 @@
+Node: dcid:dc/e4cm4rj4d5fyc
+typeOf: dcid:StatisticalVariable
+name: "Consumer price index of consumer goods and services (seasonally unadjusted) for urban wage earners and clerical workers"
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+
