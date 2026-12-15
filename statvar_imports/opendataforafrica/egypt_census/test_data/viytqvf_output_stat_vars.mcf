@@ -1,0 +1,9 @@
+Node: dcid:FertilityRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Fertility rate of women"
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+alternateName: "معدل الخصوبة الكلى@ar"
+gender: dcid:Female
+
