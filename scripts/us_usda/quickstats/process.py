@@ -75,22 +75,14 @@ _HTTP_SESSION_PID = None
 _FLAGS = flags.FLAGS
 
 
-def _define_api_key_flag():
-    if 'api_key' not in _FLAGS:
-        flags.DEFINE_string(
-            'api_key', 'gs://unresolved_mcf/us_usda/ag_survey/api_key.json',
-            'directory where api key exists')
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('mode', '', 'Options: download or process')
+    flags.DEFINE_integer('start_year', 2024, 'start_year')
+    flags.DEFINE_string('api_key',
+                        'gs://unresolved_mcf/us_usda/ag_survey/api_key.json',
+                        'directory where api key exists')
 
-
-def _define_flags():
-    if 'mode' not in _FLAGS:
-        flags.DEFINE_string('mode', '', 'Options: download or process')
-    if 'start_year' not in _FLAGS:
-        flags.DEFINE_integer('start_year', 2024, 'start_year')
-    _define_api_key_flag()
-
-
-_define_api_key_flag()
 
 RETRYABLE_4XX_STATUS_CODES = frozenset({408, 429})
 
@@ -101,24 +93,6 @@ class QueryLimitExceededError(Exception):
 
 class QuickStatsClientError(RuntimeError):
     """Raised on non-retryable HTTP 4xx errors from the QuickStats API."""
-
-
-def _get_mode():
-    if _FLAGS.is_parsed() and 'mode' in _FLAGS:
-        return _FLAGS.mode
-    return ""
-
-
-def _get_start_year():
-    if _FLAGS.is_parsed() and 'start_year' in _FLAGS:
-        return _FLAGS.start_year
-    return 2024
-
-
-def _get_api_key_path():
-    if _FLAGS.is_parsed() and 'api_key' in _FLAGS:
-        return _FLAGS.api_key
-    return 'gs://unresolved_mcf/us_usda/ag_survey/api_key.json'
 
 
 def _sanitize_filename(name):
@@ -274,15 +248,16 @@ def _init_worker(cached_api_key):
 
 
 def _run_partition_task(partition_name, year, svs, input_dir, reuse_existing,
-                        mode):
+                        mode, api_key_path):
     """Fault-isolated pool worker so one failure never aborts a starmap chunk."""
     try:
         fetch_state_and_write(partition_name,
                               year,
                               svs,
                               input_dir,
-                              reuse_existing=reuse_existing,
-                              mode=mode)
+                              mode,
+                              api_key_path,
+                              reuse_existing=reuse_existing)
         return (partition_name, True, '', False)
     except (QuickStatsClientError, QueryLimitExceededError) as e:
         err_msg = _redact_secrets(e)
@@ -316,14 +291,14 @@ def _partition_failures(results):
 
 
 def _execute_partition_batch(partitions, year, svs, input_dir, reuse_existing,
-                             mode):
+                             mode, api_key_path):
     if not partitions:
         return []
     worker_count = min(POOL_SIZE, len(partitions))
     if worker_count <= 1:
         return [
-            _run_partition_task(p, year, svs, input_dir, reuse_existing, mode)
-            for p in partitions
+            _run_partition_task(p, year, svs, input_dir, reuse_existing, mode,
+                                api_key_path) for p in partitions
         ]
     with multiprocessing.Pool(worker_count,
                               initializer=_init_worker,
@@ -337,12 +312,19 @@ def _execute_partition_batch(partitions, year, svs, input_dir, reuse_existing,
                 repeat(input_dir),
                 repeat(reuse_existing),
                 repeat(mode),
+                repeat(api_key_path),
             ),
             chunksize=1,
         )
 
 
-def process_survey_data(year, svs, input_dir, out_dir, states=None, mode=None):
+def process_survey_data(year,
+                        svs,
+                        input_dir,
+                        out_dir,
+                        mode,
+                        api_key_path,
+                        states=None):
     """
     Processes survey data for the given year and saves the results.
 
@@ -351,8 +333,9 @@ def process_survey_data(year, svs, input_dir, out_dir, states=None, mode=None):
         svs: A list of survey variables to process.
         input_dir: The output directory to save the processed data.
         out_dir: Directory where aggregated yearly CSV files are written.
+        mode: 'download', 'process', or '' to do both.
+        api_key_path: Path of the file with the USDA API key.
         states: Optional pre-fetched list of state_alpha codes.
-        mode: Optional execution mode ('', 'download', or 'process').
 
     Returns:
         None
@@ -361,8 +344,6 @@ def process_survey_data(year, svs, input_dir, out_dir, states=None, mode=None):
     logging.info(f'Start, {year}, =, {start}')
     try:
         logging.info(f"start processing data for the year : {year}")
-        if mode is None:
-            mode = _get_mode()
 
         parts_dir = get_parts_dir(input_dir, year)
         if os.path.exists(parts_dir):
@@ -393,7 +374,7 @@ def process_survey_data(year, svs, input_dir, out_dir, states=None, mode=None):
                     partitions = list(states)
                 else:
                     logging.info('Getting state_alpha values')
-                    partitions = get_param_values('state_alpha')
+                    partitions = get_param_values('state_alpha', api_key_path)
 
             logging.info(f'# partitions =, {len(partitions)}')
 
@@ -403,7 +384,8 @@ def process_survey_data(year, svs, input_dir, out_dir, states=None, mode=None):
                                                    svs,
                                                    input_dir,
                                                    reuse_existing=False,
-                                                   mode=mode)
+                                                   mode=mode,
+                                                   api_key_path=api_key_path)
                 retryable_failed, permanent_failed = _partition_failures(
                     results)
 
@@ -421,7 +403,8 @@ def process_survey_data(year, svs, input_dir, out_dir, states=None, mode=None):
                         svs,
                         input_dir,
                         reuse_existing=True,
-                        mode=mode)
+                        mode=mode,
+                        api_key_path=api_key_path)
                     retryable_failed, permanent_failed = _partition_failures(
                         retry_results)
 
@@ -510,16 +493,18 @@ def fetch_state_and_write(state_alpha,
                           year,
                           svs,
                           input_dir,
-                          reuse_existing=False,
-                          mode=None):
+                          mode,
+                          api_key_path,
+                          reuse_existing=False):
     """Fetches county-level survey data for a state (with county fallback) and writes part CSV."""
     logging.info(f"Fetching data for state: {state_alpha} (year: {year})")
     out_file = f"{get_parts_dir(input_dir, year)}/{_sanitize_filename(state_alpha)}.csv"
     api_data = get_survey_state_data(year,
                                      state_alpha,
                                      input_dir,
-                                     reuse_existing=reuse_existing,
-                                     mode=mode)
+                                     mode,
+                                     api_key_path,
+                                     reuse_existing=reuse_existing)
     state_csv_rows = to_csv_rows(api_data, svs)
     if state_csv_rows:
         logging.info(
@@ -540,12 +525,11 @@ def fetch_state_and_write(state_alpha,
 def get_survey_state_data(year,
                           state_alpha,
                           input_dir,
-                          reuse_existing=False,
-                          mode=None):
+                          mode,
+                          api_key_path,
+                          reuse_existing=False):
     """Fetches county-level survey data for a given state and year, splitting by county if needed."""
     response_file = get_response_file_path(input_dir, year, state_alpha)
-    if mode is None:
-        mode = _get_mode()
 
     if mode == "process":
         if not os.path.exists(response_file):
@@ -568,7 +552,7 @@ def get_survey_state_data(year,
                 pass
 
         params = {
-            'key': get_usda_api_key(),
+            'key': get_usda_api_key(api_key_path),
             'source_desc': 'SURVEY',
             'agg_level_desc': 'COUNTY',
             'year': year,
@@ -599,6 +583,7 @@ def get_survey_state_data(year,
             return _fetch_state_by_counties(year,
                                             state_alpha,
                                             input_dir,
+                                            api_key_path,
                                             reuse_existing=reuse_existing)
         except QuickStatsClientError:
             raise
@@ -617,6 +602,7 @@ def get_survey_state_data(year,
 def _fetch_state_by_counties(year,
                              state_alpha,
                              input_dir,
+                             api_key_path,
                              reuse_existing=False):
     """Fallback when a single state's COUNTY survey rows exceed QuickStats' 50,000-row cap."""
     # QuickStats /api/get_param_values honors query filter parameters (verified
@@ -624,6 +610,7 @@ def _fetch_state_by_counties(year,
     # nationwide). Scoping by source_desc and year limits fallback requests to
     # counties that actually have SURVEY data in the target year.
     counties = get_param_values('county_name',
+                                api_key_path,
                                 source_desc='SURVEY',
                                 agg_level_desc='COUNTY',
                                 year=year,
@@ -651,7 +638,7 @@ def _fetch_state_by_counties(year,
                 pass
 
         params = {
-            'key': get_usda_api_key(),
+            'key': get_usda_api_key(api_key_path),
             'source_desc': 'SURVEY',
             'agg_level_desc': 'COUNTY',
             'year': year,
@@ -683,6 +670,7 @@ def _fetch_state_by_counties(year,
                     state_alpha,
                     county,
                     input_dir,
+                    api_key_path,
                     reuse_existing=reuse_existing)
                 combined_rows.extend(county_resp.get('data', []))
             except (QuickStatsClientError, QueryLimitExceededError):
@@ -707,9 +695,11 @@ def _fetch_county_by_commodities(year,
                                  state_alpha,
                                  county,
                                  input_dir,
+                                 api_key_path,
                                  reuse_existing=False):
     """Fallback when a single county's COUNTY survey rows exceed QuickStats' 50,000-row cap."""
     commodities = get_param_values('commodity_desc',
+                                   api_key_path,
                                    source_desc='SURVEY',
                                    agg_level_desc='COUNTY',
                                    year=year,
@@ -739,7 +729,7 @@ def _fetch_county_by_commodities(year,
                 pass
 
         params = {
-            'key': get_usda_api_key(),
+            'key': get_usda_api_key(api_key_path),
             'source_desc': 'SURVEY',
             'agg_level_desc': 'COUNTY',
             'year': year,
@@ -777,13 +767,15 @@ def _fetch_county_by_commodities(year,
     return {'data': combined_rows}
 
 
-def get_survey_county_data(year, county, input_dir):
+def get_survey_county_data(year, county, input_dir, mode, api_key_path):
     """
     Fetches survey data for a given county and year.
     Args:
         year: The year of the survey data.
         county: The name of the county.
         input_dir: The output directory to save the response file.
+        mode: 'download', 'process', or '' to do both.
+        api_key_path: Path of the file with the USDA API key.
     Returns:
         The downloaded survey data.
     Raises:
@@ -793,7 +785,7 @@ def get_survey_county_data(year, county, input_dir):
     logging.info(f"Fetching survey data for county: {county} and year: {year}")
 
     response_file = get_response_file_path(input_dir, year, county)
-    if _get_mode() == "process":
+    if mode == "process":
         try:
             if os.path.exists(response_file):
                 logging.info(f"Reading response from file: {response_file}")
@@ -810,10 +802,10 @@ def get_survey_county_data(year, county, input_dir):
             )
             return {'data': []}
 
-    if _get_mode() == "" or _get_mode() == "download":
+    if mode == "" or mode == "download":
 
         params = {
-            'key': get_usda_api_key(),
+            'key': get_usda_api_key(api_key_path),
             'source_desc': "SURVEY",
             'year': year,
             'county_name': county
@@ -1000,12 +992,13 @@ def _fetch_param_values_json(params):
         raise requests.exceptions.RequestException(redacted_err) from None
 
 
-def get_param_values(param, **extra_filters):
+def get_param_values(param, api_key_path, **extra_filters):
     """
     Retrieves possible values for a given parameter from the API.
 
     Args:
         param: The name of the parameter to retrieve values for.
+        api_key_path: Path of the file with the USDA API key.
         **extra_filters: Optional QuickStats filter parameters (e.g. state_alpha).
 
     Returns:
@@ -1015,7 +1008,7 @@ def get_param_values(param, **extra_filters):
         RuntimeError: If the API request fails, returns invalid JSON, or returns
             no values for an unscoped parameter lookup.
     """
-    params = {'key': get_usda_api_key(), 'param': param}
+    params = {'key': get_usda_api_key(api_key_path), 'param': param}
     params.update(extra_filters)
     try:
         response = _fetch_param_values_json(params)
@@ -1120,53 +1113,52 @@ def eprint(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
 
 
-def get_multiple_years():
+def get_multiple_years(start_year, mode, api_key_path):
     start = datetime.datetime.now()
     logging.info(f'Start, {start}')
     svs = load_svs()
-    start_year = _get_start_year()
     input_dir = os.path.join(_SCRIPT_PATH, 'input')
     out_dir = os.path.join(_SCRIPT_PATH, 'output')
     states = None
-    mode = _get_mode()
     if mode != 'process':
         logging.info('Getting state_alpha values once for all years')
-        states = get_param_values('state_alpha')
+        states = get_param_values('state_alpha', api_key_path)
     for year in range(start_year, datetime.datetime.now().year + 1):
         process_survey_data(year,
                             svs,
                             input_dir,
                             out_dir,
-                            states=states,
-                            mode=mode)
+                            mode,
+                            api_key_path,
+                            states=states)
     end = datetime.datetime.now()
     logging.info(f'End, {end}')
     logging.info(f'Duration, {str(end - start)}')
 
 
-def load_usda_api_key():
+def load_usda_api_key(mode, api_key_path):
     """
     Sets the API key to be used.
     Since we are reading from a config file, this function simply
     ensures the key is available.
     """
     global _CACHED_API_KEY
-    if _get_mode() == "process":
+    if mode == "process":
         _CACHED_API_KEY = "mock-key-for-process-mode"
         return _CACHED_API_KEY
-    api_key = get_usda_api_key()
+    api_key = get_usda_api_key(api_key_path)
     if not api_key:
         raise ValueError("USDA API key not found in bucket path.")
     return api_key
 
 
-def get_usda_api_key():
+def get_usda_api_key(api_key_path):
     """Reads the USDA API key from the bucket path and caches it in memory."""
     global _CACHED_API_KEY
     if _CACHED_API_KEY:
         return _CACHED_API_KEY
     # This function now correctly returns the key from the config module.
-    file_config = file_util.file_load_py_dict(_get_api_key_path())
+    file_config = file_util.file_load_py_dict(api_key_path)
     api_key = file_config.get('api_key')
     if api_key:
         _CACHED_API_KEY = api_key
@@ -1174,9 +1166,9 @@ def get_usda_api_key():
 
 
 def main(_):
-    load_usda_api_key()
+    load_usda_api_key(_FLAGS.mode, _FLAGS.api_key)
     logging.info('USDA API key successfully loaded.')
-    get_multiple_years()
+    get_multiple_years(_FLAGS.start_year, _FLAGS.mode, _FLAGS.api_key)
 
 
 if __name__ == '__main__':
