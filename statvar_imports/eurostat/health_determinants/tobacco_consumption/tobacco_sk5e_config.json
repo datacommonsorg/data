@@ -1,0 +1,17 @@
+{
+  "statvar_diff_config": {
+    "ignore_property": [
+      "constraintProperties",
+      "memberOf",
+      "member",
+      "provenance",
+      "relevantVariable",
+      "name",
+      "nameWithLanguage",
+      "description",
+      "descriptionUrl",
+      "definition"
+    ],
+    "output_nodes_with_additions": false
+  }
+}

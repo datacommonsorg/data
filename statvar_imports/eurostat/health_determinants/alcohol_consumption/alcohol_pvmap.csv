@@ -1,0 +1,11 @@
+#Key,Property1,Value1
+frequenc:DAY,activityFrequency,Daily
+frequenc:LT1M,activityFrequency,LessThanOnceAMonth
+frequenc:MTH,activityFrequency,EveryMonth
+frequenc:NM12,activityFrequency,NotInTheLast12Months
+frequenc:NVR,activityFrequency,Never
+frequenc:NBINGE,activityFrequency,Never
+frequenc:NVR_NM12,activityFrequency,Never__NotInTheLast12Months
+frequenc:WEEK,activityFrequency,EveryWeek
+frequenc:GE1W,activityFrequency,AtLeastOnceAWeek
+frequenc:NVR_OCC,activityFrequency,Never__Occasional

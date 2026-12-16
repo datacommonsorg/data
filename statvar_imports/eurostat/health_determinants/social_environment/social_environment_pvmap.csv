@@ -1,0 +1,8 @@
+#Key,Property1,Value1,Property2,Value2
+lev_perc:STR,socialSupportLevel,ReceivingStrongSocialSupport,,
+lev_perc:INT,socialSupportLevel,ReceivingIntermediateSocialSupport,,
+lev_perc:POOR,socialSupportLevel,ReceivingPoorSocialSupport,,
+assist:PROV,socialSupportType,ProvidingInformalCareOrAssistance,,
+assist:PROV_R,socialSupportType,ProvidingInformalCareOrAssistance,socialSupportBeneficiaryType,Relatives
+assist:PROV_NR,socialSupportType,ProvidingInformalCareOrAssistance,socialSupportBeneficiaryType,NonRelatives
+assist:NPROV,socialSupportType,NotProvidingInformalCareOrAssistance,,

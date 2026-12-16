@@ -1,0 +1,15 @@
+#Key,Property1,Value1
+frequenc:DAY,activityFrequency,Daily
+frequenc:NVR,activityFrequency,Never
+frequenc:NVR_OCC,activityFrequency,NeverOrOccasionally
+frequenc:GE1D,activityFrequency,AtLeastOnceADay
+frequenc:GE2D,activityFrequency,AtLeastTwiceADay
+frequenc:1-3W,activityFrequency,From1To3TimesAWeek
+frequenc:4-6W,activityFrequency,From4To6TimesAWeek
+frequenc:1D,activityFrequency,OnceADay
+frequenc:LT1W,activityFrequency,LessThanOnceAWeek
+coicop:CP0116,healthBehavior,ConsumptionOfFruits
+coicop:CP0117,healthBehavior,ConsumptionOfVegetables
+n_portion:0,consumptionQuantity,[0 Portion]
+n_portion:1-4,consumptionQuantity,[1 4 Portion]
+n_portion:GE5,consumptionQuantity,[5 - Portion]

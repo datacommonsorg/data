@@ -1,0 +1,5 @@
+#ConfigKey,ConfigValue
+header_rows,1
+default_svobs_pvs,"typeOf=dcs:StatVarObservation,observationDate=,observationAbout=,value=,observationPeriod=,measurementMethod=EurostatRegionalStatistics,unit=Percent,scalingFactor=100,variableMeasured=,measurementResult=,#Aggregate="
+output_columns,"observationDate,observationAbout,variableMeasured,value,measurementMethod,unit,scalingFactor,#input"
+spell_allow_words,"normalweight,limitationindicator"

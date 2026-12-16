@@ -1,0 +1,9 @@
+Node: E:eurostat_population_physicalactivity_pe1->E0
+observationDate: C:eurostat_population_physicalactivity_pe1->observationDate
+observationAbout: C:eurostat_population_physicalactivity_pe1->observationAbout
+variableMeasured: C:eurostat_population_physicalactivity_pe1->variableMeasured
+value: C:eurostat_population_physicalactivity_pe1->value
+measurementMethod: C:eurostat_population_physicalactivity_pe1->measurementMethod
+unit: C:eurostat_population_physicalactivity_pe1->unit
+scalingFactor: C:eurostat_population_physicalactivity_pe1->scalingFactor
+typeOf: dcs:StatVarObservation

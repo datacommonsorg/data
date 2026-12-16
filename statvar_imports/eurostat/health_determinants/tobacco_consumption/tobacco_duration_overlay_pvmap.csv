@@ -1,0 +1,2 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3
+DEFAULT_PV,healthBehavior,TobaccoSmoking,activityFrequency,Daily,measurementDenominator,"-healthBehavior,-activityFrequency,-activityDuration"

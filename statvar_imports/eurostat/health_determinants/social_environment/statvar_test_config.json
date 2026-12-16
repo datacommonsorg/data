@@ -1,0 +1,68 @@
+[
+    {
+        "test_name": "EuroStatHealth_SocialEnvironment_ss1",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_ss1e.csv,test_data/hlth_ehis_ss1b.csv,test_data/hlth_ehis_ss1d.csv,test_data/hlth_ehis_ss1u.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,social_environment_pvmap.csv,se_support_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "social_environment_statvar_remap.csv",
+            "output_path": "output/eurostat_population_social_environment"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "ss1_observations",
+                "output_file": "output/eurostat_population_social_environment.csv",
+                "expected_output_file": "test_data/eurostat_population_social_environment_output.csv"
+            },
+            {
+                "output_name": "ss1_tmcf",
+                "output_file": "output/eurostat_population_social_environment.tmcf",
+                "expected_output_file": "test_data/eurostat_population_social_environment_output.tmcf"
+            }
+        ]
+    },
+    {
+        "test_name": "EuroStatHealth_SocialEnvironment_ss1c",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_ss1c.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,social_environment_pvmap.csv,se_support_ss1c_overlay_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "social_environment_statvar_remap.csv",
+            "output_path": "output/eurostat_population_social_environment_ss1c"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "ss1c_observations",
+                "output_file": "output/eurostat_population_social_environment_ss1c.csv",
+                "expected_output_file": "test_data/eurostat_population_social_environment_ss1c_output.csv"
+            },
+            {
+                "output_name": "ss1c_tmcf",
+                "output_file": "output/eurostat_population_social_environment_ss1c.tmcf",
+                "expected_output_file": "test_data/eurostat_population_social_environment_ss1c_output.tmcf"
+            }
+        ]
+    },
+    {
+        "test_name": "EuroStatHealth_SocialEnvironment_ic1",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_ic1e.csv,test_data/hlth_ehis_ic1u.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,social_environment_pvmap.csv,se_care_overlay_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "social_environment_statvar_remap.csv",
+            "output_path": "output/eurostat_population_social_environment_ic1"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "ic1_observations",
+                "output_file": "output/eurostat_population_social_environment_ic1.csv",
+                "expected_output_file": "test_data/eurostat_population_social_environment_ic1_output.csv"
+            },
+            {
+                "output_name": "ic1_tmcf",
+                "output_file": "output/eurostat_population_social_environment_ic1.tmcf",
+                "expected_output_file": "test_data/eurostat_population_social_environment_ic1_output.tmcf"
+            }
+        ]
+    }
+]

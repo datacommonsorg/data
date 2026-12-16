@@ -1,0 +1,9 @@
+Node: E:eurostat_population_social_environment->E0
+observationDate: C:eurostat_population_social_environment->observationDate
+observationAbout: C:eurostat_population_social_environment->observationAbout
+variableMeasured: C:eurostat_population_social_environment->variableMeasured
+value: C:eurostat_population_social_environment->value
+measurementMethod: C:eurostat_population_social_environment->measurementMethod
+unit: C:eurostat_population_social_environment->unit
+scalingFactor: C:eurostat_population_social_environment->scalingFactor
+typeOf: dcs:StatVarObservation
