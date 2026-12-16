@@ -22,13 +22,19 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
+
+import frozendict
+import requests
 
 module_dir_ = os.path.dirname(__file__)
 
 sys.path.append(module_dir_)
 
+import air_quality_aggregate
 from air_quality_aggregate import create_csv
+from air_quality_aggregate import download_url
 from air_quality_aggregate import process
 from air_quality_aggregate import write_csv
 
@@ -109,7 +115,7 @@ class TestCriteriaGasesTest(unittest.TestCase):
                     zipf.writestr(f"{prefix}.csv", csv_bytes)
 
             # Run the process method
-            process(tmp_input_dir, 2020, 2021, tmp_output_dir)
+            process(tmp_input_dir, 2020, 2020, tmp_output_dir)
 
             # Check if the output files were created
             expected_csv_path = os.path.join(MODULE_DIR, tmp_output_dir,
@@ -126,6 +132,132 @@ class TestCriteriaGasesTest(unittest.TestCase):
                 self.assertIn("dcid:geoId/06075", lines[1])
                 self.assertIn("dcs:Ozone", lines[1])
                 self.assertIn("dcid:epa/060750001", lines[1])
+
+    def _create_year_zips(self, input_dir, year):
+        row = {
+            'Date': f'{year}-01-01',
+            'State Code': '06',
+            'County Code': '075',
+            'AQI': '45',
+            'Defining Parameter': 'Ozone',
+            'Defining Site': '06-075-0001'
+        }
+        csv_content = io.StringIO()
+        writer = csv.DictWriter(csv_content, fieldnames=row.keys())
+        writer.writeheader()
+        writer.writerow(row)
+        csv_bytes = csv_content.getvalue().encode('utf-8')
+
+        for prefix in [
+                f'daily_aqi_by_county_{year}', f'daily_aqi_by_cbsa_{year}'
+        ]:
+            zip_path = os.path.join(input_dir, f'{prefix}.zip')
+            with zipfile.ZipFile(zip_path, 'w') as zipf:
+                zipf.writestr(f'{prefix}.csv', csv_bytes)
+
+    def test_process_inclusive_multiple_years(self):
+        with tempfile.TemporaryDirectory(
+        ) as tmp_input_dir, tempfile.TemporaryDirectory() as tmp_output_dir:
+            self._create_year_zips(tmp_input_dir, 2020)
+            self._create_year_zips(tmp_input_dir, 2021)
+
+            process(tmp_input_dir, 2020, 2021, tmp_output_dir)
+
+            expected_csv_path = os.path.join(tmp_output_dir, 'EPA_AQI.csv')
+            with open(expected_csv_path, 'r') as f:
+                content = f.read()
+            self.assertIn('2020-01-01', content)
+            self.assertIn('2021-01-01', content)
+
+    def test_process_skips_missing_end_year(self):
+        with tempfile.TemporaryDirectory(
+        ) as tmp_input_dir, tempfile.TemporaryDirectory() as tmp_output_dir:
+            self._create_year_zips(tmp_input_dir, 2020)
+
+            process(tmp_input_dir, 2020, 2021, tmp_output_dir)
+
+            expected_csv_path = os.path.join(tmp_output_dir, 'EPA_AQI.csv')
+            with open(expected_csv_path, 'r') as f:
+                content = f.read()
+            self.assertIn('2020-01-01', content)
+            self.assertNotIn('2021-01-01', content)
+
+    @mock.patch.object(air_quality_aggregate.logging,
+                       'fatal',
+                       side_effect=SystemExit(1))
+    def test_process_fails_on_missing_historical_year(self, mock_fatal):
+        with tempfile.TemporaryDirectory(
+        ) as tmp_input_dir, tempfile.TemporaryDirectory() as tmp_output_dir:
+            self._create_year_zips(tmp_input_dir, 2021)
+
+            with self.assertRaises(SystemExit):
+                process(tmp_input_dir, 2020, 2021, tmp_output_dir)
+            mock_fatal.assert_called_once()
+
+    @mock.patch.object(air_quality_aggregate, 'retry_method')
+    def test_download_url_inclusive_downloads_end_year(self, mock_retry):
+        ok_resp = mock.MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.content = b'zipbytes'
+        mock_retry.return_value = ok_resp
+
+        csv_urls = frozendict.frozendict({'daily_aqi': 'https://example.com/'})
+        with tempfile.TemporaryDirectory() as tmp_input_dir:
+            download_url(tmp_input_dir, 2025, 2026, csv_urls)
+
+            for year in (2025, 2026):
+                for prefix in ('daily_aqi_by_county', 'daily_aqi_by_cbsa'):
+                    self.assertTrue(
+                        os.path.isfile(
+                            os.path.join(tmp_input_dir,
+                                         f'{prefix}_{year}.zip')))
+
+    @mock.patch.object(air_quality_aggregate, 'retry_method')
+    def test_download_url_skips_404_for_end_year(self, mock_retry):
+
+        def fake_get(url):
+            resp = mock.MagicMock()
+            if '2026' in url:
+                resp.status_code = 404
+                resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
+                    '404 Not Found')
+            else:
+                resp.status_code = 200
+                resp.content = b'zipbytes'
+            return resp
+
+        mock_retry.side_effect = fake_get
+        csv_urls = frozendict.frozendict({'daily_aqi': 'https://example.com/'})
+        with tempfile.TemporaryDirectory() as tmp_input_dir:
+            download_url(tmp_input_dir, 2025, 2026, csv_urls)
+
+            self.assertTrue(
+                os.path.isfile(
+                    os.path.join(tmp_input_dir,
+                                 'daily_aqi_by_county_2025.zip')))
+            self.assertTrue(
+                os.path.isfile(
+                    os.path.join(tmp_input_dir, 'daily_aqi_by_cbsa_2025.zip')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(tmp_input_dir,
+                                 'daily_aqi_by_county_2026.zip')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(tmp_input_dir, 'daily_aqi_by_cbsa_2026.zip')))
+
+    @mock.patch.object(air_quality_aggregate, 'retry_method')
+    def test_download_url_fails_on_404_for_historical_year(self, mock_retry):
+        not_found_resp = mock.MagicMock()
+        not_found_resp.status_code = 404
+        not_found_resp.raise_for_status.side_effect = (
+            requests.exceptions.HTTPError('404 Not Found'))
+        mock_retry.return_value = not_found_resp
+
+        csv_urls = frozendict.frozendict({'daily_aqi': 'https://example.com/'})
+        with tempfile.TemporaryDirectory() as tmp_input_dir:
+            with self.assertRaises(requests.exceptions.HTTPError):
+                download_url(tmp_input_dir, 2025, 2026, csv_urls)
 
 
 if __name__ == '__main__':
