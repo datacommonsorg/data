@@ -160,57 +160,55 @@ class PlaceResolver:
 
     @staticmethod
     def _read_cache_file(cache_file: str) -> dict[str, list[str]]:
-        """Loads cached lat/lng -> DCIDs mappings from local or GCS file."""
+        """Loads cached lat/lng -> DCIDs mappings from local or GCS file.
+
+        Returns an empty dict only when `cache_file` is confirmed absent.
+        Transient I/O or GCS read errors propagate so callers never mistake a
+        failed read for an empty cache and overwrite existing entries.
+        """
         entries: dict[str, list[str]] = {}
-        try:
-            if not file_util.file_get_matching(cache_file):
-                logging.warning("Cache file %s not found; starting empty.",
-                                cache_file)
-                return entries
-            with file_util.FileIO(cache_file, "r", encoding="utf-8") as cf:
-                for line in cf:
-                    parts = line.strip().split(",")
-                    if len(parts) < 2:
-                        continue
-                    latlng = f"{parts[0]},{parts[1]}"
-                    entries[latlng] = [p for p in parts[2:] if p]
-            logging.info("Loaded %d entries from place cache %s", len(entries),
-                         cache_file)
-        except Exception as exc:  # pylint: disable=broad-except
-            logging.warning("Failed to load place cache %s: %s", cache_file,
-                            exc)
+        if not file_util.file_get_matching(cache_file):
+            logging.warning("Cache file %s not found; starting empty.",
+                            cache_file)
+            return entries
+        with file_util.FileIO(cache_file, "r", encoding="utf-8") as cf:
+            for line in cf:
+                parts = line.strip().split(",")
+                if len(parts) < 2:
+                    continue
+                latlng = f"{parts[0]},{parts[1]}"
+                entries[latlng] = [p for p in parts[2:] if p]
+        logging.info("Loaded %d entries from place cache %s", len(entries),
+                     cache_file)
         return entries
 
     def save_cache(self) -> None:
-        """Merges and writes newly resolved entries back to local or GCS cache."""
+        """Merges and writes newly resolved entries back to local or GCS cache.
+
+        Propagates both read errors (before opening the destination for write,
+        preventing accidental truncation of the shared cache) and write errors.
+        """
         with self._lock:
             if not self._dirty_entries or not self._cache_file:
                 return
             dirty_copy = dict(self._dirty_entries)
 
-        merged: dict[str, list[str]] = {}
-        if file_util.file_get_matching(self._cache_file):
-            merged.update(self._read_cache_file(self._cache_file))
+        merged: dict[str, list[str]] = self._read_cache_file(self._cache_file)
         with self._lock:
             merged.update(self._latlng2place)
             merged.update(dirty_copy)
 
-        try:
-            with file_util.FileIO(self._cache_file, "w",
-                                  encoding="utf-8") as cf:
-                for latlng, dcids in merged.items():
-                    if dcids:
-                        cf.write(f"{latlng},{','.join(dcids)}\n")
-                    else:
-                        cf.write(f"{latlng}\n")
-            with self._lock:
-                self._latlng2place = merged
-                self._dirty_entries.clear()
-            logging.info("Saved %d entries to place cache %s", len(merged),
-                         self._cache_file)
-        except Exception as exc:  # pylint: disable=broad-except
-            logging.warning("Failed to save place cache %s: %s",
-                            self._cache_file, exc)
+        with file_util.FileIO(self._cache_file, "w", encoding="utf-8") as cf:
+            for latlng, dcids in merged.items():
+                if dcids:
+                    cf.write(f"{latlng},{','.join(dcids)}\n")
+                else:
+                    cf.write(f"{latlng}\n")
+        with self._lock:
+            self._latlng2place = merged
+            self._dirty_entries.clear()
+        logging.info("Saved %d entries to place cache %s", len(merged),
+                     self._cache_file)
 
     def _resolve_batch_via_dc_api(
             self, batch: list[tuple[float, float]]) -> dict[str, list[str]]:
@@ -218,24 +216,22 @@ class PlaceResolver:
         payload = [{"latitude": lat, "longitude": lng} for lat, lng in batch]
         resp = dc_api_wrapper.dc_api_resolve_latlng(payload,
                                                     return_v1_response=True)
+        if not isinstance(resp, dict) or not isinstance(
+                resp.get("placeCoordinates"), list):
+            raise RuntimeError(
+                "DC coordinate resolution returned an empty or malformed "
+                f"response for batch of {len(batch)} coords: {resp!r}")
         resolved: dict[str, list[str]] = {
             f"{lat},{lng}": [] for lat, lng in batch
         }
-        if not resp:
-            return resolved
-        if "placeCoordinates" in resp:
-            for entity in resp.get("placeCoordinates", []):
-                lat = entity.get("latitude")
-                lng = entity.get("longitude")
-                if lat is None or lng is None:
-                    continue
-                latlng = f"{float(lat)},{float(lng)}"
-                if latlng in resolved:
-                    resolved[latlng] = _extract_allowed_dcids(entity)
-        else:
-            for lat, lng in batch:
-                entity = resp.get(f"{lat}{lng}", {})
-                resolved[f"{lat},{lng}"] = _extract_allowed_dcids(entity)
+        for entity in resp["placeCoordinates"]:
+            lat = entity.get("latitude")
+            lng = entity.get("longitude")
+            if lat is None or lng is None:
+                continue
+            latlng = f"{float(lat)},{float(lng)}"
+            if latlng in resolved:
+                resolved[latlng] = _extract_allowed_dcids(entity)
         return resolved
 
     def prefetch(self, coords: Iterable[tuple[float, float]]) -> None:
@@ -257,13 +253,13 @@ class PlaceResolver:
             batch = uncached[start:start + _RESOLVE_BATCH_SIZE]
             try:
                 batch_results = self._resolve_batch_via_dc_api(batch)
-            except Exception as exc:  # pylint: disable=broad-except
+            except Exception as exc:
                 logging.error(
                     "DC coordinate resolution failed for batch of %d coords: %s",
                     len(batch),
                     exc,
                 )
-                continue
+                raise
             with self._lock:
                 for latlng, dcids in batch_results.items():
                     self._latlng2place[latlng] = dcids

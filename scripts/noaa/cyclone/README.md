@@ -19,7 +19,7 @@ This directory contains the import pipelines for the NOAA National Centers for E
 
 - Install `requirements.txt` (`geopandas`).
 - Reverse geocoding reads `gs://unresolved_mcf/cyclone/ibtracs_latlon2place_cache_new.csv` by default (`--*_cache_only=true` runs offline without DC API calls; `CycloneNOAA_Stats` runs with `--stats_update_cache=false` in `manifest.json`).
-- Validation rules are defined in `validation_config_entities.json` (`CycloneNOAA_Entities`, `CycloneNOAA_Paths`) and `validation_config_stats.json` (`CycloneNOAA_Stats`).
+- Validation rules are defined in `validation_config_entities.json` (`CycloneNOAA_Entities`), `validation_config_paths.json` (`CycloneNOAA_Paths`), and `validation_config_stats.json` (`CycloneNOAA_Stats`), merged with the global default validation rules (`tools/import_validation/validation_config.json`, including `DELETED_RECORDS_PERCENT` at `0.1%`).
 
 ## Running Tests and Lint
 
@@ -34,10 +34,10 @@ Run from `scripts/noaa/cyclone/` (matching executor `cwd` and default paths):
 
 ```bash
 # 0. Download source files via util/download_util_script.py
-python3 ../../util/download_util_script.py \
+python3 ../../../util/download_util_script.py \
   --download_url=https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv \
   --output_folder=gcs_output/source_files
-python3 ../../util/download_util_script.py \
+python3 ../../../util/download_util_script.py \
   --download_url=https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.ALL.list.v04r01.lines.zip \
   --output_folder=gcs_output/source_files/ibtracs_all_v04r01_lines \
   --unzip=True
@@ -92,6 +92,11 @@ Inspect each run's `input0/validation/differ_summary.json` and `validation_outpu
 1. **Download failures (`download_util_script.py`)**: Verify NOAA NCEI v04r01 CSV/shapefile zip availability (`provenance_url` in `manifest.json`) and re-run once transient HTTP errors clear.
 2. **Coordinate resolution / cache errors**: Check `gs://unresolved_mcf/cyclone/ibtracs_latlon2place_cache_new.csv` access and DC API quota/connectivity; run locally with `--entity_cache_only=true` / `--stats_cache_only=true` to isolate cache vs. API issues.
 3. **`genmcf` heap OOM (`CycloneNOAA_Stats`)**: The ~3.2M-node `ibtracs_stats.mcf` (~1 GiB) exceeds 24 GiB JVM heap (`-XX:MaxRAMPercentage=75.0` on 32 GiB VMs); keep `CycloneNOAA_Stats` `resource_limits.memory >= 128` (`n2-highmem-16`).
-4. **Validation failures**:
-   - `check_deleted_entity_count` (`DELETED_ENTITY_COUNT > 1000`): Verify NOAA did not truncate historical storms in `ibtracs.ALL.list.v04r01.csv`.
+4. **Validation failures & manual carry-forward / approval**:
+   - `check_deleted_entity_count` (`DELETED_ENTITY_COUNT > 0`) on `CycloneNOAA_Entities` or `CycloneNOAA_Paths`, or `check_deleted_records_percent` (`DELETED_RECORDS_PERCENT > 0.1%`) on `CycloneNOAA_Stats`:
+     1. Inspect `input0/validation/differ_summary.json`, `differ_summary.csv`, and `nodes-deleted.mcf` against the downloaded `source_files/ibtracs.ALL.list.v04r01.csv` (and shapefile for `Paths`).
+     2. Confirm whether deletions are genuine upstream IBTrACS best-track reanalysis (e.g., provisional-to-main track promotions, genesis `SID` re-indexing, or spur removal) rather than a truncated download, mapping bug, or cache/API regression.
+     3. **If caused by a regression or transient upstream truncation**: do not promote the run; fix the issue or wait for the next NOAA release and re-trigger the batch job.
+     4. **If confirmed as legitimate upstream reanalysis (or a one-time catch-up refresh)**: keep the permanent thresholds strict (`threshold: 0` for `DELETED_ENTITY_COUNT`, default `0.1%` for `DELETED_RECORDS_PERCENT`). If any dropped entities must be retained instead of deleted, carry them forward manually into the candidate MCF from the prior version's `input0/genmcf/*.mcf` before promoting. Otherwise, record the source-file verification in the tracking issue, manually approve the validated version (re-run validation with `ignore_validation_status: true` in `import_config` for that single version, or advance `latest_version.txt` after sign-off), and resume normal scheduled runs.
+   - `check_golden_cyclone_entities` / `check_golden_cyclone_paths` (`GOLDENS_CHECK`): Verify that the sample historical storms in `golden_data/golden_entities.mcf` and `golden_data/golden_paths.mcf` were not dropped or renamed; update the golden fixture only after confirming an upstream IBTrACS correction or schema change.
    - `check_active_statvars_freshness` / `check_numeric_statvars_non_negative`: Check `summary_report.csv` for upstream missing/corrupt wind, pressure, or date columns.

@@ -3,10 +3,19 @@
   "rules": [
     {
       "rule_id": "check_deleted_entity_count",
-      "description": "Allow upstream NOAA IBTrACS genesis SID re-indexing on best-track reanalysis while blocking unexpected mass entity or path deletions.",
+      "description": "Ensure no CycloneEvent entity nodes are silently deleted across refreshes.",
       "validator": "DELETED_ENTITY_COUNT",
       "params": {
-        "threshold": 1000
+        "threshold": 0
+      }
+    },
+    {
+      "rule_id": "check_golden_cyclone_entities",
+      "description": "Verify sample historical CycloneEvent entity nodes and core metadata remain present in gcs_output/output/ibtracs_entity.mcf.",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_entities.mcf",
+        "input_files": "../../../../gcs_output/output/ibtracs_entity.mcf"
       }
     }
   ]

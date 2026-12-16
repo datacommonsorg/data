@@ -2,22 +2,6 @@
   "schema_version": "1.0",
   "rules": [
     {
-      "rule_id": "check_deleted_records_percent",
-      "description": "Allow provisional-to-main IBTrACS reanalysis updates while blocking unexpected mass observation deletions.",
-      "validator": "DELETED_RECORDS_PERCENT",
-      "params": {
-        "threshold": 5.0
-      }
-    },
-    {
-      "rule_id": "check_deleted_entity_count",
-      "description": "Allow coordinate GeoCoordinates node churn when provisional storm tracks are reanalyzed while blocking mass entity deletions.",
-      "validator": "DELETED_ENTITY_COUNT",
-      "params": {
-        "threshold": 5000
-      }
-    },
-    {
       "rule_id": "check_active_statvars_freshness",
       "description": "Active NOAA IBTrACS StatVars must stay within one year of the current year.",
       "validator": "SQL_VALIDATOR",

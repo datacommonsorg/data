@@ -18,7 +18,8 @@
             ],
             "validation_config_file": "validation_config_entities.json",
             "source_files": [
-                "gcs_output/source_files/ibtracs.ALL.list.v04r01.csv"
+                "gcs_output/source_files/ibtracs.ALL.list.v04r01.csv",
+                "golden_data/golden_entities.mcf"
             ],
             "cron_schedule": "0 5 * * 1,5",
             "resource_limits": {
@@ -71,9 +72,10 @@
                     "cleaned_csv": "gcs_output/output/cyclone_path.csv"
                 }
             ],
-            "validation_config_file": "validation_config_entities.json",
+            "validation_config_file": "validation_config_paths.json",
             "source_files": [
-                "gcs_output/source_files/ibtracs_all_v04r01_lines/*"
+                "gcs_output/source_files/ibtracs_all_v04r01_lines/*",
+                "golden_data/golden_paths.mcf"
             ],
             "cron_schedule": "0 7 * * 1,5",
             "resource_limits": {
