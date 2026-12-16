@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "national_prison_stats.tmcf",
-                    "cleaned_csv": "national_prison_stats.csv"
+                    "cleaned_csv": "national_prison_stats.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 3 * * 0",

@@ -243,6 +243,7 @@ class DownloadAndProcessTest(unittest.TestCase):
             [{
                 'template_mcf': 'era5_monthly.tmcf',
                 'cleaned_csv': 'input_files/*.celsius.csv',
+                'node_mcf': 'provenance.mcf',
             }],
         )
 

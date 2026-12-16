@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Finland_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsFinland
+isPartOf: dcid:dc/d/StatisticsFinland_FinlandCensus
+url: "https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/"
+sourceDataUrl: "https://pxdata.stat.fi/PXWeb/api/v1/en/StatFin/vaerak/11ra.px"
+descriptionUrl: "https://stat.fi/en/statistics/vaerak"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/finland/input_files/"
+description: "Key figures on population structure, demographic indicators, age, sex, and citizenship across Finland from Statistics Finland."
+citation: "Statistics Finland, Population structure (vaerak), https://stat.fi/en/statistics/vaerak"
+license: "https://stat.fi/en/about-us/get-to-know-statistics-finland/legislation/terms-of-use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/finland_census"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 6 * * 6"
+sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:NoEntityResolution

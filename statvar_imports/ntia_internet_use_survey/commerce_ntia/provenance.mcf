@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Commerce_NTIA
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCommerceDataHub
+isPartOf: dcid:dc/d/UsCommerceDataHub_NtiaInternetUseSurvey
+url: "https://www.ntia.gov/data/digital-nation-data-explorer"
+sourceDataUrl: "https://www.ntia.gov/sites/default/files/data_central_downloads/datasets/ntia-analyze-table.csv"
+descriptionUrl: "https://www.ntia.gov/data/digital-nation-data-explorer"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_ntia/latest/input_files/"
+description: "NTIA Internet Use Survey datasets. Tracks broadband Internet access, adoption, and usage patterns across the United States. Derived from the Current Population Survey (CPS) Computer and Internet Use Supplement."
+citation: "National Telecommunications and Information Administration (NTIA). NTIA Internet Use Survey."
+license: "https://www.ntia.gov/page/web-policies"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ntia_internet_use_survey/commerce_ntia"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 5"
+sourceReleaseFrequency: "P2Y"

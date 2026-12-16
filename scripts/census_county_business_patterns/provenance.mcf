@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CensusCountyBusinessPatterns
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_CountyBusinessPatterns
+url: "https://www.census.gov/programs-surveys/cbp.html"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/cbp/datasets/2016/cbp16co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2016/cbp16msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2016/zbp16totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2016/zbp16detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2017/cbp17co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2017/cbp17msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2017/zbp17totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2017/zbp17detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2018/cbp18co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2018/cbp18msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2018/zbp18totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2018/zbp18detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2019/cbp19co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2019/cbp19msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2019/zbp19totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2019/zbp19detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2020/cbp20co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2020/cbp20msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2020/zbp20totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2020/zbp20detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2021/cbp21co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2021/cbp21msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2021/zbp21totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2021/zbp21detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2022/zbp22totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2022/zbp22detail.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23msa.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2023/zbp23totals.zip","https://www2.census.gov/programs-surveys/cbp/datasets/2023/zbp23detail.zip"
+descriptionUrl: "https://www.census.gov/programs-surveys/cbp/guidance.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/CensusCountyBusinessPatterns/input_files/"
+description: "County Business Patterns (CBP) and ZIP Code Business Patterns (ZBP) are annual series providing subnational economic data for establishments with paid employees by industry (NAICS) and employment size class. Data includes number of establishments, employment during the pay period including March 12, first-quarter payroll, and annual payroll for the nation, states, counties, MSAs, and ZIP codes."
+citation: "U.S. Census Bureau, County Business Patterns (CBP) and ZIP Code Business Patterns (ZBP) Annual Datasets, U.S. Department of Commerce."
+license: "https://www.census.gov/topics/research/research-transparency-public-access/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/census_county_business_patterns"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 0 * * 0"
+sourceReleaseFrequency: "P1Y"

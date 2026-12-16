@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/canada_annual_population_age_gender_output.tmcf",
-                    "cleaned_csv": "output/canada_annual_population_age_gender_output.csv"
+                    "cleaned_csv": "output/canada_annual_population_age_gender_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

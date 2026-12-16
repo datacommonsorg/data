@@ -1,0 +1,19 @@
+Node: dcid:dc/base/India_NationalAccountsStatistics
+typeOf: dcid:Provenance
+source: dcid:dc/s/IndiaMinistryOfStatisticsAndProgrammeImplementation
+isPartOf: dcid:dc/d/IndiaMinistryOfStatisticsAndProgrammeImplementation_IndiaNationalAccountsStatistics
+url: "https://esankhyiki.mospi.gov.in/macroindicators?product=nas"
+sourceDataUrl: "https://api.mospi.gov.in/api/nas/getNasData?series=Current&base_year=2011-12&frequency_code=1&indicator_code=5&Format=JSON","https://api.mospi.gov.in/api/nas/getNasData?series=Current&base_year=2011-12&frequency_code=1&indicator_code=1&Format=JSON","https://api.mospi.gov.in/api/nas/getNasData?series=Current&base_year=2011-12&frequency_code=1&indicator_code=23&Format=JSON","https://api.mospi.gov.in/api/nas/getNasData?series=Current&base_year=2011-12&frequency_code=1&indicator_code=26&Format=JSON"
+descriptionUrl: "https://esankhyiki.mospi.gov.in/macroindicators?product=nas"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/india_mospi/economy/latest/"
+description: "India National Accounts Statistics (annual GDP, sectoral Gross Value Added, and state-level Gross State Domestic Product and growth rates) from the Ministry of Statistics and Programme Implementation (MoSPI)."
+citation: "Ministry of Statistics and Programme Implementation (MoSPI), Government of India, National Accounts Statistics (eSankhyiki NAS)."
+license: "https://www.mospi.gov.in/copyright-policy"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_mospi/india_national_accounts_statistics"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 3 * * 1"
+sourceReleaseFrequency: "P1Y"

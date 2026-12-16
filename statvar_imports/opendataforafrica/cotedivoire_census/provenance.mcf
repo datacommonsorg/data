@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Cotedivoire_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpenDataForAfrica
+isPartOf: dcid:dc/d/OpenDataForAfrica_IvoryCoastCensus
+name: "Cotedivoire_Census"
+url: "https://cotedivoire.opendataforafrica.org/"
+sourceDataUrl: "https://cotedivoire.opendataforafrica.org/CIEI2010R","https://cotedivoire.opendataforafrica.org/akfhutb","https://cotedivoire.opendataforafrica.org/bdwcmfd","https://cotedivoire.opendataforafrica.org/hxghsjf","https://cotedivoire.opendataforafrica.org/hznvdtd","https://cotedivoire.opendataforafrica.org/jgwlmgg","https://cotedivoire.opendataforafrica.org/jynwpug","https://cotedivoire.opendataforafrica.org/kcnetge","https://cotedivoire.opendataforafrica.org/ojtbus","https://cotedivoire.opendataforafrica.org/qdanpdb","https://cotedivoire.opendataforafrica.org/rimffwf","https://cotedivoire.opendataforafrica.org/saxmnv","https://cotedivoire.opendataforafrica.org/wayfqyd","https://cotedivoire.opendataforafrica.org/wwamxhe","https://cotedivoire.opendataforafrica.org/yukugyf","https://cotedivoire.opendataforafrica.org/yxrzxug"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/opendataforafrica/cotedivoire_census/input_files"
+description: "Ivory Coast demographics, economy, education and health data from statistics Ivory Coast at country and district level."
+citation: "National Institute of Statistics / National Agency of Statistics (ANStat), Côte d'Ivoire, Open Data for Africa."
+license: "https://cotedivoire.opendataforafrica.org/legal/termsofuse"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/cotedivoire_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+sourceReleaseFrequency: "P1M"

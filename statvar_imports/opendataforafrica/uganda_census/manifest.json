@@ -18,7 +18,10 @@
                 {
                     "template_mcf": "output/fidjrwf.tmcf",
                     "cleaned_csv": "output/fidjrwf.csv",
-                    "node_mcf": "output/fidjrwf*.mcf"
+                    "node_mcf": [
+                        "output/fidjrwf*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/ewvclpb.tmcf",

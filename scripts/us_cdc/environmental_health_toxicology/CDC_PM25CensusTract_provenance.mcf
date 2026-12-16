@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_PM25CensusTract
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/browse?category=Environmental+Health+%26+Toxicology"
+sourceDataUrl: "https://data.cdc.gov/resource/v5qq-ktfc.csv","https://data.cdc.gov/resource/ujra-cbx5.csv","https://data.cdc.gov/resource/qjxm-7fny.csv","https://data.cdc.gov/resource/96sd-hxdt.csv"
+descriptionUrl: "https://www.cdc.gov/environmental-health-tracking/php/data-research/air-quality-outdoor.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/PM25CensusTract/latest/input_files/"
+description: "Census tract level daily particulate matter (PM2.5) air pollution indicators across the United States."
+citation: "Centers for Disease Control and Prevention (CDC), Environmental Public Health Tracking Network - Census Tract PM2.5."
+license: "https://www.cdc.gov/nchs/policy/data-user-agreement.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/environmental_health_toxicology"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 4 * * 4"
+sourceReleaseFrequency: "P1Y"
