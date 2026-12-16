@@ -1,0 +1,20 @@
+Node: dcid:naics
+typeOf: dcs:Property
+name: "naics"
+domainIncludes: dcid:USCEstablishment,dcid:USCFirm,dcid:USCWorker
+
+Node: dcid:payrollStatus
+typeOf: dcs:Property
+name: "payrollStatus"
+domainIncludes: dcid:USCWorker,dcid:USCFirm
+
+Node: dcid:businessOperationType
+typeOf: dcs:Property
+name: "businessOperationType"
+domainIncludes: dcid:USCWorker,dcid:USCFirm
+
+Node: dcid:taxStatus
+typeOf: dcs:Property
+name: "taxStatus"
+domainIncludes: dcid:USCWorker,dcid:USCFirm
+

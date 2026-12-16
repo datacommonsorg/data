@@ -48,22 +48,23 @@ from tools.import_validation.runner import ValidationRunner
 from tools.import_validation.validation_config import merge_and_save_config
 
 FLAGS = flags.FLAGS
-flags.DEFINE_string(
-    'import_name', '',
-    'Import name in format <relative_import_dir>:<import_name> (required).')
-flags.DEFINE_string('import_config', '{}',
-                    'JSON string of import executor config overrides.')
-flags.DEFINE_string('version', '',
-                    'Explicit candidate version override (optional).')
-flags.DEFINE_string('gcs_bucket', '',
-                    'GCS bucket name (defaults to env GCS_BUCKET_ID).')
-if 'bq_dataset' not in FLAGS:
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'import_name', '',
+        'Import name in format <relative_import_dir>:<import_name> (required).')
+    flags.DEFINE_string('import_config', '{}',
+                        'JSON string of import executor config overrides.')
+    flags.DEFINE_string('version', '',
+                        'Explicit candidate version override (optional).')
+    flags.DEFINE_string('gcs_bucket', '',
+                        'GCS bucket name (defaults to env GCS_BUCKET_ID).')
     flags.DEFINE_string('bq_dataset', 'datcom_import_differ',
                         'BigQuery dataset ID for temporary differ tables.')
-if 'bq_table_ttl_hours' not in FLAGS:
     flags.DEFINE_integer('bq_table_ttl_hours', 12,
                          'TTL in hours for temporary BigQuery differ tables.')
-if 'run_bq_differ' not in FLAGS:
     flags.DEFINE_bool(
         'run_bq_differ', True,
         'If True, run BigQuery differ instead of native Python differ.')
@@ -383,4 +384,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
