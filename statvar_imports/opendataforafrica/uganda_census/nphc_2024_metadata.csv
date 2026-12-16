@@ -1,10 +1,10 @@
 "key","value"
-"url","https://uganda.opendataforafrica.org/fidjrwf/uganda-regional-population-statistics"
-"description","Uganda Regional Population Statistics"
+"url","https://statistics.ubos.org/nphc/"
+"description","Uganda National Population and Housing Census (NPHC) 2024 from Uganda Bureau of Statistics (UBOS)"
 "#place_type","Country, AdministrativeArea1"
 "#places_within","country/UGA"
 "start_date",1969
-"end_date",2016
+"end_date",2024
 "release_frequency","P1Y"
 "output_columns","observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod"
 "mapped_rows",1

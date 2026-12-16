@@ -1,0 +1,14 @@
+Node: dcid:country/UGA_ConflictAreas
+typeOf: schema:AdministrativeArea
+name: "Uganda Conflict Areas"
+containedInPlace: dcid:country/UGA
+
+Node: dcid:country/UGA_Apaa
+typeOf: schema:AdministrativeArea
+name: "Apaa"
+containedInPlace: dcid:wikidataId/Q2559686, dcid:country/UGA
+
+Node: dcid:country/UGA_TeregoDistrict
+typeOf: schema:AdministrativeArea
+name: "Terego District"
+containedInPlace: dcid:wikidataId/Q2559686, dcid:country/UGA
