@@ -30,13 +30,16 @@ import requests
 
 module_dir_ = os.path.dirname(__file__)
 
-sys.path.append(module_dir_)
+if __package__:
+    from . import air_quality_aggregate
+else:
+    sys.path.insert(0, module_dir_)
+    import air_quality_aggregate
 
-import air_quality_aggregate
-from air_quality_aggregate import create_csv
-from air_quality_aggregate import download_url
-from air_quality_aggregate import process
-from air_quality_aggregate import write_csv
+create_csv = air_quality_aggregate.create_csv
+download_url = air_quality_aggregate.download_url
+process = air_quality_aggregate.process
+write_csv = air_quality_aggregate.write_csv
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -182,17 +185,13 @@ class TestCriteriaGasesTest(unittest.TestCase):
             self.assertIn('2020-01-01', content)
             self.assertNotIn('2021-01-01', content)
 
-    @mock.patch.object(air_quality_aggregate.logging,
-                       'fatal',
-                       side_effect=SystemExit(1))
-    def test_process_fails_on_missing_historical_year(self, mock_fatal):
+    def test_process_fails_on_missing_historical_year(self):
         with tempfile.TemporaryDirectory(
         ) as tmp_input_dir, tempfile.TemporaryDirectory() as tmp_output_dir:
             self._create_year_zips(tmp_input_dir, 2021)
 
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(RuntimeError):
                 process(tmp_input_dir, 2020, 2021, tmp_output_dir)
-            mock_fatal.assert_called_once()
 
     @mock.patch.object(air_quality_aggregate, 'retry_method')
     def test_download_url_inclusive_downloads_end_year(self, mock_retry):

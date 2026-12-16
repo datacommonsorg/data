@@ -232,9 +232,9 @@ def process(_INPUT_FILE_PATH, start_year, end_year, output_dir):
                             ) from e
 
             except Exception as e:
-                logging.fatal(
-                    f"Error while processing input files {e} {output_file_name}{output_file_name}"
-                )
+                raise RuntimeError(
+                    f"Error while processing input file {file_path_with_filename}: {e}"
+                ) from e
 
 
 def main(_):
