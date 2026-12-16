@@ -1,0 +1,5 @@
+# Ignore everything except import-automation/executor/ when submitting from repo root.
+*
+!import-automation/
+!import-automation/executor/
+!import-automation/executor/**

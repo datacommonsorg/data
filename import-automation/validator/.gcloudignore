@@ -1,0 +1,14 @@
+# Ignore everything except files copied by import-automation/validator/Dockerfile.
+*
+!import-automation/
+!import-automation/validator/
+!import-automation/validator/**
+!util/
+!util/**
+!tools/
+!tools/statvar_importer/
+!tools/statvar_importer/**
+!tools/import_differ/
+!tools/import_differ/**
+!tools/import_validation/
+!tools/import_validation/**
