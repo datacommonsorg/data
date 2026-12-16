@@ -1,0 +1,6 @@
+Node: E:sample_2025_aa1_expected_output->E0
+observationAbout: C:sample_2025_aa1_expected_output->observationAbout
+observationDate: C:sample_2025_aa1_expected_output->observationDate
+value: C:sample_2025_aa1_expected_output->value
+variableMeasured: C:sample_2025_aa1_expected_output->variableMeasured
+typeOf: dcs:StatVarObservation

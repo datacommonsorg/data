@@ -18,7 +18,7 @@ This project downloads, processes, and imports demographic, employment, educatio
     *   **Deaths (National & Prefecture)**: Annual (`1975`–`2023`, `sid=0000010101`).
     *   **Causes of Death (National & Prefecture)**: Annual (`1975`–`2023`, `sid=0000010109`).
 *   **Release Frequency**: Annual (vital, labor, and education statistics) and quinquennial (5-year Population Census).
-*   **Notes**: This dataset covers 101 StatisticalVariables across 1,965 places (`country/JPN`, 47 Prefectures, and 1,917 Municipalities).
+*   **Notes**: This dataset covers 101 StatisticalVariables across 1,967 unique places (`country/JPN`, 47 Prefectures, and 1,919 Municipalities/Wards, mapped from 1,968 e-Stat region codes).
 
 ---
 
@@ -30,9 +30,9 @@ The import pipeline downloads all 19 raw CSV tables directly from e-Stat (`https
     *   `download_script.py`: Downloads all 19 raw CSV tables directly from e-Stat `dbview` and Dashboard `dataSearch` into `input_files/`.
     *   `japan_census_metadata.csv`: Configuration file for `stat_var_processor.py` specifying `output_columns`, `mapped_rows,12`, `mapped_columns,5`, and offline place resolution settings.
     *   `japan_census_pv_map.csv`: Property-value mapping file mapping e-Stat Japanese age/gender/metric headers, time codes, and region-code column headers to Data Commons StatisticalVariables and `observationAbout`.
-    *   `japan_census_places_resolved.csv`: Resolved place mapping CSV (`place_name,dcid`) mapping all 1,965 e-Stat 5-digit region codes (`00000`–`47382`) to Data Commons place DCIDs (`country/JPN` and `wikidataId/Q...`).
+    *   `japan_census_places_resolved.csv`: Resolved place mapping CSV (`place_name,dcid`) mapping all 1,968 e-Stat 5-digit region codes (`00000`–`47382`, including Hamamatsu's 2024 reorganized wards `22138`–`22140`) to 1,967 unique Data Commons place DCIDs (`country/JPN` and `wikidataId/Q...`).
     *   `validation_config.json`: Configuration defining value bounds and date freshness validation rules across all 101 StatisticalVariables.
-    *   `test_data/`: Sample input data (`sample_input.csv`) and expected outputs (`sample_expected_output.csv`, `sample_expected_output.tmcf`) for testing.
+    *   `test_data/`: Sample input data (`sample_input.csv`, `sample_2025_aa1_input.csv`, `sample_2025_aa2_input.csv`) and expected outputs (`*_expected_output.csv`, `*_expected_output.tmcf`) for testing.
 
 *   **Transformation pipeline**:
     1.  `download_script.py` fetches all 19 raw CSV files into `input_files/`.
