@@ -1,0 +1,17 @@
+Node: dcid:dc/base/CDCWonder_NNDSS_InfectiousWeekly
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_NationalNotifiableDiseasesSurveillanceSystemNndss
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/cdc/CDCWonder_NNDSS_InfectiousWeekly"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/nndss_infectious_diseasesweekly/latest/source_files"
+sourceDataUrl: "https://www.cdc.gov/mmwr/mmwr_nd/index.html","https://data.cdc.gov/api/v3/views/x9gk-5huc/export.csv?accessType=DOWNLOAD"
+sourceReleaseFrequency: "P1W"
+descriptionUrl: "https://ndc.services.cdc.gov/"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 7 * * 4"
+url: "https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc"
+description: "Notifiable Infectious Diseases Data: Weekly tables from CDC WONDER which has the incident counts of different infectious diseases per week that are reported by the 50 states, New York City, the District of Columbia, and the U.S. territories."

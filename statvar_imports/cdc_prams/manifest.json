@@ -23,7 +23,10 @@
                 {
                     "template_mcf": "artifacts/US_CDC_PRAMS/output/PRAMS.tmcf",
                     "cleaned_csv": "artifacts/US_CDC_PRAMS/output/PRAMS.csv",
-                    "node_mcf": "artifacts/US_CDC_PRAMS/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/US_CDC_PRAMS/output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 0 * * 4",

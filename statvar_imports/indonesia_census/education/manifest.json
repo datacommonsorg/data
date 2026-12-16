@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output_files/indonesia_education_output.tmcf",
                     "cleaned_csv": "output_files/indonesia_education_output.csv",
-                    "node_mcf": "output_files/*_stat_vars.mcf"
+                    "node_mcf": [
+                        "output_files/*_stat_vars.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

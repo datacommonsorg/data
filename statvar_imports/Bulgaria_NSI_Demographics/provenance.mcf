@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Bulgaria_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/NationalStatisticalInstituteOfBulgaria
+isPartOf: dcid:dc/d/NationalStatisticalInstituteOfBulgaria_BulgariaCensus
+url: "https://www.nsi.bg/en/statistical-data/206/649"
+sourceDataUrl: "https://www.nsi.bg/en/statistical-data/206/649"
+description: "Population Census and Statistics for Bulgaria."
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/Bulgaria/input_files"
+earliestObservationDate: "2001"
+citation: "National Statistical Institute (NSI) of Bulgaria"
+descriptionUrl: "https://www.nsi.bg/en/statistical-data/206/649"
+license: "https://www.nsi.bg/en/pages/license-to-use-statistical-information-produced-and-disseminated-by-the-national-statistical-institute-485"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/Bulgaria_NSI_Demographics"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 10 * * 1"
+sourceReleaseFrequency: "P1Y"

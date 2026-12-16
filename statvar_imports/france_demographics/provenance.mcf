@@ -1,0 +1,19 @@
+Node: dcid:dc/base/France_Demographics
+typeOf: dcid:Provenance
+source: dcid:dc/s/NationalInstituteOfStatisticsAndEconomicStudiesFrance
+isPartOf: dcid:dc/d/NationalInstituteOfStatisticsAndEconomicStudiesFrance_FranceDemographics
+url: "https://www.insee.fr/en/statistiques/8333211?sommaire=8333329"
+sourceDataUrl: "https://www.insee.fr/en/statistiques/fichier/8333211/Pop_annu_compo_evol_va.xlsx","https://www.insee.fr/en/statistiques/fichier/8333211/Pop1janv_age_va.xlsx","https://www.insee.fr/en/statistiques/fichier/8333211/Pop1janv_grages_va.xlsx","https://www.insee.fr/en/statistiques/fichier/8333211/Pop_age_moyen_median_va.xlsx"
+descriptionUrl: "https://www.insee.fr/en/statistiques/8333211?sommaire=8333329#documentation-sommaire"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/france/latest/input_files/"
+description: "Annual population estimates, sex and detailed age structure, and components of population change for France (France entire and Metropolitan France) published by INSEE."
+citation: "INSEE (Institut national de la statistique et des études économiques). (2025). Population – Demographic balance sheet 2024 (Bilan démographique). Statistical release 8333211. Paris: INSEE."
+license: "https://www.insee.fr/en/information/2409130"
+licenseType: dcid:INSEEOpenLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/france_demographics"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 7 * * 0"
+sourceReleaseFrequency: "P1Y"

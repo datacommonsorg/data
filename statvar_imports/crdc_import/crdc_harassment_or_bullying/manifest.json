@@ -16,7 +16,10 @@
                 {
                     "template_mcf": "processed_output/crdc_harassment_or_bullying_2012_part_01.tmcf",
                     "cleaned_csv": "processed_output/crdc_harassment_or_bullying_2012*.csv",
-                    "node_mcf": "processed_output/crdc_harassment_or_bullying_2012*.mcf"
+                    "node_mcf": [
+                        "processed_output/crdc_harassment_or_bullying_2012*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "processed_output/crdc_harassment_or_bullying_2014.tmcf",

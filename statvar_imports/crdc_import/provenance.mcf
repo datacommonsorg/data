@@ -1,0 +1,16 @@
+Node: dcid:dc/base/CRDC_Education_Discipline_Attendance
+typeOf: dcid:Provenance
+source: dcid:dc/s/CivilRightsDataCollectionCrdc
+isPartOf: dcid:dc/d/CivilRightsDataCollectionCrdc_UsSchoolsAttendance
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://civilrightsdata.ed.gov/data"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+sourceDataUrl: "https://civilrightsdata.ed.gov/data"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/crdc_import"
+descriptionUrl: "https://civilrightsdata.ed.gov/assets/downloads/2021-22%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/downloads/2020-21%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/Appendix-C-LEAs-Identified-with-Post-Submission-Data-Quality-Checks.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/2015-16-data-notes-addendum.pdf"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 7 * * 3"
+url: "https://civilrightsdata.ed.gov/data"
+description: "Education discipline and attendance data from the Civil Rights Data (CRDC) at school level"
+sourceReleaseFrequency: "P1Y"

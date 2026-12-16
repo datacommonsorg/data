@@ -14,7 +14,10 @@
                 {
                     "template_mcf": "dpc-covid19-ita-regional.tmcf",
                     "cleaned_csv": "dpc-covid19-ita-regional.csv",
-                    "node_mcf": "dpc-covid19-ita_StatisticalVariable.mcf"
+                    "node_mcf": [
+                        "dpc-covid19-ita_StatisticalVariable.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "dpc-covid19-ita-province.tmcf",
