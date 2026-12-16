@@ -2,11 +2,6 @@
     "schema_version": "1.0",
     "rules": [
         {
-            "rule_id": "check_deleted_records_percent",
-            "description": "Disabled because differ tool is bypassed (invoke_differ_tool: false) due to large dataset volume.",
-            "enabled": false
-        },
-        {
             "rule_id": "check_empty_import",
             "validator": "EMPTY_IMPORT_CHECK",
             "params": {}

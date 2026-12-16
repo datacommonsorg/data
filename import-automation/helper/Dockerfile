@@ -31,5 +31,14 @@ RUN uv pip install --system --no-cache .
 # Copy local code to the container image.
 COPY . .
 
+# Avoid runtime .pyc writes on read-only /app
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Run as a non-root user (UID/GID 10001) with /app kept read-only (root:root)
+RUN groupadd --gid 10001 appuser && \
+    useradd --uid 10001 --gid 10001 --no-log-init --no-create-home --home-dir /tmp --shell /usr/sbin/nologin appuser && \
+    find /app ! -type l \( -perm /022 -o ! -perm -444 -o \( -type d ! -perm -111 \) -o \( -perm /111 ! -perm -111 \) \) -exec chmod go-w,a+rX {} +
+USER 10001:10001
+
 # Run the FastAPI service with Uvicorn
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]
