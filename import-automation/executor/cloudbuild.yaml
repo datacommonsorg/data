@@ -26,8 +26,14 @@ steps:
     args:
       - '-c'
       - |
-        # Use current timestamp to bust cache for git clone and other external dependencies.
-        docker build --build-arg CACHE_BUSTER=$(date +%s) -t ${_DOCKER_IMAGE}:${_TAG} -t ${_DOCKER_IMAGE}:latest .
+        # Use current timestamp to bust cache for git clone and import-tool.jar
+        # while reusing cached OS + Python dependency layers from :latest.
+        docker build \
+          --cache-from ${_DOCKER_IMAGE}:latest \
+          --build-arg BUILDKIT_INLINE_CACHE=1 \
+          --build-arg CACHE_BUSTER=$(date +%s) \
+          -t ${_DOCKER_IMAGE}:${_TAG} \
+          -t ${_DOCKER_IMAGE}:latest .
     dir: 'import-automation/executor'
     env: ['DOCKER_BUILDKIT=1']
 
@@ -41,6 +47,7 @@ substitutions:
   _TAG: '${COMMIT_SHA:-latest}'
 
 options:
+  machineType: 'E2_HIGHCPU_8'
   logging: CLOUD_LOGGING_ONLY
   dynamicSubstitutions: true
   substitutionOption: 'ALLOW_LOOSE'

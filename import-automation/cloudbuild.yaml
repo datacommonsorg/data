@@ -108,8 +108,15 @@ steps:
         source /workspace/targets.env
         if [ "$${BUILD_EXECUTOR}" = "true" ]; then
           echo "Triggering child build: import-automation/executor/cloudbuild.yaml"
+          cat <<'EOF' > /tmp/executor.gcloudignore
+        *
+        !import-automation/
+        !import-automation/executor/
+        !import-automation/executor/**
+        EOF
           gcloud builds submit . \
             --config=import-automation/executor/cloudbuild.yaml \
+            --ignore-file=/tmp/executor.gcloudignore \
             --project="${PROJECT_ID}" \
             --substitutions="_TAG=${_VERSION}"
         else
@@ -164,8 +171,24 @@ steps:
         source /workspace/targets.env
         if [ "$${BUILD_VALIDATOR}" = "true" ]; then
           echo "Triggering child build: import-automation/validator/cloudbuild.yaml"
+          cat <<'EOF' > /tmp/validator.gcloudignore
+        *
+        !import-automation/
+        !import-automation/validator/
+        !import-automation/validator/**
+        !util/
+        !util/**
+        !tools/
+        !tools/statvar_importer/
+        !tools/statvar_importer/**
+        !tools/import_differ/
+        !tools/import_differ/**
+        !tools/import_validation/
+        !tools/import_validation/**
+        EOF
           gcloud builds submit . \
             --config=import-automation/validator/cloudbuild.yaml \
+            --ignore-file=/tmp/validator.gcloudignore \
             --project="${PROJECT_ID}" \
             --substitutions="_TAG=${_VERSION}"
         else
