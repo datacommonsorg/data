@@ -249,10 +249,10 @@ def _check_not_soft_404(response: requests.Response, url: str) -> None:
 
 
 def _is_excel_href(href: str | None) -> bool:
-    """Returns True if href URL path ends with .xls or .xlsx."""
+    """Returns True if href URL path ends with .xlsx (openpyxl-compatible)."""
     if not href:
         return False
-    return urlparse(href).path.lower().endswith(('.xls', '.xlsx'))
+    return urlparse(href).path.lower().endswith('.xlsx')
 
 
 def _is_pdf_href(href: str | None) -> bool:
@@ -481,9 +481,10 @@ def _fetch_via_selenium(
         service = (webdriver.ChromeService(
             executable_path='/usr/bin/chromedriver')
                    if os.path.exists('/usr/bin/chromedriver') else None)
-        driver = (webdriver.Chrome(service=service, options=options)
-                  if service else webdriver.Chrome(options=options))
+        driver = None
         try:
+            driver = (webdriver.Chrome(service=service, options=options)
+                      if service else webdriver.Chrome(options=options))
             driver.set_page_load_timeout(REQUEST_TIMEOUT_SECS)
             try:
                 driver.execute_cdp_cmd(
@@ -574,7 +575,7 @@ def _fetch_via_selenium(
                         except (UnsupportedExcelFormatError,
                                 PermanentHttpError):
                             raise
-                        except (RuntimeError, OSError,
+                        except (RuntimeError, OSError, ImportError,
                                 WebDriverException) as exc:
                             logging.warning(
                                 'Browser-cookie fetch failed for %s: %s',
@@ -586,8 +587,12 @@ def _fetch_via_selenium(
             raise RuntimeError(
                 f'Timed out after {timeout_secs}s waiting for Chromium '
                 f'download of {url}')
+        except WebDriverException as exc:
+            raise RuntimeError(
+                f'Headless Chromium failed for {url}: {exc}') from exc
         finally:
-            driver.quit()
+            if driver is not None:
+                driver.quit()
 
 
 def fetch_binary_with_fallbacks(

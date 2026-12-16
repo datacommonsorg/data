@@ -14,6 +14,9 @@ wikidataId/Q1159,1997,62.4,dcid:LifeExpectancy_Person,Year,P4Y
 wikidataId/Q1159,2024,73.8,dcid:LifeExpectancy_Person_Female,Year,P4Y
 wikidataId/Q1159,2024,68.8,dcid:LifeExpectancy_Person_Male,Year,P4Y
 wikidataId/Q1159,2024,71.1,dcid:LifeExpectancy_Person,Year,P4Y
+wikidataId/Q1165,2000,59.9,dcid:LifeExpectancy_Person_Female,Year,P4Y
+wikidataId/Q1165,2000,61.1,dcid:LifeExpectancy_Person_Male,Year,P4Y
+wikidataId/Q1165,2000,60.5,dcid:LifeExpectancy_Person,Year,P4Y
 wikidataId/Q1168,2024,67.1,dcid:LifeExpectancy_Person_Female,Year,P4Y
 wikidataId/Q1168,2024,62.5,dcid:LifeExpectancy_Person_Male,Year,P4Y
 wikidataId/Q1168,2024,64.7,dcid:LifeExpectancy_Person,Year,P4Y

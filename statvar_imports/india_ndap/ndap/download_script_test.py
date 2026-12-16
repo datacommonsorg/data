@@ -19,6 +19,7 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 import zipfile
@@ -31,6 +32,8 @@ from statvar_imports.india_ndap.ndap import download_script
 
 BASE_URL = ('https://www.rbi.org.in/Scripts/AnnualPublications.aspx?'
             'head=Handbook%20of%20Statistics%20on%20Indian%20States')
+TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             'test_data')
 
 VALID_PDF_BYTES = b'%PDF-1.6\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n'
 
@@ -160,6 +163,53 @@ class LinkDiscoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Could not locate'):
             download_script.find_life_expectancy_link(soup, BASE_URL)
 
+    def test_skips_legacy_xls_and_falls_back_to_pdf_or_handbook(self):
+        row_with_xls_and_pdf = _make_index_html(
+            '<tr><td>Table 7:&nbsp; State-wise Life Expectancy</td>'
+            '<td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/7T_HSI.XLS">XLS</a></td>'
+            '<td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/7T_HSI.PDF">PDF</a></td>'
+            '</tr>')
+        mode, _, url = download_script.find_life_expectancy_link(
+            BeautifulSoup(row_with_xls_and_pdf, 'html.parser'), BASE_URL)
+        self.assertEqual(mode, 'pdf')
+        self.assertTrue(url.endswith('7T_HSI.PDF'))
+
+        row_with_xls_only = _make_index_html(
+            '<tr><td>Handbook of Statistics on Indian States 2026-27</td>'
+            '<td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/HSIS2027.PDF">PDF</a></td>'
+            '</tr>'
+            '<tr><td>Table 7: State-wise Life Expectancy</td>'
+            '<td><a href="https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/7T_HSI.XLS">XLS</a></td>'
+            '</tr>')
+        mode, _, url = download_script.find_life_expectancy_link(
+            BeautifulSoup(row_with_xls_only, 'html.parser'), BASE_URL)
+        self.assertEqual(mode, 'handbook_pdf')
+        self.assertTrue(url.endswith('HSIS2027.PDF'))
+
+    def test_discovers_links_from_real_rbi_index_html_fixture(self):
+        fixture_path = os.path.join(TEST_DATA_DIR,
+                                    'rbi_handbook_index_sample.html')
+        with open(fixture_path, 'rb') as fixture_file:
+            raw_html = fixture_file.read()
+        download_script._check_not_soft_404(_make_response(200, raw_html),
+                                            BASE_URL)
+        soup = BeautifulSoup(raw_html, 'html.parser')
+        mode, title, url = download_script.find_life_expectancy_link(
+            soup, BASE_URL)
+        self.assertEqual(mode, 'pdf')
+        self.assertEqual(title, 'Table 7: State-wise Life Expectancy')
+        self.assertEqual(
+            url,
+            'https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/'
+            '7T_HSI3011202667FF2AA86D8645D5BAD19C83BF7ED659.PDF',
+        )
+        handbook_url = download_script.find_handbook_pdf_url(soup, BASE_URL)
+        self.assertEqual(
+            handbook_url,
+            'https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/'
+            '0HSIS30112026_FL51CD1464EA2843638B1C96BC30BE2889.PDF',
+        )
+
 
 class ValidationAndFetchTest(unittest.TestCase):
     """Tests HTTP retries, soft-404 checks, binary validation, and fallbacks."""
@@ -266,6 +316,133 @@ class ValidationAndFetchTest(unittest.TestCase):
         mock_cffi.assert_not_called()
         mock_selenium.assert_not_called()
 
+    @mock.patch.object(download_script.time, 'sleep', return_value=None)
+    @mock.patch.object(download_script,
+                       '_fetch_via_curl_cffi',
+                       side_effect=ImportError('No module named curl_cffi'))
+    def test_selenium_fallback_ignores_missing_curl_cffi_and_completes(
+            self, mock_cffi, unused_mock_sleep):
+
+        class FakeWebDriverException(Exception):
+            pass
+
+        download_dir_holder: dict[str, str] = {}
+
+        class FakeChromeOptions:
+
+            def add_argument(self, unused_arg):
+                pass
+
+            def add_experimental_option(self, name, value):
+                if name == 'prefs':
+                    download_dir_holder['dir'] = value[
+                        'download.default_directory']
+
+        driver = mock.MagicMock()
+        driver.get_cookies.return_value = [{'name': 'sid', 'value': 'abc'}]
+        driver.execute_script.return_value = 'FakeChrome/131'
+
+        poll_count = {'n': 0}
+
+        def fake_monotonic():
+            poll_count['n'] += 1
+            if poll_count['n'] == 1:
+                return 0.0
+            if poll_count['n'] in (2, 3):
+                return 12.0
+            with open(os.path.join(download_dir_holder['dir'], 'table7.pdf'),
+                      'wb') as pdf_file:
+                pdf_file.write(VALID_PDF_BYTES)
+            return 14.0
+
+        fake_webdriver = types.SimpleNamespace(
+            ChromeOptions=FakeChromeOptions,
+            ChromeService=mock.MagicMock(),
+            Chrome=mock.MagicMock(return_value=driver),
+        )
+        fake_exceptions = types.SimpleNamespace(
+            WebDriverException=FakeWebDriverException)
+        fake_common = types.SimpleNamespace(exceptions=fake_exceptions)
+        fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver,
+                                              common=fake_common)
+
+        with (
+                mock.patch.dict(
+                    sys.modules,
+                    {
+                        'selenium': fake_selenium,
+                        'selenium.webdriver': fake_webdriver,
+                        'selenium.common': fake_common,
+                        'selenium.common.exceptions': fake_exceptions,
+                    },
+                ),
+                mock.patch.object(download_script.time,
+                                  'monotonic',
+                                  side_effect=fake_monotonic),
+        ):
+            result = download_script._fetch_via_selenium(
+                'https://rbidocs.rbi.org.in/table7.pdf',
+                referer=BASE_URL,
+                validator=download_script._validate_pdf_bytes,
+                timeout_secs=30,
+            )
+
+        self.assertEqual(result, VALID_PDF_BYTES)
+        mock_cffi.assert_called_once()
+        driver.quit.assert_called_once()
+
+    @mock.patch.object(download_script,
+                       '_fetch_via_curl_cffi',
+                       side_effect=RuntimeError('cffi blocked'))
+    def test_binary_fallbacks_aggregates_selenium_webdriver_exception(
+            self, unused_mock_cffi):
+
+        class FakeWebDriverException(Exception):
+            pass
+
+        class FakeChromeOptions:
+
+            def add_argument(self, unused_arg):
+                pass
+
+            def add_experimental_option(self, unused_name, unused_value):
+                pass
+
+        fake_webdriver = types.SimpleNamespace(
+            ChromeOptions=FakeChromeOptions,
+            ChromeService=mock.MagicMock(),
+            Chrome=mock.MagicMock(
+                side_effect=FakeWebDriverException('chromedriver crashed')),
+        )
+        fake_exceptions = types.SimpleNamespace(
+            WebDriverException=FakeWebDriverException)
+        fake_common = types.SimpleNamespace(exceptions=fake_exceptions)
+        fake_selenium = types.SimpleNamespace(webdriver=fake_webdriver,
+                                              common=fake_common)
+
+        session = mock.MagicMock(spec=requests.Session)
+        session.get.return_value = _make_response(200, b'<html>WAF</html>')
+
+        with mock.patch.dict(
+                sys.modules,
+            {
+                'selenium': fake_selenium,
+                'selenium.webdriver': fake_webdriver,
+                'selenium.common': fake_common,
+                'selenium.common.exceptions': fake_exceptions,
+            },
+        ):
+            with self.assertRaisesRegex(
+                    RuntimeError,
+                    r'All download methods failed.*requests:.*curl_cffi:.*selenium:',
+            ):
+                download_script.fetch_binary_with_fallbacks(
+                    session,
+                    'https://rbidocs.rbi.org.in/test.pdf',
+                    validator=download_script._validate_pdf_bytes,
+                    referer=BASE_URL,
+                )
+
 
 class TableExtractionTest(unittest.TestCase):
     """Tests RBI PDF and Excel table extraction and validation guards."""
@@ -339,6 +516,27 @@ class TableExtractionTest(unittest.TestCase):
         with mock.patch.dict(sys.modules, {'pypdf': None}):
             with self.assertRaisesRegex(ImportError, 'requirements.txt'):
                 download_script.extract_pdf_page_texts('/tmp/fake.pdf')
+
+    def test_parses_real_rbi_table7_page7_fixture(self):
+        fixture_path = os.path.join(TEST_DATA_DIR,
+                                    'rbi_table7_page7_sample.txt')
+        with open(fixture_path, 'r', encoding='utf-8') as fixture_file:
+            page_text = fixture_file.read()
+        records = download_script.parse_pdf_page_texts([page_text])
+        self.assertEqual(len(records), 23 * 4 * 3)
+        self.assertEqual(len({r['State/UT'] for r in records}), 23)
+        self.assertEqual(
+            sorted({r['Time period'] for r in records}),
+            ['2017-21', '2018-22', '2019-23', '2020-24'],
+        )
+        by_key = {
+            (r['State/UT'], r['Time period'], r['Gender']):
+                r['Life expectancy in years'] for r in records
+        }
+        self.assertEqual(by_key[('ALL INDIA', '2020-24', 'Total')], '70.6')
+        self.assertEqual(by_key[('Kerala', '2020-24', 'Female')], '78.7')
+        self.assertEqual(by_key[('Jammu & Kashmir', '2020-24', 'Male')], '73.8')
+        self.assertEqual(by_key[('Telangana', '2017-21', 'Total')], '70.1')
 
 
 class EndToEndDownloadTest(unittest.TestCase):

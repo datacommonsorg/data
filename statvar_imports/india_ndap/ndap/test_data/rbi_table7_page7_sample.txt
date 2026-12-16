@@ -1,0 +1,35 @@
+                                       TABLE 7: STATE-WISE LIFE EXPECTANCY (Concld.)
+                                                                                                                                                  (Years)
+                                       2017-21                         2018-22                        2019-23                         2020-24
+ State/Union Territory          Male    Female      Total      Male    Female       Total      Male   Female       Total      Male    Female       Total
+                                  74         75        76         77        78         79        80        81         82        84         85         83
+ Andhra Pradesh                 68.5       72.4      70.3       68.3      72.7       70.3      68.5       73.3      70.7       68.8      73.8       71.1
+ Assam                          67.0       69.4      68.0       66.7      69.9       68.1      66.9       70.7      68.6       67.1      71.4       69.0
+ Bihar                          69.1       69.3      69.2       68.7      69.3       69.0      68.9       69.7      69.3       69.1      70.0       69.5
+ Chhattisgarh                   62.8       66.4      64.6       62.3      66.6       64.4      62.4       67.1      64.6       62.5      67.1       64.7
+ Delhi                          73.0       77.2      74.9       72.5      77.4       74.6      72.3       76.8      74.2       72.1      76.1       73.9
+ Gujarat                        67.4       72.9      69.9       67.3      73.4       70.1      67.6       73.9      70.4       67.8      74.1       70.7
+ Haryana                        66.3       72.1      68.9       65.8      72.1       68.6      65.9       72.2      68.8       66.1      72.3       68.9
+ Himachal Pradesh               69.9       77.2      73.2       70.1      78.0       73.6      71.0       78.1      74.4       71.3      78.4       74.7
+ Jammu & Kashmir                72.9       75.7      74.2       72.8      75.4       74.1      73.4       75.5      74.4       73.8      75.4       74.6
+ Jharkhand                      69.5       69.3      69.3       68.9      70.0       69.4      68.7       70.5      69.5       68.4      70.7       69.5
+ Karnataka                      67.5       71.7      69.5       67.5      71.9       69.6      67.8       72.4      70.0       68.0      72.6       70.2
+ Kerala                         71.7       77.9      74.8       71.7      78.0       74.8      71.9       78.4      75.1       72.5      78.7       75.6
+ Madhya Pradesh                 65.3       69.4      67.2       65.2      69.8       67.4      65.4       70.3      67.6       65.7      70.8       68.0
+ Maharashtra                    70.8       74.5      72.6       70.5      74.7       72.5      70.7       75.2      72.8       70.9      75.6       73.1
+ Odisha                         69.2       71.5      70.3       69.3      71.6       70.4      69.4       71.8      70.5       69.2      71.8       70.4
+ Punjab                         69.3       73.6      71.3       68.9      73.1       70.8      68.8       73.1      70.8       68.9      73.4       71.0
+ Rajasthan                      67.1       71.9      69.4       67.3      72.6       69.9      67.8       73.3      70.4       68.3      73.8       70.9
+ Tamil Nadu                     70.6       75.2      72.8       70.9      75.3       73.0      71.4       75.6      73.4       71.7      75.8       73.6
+ Telangana                      68.5       72.0      70.1       68.4      72.5       70.3      68.6       73.2      70.8       68.6      73.7       71.0
+ Uttar Pradesh                  65.5       67.7      66.5       65.9      68.7       67.2      66.5       69.8      68.0       67.0      70.7       68.7
+ Uttarakhand                    67.5       73.8      70.5       67.8      74.1       70.8      68.1       74.8      71.3       68.6      75.3       71.7
+ West Bengal                    70.7       73.6      72.1       70.6      73.7       72.1      71.1       74.0      72.5       71.5      74.1       72.7
+ ALL INDIA                      68.2       71.6      69.8       68.2      71.9       69.9      68.5       72.5      70.3       68.7      72.8       70.6
+-: Not Available.
+Notes: 1. Data relating to Bihar, Madhya Pradhesh and Uttar Pradesh include Jharkhand, Chhattisgarh and Uttarakhand, respectively till 2009-13.
+       2. Jammu and Kashmir includes the present day Union Territory of Jammu and Kashmir & Ladakh.
+       3. Andhra Pradesh includes Telangana till 2013-17.
+Source: Sample Registration System (SRS) Abridged Life Tables, various issues, Office of the Registrar General and Census Commissioner, Ministry of
+Home Affairs; Government of India.
+                                                                           23

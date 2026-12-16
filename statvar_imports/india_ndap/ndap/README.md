@@ -30,8 +30,8 @@ pip install -r statvar_imports/india_ndap/ndap/requirements.txt
 - `download_script.py`: Fetches the RBI Annual Publications HTML index, dynamically locates the `State-wise Life Expectancy` row (independent of table number), downloads the unmodified `.xlsx` (preferred if available), per-table `.pdf`, or combined Handbook `.pdf` with WAF fallbacks (`requests` -> `curl_cffi` -> headless Chromium), validates file integrity, archives the unmodified raw HTML and PDF/XLSX in `source_files/`, and extracts raw table cells into `input_files/India_LifeExpectancy_input.csv` (because `stat_var_processor.py` cannot read multi-page PDF tables natively). No separate preprocessing script is used; all rolling-period `observationDate` parsing, place mapping, and StatVar generation happen declaratively inside `stat_var_processor.py`.
 - `India_LifeExpectancy_pvmap.csv` & `India_LifeExpectancy_metadata.csv`: `stat_var_processor` PV map and config. Uses `#Regex` + `#Eval` on `Time period` (`YYYY-YY` and `YYYY-YYYY`, including century rollovers like `1996-00` -> `2000`) to compute `observationDate` dynamically for all current and future SRS periods without hardcoded years.
 - `manifest.json`: Cloud Batch auto-refresh specification (`download_script.py` -> `stat_var_processor.py`).
-- `validation_config.json` & `golden_data/`: Validation rules enforcing consistent `MaxDate >= 2024` and golden summary/place checks.
-- `test_data/`: Representative sample input (`India_LifeExpectancy_input.csv`) and expected outputs (`India_LifeExpectancy.csv`, `India_LifeExpectancy.tmcf`).
+- `validation_config.json` & `golden_data/`: Validation rules enforcing consistent `MaxDate` (`>= 2024` and within 3 years of the current year) and golden summary/place checks.
+- `statvar_test_config.json` & `test_data/`: Hermetic `stat_var_processor` regression test configuration, representative CSV/TMCF/MCF fixtures, and raw RBI HTML/Table 7 layout samples (`rbi_handbook_index_sample.html`, `rbi_table7_page7_sample.txt`).
 - `download_script_test.py`: Hermetic unit tests covering link discovery, retries, WAF/integrity guards, PDF/Excel table extraction, and end-to-end download output.
 
 ## How to Run Locally
@@ -61,6 +61,10 @@ From the repository root:
 ```bash
 # Unit tests for download_script.py
 ./run_tests.sh -p statvar_imports/india_ndap/ndap
+
+# stat_var_processor regression test
+python3 statvar_imports/statvar_imports_test.py \
+  --test_root=statvar_imports/india_ndap/ndap
 
 # Lint & formatting checks
 ./run_tests.sh -l

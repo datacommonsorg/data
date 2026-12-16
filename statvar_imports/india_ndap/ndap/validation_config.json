@@ -9,11 +9,11 @@
         },
         {
             "rule_id": "check_max_date_freshness",
-            "description": "Verifies that MaxDate is at least 2024 to prevent silent date regressions.",
+            "description": "Verifies that MaxDate is at least 2024 and stays within 3 years of the current year (accounting for the 2-year ORGI SRS publication lag) to catch regressions and future upstream freezes.",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, MaxDate FROM stats",
-                "condition": "TRY_CAST(MaxDate AS INTEGER) >= 2024"
+                "condition": "TRY_CAST(MaxDate AS INTEGER) >= GREATEST(2024, EXTRACT(YEAR FROM CURRENT_DATE) - 3)"
             }
         },
         {
