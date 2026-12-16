@@ -1,0 +1,92 @@
+[
+  {
+    "test_name": "Test_Japan_Census_Legacy",
+    "statvar_processor_args": {
+      "input_data": "test_data/sample_input.csv",
+      "pv_map": "japan_census_pv_map.csv",
+      "config_file": "japan_census_metadata.csv",
+      "places_resolved_csv": "japan_census_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/sample_expected_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "sample_expected_output_csv",
+        "output_file": "output/sample_expected_output.csv",
+        "expected_output_file": "test_data/sample_expected_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "sample_expected_output_tmcf",
+        "output_file": "output/sample_expected_output.tmcf",
+        "expected_output_file": "test_data/sample_expected_output.tmcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Japan_Census_2025_AA1",
+    "statvar_processor_args": {
+      "input_data": "test_data/sample_2025_aa1_input.csv",
+      "pv_map": "japan_census_pv_map.csv",
+      "config_file": "japan_census_metadata.csv",
+      "places_resolved_csv": "japan_census_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/sample_2025_aa1_expected_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "sample_2025_aa1_expected_output_csv",
+        "output_file": "output/sample_2025_aa1_expected_output.csv",
+        "expected_output_file": "test_data/sample_2025_aa1_expected_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "sample_2025_aa1_expected_output_tmcf",
+        "output_file": "output/sample_2025_aa1_expected_output.tmcf",
+        "expected_output_file": "test_data/sample_2025_aa1_expected_output.tmcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Japan_Census_2025_AA2",
+    "statvar_processor_args": {
+      "input_data": "test_data/sample_2025_aa2_input.csv",
+      "pv_map": "japan_census_pv_map.csv",
+      "config_file": "japan_census_metadata.csv",
+      "places_resolved_csv": "japan_census_places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/sample_2025_aa2_expected_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "sample_2025_aa2_expected_output_csv",
+        "output_file": "output/sample_2025_aa2_expected_output.csv",
+        "expected_output_file": "test_data/sample_2025_aa2_expected_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "sample_2025_aa2_expected_output_tmcf",
+        "output_file": "output/sample_2025_aa2_expected_output.tmcf",
+        "expected_output_file": "test_data/sample_2025_aa2_expected_output.tmcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  }
+]

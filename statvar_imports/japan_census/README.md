@@ -83,16 +83,12 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --log_every_n=1000
 ```
 
-### Run Sample Integration Test
+### Run StatVar Processor Import Tests
+
+From the repository root:
 
 ```bash
-python3 ../../tools/statvar_importer/stat_var_processor.py \
-  --input_data=test_data/sample_input.csv \
-  --pv_map=japan_census_pv_map.csv \
-  --config_file=japan_census_metadata.csv \
-  --places_resolved_csv=japan_census_places_resolved.csv \
-  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-  --output_path=test_data/sample_expected_output
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/japan_census
 ```
 
 ### Run Unit Tests

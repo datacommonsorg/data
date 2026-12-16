@@ -146,15 +146,17 @@ DBVIEW_CONFIGS: dict[str, dict[str, Any]] = {
     'jpn_aa1_age_gender_2025.csv': {
         'sid': '0004065916',
         'select_filters': {
-            '1': _NAT_AND_PREF_CODES,
-            '3': {'0'},
+            '1': _NAT_AND_PREF_CODES,  # National (00000) + 47 Prefectures
+            '3': {'0'},  # '0': 国籍総数 (total nationality)
         },
         'exclude_filters': {
+            # '24': 年齢「不詳」 (unknown age), 'R4': （再掲）75歳以上,
+            # 'R6': （再掲）100歳以上, 'R7': （再掲）20～69歳
             '5': {'24', 'R4', 'R6', 'R7'},
         },
         'pos_overrides': {
-            '3': ('top', '2'),
-            '4': ('col', '3'),
+            '3': ('top', '2'),  # Move nationality dimension to top
+            '4': ('col', '3'),  # Move gender dimension to columns
         },
     },
     # 2025 Population Census Basic Complete Tabulation (raw un-imputed counts,
@@ -162,15 +164,17 @@ DBVIEW_CONFIGS: dict[str, dict[str, Any]] = {
     'jpn_aa1_aa2_age_gender_2025.csv': {
         'sid': '0004065920',
         'select_filters': {
-            '3': {'0'},
+            '3': {'0'},  # '0': 国籍総数 (total nationality)
+            # '00': 総数 (total), 'R1': （再掲）15歳未満,
+            # 'R2': （再掲）15～64歳, 'R3': （再掲）65歳以上
             '5': {'00', 'R1', 'R2', 'R3'},
         },
         'exclude_filters': {
-            '1': _NAT_AND_PREF_CODES,
+            '1': _NAT_AND_PREF_CODES,  # Covered by jpn_aa1_age_gender_2025.csv
         },
         'pos_overrides': {
-            '3': ('top', '2'),
-            '4': ('col', '3'),
+            '3': ('top', '2'),  # Move nationality dimension to top
+            '4': ('col', '3'),  # Move gender dimension to columns
         },
     },
     'jpn_aa1_death.csv': {
