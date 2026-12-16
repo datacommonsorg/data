@@ -34,20 +34,24 @@ steps:
           -t ${_DOCKER_IMAGE}:latest .
     env: ['DOCKER_BUILDKIT=1']
 
-  # Docker push to Google Artifact Registry
+  # Run unit tests inside built container before pushing
   - name: 'gcr.io/cloud-builders/docker'
-    id: 'push'
-    args: ['push', '${_DOCKER_IMAGE}', '--all-tags']
-
-  # Run unit tests inside built container
-  - name: '${_DOCKER_IMAGE}:${_TAG}'
     id: 'unit-test'
-    entrypoint: 'pytest'
     args:
+      - 'run'
+      - '--rm'
+      - '--entrypoint=pytest'
+      - '${_DOCKER_IMAGE}:${_TAG}'
       - '/app/validator_test.py'
       - '/app/tools/import_differ/bigquery_differ_test.py'
       - '/app/tools/import_validation/runner_test.py'
-    waitFor: ['push']
+    waitFor: ['build']
+
+  # Docker push to Google Artifact Registry only after unit tests pass
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push'
+    args: ['push', '${_DOCKER_IMAGE}', '--all-tags']
+    waitFor: ['unit-test']
 
 substitutions:
   _DOCKER_IMAGE: 'us-docker.pkg.dev/${PROJECT_ID}/gcr.io/dc-import-validator'
