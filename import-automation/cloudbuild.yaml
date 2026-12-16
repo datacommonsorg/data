@@ -16,6 +16,7 @@
 # repository and triggers the corresponding child Cloud Builds:
 #   - import-automation/executor/cloudbuild.yaml
 #   - import-automation/helper/cloudbuild.yaml
+#   - import-automation/validator/cloudbuild.yaml
 #   - import-automation/workflow/cloudbuild.yaml
 #
 # Usage from data repository root:
@@ -43,6 +44,7 @@ steps:
           cat <<EOF > /workspace/targets.env
         BUILD_EXECUTOR=true
         BUILD_HELPER=true
+        BUILD_VALIDATOR=true
         BUILD_WORKFLOW=true
         RUN_E2E_TEST=true
         EOF
@@ -54,6 +56,7 @@ steps:
           cat <<EOF > /workspace/targets.env
         BUILD_EXECUTOR=true
         BUILD_HELPER=false
+        BUILD_VALIDATOR=false
         BUILD_WORKFLOW=false
         RUN_E2E_TEST=true
         EOF
@@ -76,6 +79,9 @@ steps:
         fi
         if echo "$${CHANGED}" | grep -qE '^import-automation/helper/'; then
           echo "BUILD_HELPER=true" >> /workspace/targets.env
+        fi
+        if echo "$${CHANGED}" | grep -qE '^(import-automation/validator/|tools/(statvar_importer|import_differ|import_validation)/|util/)'; then
+          echo "BUILD_VALIDATOR=true" >> /workspace/targets.env
         fi
         if echo "$${CHANGED}" | grep -qE '^(import-automation/workflow/|import-automation/executor/app/executor/cloud_batch\.py$|.*manifest\.json$)'; then
           echo "BUILD_WORKFLOW=true" >> /workspace/targets.env
@@ -147,11 +153,30 @@ steps:
           echo "Skipping workflow build (no relevant changes)."
         fi
 
+  # 2d. Build, push & unit-test dc-import-validator candidate image (parallel)
+  - id: 'build-validator'
+    name: 'gcr.io/cloud-builders/gcloud'
+    entrypoint: 'bash'
+    waitFor: ['detect-changes']
+    args:
+      - '-c'
+      - |
+        source /workspace/targets.env
+        if [ "$${BUILD_VALIDATOR}" = "true" ]; then
+          echo "Triggering child build: import-automation/validator/cloudbuild.yaml"
+          gcloud builds submit . \
+            --config=import-automation/validator/cloudbuild.yaml \
+            --project="${PROJECT_ID}" \
+            --substitutions="_TAG=${_VERSION}"
+        else
+          echo "Skipping validator build (no relevant changes)."
+        fi
+
   # 3. Run End-to-End Airflow DAG Verification Test in Cloud Composer
   - id: 'e2e-test-dag'
     name: 'python:3.11-slim'
     entrypoint: 'bash'
-    waitFor: ['build-executor', 'build-helper', 'build-workflow']
+    waitFor: ['build-executor', 'build-helper', 'build-validator', 'build-workflow']
     args:
       - '-c'
       - |
@@ -190,6 +215,14 @@ steps:
           gcloud container images add-tag \
             "$${AR_REPO}/dc-import-executor:${_VERSION}" \
             "$${AR_REPO}/dc-import-executor:stable" \
+            --quiet
+        fi
+
+        if [ "$${BUILD_VALIDATOR}" = "true" ]; then
+          echo "Promoting dc-import-validator:${_VERSION} -> :stable"
+          gcloud container images add-tag \
+            "$${AR_REPO}/dc-import-validator:${_VERSION}" \
+            "$${AR_REPO}/dc-import-validator:stable" \
             --quiet
         fi
 
