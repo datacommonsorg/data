@@ -251,7 +251,11 @@ class DownloadTest(unittest.TestCase):
     def test_download_file_retries_transient_timeout(self, mock_get, _):
         mock_resp = mock.Mock()
         mock_resp.status_code = 200
-        mock_resp.content = b"excel-bytes"
+        mock_resp.headers = {
+            "Content-Type":
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+        mock_resp.content = b"PK\x03\x04excel-bytes"
         mock_resp.raise_for_status.return_value = None
         mock_get.side_effect = [requests.Timeout("timed out"), mock_resp]
 
@@ -260,7 +264,7 @@ class DownloadTest(unittest.TestCase):
 
         self.assertEqual(mock_get.call_count, 2)
         with open(dest, "rb") as f:
-            self.assertEqual(f.read(), b"excel-bytes")
+            self.assertEqual(f.read(), b"PK\x03\x04excel-bytes")
 
     @mock.patch("time.sleep", return_value=None)
     @mock.patch.object(download.requests, "get")
@@ -270,7 +274,11 @@ class DownloadTest(unittest.TestCase):
 
         ok_resp = mock.Mock()
         ok_resp.status_code = 200
-        ok_resp.content = b"recovered-bytes"
+        ok_resp.headers = {
+            "Content-Type":
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+        ok_resp.content = b"PK\x03\x04recovered-bytes"
         ok_resp.raise_for_status.return_value = None
 
         mock_get.side_effect = [transient_resp, ok_resp]
@@ -280,7 +288,7 @@ class DownloadTest(unittest.TestCase):
 
         self.assertEqual(mock_get.call_count, 2)
         with open(dest, "rb") as f:
-            self.assertEqual(f.read(), b"recovered-bytes")
+            self.assertEqual(f.read(), b"PK\x03\x04recovered-bytes")
 
     @mock.patch("time.sleep", return_value=None)
     @mock.patch.object(download.requests, "get")
@@ -296,6 +304,54 @@ class DownloadTest(unittest.TestCase):
             download.download_file("https://example.com/missing.xlsx", dest)
 
         self.assertEqual(mock_get.call_count, 1)
+
+    @mock.patch.object(download.requests, "get")
+    def test_download_file_rejects_html_soft_404(self, mock_get):
+        html_resp = mock.Mock()
+        html_resp.status_code = 200
+        html_resp.headers = {"Content-Type": "text/html; charset=utf-8"}
+        html_resp.content = b"<html><body>404 Not Found</body></html>"
+        html_resp.raise_for_status.return_value = None
+        mock_get.return_value = html_resp
+
+        dest = os.path.join("input", "downloaded_files", "soft404.xlsx")
+        with self.assertRaises(ValueError):
+            download.download_file("https://example.com/soft404.xlsx", dest)
+
+        self.assertFalse(os.path.exists(dest))
+
+    @mock.patch.object(download.requests, "get")
+    def test_download_file_rejects_non_zip_content(self, mock_get):
+        bad_resp = mock.Mock()
+        bad_resp.status_code = 200
+        bad_resp.headers = {"Content-Type": "application/octet-stream"}
+        bad_resp.content = b"not-a-zip-file"
+        bad_resp.raise_for_status.return_value = None
+        mock_get.return_value = bad_resp
+
+        dest = os.path.join("input", "downloaded_files", "bad.xlsx")
+        with self.assertRaises(ValueError):
+            download.download_file("https://example.com/bad.xlsx", dest)
+
+        self.assertFalse(os.path.exists(dest))
+
+    @mock.patch.object(download.os, "replace", side_effect=OSError("disk full"))
+    @mock.patch.object(download.requests, "get")
+    def test_download_file_atomic_write_cleans_up_temp_file(self, mock_get, _):
+        ok_resp = mock.Mock()
+        ok_resp.status_code = 200
+        ok_resp.headers = {"Content-Type": "application/octet-stream"}
+        ok_resp.content = b"PK\x03\x04valid-zip"
+        ok_resp.raise_for_status.return_value = None
+        mock_get.return_value = ok_resp
+
+        dest_dir = os.path.join("input", "downloaded_files")
+        dest = os.path.join(dest_dir, "atomic.xlsx")
+        with self.assertRaises(OSError):
+            download.download_file("https://example.com/atomic.xlsx", dest)
+
+        self.assertFalse(os.path.exists(dest))
+        self.assertEqual(os.listdir(dest_dir), [])
 
 
 if __name__ == "__main__":

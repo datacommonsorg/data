@@ -1,5 +1,6 @@
 import os
 import re
+import tempfile
 
 from absl import logging
 import pandas as pd
@@ -86,14 +87,42 @@ def get_latest_cmo_urls(landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
     return monthly_url, annual_url
 
 
+_XLSX_MAGIC_BYTES = b"PK"
+
+
 def download_file(url, filename):
     parent_dir = os.path.dirname(filename)
     if parent_dir:
         os.makedirs(parent_dir, exist_ok=True)  # Ensure directory exists
     response = _get_url(url, timeout=30)
 
-    with open(filename, 'wb') as file:
-        file.write(response.content)
+    content_type = ""
+    if hasattr(response, "headers") and isinstance(response.headers, dict):
+        content_type = response.headers.get("Content-Type", "")
+    elif hasattr(response, "headers") and hasattr(response.headers, "get"):
+        content_type = response.headers.get("Content-Type", "") or ""
+    content_type_str = str(content_type) if content_type else ""
+
+    if ("text/html" in content_type_str.lower() or
+            not response.content.startswith(_XLSX_MAGIC_BYTES)):
+        raise ValueError(
+            f"Unexpected non-XLSX response for GET {url}: "
+            f"status={response.status_code}, content_type={content_type_str!r}, "
+            f"bytes={len(response.content)}")
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=parent_dir or ".",
+                                         prefix=".tmp_",
+                                         suffix=".xlsx",
+                                         delete=False) as tmp_file:
+            tmp_path = tmp_file.name
+            tmp_file.write(response.content)
+        os.replace(tmp_path, filename)
+        tmp_path = None
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
 
     logging.info(f"Download successful: GET {url} -> {response.status_code} "
                  f"saved to {filename}")
