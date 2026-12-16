@@ -1,8 +1,4 @@
 config,value
-provenance_url,https://ndap.niti.gov.in/dataset/7375
+provenance_url,https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook%20of%20Statistics%20on%20Indian%20States
 header_rows,1
 output_columns,"observationAbout,observationDate,value,variableMeasured,unit,observationPeriod"
-#places_within,country/IND
-#place_types,"AdministrativeArea,AdministrativeArea1,AdministrativeArea2,State"
-#debug,1
-#input_rows,100
