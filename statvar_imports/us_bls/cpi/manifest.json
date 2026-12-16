@@ -1,0 +1,44 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "BLS_CPI",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.bls.gov/cpi/",
+            "provenance_description": "U.S. Bureau of Labor Statistics Consumer Price Index. BLS publishes three main types of CPIs: CPI-U, CPI-W, and C-CPI-U. CPI-U stands for CPI for All Urban Consumers. CPI-W stands for CPI for Urban Wage Earners and Clerical Workers. The two are both unchained and use the same basket of goods and prices. The difference is their population group. C-CPI-U stands for Chained CPI for All Urban Consumers. It is the chained version of CPI-U. Each of the three can have seasonally adjusted and unadjusted series.",
+            "scripts": [
+                "download.py --output_dir=artifacts/BLS_CPI/input_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/BLS_CPI/input_files/cpi_u.csv --pv_map=bls_cpi_common_pvmap.csv,cpi_u_pvmap.csv --config_file=bls_cpi_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/BLS_CPI/output/cpi_u --output_counters=artifacts/BLS_CPI/counters/cpi_u_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/BLS_CPI/input_files/cpi_w.csv --pv_map=bls_cpi_common_pvmap.csv,cpi_w_pvmap.csv --config_file=bls_cpi_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/BLS_CPI/output/cpi_w --output_counters=artifacts/BLS_CPI/counters/cpi_w_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/BLS_CPI/input_files/c_cpi_u.csv --pv_map=bls_cpi_common_pvmap.csv,c_cpi_u_pvmap.csv --config_file=bls_cpi_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/BLS_CPI/output/c_cpi_u --output_counters=artifacts/BLS_CPI/counters/c_cpi_u_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/BLS_CPI/output/cpi_u.tmcf",
+                    "cleaned_csv": "artifacts/BLS_CPI/output/cpi_u.csv",
+                    "node_mcf": "artifacts/BLS_CPI/output/cpi_u_stat_vars*.mcf"
+                },
+                {
+                    "template_mcf": "artifacts/BLS_CPI/output/cpi_w.tmcf",
+                    "cleaned_csv": "artifacts/BLS_CPI/output/cpi_w.csv",
+                    "node_mcf": "artifacts/BLS_CPI/output/cpi_w_stat_vars*.mcf"
+                },
+                {
+                    "template_mcf": "artifacts/BLS_CPI/output/c_cpi_u.tmcf",
+                    "cleaned_csv": "artifacts/BLS_CPI/output/c_cpi_u.csv",
+                    "node_mcf": "artifacts/BLS_CPI/output/c_cpi_u_stat_vars*.mcf"
+                }
+            ],
+            "source_files": [
+                "artifacts/BLS_CPI/input_files/*",
+                "artifacts/BLS_CPI/counters/*.csv",
+                "*_pvmap.csv",
+                "*_statvar_processor_config.csv",
+                "golden_data/*.csv"
+            ],
+            "cron_schedule": "30 2 * * 3",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

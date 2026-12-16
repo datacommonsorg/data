@@ -1,0 +1,14 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input
+country/USA,1947-01,dcid:dc/e4cm4rj4d5fyc,21.6,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:4:4
+country/USA,1947-02,dcid:dc/e4cm4rj4d5fyc,21.6,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:5:4
+country/USA,1947-03,dcid:dc/e4cm4rj4d5fyc,22.1,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:6:4
+country/USA,1947-04,dcid:dc/e4cm4rj4d5fyc,22.1,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:7:4
+country/USA,1947-05,dcid:dc/e4cm4rj4d5fyc,22,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:8:4
+country/USA,1947-06,dcid:dc/e4cm4rj4d5fyc,22.2,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:9:4
+country/USA,1947-07,dcid:dc/e4cm4rj4d5fyc,22.4,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:10:4
+country/USA,1947-08,dcid:dc/e4cm4rj4d5fyc,22.6,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:11:4
+country/USA,1947-09,dcid:dc/e4cm4rj4d5fyc,23.1,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:12:4
+country/USA,1947-10,dcid:dc/e4cm4rj4d5fyc,23.1,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:13:4
+country/USA,1947-11,dcid:dc/e4cm4rj4d5fyc,23.3,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:14:4
+country/USA,1947-12,dcid:dc/e4cm4rj4d5fyc,23.6,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:15:4
+country/USA,2026-10,dcid:dc/e4cm4rj4d5fyc,331.147,IndexPointBasePeriod1982To1984Equals100,BLSUnchained,test_data/cpi_w_input.csv:18:4

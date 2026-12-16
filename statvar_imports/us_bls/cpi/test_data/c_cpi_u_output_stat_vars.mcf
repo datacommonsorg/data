@@ -1,0 +1,9 @@
+Node: dcid:dc/x6l3mg60hpe7c
+typeOf: dcid:StatisticalVariable
+name: "Consumer price index"
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+

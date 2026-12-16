@@ -1,0 +1,14 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input
+country/USA,1999-12,dcid:dc/x6l3mg60hpe7c,100,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:2:4
+country/USA,2000-01,dcid:dc/x6l3mg60hpe7c,100.3,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:3:4
+country/USA,2000-02,dcid:dc/x6l3mg60hpe7c,100.9,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:4:4
+country/USA,2000-03,dcid:dc/x6l3mg60hpe7c,101.6,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:5:4
+country/USA,2000-04,dcid:dc/x6l3mg60hpe7c,101.6,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:6:4
+country/USA,2000-05,dcid:dc/x6l3mg60hpe7c,101.7,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:7:4
+country/USA,2000-06,dcid:dc/x6l3mg60hpe7c,102.1,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:8:4
+country/USA,2000-07,dcid:dc/x6l3mg60hpe7c,102.3,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:9:4
+country/USA,2000-08,dcid:dc/x6l3mg60hpe7c,102.3,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:10:4
+country/USA,2000-09,dcid:dc/x6l3mg60hpe7c,102.8,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:11:4
+country/USA,2000-10,dcid:dc/x6l3mg60hpe7c,102.9,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:12:4
+country/USA,2000-11,dcid:dc/x6l3mg60hpe7c,102.8,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:13:4
+country/USA,2000-12,dcid:dc/x6l3mg60hpe7c,102.6,IndexPointBasePeriodDecember1999Equals100,BLSChained,test_data/c_cpi_u_input.csv:14:4

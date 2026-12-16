@@ -27,6 +27,15 @@
         "golden_files": "../../../../golden_data/golden_summary_report_c_cpi_u.csv",
         "input_files": "../../input2/genmcf/summary_report.csv"
       }
+    },
+    {
+      "rule_id": "check_max_date_freshness",
+      "description": "Checks that the latest BLS CPI observation date is non-null and within the last 3 months.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MaxDate FROM stats",
+        "condition": "MaxDate IS NOT NULL AND CAST(MaxDate AS VARCHAR) >= strftime(current_date - INTERVAL 3 MONTH, '%Y-%m')"
+      }
     }
   ]
 }
