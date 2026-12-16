@@ -29,9 +29,9 @@ _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils, geo_id_resolver
 sys.path.append(os.path.join(_SCRIPT_PATH, '../../../../util/'))  # state map
 
-import file_util
 import geo_id_resolver
 from name_to_alpha2 import USSTATE_MAP_SPACE
+import table_parser
 import utils
 
 
@@ -39,7 +39,11 @@ def _define_flags() -> None:
     """Defines command-line flags for this script."""
     flags.DEFINE_string('config_file',
                         os.path.join(_SCRIPT_PATH, '../table_config.json'),
-                        'Input config file')
+                        'Deprecated legacy config file (unused).')
+    flags.DEFINE_string(
+        'input_dir', os.path.join(_SCRIPT_PATH,
+                                  '../hate_crime_publication_data'),
+        'Base directory containing per-year publication folders.')
     flags.DEFINE_string(
         'output_dir', _SCRIPT_PATH,
         'Directory path to write the cleaned CSV and '
@@ -52,6 +56,7 @@ def _define_flags() -> None:
 
 
 _FLAGS = flags.FLAGS
+_YEARWISE_CONFIG = None
 
 USSTATE_MAP_SPACE['U.S. Virgin Islands'] = 'VI'
 USSTATE_MAP_SPACE['Virgin Islands'] = 'VI'
@@ -172,19 +177,20 @@ def _write_output_csv(reader: csv.DictReader, writer: csv.DictWriter,
 
 def _clean_dataframe(df: pd.DataFrame, year: str, table_num: str):
     """Clean the column names and offense type values in a dataframe."""
-    year_config = _YEARWISE_CONFIG['table_config'][table_num]
-    if year_config:
-        if isinstance(year_config, list):
-            df.columns = year_config
-        else:
-            for year_range_str, columns in year_config.items():
-                year_range = year_range_str.split(",")
-                if year in year_range:
-                    df.columns = columns
-    #Dropping unwanted columns, need to drop population,agency unit from 2020 data and population column from other year data
-    df = df.drop(['population', 'agency unit'], axis=1, errors='ignore')
+    if 'state' not in df.columns and _YEARWISE_CONFIG:
+        year_config = _YEARWISE_CONFIG['table_config'][table_num]
+        if year_config:
+            if isinstance(year_config, list):
+                df.columns = year_config
+            else:
+                for year_range_str, columns in year_config.items():
+                    year_range = year_range_str.split(",")
+                    if year in year_range:
+                        df.columns = columns
+    # Drop optional population and agency unit / Campus/Unit/Office columns.
+    df = df.drop(['population', 'agency unit'], axis=1, errors='ignore').copy()
     df['state'] = df['state'].ffill()
-    df['agency type'] = df['agency type'].ffill()
+    df['agency type'] = df['agency type'].ffill().astype(str).str.strip()
 
     # Assigning agency to state
     df.loc[df['agency type'] == 'Total',
@@ -192,13 +198,16 @@ def _clean_dataframe(df: pd.DataFrame, year: str, table_num: str):
 
     # Cleaning cities
     df['agency'] = df['agency'].replace(r'[\d:]+', '', regex=True)
+    df['agency'] = df['agency'].str.replace(r'\n', ' ', regex=True)
     df['agency'] = df['agency'].replace(r'\s+', ' ', regex=True)
     df['agency'] = df['agency'].str.strip()
 
-    # Keep only cities and states
-    df = df[((df['agency type'] == 'Cities') & (df['agency'].notna()) &
-             (df['agency'] != '')) | (df['agency type'] == 'Total')]
+    # Keep only cities (2020-2023 'Cities' and 2024+ 'City') and state totals.
+    df = df[((df['agency type'].isin(['Cities', 'City'])) &
+             (df['agency'].notna()) & (df['agency'] != '')) |
+            (df['agency type'] == 'Total')].copy()
 
+    df['state'] = df['state'].astype(str).str.replace(r'\d+', '', regex=True)
     df['state'] = df['state'].str.title()
     df['state'] = df['state'].str.strip()
 
@@ -209,25 +218,17 @@ def _clean_dataframe(df: pd.DataFrame, year: str, table_num: str):
 
 
 def main(argv):
-    global _YEARWISE_CONFIG
+    del argv
     csv_files = []
     table_num = '13'
-    #loading config from GCS location
-    with file_util.FileIO(_FLAGS.config_file, 'r') as f:
-        _YEARWISE_CONFIG = json.load(f)
-    config = _YEARWISE_CONFIG['year_config']
-    if table_num not in config:
-        logging.fatal(
-            f"Error: Key {table_num} not found in the config. Please ensure the configuration for section {table_num} is present."
-        )
+    table_files = table_parser.discover_table_files(_FLAGS.input_dir, table_num)
 
     with tempfile.TemporaryDirectory() as tmp_dir:
-        for year, year_config in config[table_num].items():
-            xls_file_path = year_config['path']
-            xls_file_path = os.path.join(_SCRIPT_PATH, '../', xls_file_path)
+        for year, xls_file_path in table_files:
             csv_file_path = os.path.join(tmp_dir, year + '.csv')
             logging.info(f"Processing : {xls_file_path}")
-            read_file = pd.read_excel(xls_file_path, **year_config['args'])
+            read_file = table_parser.read_publication_table(
+                xls_file_path, table_num)
             read_file = _clean_dataframe(read_file, year, table_num)
             read_file.insert(_YEAR_INDEX, 'Year', year)
             read_file.to_csv(csv_file_path, header=True, index=False)
@@ -245,7 +246,8 @@ def main(argv):
             mcf_path = os.path.join(_FLAGS.output_dir, 'output.mcf')
             utils.create_mcf(statvars, mcf_path)
 
-        unresolved_geos_path = os.path.join(_SCRIPT_PATH, 'unresolved_geos.csv')
+        unresolved_geos_path = os.path.join(_FLAGS.output_dir,
+                                            'unresolved_geos.csv')
         with open(unresolved_geos_path, 'w') as f:
             ug_writer = csv.DictWriter(f, fieldnames=('name',))
             ug_writer.writeheader()

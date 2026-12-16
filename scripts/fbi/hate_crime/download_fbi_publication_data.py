@@ -11,152 +11,259 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Downloads FBI Hate Crime Statistics annual publication Excel tables."""
+
 import datetime
 import os
 import re
 import shutil
+import time
+import urllib.parse
 import zipfile
 
 from absl import app
+from absl import flags
 from absl import logging
 import requests
 
+_SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
+_API_TIMEOUT_SECONDS = 60
+_DOWNLOAD_TIMEOUT_SECONDS = 120
+_MAX_RETRIES = 3
+_RETRY_BACKOFF_SECONDS = 2
+_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
-def download_zip_file(extracted_zip_url, output_folder):
-    """
-    Downloads a ZIP file from the  URL to the specified output folder.
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_integer('start_year', 2020,
+                         'First publication year to download.')
+    flags.DEFINE_integer(
+        'end_year', 0,
+        'Last publication year to download (defaults to current year when 0).')
+    flags.DEFINE_string(
+        'output_dir', os.path.join(_SCRIPT_PATH, 'hate_crime_publication_data'),
+        'Base directory to store downloaded publication tables.')
+
+
+_FLAGS = flags.FLAGS
+
+
+def _redact_url(url: str) -> str:
+    """Strips query parameters from signed URLs before logging."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.query and ('signature' in parsed.query.lower() or
+                         'x-amz-' in parsed.query.lower()):
+        return urllib.parse.urlunsplit(
+            (parsed.scheme, parsed.netloc, parsed.path, '<redacted>', ''))
+    return url
+
+
+def _request_with_retry(session: requests.Session,
+                        url: str,
+                        timeout: int,
+                        stream: bool = False) -> requests.Response:
+    """Issues a GET request with bounded retries and structured logging."""
+    log_url = _redact_url(url)
+    last_exc = None
+    for attempt in range(1, _MAX_RETRIES + 1):
+        try:
+            response = session.get(url, timeout=timeout, stream=stream)
+            logging.info('GET %s -> HTTP %d (attempt %d/%d)', log_url,
+                         response.status_code, attempt, _MAX_RETRIES)
+            if (response.status_code in _RETRYABLE_STATUS_CODES and
+                    attempt < _MAX_RETRIES):
+                response.close()
+                time.sleep(_RETRY_BACKOFF_SECONDS * attempt)
+                continue
+            response.raise_for_status()
+            return response
+        except requests.exceptions.RequestException as exc:
+            last_exc = exc
+            logging.warning('GET %s failed on attempt %d/%d: %s', log_url,
+                            attempt, _MAX_RETRIES, exc)
+            if attempt < _MAX_RETRIES:
+                time.sleep(_RETRY_BACKOFF_SECONDS * attempt)
+    raise RuntimeError(
+        f'Failed to download {log_url} after {_MAX_RETRIES} attempts'
+    ) from last_exc
+
+
+def download_zip_file(extracted_zip_url: str,
+                      output_folder: str,
+                      session: requests.Session = None) -> str:
+    """Downloads a ZIP file from the URL to the specified output folder.
 
     Args:
-        extracted_zip_url (str): The direct URL of the ZIP file.
-        output_folder (str): The local directory where the ZIP file will be stored.
+        extracted_zip_url: The direct URL of the ZIP file.
+        output_folder: The local directory where the ZIP file will be stored.
+        session: Optional requests.Session to reuse HTTP connections.
 
     Returns:
-        str: The full path to the downloaded ZIP file if successful, None otherwise.
+        The full path to the downloaded ZIP file.
     """
     if '?' in extracted_zip_url:
         zip_filename = os.path.basename(extracted_zip_url.split('?')[0])
     else:
         zip_filename = os.path.basename(extracted_zip_url)
 
+    os.makedirs(output_folder, exist_ok=True)
     download_path = os.path.join(output_folder, zip_filename)
+    tmp_path = f'{download_path}.part'
 
+    own_session = session is None
+    if own_session:
+        session = requests.Session()
     try:
-        os.makedirs(output_folder, exist_ok=True)
-        logging.info(f"Ensured output directory exists: {output_folder}")
-    except OSError as e:
-        logging.error(f"Error creating directory '{output_folder}': {e}")
-
-    logging.info(
-        f"Downloading ZIP from {extracted_zip_url} to {download_path}...")
-    try:
-        with requests.get(extracted_zip_url, stream=True) as r:
-            r.raise_for_status()
-            with open(download_path, 'wb') as f:
-                f.write(r.content)
-        logging.info(f"Successfully downloaded: {zip_filename}")
+        with _request_with_retry(session,
+                                 extracted_zip_url,
+                                 timeout=_DOWNLOAD_TIMEOUT_SECONDS,
+                                 stream=True) as r:
+            with open(tmp_path, 'wb') as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
+        os.replace(tmp_path, download_path)
+        logging.info('Successfully downloaded: %s', zip_filename)
         return download_path
-    except requests.exceptions.RequestException as e:
-        logging.warning(
-            f"Error downloading the ZIP file from {extracted_zip_url}: {e}. Skipping this download."
-        )
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        if os.path.exists(download_path):
+            os.remove(download_path)
+        raise
+    finally:
+        if own_session:
+            session.close()
+
+
+def _is_target_table_member(member_path: str, extracted_year: str) -> bool:
+    """Returns True if a ZIP member is a national publication Table 1-14 file."""
+    # Normalize slashes and ignore macOS metadata or State Cuts subdirectories.
+    norm_path = member_path.replace('\\', '/')
+    if norm_path.endswith('/'):
+        return False
+    parts = [p for p in norm_path.split('/') if p]
+    if not parts:
+        return False
+    dir_parts = [p.lower() for p in parts[:-1]]
+    if any('state cuts' in d or '__macosx' in d for d in dir_parts):
+        return False
+
+    basename = parts[-1]
+    if basename.startswith('._'):
+        return False
+    table_year_pattern = re.compile(
+        rf'^(?:Hate_Crime_)?Table_(\d+)_.*?{re.escape(str(extracted_year))}\.xlsx?$',
+        re.IGNORECASE,
+    )
+    match = table_year_pattern.match(basename)
+    if not match:
+        return False
+    table_num = int(match.group(1))
+    return 1 <= table_num <= 14
+
+
+def process_zip_file(download_path: str, output_folder: str,
+                     extracted_year: str) -> int:
+    """Unzips the downloaded ZIP file and keeps national Tables 1-14 Excel files.
+
+    Args:
+        download_path: The full path to the downloaded ZIP file.
+        output_folder: The local directory where table files will be stored.
+        extracted_year: The year used for file filtering.
+
+    Returns:
+        The number of matching table files extracted.
+
+    Raises:
+        FileNotFoundError: If ``download_path`` does not exist.
+        ValueError: If no matching table files are found in the archive.
+    """
+    if not download_path or not os.path.exists(download_path):
+        raise FileNotFoundError(
+            f'Cannot process ZIP: {download_path} does not exist.')
+
+    logging.info('Unzipping %s to %s', download_path, output_folder)
+    temp_extract_folder = os.path.join(output_folder, 'temp_zip_extract')
+    extracted_count = 0
+    try:
+        if os.path.exists(temp_extract_folder):
+            shutil.rmtree(temp_extract_folder)
+        os.makedirs(temp_extract_folder, exist_ok=True)
+
+        with zipfile.ZipFile(download_path, 'r') as zip_ref:
+            for member in zip_ref.namelist():
+                if not _is_target_table_member(member, extracted_year):
+                    continue
+                basename = os.path.basename(member.replace('\\', '/'))
+                tmp_target = os.path.join(temp_extract_folder, basename)
+                with zip_ref.open(member) as src, open(tmp_target, 'wb') as dst:
+                    shutil.copyfileobj(src, dst)
+                target_file_path = os.path.join(output_folder, basename)
+                os.replace(tmp_target, target_file_path)
+                logging.info('Extracted matching file: %s to %s', basename,
+                             output_folder)
+                extracted_count += 1
+
+        if extracted_count == 0:
+            raise ValueError(
+                f"No files matching '(Hate_Crime_)?Table_<1-14>_..._"
+                f"{extracted_year}.xls(x)' found in "
+                f'{os.path.basename(download_path)}.')
+        return extracted_count
+    finally:
+        if os.path.exists(temp_extract_folder):
+            shutil.rmtree(temp_extract_folder)
         if os.path.exists(download_path):
             os.remove(download_path)
 
 
-def process_zip_file(download_path, output_folder, extracted_year):
-    """
-    Unzips the downloaded ZIP file, filters the files based on the patterns,
-    moves them to the output folder, and cleans up temporary files.
-
-    Args:
-        download_path (str): The full path to the downloaded ZIP file.
-        output_folder (str): The local directory where  table file will be stored.
-        extracted_year (str): The year used for file filtering .
-    """
-    if not download_path or not os.path.exists(download_path):
-        logging.error(
-            f"Cannot process ZIP: {download_path} does not exist or was not downloaded."
-        )
-
-    logging.info(f"Unzipping {download_path} to {output_folder} ")
-    temp_extract_folder = os.path.join(output_folder, "temp_zip_extract")
-    found_target_file = False
-    try:
-        os.makedirs(temp_extract_folder, exist_ok=True)
-
-        with zipfile.ZipFile(download_path, 'r') as zip_ref:
-            zip_ref.extractall(temp_extract_folder)
-        logging.info(
-            f"All contents temporarily unzipped to {temp_extract_folder}")
-
-        table_year_pattern = re.compile(
-            rf"^Table_.*?{(str(extracted_year))}\.[^.]+$", re.IGNORECASE)
-        for root, _dirs, files in os.walk(temp_extract_folder):
-            for file in files:
-                file_path = os.path.join(root, file)
-                if table_year_pattern.search(os.path.basename(file).lower()):
-                    target_file_path = os.path.join(output_folder,
-                                                    os.path.basename(file))
-                    shutil.move(file_path, target_file_path)
-                    logging.info(
-                        f"  Moved matching file: {file} to {output_folder}")
-                    found_target_file = True
-                else:
-                    os.remove(file_path)
-                    logging.info(f"  Removed non-matching file: {file}")
-
-        if not found_target_file:
-            logging.warning(
-                f"No file matching 'Table_{extracted_year}.(any_extension)' found in the extracted content from {os.path.basename(download_path)}."
-            )
-
-    except Exception as e:
-        logging.error(
-            f"An unexpected error occurred during unzipping or file filtering: {e}"
-        )
-    finally:
-        #remove the temp_extract_folder and downloaded folders
-        shutil.rmtree(temp_extract_folder)
-        os.remove(download_path)
-        logging.info(
-            f"Removed temporary zip file: {download_path} and temporary extraction folder: {temp_extract_folder}"
-        )
-
-
 def main(argv):
-    start_year = 2020
-    current_year = datetime.datetime.now().year
-    base_output_dir = "hate_crime_publication_data"
+    del argv
+    start_year = _FLAGS.start_year
+    end_year = _FLAGS.end_year or datetime.datetime.now().year
+    base_output_dir = _FLAGS.output_dir
 
-    try:
-        os.makedirs(base_output_dir, exist_ok=True)
-        logging.info(f"Ensured base output directory exists: {base_output_dir}")
-    except OSError as e:
-        logging.fatal(f"Error creating base directory '{base_output_dir}': {e}")
+    os.makedirs(base_output_dir, exist_ok=True)
+    logging.info('Ensured base output directory exists: %s', base_output_dir)
 
-    for year in range(start_year, current_year + 1):
-        api_url = f"https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_{year}.zip"
-        output_folder_for_year = os.path.join(
-            base_output_dir, f"hate_crime_publication_{year}_data")
+    years_downloaded = 0
+    with requests.Session() as session:
+        for year in range(start_year, end_year + 1):
+            api_url = (
+                'https://cde.ucr.cjis.gov/LATEST/s3/signedurl?'
+                f'key=additional-datasets/hate-crime/hate_crime_{year}.zip')
+            output_folder_for_year = os.path.join(
+                base_output_dir, f'hate_crime_publication_{year}_data')
 
-        logging.info(f"process dataset for year: {year} from: {api_url}")
+            logging.info('Processing dataset for year %d from %s', year,
+                         api_url)
+            api_response = _request_with_retry(session,
+                                               api_url,
+                                               timeout=_API_TIMEOUT_SECONDS)
+            data_dict_from_api = api_response.json()
+            if not data_dict_from_api:
+                logging.info(
+                    'Signed URL response for year %d is empty (not yet '
+                    'published). Skipping.', year)
+                continue
 
-        api_response = requests.get(api_url)
-        api_response.raise_for_status()
-        data_dict_from_api = api_response.json()
-        if not data_dict_from_api:
-            logging.warning(
-                f"JSON response for {api_url} is empty or does not contain expected data. Skipping year {year}."
-            )
-            continue
-        extracted_zip_url = list(data_dict_from_api.values())[0]
-        download_path = download_zip_file(extracted_zip_url,
-                                          output_folder_for_year)
-        if download_path:
-            process_zip_file(download_path, output_folder_for_year, str(year))
+            extracted_zip_url = list(data_dict_from_api.values())[0]
+            download_path = download_zip_file(extracted_zip_url,
+                                              output_folder_for_year,
+                                              session=session)
+            count = process_zip_file(download_path, output_folder_for_year,
+                                     str(year))
+            logging.info('Extracted %d table files for year %d', count, year)
+            years_downloaded += 1
 
-        logging.info(f"Finished processing attempt for year: {year}")
+    if years_downloaded == 0:
+        raise RuntimeError(
+            f'No FBI Hate Crime publication years were downloaded for '
+            f'{start_year}-{end_year}.')
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

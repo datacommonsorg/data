@@ -151,6 +151,15 @@
             "statType": "measuredValue",
             "measuredProperty": "count",
             "typeOf": "StatisticalVariable"
+        },
+        "trafficking involuntary servitude": {
+            "populationType": "CriminalIncidents",
+            "isHateCrime": "True",
+            "measurementQualifier": "Offense",
+            "crimeType": "HumanTrafficking_InvoluntaryServitude",
+            "statType": "measuredValue",
+            "measuredProperty": "count",
+            "typeOf": "StatisticalVariable"
         }
     },
     "pvs": {
