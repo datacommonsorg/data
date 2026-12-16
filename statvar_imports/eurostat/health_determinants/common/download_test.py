@@ -14,7 +14,6 @@
 """Unit tests for Eurostat Health Determinants Stage 1 download CLI."""
 
 import gzip
-import io
 import os
 import sys
 import tempfile
@@ -32,19 +31,17 @@ from statvar_imports.eurostat.health_determinants.common import download
 # pylint: enable=wrong-import-position
 
 
-class _FakeGzipResponse(io.BytesIO):
-    """Minimal context-manager HTTP response wrapping gzip-compressed bytes."""
+class _FakeHttpResponse:
+    """Minimal requests.Response stand-in for download_util retry tests."""
 
-    def __init__(self, payload: bytes, status: int = 200):
-        super().__init__(gzip.compress(payload))
-        self.status = status
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.close()
-        return False
+    def __init__(self,
+                 content: bytes,
+                 status_code: int = 200,
+                 reason: str = ''):
+        self.content = content
+        self.status_code = status_code
+        self.reason = reason
+        self.ok = 200 <= status_code < 300
 
 
 class DownloadTest(unittest.TestCase):
@@ -69,34 +66,125 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             download.build_urls_for_import('unknown_import')
 
-    def test_download_gz_file_writes_decompressed_csv(self):
+    def test_download_gz_file_writes_decompressed_csv_atomically(self):
         sample_csv = b'DATAFLOW,age,geo,TIME_PERIOD,OBS_VALUE\nESTAT,TOTAL,DE,2019,12.3\n'
         url = ('https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/'
                'data/hlth_ehis_al1e?format=SDMX-CSV&compressed=true')
         with tempfile.TemporaryDirectory() as tmpdir:
             target_dir = os.path.join(tmpdir, 'nested', 'input_files')
             with mock.patch.object(
-                    download.urllib.request,
-                    'urlopen',
-                    return_value=_FakeGzipResponse(sample_csv, status=200),
-            ) as mock_open:
+                    download.download_util,
+                    'request_url',
+                    return_value=gzip.compress(sample_csv),
+            ) as mock_req:
                 out_path = download.download_gz_file(url, target_dir)
 
-            mock_open.assert_called_once_with(
-                url, timeout=download._DEFAULT_TIMEOUT_SECS)
+            mock_req.assert_called_once_with(
+                url=url,
+                method='GET',
+                output='bytes',
+                timeout=download._DEFAULT_TIMEOUT_SECS,
+                retries=download._DEFAULT_RETRIES,
+                retry_secs=download._DEFAULT_RETRY_SECS,
+                use_cache=False,
+            )
             self.assertEqual(out_path,
                              os.path.join(target_dir, 'hlth_ehis_al1e.csv'))
+            self.assertEqual(os.listdir(target_dir), ['hlth_ehis_al1e.csv'])
             with open(out_path, 'rb') as f:
                 self.assertEqual(f.read(), sample_csv)
+
+    def test_download_gz_file_retries_transient_http_error(self):
+        sample_csv = b'DATAFLOW,age,geo,TIME_PERIOD,OBS_VALUE\nESTAT,TOTAL,DE,2019,12.3\n'
+        url = ('https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/'
+               'data/hlth_ehis_al1e?format=SDMX-CSV&compressed=true')
+        responses = [
+            _FakeHttpResponse(b'Service Unavailable',
+                              status_code=503,
+                              reason='Service Unavailable'),
+            _FakeHttpResponse(gzip.compress(sample_csv),
+                              status_code=200,
+                              reason='OK'),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.object(
+                    download.download_util.requests,
+                    'get',
+                    side_effect=responses,
+            ) as mock_get, mock.patch.object(download.download_util.time,
+                                             'sleep') as mock_sleep:
+                out_path = download.download_gz_file(url,
+                                                     tmpdir,
+                                                     retries=3,
+                                                     retry_secs=1)
+
+            self.assertEqual(mock_get.call_count, 2)
+            mock_sleep.assert_called_once_with(1)
+            with open(out_path, 'rb') as f:
+                self.assertEqual(f.read(), sample_csv)
+
+    def test_download_gz_file_does_not_retry_permanent_404(self):
+        url = ('https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/'
+               'data/hlth_ehis_missing?format=SDMX-CSV&compressed=true')
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.object(
+                    download.download_util.requests,
+                    'get',
+                    return_value=_FakeHttpResponse(b'Not Found',
+                                                   status_code=404,
+                                                   reason='Not Found'),
+            ) as mock_get, mock.patch.object(download.download_util.time,
+                                             'sleep') as mock_sleep:
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_gz_file(url,
+                                              tmpdir,
+                                              retries=3,
+                                              retry_secs=1)
+
+            self.assertEqual(mock_get.call_count, 1)
+            mock_sleep.assert_not_called()
+            self.assertIn('hlth_ehis_missing', str(ctx.exception))
+            self.assertEqual(os.listdir(tmpdir), [])
+
+    def test_download_gz_file_rejects_soft_404_html_payload(self):
+        url = ('https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/'
+               'data/hlth_ehis_al1e?format=SDMX-CSV&compressed=true')
+        html_error = b'<!DOCTYPE html><html><title>404 Not Found</title></html>'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.object(
+                    download.download_util,
+                    'request_url',
+                    return_value=gzip.compress(html_error),
+            ):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_gz_file(url, tmpdir)
+
+            self.assertIn('non-SDMX-CSV', str(ctx.exception))
+            self.assertEqual(os.listdir(tmpdir), [])
+
+    def test_download_gz_file_rejects_invalid_gzip_payload(self):
+        url = ('https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/'
+               'data/hlth_ehis_al1e?format=SDMX-CSV&compressed=true')
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.object(
+                    download.download_util,
+                    'request_url',
+                    return_value=b'<html>502 Bad Gateway</html>',
+            ):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_gz_file(url, tmpdir)
+
+            self.assertIn('Invalid gzip payload', str(ctx.exception))
+            self.assertEqual(os.listdir(tmpdir), [])
 
     def test_download_files_propagates_failure_with_url_context(self):
         url = ('https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/'
                'data/hlth_ehis_bm1e?format=SDMX-CSV&compressed=true')
         with tempfile.TemporaryDirectory() as tmpdir:
             with mock.patch.object(
-                    download.urllib.request,
-                    'urlopen',
-                    side_effect=OSError('network down'),
+                    download.download_util,
+                    'request_url',
+                    return_value=None,
             ):
                 with self.assertRaises(RuntimeError) as ctx:
                     download.download_files([url], tmpdir)

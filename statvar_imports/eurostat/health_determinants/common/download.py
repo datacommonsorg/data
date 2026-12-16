@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +17,7 @@
 import gzip
 import os
 import sys
-import urllib.request
+import tempfile
 
 from absl import app
 from absl import flags
@@ -30,11 +31,15 @@ if _REPO_ROOT not in sys.path:
 
 # pylint: disable=wrong-import-position
 from statvar_imports.eurostat.health_determinants.common import import_download_details
+from util import download_util
 
 # pylint: enable=wrong-import-position
 
 _FLAGS = flags.FLAGS
 _DEFAULT_TIMEOUT_SECS = 120
+_DEFAULT_RETRIES = 3
+_DEFAULT_RETRY_SECS = 5
+_REQUIRED_SDMX_CSV_COLUMNS = frozenset({'DATAFLOW', 'TIME_PERIOD', 'OBS_VALUE'})
 
 
 def _define_flags() -> None:
@@ -66,17 +71,64 @@ def _output_filename(download_file_url: str) -> str:
     return base_name
 
 
+def _validate_sdmx_csv_payload(file_content: bytes,
+                               download_file_url: str) -> None:
+    """Validates that decompressed bytes look like a Eurostat SDMX-CSV table."""
+    if not file_content:
+        raise RuntimeError(f'Empty response body from {download_file_url}')
+    first_line = file_content.split(b'\n',
+                                    1)[0].decode('utf-8',
+                                                 errors='replace').strip()
+    header_columns = {
+        col.strip().strip('"') for col in first_line.split(',') if col.strip()
+    }
+    if not _REQUIRED_SDMX_CSV_COLUMNS.issubset(header_columns):
+        logging.error(
+            'GET %s returned unexpected payload (header=%r)',
+            download_file_url,
+            first_line[:120],
+        )
+        raise RuntimeError(
+            f'Unexpected non-SDMX-CSV payload from {download_file_url}: '
+            f'header={first_line[:120]!r}')
+
+
+def _write_file_atomically(output_file: str, file_content: bytes) -> None:
+    """Writes bytes to a temp file in the destination directory and replaces."""
+    output_dir = os.path.dirname(output_file)
+    os.makedirs(output_dir, exist_ok=True)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                dir=output_dir,
+                prefix=f'.{os.path.basename(output_file)}.',
+                suffix='.tmp',
+                delete=False,
+        ) as tmp_file:
+            tmp_path = tmp_file.name
+            tmp_file.write(file_content)
+        os.replace(tmp_path, output_file)
+    except Exception:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
 def download_gz_file(
     download_file_url: str,
     download_path: str,
     timeout: int = _DEFAULT_TIMEOUT_SECS,
+    retries: int = _DEFAULT_RETRIES,
+    retry_secs: int = _DEFAULT_RETRY_SECS,
 ) -> str:
     """Downloads a gzipped Eurostat dataset and writes the decompressed file.
 
     Args:
         download_file_url: Full Eurostat SDMX 2.1 download URL.
         download_path: Local directory where the extracted file is written.
-        timeout: Socket timeout in seconds for the HTTP request.
+        timeout: Socket timeout in seconds for each HTTP attempt.
+        retries: Maximum number of HTTP attempts for transient errors.
+        retry_secs: Backoff interval in seconds between retry attempts.
 
     Returns:
         Full path of the written decompressed file.
@@ -85,23 +137,41 @@ def download_gz_file(
     file_name = _output_filename(download_file_url)
     output_file = os.path.join(download_path, file_name)
 
-    with urllib.request.urlopen(download_file_url, timeout=timeout) as response:
-        status = getattr(response, 'status', 200)
-        if status != 200:
-            raise RuntimeError(f'HTTP {status} downloading {download_file_url}')
-        with gzip.GzipFile(fileobj=response) as uncompressed:
-            file_content = uncompressed.read()
+    raw_content = download_util.request_url(
+        url=download_file_url,
+        method='GET',
+        output='bytes',
+        timeout=timeout,
+        retries=retries,
+        retry_secs=retry_secs,
+        use_cache=False,
+    )
+    if raw_content is None:
+        logging.error(
+            'GET %s failed after up to %d attempts',
+            download_file_url,
+            retries,
+        )
+        raise RuntimeError(
+            f'GET {download_file_url} failed after up to {retries} attempts')
 
-    if not file_content:
-        raise RuntimeError(f'Empty response body from {download_file_url}')
+    try:
+        file_content = gzip.decompress(raw_content)
+    except (gzip.BadGzipFile, EOFError, OSError) as exc:
+        logging.error(
+            'GET %s returned invalid gzip payload: %s',
+            download_file_url,
+            exc,
+        )
+        raise RuntimeError(
+            f'Invalid gzip payload from {download_file_url}: {exc}') from exc
 
-    with open(output_file, 'wb') as f:
-        f.write(file_content)
+    _validate_sdmx_csv_payload(file_content, download_file_url)
+    _write_file_atomically(output_file, file_content)
 
     logging.info(
-        'GET %s -> HTTP %s (%d bytes written to %s)',
+        'GET %s -> OK (%d bytes written to %s)',
         download_file_url,
-        status,
         len(file_content),
         output_file,
     )
@@ -116,6 +186,11 @@ def download_files(download_files_url: list, download_path: str) -> list:
             written_files.append(
                 download_gz_file(download_file_url, download_path))
         except Exception as exc:
+            logging.error(
+                'GET %s -> FAILED (%s)',
+                download_file_url,
+                exc,
+            )
             raise RuntimeError(
                 f'Download failed for URL {download_file_url} -> '
                 f'{download_path}: {exc}') from exc

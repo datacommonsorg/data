@@ -7,7 +7,7 @@
       "validator": "SQL_VALIDATOR",
       "params": {
         "query": "SELECT StatVar, MaxDate FROM stats",
-        "condition": "CASE WHEN regexp_matches(StatVar, 'EU28') THEN MaxDate >= '2014' WHEN regexp_matches(StatVar, 'PrePrimaryEducation|TertiaryEducationStageOne') THEN MaxDate >= '2008' ELSE MaxDate >= '2019' END"
+        "condition": "CASE WHEN regexp_matches(StatVar, 'EU28') THEN MaxDate >= '2014' WHEN regexp_matches(StatVar, 'TertiaryEducationStageOne') THEN MaxDate >= '2008' ELSE MaxDate >= '2019' END"
       }
     }
   ]
