@@ -58,6 +58,7 @@ ESTAT_DASHBOARD_DOWNLOAD_URL = (
     'https://dashboard.e-stat.go.jp/download/dataSearch')
 _DBVIEW_MAX_ATTEMPTS = 6
 _DBVIEW_RETRY_BACKOFF_SECS = (5.0, 10.0, 20.0, 40.0, 60.0)
+_NAT_AND_PREF_CODES: set[str] = {f'{i:02d}000' for i in range(48)}
 
 # Raw CSV tables downloaded directly from e-Stat dbview and Dashboard dataSearch
 DBVIEW_CONFIGS: dict[str, dict[str, Any]] = {
@@ -137,6 +138,39 @@ DBVIEW_CONFIGS: dict[str, dict[str, Any]] = {
         'sid': '0003448299',
         'select_filters': {
             '18': {'020'}
+        },
+    },
+    # 2025 Population Census Basic Complete Tabulation (raw un-imputed counts,
+    # Table 2-3-1): National + 47 Prefectures, all 5-year age groups (including
+    # 100-104, 105-109, 110+) and age subtotals.
+    'jpn_aa1_age_gender_2025.csv': {
+        'sid': '0004065916',
+        'select_filters': {
+            '1': _NAT_AND_PREF_CODES,
+            '3': {'0'},
+        },
+        'exclude_filters': {
+            '5': {'24', 'R4', 'R6', 'R7'},
+        },
+        'pos_overrides': {
+            '3': ('top', '2'),
+            '4': ('col', '3'),
+        },
+    },
+    # 2025 Population Census Basic Complete Tabulation (raw un-imputed counts,
+    # Table 2-7-1): Municipalities, total and 3-group age breakdown.
+    'jpn_aa1_aa2_age_gender_2025.csv': {
+        'sid': '0004065920',
+        'select_filters': {
+            '3': {'0'},
+            '5': {'00', 'R1', 'R2', 'R3'},
+        },
+        'exclude_filters': {
+            '1': _NAT_AND_PREF_CODES,
+        },
+        'pos_overrides': {
+            '3': ('top', '2'),
+            '4': ('col', '3'),
         },
     },
     'jpn_aa1_death.csv': {
@@ -677,7 +711,7 @@ def download_all(
     output_dir: str,
     max_workers: int = 1,
 ) -> None:
-    """Downloads all 17 raw Japan Census and annual CSV files from e-Stat."""
+    """Downloads all 19 raw Japan Census and annual CSV files from e-Stat."""
     os.makedirs(output_dir, exist_ok=True)
     _cleanup_stale_csvs(output_dir)
     total_lines = 0
