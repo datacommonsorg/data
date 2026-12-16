@@ -1,8 +1,6 @@
 #Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4
-Country,populationType,Person,,,,,,
-State/UT,observationAbout,{Data},,,,,,
-Time period,,,,,,,,
-OBS_Year,observationDate,{Number},,,,,,
+State/UT,observationAbout,{Data},populationType,Person,,,,
+Time period,#Regex,"^(?P<StartYr>[0-9]{4})-(?P<EndYr>[0-9]{2,4})$",#Eval,"observationDate=EndYr if len(EndYr)==4 else str(((int(StartYr)//100)*100+int(EndYr))+(100 if ((int(StartYr)//100)*100+int(EndYr))<int(StartYr) else 0))",,,,
 Gender,,,,,,,,
 Male,gender,Male,,,,,,
 Female,gender,Female,,,,,,

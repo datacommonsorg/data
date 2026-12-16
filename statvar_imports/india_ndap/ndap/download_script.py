@@ -11,31 +11,43 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads RBI Handbook of Statistics on Indian States Life Expectancy data.
+"""Downloads RBI Handbook State-wise Life Expectancy data for StatVar Processor.
 
 Dynamically discovers the "State-wise Life Expectancy" table link from the
 Reserve Bank of India (RBI) Handbook of Statistics on Indian States Annual
-Publications page (which compiles official ORGI SRS Abridged Life Tables):
+Publications page (compiling official ORGI SRS Abridged Life Tables):
 
 1. Prefers a direct .xlsx link in the matching table row when available.
 2. Falls back to the direct .pdf link in the matching table row (current
    edition layout).
 3. Falls back to the combined Handbook PDF if no per-table link is published.
 
-Saves the unmodified raw HTML index and raw .xlsx/.pdf source file into
-source_files/ for preprocess.py.
+Saves the unmodified raw HTML index and raw .xlsx/.pdf source file under
+source_files/, then extracts the table cells into a tabular CSV
+(input_files/India_LifeExpectancy_input.csv) so stat_var_processor.py can
+perform all schema mapping, place resolution, and rolling-period observationDate
+evaluation declaratively via India_LifeExpectancy_pvmap.csv.
+
+Why table extraction is done here ([rule-svp-no-preprocess]):
+RBI publishes "Table 7: State-wise Life Expectancy" as a multi-page PDF with 4
+five-year period blocks per page and repeated Male/Female/Total subheaders,
+which stat_var_processor.py cannot read natively. Rolling-period end-year
+resolution, missing-value filtering, place mapping, and StatVar generation are
+all handled declaratively in India_LifeExpectancy_pvmap.csv.
 
 How to run:
     python3 download_script.py
 """
 
 from collections.abc import Callable, Sequence
+import csv
 import io
 import json
 import os
 import re
 import tempfile
 import time
+from typing import Any
 from urllib.parse import urljoin
 from urllib.parse import urlparse
 import zipfile
@@ -45,6 +57,7 @@ from absl import app
 from absl import flags
 from absl import logging
 from bs4 import BeautifulSoup
+import openpyxl
 import requests
 from requests.adapters import HTTPAdapter
 
@@ -69,6 +82,34 @@ REQUIRED_XLSX_ZIP_MEMBERS = ('[Content_Types].xml', 'xl/workbook.xml')
 LIFE_EXPECTANCY_KEYWORDS = ('STATE-WISE LIFE EXPECTANCY', 'LIFE EXPECTANCY')
 HANDBOOK_TITLE_KEYWORD = 'HANDBOOK OF STATISTICS ON INDIAN STATES'
 
+OUTPUT_COLUMNS = (
+    'State/UT',
+    'Time period',
+    'Gender',
+    'Life expectancy in years',
+)
+
+VALID_GENDERS = ('Male', 'Female', 'Total')
+GENDER_CANONICAL = {g.lower(): g for g in VALID_GENDERS}
+
+PERIOD_TOKEN_RE = re.compile(r'\b(\d{4}\s*[-–—]\s*(?:\d{4}|\d{2}))\b')
+PERIOD_EXACT_RE = re.compile(r'^(\d{4})\s*[-–—]\s*(\d{4}|\d{2})$')
+VALUE_TOKEN_RE = re.compile(r'^(?:-|\.\.|NA|N\.?A\.?|\d+(?:\.\d+)?)$',
+                            re.IGNORECASE)
+NUMERIC_VALUE_RE = re.compile(r'^\d+(?:\.\d+)?$')
+MISSING_PLACEHOLDERS = frozenset({'', '-', '--', '..', '...', 'na', 'n.a.'})
+
+TABLE_TITLE_KEYWORD = 'LIFE EXPECTANCY'
+FOOTER_PREFIXES = (
+    'note',
+    'source',
+    '-:',
+    '- :',
+    '(continued)',
+    '(concld.)',
+    '*: ',
+)
+
 DEFAULT_HEADERS = {
     'User-Agent': ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
                    '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'),
@@ -83,13 +124,20 @@ def _define_flags() -> None:
     flags.DEFINE_string(
         'config_file',
         DEFAULT_CONFIG_PATH,
-        'Path to JSON config file containing base_url and source_dir.',
+        'Path to JSON config file containing base_url, source_dir, input_dir, '
+        'and output_filename.',
     )
     flags.DEFINE_string(
         'output_dir',
         '',
         'Optional override for raw source download directory (defaults to '
         'source_dir from config_file resolved relative to this script).',
+    )
+    flags.DEFINE_string(
+        'output_csv',
+        '',
+        'Optional override for extracted CSV output path (defaults to '
+        'input_dir/output_filename from config_file).',
     )
 
 
@@ -230,14 +278,6 @@ def find_life_expectancy_link(
     title so future table-number shifts are handled automatically). Prefers an
     Excel (.xlsx) link in that row if available, then the per-table PDF link,
     and finally falls back to the combined Handbook PDF.
-
-    Returns:
-        Tuple of (mode, table_title, resolved_url), where mode is one of
-        'xlsx', 'pdf', or 'handbook_pdf'.
-
-    Raises:
-        RuntimeError: If neither a Life Expectancy table link nor a combined
-            Handbook PDF link can be found.
     """
     matched_row = None
     matched_title = ''
@@ -359,13 +399,17 @@ def _fetch_via_curl_cffi(
     headers = {'Referer': referer}
     if user_agent:
         headers['User-Agent'] = user_agent
-    response = cffi_requests.get(
-        url,
-        impersonate='chrome',
-        headers=headers,
-        cookies=cookies,
-        timeout=REQUEST_TIMEOUT_SECS,
-    )
+    try:
+        response = cffi_requests.get(
+            url,
+            impersonate='chrome',
+            headers=headers,
+            cookies=cookies,
+            timeout=REQUEST_TIMEOUT_SECS,
+        )
+    except cffi_requests.RequestsError as exc:
+        raise RuntimeError(f'curl_cffi GET {url} failed: {exc}') from exc
+
     logging.info(
         'curl_cffi GET %s -> status=%d bytes=%d',
         url,
@@ -413,6 +457,7 @@ def _fetch_via_selenium(
 ) -> bytes:
     """Downloads a binary file using headless Chromium to pass JS WAF checks."""
     from selenium import webdriver
+    from selenium.common.exceptions import WebDriverException
 
     with tempfile.TemporaryDirectory() as tmp_dl_dir:
         options = webdriver.ChromeOptions()
@@ -448,7 +493,7 @@ def _fetch_via_selenium(
                         'downloadPath': tmp_dl_dir,
                     },
                 )
-            except Exception as cdp_exc:  # pylint: disable=broad-except
+            except WebDriverException as cdp_exc:
                 logging.warning('CDP setDownloadBehavior skipped: %s', cdp_exc)
 
             if referer:
@@ -460,12 +505,19 @@ def _fetch_via_selenium(
                             'Referer': referer
                         }},
                     )
-                except Exception as cdp_exc:  # pylint: disable=broad-except
+                except WebDriverException as cdp_exc:
                     logging.warning('CDP setExtraHTTPHeaders skipped: %s',
                                     cdp_exc)
 
             logging.info('Headless Chromium GET %s (referer=%s)', url, referer)
-            driver.get(url)
+            try:
+                driver.get(url)
+            except WebDriverException as get_exc:
+                logging.warning(
+                    'driver.get raised WebDriverException (continuing to '
+                    'monitor download directory): %s',
+                    get_exc,
+                )
 
             start_time = time.monotonic()
             deadline = start_time + timeout_secs
@@ -522,7 +574,8 @@ def _fetch_via_selenium(
                         except (UnsupportedExcelFormatError,
                                 PermanentHttpError):
                             raise
-                        except Exception as exc:  # pylint: disable=broad-except
+                        except (RuntimeError, OSError,
+                                WebDriverException) as exc:
                             logging.warning(
                                 'Browser-cookie fetch failed for %s: %s',
                                 url,
@@ -546,8 +599,8 @@ def fetch_binary_with_fallbacks(
     """Downloads and validates binary bytes, falling back past WAF challenges.
 
     Tries standard requests.Session first, then curl_cffi Chrome impersonation,
-    and finally headless Chromium via Selenium. Permanent 404/410 errors and
-    unsupported .xls formats propagate immediately without fallback.
+    and finally headless Chromium via Selenium. Permanent 404/410 errors,
+    unsupported .xls formats, and programming errors propagate immediately.
     """
     errors: list[str] = []
 
@@ -557,7 +610,7 @@ def fetch_binary_with_fallbacks(
         return response.content
     except (PermanentHttpError, UnsupportedExcelFormatError):
         raise
-    except Exception as exc:  # pylint: disable=broad-except
+    except (requests.RequestException, RuntimeError) as exc:
         errors.append(f'requests: {exc}')
         logging.warning(
             'Primary requests download failed validation for %s (%s); trying '
@@ -572,7 +625,7 @@ def fetch_binary_with_fallbacks(
         return content
     except (PermanentHttpError, UnsupportedExcelFormatError):
         raise
-    except Exception as exc:  # pylint: disable=broad-except
+    except (RuntimeError, OSError, ImportError) as exc:
         errors.append(f'curl_cffi: {exc}')
         logging.warning(
             'curl_cffi download failed for %s (%s); trying Selenium fallback.',
@@ -584,11 +637,326 @@ def fetch_binary_with_fallbacks(
         return _fetch_via_selenium(url, referer=referer, validator=validator)
     except (PermanentHttpError, UnsupportedExcelFormatError):
         raise
-    except Exception as exc:  # pylint: disable=broad-except
+    except (RuntimeError, OSError, ImportError) as exc:
         errors.append(f'selenium: {exc}')
         raise RuntimeError(
             f'All download methods failed for {url}: {"; ".join(errors)}'
         ) from exc
+
+
+def normalize_period_str(period: str) -> str:
+    """Normalizes dashes and whitespace in a period string like '1993-97'."""
+    match = PERIOD_EXACT_RE.match(_normalize_text(period))
+    if not match:
+        raise ValueError(f'Invalid rolling period format: {period!r}')
+    return f'{match.group(1)}-{match.group(2)}'
+
+
+def is_valid_srs_period(period: str) -> bool:
+    """Returns True if period is a valid 5-year rolling SRS window (4y span)."""
+    match = PERIOD_EXACT_RE.match(_normalize_text(period))
+    if not match:
+        return False
+    start_year = int(match.group(1))
+    end_part = match.group(2)
+    if len(end_part) == 2:
+        century = (start_year // 100) * 100
+        end_year = century + int(end_part)
+        if end_year < start_year:
+            end_year += 100
+    else:
+        end_year = int(end_part)
+    return end_year - start_year == 4
+
+
+def _clean_value(raw_value: Any) -> str:
+    """Normalizes a numeric cell or maps source missing placeholders to ''."""
+    if raw_value is None:
+        return ''
+    text = _normalize_text(str(raw_value)).replace(',', '')
+    if text.lower() in MISSING_PLACEHOLDERS:
+        return ''
+    if not NUMERIC_VALUE_RE.match(text):
+        raise ValueError(f'Unexpected non-numeric value cell: {raw_value!r}')
+    num = float(text)
+    if num <= 0 or num > 150:
+        raise ValueError(
+            f'Life expectancy value out of plausible range (0, 150]: {text!r}')
+    return text
+
+
+def _is_footer_line(line: str) -> bool:
+    """Returns True if line marks table footnotes, source citation, or end."""
+    lower = line.strip().lower()
+    return any(lower.startswith(prefix) for prefix in FOOTER_PREFIXES)
+
+
+def _is_column_number_line(tokens: list[str]) -> bool:
+    """Returns True if every token on the line is a plain integer (col nums)."""
+    return bool(tokens) and all(token.isdigit() for token in tokens)
+
+
+def _is_state_header_line(line: str) -> bool:
+    """Returns True for the table header row containing 'State/Union Territory'."""
+    upper = _normalize_text(line).upper()
+    return 'STATE' in upper and ('TERRITORY' in upper or 'MALE' in upper)
+
+
+def parse_pdf_page_texts(page_texts: Sequence[str]) -> list[dict[str, str]]:
+    """Extracts RBI Table 7 State-wise Life Expectancy pages into raw rows.
+
+    Works on both standalone Table 7 PDFs and full combined Handbook PDFs by
+    selecting pages whose header names LIFE EXPECTANCY and contains both a
+    4-year rolling-period header row and a Male/Female/Total subheader row.
+    Leaves period-to-observationDate conversion to stat_var_processor.py.
+    """
+    records: list[dict[str, str]] = []
+    seen_keys: set[tuple[str, str, str]] = set()
+    parsed_pages = 0
+
+    for page_idx, page_text in enumerate(page_texts, start=1):
+        lines = [line for line in page_text.splitlines() if line.strip()]
+        if not lines:
+            continue
+
+        header_window = ' '.join(lines[:4]).upper()
+        if TABLE_TITLE_KEYWORD not in header_window:
+            continue
+
+        periods: list[str] = []
+        genders: list[str] = []
+        data_start_idx = 0
+
+        for idx, line in enumerate(lines):
+            if _is_footer_line(line):
+                break
+            if not periods:
+                found_periods = PERIOD_TOKEN_RE.findall(line)
+                if found_periods and 'TABLE' not in line.upper():
+                    valid_periods = [
+                        normalize_period_str(p)
+                        for p in found_periods
+                        if is_valid_srs_period(p)
+                    ]
+                    if len(valid_periods) == len(found_periods):
+                        periods = valid_periods
+                        continue
+            elif not genders:
+                matched_genders = [
+                    GENDER_CANONICAL[tok.lower()]
+                    for tok in line.split()
+                    if tok.lower() in GENDER_CANONICAL
+                ]
+                if len(matched_genders) == 3 * len(periods):
+                    genders = matched_genders
+                    data_start_idx = idx + 1
+                    break
+
+        if not periods or not genders:
+            continue
+
+        num_cols = len(genders)
+        page_row_count = 0
+        pending_state_prefix = ''
+
+        for line in lines[data_start_idx:]:
+            stripped = _normalize_text(line)
+            if not stripped:
+                continue
+            if _is_footer_line(stripped):
+                break
+            if _is_state_header_line(stripped):
+                continue
+
+            tokens = stripped.split()
+            if _is_column_number_line(tokens):
+                continue
+
+            if len(tokens) > num_cols:
+                val_tokens = tokens[-num_cols:]
+                if all(VALUE_TOKEN_RE.match(t) for t in val_tokens):
+                    state_name = ' '.join(tokens[:-num_cols]).strip()
+                    if pending_state_prefix:
+                        state_name = f'{pending_state_prefix} {state_name}'
+                        pending_state_prefix = ''
+                    state_name = _normalize_text(state_name)
+
+                    for col_idx, raw_val in enumerate(val_tokens):
+                        period_str = periods[col_idx // 3]
+                        gender = genders[col_idx]
+                        key = (state_name.lower(), period_str, gender)
+                        if key in seen_keys:
+                            raise RuntimeError(
+                                f'Duplicate entry on page {page_idx}: '
+                                f'state={state_name!r}, period={period_str!r}, '
+                                f'gender={gender!r}')
+                        seen_keys.add(key)
+                        records.append({
+                            'State/UT': state_name,
+                            'Time period': period_str,
+                            'Gender': gender,
+                            'Life expectancy in years': _clean_value(raw_val),
+                        })
+                    page_row_count += 1
+                    continue
+
+            if not any(VALUE_TOKEN_RE.match(t) for t in tokens):
+                pending_state_prefix = (f'{pending_state_prefix} {stripped}'
+                                        if pending_state_prefix else stripped)
+                continue
+
+            raise RuntimeError(
+                f'Unparseable data row on PDF page {page_idx} '
+                f'(expected {num_cols} value columns): {stripped!r}')
+
+        if page_row_count == 0:
+            raise RuntimeError(
+                f'Life Expectancy header found on PDF page {page_idx} '
+                f'(periods={periods}), but 0 data rows were parsed.')
+        parsed_pages += 1
+
+    if parsed_pages == 0 or not records:
+        raise RuntimeError(
+            'No State-wise Life Expectancy table pages found in PDF.')
+
+    non_empty = sum(1 for r in records if r['Life expectancy in years'] != '')
+    if non_empty == 0:
+        raise RuntimeError(
+            'Parsed Life Expectancy PDF rows contained zero numeric values.')
+
+    logging.info(
+        'Extracted %d PDF page(s): %d rows (%d non-empty observations).',
+        parsed_pages,
+        len(records),
+        non_empty,
+    )
+    return records
+
+
+def extract_pdf_page_texts(pdf_path: str) -> list[str]:
+    """Extracts layout-preserved text for every page of pdf_path via pypdf."""
+    try:
+        import pypdf
+    except ImportError as exc:
+        raise ImportError(
+            'pypdf is required to extract RBI Life Expectancy PDF tables. '
+            'Install dependencies via: pip install -r '
+            'statvar_imports/india_ndap/ndap/requirements.txt') from exc
+
+    reader = pypdf.PdfReader(pdf_path)
+    return [
+        page.extract_text(extraction_mode='layout') or ''
+        for page in reader.pages
+    ]
+
+
+def parse_excel_file(xlsx_path: str) -> list[dict[str, str]]:
+    """Extracts RBI State-wise Life Expectancy rows from an .xlsx workbook."""
+    workbook = openpyxl.load_workbook(xlsx_path, data_only=True)
+    records: list[dict[str, str]] = []
+    seen_keys: set[tuple[str, str, str]] = set()
+
+    try:
+        for sheet in workbook.worksheets:
+            rows = list(sheet.iter_rows(values_only=True))
+            if not rows:
+                continue
+
+            gender_row_idx: int | None = None
+            col_specs: list[tuple[int, str, str]] = []
+
+            for r_idx, row in enumerate(rows[:20]):
+                cells = [
+                    _normalize_text(str(c)) if c is not None else ''
+                    for c in row
+                ]
+                period_cols: list[tuple[int, str]] = []
+                for c_idx, cell in enumerate(cells):
+                    if PERIOD_EXACT_RE.match(cell) and is_valid_srs_period(
+                            cell):
+                        period_cols.append((c_idx, normalize_period_str(cell)))
+                if period_cols:
+                    for offset in (1, 2):
+                        if r_idx + offset >= len(rows):
+                            break
+                        next_cells = [
+                            _normalize_text(str(c)) if c is not None else ''
+                            for c in rows[r_idx + offset]
+                        ]
+                        specs: list[tuple[int, str, str]] = []
+                        for p_idx, (start_col, p_str) in enumerate(period_cols):
+                            next_start = (period_cols[p_idx + 1][0] if p_idx +
+                                          1 < len(period_cols) else
+                                          len(next_cells))
+                            block_end = min(next_start, start_col + 3)
+                            block_genders = []
+                            for c_idx in range(start_col, block_end):
+                                low = next_cells[c_idx].lower()
+                                if low in GENDER_CANONICAL:
+                                    block_genders.append(
+                                        (c_idx, p_str, GENDER_CANONICAL[low]))
+                            if len(block_genders) == 3:
+                                specs.extend(block_genders)
+                        if specs:
+                            gender_row_idx = r_idx + offset
+                            col_specs = specs
+                            break
+                    if col_specs:
+                        break
+
+            if gender_row_idx is None or not col_specs:
+                continue
+
+            first_val_col = col_specs[0][0]
+            for row in rows[gender_row_idx + 1:]:
+                label_cells = [
+                    _normalize_text(str(c))
+                    for c in row[:first_val_col]
+                    if c is not None and _normalize_text(str(c))
+                ]
+                if not label_cells:
+                    continue
+                state_name = label_cells[-1]
+                if _is_footer_line(state_name):
+                    break
+                if _is_state_header_line(state_name) or state_name.isdigit():
+                    continue
+
+                for c_idx, p_str, gender in col_specs:
+                    raw_val = row[c_idx] if c_idx < len(row) else None
+                    key = (state_name.lower(), p_str, gender)
+                    if key in seen_keys:
+                        raise RuntimeError(
+                            f'Duplicate entry in sheet {sheet.title!r}: '
+                            f'state={state_name!r}, period={p_str!r}, '
+                            f'gender={gender!r}')
+                    seen_keys.add(key)
+                    records.append({
+                        'State/UT': state_name,
+                        'Time period': p_str,
+                        'Gender': gender,
+                        'Life expectancy in years': _clean_value(raw_val),
+                    })
+    finally:
+        workbook.close()
+
+    if not records:
+        raise RuntimeError(
+            f'No State-wise Life Expectancy table data found in {xlsx_path}')
+
+    non_empty = sum(1 for r in records if r['Life expectancy in years'] != '')
+    if non_empty == 0:
+        raise RuntimeError(
+            f'Extracted Excel rows from {xlsx_path} contained zero numeric '
+            'values.')
+
+    logging.info(
+        'Extracted Excel %s: %d rows (%d non-empty observations).',
+        xlsx_path,
+        len(records),
+        non_empty,
+    )
+    return records
 
 
 def _write_bytes_atomically(target_path: str, content: bytes) -> None:
@@ -606,10 +974,37 @@ def _write_bytes_atomically(target_path: str, content: bytes) -> None:
         raise
 
 
-def _remove_stale_data_files(
-    source_dir: str,
-    keep_filename: str,
+def _write_csv_atomically(
+    output_csv: str,
+    records: Sequence[dict[str, str]],
 ) -> None:
+    """Atomically writes deterministically sorted rows to output_csv."""
+    gender_order = {'Female': 0, 'Male': 1, 'Total': 2}
+    sorted_records = sorted(
+        records,
+        key=lambda r: (
+            r['State/UT'].lower(),
+            r['Time period'],
+            gender_order.get(r['Gender'], 99),
+        ),
+    )
+
+    parent_dir = os.path.dirname(os.path.abspath(output_csv))
+    os.makedirs(parent_dir, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=parent_dir, suffix='.csv.tmp')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='') as tmp_file:
+            writer = csv.DictWriter(tmp_file, fieldnames=OUTPUT_COLUMNS)
+            writer.writeheader()
+            writer.writerows(sorted_records)
+        os.replace(tmp_path, output_csv)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+
+
+def _remove_stale_data_files(source_dir: str, keep_filename: str) -> None:
     """Removes obsolete .pdf and .xlsx files from prior runs in source_dir."""
     if not os.path.isdir(source_dir):
         return
@@ -628,20 +1023,23 @@ def _resolve_dir(raw_dir: str) -> str:
         SCRIPT_DIR, raw_dir)
 
 
-def download_life_expectancy_source(
+def download_life_expectancy_data(
     config_path: str = DEFAULT_CONFIG_PATH,
     output_dir_override: str = '',
+    output_csv_override: str = '',
     session: requests.Session | None = None,
-) -> str:
-    """Downloads the latest RBI State-wise Life Expectancy raw source file.
+) -> tuple[str, str]:
+    """Downloads raw RBI Table 7 source and writes India_LifeExpectancy_input.csv.
 
     Args:
-        config_path: Path to JSON config with base_url and source_dir.
+        config_path: Path to JSON config with base_url, source_dir, input_dir,
+            and output_filename.
         output_dir_override: Optional override for the raw source directory.
+        output_csv_override: Optional override for the extracted CSV path.
         session: Optional requests.Session (useful for unit tests).
 
     Returns:
-        Absolute path to the downloaded .xlsx or .pdf file inside source_dir.
+        Tuple of (raw_source_path, extracted_csv_path).
     """
     with open(config_path, 'r', encoding='utf-8') as config_file:
         config = json.load(config_file)
@@ -649,6 +1047,12 @@ def download_life_expectancy_source(
     base_url = config['base_url']
     source_dir = (output_dir_override if output_dir_override else _resolve_dir(
         config['source_dir']))
+    if output_csv_override:
+        output_csv = output_csv_override
+    else:
+        input_dir = _resolve_dir(config['input_dir'])
+        output_csv = os.path.join(input_dir, config['output_filename'])
+
     os.makedirs(source_dir, exist_ok=True)
 
     owns_session = session is None
@@ -692,24 +1096,45 @@ def download_life_expectancy_source(
         stem, _ = os.path.splitext(url_basename)
         clean_stem = sanitize_filename(stem) or default_stem
         filename = f'{clean_stem}{default_ext}'
-        target_path = os.path.join(source_dir, filename)
+        raw_path = os.path.join(source_dir, filename)
 
-        _write_bytes_atomically(target_path, raw_bytes)
+        _write_bytes_atomically(raw_path, raw_bytes)
         _remove_stale_data_files(source_dir, keep_filename=filename)
-        logging.info('Saved raw RBI source file to %s (%d bytes)', target_path,
+        logging.info('Saved raw RBI source file to %s (%d bytes)', raw_path,
                      len(raw_bytes))
-        return target_path
     finally:
         if owns_session:
             http_session.close()
+
+    if mode == 'xlsx':
+        records = parse_excel_file(raw_path)
+    else:
+        page_texts = extract_pdf_page_texts(raw_path)
+        records = parse_pdf_page_texts(page_texts)
+
+    _write_csv_atomically(output_csv, records)
+    periods = sorted({r['Time period'] for r in records})
+    places = sorted({r['State/UT'] for r in records})
+    non_empty = sum(1 for r in records if r['Life expectancy in years'] != '')
+    logging.info(
+        'Wrote %s: %d rows (%d observations), %d places, periods %s..%s.',
+        output_csv,
+        len(records),
+        non_empty,
+        len(places),
+        periods[0],
+        periods[-1],
+    )
+    return raw_path, output_csv
 
 
 def main(argv: Sequence[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError('Unexpected positional arguments.')
-    download_life_expectancy_source(
+    download_life_expectancy_data(
         config_path=flags.FLAGS.config_file,
         output_dir_override=flags.FLAGS.output_dir,
+        output_csv_override=flags.FLAGS.output_csv,
     )
     logging.info('Download completed successfully.')
 

@@ -26,14 +26,13 @@ pip install -r statvar_imports/india_ndap/ndap/requirements.txt
 
 ## Important Files
 
-- `config.json`: Version-controlled RBI Handbook index URL and local relative directory configuration (no GCS API key required).
-- `download_script.py`: Download-only script. Fetches the RBI Annual Publications HTML index, dynamically locates the `State-wise Life Expectancy` row (independent of table number), downloads the unmodified `.xlsx` (preferred if available), per-table `.pdf`, or combined Handbook `.pdf` with WAF fallbacks (`requests` -> `curl_cffi` -> headless Chromium), validates file integrity, and saves raw artifacts atomically to `source_files/`.
-- `preprocess.py`: Separated preprocessing script required because `stat_var_processor` cannot natively parse multi-page PDF tables or unpivot RBI's two-level `(rolling period, Male/Female/Total)` headers with `YYYY-YY` / `YYYY-YYYY` end-year resolution. Reads the unmodified source file from `source_files/` and atomically writes `input_files/India_LifeExpectancy_input.csv`.
-- `India_LifeExpectancy_pvmap.csv` & `India_LifeExpectancy_metadata.csv`: `stat_var_processor` PV map and config mapping places, genders, and `LifeExpectancy_Person*` StatVars (`observationPeriod: P4Y`, `unit: Year`).
-- `manifest.json`: Cloud Batch auto-refresh specification (`download_script.py` -> `preprocess.py` -> `stat_var_processor.py`).
+- `config.json`: Version-controlled RBI Handbook index URL and relative directory configuration (no GCS API key required).
+- `download_script.py`: Fetches the RBI Annual Publications HTML index, dynamically locates the `State-wise Life Expectancy` row (independent of table number), downloads the unmodified `.xlsx` (preferred if available), per-table `.pdf`, or combined Handbook `.pdf` with WAF fallbacks (`requests` -> `curl_cffi` -> headless Chromium), validates file integrity, archives the unmodified raw HTML and PDF/XLSX in `source_files/`, and extracts raw table cells into `input_files/India_LifeExpectancy_input.csv` (because `stat_var_processor.py` cannot read multi-page PDF tables natively). No separate preprocessing script is used; all rolling-period `observationDate` parsing, place mapping, and StatVar generation happen declaratively inside `stat_var_processor.py`.
+- `India_LifeExpectancy_pvmap.csv` & `India_LifeExpectancy_metadata.csv`: `stat_var_processor` PV map and config. Uses `#Regex` + `#Eval` on `Time period` (`YYYY-YY` and `YYYY-YYYY`, including century rollovers like `1996-00` -> `2000`) to compute `observationDate` dynamically for all current and future SRS periods without hardcoded years.
+- `manifest.json`: Cloud Batch auto-refresh specification (`download_script.py` -> `stat_var_processor.py`).
 - `validation_config.json` & `golden_data/`: Validation rules enforcing consistent `MaxDate >= 2024` and golden summary/place checks.
 - `statvar_test_config.json` & `test_data/`: Hermetic `stat_var_processor` regression test configuration and fixtures.
-- `download_script_test.py` & `preprocess_test.py`: Hermetic unit tests for download discovery, retries, WAF/integrity guards, period parsing, and PDF/Excel extraction.
+- `download_script_test.py`: Hermetic unit tests covering link discovery, retries, WAF/integrity guards, PDF/Excel table extraction, and end-to-end download output.
 
 ## How to Run Locally
 
@@ -42,13 +41,10 @@ Run from `statvar_imports/india_ndap/ndap/`:
 ```bash
 cd statvar_imports/india_ndap/ndap
 
-# 1. Download raw RBI index HTML and Table 7 PDF/XLSX to source_files/
+# 1. Download raw RBI index HTML + Table 7 PDF/XLSX to source_files/ and extract CSV
 python3 download_script.py
 
-# 2. Preprocess raw RBI table into input_files/India_LifeExpectancy_input.csv
-python3 preprocess.py
-
-# 3. Run stat_var_processor
+# 2. Run stat_var_processor
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/India_LifeExpectancy_input.csv \
   --pv_map=India_LifeExpectancy_pvmap.csv \
@@ -63,7 +59,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 From the repository root:
 
 ```bash
-# Unit tests for download_script.py and preprocess.py
+# Unit tests for download_script.py
 ./run_tests.sh -p statvar_imports/india_ndap/ndap
 
 # stat_var_processor regression test
@@ -76,4 +72,4 @@ python3 statvar_imports/statvar_imports_test.py \
 
 ## Refresh Procedure
 
-Refreshes run automatically on the weekly Tuesday `01:00 UTC` Cloud Batch schedule (`manifest.json`). When RBI publishes a new annual edition of the *Handbook of Statistics on Indian States*, `download_script.py` dynamically discovers the updated `State-wise Life Expectancy` file link (regardless of URL hash or table-number shifts) and `preprocess.py` automatically parses all newly appended 5-year rolling periods.
+Refreshes run automatically on the weekly Tuesday `01:00 UTC` Cloud Batch schedule (`manifest.json`). When RBI publishes a new annual edition of the *Handbook of Statistics on Indian States*, `download_script.py` dynamically discovers the updated `State-wise Life Expectancy` file link (regardless of URL hash or table-number shifts) and extracts all newly appended 5-year rolling periods for `stat_var_processor.py`.

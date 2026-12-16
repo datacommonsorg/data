@@ -1,52 +1,52 @@
-Country,State/UT,Time period,OBS_Year,Gender,Life expectancy in years
-India,ALL INDIA,1993-97,1997,Female,61.8
-India,ALL INDIA,1993-97,1997,Male,60.4
-India,ALL INDIA,1993-97,1997,Total,61.1
-India,ALL INDIA,1996-2000,2000,Female,62.7
-India,ALL INDIA,1996-2000,2000,Male,61.2
-India,ALL INDIA,1996-2000,2000,Total,61.9
-India,ALL INDIA,2020-24,2024,Female,72.8
-India,ALL INDIA,2020-24,2024,Male,68.7
-India,ALL INDIA,2020-24,2024,Total,70.6
-India,Andhra Pradesh,1993-97,1997,Female,63.5
-India,Andhra Pradesh,1993-97,1997,Male,61.2
-India,Andhra Pradesh,1993-97,1997,Total,62.4
-India,Andhra Pradesh,2020-24,2024,Female,73.8
-India,Andhra Pradesh,2020-24,2024,Male,68.8
-India,Andhra Pradesh,2020-24,2024,Total,71.1
-India,Chhattisgarh,1993-97,1997,Female,
-India,Chhattisgarh,1993-97,1997,Male,
-India,Chhattisgarh,1993-97,1997,Total,
-India,Chhattisgarh,2020-24,2024,Female,67.1
-India,Chhattisgarh,2020-24,2024,Male,62.5
-India,Chhattisgarh,2020-24,2024,Total,64.7
-India,Delhi,1993-97,1997,Female,
-India,Delhi,1993-97,1997,Male,
-India,Delhi,1993-97,1997,Total,
-India,Delhi,2020-24,2024,Female,76.1
-India,Delhi,2020-24,2024,Male,72.1
-India,Delhi,2020-24,2024,Total,73.9
-India,Jammu & Kashmir,1998-2002,2002,Female,67.3
-India,Jammu & Kashmir,1998-2002,2002,Male,64.7
-India,Jammu & Kashmir,1998-2002,2002,Total,65.9
-India,Jammu & Kashmir,2020-24,2024,Female,75.4
-India,Jammu & Kashmir,2020-24,2024,Male,73.8
-India,Jammu & Kashmir,2020-24,2024,Total,74.6
-India,Kerala,2012-16,2016,Female,77.9
-India,Kerala,2012-16,2016,Male,72.2
-India,Kerala,2012-16,2016,Total,75.1
-India,Kerala,2020-24,2024,Female,78.7
-India,Kerala,2020-24,2024,Male,72.5
-India,Kerala,2020-24,2024,Total,75.6
-India,Telangana,2013-17,2017,Female,
-India,Telangana,2013-17,2017,Male,
-India,Telangana,2013-17,2017,Total,
-India,Telangana,2020-24,2024,Female,73.7
-India,Telangana,2020-24,2024,Male,68.6
-India,Telangana,2020-24,2024,Total,71.0
-India,West Bengal,1996-2000,2000,Female,65.7
-India,West Bengal,1996-2000,2000,Male,63.0
-India,West Bengal,1996-2000,2000,Total,64.3
-India,West Bengal,2020-24,2024,Female,74.1
-India,West Bengal,2020-24,2024,Male,71.5
-India,West Bengal,2020-24,2024,Total,72.7
+State/UT,Time period,Gender,Life expectancy in years
+ALL INDIA,1993-97,Female,61.8
+ALL INDIA,1993-97,Male,60.4
+ALL INDIA,1993-97,Total,61.1
+ALL INDIA,1996-2000,Female,62.7
+ALL INDIA,1996-2000,Male,61.2
+ALL INDIA,1996-2000,Total,61.9
+ALL INDIA,2020-24,Female,72.8
+ALL INDIA,2020-24,Male,68.7
+ALL INDIA,2020-24,Total,70.6
+Andhra Pradesh,1993-97,Female,63.5
+Andhra Pradesh,1993-97,Male,61.2
+Andhra Pradesh,1993-97,Total,62.4
+Andhra Pradesh,2020-24,Female,73.8
+Andhra Pradesh,2020-24,Male,68.8
+Andhra Pradesh,2020-24,Total,71.1
+Chhattisgarh,1993-97,Female,
+Chhattisgarh,1993-97,Male,
+Chhattisgarh,1993-97,Total,
+Chhattisgarh,2020-24,Female,67.1
+Chhattisgarh,2020-24,Male,62.5
+Chhattisgarh,2020-24,Total,64.7
+Delhi,1993-97,Female,
+Delhi,1993-97,Male,
+Delhi,1993-97,Total,
+Delhi,2020-24,Female,76.1
+Delhi,2020-24,Male,72.1
+Delhi,2020-24,Total,73.9
+Jammu & Kashmir,1998-2002,Female,67.3
+Jammu & Kashmir,1998-2002,Male,64.7
+Jammu & Kashmir,1998-2002,Total,65.9
+Jammu & Kashmir,2020-24,Female,75.4
+Jammu & Kashmir,2020-24,Male,73.8
+Jammu & Kashmir,2020-24,Total,74.6
+Kerala,2012-16,Female,77.9
+Kerala,2012-16,Male,72.2
+Kerala,2012-16,Total,75.1
+Kerala,2020-24,Female,78.7
+Kerala,2020-24,Male,72.5
+Kerala,2020-24,Total,75.6
+Telangana,2013-17,Female,
+Telangana,2013-17,Male,
+Telangana,2013-17,Total,
+Telangana,2020-24,Female,73.7
+Telangana,2020-24,Male,68.6
+Telangana,2020-24,Total,71.0
+West Bengal,1996-2000,Female,65.7
+West Bengal,1996-2000,Male,63.0
+West Bengal,1996-2000,Total,64.3
+West Bengal,2020-24,Female,74.1
+West Bengal,2020-24,Male,71.5
+West Bengal,2020-24,Total,72.7

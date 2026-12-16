@@ -9,7 +9,6 @@
             "provenance_description": "State-wise and All-India life expectancy at birth by gender from the RBI Handbook of Statistics on Indian States (Table 7, compiling ORGI Sample Registration System Abridged Life Tables).",
             "scripts": [
                 "download_script.py",
-                "preprocess.py",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/India_LifeExpectancy_input.csv --pv_map=India_LifeExpectancy_pvmap.csv --config_file=India_LifeExpectancy_metadata.csv --output_path=output/India_LifeExpectancy --output_counters=counters/India_LifeExpectancy_data_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
             ],
             "import_inputs": [
