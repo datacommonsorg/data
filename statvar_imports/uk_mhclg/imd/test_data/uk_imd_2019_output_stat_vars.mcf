@@ -1,0 +1,435 @@
+Node: dcid:Decile_Deprivation_Person_England
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+
+Node: dcid:Decile_Deprivation_Person_England_AdultSkills
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Adult Skills Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:AdultSkillsDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_BarriersToHousingAndServices
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Barriers to housing and services"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:BarriersToHousingAndServices
+
+Node: dcid:Decile_Deprivation_Person_England_ChildrenAndYoungPeopleEducation
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Education Deprivation in children and young people"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:ChildrenAndYoungPeopleEducationDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_Crime
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Crime Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:CrimeDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_EducationSkillsAndTraining
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Education Skills and Training Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:EducationSkillsAndTrainingDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_Employment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Employment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:EmploymentDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_GeographicalBarriersToServices
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Geographical barriers to services"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:GeographicalBarriersToServices
+
+Node: dcid:Decile_Deprivation_Person_England_HealthAndDisability
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Health and Disability Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:HealthAndDisabilityDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_Housing
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Housing Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:HousingDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_Income
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Income Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_Income_Years0To15
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Income Deprivation Affecting Children Index (IDACI)"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+age: dcid:YearsUpto15
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_Income_Years60Onwards
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Income Deprivation Affecting Older People Index (IDAOPI)"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+age: dcid:Years60Onwards
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_IndoorLivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Indoor Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IndoorLivingEnvironmentDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_LivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:LivingEnvironmentDeprivation
+
+Node: dcid:Decile_Deprivation_Person_England_OutdoorLivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Decile: England, IMD 2019, Outdoor Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:decileValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:OutdoorLivingEnvironmentDeprivation
+
+Node: dcid:Deprivation_Person_England
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+
+Node: dcid:Deprivation_Person_England_AdultSkills
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Adult Skills Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:AdultSkillsDeprivation
+
+Node: dcid:Deprivation_Person_England_BarriersToHousingAndServices
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Barriers to housing and services"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:BarriersToHousingAndServices
+
+Node: dcid:Deprivation_Person_England_ChildrenAndYoungPeopleEducation
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Education Deprivation in children and young people"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:ChildrenAndYoungPeopleEducationDeprivation
+
+Node: dcid:Deprivation_Person_England_Crime
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Crime Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:CrimeDeprivation
+
+Node: dcid:Deprivation_Person_England_EducationSkillsAndTraining
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Education Skills and Training Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:EducationSkillsAndTrainingDeprivation
+
+Node: dcid:Deprivation_Person_England_Employment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Employment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:EmploymentDeprivation
+
+Node: dcid:Deprivation_Person_England_GeographicalBarriersToServices
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Geographical barriers to services"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:GeographicalBarriersToServices
+
+Node: dcid:Deprivation_Person_England_HealthAndDisability
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Health and Disability Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:HealthAndDisabilityDeprivation
+
+Node: dcid:Deprivation_Person_England_Housing
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Housing Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:HousingDeprivation
+
+Node: dcid:Deprivation_Person_England_Income
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Income Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Deprivation_Person_England_Income_Years0To15
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Income Deprivation Affecting Children Index (IDACI)"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+age: dcid:YearsUpto15
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Deprivation_Person_England_Income_Years60Onwards
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Income Deprivation Affecting Older People Index (IDAOPI)"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+age: dcid:Years60Onwards
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Deprivation_Person_England_IndoorLivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Indoor Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IndoorLivingEnvironmentDeprivation
+
+Node: dcid:Deprivation_Person_England_LivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:LivingEnvironmentDeprivation
+
+Node: dcid:Deprivation_Person_England_OutdoorLivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Score: England, IMD 2019, Outdoor Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:measuredValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:OutdoorLivingEnvironmentDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+
+Node: dcid:Rank_Deprivation_Person_England_AdultSkills
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Adult Skills Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:AdultSkillsDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_BarriersToHousingAndServices
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Barriers to housing and services"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:BarriersToHousingAndServices
+
+Node: dcid:Rank_Deprivation_Person_England_ChildrenAndYoungPeopleEducation
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Education Deprivation in children and young people"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:ChildrenAndYoungPeopleEducationDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_Crime
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Crime Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:CrimeDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_EducationSkillsAndTraining
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Education Skills and Training Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:EducationSkillsAndTrainingDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_Employment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Employment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:EmploymentDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_GeographicalBarriersToServices
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Geographical barriers to services"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:GeographicalBarriersToServices
+
+Node: dcid:Rank_Deprivation_Person_England_HealthAndDisability
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Health and Disability Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:HealthAndDisabilityDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_Housing
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Housing Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:HousingDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_Income
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Income Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_Income_Years0To15
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Income Deprivation Affecting Children Index (IDACI)"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+age: dcid:YearsUpto15
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_Income_Years60Onwards
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Income Deprivation Affecting Older People Index (IDAOPI)"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+age: dcid:Years60Onwards
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IncomeDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_IndoorLivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Indoor Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:IndoorLivingEnvironmentDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_LivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:LivingEnvironmentDeprivation
+
+Node: dcid:Rank_Deprivation_Person_England_OutdoorLivingEnvironment
+typeOf: dcid:StatisticalVariable
+name: "Deprivation Rank: England, IMD 2019, Outdoor Living Environment Deprivation"
+populationType: dcid:Person
+measuredProperty: dcid:deprivation
+statType: dcid:rankingValue
+comparisonRegion: dcid:wikidataId/Q21
+deprivationDomain: dcid:OutdoorLivingEnvironmentDeprivation
+

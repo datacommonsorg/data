@@ -148,7 +148,8 @@ flags.DEFINE_bool(
 )
 
 # Flags for spell checks
-_DEFAULT_SPELL_ALLOWLIST = os.path.join(_SCRIPT_DIR, 'words_allowlist.txt')
+_DEFAULT_SPELL_ALLOWLIST = os.path.join(_SCRIPT_DIR, 'schema',
+                                        'words_allowlist.txt')
 flags.DEFINE_bool('spell_check', True, 'Run schema spell checker')
 flags.DEFINE_string('sanity_check_output', '', 'File with list of spell errors')
 flags.DEFINE_string('spell_check_allow_list', _DEFAULT_SPELL_ALLOWLIST,

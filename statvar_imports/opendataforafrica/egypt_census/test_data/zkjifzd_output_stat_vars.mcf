@@ -1,0 +1,96 @@
+Node: dcid:Count_Person_Graduate_Female_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from private universities, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة اناث@ar"
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Person_Graduate_Female_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from public and Al-Azhar universities, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر اناث@ar"
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+
+Node: dcid:Count_Person_Graduate_Female_UpperMediumTechnicalInstitute
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from upper-medium technical institutes, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المعاهد الفنية فوق المتوسطة اناث@ar"
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+institutionType: dcid:UpperMediumTechnicalInstitute
+
+Node: dcid:Count_Person_Graduate_Male_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from private universities, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة ذكور@ar"
+educationalAttainment: dcid:Graduate
+gender: dcid:Male
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Person_Graduate_Male_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from public and Al-Azhar universities, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر ذكور@ar"
+educationalAttainment: dcid:Graduate
+gender: dcid:Male
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+
+Node: dcid:Count_Person_Graduate_Male_UpperMediumTechnicalInstitute
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from upper-medium technical institutes, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المعاهد الفنية فوق المتوسطة ذكور@ar"
+educationalAttainment: dcid:Graduate
+gender: dcid:Male
+institutionType: dcid:UpperMediumTechnicalInstitute
+
+Node: dcid:Count_Person_Graduate_PrivateUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from private universities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الخاصة@ar"
+educationalAttainment: dcid:Graduate
+institutionType: dcid:PrivateUniversity
+
+Node: dcid:Count_Person_Graduate_PublicUniversityOrAlAzharUniversity
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from public and Al-Azhar universities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "الجامعات الحكومية والازهر@ar"
+educationalAttainment: dcid:Graduate
+institutionType: dcid:AlAzharUniversity__PublicUniversity
+
+Node: dcid:Count_Person_Graduate_UpperMediumTechnicalInstitute
+typeOf: dcid:StatisticalVariable
+name: "Number of graduates from upper-medium technical institutes"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "المعاهد الفنية فوق المتوسطة@ar"
+educationalAttainment: dcid:Graduate
+institutionType: dcid:UpperMediumTechnicalInstitute
+
