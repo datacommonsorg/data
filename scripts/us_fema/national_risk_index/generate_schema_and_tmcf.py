@@ -66,7 +66,7 @@ Node: E:FEMA_NRI->E{index}
 typeOf: dcs:StatVarObservation
 variableMeasured: dcs:{statvar_dcid}
 observationAbout: C:FEMA_NRI_Counties->DCID_GeoID
-observationDate: "{obs_date}"
+observationDate: C:FEMA_NRI_Counties->OBSER_DATE
 value: C:FEMA_NRI_Counties->{field_name}
 """
 
@@ -153,11 +153,11 @@ def tmcf_from_row(row, index, statvar_dcid, unit):
 	Returns the TMCF as a string.
 	"""
 
-    # as of 2022-05-23, the "Version" field for all data is "November 2021"
-    # "Field Name" in the data dictionary holds the name of the column in the data CSV
+    # "Field Name" in the data dictionary holds the name of the column in the
+    # data CSV; observationDate references the OBSER_DATE column extracted by
+    # process_data.py from FEMA's live NRI_VER field.
     tmcf = TMCF_FORMAT.format(index=index,
                               statvar_dcid=statvar_dcid,
-                              obs_date=row["Version ISO8601"],
                               field_name=row["Field Name"])
 
     if unit is not None and unit:
@@ -467,7 +467,6 @@ def generate_schema_and_tmcf_from_file(input_data_dictionary,
     logging.info(
         f"[info] ignoring {len(IGNORED_FIELDS)} fields in NRIDataDictionary")
     dd = dd[~dd["Field Name"].isin(IGNORED_FIELDS)]
-    dd["Version ISO8601"] = pd.to_datetime(dd["Version"]).dt.strftime('%Y-%m')
     dd = dd.reset_index()
 
     extracted_properties = []

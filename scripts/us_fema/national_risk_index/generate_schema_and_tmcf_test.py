@@ -72,6 +72,31 @@ class ProcessFemaNriFileTest(unittest.TestCase):
             golden_f_3=os.path.join(_TESTDIR, "expected_csv_columns.json"))
         self.assertTrue(assertion)
 
+    def test_semantic_version_uses_obser_date_column(self):
+        """Verifies semantic Version values (e.g. 1.20.0) are not parsed as dates."""
+        csv_content = (
+            "Sort,Field Name,Field Alias,Type,Length,Relevant Layer,"
+            "Metric Type,Version,Version Date\n"
+            "1,OBJECTID,OBJECTID,Integer,4,n/a,n/a,1.20.0,December 2025\n"
+            "20,RISK_SCORE,National Risk Index - Score - Composite,Double,8,"
+            "National Risk Index,Score,1.20.0,December 2025\n")
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dd_file = os.path.join(tmp_dir, "NRIDataDictionary.csv")
+            schema_file = os.path.join(tmp_dir, "schema.mcf")
+            tmcf_file = os.path.join(tmp_dir, "out.tmcf")
+            cols_file = os.path.join(tmp_dir, "cols.json")
+            with open(dd_file, "w", encoding="utf-8") as f:
+                f.write(csv_content)
+
+            generate_schema_and_tmcf_from_file(dd_file, schema_file, tmcf_file,
+                                               cols_file)
+
+            with open(tmcf_file, "r", encoding="utf-8") as f:
+                tmcf = f.read()
+
+        self.assertIn("observationDate: C:FEMA_NRI_Counties->OBSER_DATE", tmcf)
+        self.assertNotIn("2000-01", tmcf)
+
 
 if __name__ == "__main__":
     unittest.main()
