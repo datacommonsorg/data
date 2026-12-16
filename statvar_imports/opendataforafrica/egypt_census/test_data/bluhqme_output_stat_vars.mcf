@@ -1,0 +1,35 @@
+Node: dcid:Count_Person_15OrMoreYears_EconomicActivity_Employed
+typeOf: dcid:StatisticalVariable
+name: "The total number of 15 or more year old employed in the economic activity sector"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+alternateName: "جملة للنشاط االقتصادى@ar"
+economicSector: dcid:EconomicActivity
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_15OrMoreYears_EconomicActivity_Employed_Female
+typeOf: dcid:StatisticalVariable
+name: "The total number of 15 or more year old employed in the economic activity sector, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+alternateName: "جملة للنشاط االقتصادىإناث@ar"
+economicSector: dcid:EconomicActivity
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_15OrMoreYears_EconomicActivity_Employed_Male
+typeOf: dcid:StatisticalVariable
+name: "The total number of 15 or more year old employed in the economic activity sector, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+alternateName: "جملة للنشاط االقتصادىذكور@ar"
+economicSector: dcid:EconomicActivity
+employmentStatus: dcid:Employed
+gender: dcid:Male
+

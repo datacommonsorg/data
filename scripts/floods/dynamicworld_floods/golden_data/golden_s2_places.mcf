@@ -1,0 +1,250 @@
+Node: dcid:s2CellId/0x07054dbc00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07054d0000000000
+name: "Level 13 S2 Cell 0x07054dbc00000000"
+
+Node: dcid:s2CellId/0x0709391400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0709390000000000
+name: "Level 13 S2 Cell 0x0709391400000000"
+
+Node: dcid:s2CellId/0x07093bbc00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07093b0000000000
+name: "Level 13 S2 Cell 0x07093bbc00000000"
+
+Node: dcid:s2CellId/0x07500e1c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07500f0000000000
+name: "Level 13 S2 Cell 0x07500e1c00000000"
+
+Node: dcid:s2CellId/0x075d9f2c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x075d9f0000000000
+name: "Level 13 S2 Cell 0x075d9f2c00000000"
+
+Node: dcid:s2CellId/0x0765d43400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0765d50000000000
+name: "Level 13 S2 Cell 0x0765d43400000000"
+
+Node: dcid:s2CellId/0x0773601400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0773610000000000
+name: "Level 13 S2 Cell 0x0773601400000000"
+
+Node: dcid:s2CellId/0x0789715c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0789710000000000
+name: "Level 13 S2 Cell 0x0789715c00000000"
+
+Node: dcid:s2CellId/0x07a322a400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07a3230000000000
+name: "Level 13 S2 Cell 0x07a322a400000000"
+
+Node: dcid:s2CellId/0x07ad889400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07ad890000000000
+name: "Level 13 S2 Cell 0x07ad889400000000"
+
+Node: dcid:s2CellId/0x07b0d28400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07b0d30000000000
+name: "Level 13 S2 Cell 0x07b0d28400000000"
+
+Node: dcid:s2CellId/0x07b1672c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07b1670000000000
+name: "Level 13 S2 Cell 0x07b1672c00000000"
+
+Node: dcid:s2CellId/0x07b254d400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07b2550000000000
+name: "Level 13 S2 Cell 0x07b254d400000000"
+
+Node: dcid:s2CellId/0x07b40f8400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07b40f0000000000
+name: "Level 13 S2 Cell 0x07b40f8400000000"
+
+Node: dcid:s2CellId/0x07be9e0c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07be9f0000000000
+name: "Level 13 S2 Cell 0x07be9e0c00000000"
+
+Node: dcid:s2CellId/0x07f4182c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07f4190000000000
+name: "Level 13 S2 Cell 0x07f4182c00000000"
+
+Node: dcid:s2CellId/0x07f42e1400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07f42f0000000000
+name: "Level 13 S2 Cell 0x07f42e1400000000"
+
+Node: dcid:s2CellId/0x07f5ed9c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07f5ed0000000000
+name: "Level 13 S2 Cell 0x07f5ed9c00000000"
+
+Node: dcid:s2CellId/0x07f8084c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x07f8090000000000
+name: "Level 13 S2 Cell 0x07f8084c00000000"
+
+Node: dcid:s2CellId/0x094ca06c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x094ca10000000000
+name: "Level 13 S2 Cell 0x094ca06c00000000"
+
+Node: dcid:s2CellId/0x0c224d9400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c224d0000000000
+name: "Level 13 S2 Cell 0x0c224d9400000000"
+
+Node: dcid:s2CellId/0x0c23ad4c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c23ad0000000000
+name: "Level 13 S2 Cell 0x0c23ad4c00000000"
+
+Node: dcid:s2CellId/0x0c30e20400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c30e30000000000
+name: "Level 13 S2 Cell 0x0c30e20400000000"
+
+Node: dcid:s2CellId/0x0c361be400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c361b0000000000
+name: "Level 13 S2 Cell 0x0c361be400000000"
+
+Node: dcid:s2CellId/0x0c4a811400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c4a810000000000
+name: "Level 13 S2 Cell 0x0c4a811400000000"
+
+Node: dcid:s2CellId/0x0c4a813c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c4a810000000000
+name: "Level 13 S2 Cell 0x0c4a813c00000000"
+
+Node: dcid:s2CellId/0x0c4a816c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c4a810000000000
+name: "Level 13 S2 Cell 0x0c4a816c00000000"
+
+Node: dcid:s2CellId/0x0c4aa1a400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c4aa10000000000
+name: "Level 13 S2 Cell 0x0c4aa1a400000000"
+
+Node: dcid:s2CellId/0x0c60457c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0c60450000000000
+name: "Level 13 S2 Cell 0x0c60457c00000000"
+
+Node: dcid:s2CellId/0x0d0a0f0400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d0a0f0000000000
+name: "Level 13 S2 Cell 0x0d0a0f0400000000"
+
+Node: dcid:s2CellId/0x0d0a1e3c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d0a1f0000000000
+name: "Level 13 S2 Cell 0x0d0a1e3c00000000"
+
+Node: dcid:s2CellId/0x0d0c596400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d0c590000000000
+name: "Level 13 S2 Cell 0x0d0c596400000000"
+
+Node: dcid:s2CellId/0x0d0dced400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d0dcf0000000000
+name: "Level 13 S2 Cell 0x0d0dced400000000"
+
+Node: dcid:s2CellId/0x0d105bac00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d105b0000000000
+name: "Level 13 S2 Cell 0x0d105bac00000000"
+
+Node: dcid:s2CellId/0x0d12813400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d12810000000000
+name: "Level 13 S2 Cell 0x0d12813400000000"
+
+Node: dcid:s2CellId/0x0d13b09400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d13b10000000000
+name: "Level 13 S2 Cell 0x0d13b09400000000"
+
+Node: dcid:s2CellId/0x0d174a1c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d174b0000000000
+name: "Level 13 S2 Cell 0x0d174a1c00000000"
+
+Node: dcid:s2CellId/0x0d259a9400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d259b0000000000
+name: "Level 13 S2 Cell 0x0d259a9400000000"
+
+Node: dcid:s2CellId/0x0d42ce2400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d42cf0000000000
+name: "Level 13 S2 Cell 0x0d42ce2400000000"
+
+Node: dcid:s2CellId/0x0d5446ec00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d54470000000000
+name: "Level 13 S2 Cell 0x0d5446ec00000000"
+
+Node: dcid:s2CellId/0x0d5446f400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d54470000000000
+name: "Level 13 S2 Cell 0x0d5446f400000000"
+
+Node: dcid:s2CellId/0x0d5456bc00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d54570000000000
+name: "Level 13 S2 Cell 0x0d5456bc00000000"
+
+Node: dcid:s2CellId/0x0d5582c400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d55830000000000
+name: "Level 13 S2 Cell 0x0d5582c400000000"
+
+Node: dcid:s2CellId/0x0d5582f400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d55830000000000
+name: "Level 13 S2 Cell 0x0d5582f400000000"
+
+Node: dcid:s2CellId/0x0d55aa5400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d55ab0000000000
+name: "Level 13 S2 Cell 0x0d55aa5400000000"
+
+Node: dcid:s2CellId/0x0d5709d400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d57090000000000
+name: "Level 13 S2 Cell 0x0d5709d400000000"
+
+Node: dcid:s2CellId/0x0d57733400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d57730000000000
+name: "Level 13 S2 Cell 0x0d57733400000000"
+
+Node: dcid:s2CellId/0x0d6199c400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d61990000000000
+name: "Level 13 S2 Cell 0x0d6199c400000000"
+
+Node: dcid:s2CellId/0x0d63226400000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d63230000000000
+name: "Level 13 S2 Cell 0x0d63226400000000"
+
+Node: dcid:s2CellId/0x0d77059c00000000
+typeOf: dcid:S2CellLevel13
+containedInPlace: dcid:s2CellId/0x0d77050000000000
+name: "Level 13 S2 Cell 0x0d77059c00000000"
+
