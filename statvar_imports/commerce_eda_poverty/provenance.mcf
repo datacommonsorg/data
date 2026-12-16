@@ -2,9 +2,18 @@ Node: dcid:dc/base/Commerce_EDA_Poverty
 typeOf: dcid:Provenance
 source: dcid:dc/s/UsCommerceDataHub
 isPartOf: dcid:dc/d/UsCommerceDataHub_EdaPoverty
-url: "https://www.eda.gov/performance/resources/persistent-poverty-counties"
+name: "Commerce_EDA_Poverty"
 description: "U.S. Economic Development Administration (EDA) - Persistent Poverty Counties."
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/commerce_eda_poverty"
+url: "https://www.eda.gov/performance/resources/persistent-poverty-counties"
+sourceDataUrl: "https://www.eda.gov/sites/default/files/2023-03/EDA_FY23_PPCs.xlsx"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/commerce_eda_poverty/Commerce_EDA_Poverty"
+citation: "U.S. Economic Development Administration (EDA), U.S. Department of Commerce."
+license: "https://resources.data.gov/open-licenses/"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
 provenanceCategory: dcid:StatisticsProvenance
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+entityResolutionType: dcid:IdResolutionWithoutKg
+dataTransformationLogic: "https://github.com/datacommonsorg/data/blob/master/statvar_imports/commerce_eda_poverty/README.md"
 automaticRefreshSchedule: "30 05 * * 1"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+sourceReleaseFrequency: "P1Y"
