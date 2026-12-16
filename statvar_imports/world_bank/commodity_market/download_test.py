@@ -17,6 +17,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import pandas as pd
 
@@ -181,6 +182,47 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(ap_df.iloc[6, 1], "Crude oil, average")
             self.assertTrue(pd.isna(ap_df.iloc[7, 2]))
             self.assertAlmostEqual(float(ap_df.iloc[8, 2]), 14.2)
+
+    @mock.patch.object(download.requests, "get")
+    def test_get_latest_cmo_urls_success(self, mock_get):
+        mock_resp = mock.Mock()
+        mock_resp.text = (
+            '<a href="https://thedocs.worldbank.org/en/doc/'
+            '18675f1d1639c7a34d463f59263ba0a2-0050012025/related/'
+            'CMO-Historical-Data-Monthly.xlsx">Old Monthly</a>'
+            '<a href="https://thedocs.worldbank.org/en/doc/'
+            '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
+            'CMO-Historical-Data-Monthly.xlsx">Monthly</a>'
+            '<a href="https://thedocs.worldbank.org/en/doc/'
+            '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
+            'CMO-Historical-Data-Annual.xlsx">Annual</a>'
+        )
+        mock_resp.raise_for_status.return_value = None
+        mock_get.return_value = mock_resp
+
+        monthly_url, annual_url = download.get_latest_cmo_urls()
+        self.assertEqual(
+            monthly_url,
+            "https://thedocs.worldbank.org/en/doc/"
+            "74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/"
+            "CMO-Historical-Data-Monthly.xlsx",
+        )
+        self.assertEqual(
+            annual_url,
+            "https://thedocs.worldbank.org/en/doc/"
+            "74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/"
+            "CMO-Historical-Data-Annual.xlsx",
+        )
+
+    @mock.patch.object(download.requests, "get")
+    def test_get_latest_cmo_urls_missing_raises(self, mock_get):
+        mock_resp = mock.Mock()
+        mock_resp.text = "<html>No Excel links here</html>"
+        mock_resp.raise_for_status.return_value = None
+        mock_get.return_value = mock_resp
+
+        with self.assertRaises(RuntimeError):
+            download.get_latest_cmo_urls()
 
 
 if __name__ == "__main__":

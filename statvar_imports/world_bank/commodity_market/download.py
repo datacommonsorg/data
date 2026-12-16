@@ -1,9 +1,55 @@
 import os
+import re
 
 from absl import logging
 import pandas as pd
 import requests
 from retry import retry
+
+WB_LANDING_URL = "https://www.worldbank.org/en/research/commodity-markets"
+_MONTHLY_URL_PATTERN = re.compile(
+    r'https://thedocs\.worldbank\.org/[^\s"\'<>]*CMO-Historical-Data-Monthly\.xlsx',
+    re.IGNORECASE,
+)
+_ANNUAL_URL_PATTERN = re.compile(
+    r'https://thedocs\.worldbank\.org/[^\s"\'<>]*CMO-Historical-Data-Annual\.xlsx',
+    re.IGNORECASE,
+)
+_DOC_YEAR_PATTERN = re.compile(r'-\d*(\d{4})/related/', re.IGNORECASE)
+
+
+def _select_latest_url(matches: list[str]) -> str:
+    """Returns the URL with the newest embedded vintage year, preserving order."""
+    unique = list(dict.fromkeys(matches))
+
+    def _sort_key(url: str) -> int:
+        year_match = _DOC_YEAR_PATTERN.search(url)
+        return int(year_match.group(1)) if year_match else 0
+
+    return max(unique, key=_sort_key)
+
+
+@retry(tries=3, delay=2, backoff=2, exceptions=(requests.RequestException,))
+def get_latest_cmo_urls(
+    landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
+    """Scrapes the latest Monthly and Annual CMO Excel URLs from World Bank."""
+    logging.info(f"Fetching latest CMO Excel URLs from {landing_url}...")
+    response = requests.get(landing_url, timeout=30)
+    response.raise_for_status()
+
+    monthly_matches = _MONTHLY_URL_PATTERN.findall(response.text)
+    annual_matches = _ANNUAL_URL_PATTERN.findall(response.text)
+
+    if not monthly_matches or not annual_matches:
+        raise RuntimeError(
+            f"Could not find CMO Historical Data Excel URLs on {landing_url} "
+            f"(monthly={len(monthly_matches)}, annual={len(annual_matches)}).")
+
+    monthly_url = _select_latest_url(monthly_matches)
+    annual_url = _select_latest_url(annual_matches)
+    logging.info(f"Resolved Monthly URL: {monthly_url}")
+    logging.info(f"Resolved Annual URL: {annual_url}")
+    return monthly_url, annual_url
 
 
 # Retry decorator for downloads
@@ -12,7 +58,7 @@ def download_file(url, filename):
     try:
         os.makedirs(os.path.dirname(filename),
                     exist_ok=True)  # Ensure directory exists
-        response = requests.get(url, timeout=10)
+        response = requests.get(url, timeout=30)
         response.raise_for_status()
 
         with open(filename, 'wb') as file:
@@ -20,7 +66,7 @@ def download_file(url, filename):
 
         logging.info(f"Download successful: {filename}")
     except requests.RequestException as e:
-        logging.fatal(f"Error downloading {filename}: {e}")
+        logging.error(f"Error downloading {filename} from {url}: {e}")
         raise
 
 
@@ -154,8 +200,7 @@ def main():
 
     os.makedirs(output_dir, exist_ok=True)
 
-    monthly_url = "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx"
-    annual_url = "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Annual.xlsx"
+    monthly_url, annual_url = get_latest_cmo_urls()
 
     logging.info("Starting file downloads...")
     download_file(monthly_url, monthly_file)
