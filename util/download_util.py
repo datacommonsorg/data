@@ -162,7 +162,7 @@ def request_url(url: str,
         for attempt in range(retries):
             try:
                 logging.debug(
-                    f'Downloading URL {url}, headers:{headers} params:{params}, {method} #{attempt}, retries={retries}'
+                    f'Downloading URL {url}, header_keys:{sorted(str(k) for k in headers)} params:{params}, {method} #{attempt}, retries={retries}'
                 )
                 if 'get' in method.lower():
                     response = requests.get(url,
@@ -247,7 +247,8 @@ def download_file_from_url(url: str,
                            retries: int = 3,
                            retry_secs: int = 5,
                            output_file: str = None,
-                           overwrite: bool = True) -> str:
+                           overwrite: bool = True,
+                           headers: dict | None = None) -> str:
     '''Download a URL and save it as output_file.
     If the url is compressed, the output_file is uncompressed.
 
@@ -262,6 +263,7 @@ def download_file_from_url(url: str,
         if not specified, the filename if picked from the url.
         if set to empty string '', the downloaded content is returned as a string.
       overwrite: If set to False, will not download url if the output_file exists.
+      headers: Optional dictionary of HTTP headers to send with the request.
 
     Returns:
       filename if the file is downloaded successfully.
@@ -281,6 +283,7 @@ def download_file_from_url(url: str,
     content = request_url(url=url,
                           params=params,
                           method=method,
+                          headers=headers,
                           timeout=timeout,
                           retries=retries,
                           retry_secs=retry_secs,
