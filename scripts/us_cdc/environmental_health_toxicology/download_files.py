@@ -72,6 +72,72 @@ def _is_html_payload(raw_bytes_or_text: bytes | str) -> bool:
     return prefix_str.startswith('<!doctype') or prefix_str.startswith('<html')
 
 
+def _save_raw_bytes(output_path: str, data: bytes) -> None:
+    """Atomically writes raw HTTP response bytes to output_path."""
+    parent_dir = os.path.dirname(output_path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
+    tmp_path = f'{output_path}.tmp'
+    try:
+        with open(tmp_path, 'wb') as f:
+            f.write(data)
+        os.replace(tmp_path, output_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
+
+
+def _save_raw_response(output_path: str | None, resp: requests.Response,
+                       url: str) -> None:
+    """Best-effort atomic save of raw HTTP response bytes for GCS archiving."""
+    if not output_path:
+        return
+    try:
+        raw_content = getattr(resp, 'content', None)
+        if isinstance(raw_content, (bytes, bytearray)):
+            data = bytes(raw_content)
+        else:
+            raw_text = getattr(resp, 'text', None)
+            data = (raw_text.encode('utf-8')
+                    if isinstance(raw_text, str) else b'')
+        _save_raw_bytes(output_path, data)
+        logging.info('Saved raw response (%d bytes) from %s to %s', len(data),
+                     url, output_path)
+    except (OSError, requests.exceptions.RequestException) as exc:
+        logging.warning('Failed to save raw response from %s to %s: %s', url,
+                        output_path, exc)
+
+
+def _preserve_error_file(src_path: str, error_path: str, url: str) -> None:
+    """Moves a non-empty failed download file to error_path for GCS archiving."""
+    if not os.path.exists(src_path):
+        return
+    try:
+        size = os.path.getsize(src_path)
+        if size > 0:
+            parent_dir = os.path.dirname(error_path)
+            if parent_dir:
+                os.makedirs(parent_dir, exist_ok=True)
+            os.replace(src_path, error_path)
+            logging.info(
+                'Saved failed download content (%d bytes) from %s to %s', size,
+                url, error_path)
+        else:
+            os.remove(src_path)
+    except OSError as exc:
+        logging.warning('Failed to preserve failed download %s as %s: %s',
+                        src_path, error_path, exc)
+        if os.path.exists(src_path):
+            try:
+                os.remove(src_path)
+            except OSError:
+                pass
+
+
 def discover_latest_county_pm25_url(
     discovery_query: str,
     fallback_url: str,
@@ -82,7 +148,8 @@ def discover_latest_county_pm25_url(
     CDC periodically publishes multi-year County PM2.5 updates under a new 4x4
     Socrata dataset identifier (e.g. `7vdq-ztk9` -> `dqwm-pbi7` -> `53mz-4zqd`).
     This helper queries the Socrata Discovery API on `data.cdc.gov`, archives
-    the unmodified JSON response for provenance/debugging when
+    the unmodified response (including error responses as
+    `<raw_catalog_output_path>.attempt_<n>.error`) for provenance/debugging when
     `raw_catalog_output_path` is provided, and selects the latest non-archived
     county-level PM2.5 dataset matching the required column schema. If the
     Catalog API is unreachable or returns no matching dataset, it logs a warning
@@ -95,6 +162,7 @@ def discover_latest_county_pm25_url(
         'limit': '25',
     }
     catalog_url = f'{_SOCRATA_CATALOG_API_URL}?{urllib.parse.urlencode(params)}'
+    attempt = 0
 
     @retry(
         exceptions=(
@@ -107,7 +175,9 @@ def discover_latest_county_pm25_url(
         delay=2,
         backoff=2,
     )
-    def _fetch_catalog() -> tuple[str, dict]:
+    def _fetch_catalog() -> dict:
+        nonlocal attempt
+        attempt += 1
         logging.info('Querying Socrata Catalog API: method=GET url=%s',
                      catalog_url)
         resp = requests.get(catalog_url, timeout=60)
@@ -115,31 +185,31 @@ def discover_latest_county_pm25_url(
         if isinstance(status_code, int):
             logging.info('Socrata Catalog API status=%d for GET %s',
                          status_code, catalog_url)
-            if status_code == 429 or status_code >= 500:
+        try:
+            if isinstance(status_code, int) and (status_code == 429 or
+                                                 status_code >= 500):
                 raise TransientDownloadError(
                     f'Transient HTTP {status_code} from {catalog_url}')
-        resp.raise_for_status()
-        raw_text = resp.text or ''
-        if not raw_text.strip() or _is_html_payload(raw_text):
-            raise ValueError(
-                f'Empty or soft-404 HTML response from {catalog_url}')
-        payload = json.loads(raw_text)
-        if not isinstance(payload, dict):
-            raise ValueError(
-                f'Unexpected Socrata Catalog JSON root from {catalog_url}')
-        return raw_text, payload
+            resp.raise_for_status()
+            raw_text = resp.text or ''
+            if not raw_text.strip() or _is_html_payload(raw_text):
+                raise ValueError(
+                    f'Empty or soft-404 HTML response from {catalog_url}')
+            payload = json.loads(raw_text)
+            if not isinstance(payload, dict):
+                raise ValueError(
+                    f'Unexpected Socrata Catalog JSON root from {catalog_url}')
+        except Exception:
+            if raw_catalog_output_path:
+                _save_raw_response(
+                    f'{raw_catalog_output_path}.attempt_{attempt}.error', resp,
+                    catalog_url)
+            raise
+        _save_raw_response(raw_catalog_output_path, resp, catalog_url)
+        return payload
 
-    tmp_catalog_path = (f'{raw_catalog_output_path}.tmp'
-                        if raw_catalog_output_path else None)
     try:
-        raw_text, payload = _fetch_catalog()
-        if raw_catalog_output_path and tmp_catalog_path:
-            parent_dir = os.path.dirname(raw_catalog_output_path)
-            if parent_dir:
-                os.makedirs(parent_dir, exist_ok=True)
-            with open(tmp_catalog_path, 'w', encoding='utf-8') as f:
-                f.write(raw_text)
-            shutil.move(tmp_catalog_path, raw_catalog_output_path)
+        payload = _fetch_catalog()
 
         candidates = []
         for entry in (payload.get('results') or []):
@@ -182,11 +252,6 @@ def discover_latest_county_pm25_url(
             fallback_url)
         return discovered_url
     except Exception as exc:
-        if tmp_catalog_path and os.path.exists(tmp_catalog_path):
-            try:
-                os.remove(tmp_catalog_path)
-            except OSError:
-                pass
         logging.warning(
             'Socrata Catalog discovery failed for query %r (%s); '
             'falling back to configured URL %s', discovery_query, exc,
@@ -195,7 +260,11 @@ def discover_latest_county_pm25_url(
 
 
 def _stream_url_to_file(url: str, dest_path: str) -> None:
-    """Streams an HTTP GET response to dest_path in 16MB binary chunks."""
+    """Streams an HTTP GET response to dest_path in 16MB binary chunks.
+
+    Writes the response body even when the server returns an HTTP error status
+    so callers can retain it for troubleshooting before propagating the error.
+    """
     logging.info('Downloading URL: method=GET url=%s', url)
     status_code = None
     try:
@@ -206,13 +275,30 @@ def _stream_url_to_file(url: str, dest_path: str) -> None:
                 logging.info(
                     'Download HTTP response: method=GET url=%s status_code=%d',
                     url, status_code)
-            response.raise_for_status()
+            http_error = None
+            try:
+                response.raise_for_status()
+            except requests.exceptions.HTTPError as exc:
+                http_error = exc
             bytes_written = 0
-            with open(dest_path, 'wb') as f:
-                for chunk in response.iter_content(chunk_size=16 * 1024 * 1024):
-                    if chunk:
-                        f.write(chunk)
-                        bytes_written += len(chunk)
+            try:
+                parent_dir = os.path.dirname(dest_path)
+                if parent_dir:
+                    os.makedirs(parent_dir, exist_ok=True)
+                with open(dest_path, 'wb') as f:
+                    for chunk in response.iter_content(chunk_size=16 * 1024 *
+                                                       1024):
+                        if chunk:
+                            f.write(chunk)
+                            bytes_written += len(chunk)
+            except Exception as read_exc:
+                if http_error is None:
+                    raise
+                logging.warning(
+                    'Failed to read full error response body from %s '
+                    '(status_code=%s): %s', url, status_code, read_exc)
+            if http_error is not None:
+                raise http_error
             logging.info(
                 'Download succeeded: method=GET url=%s status_code=%s bytes=%d',
                 url, status_code, bytes_written)
@@ -225,29 +311,33 @@ def _stream_url_to_file(url: str, dest_path: str) -> None:
 
 def download_files(importname, configs):
 
-    @retry(tries=3, delay=2, backoff=2)
     def download_with_retry(url, input_file_name):
-        logging.info(f"Downloading file from URL: {url}")
         filename = os.path.join(_INPUT_FILE_PATH, input_file_name)
         tmp_filename = f"{filename}.tmp"
-        try:
-            _stream_url_to_file(url, tmp_filename)
-            if not os.path.exists(tmp_filename) or os.path.getsize(
-                    tmp_filename) <= 0:
-                raise IOError(
-                    f"Downloaded file {tmp_filename} is empty or missing.")
-            shutil.move(tmp_filename, filename)
-            logging.info(f"Successfully saved {filename} from URL {url} "
-                         f"({os.path.getsize(filename)} bytes)")
-        except Exception as e:
-            logging.error(
-                f"Failed to download {input_file_name} from URL {url}: {e}")
-            if os.path.exists(tmp_filename):
-                try:
-                    os.remove(tmp_filename)
-                except OSError:
-                    pass
-            raise e
+        attempt = 0
+
+        @retry(tries=3, delay=2, backoff=2)
+        def _download_once():
+            nonlocal attempt
+            attempt += 1
+            logging.info(f"Downloading file from URL: {url}")
+            try:
+                _stream_url_to_file(url, tmp_filename)
+                if not os.path.exists(tmp_filename) or os.path.getsize(
+                        tmp_filename) <= 0:
+                    raise IOError(
+                        f"Downloaded file {tmp_filename} is empty or missing.")
+                shutil.move(tmp_filename, filename)
+                logging.info(f"Successfully saved {filename} from URL {url} "
+                             f"({os.path.getsize(filename)} bytes)")
+            except Exception as e:
+                logging.error(
+                    f"Failed to download {input_file_name} from URL {url}: {e}")
+                _preserve_error_file(tmp_filename,
+                                     f"{filename}.attempt_{attempt}.error", url)
+                raise e
+
+        _download_once()
 
     def download_paginated(base_url: str, input_file_name: str,
                            record_count: int) -> None:
@@ -258,47 +348,57 @@ def download_files(importname, configs):
 
         expected_header = None
 
-        @retry(exceptions=(requests.exceptions.RequestException, IOError),
-               tries=5,
-               delay=2,
-               backoff=2)
-        def fetch_page(page_url: str, expected_rows: int) -> None:
-            try:
-                _stream_url_to_file(page_url, page_tmp)
-                if not os.path.exists(page_tmp) or os.path.getsize(
-                        page_tmp) <= 0:
-                    raise IOError(
-                        f"Downloaded page {page_tmp} is empty or missing.")
-                with open(page_tmp, 'rb') as pf:
-                    header = pf.readline()
-                    if not header:
-                        raise IOError(f"Missing CSV header from {page_url}")
-                    normalized_header = header.rstrip(b'\r\n')
-                    if _is_html_payload(normalized_header):
-                        raise ValueError(
-                            f"Soft-404 HTML response received from {page_url}")
-                    if (expected_header is not None and
-                            normalized_header != expected_header):
-                        raise IOError(
-                            f"CSV header mismatch on {page_url}: expected "
-                            f"{expected_header!r}, got {normalized_header!r}")
-                    row_count = sum(1 for line in pf if line.strip())
-                if row_count != expected_rows:
-                    raise IOError(f"Incomplete page from {page_url}: expected "
-                                  f"{expected_rows} rows, got {row_count}")
-            except Exception as e:
-                logging.error(f"Failed page download for {input_file_name} "
-                              f"from {page_url}: {e}")
-                if os.path.exists(page_tmp):
-                    try:
-                        os.remove(page_tmp)
-                    except OSError:
-                        pass
-                raise
+        def fetch_page(page_url: str, expected_rows: int,
+                       page_offset: int) -> None:
+            attempt = 0
 
+            @retry(exceptions=(requests.exceptions.RequestException, IOError),
+                   tries=5,
+                   delay=2,
+                   backoff=2)
+            def _fetch_once() -> None:
+                nonlocal attempt
+                attempt += 1
+                try:
+                    _stream_url_to_file(page_url, page_tmp)
+                    if not os.path.exists(page_tmp) or os.path.getsize(
+                            page_tmp) <= 0:
+                        raise IOError(
+                            f"Downloaded page {page_tmp} is empty or missing.")
+                    with open(page_tmp, 'rb') as pf:
+                        header = pf.readline()
+                        if not header:
+                            raise IOError(f"Missing CSV header from {page_url}")
+                        normalized_header = header.rstrip(b'\r\n')
+                        if _is_html_payload(normalized_header):
+                            raise ValueError(
+                                f"Soft-404 HTML response received from "
+                                f"{page_url}")
+                        if (expected_header is not None and
+                                normalized_header != expected_header):
+                            raise IOError(
+                                f"CSV header mismatch on {page_url}: expected "
+                                f"{expected_header!r}, got "
+                                f"{normalized_header!r}")
+                        row_count = sum(1 for line in pf if line.strip())
+                    if row_count != expected_rows:
+                        raise IOError(
+                            f"Incomplete page from {page_url}: expected "
+                            f"{expected_rows} rows, got {row_count}")
+                except Exception as e:
+                    logging.error(f"Failed page download for {input_file_name} "
+                                  f"from {page_url}: {e}")
+                    _preserve_error_file(
+                        page_tmp,
+                        f"{filename}.offset_{page_offset}.attempt_{attempt}.error",
+                        page_url)
+                    raise
+
+            _fetch_once()
+
+        offset = 0
         try:
             with open(tmp_filename, 'wb') as out_f:
-                offset = 0
                 last_byte = b''
                 while offset < record_count:
                     page_limit = min(_CENSUS_TRACT_PAGE_SIZE,
@@ -309,7 +409,7 @@ def download_files(importname, configs):
                         f"Downloading {input_file_name} rows {offset}.."
                         f"{offset + page_limit} of {record_count} from "
                         f"{page_url}")
-                    fetch_page(page_url, page_limit)
+                    fetch_page(page_url, page_limit, offset)
                     with open(page_tmp, 'rb') as pf:
                         header = pf.readline()
                         if offset == 0:
@@ -336,37 +436,50 @@ def download_files(importname, configs):
                 f"Successfully saved paginated {filename} from {base_url} "
                 f"({os.path.getsize(filename)} bytes)")
         except Exception:
-            for p in (page_tmp, tmp_filename):
-                if os.path.exists(p):
-                    try:
-                        os.remove(p)
-                    except OSError:
-                        pass
+            _preserve_error_file(page_tmp, f"{filename}.offset_{offset}.error",
+                                 base_url)
+            _preserve_error_file(tmp_filename, f"{filename}.partial", base_url)
             raise
 
-    @retry(tries=3, delay=2, backoff=2)
-    def get_record_count_with_retry(count_url):
-        logging.info('Querying record count: method=GET url=%s', count_url)
-        status_code = None
-        try:
-            resp = requests.get(count_url, timeout=60)
-            raw_status = getattr(resp, 'status_code', None)
-            if isinstance(raw_status, int):
-                status_code = raw_status
+    def get_record_count_with_retry(count_url, raw_output_path=None):
+        attempt = 0
+
+        @retry(tries=3, delay=2, backoff=2)
+        def _fetch_count():
+            nonlocal attempt
+            attempt += 1
+            logging.info('Querying record count: method=GET url=%s', count_url)
+            status_code = None
+            try:
+                resp = requests.get(count_url, timeout=60)
+                raw_status = getattr(resp, 'status_code', None)
+                if isinstance(raw_status, int):
+                    status_code = raw_status
+                    logging.info(
+                        'Record count HTTP response: method=GET url=%s '
+                        'status_code=%d', count_url, status_code)
+                try:
+                    resp.raise_for_status()
+                    count = json.loads(
+                        resp.text)[0]['COLUMN_ALIAS_GUARD__count']
+                except Exception:
+                    if raw_output_path:
+                        _save_raw_response(
+                            f'{raw_output_path}.attempt_{attempt}.error', resp,
+                            count_url)
+                    raise
+                _save_raw_response(raw_output_path, resp, count_url)
                 logging.info(
-                    'Record count HTTP response: method=GET url=%s '
-                    'status_code=%d', count_url, status_code)
-            resp.raise_for_status()
-            count = json.loads(resp.text)[0]['COLUMN_ALIAS_GUARD__count']
-            logging.info(
-                'Record count query succeeded: method=GET url=%s '
-                'status_code=%s count=%s', count_url, status_code, count)
-            return count
-        except Exception as exc:
-            logging.error(
-                'Record count query failed: method=GET url=%s status_code=%s '
-                'error=%s', count_url, status_code, exc)
-            raise
+                    'Record count query succeeded: method=GET url=%s '
+                    'status_code=%s count=%s', count_url, status_code, count)
+                return count
+            except Exception as exc:
+                logging.error(
+                    'Record count query failed: method=GET url=%s '
+                    'status_code=%s error=%s', count_url, status_code, exc)
+                raise
+
+        return _fetch_count()
 
     url_new = None
     import_found = False
@@ -390,7 +503,12 @@ def download_files(importname, configs):
                     logging.info(f"Input File Name {input_file_name}")
 
                     count_url = url_new.replace('.csv', record_count_query)
-                    record_count = int(get_record_count_with_retry(count_url))
+                    input_stem = os.path.splitext(input_file_name)[0]
+                    count_out = (os.path.join(
+                        _INPUT_FILE_PATH, f"{input_stem}_record_count.json")
+                                 if _INPUT_FILE_PATH else None)
+                    record_count = int(
+                        get_record_count_with_retry(count_url, count_out))
                     if record_count <= 0:
                         raise ValueError(
                             f"Invalid record count ({record_count}) returned "

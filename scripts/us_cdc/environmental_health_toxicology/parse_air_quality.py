@@ -235,6 +235,8 @@ def _clean_county_pm_file_by_year(input_file_path: str, output_file_name: str,
         shifting rows across historical shards)
     """
     num_shards = 4
+    years_per_shard = 5
+    start_year = 2001
     base_name, ext = os.path.splitext(output_file_name)
     shard_paths = []
     for idx in range(num_shards):
@@ -272,11 +274,11 @@ def _clean_county_pm_file_by_year(input_file_path: str, output_file_name: str,
                     raise ValueError(
                         f'Invalid year values {bad_years} in {input_file_path}')
                 years_int = years_clean.astype(int)
-                if (years_int < 2001).any():
+                if (years_int < start_year).any():
                     bad_years = years_int[years_int <
-                                          2001].unique()[:5].tolist()
+                                          start_year].unique()[:5].tolist()
                     raise ValueError(
-                        f'Unsupported year(s) < 2001 ({bad_years}) in '
+                        f'Unsupported year(s) < {start_year} ({bad_years}) in '
                         f'{input_file_path}')
 
                 chunk['year'] = years_clean
@@ -305,8 +307,13 @@ def _clean_county_pm_file_by_year(input_file_path: str, output_file_name: str,
 
                 valid_chunk = chunk.loc[valid_mask].copy()
                 valid_chunk['pm25_mean_pred'] = pm_raw.loc[valid_mask]
-                shard_indices = ((years_int.loc[valid_mask] - 2001) // 5).clip(
-                    lower=0, upper=num_shards - 1)
+                # Group into 5-year windows from start_year (0: 2001-2005,
+                # 1: 2006-2010, 2: 2011-2015); clip clamps 2016+ (including
+                # 2021+ and future releases) into the final shard so no rows
+                # are dropped.
+                shard_indices = ((years_int.loc[valid_mask] - start_year) //
+                                 years_per_shard).clip(lower=0,
+                                                       upper=num_shards - 1)
 
                 for shard_idx, grp in valid_chunk.groupby(shard_indices,
                                                           sort=True):

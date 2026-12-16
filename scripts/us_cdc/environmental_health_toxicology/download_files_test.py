@@ -29,7 +29,11 @@ except ImportError:
     import download_files as df
 
 
-def _mock_response(chunks=None, text="", status_error=None, status_code=200):
+def _mock_response(chunks=None,
+                   text="",
+                   content=None,
+                   status_error=None,
+                   status_code=200):
     resp = mock.MagicMock()
     resp.__enter__ = lambda s: s
     resp.__exit__ = lambda s, *args: False
@@ -38,6 +42,8 @@ def _mock_response(chunks=None, text="", status_error=None, status_code=200):
         resp.raise_for_status.side_effect = status_error
     if chunks is not None:
         resp.iter_content.return_value = chunks
+    if content is not None:
+        resp.content = content
     resp.text = text
     return resp
 
@@ -70,12 +76,35 @@ class TestDownloadFiles(unittest.TestCase):
 
     def test_stream_url_to_file_raises_on_http_error(self):
         dest = os.path.join(self.tmpdir.name, "err.csv")
+        err_body = b'{"message": "Service Unavailable"}'
         resp = _mock_response(
+            chunks=[err_body],
             status_code=503,
             status_error=requests.exceptions.HTTPError("503 Server Error"))
         with mock.patch.object(df.requests, "get", return_value=resp):
             with self.assertRaises(requests.exceptions.HTTPError):
                 df._stream_url_to_file("https://example.org/err.csv", dest)
+        with open(dest, "rb") as f:
+            self.assertEqual(f.read(), err_body)
+
+    def test_stream_url_to_file_http_error_not_masked_by_stream_read_error(
+            self):
+        dest = os.path.join(self.tmpdir.name, "err_partial.csv")
+
+        def broken_chunks(chunk_size=None):
+            del chunk_size
+            yield b"partial error "
+            raise requests.exceptions.ChunkedEncodingError("stream cut")
+
+        resp = _mock_response(
+            status_code=503,
+            status_error=requests.exceptions.HTTPError("503 Server Error"))
+        resp.iter_content.side_effect = broken_chunks
+        with mock.patch.object(df.requests, "get", return_value=resp):
+            with self.assertRaises(requests.exceptions.HTTPError):
+                df._stream_url_to_file("https://example.org/err.csv", dest)
+        with open(dest, "rb") as f:
+            self.assertEqual(f.read(), b"partial error ")
 
     def test_download_paginated_multi_page_and_boundary_newline(self):
         df._CENSUS_TRACT_PAGE_SIZE = 2
@@ -148,6 +177,17 @@ class TestDownloadFiles(unittest.TestCase):
         self.assertEqual(attempt["count"], 3)
         with open(os.path.join(self.tmpdir.name, "pm25.csv"), "rb") as f:
             self.assertEqual(f.read(), b"col1,col2\n1,a\n2,b\n")
+        self.assertFalse(
+            os.path.exists(
+                os.path.join(self.tmpdir.name,
+                             "pm25.csv.offset_0.attempt_1.error")))
+        with open(
+                os.path.join(self.tmpdir.name,
+                             "pm25.csv.offset_0.attempt_2.error"), "rb") as f:
+            self.assertEqual(f.read(), b"col1,col2\n1,a\n")
+        with open(os.path.join(self.tmpdir.name, "pm25_record_count.json"),
+                  "rb") as f:
+            self.assertEqual(f.read(), b'[{"COLUMN_ALIAS_GUARD__count": "2"}]')
 
     def test_download_paginated_header_mismatch_fails_and_cleans_temp_files(
             self):
@@ -187,6 +227,15 @@ class TestDownloadFiles(unittest.TestCase):
         self.assertFalse(
             os.path.exists(os.path.join(self.tmpdir.name,
                                         "ozone.csv.tmp.page")))
+        with open(os.path.join(self.tmpdir.name, "ozone.csv.partial"),
+                  "rb") as f:
+            self.assertEqual(f.read(), b"col1,col2\n1,a\n2,b\n")
+        for attempt_num in range(1, 6):
+            err_path = os.path.join(
+                self.tmpdir.name,
+                f"ozone.csv.offset_2.attempt_{attempt_num}.error")
+            with open(err_path, "rb") as f:
+                self.assertEqual(f.read(), b"other1,other2\n3,c\n")
 
     def test_download_paginated_non_transient_error_fails_fast(self):
         df._CENSUS_TRACT_PAGE_SIZE = 2
@@ -316,6 +365,10 @@ class TestDownloadFiles(unittest.TestCase):
         self.assertTrue(os.path.exists(catalog_saved))
         with open(catalog_saved, encoding="utf-8") as cf:
             self.assertEqual(cf.read(), catalog_json)
+        count_saved = os.path.join(self.tmpdir.name,
+                                   "CDCPM25_input_0_record_count.json")
+        with open(count_saved, "rb") as cf:
+            self.assertEqual(cf.read(), b'[{"COLUMN_ALIAS_GUARD__count": "3"}]')
         out_csv = os.path.join(self.tmpdir.name, "CDCPM25_input_0.csv")
         with open(out_csv, "rb") as f:
             self.assertEqual(
@@ -329,12 +382,15 @@ class TestDownloadFiles(unittest.TestCase):
         df._CENSUS_TRACT_PAGE_SIZE = 5
         seen_urls = []
 
+        catalog_attempts = {"n": 0}
+
         def fake_get(url, stream=True, timeout=None):
             seen_urls.append(url)
             if "api.us.socrata.com/api/catalog/v1" in url:
-                resp = _mock_response()
-                resp.status_code = 503
-                return resp
+                catalog_attempts["n"] += 1
+                return _mock_response(
+                    text=f'{{"error": "unavailable {catalog_attempts["n"]}"}}',
+                    status_code=503)
             if "COLUMN_ALIAS_GUARD__count" in url:
                 return _mock_response(
                     text='[{"COLUMN_ALIAS_GUARD__count": "1"}]')
@@ -367,6 +423,22 @@ class TestDownloadFiles(unittest.TestCase):
             os.path.exists(
                 os.path.join(self.tmpdir.name,
                              "socrata_catalog_pm25_county.json.tmp")))
+        self.assertFalse(
+            os.path.exists(
+                os.path.join(self.tmpdir.name,
+                             "socrata_catalog_pm25_county.json")))
+        for attempt_num in (1, 2, 3):
+            err_path = os.path.join(
+                self.tmpdir.name,
+                f"socrata_catalog_pm25_county.json.attempt_{attempt_num}.error")
+            with open(err_path, encoding="utf-8") as ef:
+                self.assertEqual(ef.read(),
+                                 f'{{"error": "unavailable {attempt_num}"}}')
+        # All archived artifacts must be flat files so `input_files/*` uploads
+        # cleanly via GCSFileUploader without hitting subdirectories.
+        for entry in os.listdir(self.tmpdir.name):
+            self.assertTrue(
+                os.path.isfile(os.path.join(self.tmpdir.name, entry)), entry)
 
     def test_download_paginated_soft_404_html_fails_fast(self):
         df._CENSUS_TRACT_PAGE_SIZE = 2
@@ -397,6 +469,17 @@ class TestDownloadFiles(unittest.TestCase):
                 df.download_files("CDCPM25", cfg)
 
         self.assertEqual(page_calls["n"], 1)
+        for suffix in ("", ".tmp", ".tmp.page", ".partial"):
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(self.tmpdir.name,
+                                 f"CDCPM25_input_0.csv{suffix}")))
+        err_path = os.path.join(self.tmpdir.name,
+                                "CDCPM25_input_0.csv.offset_0.attempt_1.error")
+        with open(err_path, "rb") as ef:
+            self.assertEqual(
+                ef.read(),
+                b"<!DOCTYPE html><html><body>Not Found</body></html>\n")
 
     def test_stream_url_to_file_logs_method_status_and_outcome(self):
         dest = os.path.join(self.tmpdir.name, "logged.csv")
@@ -461,6 +544,7 @@ class TestDownloadFiles(unittest.TestCase):
                 for m in info_msgs), info_msgs)
 
         err_resp = _mock_response(
+            text='{"message": "rate limited"}',
             status_code=429,
             status_error=requests.exceptions.HTTPError("429 Too Many Requests"))
         with mock.patch.object(df.requests, "get", return_value=err_resp), \
@@ -477,6 +561,12 @@ class TestDownloadFiles(unittest.TestCase):
             any("method=GET" in m and count_url in m and
                 "status_code=429" in m and "failed" in m
                 for m in err_msgs), err_msgs)
+        for attempt_num in (1, 2, 3):
+            err_path = os.path.join(
+                self.tmpdir.name,
+                f"county_record_count.json.attempt_{attempt_num}.error")
+            with open(err_path, encoding="utf-8") as ef:
+                self.assertEqual(ef.read(), '{"message": "rate limited"}')
 
     def test_discover_latest_county_pm25_url_bare_path_and_null_id(self):
         catalog_json = (
@@ -528,6 +618,93 @@ class TestDownloadFiles(unittest.TestCase):
                 "Daily County-Level PM2.5 Concentrations", fallback)
 
         self.assertEqual(discovered, fallback)
+
+    def test_discover_latest_county_pm25_url_saves_error_and_invalid_responses(
+            self):
+        fallback = "https://data.cdc.gov/resource/53mz-4zqd.csv"
+        cases = [
+            ("html",
+             _mock_response(text="<html><body>404</body></html>",
+                            status_code=200), b"<html><body>404</body></html>"),
+            ("bad_json", _mock_response(text="{not-json",
+                                        status_code=200), b"{not-json"),
+            ("non_dict", _mock_response(text="[]", status_code=200), b"[]"),
+            ("http_404",
+             _mock_response(
+                 content=b'{"error":"not found"}',
+                 status_code=404,
+                 status_error=requests.exceptions.HTTPError("404 Not Found")),
+             b'{"error":"not found"}'),
+        ]
+        for label, resp, expected_bytes in cases:
+            with self.subTest(label=label):
+                out_path = os.path.join(self.tmpdir.name, f"{label}.json")
+                with mock.patch.object(df.requests, "get", return_value=resp):
+                    discovered = df.discover_latest_county_pm25_url(
+                        "Daily County-Level PM2.5 Concentrations",
+                        fallback,
+                        raw_catalog_output_path=out_path,
+                    )
+                self.assertEqual(discovered, fallback)
+                self.assertFalse(os.path.exists(out_path))
+                with open(f"{out_path}.attempt_1.error", "rb") as ef:
+                    self.assertEqual(ef.read(), expected_bytes)
+
+        # Transient 503 followed by valid 200 retains both responses.
+        retry_out = os.path.join(self.tmpdir.name, "retry_catalog.json")
+        valid_json = '{"results": []}'
+        responses = [
+            _mock_response(content=b"upstream busy", status_code=503),
+            _mock_response(text=valid_json, status_code=200),
+        ]
+        with mock.patch.object(df.requests, "get", side_effect=responses), \
+             mock.patch("retry.api.time.sleep"):
+            discovered = df.discover_latest_county_pm25_url(
+                "Daily County-Level PM2.5 Concentrations",
+                fallback,
+                raw_catalog_output_path=retry_out,
+            )
+        self.assertEqual(discovered, fallback)
+        with open(f"{retry_out}.attempt_1.error", "rb") as ef:
+            self.assertEqual(ef.read(), b"upstream busy")
+        with open(retry_out, encoding="utf-8") as cf:
+            self.assertEqual(cf.read(), valid_json)
+
+    def test_county_single_stream_http_error_preserves_error_body(self):
+        attempts = {"n": 0}
+
+        def fake_get(url, stream=True, timeout=None):
+            if "COLUMN_ALIAS_GUARD__count" in url:
+                return _mock_response(
+                    text='[{"COLUMN_ALIAS_GUARD__count": "1"}]')
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                return _mock_response(
+                    chunks=[b"<html>500 Internal Server Error</html>"],
+                    status_code=500,
+                    status_error=requests.exceptions.HTTPError("500 Error"))
+            return _mock_response(chunks=[b"col1,col2\n1,a\n"])
+
+        cfg = [{
+            "import_name":
+                "CDC_PM25County",
+            "files": [{
+                "url": "https://example.org/county.csv",
+                "input_file_name": "county.csv"
+            }]
+        }]
+        with mock.patch.object(df.requests, "get", side_effect=fake_get), \
+             mock.patch("retry.api.time.sleep"):
+            df.download_files("CDC_PM25County", cfg)
+
+        self.assertFalse(
+            os.path.exists(os.path.join(self.tmpdir.name, "county.csv.tmp")))
+        with open(os.path.join(self.tmpdir.name, "county.csv.attempt_1.error"),
+                  "rb") as ef:
+            self.assertEqual(ef.read(),
+                             b"<html>500 Internal Server Error</html>")
+        with open(os.path.join(self.tmpdir.name, "county.csv"), "rb") as f:
+            self.assertEqual(f.read(), b"col1,col2\n1,a\n")
 
 
 if __name__ == "__main__":
