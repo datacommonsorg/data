@@ -22,11 +22,12 @@ RUN apt-get update && \
 WORKDIR /app
 
 # Install fast uv package installer, install dependencies, and remove bundled pip
-# (unused at runtime; eliminates bundled pip CVEs).
+# and ensurepip wheels (unused at runtime; eliminates bundled pip CVEs).
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 COPY import-automation/validator/requirements.txt /app/requirements.txt
 RUN uv pip install --system --no-cache -r /app/requirements.txt && \
-    uv pip uninstall --system pip
+    uv pip uninstall --system pip && \
+    rm -rf /usr/local/lib/python3.12/ensurepip
 
 # Copy required tools and utilities directly from the data repo
 COPY util/ /app/util/
