@@ -20,6 +20,7 @@ import unittest
 from unittest import mock
 
 import pandas as pd
+import requests
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
@@ -186,6 +187,7 @@ class DownloadTest(unittest.TestCase):
     @mock.patch.object(download.requests, "get")
     def test_get_latest_cmo_urls_success(self, mock_get):
         mock_resp = mock.Mock()
+        mock_resp.status_code = 200
         mock_resp.text = ('<a href="https://thedocs.worldbank.org/en/doc/'
                           '18675f1d1639c7a34d463f59263ba0a2-0050012025/related/'
                           'CMO-Historical-Data-Monthly.xlsx">Old Monthly</a>'
@@ -215,12 +217,85 @@ class DownloadTest(unittest.TestCase):
     @mock.patch.object(download.requests, "get")
     def test_get_latest_cmo_urls_missing_raises(self, mock_get):
         mock_resp = mock.Mock()
+        mock_resp.status_code = 200
         mock_resp.text = "<html>No Excel links here</html>"
         mock_resp.raise_for_status.return_value = None
         mock_get.return_value = mock_resp
 
         with self.assertRaises(RuntimeError):
             download.get_latest_cmo_urls()
+
+    @mock.patch.object(download.requests, "get")
+    def test_get_latest_cmo_urls_partial_missing_raises(self, mock_get):
+        only_monthly_html = (
+            '<a href="https://thedocs.worldbank.org/en/doc/'
+            '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
+            'CMO-Historical-Data-Monthly.xlsx">Monthly</a>')
+        only_annual_html = (
+            '<a href="https://thedocs.worldbank.org/en/doc/'
+            '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
+            'CMO-Historical-Data-Annual.xlsx">Annual</a>')
+
+        for html in (only_monthly_html, only_annual_html):
+            mock_resp = mock.Mock()
+            mock_resp.status_code = 200
+            mock_resp.text = html
+            mock_resp.raise_for_status.return_value = None
+            mock_get.return_value = mock_resp
+
+            with self.assertRaises(RuntimeError):
+                download.get_latest_cmo_urls()
+
+    @mock.patch("time.sleep", return_value=None)
+    @mock.patch.object(download.requests, "get")
+    def test_download_file_retries_transient_timeout(self, mock_get, _):
+        mock_resp = mock.Mock()
+        mock_resp.status_code = 200
+        mock_resp.content = b"excel-bytes"
+        mock_resp.raise_for_status.return_value = None
+        mock_get.side_effect = [requests.Timeout("timed out"), mock_resp]
+
+        dest = os.path.join("input", "downloaded_files", "monthly.xlsx")
+        download.download_file("https://example.com/monthly.xlsx", dest)
+
+        self.assertEqual(mock_get.call_count, 2)
+        with open(dest, "rb") as f:
+            self.assertEqual(f.read(), b"excel-bytes")
+
+    @mock.patch("time.sleep", return_value=None)
+    @mock.patch.object(download.requests, "get")
+    def test_download_file_retries_transient_http_5xx(self, mock_get, _):
+        transient_resp = mock.Mock()
+        transient_resp.status_code = 503
+
+        ok_resp = mock.Mock()
+        ok_resp.status_code = 200
+        ok_resp.content = b"recovered-bytes"
+        ok_resp.raise_for_status.return_value = None
+
+        mock_get.side_effect = [transient_resp, ok_resp]
+
+        dest = os.path.join("input", "downloaded_files", "annual.xlsx")
+        download.download_file("https://example.com/annual.xlsx", dest)
+
+        self.assertEqual(mock_get.call_count, 2)
+        with open(dest, "rb") as f:
+            self.assertEqual(f.read(), b"recovered-bytes")
+
+    @mock.patch("time.sleep", return_value=None)
+    @mock.patch.object(download.requests, "get")
+    def test_download_file_does_not_retry_http_4xx(self, mock_get, _):
+        not_found_resp = mock.Mock()
+        not_found_resp.status_code = 404
+        not_found_resp.raise_for_status.side_effect = requests.HTTPError(
+            "404 Client Error", response=not_found_resp)
+        mock_get.return_value = not_found_resp
+
+        dest = os.path.join("input", "downloaded_files", "missing.xlsx")
+        with self.assertRaises(requests.HTTPError):
+            download.download_file("https://example.com/missing.xlsx", dest)
+
+        self.assertEqual(mock_get.call_count, 1)
 
 
 if __name__ == "__main__":

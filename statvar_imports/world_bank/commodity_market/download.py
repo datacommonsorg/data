@@ -29,12 +29,47 @@ def _select_latest_url(matches: list[str]) -> str:
     return max(unique, key=_sort_key)
 
 
-@retry(tries=3, delay=2, backoff=2, exceptions=(requests.RequestException,))
+class _TransientHTTPError(requests.HTTPError):
+    """HTTP error eligible for retry (429 or 5xx)."""
+
+
+_RETRYABLE_EXCEPTIONS = (
+    requests.Timeout,
+    requests.ConnectionError,
+    _TransientHTTPError,
+)
+
+
+def _is_transient_status(status_code) -> bool:
+    return isinstance(status_code, int) and (status_code == 429 or
+                                             500 <= status_code < 600)
+
+
+@retry(tries=3, delay=2, backoff=2, exceptions=_RETRYABLE_EXCEPTIONS)
+def _get_url(url: str, timeout: int = 30) -> requests.Response:
+    """Performs an HTTP GET with retry on transient network/HTTP errors."""
+    try:
+        response = requests.get(url, timeout=timeout)
+        logging.info(f"HTTP GET {url} -> {response.status_code}")
+        if _is_transient_status(response.status_code):
+            raise _TransientHTTPError(
+                f"Transient HTTP {response.status_code} for GET {url}",
+                response=response,
+            )
+        response.raise_for_status()
+        return response
+    except _RETRYABLE_EXCEPTIONS as e:
+        logging.warning(f"Transient error on HTTP GET {url}: {e}")
+        raise
+    except requests.RequestException as e:
+        logging.error(f"Non-retryable error on HTTP GET {url}: {e}")
+        raise
+
+
 def get_latest_cmo_urls(landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
     """Scrapes the latest Monthly and Annual CMO Excel URLs from World Bank."""
     logging.info(f"Fetching latest CMO Excel URLs from {landing_url}...")
-    response = requests.get(landing_url, timeout=30)
-    response.raise_for_status()
+    response = _get_url(landing_url, timeout=30)
 
     monthly_matches = _MONTHLY_URL_PATTERN.findall(response.text)
     annual_matches = _ANNUAL_URL_PATTERN.findall(response.text)
@@ -51,22 +86,17 @@ def get_latest_cmo_urls(landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
     return monthly_url, annual_url
 
 
-# Retry decorator for downloads
-@retry(tries=3, delay=2, backoff=2, exceptions=(requests.RequestException,))
 def download_file(url, filename):
-    try:
-        os.makedirs(os.path.dirname(filename),
-                    exist_ok=True)  # Ensure directory exists
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()
+    parent_dir = os.path.dirname(filename)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)  # Ensure directory exists
+    response = _get_url(url, timeout=30)
 
-        with open(filename, 'wb') as file:
-            file.write(response.content)
+    with open(filename, 'wb') as file:
+        file.write(response.content)
 
-        logging.info(f"Download successful: {filename}")
-    except requests.RequestException as e:
-        logging.warning(f"Error downloading {filename} from {url}: {e}")
-        raise
+    logging.info(f"Download successful: GET {url} -> {response.status_code} "
+                 f"saved to {filename}")
 
 
 def clean_values(df):
