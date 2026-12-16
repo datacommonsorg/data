@@ -14,6 +14,11 @@
 
 DOWNLOAD_CONFIG = [{
     "url":
+        "https://gaftp.epa.gov/air/nei/2023/data_summaries/2023nei_nonpoint_28aug2026.zip",
+    "folder":
+        "2023nei_nonpoint"
+}, {
+    "url":
         "https://gaftp.epa.gov/air/nei/2020/data_summaries/2020neiMar_nonpoint.zip",
     "folder":
         "2020neiMar_nonpoint"
@@ -37,6 +42,11 @@ DOWNLOAD_CONFIG = [{
         "https://gaftp.epa.gov/air/nei/2008/data_summaries/2008neiv3_nonpoint.zip",
     "folder":
         "2008neiv3_nonpoint"
+}, {
+    "url":
+        "https://gaftp.epa.gov/air/nei/2023/data_summaries/2023nei_nonroad_byregion_21jul2026.zip",
+    "folder":
+        "2023nei_nonroad_byregion"
 }, {
     "url":
         "https://gaftp.epa.gov/air/nei/2020/data_summaries/2020nei_nonroad_byregion.zip",
@@ -64,6 +74,11 @@ DOWNLOAD_CONFIG = [{
         "2008neiv3_nonroad_byregions"
 }, {
     "url":
+        "https://gaftp.epa.gov/air/nei/2023/data_summaries/2023nei_onroad_byregion_21jul2026.zip",
+    "folder":
+        "2023nei_onroad_byregion"
+}, {
+    "url":
         "https://gaftp.epa.gov/air/nei/2020/data_summaries/2020nei_onroad_byregion.zip",
     "folder":
         "2020nei_onroad_byregion"
@@ -87,6 +102,11 @@ DOWNLOAD_CONFIG = [{
         "https://gaftp.epa.gov/air/nei/2008/data_summaries/2008neiv3_onroad_byregions.zip",
     "folder":
         "2008neiv3_onroad_byregions"
+}, {
+    "url":
+        "https://gaftp.epa.gov/air/nei/2023/data_summaries/2023nei_facility_process_byregion_21jul2026.zip",
+    "folder":
+        "2023nei_facility_process_byregion"
 }, {
     "url":
         "https://gaftp.epa.gov/air/nei/2020/data_summaries/2020nei_facility_process_byregions.zip",

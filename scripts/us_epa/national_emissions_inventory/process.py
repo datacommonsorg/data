@@ -169,6 +169,12 @@ class USAirEmissionTrends:
             elif 'nonpoint' in file_path:
                 df['emissions type code'] = ''
             df['year'] = '2020'
+        elif '2023' in file_path:
+            if 'Event' in file_path:
+                df['pollutant type(s)'] = 'nan'
+            elif 'facility_process' in file_path or 'nonpoint' in file_path:
+                df['emissions type code'] = ''
+            df['year'] = '2023'
         elif 'tribes' in file_path:
             if 'fips code' not in df.columns and 'tribal name' in df.columns:
                 df = df.rename(columns=replacement_tribes)
@@ -341,11 +347,10 @@ class USAirEmissionTrends:
             list(executor.map(self._process_file, self._input_files))
 
         logging.info("Consolidating intermediate files.")
-        intermediate_files = [
+        intermediate_files = sorted(
             os.path.join(self.temp_dir, f)
             for f in os.listdir(self.temp_dir)
-            if not f.startswith('.')
-        ]
+            if not f.startswith('.'))
         if not intermediate_files:
             raise FileNotFoundError(
                 "No intermediate files found to concatenate.")
@@ -475,12 +480,11 @@ def process_files(input_path: str, output_file_path: str,
     """
     # Read all input files
     try:
-        ip_files = [
+        ip_files = sorted(
             os.path.join(root, file)
             for root, _, files in os.walk(input_path)
             for file in files
-            if file.lower().endswith('.csv')
-        ]
+            if file.lower().endswith('.csv'))
     except Exception as e:
         logging.error(
             f"Error finding input files: {e}. Run the download script first.\n"
