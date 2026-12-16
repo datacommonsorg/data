@@ -1,0 +1,9 @@
+Node: dcid:Count_Person_Years15Onwards_Employed
+typeOf: dcid:StatisticalVariable
+name: "Number of Employed Persons (15+ Years)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+employmentStatus: dcid:Employed
+

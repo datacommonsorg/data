@@ -1,0 +1,10 @@
+parameter,value
+url,https://data.dartmouthatlas.org/
+description,"Medicare expenditures, utilization, and mortality rates from the Dartmouth Atlas Data."
+header_rows,1
+mapped_rows,1
+input_encoding,utf-8-sig
+word_delimiter,
+multi_value_properties,"name,alternateName,measurementDenominator,observationAbout"
+aggregate_duplicate_svobs,last
+output_columns,"observationDate,observationAbout,variableMeasured,value,observationPeriod"

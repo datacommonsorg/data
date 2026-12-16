@@ -25,9 +25,13 @@ The workflow for this data import involves two main steps: downloading the neces
 - **Source:** [Mongolia education data](https://www.1212.mn/en/statcate)
 - **Description:** The provided URL links to the official website of the National Statistical Office (NSO) of Mongolia. This specific page presents official statistics and data related to the country's population and households.
 
-To get the necessary data files, you'll need to run download script `common_download_script.py`.
+To get the necessary data files, run `common_download_script.py` scoped to this dataset from the `mongolia_education` directory:
 
-All downloaded files will be located into the `mongolia_education/input_files` folder.
+```bash
+python3 ../common_download_script.py --dataset=education
+```
+
+All downloaded files will be saved in the `mongolia_education/input_files` folder.
 
 -----
 
@@ -84,7 +88,7 @@ python3 stat_var_processor.py
 python3 stat_var_processor.py
 --input_data=statvar_imports/mongolia_imports/mongolia_education/input_files/number_of_students_in_universities_and_colleges_by_region.csv
 --pv_map=statvar_imports/mongolia_imports/mongolia_education/number_of_students_in_universities_and_colleges_by_region_pvmap.csv
---config_file=statvar_imports/mongolia_imports/mongolia_education/mongolia_metadata.csv
+--config_file=statvar_imports/mongolia_imports/mongolia_education/number_of_students_in_universities_and_colleges_by_region_metadata.csv
 --output_path=statvar_imports/mongolia_imports/mongolia_education/output_files/number_of_students_in_universities_and_colleges_by_region_output
 --places_resolved_csv=statvar_imports/mongolia_imports/mongolia_education/mongolia_place_resolver.csv 
 --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf

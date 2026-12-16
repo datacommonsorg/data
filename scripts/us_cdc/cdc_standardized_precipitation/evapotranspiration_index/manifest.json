@@ -15,7 +15,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "StandardizedPrecipitationEvapotranspirationIndex.tmcf",
-                    "cleaned_csv": "output/CDC_StandardizedPrecipitationEvapotranspirationIndex_output.csv"
+                    "cleaned_csv": "output/CDC_StandardizedPrecipitationEvapotranspirationIndex_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -19,7 +19,7 @@ fallback.
 
 | User request | Route |
 |---|---|
-| "Show the current ImportStatus." | Use the factual route in `SKILL.md`. |
+| "Show the current import status." | Use the factual route in `SKILL.md`. |
 | "Why did this import fail?" | Open the troubleshooting entry point. |
 | "Check whether this Batch job ran out of memory." | Open the Batch runtime guide and test that hypothesis first. |
 

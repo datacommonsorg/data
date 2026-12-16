@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Singapore_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/DepartmentOfStatisticsSingapore
+isPartOf: dcid:dc/d/DepartmentOfStatisticsSingapore_SingaporeCensus
+url: "https://tablebuilder.singstat.gov.sg/"
+sourceDataUrl: "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810001","https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810011","https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810671","https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810121","https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810481","https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810501","https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810131"
+descriptionUrl: "https://tablebuilder.singstat.gov.sg/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/singapore/latest/"
+description: "Population Census and Health Statistics for Singapore based on gender, age, and ethnicity from the Singapore Department of Statistics (SingStat)."
+citation: "Singapore Department of Statistics (SingStat), Table Builder: Population and Vital Statistics, https://tablebuilder.singstat.gov.sg/"
+license: "https://data.gov.sg/open-data-licence"
+licenseType: dcid:CreativeCommonsAttributionShareAlikeLicenseSingapore
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/singapore_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 8 * * 6"
+sourceReleaseFrequency: "P1Y"

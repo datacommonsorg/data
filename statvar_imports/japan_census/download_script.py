@@ -37,22 +37,27 @@ from urllib3.util.retry import Retry
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 _FLAGS = flags.FLAGS
-if 'output_dir' not in _FLAGS:
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
     flags.DEFINE_string(
         'output_dir',
         os.path.join(_MODULE_DIR, 'input_files'),
         'Directory path to save the downloaded CSV files.',
     )
-if 'max_workers' not in _FLAGS:
     flags.DEFINE_integer(
         'max_workers',
-        4,
+        1,
         'Maximum number of parallel threads for e-Stat dbview requests.',
     )
+
 
 ESTAT_DBVIEW_BASE_URL = 'https://www.e-stat.go.jp/dbview'
 ESTAT_DASHBOARD_DOWNLOAD_URL = (
     'https://dashboard.e-stat.go.jp/download/dataSearch')
+_DBVIEW_MAX_ATTEMPTS = 6
+_DBVIEW_RETRY_BACKOFF_SECS = (5.0, 10.0, 20.0, 40.0, 60.0)
 
 # Raw CSV tables downloaded directly from e-Stat dbview and Dashboard dataSearch
 DBVIEW_CONFIGS: dict[str, dict[str, Any]] = {
@@ -246,11 +251,16 @@ def fetch_dbview_csv(
         RuntimeError: If the e-Stat dbview endpoint fails after retries.
     """
     last_err: Exception | None = None
-    for attempt in range(4):
+    for attempt in range(_DBVIEW_MAX_ATTEMPTS):
         session = _create_retry_session()
         try:
             init_url = f'{ESTAT_DBVIEW_BASE_URL}?sid={sid}'
-            logging.info('GET %s (attempt %d/4)', init_url, attempt + 1)
+            logging.info(
+                'GET %s (attempt %d/%d)',
+                init_url,
+                attempt + 1,
+                _DBVIEW_MAX_ATTEMPTS,
+            )
             init_resp = session.get(init_url, timeout=timeout)
             init_resp.raise_for_status()
 
@@ -514,11 +524,16 @@ def fetch_dbview_csv(
             last_err = err
             if _is_non_retryable_http_error(err):
                 break
-            if attempt < 3:
-                sleep_sec = 2.0 * (attempt + 1)
+            if attempt < _DBVIEW_MAX_ATTEMPTS - 1:
+                sleep_sec = _DBVIEW_RETRY_BACKOFF_SECS[min(
+                    attempt,
+                    len(_DBVIEW_RETRY_BACKOFF_SECS) - 1,
+                )]
                 logging.warning(
-                    'dbview download attempt %d/4 for sid=%s failed: %s; retrying in %.1fs',
+                    'dbview download attempt %d/%d for sid=%s failed: %s; '
+                    'retrying in %.1fs',
                     attempt + 1,
+                    _DBVIEW_MAX_ATTEMPTS,
                     sid,
                     err,
                     sleep_sec,
@@ -660,7 +675,7 @@ def _cleanup_stale_csvs(output_dir: str) -> None:
 
 def download_all(
     output_dir: str,
-    max_workers: int = 4,
+    max_workers: int = 1,
 ) -> None:
     """Downloads all 17 raw Japan Census and annual CSV files from e-Stat."""
     os.makedirs(output_dir, exist_ok=True)
@@ -718,4 +733,5 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

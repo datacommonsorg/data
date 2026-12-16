@@ -1,0 +1,8 @@
+Node: dcid:dc/base/ItalyPCMDPC_COVID19
+typeOf: dcid:Provenance
+url: "https://github.com/pcm-dpc/COVID-19"
+description: "Cumulative positive cases of COVID-19 at regional, provincial, and national level in Italy from Italy department of Civil protection."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/pcm-dpc/covid-19"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 18 * * *"

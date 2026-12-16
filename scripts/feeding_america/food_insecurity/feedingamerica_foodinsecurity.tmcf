@@ -1,0 +1,152 @@
+Node: E:feedingamerica_foodinsecurity->E0
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_AsAFractionOf_Count_Person
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure_AsAFractionOf_Count_Person
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E1
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E2
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_Black_AsAFractionOf_Count_Person_Black
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure_Black_AsAFractionOf_Count_Person_Black
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E3
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_HispanicOrLatino_FoodInSecure_AsAFractionOf_Count_Person_HispanicOrLatino
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_HispanicOrLatino_FoodInSecure_AsAFractionOf_Count_Person_HispanicOrLatino
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E4
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_NotHispanicOrLatino_FoodInSecure_White_AsAFractionOf_Count_Person_NotHispanicOrLatino_White
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_NotHispanicOrLatino_FoodInSecure_White_AsAFractionOf_Count_Person_NotHispanicOrLatino_White
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E5
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_HouseholdIncomeAtOrBelowStateLowThreshold_AsAFractionOf_Count_Person_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure_HouseholdIncomeAtOrBelowStateLowThreshold_AsAFractionOf_Count_Person_FoodInsecure
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E6
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_HouseholdIncomeAboveStateLowThresholdAndBelowOrEqualStateHighThreshold_AsAFractionOf_Count_Person_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure_HouseholdIncomeAboveStateLowThresholdAndBelowOrEqualStateHighThreshold_AsAFractionOf_Count_Person_FoodInsecure
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E7
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_HouseholdIncomeAboveStateHighThreshold_AsAFractionOf_Count_Person_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure_HouseholdIncomeAboveStateHighThreshold_AsAFractionOf_Count_Person_FoodInsecure
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E8
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person_FoodInsecure_HouseholdIncomeAboveStateLowThreshold_AsAFractionOf_Count_Person_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Person_FoodInsecure_HouseholdIncomeAboveStateLowThreshold_AsAFractionOf_Count_Person_FoodInsecure
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E9
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure_AsAFractionOf_Count_Child
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Child_FoodInsecure_AsAFractionOf_Count_Child
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E10
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Child_FoodInsecure
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E11
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure_HouseholdIncomeBelow185PercentOfFederalPovertyLine_AsAFractionOf_Count_Child_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Child_FoodInsecure_HouseholdIncomeBelow185PercentOfFederalPovertyLine_AsAFractionOf_Count_Child_FoodInsecure
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E12
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Child_FoodInsecure_HouseholdIncomeAbove185PercentOfFederalPovertyLine_AsAFractionOf_Count_Child_FoodInsecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Count_Child_FoodInsecure_HouseholdIncomeAbove185PercentOfFederalPovertyLine_AsAFractionOf_Count_Child_FoodInsecure
+unit: dcs:Percent
+scalingFactor: 100
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E13
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Mean_CostPerMeal_Person_FoodInSecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Mean_CostPerMeal_Person_FoodInSecure
+unit: dcs:USDollar
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E14
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Weekly_WeightedFoodSpendAmount_Person_FoodInSecure
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Weekly_WeightedFoodSpendAmount_Person_FoodInSecure
+unit: dcs:USDollar
+measurementMethod: dcs:FeedingAmerica_Estimate
+
+Node: E:feedingamerica_foodinsecurity->E15
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Annual_WeightedBudgetShortfall_Food
+observationAbout: C:feedingamerica_foodinsecurity->dcid
+observationDate: C:feedingamerica_foodinsecurity->observationDate
+value: C:feedingamerica_foodinsecurity->Annual_WeightedBudgetShortfall_Food
+unit: dcs:USDollar
+measurementMethod: dcs:FeedingAmerica_Estimate

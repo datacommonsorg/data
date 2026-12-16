@@ -1,0 +1,16 @@
+Node: dcid:dc/base/Sweden_Census_Health
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsSweden
+isPartOf: dcid:dc/d/StatisticsSweden_SwedenCensus
+description: "Health and Vital Statistics (Deaths by region, age and sex; Municipal Fertility Rate by sex; Historical National Live Births by sex) from Statistics Sweden (SCB)."
+earliestObservationDate: "1749"
+license: "https://www.scb.se/en/services/open-data-api/"
+licenseType: dcid:PublicDomain
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__BE__BE0101/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/sweden_census/health/Sweden_Census_Health"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 08 * * 1"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/sweden_census/health"
+sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__BE__BE0101/"

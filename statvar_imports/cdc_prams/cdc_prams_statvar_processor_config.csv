@@ -1,0 +1,10 @@
+parameter,value
+import_name,US_CDC_PRAMS
+url,https://www.cdc.gov/prams/php/data-research/mch-indicators-by-site.html
+description,"US CDC Pregnancy Risk Assessment Monitoring System (PRAMS) Maternal and Child Health (MCH) indicators across US states, territories, and cities"
+release_frequency,annual
+start_date,2016
+process,"Download the consolidated multi-year CDC PRAMS Excel workbook and process all year sheets with StatVar Processor (skipping the 1-column Footnotes sheet and ignoring the unweighted numerator sub-columns)"
+header_rows,5
+mapped_columns,1
+output_columns,"observationAbout,observationDate,variableMeasured,value,scalingFactor,#input"

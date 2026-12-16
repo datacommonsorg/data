@@ -233,7 +233,7 @@ class StatVarsMap:
         pv_map: dict,
         duplicate_prop: str = None,
         allow_equal_pvs: bool = True,
-        ignore_props: list = [],
+        ignore_props: list | None = None,
     ) -> bool:
         """Returns true if the key:pvs is added to the pv_map,
 
@@ -250,6 +250,8 @@ class StatVarsMap:
     Returns:
       True if the key:pvs tuple was added to the pv_map.
     """
+        if ignore_props is None:
+            ignore_props = []
         if key in pv_map:
             has_diff, diff_str, added, deleted, modified = diff_mcf_node_pvs(
                 self.get_valid_pvs(pvs),
@@ -438,7 +440,7 @@ class StatVarsMap:
     def remove_undefined_properties(
         self,
         pv_map_dict: dict,
-        ignore_props: list = [],
+        ignore_props: list | None = None,
         comment_removed_props: bool = False,
     ) -> list:
         """Remove any property:value tuples with undefined property or values
@@ -458,10 +460,12 @@ class StatVarsMap:
     Batches property and values to be looked up in the DC API.
     """
         # Collect all property and values to be checked in schema.
+        if ignore_props is None:
+            ignore_props = []
         props_removed = []
         lookup_dcids = set()
-        for namespace, pv_map in pv_map_dict.items():
-            for key, pvs in pv_map.items():
+        for _namespace, pv_map in pv_map_dict.items():
+            for _key, pvs in pv_map.items():
                 # Add Node dcids as defined in cache.
                 dcid = pvs.get('Node', '')
                 dcid = pvs.get('dcid', dcid)
@@ -968,14 +972,14 @@ class StatVarsMap:
         """Drop any Statvars without any observations."""
         # Get statvars with observations
         statvars_with_obs = set()
-        for svobs_key, pvs in self._statvar_obs_map.items():
+        for _svobs_key, pvs in self._statvar_obs_map.items():
             statvar_dcid = strip_namespace(pvs.get('variableMeasured', None))
             if statvar_dcid:
                 statvars_with_obs.add(statvar_dcid)
         # Get any references to other statvars from stavtars with obs.
         for statvar in statvars_with_obs:
             pvs = self._statvars_map.get(statvar, {})
-            for prop, value in pvs.items():
+            for _prop, value in pvs.items():
                 if value in self._statvars_map:
                     statvars_with_obs.add(statvar)
                     break
@@ -1270,7 +1274,7 @@ class StatVarsMap:
             )
             if mode == 'w':
                 csv_writer.writeheader()
-            for key, svobs in self._statvar_obs_map.items():
+            for _key, svobs in self._statvar_obs_map.items():
                 format_svobs = self.format_svobs(svobs)
                 csv_writer.writerow(format_svobs)
                 for p, v in svobs.items():
@@ -1488,8 +1492,10 @@ class StatVarDataProcessor:
     """
         return [pvs]
 
-    def setup_config(self, config_dict: dict = {}):
+    def setup_config(self, config_dict: dict | None = None):
         """Setup the config."""
+        if config_dict is None:
+            config_dict = {}
         self._config = ConfigMap(config_dict=config_dict)
         self._log_every_n = self._config.get('log_every_n', 10)
         # Convert mapped columns from letters to int
@@ -1663,7 +1669,7 @@ class StatVarDataProcessor:
         """Return the last column header."""
         if column_index in self._column_keys:
             col_keys = self._column_keys[column_index]
-            for row_index, column_key in col_keys.items():
+            for _row_index, column_key in col_keys.items():
                 return column_key
         return None
 
@@ -1875,7 +1881,16 @@ class StatVarDataProcessor:
                 logging.log_every_n(
                     logging.INFO, f'Converting json file {filename} into csv',
                     self._log_every_n)
-                filename = file_json_to_csv(filename)
+                intermediate_dir = self._config.get('intermediate_dir', '')
+                csv_output = ''
+                if intermediate_dir and file_util.file_is_local(
+                        intermediate_dir):
+                    os.makedirs(intermediate_dir, exist_ok=True)
+                    csv_output = os.path.join(
+                        intermediate_dir,
+                        os.path.basename(
+                            file_util.file_get_name(filename, file_ext='.csv')))
+                filename = file_json_to_csv(filename, csv_output=csv_output)
             fileio = file_util.FileIO(filename, newline='', encoding=encoding)
             with fileio as csvfile:
                 self._counters.add_counter('input-files-processed', 1)
@@ -1895,6 +1910,8 @@ class StatVarDataProcessor:
                 if dialect:
                     csv_reader_options['dialect'] = dialect
                 delimiter = self._config.get('input_delimiter', ',')
+                if delimiter and delimiter.strip().lower() in ('tab', '\\t'):
+                    delimiter = '\t'
                 if delimiter:
                     csv_reader_options['delimiter'] = delimiter
                 reader = csv.reader(csvfile,
@@ -2434,7 +2451,9 @@ class StatVarDataProcessor:
 
     def process_stat_var_obs(self, pvs: dict) -> bool:
         """Process PV for a statvar obs."""
-        self.resolve_svobs_place(pvs)
+        if not self.should_ignore_stat_var_obs_pvs(pvs):
+            # Don't count an unresolved place as an error for ignored PVs.
+            self.resolve_svobs_place(pvs)
         svobs_pvs_list = self.preprocess_stat_var_obs_pvs(pvs)
         if not svobs_pvs_list:
             logging.level_debug() and logging.log_every_n(
@@ -2940,9 +2959,19 @@ def process(
         config_dict['input_data'] = input_data
     if output_path:
         config_dict['output_path'] = output_path
+    log_config = {
+        k: ('***' if 'api_key' in k and v else v)
+        for k, v in config_dict.items()
+    }
     logging.info(
         f'Processing data {input_data} into {output_path} using config:'
-        f' {config_dict}...')
+        f' {log_config}...')
+    intermediate_dir = config_dict.get('intermediate_dir', '')
+    if intermediate_dir and file_util.file_is_local(intermediate_dir):
+        # Direct optional HTTP request caches to intermediate_dir instead of
+        # CWD without globally monkey-patching requests when unused.
+        os.makedirs(intermediate_dir, exist_ok=True)
+        os.environ['DC_HTTP_CACHE_DIR'] = intermediate_dir
     input_data = prepare_input_data(config_dict)
     input_files = file_util.file_get_matching(input_data)
     if file_util.file_is_local(output_path):

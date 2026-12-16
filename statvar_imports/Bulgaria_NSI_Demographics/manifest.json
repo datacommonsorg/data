@@ -16,7 +16,10 @@
                 {
                     "template_mcf": "output/BulgariaNSI_Demographics.tmcf",
                     "cleaned_csv": "output/BulgariaNSI_Demographics.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

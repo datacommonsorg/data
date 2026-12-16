@@ -164,13 +164,17 @@ class PlaceResolver:
     def __init__(
         self,
         maps_api_key: str = None,
-        config_dict: dict = {},
+        config_dict: dict | None = None,
         counters_dict: dict = None,
     ):
+        if config_dict is None:
+            config_dict = {}
         self._maps_api_key = maps_api_key
         self._config = ConfigMap(config_dict)
         self._counters = Counters(counters_dict)
         self._log_every_n = self._config.get('log_every_n', 10)
+        self._local_only = bool(
+            self._config.get('place_resolver_local_only', False))
         if not self._maps_api_key:
             self._maps_api_key = self._config.get(
                 'maps_api_key', os.environ.get('MAPS_API_KEY'))
@@ -192,9 +196,9 @@ class PlaceResolver:
 
     def resolve_name(self,
                      places: dict,
-                     place_types: list = [],
-                     places_within: list = [],
-                     filter_pvs: dict = {}) -> dict:
+                     place_types: list | None = None,
+                     places_within: list | None = None,
+                     filter_pvs: dict | None = None) -> dict:
         """Returns a dictionary with dcid and placeId for each place.
 
     Args:
@@ -213,6 +217,12 @@ class PlaceResolver:
         latitude: approximate latitude for the place
         longitude: approximate longitude for the place
     """
+        if filter_pvs is None:
+            filter_pvs = {}
+        if places_within is None:
+            places_within = []
+        if place_types is None:
+            place_types = []
         logging.log_every_n(logging.DEBUG, f'Resolving places: {places}...',
                             self._log_every_n)
         results = {}
@@ -265,7 +275,7 @@ class PlaceResolver:
 
         # Lookup dcid for each placeid using the resolve_placeid API
         lookup_placeids = list(places_ids.keys())
-        if lookup_placeids:
+        if lookup_placeids and not self._local_only:
             # Resolve placeIds to dcids in a batch
             recon_resp = dc_api_batched_wrapper(
                 function=dc_api_resolve_placeid,
@@ -281,7 +291,7 @@ class PlaceResolver:
             self._counters.add_counter('dc-api-resolve-placeid-calls', 1)
             # Extract the dcid for each placeid looked up
             # and add it to the result.
-            for key, result in results.items():
+            for _key, result in results.items():
                 if 'dcid' not in result:
                     # Get all resolved placeIds for each result.
                     place_ids = _get_values_from_dict('placeId', result)
@@ -332,9 +342,10 @@ class PlaceResolver:
 
     def resolve_name_dc_api(self, places: dict) -> dict:
         """Returns dictionary with dcids for each place resolved using the DC API."""
-        if not self._config.get('dc_api_key', ''):
+        if self._local_only or not self._config.get('dc_api_key', ''):
             logging.log_every_n(
-                logging.DEBUG, 'Skipping DC API resolve as dc_api_key not set.',
+                logging.DEBUG,
+                'Skipping DC API resolve (local_only or dc_api_key not set).',
                 self._log_every_n)
             return {}
 
@@ -379,6 +390,8 @@ class PlaceResolver:
 
     def resolve_name_dc_api_batch(self, place_names: list) -> dict:
         """Returns resolved places names in batches."""
+        if self._local_only:
+            return {}
         url = self._config.get('resolve_api_url')
         key = self._config.get('dc_api_key')
         if not url or not key:
@@ -473,7 +486,7 @@ class PlaceResolver:
 
         # Resolve any remaining lat/lng places.
         resolved_place_ids = {}
-        if resolve_places:
+        if resolve_places and not self._local_only:
             logging.log_every_n(
                 logging.DEBUG,
                 f'Resolving {len(resolve_places)} lat/long places {resolve_places}',
@@ -506,8 +519,8 @@ class PlaceResolver:
     def lookup_names(
         self,
         places: dict,
-        place_types: list = [],
-        places_within: list = [],
+        place_types: list | None = None,
+        places_within: list | None = None,
         num_results: int = 10,
     ) -> dict:
         """Returns a dictionary with dcid for each place.
@@ -532,6 +545,10 @@ class PlaceResolver:
     """
 
         # Get a list of unresolved places.
+        if places_within is None:
+            places_within = []
+        if place_types is None:
+            place_types = []
         results = {}
         unresolved_places = {}
         self._get_unresolved_places(places, unresolved_places, results)
@@ -580,7 +597,7 @@ class PlaceResolver:
         name: str,
         country: str = None,
         admin_area: str = '',
-        place_types: list = [],
+        place_types: list | None = None,
     ) -> dict:
         """Returns the Google maps place-id for a place.
 
@@ -596,6 +613,8 @@ class PlaceResolver:
     Returns:
       dictionary with attributes such as placeId, latitude, and longitude.
     """
+        if place_types is None:
+            place_types = []
         if not name:
             logging.log_every_n(logging.DEBUG,
                                 'Unable to resolve maps place with empty name',
@@ -613,11 +632,12 @@ class PlaceResolver:
             return cached_place
 
         # Lookup Google Maps API.
-        if not self._maps_api_key:
-            logging.log_every_n(
-                logging.ERROR,
-                'No maps key. Please set --maps_api_key for place lookup.',
-                self._log_every_n)
+        if self._local_only or not self._maps_api_key:
+            if not self._local_only:
+                logging.log_every_n(
+                    logging.ERROR,
+                    'No maps key. Please set --maps_api_key for place lookup.',
+                    self._log_every_n)
             return {}
         params = {
             'key': self._maps_api_key,
@@ -665,23 +685,26 @@ class PlaceResolver:
         name: str,
         country: str = None,
         admin_area: str = '',
-        place_types: list = [],
+        place_types: list | None = None,
     ) -> dict:
         """Returns a dictionary with attributes for a place such as placeId,
     latitude, and longitude using the Maps Place API.
     """
         # Check if the place is in the maps cache.
+        if place_types is None:
+            place_types = []
         place_key = self._get_cache_key([name, country, admin_area])
         cached_place = self._get_cache_value(place_key, 'placeId')
         if cached_place:
             return cached_place
 
         # Lookup Google Maps API.
-        if not self._maps_api_key:
-            logging.log_every_n(
-                logging.ERROR,
-                'No maps key. Please set --maps_api_key for place lookup.',
-                self._log_every_n)
+        if self._local_only or not self._maps_api_key:
+            if not self._local_only:
+                logging.log_every_n(
+                    logging.ERROR,
+                    'No maps key. Please set --maps_api_key for place lookup.',
+                    self._log_every_n)
             return {}
         query_tokens = [name]
         if admin_area:
@@ -737,6 +760,8 @@ class PlaceResolver:
         if not self._wiki_resolver.is_ready():
             return {}
 
+        if self._local_only:
+            return {}
         wiki_props = self._wiki_resolver.get_config_wiki_props()
         if not wiki_props:
             # No properties to lookup. Only resolve place names.
@@ -800,9 +825,9 @@ class PlaceResolver:
     def filter_by_pvs(
         self,
         places: dict,
-        place_types: list = [],
-        places_within: list = [],
-        filter_pvs: dict = {},
+        place_types: list | None = None,
+        places_within: list | None = None,
+        filter_pvs: dict | None = None,
     ) -> dict:
         """Returns a dictionary of places that match the properties in filter_pvs.
 
@@ -813,6 +838,12 @@ class PlaceResolver:
         with property values in the filter_pvs are returned.
     """
         # Convert values for filter properties into a set
+        if filter_pvs is None:
+            filter_pvs = {}
+        if places_within is None:
+            places_within = []
+        if place_types is None:
+            place_types = []
         filter_value_set = {}
         for prop, filter_values in filter_pvs.items():
             value_set = _get_value_set(filter_values)
@@ -874,18 +905,19 @@ class PlaceResolver:
                 lookup_dcids_by_prop[prop].append(dcid)
 
         # Lookup property values for the dcids from DC API.
-        for prop, dcids in lookup_dcids_by_prop.items():
-            dc_api_resp = dc_api_get_node_property(
-                dcids=dcids,
-                prop=prop,
-                config=self._config.get_configs(),
-            )
-            self._counters.add_counter(f'dc-api-prop-value-{prop}-lookups',
-                                       len(dcids))
-            # Cache the property:value for the response.
-            for dcid, prop_values in dc_api_resp.items():
-                if prop_values:
-                    self._set_cache_value('', {'dcid': dcid, **prop_values})
+        if not self._local_only:
+            for prop, dcids in lookup_dcids_by_prop.items():
+                dc_api_resp = dc_api_get_node_property(
+                    dcids=dcids,
+                    prop=prop,
+                    config=self._config.get_configs(),
+                )
+                self._counters.add_counter(f'dc-api-prop-value-{prop}-lookups',
+                                           len(dcids))
+                # Cache the property:value for the response.
+                for dcid, prop_values in dc_api_resp.items():
+                    if prop_values:
+                        self._set_cache_value('', {'dcid': dcid, **prop_values})
 
         # Check if the values match the filter.
         filtered_places = {}
@@ -899,8 +931,9 @@ class PlaceResolver:
                     continue
                 if prop == 'containedInPlace':
                     value = self._get_contained_in_place(dcid)
-                    place_props['containedInPlace'] = list(value)
-                    value.update(_get_value_set(dcid))
+                    if value or not self._local_only:
+                        place_props['containedInPlace'] = list(value)
+                        value.update(_get_value_set(dcid))
                 else:
                     value = place_props.get(prop, '')
                 if not value:
@@ -1002,13 +1035,19 @@ class PlaceResolver:
         """Load cache from file."""
         # Dictionary { <place>: <dcid> }
         self._cache_save_timestamp = time.perf_counter()
-        # Persistent cache of place name to dcids.
+        # Persistent cache of place name to dcids. In local-only mode, load
+        # from places_resolved_csv without attaching a filename so
+        # PropertyValueCache.__del__() cannot overwrite the file on disk.
+        cache_file = self._config.get('places_resolved_csv')
         self._cache = PropertyValueCache(
             key_props=['place_name', 'dcid', 'placeId', 'wikidataId'],
             props=['name', 'alternateName', 'typeOf', 'containedInPlace'],
-            filename=self._config.get('places_resolved_csv'),
+            filename='' if self._local_only else cache_file,
             normalize_key=self._config.get('resolver_normalize_key', True),
         )
+        if self._local_only and cache_file:
+            self._cache.load_cache_file(cache_file)
+            self._cache._is_modified = False
         # In-memory cache of failed lookups to avoid retries.
         self._failure_cache = PropertyValueCache(
             key_props=['place_name', 'dcid', 'placeId', 'wikidataId'],
@@ -1019,6 +1058,8 @@ class PlaceResolver:
 
     def _save_cache(self, time_interval: int = 0):
         """Periodically save cache of maps API and resolve API call responses"""
+        if self._local_only:
+            return
         if self._cache.is_dirty() and (self._cache_save_timestamp +
                                        time_interval <= time.perf_counter()):
             self._cache.save_cache_file()
@@ -1078,7 +1119,7 @@ class PlaceResolver:
                 else:
                     parent_dcids.update(_get_value_set(parents))
 
-        if lookup_dcids:
+        if lookup_dcids and not self._local_only:
             dc_api_resp = dc_api_get_node_property(
                 dcids=lookup_dcids,
                 prop='containedInPlace',
@@ -1222,9 +1263,9 @@ def _get_value_set(values: str) -> set:
 def process(
     input_filenames: list,
     output_filename: str,
-    input_place_names: list = [],
+    input_place_names: list | None = None,
     maps_api_key: str = '',
-    output_columns: list = [],
+    output_columns: list | None = None,
     config: ConfigMap = None,
 ):
     """Resolve the places in a csv file and save in output.
@@ -1246,6 +1287,10 @@ def process(
     place_names: list of place names to resolve.
     config_file: file with dictionary of config parameters for resolution.
   """
+    if output_columns is None:
+        output_columns = []
+    if input_place_names is None:
+        input_place_names = []
     counters = Counters()
     if not config:
         config = ConfigMap()
@@ -1308,8 +1353,6 @@ def process(
         return
 
     output_filename = file_util.file_get_name(output_filename, file_ext='.csv')
-    if output_columns is None:
-        output_columns = []
     for col in columns:
         if col not in output_columns:
             output_columns.append(col)

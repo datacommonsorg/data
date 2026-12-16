@@ -1,0 +1,9 @@
+Node: E:india_nhm_output->E0
+observationAbout: C:india_nhm_output->observationAbout
+observationDate: C:india_nhm_output->observationDate
+value: C:india_nhm_output->value
+variableMeasured: C:india_nhm_output->variableMeasured
+observationPeriod: C:india_nhm_output->observationPeriod
+measurementMethod: C:india_nhm_output->measurementMethod
+scalingFactor: C:india_nhm_output->scalingFactor
+typeOf: dcs:StatVarObservation

@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/usa_annual_population.tmcf",
-                    "cleaned_csv": "output_files/usa_annual_population.csv"
+                    "cleaned_csv": "output_files/usa_annual_population.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 10 * * 2",
