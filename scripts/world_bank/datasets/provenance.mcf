@@ -1,0 +1,17 @@
+Node: dcid:dc/base/WorldBankDatasets
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldBank
+isPartOf: dcid:dc/d/WorldBank_WorldBankDatasets
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/datasets/observations/observations_20241203/"
+sourceDataUrl: "https://api.worldbank.org/v2/en/indicator/<indicatorcode>?downloadformat=csv"
+sourceReleaseFrequency: "P1Y"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/world_bank/datasets"
+descriptionUrl: "https://databank.worldbank.org/metadataglossary/all/series"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 4 * * 6"
+url: "https://databank.worldbank.org/source/world-development-indicators"
+description: "Wide range of global economic, social, and environmental indicators collected by the World Bank."

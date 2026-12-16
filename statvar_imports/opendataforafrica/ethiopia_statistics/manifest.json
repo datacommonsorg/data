@@ -19,7 +19,10 @@
                 {
                     "template_mcf": "output/ethiopia_demographics.tmcf",
                     "cleaned_csv": "output/ethiopia_demographics.csv",
-                    "node_mcf": "output/ethiopia_demographics*.mcf"
+                    "node_mcf": [
+                        "output/ethiopia_demographics*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/ethiopia_population_all_year.tmcf",

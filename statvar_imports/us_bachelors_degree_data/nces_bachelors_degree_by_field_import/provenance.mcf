@@ -1,0 +1,19 @@
+Node: dcid:dc/base/NCES_Bachelors_Degree_By_Field_Import
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
+isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsBachelorsDegreesData
+url: "https://nces.ed.gov/programs/digest/d23/tables/dt23_322.40.asp","https://nces.ed.gov/programs/digest/d23/tables/dt23_322.50.asp"
+sourceDataUrl: "https://nces.ed.gov/programs/digest/d23/tables/xls/tabn322.40.xlsx","https://nces.ed.gov/programs/digest/d23/tables/xls/tabn322.50.xlsx","https://nces.ed.gov/programs/digest/d22/tables/xls/tabn322.40.xlsx","https://nces.ed.gov/programs/digest/d22/tables/xls/tabn322.50.xlsx","https://nces.ed.gov/programs/digest/d21/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d21/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d20/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d20/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d19/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d19/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d18/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d18/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d17/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d17/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d16/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d16/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d15/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d15/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d14/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d14/tables/xls/tabn322.50.xls","https://nces.ed.gov/programs/digest/d13/tables/xls/tabn322.40.xls","https://nces.ed.gov/programs/digest/d13/tables/xls/tabn322.50.xls"
+descriptionUrl: "https://ies.ed.gov/about"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/nces/nces_bachelors_degree_by_field/latest/input_files/"
+description: "Bachelor's degrees conferred to (fe)males by postsecondary institutions, by race/ethnicity and field of study."
+citation: "National Center for Education Statistics (NCES), Institute of Education Sciences, U.S. Department of Education."
+license: "https://nces.ed.gov/about/public-access-research"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bachelors_degree_data/nces_bachelors_degree_by_field_import"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 4"
+sourceReleaseFrequency: "P1Y"

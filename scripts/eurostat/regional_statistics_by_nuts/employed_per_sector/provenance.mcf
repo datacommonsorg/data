@@ -1,0 +1,17 @@
+Node: dcid:dc/base/EurostatData_Employment_Per_Sector
+typeOf: dcid:Provenance
+source: dcid:dc/s/EuropeanUnionEuEurostat
+isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+license: "https://commission.europa.eu/legal-notice_en"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/employed_per_sector"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/employment_per_sector/latest/input_file/"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers/?format=TSV&compressed=true"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 03 * * 2"
+url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3empers/default/table?lang=en"
+description: "Employment statistics categorized by economic sector and industry across European regions."

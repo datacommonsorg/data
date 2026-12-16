@@ -14,7 +14,10 @@
                 {
                     "template_mcf": "treasury_constant_maturity_rates.tmcf",
                     "cleaned_csv": "treasury_constant_maturity_rates.csv",
-                    "node_mcf": "treasury_constant_maturity_rates.mcf"
+                    "node_mcf": [
+                        "treasury_constant_maturity_rates.mcf",
+                        "USFed_ConstantMaturityRates_Test_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
@@ -40,7 +43,10 @@
                 {
                     "template_mcf": "treasury_constant_maturity_rates.tmcf",
                     "cleaned_csv": "treasury_constant_maturity_rates.csv",
-                    "node_mcf": "treasury_constant_maturity_rates.mcf"
+                    "node_mcf": [
+                        "treasury_constant_maturity_rates.mcf",
+                        "USFed_ConstantMaturityRates_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

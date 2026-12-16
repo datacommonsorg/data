@@ -1,0 +1,16 @@
+Node: dcid:dc/base/NCSES_Employed_College_Grads_Import
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalScienceFoundation
+isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.nsf.gov/public-access"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_nces/nces_employed_college_grads"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf25322/assets/data-tables/tables/nsf25322-tab006-002.xlsx"
+sourceReleaseFrequency: "P2Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 9 * * 0"
+descriptionUrl: "https://www.nsf.gov/about"
+url: "https://ncsesdata.nsf.gov/explorer/datatables?term=race&exactMatch=no&page=1&filterSuperTopic=Demographics&filterTopic=Sex&datatablespage=2"
+description: "Employed college graduates, by sex, ethnicity, race, and major occupation"

@@ -1,0 +1,20 @@
+Node: dcid:dc/base/Commerce_EDA_USAspending
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCommerceDataHub
+isPartOf: dcid:dc/d/UsCommerceDataHub_CommerceEdaUsaspending
+name: "Commerce_EDA_USAspending"
+description: "Economic Development Administration (EDA) federal investment assistance awards by state and program dynamically sourced from the USASpending.gov API, covering historical and modern regional innovation, infrastructure, and workforce development grants."
+url: "https://www.usaspending.gov/"
+sourceDataUrl: "https://www.usaspending.gov/search"
+descriptionUrl: "https://api.usaspending.gov/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/commerce_eda_usaspending/Commerce_EDA_USAspending"
+citation: "USAspending.gov, U.S. Department of the Treasury and U.S. Economic Development Administration, U.S. Department of Commerce."
+license: "https://www.usaspending.gov/about?section=licensing"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/commerce_eda_usaspending"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+sourceReleaseFrequency: "P1W"

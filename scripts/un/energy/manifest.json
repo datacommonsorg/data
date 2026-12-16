@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_data/un_energy_output.tmcf",
-                    "cleaned_csv": "output_data/un_energy_output.csv"
+                    "cleaned_csv": "output_data/un_energy_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 0 * * 6",

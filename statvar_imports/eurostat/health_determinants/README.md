@@ -31,6 +31,7 @@ https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_<code>?f
 ```
 statvar_imports/eurostat/health_determinants/
 ├── manifest.json                           # All 6 import specifications
+├── *_provenance.mcf                        # Per-import provenance metadata linked in import_inputs[0].node_mcf
 ├── eurostat_places_pvmap.csv               # Shared Eurostat 2-letter country & aggregate mapping
 ├── eurostat_common_pvmap.csv               # Shared dimensions (age filter, sex, education, income, residence, nativity, citizenship, activity limitation, OBS_FLAG)
 ├── eurostat_statvar_processor_config.csv   # Shared StatVar Processor config (header_rows, default_svobs_pvs, output_columns)
@@ -58,7 +59,13 @@ statvar_imports/eurostat/health_determinants/
 - **Per-row `OBS_FLAG` mapping:** Each observation's `measurementMethod` reflects its true Eurostat `OBS_FLAG` (`u` → `EurostatRegionalStatistics_LowReliability`, `d` → `EurostatRegionalStatistics_DefinitionDiffers`, empty → `EurostatRegionalStatistics`), without cross-year flag propagation.
 - **BMI-stratified denominators (`fv1m`, `fv3m`, `fv7m`, `pe2m`):** These tables compute explicit `measurementDenominator` DCIDs (`dcs:Count_Person[_Female|_Male]_{BMI}`) via `#Eval` using the `SexPrefix` and `BmiVal` helper properties.
 - **StatVar DCID remapping:** All 5 imports with StatVars absent from the `stat_vars.mcf` snapshot commit a per-import `--statvar_dcid_remap_csv` file (381 total mappings across Alcohol, BMI, Fruits & Vegetables, Social Environment, and Tobacco; Physical Activity resolves all 819 StatVars directly).
-- **Tobacco `sk5e` config override (`tobacco_consumption/tobacco_sk5e_config.json`):** Sets `statvar_diff_config.output_nodes_with_additions: false` so the 12 already-existing `LessThan1Year` (`Y_LT1` → `[- 1 Years]`) StatVars are not re-emitted against legacy graph properties.
+- **Tobacco `sk5e` config override (`tobacco_consumption/tobacco_sk5e_config.json`):** Sets `statvar_diff_config.output_nodes_with_additions: false` so the 12 already-existing `LessThan1Year` (`Y_LT1` → `[- 1 Years]`) StatVars are not re-emitted against legacy graph properties. Remove this override file (and its `--config_file` reference in `manifest.json` and `tobacco_consumption/statvar_test_config.json`) after the first migrated Tobacco production run clears the legacy `YearUpto1` property.
+
+## Prerequisites
+
+- **Python environment:** From the repository root, initialize `.env` with `./run_tests.sh -r` (Python 3.11+ with dependencies from `requirements_all.txt`).
+- **Data Commons API key:** Export `DC_API_KEY` when running `stat_var_processor.py` with schema reconciliation or `dc-import genmcf` locally.
+- **Schema prerequisite (`EuroStatHealth_BodyMassIndex`):** Before cutting over production to the migrated BMI import, ensure the 63 import-only BMI StatVars (60 EU27 nativity/citizenship and 3 `PreObese` ISCED-97 `TertiaryEducationStageOneOrTertiaryEducationStageTwo`) exist in `third_party/datacommons/schema/stat_vars/`.
 
 ## Running Locally & Testing
 
@@ -70,14 +77,31 @@ From the repository root:
    ```
 2. **Run all 6 StatVar Processor regression test suites (28 grouped tests covering all 83 tables):**
    ```bash
-   python3 statvar_imports/statvar_imports_test.py \
+   .env/bin/python statvar_imports/statvar_imports_test.py \
      --test_root=statvar_imports/eurostat/health_determinants
    ```
 3. **Run an import end-to-end (example for `EurostatHealth_Tobacco_Consumption`):**
    ```bash
    cd statvar_imports/eurostat/health_determinants
-   python3 common/download.py \
+   ../../../.env/bin/python common/download.py \
      --import_name=tobacco_consumption \
      --output_folder=artifacts/EurostatHealth_Tobacco_Consumption/input_files
    # Then run the stat_var_processor.py commands listed for EurostatHealth_Tobacco_Consumption in manifest.json.
    ```
+
+## Refresh Procedure
+
+All six imports run automatically via Cloud Composer (`auto1w`) on weekly UTC schedules defined in `manifest.json`:
+
+| Import | `cron_schedule` | Schedule (UTC) |
+| --- | --- | --- |
+| `EuroStatHealth_FruitsAndVegetables` | `0 0 * * 3` | Wednesday 00:00 |
+| `EurostatHealth_Tobacco_Consumption` | `30 0 * * 3` | Wednesday 00:30 |
+| `EuroStatHealth_AlcoholConsumption` | `30 0 * * 4` | Thursday 00:30 |
+| `EuroStatHealth_PhysicalActivity` | `0 1 * * 4` | Thursday 01:00 |
+| `EuroStatHealth_BodyMassIndex` | `0 1 * * 0` | Sunday 01:00 |
+| `EuroStatHealth_SocialEnvironment` | `30 1 * * 0` | Sunday 01:30 |
+
+Each Cloud Batch run executes `common/download.py` followed by the import's grouped `stat_var_processor.py` commands, runs `dc-import genmcf`, diffs against `latest_version.txt`, and runs the default validation rules plus `validation_config_<Import>.json`.
+
+- **First migrated run approval:** The global `check_deleted_records_percent` threshold remains at `0.1%`. On the first migrated run of each import, per-row `OBS_FLAG` cleanup (`LowReliability`/`DefinitionDiffers` → `EurostatRegionalStatistics`, `0.19%`–`2.91%` per import) triggers `VALIDATION`; verify the 1-to-1 `measurementMethod` shift in `differ_summary.json` / `nodes-deleted.mcf` and manually approve that one-time refresh. Subsequent runs with unchanged Eurostat data end in `SKIP`.

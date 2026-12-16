@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_US_CDC_PRAMS",
+    "expected_error_counters": [
+      "input-rows-ignored-too-few-columns"
+    ],
+    "statvar_processor_args": {
+      "pv_map": "cdc_prams_pvmap.csv,cdc_prams_places_pvmap.csv",
+      "config_file": "cdc_prams_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/PRAMS_input.xlsx",
+      "output_path": "output/PRAMS_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "US_CDC_PRAMS_output_csv",
+        "output_file": "output/PRAMS_output.csv",
+        "expected_output_file": "test_data/PRAMS_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "US_CDC_PRAMS_output_tmcf",
+        "output_file": "output/PRAMS_output.tmcf",
+        "expected_output_file": "test_data/PRAMS_output.tmcf"
+      },
+      {
+        "output_name": "US_CDC_PRAMS_output_stat_vars",
+        "output_file": "output/PRAMS_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  }
+]

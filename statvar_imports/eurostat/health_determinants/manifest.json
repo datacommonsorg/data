@@ -17,7 +17,10 @@
                 {
                     "template_mcf": "artifacts/EuroStatHealth_AlcoholConsumption/output/eurostat_population_alcoholconsumption.tmcf",
                     "cleaned_csv": "artifacts/EuroStatHealth_AlcoholConsumption/output/eurostat_population_alcoholconsumption*.csv",
-                    "node_mcf": "artifacts/EuroStatHealth_AlcoholConsumption/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/EuroStatHealth_AlcoholConsumption/output/*.mcf",
+                        "EuroStatHealth_AlcoholConsumption_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
@@ -48,7 +51,10 @@
                 {
                     "template_mcf": "artifacts/EuroStatHealth_BodyMassIndex/output/eurostat_population_bmi.tmcf",
                     "cleaned_csv": "artifacts/EuroStatHealth_BodyMassIndex/output/eurostat_population_bmi*.csv",
-                    "node_mcf": "artifacts/EuroStatHealth_BodyMassIndex/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/EuroStatHealth_BodyMassIndex/output/*.mcf",
+                        "EuroStatHealth_BodyMassIndex_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
@@ -87,7 +93,10 @@
                 {
                     "template_mcf": "artifacts/EuroStatHealth_FruitsAndVegetables/output/eurostat_population_fruits_vegetables.tmcf",
                     "cleaned_csv": "artifacts/EuroStatHealth_FruitsAndVegetables/output/eurostat_population_fruits_vegetables*.csv",
-                    "node_mcf": "artifacts/EuroStatHealth_FruitsAndVegetables/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/EuroStatHealth_FruitsAndVegetables/output/*.mcf",
+                        "EuroStatHealth_FruitsAndVegetables_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
@@ -123,7 +132,10 @@
                 {
                     "template_mcf": "artifacts/EuroStatHealth_PhysicalActivity/output/eurostat_population_physicalactivity.tmcf",
                     "cleaned_csv": "artifacts/EuroStatHealth_PhysicalActivity/output/eurostat_population_physicalactivity*.csv",
-                    "node_mcf": "artifacts/EuroStatHealth_PhysicalActivity/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/EuroStatHealth_PhysicalActivity/output/*.mcf",
+                        "EuroStatHealth_PhysicalActivity_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
@@ -156,7 +168,10 @@
                 {
                     "template_mcf": "artifacts/EuroStatHealth_SocialEnvironment/output/eurostat_population_social_environment.tmcf",
                     "cleaned_csv": "artifacts/EuroStatHealth_SocialEnvironment/output/eurostat_population_social_environment*.csv",
-                    "node_mcf": "artifacts/EuroStatHealth_SocialEnvironment/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/EuroStatHealth_SocialEnvironment/output/*.mcf",
+                        "EuroStatHealth_SocialEnvironment_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
@@ -192,7 +207,10 @@
                 {
                     "template_mcf": "artifacts/EurostatHealth_Tobacco_Consumption/output/eurostat_population_tobaccoconsumption.tmcf",
                     "cleaned_csv": "artifacts/EurostatHealth_Tobacco_Consumption/output/eurostat_population_tobaccoconsumption*.csv",
-                    "node_mcf": "artifacts/EurostatHealth_Tobacco_Consumption/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/EurostatHealth_Tobacco_Consumption/output/*.mcf",
+                        "EurostatHealth_Tobacco_Consumption_provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
