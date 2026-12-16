@@ -15,6 +15,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 
@@ -34,6 +35,9 @@ def _define_flags() -> None:
         'config_file',
         'gs://unresolved_mcf/cdc/environmental/import_configs.json',
         'Config file path')
+    flags.DEFINE_boolean(
+        'check_new_datasets', True,
+        'Check data.cdc.gov Socrata catalog for unconfigured dataset IDs')
 
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +48,81 @@ import file_util
 record_count_query = '?$query=select%20count(*)%20as%20COLUMN_ALIAS_GUARD__count'
 
 _CENSUS_TRACT_PAGE_SIZE = 4_000_000
+_SOCRATA_CATALOG_URL = 'https://api.us.socrata.com/api/catalog/v1'
+_CATALOG_DATASET_SPECS = {
+    'CDC_PM25CensusTract': (
+        'Daily Census Tract-Level PM2.5 Concentrations',
+        re.compile(r'^Daily Census Tract-Level PM2\.5 Concentrations\b',
+                   re.IGNORECASE),
+    ),
+    'CDC_OzoneCensusTract': (
+        'Daily Census Tract-Level Ozone Concentrations',
+        re.compile(r'^Daily Census Tract-Level Ozone Concentrations\b',
+                   re.IGNORECASE),
+    ),
+    'CDC_PM25County': (
+        'Daily County-Level PM2.5 Concentrations',
+        re.compile(r'^Daily County-Level PM2\.5 Concentrations\b',
+                   re.IGNORECASE),
+    ),
+    'CDC_OzoneCounty': (
+        'Daily County-Level Ozone Concentrations',
+        re.compile(r'^Daily County-Level Ozone Concentrations\b',
+                   re.IGNORECASE),
+    ),
+}
+
+
+def _extract_socrata_resource_id(url: str) -> str:
+    """Extracts the 4x4 Socrata resource ID from a data.cdc.gov URL."""
+    return url.rstrip('/').rsplit('/', 1)[-1].split('.', 1)[0]
+
+
+def check_for_unconfigured_datasets(importname: str, configs: list) -> None:
+    """Raises if data.cdc.gov publishes a matching dataset not in configs."""
+    spec = _CATALOG_DATASET_SPECS.get(importname)
+    if not spec:
+        return
+    configured_ids = {
+        _extract_socrata_resource_id(file_info['url']) for config in configs
+        if config.get('import_name') == importname
+        for file_info in config.get('files', []) if file_info.get('url')
+    }
+    if not configured_ids:
+        return
+
+    query, title_re = spec
+    try:
+        resp = requests.get(_SOCRATA_CATALOG_URL,
+                            params={
+                                'domains': 'data.cdc.gov',
+                                'q': query,
+                                'only': 'datasets',
+                                'limit': 50,
+                            },
+                            timeout=30)
+        resp.raise_for_status()
+        results = resp.json().get('results', [])
+    except (requests.exceptions.RequestException, ValueError, TypeError) as e:
+        logging.warning(f"Skipping Socrata catalog check for {importname}: {e}")
+        return
+
+    unconfigured = []
+    for item in results:
+        resource = item.get('resource') or {}
+        domain = (item.get('metadata') or {}).get('domain')
+        rid = resource.get('id')
+        name = resource.get('name', '')
+        if (resource.get('type') == 'dataset' and domain == 'data.cdc.gov' and
+                rid and title_re.match(name) and
+                'archived' not in name.lower() and rid not in configured_ids):
+            unconfigured.append(f"{rid} ({name})")
+
+    if unconfigured:
+        raise ValueError(
+            f"Unconfigured CDC Socrata dataset(s) published on data.cdc.gov "
+            f"for {importname}: {', '.join(sorted(unconfigured))}. "
+            f"Update import_configs.json and manifest.json.")
 
 
 def _stream_url_to_file(url: str, dest_path: str) -> None:
@@ -239,6 +318,11 @@ def main(argv):
     logging.info(f'Loading config: {_FLAGS.config_file}')
     with file_util.FileIO(_FLAGS.config_file, 'r') as f:
         config = json.load(f)
+    if _FLAGS.check_new_datasets:
+        try:
+            check_for_unconfigured_datasets(importname, config)
+        except Exception as e:
+            logging.fatal(str(e))
     download_files(importname, config)
 
 

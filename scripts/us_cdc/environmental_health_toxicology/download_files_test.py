@@ -243,6 +243,105 @@ class TestDownloadFiles(unittest.TestCase):
         with open(os.path.join(self.tmpdir.name, "county.csv"), "rb") as f:
             self.assertEqual(f.read(), b"col1,col2\n1,a\n2,b\n")
 
+    def test_check_for_unconfigured_datasets_passes_when_configured(self):
+        cfg = [{
+            "import_name": "CDC_PM25CensusTract",
+            "files": [{
+                "url": "https://data.cdc.gov/resource/vpk8-vfhm.csv",
+            }]
+        }]
+        catalog_resp = mock.MagicMock()
+        catalog_resp.json.return_value = {
+            "results": [{
+                "metadata": {
+                    "domain": "data.cdc.gov"
+                },
+                "resource": {
+                    "id":
+                        "vpk8-vfhm",
+                    "type":
+                        "dataset",
+                    "name":
+                        "Daily Census Tract-Level PM2.5 Concentrations, 2021- 2022",
+                }
+            }, {
+                "metadata": {
+                    "domain": "data.cdc.gov"
+                },
+                "resource": {
+                    "id": "53mz-4zqd",
+                    "type": "dataset",
+                    "name": "Daily County-Level PM2.5 Concentrations 2001-2022",
+                }
+            }, {
+                "metadata": {
+                    "domain": "data.cdc.gov"
+                },
+                "resource": {
+                    "id":
+                        "old1-arch",
+                    "type":
+                        "dataset",
+                    "name":
+                        "Daily Census Tract-Level PM2.5 Concentrations 2001 - ARCHIVED",
+                }
+            }]
+        }
+        with mock.patch.object(df.requests, "get", return_value=catalog_resp):
+            df.check_for_unconfigured_datasets("CDC_PM25CensusTract", cfg)
+
+    def test_check_for_unconfigured_datasets_raises_on_new_release(self):
+        cfg = [{
+            "import_name": "CDC_OzoneCensusTract",
+            "files": [{
+                "url": "https://data.cdc.gov/resource/b72x-p96c.csv",
+            }]
+        }]
+        catalog_resp = mock.MagicMock()
+        catalog_resp.json.return_value = {
+            "results": [{
+                "metadata": {
+                    "domain": "data.cdc.gov"
+                },
+                "resource": {
+                    "id":
+                        "b72x-p96c",
+                    "type":
+                        "dataset",
+                    "name":
+                        "Daily Census Tract-Level Ozone Concentrations 2021 - 2022",
+                }
+            }, {
+                "metadata": {
+                    "domain": "data.cdc.gov"
+                },
+                "resource": {
+                    "id":
+                        "abcd-2023",
+                    "type":
+                        "dataset",
+                    "name":
+                        "Daily Census Tract-Level Ozone Concentrations 2023 - 2024",
+                }
+            }]
+        }
+        with mock.patch.object(df.requests, "get", return_value=catalog_resp):
+            with self.assertRaisesRegex(ValueError, "abcd-2023"):
+                df.check_for_unconfigured_datasets("CDC_OzoneCensusTract", cfg)
+
+    def test_check_for_unconfigured_datasets_warns_on_catalog_error(self):
+        cfg = [{
+            "import_name": "CDC_PM25County",
+            "files": [{
+                "url": "https://data.cdc.gov/resource/53mz-4zqd.csv",
+            }]
+        }]
+        with mock.patch.object(
+                df.requests,
+                "get",
+                side_effect=requests.exceptions.Timeout("timeout")):
+            df.check_for_unconfigured_datasets("CDC_PM25County", cfg)
+
 
 if __name__ == "__main__":
     unittest.main()
