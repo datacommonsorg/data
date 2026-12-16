@@ -14,7 +14,7 @@
             "description": "Checks that StatVars with quarterly data have data no older than 9 months. DGBAS publishes each quarter within about two months.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT StatVar, MaxDate FROM stats WHERE NOT (StatVar LIKE '%_PerCapita' OR StatVar LIKE 'GrowthRate_%')",
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE NOT regexp_matches(StatVar, '_PerCapita$|^GrowthRate_')",
                 "condition": "MaxDate >= strftime(current_date - INTERVAL 9 MONTH, '%Y-%m')"
             }
         },
@@ -23,7 +23,7 @@
             "description": "Checks that annual-only StatVars (per capita and growth rate) have data for one of the last two years. DGBAS publishes a year's values early in the next year.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar LIKE '%_PerCapita' OR StatVar LIKE 'GrowthRate_%'",
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE regexp_matches(StatVar, '_PerCapita$|^GrowthRate_')",
                 "condition": "CAST(substr(MaxDate, 1, 4) AS INTEGER) >= year(current_date) - 2"
             }
         }
