@@ -30,7 +30,7 @@
 * `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
 * `statvar_remap.csv`: Maps 6 legacy Data Commons StatVar DCIDs whose existing schema DCIDs differ from `stat_var_processor.py` auto-generated DCIDs (including active production `AmountFarmInventory_WinterWheatForGrain`).
 * `manifest.json` & `validation_config.json`: Auto-refresh schedule, execution commands, artifact retention globs, and freshness/StatVar-count validation rules.
-* `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv`, `test_data/existing_stat_vars.mcf`, and expected outputs `test_data/ag.{csv,tmcf}` and `test_data/ag_stat_vars.mcf`).
+* `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv` and expected outputs `test_data/ag.csv` and `test_data/ag.tmcf`).
 
 ---
 
@@ -111,5 +111,5 @@ From the repository root (`data/`):
 ---
 
 ## 6. Refresh Notes
-* **Weekly Auto-Refresh:** Runs Saturday at `10:30 UTC` (`30 10 * * 6`) via the Data Commons import automation workflow (`manifest.json`), emitting `output_files/ag.csv` and `output_files/ag.tmcf` while keeping legacy `scripts/us_usda/quickstats/manifest.json` excluded (`"exclude_import_workflow": true`).
+* **Weekly Auto-Refresh:** Runs Saturday at `10:30 UTC` (`30 10 * * 6`) via the Data Commons import automation workflow (`manifest.json`), emitting `output_files/ag.csv` and `output_files/ag.tmcf` (replacing the legacy `scripts/us_usda/quickstats/manifest.json` workflow).
 * **Historical Data:** Static `2000–2023` historical tables are preserved separately from the weekly `2024+` auto-refresh outputs.

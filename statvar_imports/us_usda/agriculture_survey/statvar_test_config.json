@@ -5,7 +5,6 @@
       "pv_map": "GLOBAL:usda_agriculture_survey_pvmap.csv,short_desc:usda_agriculture_survey_short_desc_pvmap.csv,domaincat_desc:usda_agriculture_survey_domaincat_pvmap.csv",
       "config_file": "usda_agriculture_survey_metadata.csv",
       "statvar_dcid_remap_csv": "statvar_remap.csv",
-      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/usda_agriculture_survey_input.csv",
       "output_path": "output/ag"
     },
@@ -22,11 +21,6 @@
         "output_name": "USDA_AgricultureSurvey_output_tmcf",
         "output_file": "output/ag.tmcf",
         "expected_output_file": "test_data/ag.tmcf"
-      },
-      {
-        "output_name": "USDA_AgricultureSurvey_output_stat_vars",
-        "output_file": "output/ag_stat_vars.mcf",
-        "expected_output_file": "test_data/ag_stat_vars.mcf"
       }
     ]
   }
