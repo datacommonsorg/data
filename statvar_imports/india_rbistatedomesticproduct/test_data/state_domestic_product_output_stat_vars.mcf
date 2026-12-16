@@ -1,4 +1,197 @@
-# Auto generated using command: "tools/statvar_importer/stat_var_processor.py --input_data=statvar_imports/india_rbistatedomesticproduct/test_data/state_domestic_input.xlsx --pv_map=statvar_imports/india_rbistatedomesticproduct/state_domestic_product_pv_map.csv --output_path=statvar_imports/india_rbistatedomesticproduct/test_data/state_domestic_product_output --config_file=statvar_imports/india_rbistatedomesticproduct/state_domestic_product_metadata.csv --places_resolved_csv=statvar_imports/india_rbistatedomesticproduct/state_domestic_product_places_resolved.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf" on 2026-01-14 15:16:57.954512
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue
+typeOf: dcid:StatisticalVariable
+name: "Real gross domestic product by economic activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossValueAdded_RealValue
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity (Real Value): Gross Value Added"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded
+typeOf: dcid:StatisticalVariable
+name: "Gross value added at constant prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_Agriculture
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Agriculture Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Agriculture
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_Construction
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Construction Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Construction
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_FinancialServices
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Financial Services Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:FinancialServices
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_Industry
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Industry Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Industry
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ManufacturingSector
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Manufacture Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ManufacturingSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_Services
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Services Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Services
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity by Constant Prices: Net Domestic Production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetDomesticProduction
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetDomesticProduction_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Net Domestic Product per capita by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+activitySource: dcid:NetDomesticProduction
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded
+typeOf: dcid:StatisticalVariable
+name: "Net value added at constant prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded_Agriculture
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Agriculture Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Agriculture
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded_Construction
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Construction Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Construction
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded_FinancialServices
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Financial Services Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:FinancialServices
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded_Industry
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Industry Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Industry
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded_ManufacturingSector
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Manufacture Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:ManufacturingSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_NetValueAdded_Services
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Services Sector by Constant Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Services
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_Agriculture
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Agriculture Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Agriculture
 
 Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_Construction
 typeOf: dcid:StatisticalVariable
@@ -9,4 +202,132 @@ measurementQualifier: dcid:RealValue
 statType: dcid:measuredValue
 activitySource: dcid:GrossValueAdded
 economicSector: dcid:Construction
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_FinancialServices
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Financial Services Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:FinancialServices
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_Industry
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Industry Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Industry
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_ManufacturingSector
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Manufacture Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ManufacturingSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_Services
+typeOf: dcid:StatisticalVariable
+name: "Gross Value Added in Services Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:Services
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity by Current Prices: Net Domestic Production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetDomesticProduction
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetDomesticProduction_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Net Domestic Product per capita by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+activitySource: dcid:NetDomesticProduction
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded
+typeOf: dcid:StatisticalVariable
+name: "Net value added at current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded_Agriculture
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Agriculture Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Agriculture
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded_Construction
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Construction Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Construction
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded_FinancialServices
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Financial Services Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:FinancialServices
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded_Industry
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Industry Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Industry
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded_ManufacturingSector
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Manufacture Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:ManufacturingSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_NetValueAdded_Services
+typeOf: dcid:StatisticalVariable
+name: "Net Value Added in Services Sector by Current Prices."
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:NetValueAdded
+economicSector: dcid:Services
 

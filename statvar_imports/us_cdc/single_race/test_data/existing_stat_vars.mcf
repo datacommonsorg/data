@@ -1,0 +1,961 @@
+
+Node: dcid:Count_MortalityEvent_AccidentalDrowningAndSubmersion_Male_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths among Asian males due to accidental drowning and submersion"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AccidentalDrowningAndSubmersion
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_AccidentalExposureToSmokeFireAndFlames_Female_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths among Asian females due to accidental exposure to smoke, fire and flames"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AccidentalExposureToSmoke_FireAndFlames
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_AccidentalPoisoningAndExposureToNoxiousSubstances_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths among White females due to accidental poisoning and exposure to noxious substances"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AccidentalPoisoningAndExposureToNoxiousSubstances
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Accidents_UnintentionalInjuries__Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Deaths from accidents (unintentional injuries) for American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Accidents(UnintentionalInjuries)
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_AcuteMyocardialInfarction_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from acute myocardial infarction for White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AcuteMyocardialInfarction
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_AlcoholicLiverDisease_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from alcoholic liver disease for white males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AlcoholicLiverDisease
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_AllOtherAndUnspecifiedMalignantNeoplasms_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from all other and unspecified malignant neoplasms for white females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherAndUnspecifiedMalignantNeoplasms
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_AllOtherDiseases_Residual__Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from all other residual diseases for American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherDiseases(Residual)
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_AllOtherDiseases_Residual__Female_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from all other residual diseases for females of two or more races"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherDiseases(Residual)
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_MortalityEvent_AllOtherFormsOfChronicIschemicHeartDisease_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from all other forms of chronic ischemic heart disease among White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherFormsOfChronicIschemicHeartDisease
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_AllOtherFormsOfHeartDisease_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from all other forms of heart disease for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherFormsOfHeartDisease
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_AlzheimersDisease_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from Alzheimer's disease for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AlzheimersDisease
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Anemias_Male_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from anemias among Asian males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Anemias
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_AorticAneurysmAndDissection_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from aortic aneurysm and dissection among Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AorticAneurysmAndDissection
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_Assault_Homicide_ByDischargeOfFirearms_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from assault (homicide) by discharge of firearms among Black or African American females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)ByDischargeOfFirearms
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_Assault_Homicide_ByOtherAndUnspecifiedMeansAndTheirSequelae_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American males due to assault (homicide) by other and unspecified means and their sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_Assault_Homicide__Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American females due to assault (homicide)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_AtheroscleroticCardiovascularDiseaseSoDescribed_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from atherosclerotic cardiovascular disease, so described, among White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AtheroscleroticCardiovascularDisease_SoDescribed
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_COVID19_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from COVID-19 among American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:COVID_19
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_CerebrovascularDiseases_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from Cerebrovascular diseases in White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CerebrovascularDiseases
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_CertainConditionsOriginatingInThePerinatalPeriod_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from certain conditions originating in the perinatal period in Black or African American females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CertainConditionsOriginatingInThePerinatalPeriod
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_CertainOtherIntestinalInfections_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of females who are Black or African American alone from certain other intestinal infections"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CertainOtherIntestinalInfections
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_ChronicLiverDiseaseAndCirrhosis_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths among males of White race from chronic liver disease and cirrhosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ChronicLiverDiseaseAndCirrhosis
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_ChronicLowerRespiratoryDiseases_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths among females of White race from chronic lower respiratory diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ChronicLowerRespiratoryDiseases
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_CongenitalMalformationsDeformationsAndChromosomalAbnormalities_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to congenital malformations, deformations and chromosomal abnormalities among Black or African American alone males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CongenitalMalformations_DeformationsAndChromosomalAbnormalities
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_DiabetesMellitus_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to diabetes mellitus among White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:DiabetesMellitus
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_DiseasesOfHeart_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from diseases of the heart for American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:DiseasesOfHeart
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_Emphysema_Male_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from emphysema for Asian males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Emphysema
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_EnterocolitisDueToClostridiumDifficile_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American females from enterocolitis due to clostridium difficile"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:EnterocolitisDueToClostridiumDifficile
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_Essential_Primary_HypertensionAndHypertensiveRenalDisease_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American females from essential (primary) hypertension and hypertensive renal disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Essential(Primary)HypertensionAndHypertensiveRenalDisease
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_EventsOfUndeterminedIntent_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American males from events of undetermined intent"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:EventsOfUndeterminedIntent
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_Falls_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from falls for white males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Falls
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_HeartFailure_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from heart failure for white males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HeartFailure
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_HumanImmunodeficiencyVirus_Hiv_Disease_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from human immunodeficiency virus (HIV) disease among Black or African American females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HumanImmunodeficiencyVirus(Hiv)Disease
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_HypertensiveHeartAndRenalDisease_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from hypertensive heart and renal disease among Black or African American females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HypertensiveHeartAndRenalDisease
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_HypertensiveHeartDisease_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from hypertensive heart disease among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HypertensiveHeartDisease
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_InSituNeoplasmsBenignNeoplasmsAndNeoplasmsOfUncertainOrUnknownBehavior_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from in situ neoplasms, benign neoplasms and neoplasms of uncertain or unknown behavior among females who are Black or African American alone"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:InSituNeoplasms_BenignNeoplasmsAndNeoplasmsOfUncertainOrUnknownBehavior
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_InfluenzaAndPneumonia_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from influenza and pneumonia among White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:InfluenzaAndPneumonia
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Influenza_Female_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to influenza among females who are Asian"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Influenza
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm_Suicide_ByDischargeOfFirearms_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from suicide by discharge of firearms among males who are White"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IntentionalSelf-Harm(Suicide)ByDischargeOfFirearms
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm_Suicide_ByOtherAndUnspecifiedMeansAndTheirSequelae_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from suicide by other and unspecified means for White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IntentionalSelf-Harm(Suicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_IschemicHeartDiseases_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from ischemic heart diseases for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IschemicHeartDiseases
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Leukemia_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to leukemia among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Leukemia
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to major cardiovascular diseases among American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases_Female_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to major cardiovascular diseases among Asian females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to major cardiovascular diseases among Black or African American females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to major cardiovascular diseases among Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases_Male_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to major cardiovascular diseases among Native Hawaiian or other Pacific Islander males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases_Male_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to major cardiovascular diseases among males of two or more races"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_MortalityEvent_MalignantMelanomaOfSkin_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to malignant melanoma of skin among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantMelanomaOfSkin
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfBladder_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasm of bladder in Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfBladder
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfBreast_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasm of breast in White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfBreast
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfEsophagus_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasm of esophagus in White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfEsophagus
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfOvary_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasm of ovary for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfOvary
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfPancreas_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasm of pancreas for White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfPancreas
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfProstate_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasm of prostate for White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfProstate
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfStomach_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to malignant neoplasm of stomach for Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfStomach
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfColonRectumAndAnus_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to malignant neoplasms of colon, rectum and anus for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfColon_RectumAndAnus
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfCorpusUteriAndUterusPartUnspecified_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to malignant neoplasms of corpus uteri and uterus, part unspecified for Black or African American females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfCorpusUteriAndUterus_PartUnspecified
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfKidneyAndRenalPelvis_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms of kidney and renal pelvis for Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfKidneyAndRenalPelvis
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLipOralCavityAndPharynx_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms of lip, oral cavity and pharynx for Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfLip_OralCavityAndPharynx
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLiverAndIntrahepaticBileDucts_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White males due to Malignant neoplasms of liver and intrahepatic bile ducts"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfLiverAndIntrahepaticBileDucts
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLymphoidHematopoieticAndRelatedTissue_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White females due to Malignant neoplasms of lymphoid, hematopoietic and related tissue"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfLymphoid_HematopoieticAndRelatedTissue
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfMeningesBrainAndOtherPartsOfCentralNervousSystem_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White males due to Malignant neoplasms of meninges, brain and other parts of central nervous system"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfMeninges_BrainAndOtherPartsOfCentralNervousSystem
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfTracheaBronchusAndLung_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms of trachea, bronchus and lung for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfTrachea_BronchusAndLung
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasms_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms for American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasms
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasms_Male_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms for American Indian or Alaska Native males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasms
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasms_Male_Asian
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms for Asian males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasms
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasms_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from malignant neoplasms among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasms
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MotorVehicleAccidents_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from motor vehicle accidents among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MotorVehicleAccidents
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_MultipleMyelomaAndImmunoproliferativeNeoplasms_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American females from Multiple myeloma and immunoproliferative neoplasms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MultipleMyelomaAndImmunoproliferativeNeoplasms
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_NephritisNephroticSyndromeAndNephrosis_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White females from nephritis, nephrotic syndrome and nephrosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Nephritis_NephroticSyndromeAndNephrosis
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Non-HodgkinsLymphoma_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from non-Hodgkin's lymphoma for Black or African American alone males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Non-HodgkinsLymphoma
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_NontransportAccidents_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths from non transport accidents for American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:NontransportAccidents
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_NutritionalDeficiencies_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to nutritional deficiencies among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:NutritionalDeficiencies
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedEventsOfUndeterminedIntentAndTheirSequelae_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to other and unspecified events of undetermined intent and their sequelae among Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedEventsOfUndeterminedIntentAndTheirSequelae
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to other and unspecified infectious and parasitic diseases and their sequelae among American Indian or Alaska Native females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae_Female_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to other and unspecified infectious and parasitic diseases and their sequelae among Native Hawaiian or Other Pacific Islander females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedNontransportAccidentsAndTheirSequelae_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White males from other and unspecified non transport accidents and their sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedNontransportAccidentsAndTheirSequelae
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_OtherChronicLiverDiseaseAndCirrhosis_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American alone females from other chronic liver disease and cirrhosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherChronicLiverDiseaseAndCirrhosis
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_OtherChronicLowerRespiratoryDiseases_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White females from other chronic lower respiratory diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherChronicLowerRespiratoryDiseases
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_OtherDiseasesOfArteriesArteriolesAndCapillaries_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American females from other diseases of arteries, arterioles and capillaries"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDiseasesOfArteries_ArteriolesAndCapillaries
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_OtherDiseasesOfCirculatorySystem_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White males due to other diseases of the circulatory system"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDiseasesOfCirculatorySystem
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_OtherDiseasesOfRespiratorySystem_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White males due to other diseases of the respiratory system"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDiseasesOfRespiratorySystem
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_OtherDisordersOfCirculatorySystem_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American alone males due to other disorders of the circulatory system"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDisordersOfCirculatorySystem
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_OtherFormsOfChronicIschemicHeartDisease_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to other forms of chronic ischemic heart disease among White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherFormsOfChronicIschemicHeartDisease
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_OtherHeartDiseases_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to other heart diseases among White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherHeartDiseases
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_ParkinsonsDisease_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of White males from Parkinson's disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ParkinsonsDisease
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Pneumonia_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of Black or African American females from pneumonia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Pneumonia
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_PneumonitisDueToSolidsAndLiquids_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to pneumonitis from solids and liquids among Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:PneumonitisDueToSolidsAndLiquids
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_MortalityEvent_RenalFailure_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to renal failure for White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:RenalFailure
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Septicemia_Female_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to septicemia for White females"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+gender: dcid:Female
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_Suicide_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to suicide for white males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Suicide
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_SymptomsSignsAndAbnormalClinicalAndLaboratoryFindingsNotElsewhereClassified_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified for white males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Symptoms_SignsAndAbnormalClinicalAndLaboratoryFindings_NotElsewhereClassified
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_TransportAccidents_Male_White
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to transport accidents among White males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:TransportAccidents
+gender: dcid:Male
+race: dcid:White
+
+Node: dcid:Count_MortalityEvent_ViralHepatitis_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths due to viral hepatitis among Black or African American males"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ViralHepatitis
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+

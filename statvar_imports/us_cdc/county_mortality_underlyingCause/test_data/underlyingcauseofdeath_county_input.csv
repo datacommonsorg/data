@@ -1,71 +1,112 @@
 Notes,Year,Year Code,County,County Code,ICD-10 113 Cause List,ICD-10 113 Cause List Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
-,2023,2023,"Kent County, DE",10001,#Septicemia (A40-A41),GR113-010,26,189789,13.7,8.9,20.1
-,2023,2023,"Kent County, DE",10001,"Other and unspecified infectious and parasitic diseases and their sequelae (A00,A05,A20-A36,A42-A44,A48-A49,A54-A79,A81-A82,A85.0-A85.1,A85.8,A86-B04,B06-B09,B25-B49,B55-B99,U07.1)",GR113-018,42,189789,22.1,15.9,29.9
-,2023,2023,"Kent County, DE",10001,#Malignant neoplasms (C00-C97),GR113-019,407,189789,214.4,193.6,235.3
-,2023,2023,"Kent County, DE",10001,"Malignant neoplasms of colon, rectum and anus (C18-C21)",GR113-023,28,189789,14.8,9.8,21.3
-,2023,2023,"Kent County, DE",10001,Malignant neoplasms of liver and intrahepatic bile ducts (C22),GR113-024,18,189789,9.5,5.6,15.0
-,2023,2023,"Kent County, DE",10001,Malignant neoplasm of pancreas (C25),GR113-025,31,189789,16.3,11.1,23.2
-,2023,2023,"Kent County, DE",10001,"Malignant neoplasms of trachea, bronchus and lung (C33-C34)",GR113-027,100,189789,52.7,42.4,63.0
-,2023,2023,"Kent County, DE",10001,Malignant neoplasm of breast (C50),GR113-029,36,189789,19.0,13.3,26.3
-,2023,2023,"Kent County, DE",10001,Malignant neoplasm of prostate (C61),GR113-033,14,189789,7.4,4.0,12.4
-,2023,2023,"Kent County, DE",10001,Malignant neoplasm of bladder (C67),GR113-035,20,189789,10.5,6.4,16.3
-,2023,2023,"Kent County, DE",10001,"Malignant neoplasms of meninges, brain and other parts of central nervous system (C70-C72)",GR113-036,10,189789,5.3,2.5,9.7
-,2023,2023,"Kent County, DE",10001,"Malignant neoplasms of lymphoid, hematopoietic and related tissue (C81-C96)",GR113-037,38,189789,20.0,14.2,27.5
-,2023,2023,"Kent County, DE",10001,Non-Hodgkin lymphoma (C82-C85),GR113-039,15,189789,7.9,4.4,13.0
-,2023,2023,"Kent County, DE",10001,Leukemia (C91-C95),GR113-040,18,189789,9.5,5.6,15.0
-,2023,2023,"Kent County, DE",10001,"All other and unspecified malignant neoplasms (C17,C23-C24,C26-C31,C37-C41,C44-C49,C51-C52,C57-C60,C62-C63,C66,C68-C69,C73-C80,C97)",GR113-043,57,189789,30.0,22.7,38.9
-,2023,2023,"Kent County, DE",10001,"#In situ neoplasms, benign neoplasms and neoplasms of uncertain or unknown behavior (D00-D48)",GR113-044,12,189789,6.3,3.3,11.0
-,2023,2023,"Kent County, DE",10001,#Diabetes mellitus (E10-E14),GR113-046,78,189789,41.1,32.5,51.3
-,2023,2023,"Kent County, DE",10001,#Nutritional deficiencies (E40-E64),GR113-047,11,189789,5.8,2.9,10.4
-,2023,2023,"Kent County, DE",10001,Malnutrition (E40-E46),GR113-048,11,189789,5.8,2.9,10.4
-,2023,2023,"Kent County, DE",10001,#Parkinson disease (G20-G21),GR113-051,16,189789,8.4,4.8,13.7
-,2023,2023,"Kent County, DE",10001,#Alzheimer disease (G30),GR113-052,72,189789,37.9,29.7,47.8
-,2023,2023,"Kent County, DE",10001,Major cardiovascular diseases (I00-I78),GR113-053,612,189789,322.5,296.9,348.0
-,2023,2023,"Kent County, DE",10001,"#Diseases of heart (I00-I09,I11,I13,I20-I51)",GR113-054,416,189789,219.2,198.1,240.3
-,2023,2023,"Kent County, DE",10001,Hypertensive heart disease (I11),GR113-056,51,189789,26.9,20.0,35.3
-,2023,2023,"Kent County, DE",10001,Ischemic heart diseases (I20-I25),GR113-058,223,189789,117.5,102.1,132.9
-,2023,2023,"Kent County, DE",10001,Acute myocardial infarction (I21-I22),GR113-059,33,189789,17.4,12.0,24.4
-,2023,2023,"Kent County, DE",10001,"Other forms of chronic ischemic heart disease (I20,I25)",GR113-061,187,189789,98.5,84.4,112.7
-,2023,2023,"Kent County, DE",10001,"Atherosclerotic cardiovascular disease, so described (I25.0)",GR113-062,67,189789,35.3,27.4,44.8
-,2023,2023,"Kent County, DE",10001,"All other forms of chronic ischemic heart disease (I20,I25.1-I25.9)",GR113-063,120,189789,63.2,51.9,74.5
-,2023,2023,"Kent County, DE",10001,Other heart diseases (I26-I51),GR113-064,128,189789,67.4,55.8,79.1
-,2023,2023,"Kent County, DE",10001,Heart failure (I50),GR113-067,37,189789,19.5,13.7,26.9
-,2023,2023,"Kent County, DE",10001,"All other forms of heart disease (I26-I28,I34-I38,I42-I49,I51)",GR113-068,91,189789,47.9,38.6,58.9
-,2023,2023,"Kent County, DE",10001,"#Essential hypertension and hypertensive renal disease (I10,I12,I15)",GR113-069,17,189789,9.0,5.2,14.3
-,2023,2023,"Kent County, DE",10001,#Cerebrovascular diseases (I60-I69),GR113-070,167,189789,88.0,74.6,101.3
-,2023,2023,"Kent County, DE",10001,Other diseases of circulatory system (I71-I78),GR113-072,11,189789,5.8,2.9,10.4
-,2024 ,2024,"Kent County, DE",10001,#Septicemia (A40-A41),GR113-010,37,192690,19.2,13.5,26.5
-,2024 ,2024,"Kent County, DE",10001,"Other and unspecified infectious and parasitic diseases and their sequelae (A00,A05,A20-A36,A42-A44,A48-A49,A54-A79,A81-A82,A85.0-A85.1,A85.8,A86-B04,B06-B09,B25-B49,B55-B99,U07.1)",GR113-018,38,192690,19.7,14.0,27.1
-,2024 ,2024,"Kent County, DE",10001,#Malignant neoplasms (C00-C97),GR113-019,420,192690,218.0,197.1,238.8
-,2024 ,2024,"Kent County, DE",10001,"Malignant neoplasms of lip, oral cavity and pharynx (C00-C14)",GR113-020,12,192690,6.2,3.2,10.9
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasm of esophagus (C15),GR113-021,11,192690,5.7,2.8,10.2
-,2024 ,2024,"Kent County, DE",10001,"Malignant neoplasms of colon, rectum and anus (C18-C21)",GR113-023,32,192690,16.6,11.4,23.4
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasms of liver and intrahepatic bile ducts (C22),GR113-024,20,192690,10.4,6.3,16.0
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasm of pancreas (C25),GR113-025,38,192690,19.7,14.0,27.1
-,2024 ,2024,"Kent County, DE",10001,"Malignant neoplasms of trachea, bronchus and lung (C33-C34)",GR113-027,96,192690,49.8,40.4,60.8
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasm of breast (C50),GR113-029,29,192690,15.1,10.1,21.6
-,2024 ,2024,"Kent County, DE",10001,"Malignant neoplasms of corpus uteri and uterus, part unspecified (C54-C55)",GR113-031,13,192690,6.7,3.6,11.5
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasm of prostate (C61),GR113-033,12,192690,6.2,3.2,10.9
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasms of kidney and renal pelvis (C64-C65),GR113-034,11,192690,5.7,2.8,10.2
-,2024 ,2024,"Kent County, DE",10001,Malignant neoplasm of bladder (C67),GR113-035,12,192690,6.2,3.2,10.9
-,2024 ,2024,"Kent County, DE",10001,"Malignant neoplasms of meninges, brain and other parts of central nervous system (C70-C72)",GR113-036,11,192690,5.7,2.8,10.2
-,2024 ,2024,"Kent County, DE",10001,"Malignant neoplasms of lymphoid, hematopoietic and related tissue (C81-C96)",GR113-037,46,192690,23.9,17.5,31.8
-,2024 ,2024,"Kent County, DE",10001,Non-Hodgkin lymphoma (C82-C85),GR113-039,16,192690,8.3,4.7,13.5
-,2024 ,2024,"Kent County, DE",10001,Leukemia (C91-C95),GR113-040,19,192690,9.9,5.9,15.4
-,2024 ,2024,"Kent County, DE",10001,"Multiple myeloma and immunoproliferative neoplasms (C88,C90)",GR113-041,11,192690,5.7,2.8,10.2
-,2024 ,2024,"Kent County, DE",10001,"All other and unspecified malignant neoplasms (C17,C23-C24,C26-C31,C37-C41,C44-C49,C51-C52,C57-C60,C62-C63,C66,C68-C69,C73-C80,C97)",GR113-043,50,192690,25.9,19.3,34.2
-,2024 ,2024,"Kent County, DE",10001,"#In situ neoplasms, benign neoplasms and neoplasms of uncertain or unknown behavior (D00-D48)",GR113-044,14,192690,7.3,4.0,12.2
-,2024 ,2024,"Kent County, DE",10001,#Diabetes mellitus (E10-E14),GR113-046,75,192690,38.9,30.6,48.8
-,2024 ,2024,"Kent County, DE",10001,#Parkinson disease (G20-G21),GR113-051,30,192690,15.6,10.5,22.2
-,2024 ,2024,"Kent County, DE",10001,#Alzheimer disease (G30),GR113-052,65,192690,33.7,26.0,43.0
-,2024 ,2024,"Kent County, DE",10001,Major cardiovascular diseases (I00-I78),GR113-053,650,192690,337.3,311.4,363.3
-,2024 ,2024,"Kent County, DE",10001,"#Diseases of heart (I00-I09,I11,I13,I20-I51)",GR113-054,444,192690,230.4,209.0,251.9
-,2024 ,2024,"Kent County, DE",10001,Hypertensive heart disease (I11),GR113-056,44,192690,22.8,16.6,30.7
-,2024 ,2024,"Kent County, DE",10001,Ischemic heart diseases (I20-I25),GR113-058,245,192690,127.1,111.2,143.1
-,2024 ,2024,"Kent County, DE",10001,Acute myocardial infarction (I21-I22),GR113-059,34,192690,17.6,12.2,24.7
-,2024 ,2024,"Kent County, DE",10001,"Other forms of chronic ischemic heart disease (I20,I25)",GR113-061,207,192690,107.4,92.8,122.1
-,2024 ,2024,"Kent County, DE",10001,"Atherosclerotic cardiovascular disease, so described (I25.0)",GR113-062,64,192690,33.2,25.6,42.4
-,2024 ,2024,"Kent County, DE",10001,"All other forms of chronic ischemic heart disease (I20,I25.1-I25.9)",GR113-063,143,192690,74.2,62.0,86.4
-,2024 ,2024,"Kent County, DE",10001,Other heart diseases (I26-I51),GR113-064,144,192690,74.7,62.5,86.9
-,2024 ,2024,"Kent County, DE",10001,Heart failure (I50),GR113-067,45,192690,23.4,17.0,31.2
-,2024 ,2024,"Kent County, DE",10001,"All other forms of heart disease (I26-I28,I34-I38,I42-I49,I51)",GR113-068,96,192690,49.8,40.4,60.8
+,2018,2018,"Anchorage Borough, AK",02020,#Septicemia (A40-A41),GR113-010,24,291538,8.2,5.3,12.2
+,2018,2018,"Anchorage Borough, AK",02020,#Malignant neoplasms (C00-C97),GR113-019,347,291538,119.0,106.5,131.5
+,2018,2018,"Anchorage Borough, AK",02020,"Malignant neoplasms of lip, oral cavity and pharynx (C00-C14)",GR113-020,10,291538,3.4,1.6,6.3
+,2018,2018,"Anchorage Borough, AK",02020,"Malignant neoplasms of colon, rectum and anus (C18-C21)",GR113-023,34,291538,11.7,8.1,16.3
+,2018,2018,"Anchorage Borough, AK",02020,Malignant neoplasms of liver and intrahepatic bile ducts (C22),GR113-024,22,291538,7.5,4.7,11.4
+,2018,2018,"Anchorage Borough, AK",02020,Malignant neoplasm of pancreas (C25),GR113-025,24,291538,8.2,5.3,12.2
+,2018,2018,"Anchorage Borough, AK",02020,"Malignant neoplasms of trachea, bronchus and lung (C33-C34)",GR113-027,74,291538,25.4,19.9,31.9
+,2018,2018,"Anchorage Borough, AK",02020,Malignant neoplasm of breast (C50),GR113-029,26,291538,8.9,5.8,13.1
+,2018,2018,"Anchorage Borough, AK",02020,Malignant neoplasm of prostate (C61),GR113-033,21,291538,7.2,4.5,11.0
+,2018,2018,"Anchorage Borough, AK",02020,"Malignant neoplasms of meninges, brain and other parts of central nervous system (C70-C72)",GR113-036,11,291538,3.8,1.9,6.8
+,2018,2018,"Anchorage Borough, AK",02020,"Malignant neoplasms of lymphoid, hematopoietic and related tissue (C81-C96)",GR113-037,34,291538,11.7,8.1,16.3
+,2018,2018,"Anchorage Borough, AK",02020,Non-Hodgkin lymphoma (C82-C85),GR113-039,15,291538,5.1,2.9,8.5
+,2018,2018,"Anchorage Borough, AK",02020,Leukemia (C91-C95),GR113-040,11,291538,3.8,1.9,6.8
+,2018,2018,"Anchorage Borough, AK",02020,"All other and unspecified malignant neoplasms (C17,C23-C24,C26-C31,C37-C41,C44-C49,C51-C52,C57-C60,C62-C63,C66,C68-C69,C73-C80,C97)",GR113-043,45,291538,15.4,11.3,20.7
+,2018,2018,"Anchorage Borough, AK",02020,"#In situ neoplasms, benign neoplasms and neoplasms of uncertain or unknown behavior (D00-D48)",GR113-044,15,291538,5.1,2.9,8.5
+,2018,2018,"Anchorage Borough, AK",02020,#Diabetes mellitus (E10-E14),GR113-046,57,291538,19.6,14.8,25.3
+,2018,2018,"Anchorage Borough, AK",02020,#Parkinson disease (G20-G21),GR113-051,19,291538,6.5,3.9,10.2
+,2018,2018,"Anchorage Borough, AK",02020,#Alzheimer disease (G30),GR113-052,71,291538,24.4,19.0,30.7
+,2018,2018,"Anchorage Borough, AK",02020,Major cardiovascular diseases (I00-I78),GR113-053,417,291538,143.0,129.3,156.8
+,2018,2018,"Anchorage Borough, AK",02020,"#Diseases of heart (I00-I09,I11,I13,I20-I51)",GR113-054,300,291538,102.9,91.3,114.5
+,2018,2018,"Anchorage Borough, AK",02020,Hypertensive heart disease (I11),GR113-056,17,291538,5.8,3.4,9.3
+,2018,2018,"Anchorage Borough, AK",02020,Ischemic heart diseases (I20-I25),GR113-058,159,291538,54.5,46.1,63.0
+,2018,2018,"Anchorage Borough, AK",02020,Acute myocardial infarction (I21-I22),GR113-059,28,291538,9.6,6.4,13.9
+,2018,2018,"Anchorage Borough, AK",02020,"Other forms of chronic ischemic heart disease (I20,I25)",GR113-061,129,291538,44.2,36.6,51.9
+,2018,2018,"Anchorage Borough, AK",02020,"Atherosclerotic cardiovascular disease, so described (I25.0)",GR113-062,68,291538,23.3,18.1,29.6
+,2018,2018,"Anchorage Borough, AK",02020,"All other forms of chronic ischemic heart disease (I20,I25.1-I25.9)",GR113-063,61,291538,20.9,16.0,26.9
+,2018,2018,"Anchorage Borough, AK",02020,Other heart diseases (I26-I51),GR113-064,115,291538,39.4,32.2,46.7
+,2018,2018,"Anchorage Borough, AK",02020,Heart failure (I50),GR113-067,24,291538,8.2,5.3,12.2
+,2018,2018,"Anchorage Borough, AK",02020,"All other forms of heart disease (I26-I28,I34-I38,I42-I49,I51)",GR113-068,89,291538,30.5,24.5,37.6
+,2018,2018,"Anchorage Borough, AK",02020,"#Essential hypertension and hypertensive renal disease (I10,I12,I15)",GR113-069,23,291538,7.9,5.0,11.8
+,2018,2018,"Anchorage Borough, AK",02020,#Cerebrovascular diseases (I60-I69),GR113-070,76,291538,26.1,20.5,32.6
+,2018,2018,"Anchorage Borough, AK",02020,Other diseases of circulatory system (I71-I78),GR113-072,16,291538,5.5,3.1,8.9
+,2018,2018,"Anchorage Borough, AK",02020,#Influenza and pneumonia (J09-J18),GR113-076,30,291538,10.3,6.9,14.7
+,2018,2018,"Anchorage Borough, AK",02020,Influenza (J09-J11),GR113-077,13,291538,4.5,2.4,7.6
+,2018,2018,"Anchorage Borough, AK",02020,Pneumonia (J12-J18),GR113-078,17,291538,5.8,3.4,9.3
+,2018,2018,"Anchorage Borough, AK",02020,#Chronic lower respiratory diseases (J40-J47),GR113-082,76,291538,26.1,20.5,32.6
+,2018,2018,"Anchorage Borough, AK",02020,"Other chronic lower respiratory diseases (J44,J47)",GR113-086,62,291538,21.3,16.3,27.3
+,2018,2018,"Anchorage Borough, AK",02020,#Pneumonitis due to solids and liquids (J69),GR113-088,10,291538,3.4,1.6,6.3
+,2018,2018,"Anchorage Borough, AK",02020,"Other diseases of respiratory system (J00-J06,J30- J39,J67,J70-J98)",GR113-089,26,291538,8.9,5.8,13.1
+,2018,2018,"Anchorage Borough, AK",02020,"#Chronic liver disease and cirrhosis (K70,K73-K74)",GR113-093,42,291538,14.4,10.4,19.5
+,2018,2018,"Anchorage Borough, AK",02020,Alcoholic liver disease (K70),GR113-094,33,291538,11.3,7.8,15.9
+,2018,2018,"Anchorage Borough, AK",02020,"#Nephritis, nephrotic syndrome and nephrosis (N00-N07,N17-N19,N25-N27)",GR113-097,15,291538,5.1,2.9,8.5
+,2018,2018,"Anchorage Borough, AK",02020,Renal failure (N17-N19),GR113-100,15,291538,5.1,2.9,8.5
+,2018,2018,"Anchorage Borough, AK",02020,"Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified (R00-R99)",GR113-110,24,291538,8.2,5.3,12.2
+,2018,2018,"Anchorage Borough, AK",02020,All other diseases (Residual) ,GR113-111,223,291538,76.5,66.5,86.5
+,2018,2018,"Anchorage Borough, AK",02020,"#Accidents (unintentional injuries) (V01-X59,Y85-Y86)",GR113-112,140,291538,48.0,40.1,56.0
+,2018,2018,"Anchorage Borough, AK",02020,"Transport accidents (V01-V99,Y85)",GR113-113,39,291538,13.4,9.5,18.3
+,2018,2018,"Anchorage Borough, AK",02020,"Motor vehicle accidents (V02-V04,V09.0,V09.2,V12-V14,V19.0-V19.2,V19.4-V19.6,V20-V79,V80.3-V80.5,V81.0-V81.1,V82.0-V82.1,V83-V86,V87.0-V87.8,V88.0-V88.8,V89.0,V89.2)",GR113-114,31,291538,10.6,7.2,15.1
+,2018,2018,"Anchorage Borough, AK",02020,"Nontransport accidents (W00-X59,Y86)",GR113-117,101,291538,34.6,27.9,41.4
+,2018,2018,"Anchorage Borough, AK",02020,Falls (W00-W19),GR113-118,10,291538,3.4,1.6,6.3
+,2018,2018,"Anchorage Borough, AK",02020,Accidental poisoning and exposure to noxious substances (X40-X49),GR113-122,57,291538,19.6,14.8,25.3
+,2018,2018,"Anchorage Borough, AK",02020,"Other and unspecified nontransport accidents and their sequelae (W20-W31,W35-W64,W75-W99,X10-X39,X50-X59,Y86)",GR113-123,19,291538,6.5,3.9,10.2
+,2018,2018,"Anchorage Borough, AK",02020,"#Intentional self-harm (suicide) (*U03,X60-X84,Y87.0)",GR113-124,58,291538,19.9,15.1,25.7
+,2018,2018,"Anchorage Borough, AK",02020,Intentional self-harm (suicide) by discharge of firearms (X72-X74),GR113-125,28,291538,9.6,6.4,13.9
+,2018,2018,"Anchorage Borough, AK",02020,"Intentional self-harm (suicide) by other and unspecified means and their sequelae (*U03,X60-X71,X75-X84,Y87.0)",GR113-126,30,291538,10.3,6.9,14.7
+,2018,2018,"Anchorage Borough, AK",02020,"#Assault (homicide) (*U01-*U02,X85-Y09,Y87.1)",GR113-127,29,291538,9.9,6.7,14.3
+,2018,2018,"Anchorage Borough, AK",02020,"Assault (homicide) by discharge of firearms (*U01.4,X93-X95)",GR113-128,22,291538,7.5,4.7,11.4
+,2018,2018,"Anchorage Borough, AK",02020,"Events of undetermined intent (Y10-Y34,Y87.2,Y89.9)",GR113-131,12,291538,4.1,2.1,7.2
+,2018,2018,"Anchorage Borough, AK",02020,"Other and unspecified events of undetermined intent and their sequelae (Y10-Y21,Y25-Y34,Y87.2,Y89.9)",GR113-133,10,291538,3.4,1.6,6.3
+,2019,2019,"Anchorage Borough, AK",02020,"Other and unspecified infectious and parasitic diseases and their sequelae (A00,A05,A20-A36,A42-A44,A48-A49,A54-A79,A81-A82,A85.0-A85.1,A85.8,A86-B04,B06-B09,B25-B49,B55-B99,U07.1)",GR113-018,10,288000,3.5,1.7,6.4
+,2019,2019,"Anchorage Borough, AK",02020,Malignant neoplasm of esophagus (C15),GR113-021,15,288000,5.2,2.9,8.6
+,2019,2019,"Anchorage Borough, AK",02020,Malignant neoplasms of kidney and renal pelvis (C64-C65),GR113-034,10,288000,3.5,1.7,6.4
+,2019,2019,"Anchorage Borough, AK",02020,#Aortic aneurysm and dissection (I71),GR113-073,11,288000,3.8,1.9,6.8
+,2019,2019,"Anchorage Borough, AK",02020,Other chronic liver disease and cirrhosis (K73-K74),GR113-095,14,288000,4.9,2.7,8.2
+,2020,2020,"Anchorage Borough, AK",02020,"Malignant neoplasms of corpus uteri and uterus, part unspecified (C54-C55)",GR113-031,11,287095,3.8,1.9,6.9
+,2020,2020,"Anchorage Borough, AK",02020,#Nutritional deficiencies (E40-E64),GR113-047,11,287095,3.8,1.9,6.9
+,2020,2020,"Anchorage Borough, AK",02020,Malnutrition (E40-E46),GR113-048,11,287095,3.8,1.9,6.9
+,2020,2020,"Anchorage Borough, AK",02020,"#Congenital malformations, deformations and chromosomal abnormalities (Q00-Q99)",GR113-109,12,287095,4.2,2.2,7.3
+,2020,2020,"Anchorage Borough, AK",02020,#COVID-19 (U07.1),GR113-137,117,287095,40.8,33.4,48.1
+,2021,2021,"Anchorage Borough, AK",02020,Malignant neoplasm of stomach (C16),GR113-022,12,288121,4.2,2.2,7.3
+,2021,2021,"Anchorage Borough, AK",02020,Malignant neoplasm of ovary (C56),GR113-032,11,288121,3.8,1.9,6.8
+,2021,2021,"Anchorage Borough, AK",02020,Accidental drowning and submersion (W65-W74),GR113-120,10,288121,3.5,1.7,6.4
+,2022,2022,"Anchorage Borough, AK",02020,Malignant neoplasm of bladder (C67),GR113-035,11,287145,3.8,1.9,6.9
+,2022,2022,"Anchorage Borough, AK",02020,Hypertensive heart and renal disease (I13),GR113-057,11,287145,3.8,1.9,6.9
+,2023,2023,"Anchorage Borough, AK",02020,"Other diseases of arteries, arterioles and capillaries (I72-I78)",GR113-074,11,286075,3.8,1.9,6.9
+,2023,2023,"Anchorage Borough, AK",02020,#Certain conditions originating in the perinatal period (P00-P96),GR113-108,11,286075,3.8,1.9,6.9
+,2024 ,2024,"Alameda County, CA",06001,"Certain other intestinal infections (A04,A07-A09)",GR113-003,35,1649060,2.1,1.5,3.0
+,2024 ,2024,"Alameda County, CA",06001,#Tuberculosis (A16-A19),GR113-004,11,1649060,0.7,0.3,1.2
+,2024 ,2024,"Alameda County, CA",06001,#Viral hepatitis (B15-B19),GR113-015,11,1649060,0.7,0.3,1.2
+,2024 ,2024,"Alameda County, CA",06001,#Human immunodeficiency virus (HIV) disease (B20-B24),GR113-016,25,1649060,1.5,1.0,2.2
+,2024 ,2024,"Alameda County, CA",06001,Malignant melanoma of skin (C43),GR113-028,27,1649060,1.6,1.1,2.4
+,2024 ,2024,"Alameda County, CA",06001,Malignant neoplasm of cervix uteri (C53),GR113-030,11,1649060,0.7,0.3,1.2
+,2024 ,2024,"Alameda County, CA",06001,"Multiple myeloma and immunoproliferative neoplasms (C88,C90)",GR113-041,44,1649060,2.7,1.9,3.6
+,2024 ,2024,"Alameda County, CA",06001,#Anemias (D50-D64),GR113-045,15,1649060,0.9,0.5,1.5
+,2024 ,2024,"Alameda County, CA",06001,Acute rheumatic fever and chronic rheumatic heart diseases (I00-I09),GR113-055,18,1649060,1.1,0.6,1.7
+,2024 ,2024,"Alameda County, CA",06001,Other acute ischemic heart diseases (I24),GR113-060,14,1649060,0.8,0.5,1.4
+,2024 ,2024,"Alameda County, CA",06001,Other disorders of circulatory system (I80-I99),GR113-075,26,1649060,1.6,1.0,2.3
+,2024 ,2024,"Alameda County, CA",06001,Emphysema (J43),GR113-084,29,1649060,1.8,1.2,2.5
+,2024 ,2024,"Alameda County, CA",06001,Asthma (J45-J46),GR113-085,19,1649060,1.2,0.7,1.8
+,2024 ,2024,"Alameda County, CA",06001,#Peptic ulcer (K25-K28),GR113-090,19,1649060,1.2,0.7,1.8
+,2024 ,2024,"Alameda County, CA",06001,#Cholelithiasis and other disorders of gallbladder (K80-K82),GR113-096,23,1649060,1.4,0.9,2.1
+,2024 ,2024,"Alameda County, CA",06001,"Other land transport accidents (V01,V05-V06,V09.1,V09.3-V09.9,V10-V11,V15-V18,V19.3,V19.8-V19.9,V80.0-V80.2,V80.6-V80.9,V81.2-V81.9,V82.2-V82.9,V87.9,V88.9,V89.1,V89.3,V89.9)",GR113-115,16,1649060,1.0,0.6,1.6
+,2024 ,2024,"Alameda County, CA",06001,"Assault (homicide) by other and unspecified means and their sequelae (*U01.0-*U01.3,*U01.5-*U01.9,*U02,X85-X92,X96-Y09,Y87.1)",GR113-129,16,1649060,1.0,0.6,1.6
+,2024 ,2024,"Alameda County, CA",06001,"#Complications of medical and surgical care (Y40-Y84,Y88)",GR113-135,11,1649060,0.7,0.3,1.2
+,2024 ,2024,"Alameda County, CA",06001,#Enterocolitis due to Clostridium difficile (A04.7),GR113-136,26,1649060,1.6,1.0,2.3
+,2024 ,2024,"Butte County, CA",06007,Other nutritional deficiencies (E50-E64),GR113-049,11,208334,5.3,2.6,9.4
+,2024 ,2024,"Fresno County, CA",06019,"#Infections of kidney (N10-N12,N13.6,N15.1)",GR113-102,11,1024125,1.1,0.5,1.9
+,2024 ,2024,"Kern County, CA",06029,#Hernia (K40-K46),GR113-092,10,922529,1.1,0.5,2.0
+,2024 ,2024,"Los Angeles County, CA",06037,Respiratory tuberculosis (A16),GR113-005,26,9757179,0.3,0.2,0.4
+,2024 ,2024,"Los Angeles County, CA",06037,Malignant neoplasm of larynx (C32),GR113-026,59,9757179,0.6,0.5,0.8
+,2024 ,2024,"Los Angeles County, CA",06037,Hodgkin disease (C81),GR113-038,22,9757179,0.2,0.1,0.3
+,2024 ,2024,"Los Angeles County, CA",06037,"#Meningitis (G00,G03)",GR113-050,14,9757179,0.1,0.1,0.2
+,2024 ,2024,"Los Angeles County, CA",06037,Acute and subacute endocarditis (I33),GR113-065,33,9757179,0.3,0.2,0.5
+,2024 ,2024,"Los Angeles County, CA",06037,#Atherosclerosis (I70),GR113-071,194,9757179,2.0,1.7,2.3
+,2024 ,2024,"Los Angeles County, CA",06037,"Bronchitis, chronic and unspecified (J40-J42)",GR113-083,13,9757179,0.1,0.1,0.2
+,2024 ,2024,"Los Angeles County, CA",06037,#Hyperplasia of prostate (N40),GR113-103,45,9757179,0.5,0.3,0.6
+,2024 ,2024,"Los Angeles County, CA",06037,"#Pregnancy, childbirth and the puerperium (O00-O99)",GR113-105,19,9757179,0.2,0.1,0.3
+,2024 ,2024,"Los Angeles County, CA",06037,"Other complications of pregnancy, childbirth and the puerperium (O10-O99)",GR113-107,14,9757179,0.1,0.1,0.2
+,2024 ,2024,"Los Angeles County, CA",06037,"Water, air and space, and other and unspecified transport accidents and their sequelae (V90-V99,Y85)",GR113-116,31,9757179,0.3,0.2,0.5
+,2024 ,2024,"Los Angeles County, CA",06037,"Accidental exposure to smoke, fire and flames (X00-X09)",GR113-121,46,9757179,0.5,0.3,0.6
+,2024 ,2024,"Los Angeles County, CA",06037,"#Legal intervention (Y35,Y89.0)",GR113-130,29,9757179,0.3,0.2,0.4

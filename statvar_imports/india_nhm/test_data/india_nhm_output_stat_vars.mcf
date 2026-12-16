@@ -1,0 +1,253 @@
+
+Node: dcid:Count_BirthControlEvent_IUCDInsertion
+typeOf: dcid:StatisticalVariable
+name: "Total IUCD Insertions done"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_IUCDInsertion
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthControlEvent_IUCDInsertion_AsFractionOf_Count_BirthControlEvent
+typeOf: dcid:StatisticalVariable
+name: "Percent of IUCD insertions to all family planning methods"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_IUCDInsertion_AsFractionOf_Count_BirthControlEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthControlEvent_Sterilisation
+typeOf: dcid:StatisticalVariable
+name: "Total Sterilisation Conducted"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_Sterilisation
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthControlEvent_Tubectomy
+typeOf: dcid:StatisticalVariable
+name: "Number of Tubectomies Conducted"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_Tubectomy
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthControlEvent_Vasectomy
+typeOf: dcid:StatisticalVariable
+name: "Number of Vasectomies Conducted"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_Vasectomy
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthControlEvent_Vasectomy_AsFractionOf_Count_BirthControlEvent_Sterlization
+typeOf: dcid:StatisticalVariable
+name: "Percent of Male Vasectomies to Total sterilisations"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_Vasectomy_AsFractionOf_Count_BirthControlEvent_Sterlization
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_BirthEvent_LiveBirth_AsFractionOf_Count_ChildDeliveryEvent
+typeOf: dcid:StatisticalVariable
+name: "Percent of total reported live births to total deliveries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthEvent_LiveBirth_AsFractionOf_Count_ChildDeliveryEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_StillBirth
+typeOf: dcid:StatisticalVariable
+name: "Total number of reported still births"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthEvent_StillBirth
+statType: dcid:measuredValue
+
+Node: dcid:Count_ChildDeliveryEvent
+typeOf: dcid:StatisticalVariable
+name: "Total reported child deliveries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ChildDeliveryEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_ChildDeliveryEvent_AtHome
+typeOf: dcid:StatisticalVariable
+name: "Number of home deliveries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ChildDeliveryEvent_AtHome
+statType: dcid:measuredValue
+
+Node: dcid:Count_ChildDeliveryEvent_AtHome_WithStandbyAssist
+typeOf: dcid:StatisticalVariable
+name: "Number of home deliveries attended by Standby Assist (Doctor/Nurse/Auxillary Nurse Midwife)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ChildDeliveryEvent_AtHome_WithStandbyAssist
+statType: dcid:measuredValue
+
+Node: dcid:Count_ChildDeliveryEvent_InAnInstitution
+typeOf: dcid:StatisticalVariable
+name: "Institutional deliveries (includes public and private institutions)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ChildDeliveryEvent_InAnInstitution
+statType: dcid:measuredValue
+
+Node: dcid:Count_ChildDeliveryEvent_InPublicInstitution
+typeOf: dcid:StatisticalVariable
+name: "Deliveries conducted at public institutions"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ChildDeliveryEvent_InPublicInstitution
+statType: dcid:measuredValue
+
+Node: dcid:Count_ChildVaccinationEvent_MMR
+typeOf: dcid:StatisticalVariable
+name: "Number of infants given MMR Vaccine"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ChildVaccinationEvent_MMR
+statType: dcid:measuredValue
+
+Node: dcid:Count_ContraceptiveDistribution_Condom
+typeOf: dcid:StatisticalVariable
+name: "Number of distributed contraceptives (condoms)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ContraceptiveDistribution_Condom
+statType: dcid:measuredValue
+
+Node: dcid:Count_ContraceptiveDistribution_OralPill
+typeOf: dcid:StatisticalVariable
+name: "Number of distributed contraceptives (oral pills)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_ContraceptiveDistribution_OralPill
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_BirthControlSterilisation
+typeOf: dcid:StatisticalVariable
+name: "Total cases of deaths following Sterilisation (Male and Female)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Death_BirthControlSterilisation
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_Infant
+typeOf: dcid:StatisticalVariable
+name: "Total number of infant deaths reported"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Death_Infant
+statType: dcid:measuredValue
+
+Node: dcid:Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent
+typeOf: dcid:StatisticalVariable
+name: "Percentage of safe deliveries to total reported deliveries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineAdministered_BCG
+typeOf: dcid:StatisticalVariable
+name: "Number of infants given BCG vaccine"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineAdministered_BCG
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineAdministered_DPTDose1
+typeOf: dcid:StatisticalVariable
+name: "Number of infants given DPT Vaccine Dose 1"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineAdministered_DPTDose1
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineAdministered_DPTDose2
+typeOf: dcid:StatisticalVariable
+name: "Number of infants given DPT Vaccine Dose 2"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineAdministered_DPTDose2
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineAdministered_DPTDose3
+typeOf: dcid:StatisticalVariable
+name: "Number of infants given DPT Vaccine Dose 3"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineAdministered_DPTDose3
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineAdministered_OPV
+typeOf: dcid:StatisticalVariable
+name: "Number of infants given OPV 0 Vaccine (Birth Dose)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineAdministered_OPV
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineSideEffect_Adverse_Deaths
+typeOf: dcid:StatisticalVariable
+name: "Adverse events following immunization (Deaths)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineSideEffect_Adverse_Deaths
+statType: dcid:measuredValue
+
+Node: dcid:Count_Infant_VaccineSideEffect_Adverse_Others
+typeOf: dcid:StatisticalVariable
+name: "Adverse events following immunization (Others)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Infant_VaccineSideEffect_Adverse_Others
+statType: dcid:measuredValue
+
+Node: dcid:Count_Inpatient
+typeOf: dcid:StatisticalVariable
+name: "Number of Inpatients"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Inpatient
+statType: dcid:measuredValue
+
+Node: dcid:Count_Inpatient_Deceased_AsFractionOf_Count_Inpatient
+typeOf: dcid:StatisticalVariable
+name: "Percent of Inpatient Deaths to Total Inpatients"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Inpatient_Deceased_AsFractionOf_Count_Inpatient
+statType: dcid:measuredValue
+
+Node: dcid:Count_Outpatient
+typeOf: dcid:StatisticalVariable
+name: "Number of Outpatients"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Outpatient
+statType: dcid:measuredValue
+
+Node: dcid:Count_Outpatient_AYUSH
+typeOf: dcid:StatisticalVariable
+name: "Number of Outpatients treated by Ayurveda, Yoga & naturopathy, Unani, Siddha or Homeopathy (AYUSH)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Outpatient_AYUSH
+statType: dcid:measuredValue
+
+Node: dcid:Count_PregnancyEvent
+typeOf: dcid:StatisticalVariable
+name: "Number of annual pregnancies"
+populationType: dcid:Person
+measuredProperty: dcid:Count_PregnancyEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_PregnantWomen_RegisteredForAntenatalCare
+typeOf: dcid:StatisticalVariable
+name: "Total number of pregnant women registered for Antenatal Care"
+populationType: dcid:Person
+measuredProperty: dcid:Count_PregnantWomen_RegisteredForAntenatalCare
+statType: dcid:measuredValue
+
+Node: dcid:Count_PregnantWomen_RegisteredForAntenatalCareWithinFirstTrimester
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women registered for Antenatal Care within first trimester"
+populationType: dcid:Person
+measuredProperty: dcid:Count_PregnantWomen_RegisteredForAntenatalCareWithinFirstTrimester
+statType: dcid:measuredValue
+
+Node: dcid:Count_SurgicalProcedure_Major
+typeOf: dcid:StatisticalVariable
+name: "Number of Major Surgeries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_SurgicalProcedure_Major
+statType: dcid:measuredValue
+
+Node: dcid:Count_SurgicalProcedure_Minor
+typeOf: dcid:StatisticalVariable
+name: "Number of Minor Surgeries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_SurgicalProcedure_Minor
+statType: dcid:measuredValue
+

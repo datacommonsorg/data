@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_USMonthlyRetailSales",
+    "statvar_processor_args": {
+      "input_data": "test_data/monthly_retail_input.xlsx",
+      "pv_map": "monthly_retail_pvmap.csv",
+      "statvar_dcid_remap_csv": "monthly_retail_remap.csv",
+      "config_file": "monthly_retail_metadata.csv",
+      "output_path": "output/monthly_retail"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "monthly_retail_csv",
+        "output_file": "output/monthly_retail.csv",
+        "expected_output_file": "test_data/monthly_retail.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "monthly_retail_tmcf",
+        "output_file": "output/monthly_retail.tmcf",
+        "expected_output_file": "test_data/monthly_retail.tmcf"
+      },
+      {
+        "output_name": "monthly_retail_stat_vars",
+        "output_file": "output/monthly_retail_stat_vars.mcf",
+        "expected_output_file": "test_data/monthly_retail_stat_vars.mcf"
+      }
+    ]
+  }
+]

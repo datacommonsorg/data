@@ -14,14 +14,55 @@
 
 # How to run the script to download the files:
 # python3 download.py
+import io
 import os
 import zipfile
 
 from absl import app
 from absl import logging
 from bs4 import BeautifulSoup
+import openpyxl
 import requests
 from retry import retry
+
+TARGET_TABLE_TITLE = (
+    'demographic characteristics of graduate students, postdoctoral appointees,'
+    ' and doctorate-holding nonfaculty researchers in science, engineering, and'
+    ' health:')
+
+
+def _find_demographics_table_member(zip_ref: zipfile.ZipFile):
+    """Finds the XLSX member containing the SEH demographics table by title.
+
+    NSF renumbered this table across survey years (e.g., Table 2-1 in 2021-2023
+    and Table 2-5 in 2024), so matching by sheet title avoids selecting the
+    wrong table.
+    """
+    xlsx_members = sorted(
+        (m for m in zip_ref.infolist()
+         if not m.is_dir() and m.filename.lower().endswith('.xlsx')),
+        key=lambda m: os.path.basename(m.filename).lower(),
+    )
+    for member in xlsx_members:
+        wb = None
+        try:
+            wb = openpyxl.load_workbook(io.BytesIO(zip_ref.read(member)),
+                                        read_only=True,
+                                        data_only=True)
+            ws = wb.active
+            for idx, row in enumerate(ws.iter_rows(values_only=True)):
+                if idx >= 4:
+                    break
+                for cell in row[:2]:
+                    if cell and TARGET_TABLE_TITLE in str(cell).lower():
+                        return member
+        except Exception as e:
+            logging.warning(
+                f"Failed to inspect '{member.filename}' in archive: {e}")
+        finally:
+            if wb is not None:
+                wb.close()
+    return None
 
 
 @retry(tries=3, delay=2)
@@ -34,7 +75,7 @@ def download_xlsx_from_ncses_table(url, current_year):
     """
     Downloads a specific ZIP file from a given URL, identified by its filename.
     The ZIP file is stored uniquely in 'source_files'.
-    A specific XLSX file is extracted to 'input_files' (overwriting previous year's data there).
+    The target demographics XLSX file is extracted to 'input_files'.
 
     Args:
         url (str): The URL of the web page to scrape.
@@ -54,7 +95,6 @@ def download_xlsx_from_ncses_table(url, current_year):
 
     soup = BeautifulSoup(response.text, 'html.parser')
     desired_zip_filename = 'data-tables-tables-excels.zip'
-    required_data = 'tab002-001.xlsx'
     download_link = None
     all_zip_links_found_on_page = []
 
@@ -110,23 +150,24 @@ def download_xlsx_from_ncses_table(url, current_year):
             extract_path = os.path.join("input_files")
             os.makedirs(extract_path, exist_ok=True)
             with zipfile.ZipFile(zip_filepath, 'r') as zip_ref:
-                found_file = False
-                for member in zip_ref.infolist():
-                    if required_data.lower() in os.path.basename(
-                            member.filename).lower():
-                        # Extract only the required file to avoid processing unnecessary files.
-                        member.filename = os.path.basename(member.filename)
-                        zip_ref.extract(member, extract_path)
-                        logging.info(
-                            f"Extracted '{member.filename}' to '{extract_path}'"
-                        )
-                        found_file = True
-                        break
-                if not found_file:
+                member = _find_demographics_table_member(zip_ref)
+                if member is None:
                     logging.warning(
-                        f"Required file '{required_data}' not found in {zip_filepath}"
-                    )
+                        f"Table matching '{TARGET_TABLE_TITLE}' not found in "
+                        f"{zip_filepath}")
                     return False
+                out_filename = os.path.basename(member.filename)
+                out_path = os.path.join(extract_path, out_filename)
+                tmp_path = f"{out_path}.tmp"
+                try:
+                    with open(tmp_path, 'wb') as out_f:
+                        out_f.write(zip_ref.read(member))
+                    os.replace(tmp_path, out_path)
+                except Exception:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                    raise
+                logging.info(f"Extracted '{out_filename}' to '{extract_path}'")
         else:
             logging.fatal(
                 "Downloaded file is not a valid ZIP archive (or could not be identified as such)."

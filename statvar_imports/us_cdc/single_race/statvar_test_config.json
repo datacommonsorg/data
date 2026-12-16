@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_CDC_Mortality_UnderlyingCause_SingleRace",
+    "expected_error_counters": [
+      "error-process-format"
+    ],
+    "statvar_processor_args": {
+      "input_data": "test_data/underlyingcauseofdeath_singlerace_input.csv",
+      "pv_map": "single_race_pvmap.csv",
+      "config_file": "single_race_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/underlyingcauseofdeath_singlerace"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "underlyingcauseofdeath_singlerace_csv",
+        "output_file": "output/underlyingcauseofdeath_singlerace.csv",
+        "expected_output_file": "test_data/underlyingcauseofdeath_singlerace.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "underlyingcauseofdeath_singlerace_tmcf",
+        "output_file": "output/underlyingcauseofdeath_singlerace.tmcf",
+        "expected_output_file": "test_data/underlyingcauseofdeath_singlerace.tmcf"
+      },
+      {
+        "output_name": "underlyingcauseofdeath_singlerace_stat_vars",
+        "output_file": "output/underlyingcauseofdeath_singlerace_stat_vars.mcf",
+        "expected_output_file": "test_data/underlyingcauseofdeath_singlerace_stat_vars.mcf"
+      }
+    ]
+  }
+]

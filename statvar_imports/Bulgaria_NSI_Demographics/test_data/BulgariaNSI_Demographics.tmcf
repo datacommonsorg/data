@@ -1,0 +1,6 @@
+Node: E:BulgariaNSI_Demographics->E0
+observationDate: C:BulgariaNSI_Demographics->observationDate
+observationAbout: C:BulgariaNSI_Demographics->observationAbout
+value: C:BulgariaNSI_Demographics->value
+variableMeasured: C:BulgariaNSI_Demographics->variableMeasured
+typeOf: dcs:StatVarObservation

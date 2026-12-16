@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_CensusSAIPE",
+    "expected_error_counters": [
+      "error-process-format"
+    ],
+    "statvar_processor_args": {
+      "input_data": "test_data/census_saipe_input.xlsx",
+      "pv_map": "saipe_pvmap.csv",
+      "config_file": "saipe_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/census_saipe_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "census_saipe_output_csv",
+        "output_file": "output/census_saipe_output.csv",
+        "expected_output_file": "test_data/census_saipe_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "census_saipe_output_tmcf",
+        "output_file": "output/census_saipe_output.tmcf",
+        "expected_output_file": "test_data/census_saipe_output.tmcf"
+      },
+      {
+        "output_name": "census_saipe_output_stat_vars",
+        "output_file": "output/census_saipe_output_stat_vars.mcf",
+        "expected_output_file": "test_data/census_saipe_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

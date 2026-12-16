@@ -1,0 +1,8 @@
+Node: E:ncses_demographics_seh_import->E0
+observationAbout: C:ncses_demographics_seh_import->observationAbout
+observationDate: C:ncses_demographics_seh_import->observationDate
+value: C:ncses_demographics_seh_import->value
+variableMeasured: C:ncses_demographics_seh_import->variableMeasured
+unit: C:ncses_demographics_seh_import->unit
+scalingFactor: C:ncses_demographics_seh_import->scalingFactor
+typeOf: dcs:StatVarObservation

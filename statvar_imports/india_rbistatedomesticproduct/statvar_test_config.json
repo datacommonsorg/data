@@ -1,0 +1,34 @@
+[
+  {
+    "test_name": "Test_India_RBIStateDomesticProduct",
+    "statvar_processor_args": {
+      "input_data": "test_data/state_domestic_product_input.xlsx",
+      "pv_map": "state_domestic_product_pv_map.csv",
+      "config_file": "state_domestic_product_metadata.csv",
+      "places_resolved_csv": "state_domestic_product_places_resolved.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/state_domestic_product_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "state_domestic_product_output_csv",
+        "output_file": "output/state_domestic_product_output.csv",
+        "expected_output_file": "test_data/state_domestic_product_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "state_domestic_product_output_tmcf",
+        "output_file": "output/state_domestic_product_output.tmcf",
+        "expected_output_file": "test_data/state_domestic_product_output.tmcf"
+      },
+      {
+        "output_name": "state_domestic_product_output_stat_vars",
+        "output_file": "output/state_domestic_product_output_stat_vars.mcf",
+        "expected_output_file": "test_data/state_domestic_product_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

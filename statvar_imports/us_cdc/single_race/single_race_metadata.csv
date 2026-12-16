@@ -13,3 +13,4 @@ mapped_rows,1
 mapped_columns,11
 header_rows,1
 debug,0
+spell_allow_words,"alzheimers,amebiasis,anemias,bronchiolitis,cholelithiasis,enterocolitis,hodgkins,immunoproliferative,meningococcal,nephrotic,nontransport,parkinsons,pneumonitis,shigellosis"

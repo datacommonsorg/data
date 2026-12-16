@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_Bulgaria_Census",
+    "statvar_processor_args": {
+      "input_data": "test_data/BulgariaNSI_Demographics_input.csv",
+      "pv_map": "BulgariaNSI_Demographics_pvmap.csv",
+      "config_file": "BulgariaNSI_Demographics_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/BulgariaNSI_Demographics"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "BulgariaNSI_Demographics_csv",
+        "output_file": "output/BulgariaNSI_Demographics.csv",
+        "expected_output_file": "test_data/BulgariaNSI_Demographics.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "BulgariaNSI_Demographics_tmcf",
+        "output_file": "output/BulgariaNSI_Demographics.tmcf",
+        "expected_output_file": "test_data/BulgariaNSI_Demographics.tmcf"
+      },
+      {
+        "output_name": "BulgariaNSI_Demographics_stat_vars",
+        "output_file": "output/BulgariaNSI_Demographics_stat_vars.mcf",
+        "expected_output_file": "test_data/BulgariaNSI_Demographics_stat_vars.mcf"
+      }
+    ]
+  }
+]
