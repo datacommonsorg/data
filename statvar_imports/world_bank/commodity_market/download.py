@@ -30,8 +30,7 @@ def _select_latest_url(matches: list[str]) -> str:
 
 
 @retry(tries=3, delay=2, backoff=2, exceptions=(requests.RequestException,))
-def get_latest_cmo_urls(
-    landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
+def get_latest_cmo_urls(landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
     """Scrapes the latest Monthly and Annual CMO Excel URLs from World Bank."""
     logging.info(f"Fetching latest CMO Excel URLs from {landing_url}...")
     response = requests.get(landing_url, timeout=30)
@@ -66,7 +65,7 @@ def download_file(url, filename):
 
         logging.info(f"Download successful: {filename}")
     except requests.RequestException as e:
-        logging.error(f"Error downloading {filename} from {url}: {e}")
+        logging.warning(f"Error downloading {filename} from {url}: {e}")
         raise
 
 

@@ -186,17 +186,15 @@ class DownloadTest(unittest.TestCase):
     @mock.patch.object(download.requests, "get")
     def test_get_latest_cmo_urls_success(self, mock_get):
         mock_resp = mock.Mock()
-        mock_resp.text = (
-            '<a href="https://thedocs.worldbank.org/en/doc/'
-            '18675f1d1639c7a34d463f59263ba0a2-0050012025/related/'
-            'CMO-Historical-Data-Monthly.xlsx">Old Monthly</a>'
-            '<a href="https://thedocs.worldbank.org/en/doc/'
-            '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
-            'CMO-Historical-Data-Monthly.xlsx">Monthly</a>'
-            '<a href="https://thedocs.worldbank.org/en/doc/'
-            '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
-            'CMO-Historical-Data-Annual.xlsx">Annual</a>'
-        )
+        mock_resp.text = ('<a href="https://thedocs.worldbank.org/en/doc/'
+                          '18675f1d1639c7a34d463f59263ba0a2-0050012025/related/'
+                          'CMO-Historical-Data-Monthly.xlsx">Old Monthly</a>'
+                          '<a href="https://thedocs.worldbank.org/en/doc/'
+                          '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
+                          'CMO-Historical-Data-Monthly.xlsx">Monthly</a>'
+                          '<a href="https://thedocs.worldbank.org/en/doc/'
+                          '74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/'
+                          'CMO-Historical-Data-Annual.xlsx">Annual</a>')
         mock_resp.raise_for_status.return_value = None
         mock_get.return_value = mock_resp
 
