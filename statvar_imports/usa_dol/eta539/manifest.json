@@ -8,7 +8,7 @@
             "provenance_url": "https://oui.doleta.gov/unemploy/",
             "provenance_description": "The Department of Labor publishes raw data collected from the Employment & Training Administration (ETA)'s 539 reports. Please see https://datacommons.org/disclaimers for disclaimers about this data.",
             "scripts": [
-                "download.py",
+                "../../../util/download_util_script.py --download_url=https://oui.doleta.gov/unemploy/csv/ar539.csv --output_folder=input_files",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/ar539.csv --pv_map=eta539_pvmap.csv,eta539_places_pvmap.csv --config_file=eta539_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/eta539 --output_counters=counters/eta539_counters.csv",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/ar539.csv --pv_map=eta539_pvmap.csv,eta539_usa_pvmap.csv --config_file=eta539_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/eta539_usa --output_counters=counters/eta539_usa_counters.csv"
             ],

@@ -32,8 +32,6 @@ No custom preprocessing script is used; all transformations are handled by `stat
 | File | Description |
 | --- | --- |
 | `manifest.json` | Import specification (`USDOL_ETA539`) for automated Cloud Batch runs |
-| `download.py` | Downloads `ar539.csv` atomically with retries, HTTP/HTML checks, and header/row validation |
-| `download_test.py` | Unit tests for `download.py` |
 | `eta539_pvmap.csv` | Main PV mappings (`DEFAULT_PV`, `rptdate`, columns `c3`–`c12`, `c17`, and `c19`) |
 | `eta539_places_pvmap.csv` | Column-scoped (`st:*`) US state/territory mappings (with 3-entity `DC` override) |
 | `eta539_usa_pvmap.csv` | National override (`DEFAULT_PV` for `country/USA` + `dcAggregate/BLSSeasonallyUnadjusted`, and `#ignore` on `c19`) |
@@ -48,7 +46,7 @@ From `statvar_imports/usa_dol/eta539/` (with repository `.env` active):
 
 ```bash
 # 1. Download raw CSV
-python3 download.py
+python3 ../../../util/download_util_script.py --download_url=https://oui.doleta.gov/unemploy/csv/ar539.csv --output_folder=input_files
 
 # 2. Generate state/territory observations
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
@@ -75,6 +73,5 @@ From the repository root:
 
 ```bash
 python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/usa_dol/eta539
-./run_tests.sh -p statvar_imports/usa_dol/eta539
 ./run_tests.sh -l
 ```
