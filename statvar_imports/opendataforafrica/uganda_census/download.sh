@@ -16,11 +16,18 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-mkdir -p "${SCRIPT_DIR}/input_files"
-rm -rf "${SCRIPT_DIR}/output"
-mkdir -p "${SCRIPT_DIR}/output"
+rm -rf "${SCRIPT_DIR}/input_files" "${SCRIPT_DIR}/output"
+mkdir -p "${SCRIPT_DIR}/input_files" "${SCRIPT_DIR}/output" "${SCRIPT_DIR}/counters"
 
-# Stage provisional place node for Conflict Areas to output/
-cp "${SCRIPT_DIR}/qiubrhc_places.mcf" "${SCRIPT_DIR}/output/qiubrhc_places.mcf"
+# Stage provisional place node definitions for entities absent from KG.
+cp "${SCRIPT_DIR}/nphc_2024_places.mcf" "${SCRIPT_DIR}/output/nphc_2024_places.mcf"
 
-gcloud storage cp --verbosity=error --recursive "gs://unresolved_mcf/opendataforafrica/uganda_census/input_files/*" "${SCRIPT_DIR}/input_files/"
+PYTHON_BIN="python3"
+if [[ -x "${SCRIPT_DIR}/../../../.env/bin/python3" ]]; then
+    PYTHON_BIN="${SCRIPT_DIR}/../../../.env/bin/python3"
+fi
+
+# Download and normalize UBOS NPHC 2024 census data directly from ubos.org.
+"${PYTHON_BIN}" "${SCRIPT_DIR}/download_ubos_nphc.py" \
+    --raw_dir="${SCRIPT_DIR}/input_files/raw" \
+    --output_csv="${SCRIPT_DIR}/input_files/ubos_nphc_2024.csv"

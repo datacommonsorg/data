@@ -3,38 +3,44 @@
     "rules": [
         {
             "rule_id": "check_statvar_count_non_empty",
-            "description": "Verify each input table generates at least one active StatVar.",
+            "description": "Verify UBOS NPHC 2024 generates the expected census StatVars.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT COUNT(*) AS total_svs FROM stats",
-                "condition": "total_svs > 0"
+                "query": "SELECT COUNT(DISTINCT StatVar) AS total_svs FROM stats",
+                "condition": "total_svs >= 25"
             }
         },
         {
-            "rule_id": "check_2016_statvars_freshness",
-            "description": "Verify all 2016 demographic, education, and immunization StatVars have MaxDate >= 2016.",
+            "rule_id": "check_max_date_consistent",
+            "description": "Verify all generated NPHC 2024 StatVars have uniform MaxDate = 2024.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_nphc_2024_freshness",
+            "description": "Verify all StatVars include the 2024 UBOS NPHC census release.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar NOT IN ('GrowthRate_Count_Person', 'Count_Student_EnrolledInSchool_PrimaryEducation', 'Count_Student_EnrolledInSchool_SecondaryEducation', 'Count_Person_Female', 'Count_Person_Male', 'Count_Person_ResidesInGroupQuarters', 'Count_Person_ResidesInHousehold', 'Count_HealthEstablishment_Hospital', 'Count_HealthEstablishment_PartialHospitalizationProgram', 'Count_HealthEstablishment_HealthCenter', 'Count_HealthEstablishment_PrivatelyOwnedNotForProfitEstablishment', 'Count_Person_VaccineAdministered_OralPolioVaccine3_AsAFractionOf_Count_Person', 'Count_BirthEvent_HealthFacility', 'Count_HealthEstablishment', 'Count_HealthEstablishment_GovernmentOwnedEstablishment_HealthFacility', 'Count_HealthEstablishment_NonGovernmentalOrganizationEstablishment', 'Count_HealthEstablishment_PrivatelyOwnedEstablishment_HealthFacility') AND NOT (StatVar IN ('Count_Person', 'Count_Person_Rural', 'Count_Person_Urban') AND CAST(MinDate AS VARCHAR) IN ('1980', '2014'))",
-                "condition": "CAST(MaxDate AS VARCHAR) >= '2016'"
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "TRY_CAST(MaxDate AS INTEGER) >= 2024"
             }
         },
         {
-            "rule_id": "check_2014_2015_statvars_freshness",
-            "description": "Verify 2014 district census StatVars and 2015 school enrollment StatVars have MaxDate >= 2014.",
+            "rule_id": "check_district_place_coverage",
+            "description": "Verify core population and household StatVars cover Uganda, its 4 regions, and all 146 NPHC 2024 districts/cities plus Apaa.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar IN ('Count_Student_EnrolledInSchool_PrimaryEducation', 'Count_Student_EnrolledInSchool_SecondaryEducation', 'Count_Person_Female', 'Count_Person_Male', 'Count_Person_ResidesInGroupQuarters', 'Count_Person_ResidesInHousehold', 'Count_Person', 'Count_Person_Rural', 'Count_Person_Urban')",
-                "condition": "CAST(MaxDate AS VARCHAR) >= '2014'"
+                "query": "SELECT StatVar, NumPlaces FROM stats WHERE StatVar IN ('Count_Person', 'Count_Person_Male', 'Count_Person_Female', 'Count_Person_ResidesInHousehold', 'Count_Person_ResidesInGroupQuarters', 'Count_Household', 'Count_Person_0To4Years', 'Count_Person_18OrMoreYears', 'Count_Person_65OrMoreYears')",
+                "condition": "(StatVar IN ('Count_Person', 'Count_Person_Male', 'Count_Person_Female') AND NumPlaces >= 152) OR (StatVar NOT IN ('Count_Person', 'Count_Person_Male', 'Count_Person_Female') AND NumPlaces >= 148)"
             }
         },
         {
-            "rule_id": "check_historical_statvars_freshness",
-            "description": "Verify historical census growth rate (2002) and discontinued health facility series (2006-2013) meet their expected end-year boundaries.",
+            "rule_id": "check_national_population_2024",
+            "description": "Verify NPHC 2024 total national population is >= 45,000,000 and all values are non-negative.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar IN ('GrowthRate_Count_Person', 'Count_HealthEstablishment_Hospital', 'Count_HealthEstablishment_PartialHospitalizationProgram', 'Count_HealthEstablishment_HealthCenter', 'Count_HealthEstablishment_PrivatelyOwnedNotForProfitEstablishment', 'Count_Person_VaccineAdministered_OralPolioVaccine3_AsAFractionOf_Count_Person', 'Count_BirthEvent_HealthFacility', 'Count_HealthEstablishment', 'Count_HealthEstablishment_GovernmentOwnedEstablishment_HealthFacility', 'Count_HealthEstablishment_NonGovernmentalOrganizationEstablishment', 'Count_HealthEstablishment_PrivatelyOwnedEstablishment_HealthFacility')",
-                "condition": "CAST(MaxDate AS VARCHAR) >= '2002'"
+                "query": "SELECT MAX(MaxValue) AS max_pop, MIN(MinValue) AS min_val FROM stats WHERE StatVar = 'Count_Person'",
+                "condition": "max_pop >= 45000000 AND min_val > 0"
             }
         }
     ]
