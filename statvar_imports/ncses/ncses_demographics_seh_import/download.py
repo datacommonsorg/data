@@ -40,7 +40,9 @@ def _find_demographics_table_member(zip_ref: zipfile.ZipFile):
     """
     xlsx_members = sorted(
         (m for m in zip_ref.infolist()
-         if not m.is_dir() and m.filename.lower().endswith('.xlsx')),
+         if not m.is_dir() and m.filename.lower().endswith('.xlsx') and
+         not os.path.basename(m.filename).startswith('._') and
+         '__MACOSX' not in m.filename),
         key=lambda m: os.path.basename(m.filename).lower(),
     )
     for member in xlsx_members:
@@ -54,8 +56,10 @@ def _find_demographics_table_member(zip_ref: zipfile.ZipFile):
                 if idx >= 4:
                     break
                 for cell in row[:2]:
-                    if cell and TARGET_TABLE_TITLE in str(cell).lower():
-                        return member
+                    if cell:
+                        normalized_cell = ' '.join(str(cell).split()).lower()
+                        if TARGET_TABLE_TITLE in normalized_cell:
+                            return member
         except Exception as e:
             logging.warning(
                 f"Failed to inspect '{member.filename}' in archive: {e}")

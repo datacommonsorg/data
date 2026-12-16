@@ -15,17 +15,12 @@
 
 import io
 import os
-import sys
 import unittest
 import zipfile
 
 import openpyxl
 
-_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPT_DIR)
-
-import download
+from statvar_imports.ncses.ncses_demographics_seh_import import download
 
 
 def _make_xlsx_bytes(rows):
@@ -35,7 +30,6 @@ def _make_xlsx_bytes(rows):
         ws.append(row)
     buf = io.BytesIO()
     wb.save(buf)
-    wb.close()
     return buf.getvalue()
 
 
@@ -139,6 +133,51 @@ class DownloadTest(unittest.TestCase):
             member = download._find_demographics_table_member(zf)
         self.assertIsNotNone(member)
         self.assertEqual(member.filename, 'nsf26307-tab002-005.xlsx')
+
+    def test_find_demographics_table_member_normalizes_whitespace(self):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'nsf27303-tab002-005.xlsx',
+                _make_xlsx_bytes([
+                    ['Table 2-5'],
+                    [
+                        'Demographic characteristics of graduate students,\n'
+                        'postdoctoral appointees,  and   doctorate-holding\n'
+                        'nonfaculty researchers in science, engineering, and\t'
+                        'health: 2025'
+                    ],
+                ]),
+            )
+        zip_buf.seek(0)
+        with zipfile.ZipFile(zip_buf, 'r') as zf:
+            member = download._find_demographics_table_member(zf)
+        self.assertIsNotNone(member)
+        self.assertEqual(member.filename, 'nsf27303-tab002-005.xlsx')
+
+    def test_find_demographics_table_member_skips_macos_metadata(self):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr('__MACOSX/._nsf26307-tab002-005.xlsx', b'not-a-zip')
+            zf.writestr('nested/._nsf26307-tab002-001.xlsx', b'not-a-zip')
+            zf.writestr(
+                'nested/nsf26307-tab002-005.xlsx',
+                _make_xlsx_bytes([
+                    ['Table 2-5'],
+                    [
+                        'Demographic characteristics of graduate students, '
+                        'postdoctoral appointees, and doctorate-holding '
+                        'nonfaculty researchers in science, engineering, and '
+                        'health: 2024'
+                    ],
+                ]),
+            )
+        zip_buf.seek(0)
+        with zipfile.ZipFile(zip_buf, 'r') as zf:
+            with self.assertNoLogs(level='WARNING'):
+                member = download._find_demographics_table_member(zf)
+        self.assertIsNotNone(member)
+        self.assertEqual(member.filename, 'nested/nsf26307-tab002-005.xlsx')
 
     def test_find_demographics_table_member_missing(self):
         zip_buf = io.BytesIO()
