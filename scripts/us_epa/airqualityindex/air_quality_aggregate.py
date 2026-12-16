@@ -161,7 +161,7 @@ def download_url(_INPUT_FILE_PATH, start_year, end_year, CSV_URLS):
                 response.raise_for_status()
 
                 if not response.content:
-                    logging.fatal(
+                    raise RuntimeError(
                         f"No data available for URL: {url}. Aborting download.")
                 input_file_name = f"{file_name}.zip"
                 logging.info(
