@@ -1,0 +1,4 @@
+"MinDate","NumPlaces","MeasurementMethods","ScalingFactors","StatVar","Units","observationPeriods"
+"1952","1","[]","[]","GrowthRate_Amount_EconomicActivity_GrossDomesticProduction","[]","[P1Y]"
+"1951","1","[]","[]","Amount_EconomicActivity_GrossDomesticProduction_Nominal","[TWD, USDollar]","[P1Y, P3M]"
+"1951","1","[]","[]","Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita","[TWD, USDollar]","[P1Y]"

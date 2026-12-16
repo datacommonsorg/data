@@ -1,0 +1,31 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_golden_summary_report",
+            "description": "Checks that every StatVar keeps its places, start date, units, measurement methods and observation periods.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        },
+        {
+            "rule_id": "check_max_date_freshness_quarterly",
+            "description": "Checks that StatVars with quarterly data have data no older than 9 months. DGBAS publishes each quarter within about two months.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE NOT (StatVar LIKE '%_PerCapita' OR StatVar LIKE 'GrowthRate_%')",
+                "condition": "MaxDate >= strftime(current_date - INTERVAL 9 MONTH, '%Y-%m')"
+            }
+        },
+        {
+            "rule_id": "check_max_date_freshness_annual",
+            "description": "Checks that annual-only StatVars (per capita and growth rate) have data for one of the last two years. DGBAS publishes a year's values early in the next year.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar LIKE '%_PerCapita' OR StatVar LIKE 'GrowthRate_%'",
+                "condition": "CAST(substr(MaxDate, 1, 4) AS INTEGER) >= year(current_date) - 2"
+            }
+        }
+    ]
+}
