@@ -1,5 +1,8 @@
 key,value
-,
-,
 header_rows,1
+mapped_columns,5
 word_delimiter,""""""
+output_columns,"observationDate,observationAbout,value,variableMeasured"
+# Places (NYC boroughs and school DBNs) are resolved strictly from PV maps and place_resolver.csv without external Maps API lookups.
+place_resolver_local_only,True
+log_every_n,1000

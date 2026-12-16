@@ -5,6 +5,12 @@
         "https://data.cityofnewyork.us/api/views/74kb-55u9/files/ca3b8584-9b64-472c-ace4-683e795c12e2?download=true&filename=2013-2023%20Math%20Test%20Results%20(Excel%20files).zip",
         "https://data.cityofnewyork.us/api/views/e5c5-ieuv/files/93fd3270-8d2e-47ac-878d-04d96e411168?download=true&filename=2006-2012%20Math%20Test%20Results.zip"
     ],
+    "infohub_xlsx_urls": [
+        "https://infohub.nyced.org/docs/default-source/default-document-library/borough-ela-results-public.xlsx",
+        "https://infohub.nyced.org/docs/default-source/default-document-library/school-ela-results-public.xlsx",
+        "https://infohub.nyced.org/docs/default-source/default-document-library/borough-math-results-public.xlsx",
+        "https://infohub.nyced.org/docs/default-source/default-document-library/school-math-results-public.xlsx"
+    ],
     "xlsx_urls": [
         "https://data.cityofnewyork.us/api/views/9uqq-k6t8/files/59239f21-04fe-4527-b5f1-818e7d4e1b3c?download=true&filename=DOE_ELA_Results_2006-2012_Data-Dictionary.xlsx",
         "https://data.cityofnewyork.us/api/views/iebs-5yhr/files/914835d0-1430-4616-a784-5cd3ab39d1ef?download=true&filename=DOE_ELA_Results_2013-2023_Data_Dictionary.xlsx",
@@ -15,6 +21,8 @@
         "Math_Test_Results_2006-2012_-_Borough_-_Ethnicity.csv",
         "02_borough-math-results-2013-2023-(public).xlsx",
         "04_school-math-results-2013-2023-(public).xlsx",
+        "borough-math-results-public.xlsx",
+        "school-math-results-public.xlsx",
         "2006_-_2012_Math_Test_Results_-_Borough_-_ELL.csv",
         "2006_-_2012_Math_Test_Results_-_Borough_-_Gender.csv",
         "2006_-_2012_Math_Test_Results_-_Borough_-_SWD.csv",
@@ -25,7 +33,6 @@
         "2006-2012_Math_Test_Results_-_School_-_Ethnicity.csv"
     ],
     "english_files_to_keep" : [
-        "2006-2012_English_Language_Arts__ELA__Test_Results_-_Borough_-_All_Students.csv",
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_Borough_-_ELL.csv",
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_Borough_-_Ethnicity.csv",
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_Borough_-_Gender.csv",
@@ -35,7 +42,8 @@
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_School_-_Ethnicity.csv",
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_School_-_Gender.csv",
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_School_-_SWD.csv",
-        "2006-2012_English_Language_Arts__ELA__Test_Results-_School_-_All_Students.csv",
-        "school-ela-results-2013-2023-(public).xlsx"
+        "school-ela-results-2013-2023-(public).xlsx",
+        "borough-ela-results-public.xlsx",
+        "school-ela-results-public.xlsx"
     ]
 }

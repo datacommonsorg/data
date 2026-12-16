@@ -1,0 +1,250 @@
+# Expected StatisticalVariable definitions for NewYork_Education (English).
+
+Node: dcid:Count_Student_AcademicAssessmentEvent_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:AcademicAssessmentEvent
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AcademicAssessmentEvent_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:AcademicAssessmentEvent
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel1_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel1
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel1_AnyDisability_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel1
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel1_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel1
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel1_Female_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel1
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel2_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel2
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel2_AnyDisability_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel2
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel2_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel2
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel2_Female_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel2
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_AnyDisability_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_Female_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3_AnyDisability_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel3
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel3_Female_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel3
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel4_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel4
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel4_AnyDisability_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel4
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel4_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel4
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Count_Student_AssessmentLevel4_Female_SchoolGrade3_EnglishLanguageArts_AsAFractionOf_Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Female_SchoolGrade3_EnglishLanguageArts
+assessmentScoreLevel: dcid:AssessmentLevel4
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Mean_Score_Student_AnyDisability_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:score
+statType: dcid:meanValue
+disabilityStatus: dcid:AnyDisability
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
+Node: dcid:Mean_Score_Student_Female_SchoolGrade3_EnglishLanguageArts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:score
+statType: dcid:meanValue
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:EnglishLanguageArts
+
