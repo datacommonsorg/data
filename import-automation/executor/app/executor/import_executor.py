@@ -1176,9 +1176,9 @@ def _create_venv(requirements_path: Iterable[str], venv_dir: str,
     with tempfile.NamedTemporaryFile(mode='w', suffix='.sh') as script:
         script.write(
             'if python3 -c "import ensurepip" 2>/dev/null; then\n'
-            f'  python3 -m venv --system-site-packages {venv_dir}\n'
+            f'  python3 -m venv --system-site-packages "{venv_dir}"\n'
             'else\n'
-            f'  python3 -m venv --system-site-packages --without-pip {venv_dir}\n'
+            f'  python3 -m venv --system-site-packages --without-pip "{venv_dir}"\n'
             'fi\n')
         script.write(f'. {venv_dir}/bin/activate\n')
         for path in requirements_path:
