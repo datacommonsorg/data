@@ -56,11 +56,23 @@ Usage:
 
 import ast
 import collections.abc
+import os
 import pprint
+import sys
 from typing import Union
 
 from absl import logging
+
+_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(_MODULE_DIR)
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
+if _MODULE_DIR not in sys.path:
+    sys.path.append(_MODULE_DIR)
+
 import file_util
+
+from util import redaction_util
 
 
 class ConfigMap:
@@ -88,7 +100,7 @@ class ConfigMap:
             self.load_config_file(filename)
         # Add additional configs from dictionary string.
         self.load_config_string(config_string)
-        logging.debug(f'Loaded ConfigMap: {self.get_configs()}')
+        logging.debug(f'Loaded ConfigMap: {self.get_redacted_configs()}')
 
     def load_config_file(self, filename: str) -> dict:
         """Load configs from a file overwriting any existing parameter with a new value.
@@ -216,6 +228,19 @@ class ConfigMap:
     """
         return self._config_dict
 
+    def get_redacted_configs(self) -> dict:
+        """Return a redacted copy of the config dictionary.
+
+    Never mutates the underlying configuration dictionary.
+    """
+        return redaction_util.redact_dict(self._config_dict)
+
+    def __str__(self) -> str:
+        return str(self.get_redacted_configs())
+
+    def __repr__(self) -> str:
+        return f'{self.__class__.__name__}({self.get_redacted_configs()!r})'
+
     def set_config(self, parameter: str, value):
         """Set the value for a parameter overwriting one if it already exists
 
@@ -225,18 +250,25 @@ class ConfigMap:
     """
         self._config_dict[parameter] = value
 
-    def get_config_str(self) -> str:
-        """Returns the config dictionary as a pretty string."""
-        return pprint.pformat(self._config_dict, indent=4)
+    def get_config_str(self, redact_secrets: bool = True) -> str:
+        """Returns the config dictionary as a pretty string.
 
-    def write_config(self, filename: str):
+    Args:
+      redact_secrets: whether to redact sensitive values before formatting.
+    """
+        configs = (self.get_redacted_configs()
+                   if redact_secrets else self._config_dict)
+        return pprint.pformat(configs, indent=4)
+
+    def write_config(self, filename: str, redact_secrets: bool = True):
         """Write the config dictionary into a file.
 
     Args:
       filename: name of the file to write.
+      redact_secrets: whether to redact sensitive values before writing.
     """
         with open(filename, 'w') as file:
-            file.write(self.get_config_str())
+            file.write(self.get_config_str(redact_secrets=redact_secrets))
 
 
 def get_config_map_from_file(filename: str) -> ConfigMap:
@@ -299,7 +331,8 @@ def read_py_dict_from_file(filename: str) -> dict:
     exceptions on parsing errors string dict from literal_eval()
   """
     param_dict = file_util.file_load_py_dict(filename)
-    logging.debug(f'Loaded {filename} into dict {param_dict}')
+    logging.debug(
+        f'Loaded {filename} into dict {redaction_util.redact_dict(param_dict)}')
     return param_dict
 
 
