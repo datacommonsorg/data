@@ -1,0 +1,338 @@
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_15To24Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 15 - 24 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15To24
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_1To4Years_ExternalCauses
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 4 Years, V01-Y89 (External Causes of Morbidity And Mortality)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years1To4
+causeOfDeath: dcid:ICD10/V01-Y89
+
+Node: dcid:Count_Death_25To34Years_ExternalCauses_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 25 - 34 Years, V01-Y89 (External Causes of Morbidity And Mortality), Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years25To34
+causeOfDeath: dcid:ICD10/V01-Y89
+gender: dcid:Male
+
+Node: dcid:Count_Death_25To34Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 25 - 34 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years25To34
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_35To44Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 35 - 44 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years35To44
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_45To54Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 45 - 54 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years45To54
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_55To64Years_AbnormalNotClassfied_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 55 - 64 Years, R00-R99 (Symptoms, Signs And Abnormal Clinical And Laboratory Findings, Not Elsewhere Classified), Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To64
+causeOfDeath: dcid:ICD10/R00-R99
+gender: dcid:Male
+
+Node: dcid:Count_Death_55To64Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 55 - 64 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To64
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_55To64Years_SpecialCases_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 55 - 64 Years, U00-U99 (Codes for Special Purposes), Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To64
+causeOfDeath: dcid:ICD10/U00-U99
+gender: dcid:Male
+
+Node: dcid:Count_Death_5To14Years_ExternalCauses
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 5 - 14 Years, V01-Y89 (External Causes of Morbidity And Mortality)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years5To14
+causeOfDeath: dcid:ICD10/V01-Y89
+
+Node: dcid:Count_Death_65To74Years_DiseasesOfTheCirculatorySystem_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, I00-I99 (Diseases of The Circulatory System), Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+causeOfDeath: dcid:ICD10/I00-I99
+gender: dcid:Male
+
+Node: dcid:Count_Death_65To74Years_DiseasesOfTheRespiratorySystem_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, J00-J98 (Diseases of The Respiratory System), Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+causeOfDeath: dcid:ICD10/J00-J98
+gender: dcid:Female
+
+Node: dcid:Count_Death_65To74Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_75To84Years_DiseasesOfTheNervousSystem_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 75 - 84 Years, G00-G98 (Diseases of The Nervous System), Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years75To84
+causeOfDeath: dcid:ICD10/G00-G98
+gender: dcid:Female
+
+Node: dcid:Count_Death_75To84Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 75 - 84 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years75To84
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_85Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Years 85, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years85
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_85Years_Neoplasms_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Years 85, C00-D48 (Neoplasms), Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years85
+causeOfDeath: dcid:ICD10/C00-D48
+gender: dcid:Female
+
+Node: dcid:Count_Death_85Years_Neoplasms_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Years 85, C00-D48 (Neoplasms), Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years85
+causeOfDeath: dcid:ICD10/C00-D48
+gender: dcid:Male
+
+Node: dcid:Count_Death_AbnormalNotClassfied
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: R00-R99 (Symptoms, Signs And Abnormal Clinical And Laboratory Findings, Not Elsewhere Classified)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/R00-R99
+
+Node: dcid:Count_Death_AgeNotStated_AbnormalNotClassfied
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Age Not Stated, R00-R99 (Symptoms, Signs And Abnormal Clinical And Laboratory Findings, Not Elsewhere Classified)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:USC_AgeNotStated
+causeOfDeath: dcid:ICD10/R00-R99
+
+Node: dcid:Count_Death_CertainConditionsOriginatingInThePerinatalPeriod
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: P00-P96 (Certain Conditions Originating in The Perinatal Period)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/P00-P96
+
+Node: dcid:Count_Death_CertainInfectiousParasiticDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: A00-B99 (Certain Infectious And Parasitic Diseases)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/A00-B99
+
+Node: dcid:Count_Death_CongenitalMalformationsDeformationsChromosomalAbnormalities
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Q00-Q99 (Congenital Malformations, Deformations And Chromosomal Abnormalities)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/Q00-Q99
+
+Node: dcid:Count_Death_DiseasesOfBloodAndBloodFormingOrgansAndImmuneDisorders
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: D50-D89 (Diseases of The Blood And Blood-forming Organs And Certain Disorders Involving The Immune Mechanism)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/D50-D89
+
+Node: dcid:Count_Death_DiseasesOfTheCirculatorySystem
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Diseases of the Circulatory System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/I00-I99
+
+Node: dcid:Count_Death_DiseasesOfTheDigestiveSystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: K00-K92 (Diseases of The Digestive System)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/K00-K92
+
+Node: dcid:Count_Death_DiseasesOfTheGenitourinarySystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: N00-N98 (Diseases of The Genitourinary System)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/N00-N98
+
+Node: dcid:Count_Death_DiseasesOfTheMusculoskeletalSystemConnectiveTissue
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: M00-M99 (Diseases of The Musculoskeletal System And Connective Tissue)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/M00-M99
+
+Node: dcid:Count_Death_DiseasesOfTheNervousSystem
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Diseases of the Nervous System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/G00-G98
+
+Node: dcid:Count_Death_DiseasesOfTheRespiratorySystem
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Diseases of the Respiratory System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/J00-J98
+
+Node: dcid:Count_Death_DiseasesOfTheSkinSubcutaneousTissue
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: L00-L98 (Diseases of The Skin And Subcutaneous Tissue)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/L00-L98
+
+Node: dcid:Count_Death_EndocrineNutritionalMetabolicDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: E00-E88 (Endocrine, Nutritional And Metabolic Diseases)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/E00-E88
+
+Node: dcid:Count_Death_ExternalCauses
+typeOf: dcid:StatisticalVariable
+name: "Deaths From External Causes"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/V01-Y89
+
+Node: dcid:Count_Death_MentalBehaviouralDisorders
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: F01-F99 (Mental And Behavioural Disorders)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/F01-F99
+
+Node: dcid:Count_Death_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Neoplasms (Tumors or Abnormal Growths)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Death_PregnancyChildbirthThePuerperium
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: O00-O99 (Pregnancy, Childbirth And The Puerperium)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/O00-O99
+
+Node: dcid:Count_Death_SpecialCases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: U00-U99 (Codes for Special Purposes)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/U00-U99
+
+Node: dcid:Count_Death_Upto1Years_ExternalCauses
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 Years or Less, V01-Y89 (External Causes of Morbidity And Mortality)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:YearsUpto1
+causeOfDeath: dcid:ICD10/V01-Y89
