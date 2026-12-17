@@ -15,21 +15,9 @@
 
 import dataclasses
 import os
-import sys
 from typing import List
 
 from google.cloud import logging
-
-_REPO_DIR = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__)))))
-if _REPO_DIR not in sys.path:
-    sys.path.append(_REPO_DIR)
-_UTIL_DIR = os.path.join(_REPO_DIR, 'util')
-if _UTIL_DIR not in sys.path:
-    sys.path.append(_UTIL_DIR)
-
-import log_util
 
 
 def _production():
@@ -152,7 +140,6 @@ def _setup_logging():
     client = logging.Client(project=ExecutorConfig.gcp_project_id)
     client.get_default_handler()
     client.setup_logging()
-    log_util.install_redacting_filter()
 
 
 if _production():

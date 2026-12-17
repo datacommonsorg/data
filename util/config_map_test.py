@@ -150,49 +150,14 @@ class TestConfigMap(unittest.TestCase):
         snapshot = copy.deepcopy(config_dict)
         cfg = ConfigMap(config_dict)
 
-        pretty = cfg.get_config_str()
-
         self.assertEqual(cfg.get_redacted_configs(), expected_redacted)
         self.assertEqual(str(cfg), str(expected_redacted))
         self.assertEqual(repr(cfg), f'ConfigMap({expected_redacted!r})')
-        self.assertIn(redaction.REDACTED, pretty)
-        self.assertIn('agg_col', pretty)
-        self.assertNotIn('test-dc-key', pretty)
-        self.assertNotIn('test-maps-key', pretty)
-        self.assertNotIn('test-google-key', pretty)
-        self.assertNotIn('test-search-key', pretty)
-        self.assertNotIn('test-nested-key', pretty)
 
         # Functional access remains unredacted and unmutated.
         self.assertEqual(cfg.get('dc_api_key'), 'test-dc-key')
         self.assertEqual(cfg.get_configs()['dc_api_key'], 'test-dc-key')
         self.assertEqual(cfg.get_configs(), snapshot)
-
-    def test_get_config_str_and_write_config_respect_redact_secrets_flag(self):
-        cfg = ConfigMap({
-            'dc_api_key': 'test-dc-key',
-            'aggregate_key': 'agg_col',
-        })
-
-        self.assertNotIn('test-dc-key', cfg.get_config_str())
-        self.assertIn('test-dc-key', cfg.get_config_str(redact_secrets=False))
-
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            redacted_path = os.path.join(tmp_dir, 'redacted.py')
-            raw_path = os.path.join(tmp_dir, 'raw.py')
-
-            cfg.write_config(redacted_path)
-            cfg.write_config(raw_path, redact_secrets=False)
-
-            with open(redacted_path) as f:
-                redacted_content = f.read()
-            with open(raw_path) as f:
-                raw_content = f.read()
-
-        self.assertIn(redaction.REDACTED, redacted_content)
-        self.assertIn('agg_col', redacted_content)
-        self.assertNotIn('test-dc-key', redacted_content)
-        self.assertIn('test-dc-key', raw_content)
 
     def test_init_debug_log_redacts_secrets(self):
         config_dict = {

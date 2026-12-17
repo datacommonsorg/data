@@ -258,25 +258,18 @@ class ConfigMap:
     """
         self._config_dict[parameter] = value
 
-    def get_config_str(self, redact_secrets: bool = True) -> str:
-        """Returns the config dictionary as a pretty string.
+    def get_config_str(self) -> str:
+        """Returns the config dictionary as a pretty string."""
+        return pprint.pformat(self._config_dict, indent=4)
 
-    Args:
-      redact_secrets: whether to redact sensitive values before formatting.
-    """
-        configs = (self.get_redacted_configs()
-                   if redact_secrets else self._config_dict)
-        return pprint.pformat(configs, indent=4)
-
-    def write_config(self, filename: str, redact_secrets: bool = True):
+    def write_config(self, filename: str):
         """Write the config dictionary into a file.
 
     Args:
       filename: name of the file to write.
-      redact_secrets: whether to redact sensitive values before writing.
     """
         with open(filename, 'w') as file:
-            file.write(self.get_config_str(redact_secrets=redact_secrets))
+            file.write(self.get_config_str())
 
 
 def get_config_map_from_file(filename: str) -> ConfigMap:

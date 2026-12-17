@@ -115,12 +115,6 @@ def _redact_headers(headers: Any) -> Any:
     return redaction.redact_dict(headers)
 
 
-def _value_was_redacted(original: Any, redacted: Any) -> bool:
-    if isinstance(original, Mapping) and isinstance(redacted, Mapping):
-        return dict(original) != dict(redacted)
-    return original != redacted
-
-
 def request_url(url: str,
                 params: dict | None = None,
                 method: str = 'GET',
@@ -178,12 +172,7 @@ def request_url(url: str,
     if not retries or retries <= 0:
         retries = 1
     # Setup scoped request cache (preferring DC_HTTP_CACHE_DIR if set).
-    # Skip caching when the request contains credentials so secrets are never
-    # persisted to disk in http_cache.sqlite.
-    has_secrets = (safe_url != url or
-                   _value_was_redacted(headers, safe_headers) or
-                   _value_was_redacted(params, safe_params))
-    if use_cache and not has_secrets:
+    if use_cache:
         if requests_cache.is_installed():
             cache_context = contextlib.nullcontext()
         else:
@@ -198,11 +187,7 @@ def request_url(url: str,
         logging.debug(f'Using requests_cache for URL {safe_url}')
     else:
         cache_context = requests_cache.disabled()
-        if use_cache and has_secrets:
-            logging.debug(
-                f'Disabling requests_cache for URL with credentials {safe_url}')
-        else:
-            logging.debug(f'Disabling requests_cache for URL {safe_url}')
+        logging.debug(f'Disabling requests_cache for URL {safe_url}')
     with cache_context:
         for attempt in range(retries):
             try:
