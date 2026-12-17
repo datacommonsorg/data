@@ -476,6 +476,17 @@ def _extract_canonical_columns(raw: pd.DataFrame, data_start: int,
     return kept_indices, canonical_cols
 
 
+def _get_excel_engine(file_path: str) -> str:
+    """Returns the explicit pandas Excel engine for a workbook extension."""
+    ext = os.path.splitext(file_path)[1].lower()
+    if ext == '.xls':
+        return 'xlrd'
+    if ext == '.xlsx':
+        return 'openpyxl'
+    raise ValueError(
+        f'Unsupported Excel file extension {ext!r} for {file_path}')
+
+
 def read_publication_table(file_path: str, table_num: str) -> pd.DataFrame:
     """Dynamically reads an FBI Hate Crime publication Excel table.
 
@@ -494,7 +505,8 @@ def read_publication_table(file_path: str, table_num: str) -> pd.DataFrame:
     if table_num not in _TABLE_COLUMN_MAPS:
         raise ValueError(f'Unsupported table number: {table_num}')
 
-    raw = pd.read_excel(file_path, header=None)
+    engine = _get_excel_engine(file_path)
+    raw = pd.read_excel(file_path, header=None, engine=engine)
     data_start = _find_data_start(raw, table_num, file_path)
     data_end = _find_data_end(raw, data_start)
     if data_end <= data_start:
@@ -513,6 +525,7 @@ def read_publication_table(file_path: str, table_num: str) -> pd.DataFrame:
         skiprows=data_start,
         nrows=data_end - data_start,
         usecols=kept_indices,
+        engine=engine,
     )
     df.columns = canonical_cols
     return df

@@ -493,6 +493,22 @@ class TableParserDynamicSchemaTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 table_parser.read_publication_table(bad_path, '1')
 
+    def test_get_excel_engine_selects_xlrd_openpyxl_or_raises(self):
+        self.assertEqual(table_parser._get_excel_engine('Table_1_2020.xls'),
+                         'xlrd')
+        self.assertEqual(table_parser._get_excel_engine('Table_1_2020.XLS'),
+                         'xlrd')
+        self.assertEqual(
+            table_parser._get_excel_engine('Hate_Crime_Table_1_2025.xlsx'),
+            'openpyxl')
+        self.assertEqual(
+            table_parser._get_excel_engine('Hate_Crime_Table_1_2025.XLSX'),
+            'openpyxl')
+        with self.assertRaises(ValueError):
+            table_parser._get_excel_engine('Table_1_2025.csv')
+        with self.assertRaises(ValueError):
+            table_parser.read_publication_table('Table_1_2025.csv', '1')
+
 
 if __name__ == '__main__':
     unittest.main()
