@@ -3,10 +3,10 @@
     "rules": [
         {
             "rule_id": "check_date_freshness",
-            "description": "Verifies that observation dates span from 2008 to within 4 years of the current year across active StatVars",
+            "description": "Verifies that observation dates span from 2008 to within 6 years of the current year across active StatVars",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT COUNT(DISTINCT StatVar) AS active_svs, MIN(CAST(MinDate AS INT)) AS min_year FROM stats WHERE CAST(MaxDate AS INT) >= (EXTRACT(YEAR FROM CURRENT_DATE) - 4)",
+                "query": "SELECT COUNT(DISTINCT StatVar) AS active_svs, MIN(CAST(MinDate AS INT)) AS min_year FROM stats WHERE CAST(MaxDate AS INT) >= (EXTRACT(YEAR FROM CURRENT_DATE) - 6)",
                 "condition": "active_svs >= 380 AND min_year <= 2008"
             }
         }

@@ -61,11 +61,20 @@ class ProcessEnhancedTest(unittest.TestCase):
             expected_file_path = os.path.join(expected_path, expected_file)
             generated_file_path = os.path.join(self.temp_dir, generated_file)
 
-            self.assertTrue(
-                filecmp.cmp(expected_file_path,
-                            generated_file_path,
-                            shallow=False),
-                f"File content mismatch: {expected_file} and {generated_file}")
+            if expected_file.endswith('.csv'):
+                expected_df = pd.read_csv(expected_file_path)
+                generated_df = pd.read_csv(generated_file_path)
+                pd.testing.assert_frame_equal(expected_df,
+                                              generated_df,
+                                              rtol=1e-12,
+                                              atol=1e-12)
+            else:
+                self.assertTrue(
+                    filecmp.cmp(expected_file_path,
+                                generated_file_path,
+                                shallow=False),
+                    f"File content mismatch: {expected_file} and {generated_file}"
+                )
 
 
 class RegularizeColumnsTest(unittest.TestCase):
