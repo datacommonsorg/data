@@ -15,12 +15,15 @@
 
 import concurrent.futures
 import copy
+import importlib
 import io
 import logging
 import os
 import sys
 import threading
+import time
 import unittest
+from unittest import mock
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
@@ -609,11 +612,10 @@ class RedactTextAndRegistryTest(unittest.TestCase):
             'shared_secret',
             'shared_secret_extended',
             'sec+ret.key$123[0]',
-            'REDACTED',
         )
         text = ('short=1234567 exact8=12345678 '
                 'long=shared_secret_extended base=shared_secret '
-                'regex=sec+ret.key$123[0] lit=REDACTED')
+                'regex=sec+ret.key$123[0]')
 
         redacted = redaction_util.redact_text(text)
 
@@ -621,12 +623,99 @@ class RedactTextAndRegistryTest(unittest.TestCase):
             redacted,
             'short=1234567 exact8=[REDACTED] '
             'long=[REDACTED] base=[REDACTED] '
-            'regex=[REDACTED] lit=[REDACTED]',
+            'regex=[REDACTED]',
         )
 
         redaction_util.clear_registered_secrets()
         self.assertEqual(redaction_util.redact_text('exact8=12345678'),
                          'exact8=12345678')
+
+    def test_ignores_redacted_marker_substrings_for_idempotency(self):
+        redaction_util.register_secrets('REDACTED', '[REDACTED]')
+        sample = 'key=[REDACTED] status=REDACTED'
+
+        once = redaction_util.redact_text(sample)
+        twice = redaction_util.redact_text(
+            once,
+            extra_secrets=('REDACTED', '[REDACTED]'),
+        )
+
+        self.assertEqual(once, sample)
+        self.assertEqual(twice, sample)
+
+    def test_registers_url_encoded_form_of_registered_secret(self):
+        redaction_util.register_secrets('sec+ret/123')
+
+        redacted = redaction_util.redact_text(
+            'raw=sec+ret/123 encoded=sec%2Bret%2F123')
+
+        self.assertEqual(redacted, 'raw=[REDACTED] encoded=[REDACTED]')
+
+    def test_bare_string_and_bytes_extra_secrets_treated_as_single_values(self):
+        self.assertEqual(
+            redaction_util.redact_text(
+                'hello my-secret-value world',
+                extra_secrets='my-secret-value',
+            ),
+            'hello [REDACTED] world',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'hello my-bytes-secret world',
+                extra_secrets=b'my-bytes-secret',  # type: ignore[arg-type]
+            ),
+            'hello [REDACTED] world',
+        )
+
+    def test_register_secrets_from_mapping_recurses_and_handles_cycles(self):
+        cyclic: dict[str, object] = {
+            'dc_api_key': 'mapping-dc-secret-123',
+            'output_dir': 'not-a-secret-value',
+            'strip_api_keys': True,
+            'empty_api_key': '',
+            'short_api_key': 'short',
+            'stages': [{
+                'name': 'download',
+                'nasa_firms_api_key': 'mapping-firms-secret-456',
+            }],
+            'api_keys': ['mapping-list-secret-789'],
+        }
+        cyclic['self'] = cyclic
+
+        redaction_util.register_secrets_from_mapping(None)
+        redaction_util.register_secrets_from_mapping(cyclic)
+
+        self.assertEqual(
+            redaction_util.redact_text(
+                'a=mapping-dc-secret-123 b=mapping-firms-secret-456 '
+                'c=mapping-list-secret-789 d=not-a-secret-value e=short'),
+            'a=[REDACTED] b=[REDACTED] c=[REDACTED] '
+            'd=not-a-secret-value e=short',
+        )
+
+    def test_dual_import_shares_canonical_module_and_registry(self):
+        bare_module = importlib.import_module('redaction_util')
+
+        self.assertIs(bare_module, redaction_util)
+        self.assertIs(sys.modules['redaction_util'],
+                      sys.modules['util.redaction_util'])
+
+    def test_redact_text_avoids_quadratic_backtracking_on_large_inputs(self):
+        plain_payload = 'a' * 50_000
+        url_payload = 'https://' + 'a' * 50_000
+
+        start_plain = time.perf_counter()
+        redacted_plain = redaction_util.redact_text(plain_payload)
+        elapsed_plain = time.perf_counter() - start_plain
+
+        start_url = time.perf_counter()
+        redacted_url = redaction_util.redact_text(url_payload)
+        elapsed_url = time.perf_counter() - start_url
+
+        self.assertEqual(redacted_plain, plain_payload)
+        self.assertEqual(redacted_url, url_payload)
+        self.assertLess(elapsed_plain, 0.2)
+        self.assertLess(elapsed_url, 0.2)
 
     def test_extra_secrets_scrubbed_longest_first_without_persisting(self):
         text = 'a=tok_abc_full b=tok_abc'
@@ -882,6 +971,221 @@ class SecretRedactingFilterTest(unittest.TestCase):
         self.assertNotIn('secret-exc-3333', output)
         self.assertNotIn('secret-trace-4444', output)
         self.assertNotIn('secret-stack-5555', output)
+
+    def test_formats_percent_urls_before_redacting_without_type_or_padding_errors(
+            self):
+        self.logger.info('GET https://api.example.com/v1?key=%s',
+                         'my-query-secret')
+        self.logger.info('GET https://%s:%s@api.example.com/v1', 'alice',
+                         'superpass')
+        self.logger.info('GET https://api.example.com/v1/key/%s/items',
+                         'my-path-secret')
+        self.logger.info(
+            'GET https://api.example.com/v1?api_key=real-key&page=%d&rate=%.2f '
+            '(100%%)',
+            3,
+            1.25,
+        )
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            'INFO:GET https://api.example.com/v1?key=[REDACTED]\n'
+            'INFO:GET https://[REDACTED]@api.example.com/v1\n'
+            'INFO:GET https://api.example.com/v1/key/[REDACTED]/items\n'
+            'INFO:GET https://api.example.com/v1?api_key=[REDACTED]'
+            '&page=3&rate=1.25 (100%)\n',
+        )
+
+    def test_redacts_split_bearer_custom_objects_bytes_and_dict_percent_s_arg(
+            self):
+
+        class _SecretHolder:
+
+            def __str__(self) -> str:
+                return 'https://api.example.com/v1?key=custom-obj-secret'
+
+        cfg = {'dc_api_key': 'dict-arg-secret', 'count': 5}
+        snapshot = copy.deepcopy(cfg)
+
+        self.logger.info('Authorization: Bearer %s',
+                         'eyJhbGciOiJIUzI1NiJ9.payload1234')
+        self.logger.info(_SecretHolder())
+        self.logger.info('got %s', _SecretHolder())
+        self.logger.info('bytes %s',
+                         b'https://api.example.com/v1?key=bytes-secret')
+        self.logger.info('cfg=%s', cfg)
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            'INFO:Authorization: Bearer [REDACTED]\n'
+            'INFO:https://api.example.com/v1?key=[REDACTED]\n'
+            'INFO:got https://api.example.com/v1?key=[REDACTED]\n'
+            "INFO:bytes b'https://api.example.com/v1?key=[REDACTED]'\n"
+            "INFO:cfg={'dc_api_key': '[REDACTED]', 'count': 5}\n",
+        )
+        self.assertEqual(cfg, snapshot)
+
+    def test_broken_custom_object_str_fails_closed(self):
+
+        class _BrokenObject:
+
+            def __str__(self) -> str:
+                raise RuntimeError('secret-from-custom-str-8888')
+
+        self.logger.info(_BrokenObject())
+        self.logger.info('got %s', _BrokenObject())
+
+        output = self.stream.getvalue()
+        self.assertEqual(
+            output,
+            'INFO:[REDACTED: log redaction failed (RuntimeError)]\n'
+            'INFO:[REDACTED: log redaction failed (RuntimeError)]\n',
+        )
+        self.assertNotIn('secret-from-custom-str-8888', output)
+
+    def test_redacts_extra_and_cloud_logging_record_attributes(self):
+        captured_records: list[logging.LogRecord] = []
+
+        class _CaptureHandler(logging.Handler):
+
+            def emit(self, record: logging.LogRecord) -> None:
+                captured_records.append(record)
+
+        capture = _CaptureHandler()
+        capture.addFilter(self.filter)
+        self.logger.handlers = [capture]
+
+        json_fields = {
+            'dc_api_key': 'extra-json-secret',
+            'url': 'https://api.example.com/v1?key=extra-url-secret',
+            'count': 2,
+        }
+        labels = {'api_key': 'extra-label-secret', 'env': 'test'}
+        http_request = {
+            'requestUrl': 'https://api.example.com/v1?token=extra-http-secret',
+        }
+        http_request_str = (
+            '{"requestUrl": "https://api.example.com?key=str-secret"}')
+        json_snapshot = copy.deepcopy(json_fields)
+        labels_snapshot = copy.deepcopy(labels)
+        http_snapshot = copy.deepcopy(http_request)
+
+        self.logger.info(
+            'Structured event',
+            extra={
+                'json_fields': json_fields,
+                'labels': labels,
+                'http_request': http_request,
+                'dc_api_key': 'top-level-extra-secret',
+                '_http_request_str': http_request_str,
+            },
+        )
+
+        self.assertEqual(len(captured_records), 1)
+        rec = captured_records[0]
+        self.assertEqual(
+            rec.json_fields,
+            {
+                'dc_api_key': redaction_util.REDACTED,
+                'url': 'https://api.example.com/v1?key=[REDACTED]',
+                'count': 2,
+            },
+        )
+        self.assertEqual(
+            rec.labels,
+            {
+                'api_key': redaction_util.REDACTED,
+                'env': 'test',
+            },
+        )
+        self.assertEqual(
+            rec.http_request,
+            {
+                'requestUrl': 'https://api.example.com/v1?token=[REDACTED]',
+            },
+        )
+        self.assertEqual(rec.dc_api_key, redaction_util.REDACTED)
+        self.assertEqual(
+            rec._http_request_str,
+            '{"requestUrl": "https://api.example.com?key=[REDACTED]"}',
+        )
+        self.assertEqual(json_fields, json_snapshot)
+        self.assertEqual(labels, labels_snapshot)
+        self.assertEqual(http_request, http_snapshot)
+
+    def test_fail_closed_removes_extra_record_attributes(self):
+
+        class _BrokenObject:
+
+            def __str__(self) -> str:
+                raise RuntimeError('secret-in-broken-str')
+
+        record = logging.LogRecord(
+            name='test',
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=1,
+            msg=_BrokenObject(),
+            args=(),
+            exc_info=None,
+        )
+        record.json_fields = {'dc_api_key': 'secret-in-json-fields'}
+        record.labels = {'token': 'secret-in-labels'}
+        record.http_request = {
+            'requestUrl': 'https://api.example.com?key=secret-in-http',
+        }
+
+        self.logger.handle(record)
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            'ERROR:[REDACTED: log redaction failed (RuntimeError)]\n',
+        )
+        self.assertFalse(hasattr(record, 'json_fields'))
+        self.assertFalse(hasattr(record, 'labels'))
+        self.assertFalse(hasattr(record, 'http_request'))
+        self.assertTrue(getattr(record, '_dc_redacted', False))
+
+    def test_redacts_exc_info_tuple_with_none_type_and_exception_instance(self):
+        record = logging.LogRecord(
+            name='test',
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=1,
+            msg='Failed',
+            args=(),
+            exc_info=(
+                None,
+                ValueError('https://api.example.com/v1?key=tuple-secret'),
+                None,
+            ),
+        )
+
+        self.filter.filter(record)
+
+        self.assertIsNone(record.exc_info)
+        self.assertIn(
+            'ValueError: https://api.example.com/v1?key=[REDACTED]',
+            record.exc_text or '',
+        )
+        self.assertNotIn('tuple-secret', record.exc_text or '')
+
+    def test_filter_is_idempotent_across_logger_and_handler(self):
+        self.logger.addFilter(redaction_util.SecretRedactingFilter())
+        self.addCleanup(self.logger.filters.clear)
+
+        with mock.patch.object(
+                redaction_util,
+                'redact_text',
+                wraps=redaction_util.redact_text,
+        ) as mock_redact:
+            self.logger.info('GET https://api.example.com/v1?key=idem-secret')
+
+        self.assertEqual(mock_redact.call_count, 1)
+        self.assertEqual(
+            self.stream.getvalue(),
+            'INFO:GET https://api.example.com/v1?key=[REDACTED]\n',
+        )
 
 
 if __name__ == '__main__':

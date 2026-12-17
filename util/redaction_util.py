@@ -19,10 +19,14 @@ minimal runtime environments.
 
 import ast
 from collections.abc import Iterable, Mapping, Sequence
+import importlib
+import importlib.util
 import json
 import logging
 import numbers
+import os
 import re
+import sys
 import threading
 import traceback
 from typing import Any, Optional
@@ -33,7 +37,43 @@ REDACTED = '[REDACTED]'
 _MIN_SECRET_LENGTH = 8
 _SECRETS_LOCK = threading.Lock()
 _REGISTERED_SECRETS: set[str] = set()
-_REGISTERED_SECRETS_RE: Optional[re.Pattern[str]] = None
+_REGISTRY_SNAPSHOT: tuple[tuple[str, ...],
+                          Optional[re.Pattern[str]]] = ((), None)
+
+_STANDARD_LOG_RECORD_ATTRS = frozenset(
+    logging.LogRecord('', 0, '', 0, '', (), None).__dict__.keys()) | {
+        'message',
+        'asctime',
+        '_dc_redacted',
+    }
+
+
+def _canonicalize_module_aliases() -> None:
+    """Ensures 'redaction_util' and 'util.redaction_util' share one module."""
+    self_module = sys.modules.get(__name__)
+    if self_module is None:
+        return
+    if __name__ == 'util.redaction_util':
+        sys.modules.setdefault('redaction_util', self_module)
+    elif __name__ == 'redaction_util':
+        sys.modules.setdefault('util.redaction_util', self_module)
+        this_dir = os.path.realpath(os.path.dirname(os.path.abspath(__file__)))
+        util_pkg = sys.modules.get('util')
+        if util_pkg is None:
+            spec = importlib.util.find_spec('util')
+            if spec is not None and spec.submodule_search_locations:
+                if any(
+                        os.path.realpath(loc) == this_dir
+                        for loc in spec.submodule_search_locations):
+                    util_pkg = importlib.import_module('util')
+        if util_pkg is not None:
+            pkg_paths = getattr(util_pkg, '__path__', ())
+            if any(os.path.realpath(loc) == this_dir for loc in pkg_paths):
+                if not hasattr(util_pkg, 'redaction_util'):
+                    util_pkg.redaction_util = self_module  # type: ignore[attr-defined]
+
+
+_canonicalize_module_aliases()
 
 # Substrings matched against normalized (lowercased, hyphen/space -> underscore)
 # config keys to identify secret-bearing fields. Intentionally excludes bare
@@ -106,9 +146,11 @@ _BEARER_TOKEN_RE = re.compile(
 
 # Inline URL and URL-component patterns.
 _INLINE_URL_RE = re.compile(
-    r'[a-zA-Z][a-zA-Z0-9+.-]*://'
+    r'(?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://'
     r'(?:(?:\[REDACTED\]|\[[0-9A-Fa-f:]+\])|[^\s"\'<>)\]},;])+')
-_URL_USERINFO_RE = re.compile(r'([a-zA-Z][a-zA-Z0-9+.-]*://)([^\s/?#"\'<>)]+@)')
+_URL_USERINFO_RE = re.compile(
+    r'((?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://)'
+    r'([^\s/?#"\'<>)]+@)')
 _URL_QUERY_SECRET_RE = re.compile(
     r'([?&](?:key|auth|sig|signature|'
     r'[A-Za-z0-9_-]*(?:api_?key|api-key|maps_key|genai_key|search_key|'
@@ -141,33 +183,76 @@ def _compile_secrets_regex(secrets: Iterable[str]) -> Optional[re.Pattern[str]]:
 def register_secrets(*values: str) -> None:
     """Registers runtime secret values to be scrubbed from text and logs.
 
-    Ignores None, non-string values, whitespace-only strings, and strings
-    shorter than 8 characters after stripping surrounding whitespace.
+    Ignores None, non-string values, whitespace-only strings, strings shorter
+    than 8 characters after stripping surrounding whitespace, and substrings of
+    REDACTED. Also registers the URL-encoded form of each secret when distinct.
     """
-    global _REGISTERED_SECRETS_RE
+    global _REGISTERED_SECRETS, _REGISTRY_SNAPSHOT
     candidates: list[str] = []
     for value in values:
         if not isinstance(value, str):
             continue
         stripped = value.strip()
-        if len(stripped) < _MIN_SECRET_LENGTH:
+        if len(stripped) < _MIN_SECRET_LENGTH or stripped in REDACTED:
             continue
         candidates.append(stripped)
+        encoded = urllib.parse.quote(stripped, safe='')
+        if (encoded != stripped and len(encoded) >= _MIN_SECRET_LENGTH and
+                encoded not in REDACTED):
+            candidates.append(encoded)
     if not candidates:
         return
     with _SECRETS_LOCK:
-        before = len(_REGISTERED_SECRETS)
-        _REGISTERED_SECRETS.update(candidates)
-        if len(_REGISTERED_SECRETS) != before:
-            _REGISTERED_SECRETS_RE = _compile_secrets_regex(_REGISTERED_SECRETS)
+        updated = _REGISTERED_SECRETS | set(candidates)
+        if len(updated) == len(_REGISTERED_SECRETS):
+            return
+        ordered = tuple(sorted(updated, key=len, reverse=True))
+        pattern = _compile_secrets_regex(ordered)
+        _REGISTERED_SECRETS = updated
+        _REGISTRY_SNAPSHOT = (ordered, pattern)
+
+
+def register_secrets_from_mapping(mapping: Optional[Mapping[str, Any]]) -> None:
+    """Recursively registers string values under sensitive keys in mapping."""
+    if not isinstance(mapping, Mapping):
+        return
+    collected: list[str] = []
+    seen: set[int] = set()
+
+    def _collect(obj: Any, *, under_sensitive_key: bool) -> None:
+        if isinstance(obj, str):
+            if under_sensitive_key and obj:
+                collected.append(obj)
+            return
+        if not isinstance(obj, (Mapping, list, tuple, set, frozenset)):
+            return
+        obj_id = id(obj)
+        if obj_id in seen:
+            return
+        seen.add(obj_id)
+        try:
+            if isinstance(obj, Mapping):
+                for key, value in obj.items():
+                    sensitive = under_sensitive_key or is_sensitive_key(
+                        str(key))
+                    _collect(value, under_sensitive_key=sensitive)
+            else:
+                for item in obj:
+                    _collect(item, under_sensitive_key=under_sensitive_key)
+        finally:
+            seen.remove(obj_id)
+
+    _collect(mapping, under_sensitive_key=False)
+    if collected:
+        register_secrets(*collected)
 
 
 def clear_registered_secrets() -> None:
     """Clears all runtime-registered secret values."""
-    global _REGISTERED_SECRETS_RE
+    global _REGISTERED_SECRETS, _REGISTRY_SNAPSHOT
     with _SECRETS_LOCK:
-        _REGISTERED_SECRETS.clear()
-        _REGISTERED_SECRETS_RE = None
+        _REGISTERED_SECRETS = set()
+        _REGISTRY_SNAPSHOT = ((), None)
 
 
 def _scrub_registered_and_extra_secrets(
@@ -175,53 +260,78 @@ def _scrub_registered_and_extra_secrets(
         extra_secrets: Iterable[str] = (),
 ) -> str:
     """Replaces registered runtime secrets and explicit extra_secrets."""
+    if extra_secrets is None:
+        raw_extras: Iterable[Any] = ()
+    elif isinstance(extra_secrets, str):
+        raw_extras = (extra_secrets,)
+    elif isinstance(extra_secrets, (bytes, bytearray)):
+        decoded = bytes(extra_secrets).decode('utf-8', errors='ignore')
+        raw_extras = (decoded,) if decoded else ()
+    else:
+        raw_extras = extra_secrets
+
     cleaned_extras: list[str] = []
-    for secret in extra_secrets:
+    for secret in raw_extras:
         if not isinstance(secret, str):
             continue
         stripped = secret.strip()
-        if stripped:
+        if stripped and stripped not in REDACTED:
             cleaned_extras.append(stripped)
 
+    registered, pattern = _REGISTRY_SNAPSHOT
     if not cleaned_extras:
-        with _SECRETS_LOCK:
-            pattern = _REGISTERED_SECRETS_RE
         if pattern is None:
+            return text
+        if not any(secret in text for secret in registered):
             return text
         return pattern.sub(REDACTED, text)
 
-    with _SECRETS_LOCK:
-        combined = set(_REGISTERED_SECRETS)
+    combined = set(registered)
     combined.update(cleaned_extras)
-    pattern = _compile_secrets_regex(combined)
-    if pattern is None:
+    if not any(secret in text for secret in combined):
         return text
-    return pattern.sub(REDACTED, text)
+    combined_pattern = _compile_secrets_regex(combined)
+    if combined_pattern is None:
+        return text
+    return combined_pattern.sub(REDACTED, text)
 
 
 def _scrub_secret_patterns(text: str) -> str:
     """Scrubs high-precision credential patterns from text."""
-    text = _GOOGLE_API_KEY_RE.sub(REDACTED, text)
-    text = _GITHUB_TOKEN_RE.sub(REDACTED, text)
-    text = _BEARER_TOKEN_RE.sub(r'\g<1>' + REDACTED, text)
+    if 'AIza' in text:
+        text = _GOOGLE_API_KEY_RE.sub(REDACTED, text)
+    if 'gh' in text or 'github_pat_' in text:
+        text = _GITHUB_TOKEN_RE.sub(REDACTED, text)
+    if 'bearer' in text.lower():
+        text = _BEARER_TOKEN_RE.sub(r'\g<1>' + REDACTED, text)
     return text
 
 
 def _scrub_url_path(path: str, *, match_end: bool) -> str:
     """Masks known path-embedded secret segments."""
-    path = _URL_PATH_FIRMS_RE.sub(r'\g<1>' + REDACTED + r'\g<2>', path)
-    if match_end:
-        path = _URL_PATH_KEY_END_RE.sub(r'\g<1>' + REDACTED, path)
-    else:
-        path = _URL_PATH_KEY_SLASH_RE.sub(r'\g<1>' + REDACTED + r'\g<2>', path)
+    if '/' not in path:
+        return path
+    lower = path.lower()
+    if '/api/area/csv/' in lower:
+        path = _URL_PATH_FIRMS_RE.sub(r'\g<1>' + REDACTED + r'\g<2>', path)
+    if '/key/' in lower:
+        if match_end:
+            path = _URL_PATH_KEY_END_RE.sub(r'\g<1>' + REDACTED, path)
+        else:
+            path = _URL_PATH_KEY_SLASH_RE.sub(r'\g<1>' + REDACTED + r'\g<2>',
+                                              path)
     return path
 
 
 def _scrub_url_fallback(url: str) -> str:
     """Regex-based URL scrubbing fallback when urlsplit cannot parse a URL."""
-    scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', url)
-    scrubbed = _URL_QUERY_SECRET_RE.sub(r'\g<1>' + REDACTED, scrubbed)
-    scrubbed = _scrub_url_path(scrubbed, match_end=True)
+    scrubbed = url
+    if '://' in scrubbed and '@' in scrubbed:
+        scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', scrubbed)
+    if '?' in scrubbed or '&' in scrubbed:
+        scrubbed = _URL_QUERY_SECRET_RE.sub(r'\g<1>' + REDACTED, scrubbed)
+    if '/' in scrubbed:
+        scrubbed = _scrub_url_path(scrubbed, match_end=True)
     scrubbed = _scrub_secret_patterns(scrubbed)
     scrubbed = _scrub_registered_and_extra_secrets(scrubbed)
     return scrubbed
@@ -325,10 +435,15 @@ def redact_text(text: str, extra_secrets: Iterable[str] = ()) -> str:
     if not isinstance(text, str) or not text:
         return text
 
-    scrubbed = _INLINE_URL_RE.sub(_redact_inline_url_match, text)
-    scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', scrubbed)
-    scrubbed = _URL_QUERY_SECRET_RE.sub(r'\g<1>' + REDACTED, scrubbed)
-    scrubbed = _scrub_url_path(scrubbed, match_end=False)
+    scrubbed = text
+    if '://' in scrubbed:
+        scrubbed = _INLINE_URL_RE.sub(_redact_inline_url_match, scrubbed)
+        if '://' in scrubbed and '@' in scrubbed:
+            scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', scrubbed)
+    if '?' in scrubbed or '&' in scrubbed:
+        scrubbed = _URL_QUERY_SECRET_RE.sub(r'\g<1>' + REDACTED, scrubbed)
+    if '/' in scrubbed:
+        scrubbed = _scrub_url_path(scrubbed, match_end=False)
     scrubbed = _scrub_secret_patterns(scrubbed)
     scrubbed = _scrub_registered_and_extra_secrets(scrubbed, extra_secrets)
     return scrubbed
@@ -542,32 +657,32 @@ class SecretRedactingFilter(logging.Filter):
     """Logging filter that redacts secrets from LogRecords before emission."""
 
     def filter(self, record: logging.LogRecord) -> bool:
-        try:
-            if isinstance(record.msg, str):
-                record.msg = redact_text(record.msg)
-            elif isinstance(
-                    record.msg,
-                (Mapping, list, tuple, set, frozenset, BaseException)):
-                record.msg = _redact_value(record.msg, redact_exceptions=True)
+        if getattr(record, '_dc_redacted', False):
+            return True
 
-            if record.args:
-                if isinstance(record.args, Mapping):
+        try:
+            if not record.args and isinstance(record.msg, Mapping):
+                record.msg = _redact_value(record.msg, redact_exceptions=True)
+            else:
+                if isinstance(record.msg,
+                              (Mapping, list, tuple, set, frozenset)):
+                    record.msg = _redact_value(record.msg,
+                                               redact_exceptions=True)
+                if record.args:
                     record.args = _redact_value(record.args,
                                                 redact_exceptions=True)
-                elif isinstance(record.args, tuple):
-                    record.args = tuple(
-                        _redact_value(arg, redact_exceptions=True)
-                        for arg in record.args)
-                else:
-                    record.args = _redact_value(record.args,
-                                                redact_exceptions=True)
+                rendered = record.getMessage()
+                record.msg = redact_text(rendered)
+                record.args = ()
 
             if record.exc_text:
                 record.exc_text = redact_text(record.exc_text)
                 if record.exc_info:
                     record.exc_info = None
             elif (record.exc_info and isinstance(record.exc_info, tuple) and
-                  len(record.exc_info) == 3 and record.exc_info[0] is not None):
+                  len(record.exc_info) == 3 and
+                  (record.exc_info[0] is not None or
+                   record.exc_info[1] is not None)):
                 formatted_exc = ''.join(
                     traceback.format_exception(*record.exc_info)).rstrip('\n')
                 record.exc_text = redact_text(formatted_exc)
@@ -575,6 +690,14 @@ class SecretRedactingFilter(logging.Filter):
 
             if record.stack_info and isinstance(record.stack_info, str):
                 record.stack_info = redact_text(record.stack_info)
+
+            for key in list(record.__dict__.keys()):
+                if key not in _STANDARD_LOG_RECORD_ATTRS:
+                    record.__dict__[key] = _redact_value(
+                        record.__dict__[key],
+                        force_redact_strings=is_sensitive_key(key),
+                        redact_exceptions=True,
+                    )
         except Exception as exc:
             record.msg = (
                 f'[REDACTED: log redaction failed ({type(exc).__name__})]')
@@ -582,5 +705,9 @@ class SecretRedactingFilter(logging.Filter):
             record.exc_info = None
             record.exc_text = None
             record.stack_info = None
+            for key in list(record.__dict__.keys()):
+                if key not in _STANDARD_LOG_RECORD_ATTRS:
+                    del record.__dict__[key]
 
+        record._dc_redacted = True
         return True
