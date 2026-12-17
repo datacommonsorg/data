@@ -65,6 +65,7 @@ _NON_SECRET_KEYS = frozenset({
     'noget_tokens',
     'page_token',
     'next_page_token',
+    'next_token',
     'continuation_token',
     'max_tokens',
     'cookie_worked',
@@ -100,11 +101,17 @@ _SENSITIVE_QUERY_PARAM_NAMES = frozenset({
     'auth',
     'sig',
     'signature',
+    'x_goog_signature',
+    'x_amz_signature',
     'pwd',
 })
 
-_CAMEL_ACRONYM_RE = re.compile(r'([A-Z]+)([A-Z][a-z])')
+# Splits acronym-to-word camelCase boundaries: "APIKey" -> "API_Key".
+_CAMEL_ACRONYM_RE = re.compile(r'([A-Z])([A-Z][a-z])')
+# Splits lowercase/digit-to-uppercase boundaries: "mapsKey" -> "maps_Key".
 _CAMEL_BOUNDARY_RE = re.compile(r'([a-z0-9])([A-Z])')
+# Collapses dashes, dots, whitespace, and underscores into a single "_".
+# Example: "X-Goog.Api Key" -> "x_goog_api_key".
 _KEY_SEPARATOR_RE = re.compile(r'[-.\s_]+')
 
 

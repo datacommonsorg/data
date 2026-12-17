@@ -24,14 +24,48 @@ from . import containers
 from . import keys
 from . import text
 
+# Matches a single-letter short flag such as "-v" or "-k".
 _SHORT_FLAG_RE = re.compile(r'^-[a-zA-Z]$')
-_ENV_ASSIGNMENT_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_.-]*)=(.+)$', re.DOTALL)
-_CONFIG_QUOTED_PAIR_RE = re.compile(
-    r'(["\'])([A-Za-z0-9_.-]{1,128})\1(\s*:\s*)(["\'])((?:\\.|(?!\4)[^\\])*?)\4'
+# Matches a CLI flag name (single or double dash): "--dc_api_key", "-token".
+_FLAG_NAME_RE = re.compile(r'^--?[A-Za-z][A-Za-z0-9_.-]*$')
+# Matches a long flag with optional "=value": "--verbose", "--output=out.csv".
+# Does not match PEM headers like "-----BEGIN..." since char 3 must be a letter.
+_LONG_FLAG_RE = re.compile(r'^--[A-Za-z][A-Za-z0-9_.-]*(?:=.*)?$')
+# Matches shell-style positional env assignments: "DC_API_KEY=secret123".
+_ENV_ASSIGNMENT_RE = re.compile(
+    r"""
+    ^([A-Za-z_][A-Za-z0-9_.-]*)  # Group 1: environment variable name
+    =(.+)$                       # Group 2: non-empty value (may span lines)
+    """,
+    re.DOTALL | re.VERBOSE,
 )
+# Fallback for malformed JSON/Python dicts: "'dc_api_key': 'secret'".
+_CONFIG_QUOTED_PAIR_RE = re.compile(
+    r"""
+    (["'])                         # Group 1: key quote (' or ")
+    ([A-Za-z0-9_.-]{1,128})\1      # Group 2: key name + matching closing quote
+    (\s*:\s*)                      # Group 3: colon separator
+    (["'])                         # Group 4: value quote (' or ")
+    ((?:\\.|(?!\4)[^\\])*?)\4      # Group 5: quoted value (supports escapes)
+    """,
+    re.VERBOSE,
+)
+# Matches inline key=value and --flag=value pairs in config or shell strings.
+# Examples: "dc_api_key = secret", "dc_api_key='my val'", "--dc_api_key=secret".
 _CONFIG_KV_PAIR_RE = re.compile(
-    r'(?<![A-Za-z0-9_.-])([A-Za-z_][A-Za-z0-9_.-]{0,127})='
-    r'(?:(["\'])((?:\\.|(?!\2)[^\\])*?)\2|([^\s,;}\])\&#"\']+))')
+    r"""
+    (?<![A-Za-z0-9_.-])                      # Not inside a larger identifier
+    (-{0,2})                                 # Group 1: optional "-" or "--"
+    ([A-Za-z_][A-Za-z0-9_.-]{0,127})         # Group 2: key or flag name
+    ([ \t]*=[ \t]*)                          # Group 3: "=" with optional spaces
+    (?:
+        (["'])                               # Group 4: opening quote (' or ")
+        ((?:\\.|(?!\4)[^\\])*?)\4            # Group 5: quoted value
+        | ((?:\[REDACTED\]|[^\s,;}\])&\#"'])+)  # Group 6: unquoted value
+    )
+    """,
+    re.VERBOSE,
+)
 
 
 def _coerce_cli_arg(arg: Any) -> str:
@@ -39,7 +73,8 @@ def _coerce_cli_arg(arg: Any) -> str:
 
 
 def _looks_like_cli_flag(token: str) -> bool:
-    return token.startswith('--') or bool(_SHORT_FLAG_RE.match(token))
+    return (token == '--' or bool(_LONG_FLAG_RE.match(token)) or
+            bool(_SHORT_FLAG_RE.match(token)))
 
 
 def _try_parse_inline_container(value: str) -> Optional[tuple[str, Any, bool]]:
@@ -97,16 +132,19 @@ def _redact_config_quoted_pair(match: re.Match[str]) -> str:
 
 
 def _redact_config_kv_pair(match: re.Match[str]) -> str:
-    key = match.group(1)
-    if not keys.is_sensitive_key(key):
+    prefix, key, sep = match.group(1), match.group(2), match.group(3)
+    is_sensitive = (keys.is_sensitive_cli_flag(prefix + key)
+                    if prefix else keys.is_sensitive_key(key))
+    if not is_sensitive:
         return match.group(0)
-    val_quote = match.group(2)
+    val_quote = match.group(4)
     if val_quote:
-        val = match.group(3)
-        return (f'{key}={val_quote}{keys.REDACTED}{val_quote}'
+        val = match.group(5)
+        return (f'{prefix}{key}{sep}{val_quote}{keys.REDACTED}{val_quote}'
                 if val else match.group(0))
-    val = match.group(4)
-    return text.mask_preserving_punct(f'{key}=', val) or match.group(0)
+    val = match.group(6)
+    return text.mask_preserving_punct(f'{prefix}{key}{sep}',
+                                      val) or match.group(0)
 
 
 def redact_config_string(value: str) -> str:
@@ -140,14 +178,15 @@ def redact_cli_args(args: Sequence[Any]) -> list[str]:
 
         if arg.startswith('-') and '=' in arg:
             flag, value = arg.split('=', 1)
-            if keys.is_sensitive_cli_flag(flag):
-                redacted.append(f'{flag}={keys.REDACTED}' if value else arg)
-            else:
-                redacted.append(f'{flag}={redact_config_string(value)}')
-            index += 1
-            continue
+            if _FLAG_NAME_RE.match(flag):
+                if keys.is_sensitive_cli_flag(flag):
+                    redacted.append(f'{flag}={keys.REDACTED}' if value else arg)
+                else:
+                    redacted.append(f'{flag}={redact_config_string(value)}')
+                index += 1
+                continue
 
-        if arg.startswith('-') and keys.is_sensitive_cli_flag(arg):
+        if _FLAG_NAME_RE.match(arg) and keys.is_sensitive_cli_flag(arg):
             redacted.append(arg)
             if index + 1 < total:
                 next_val = _coerce_cli_arg(args[index + 1])

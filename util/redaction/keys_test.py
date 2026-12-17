@@ -15,6 +15,7 @@
 
 import os
 import sys
+import time
 import unittest
 
 _REPO_ROOT = os.path.dirname(
@@ -123,6 +124,8 @@ class IsSensitiveKeyTest(unittest.TestCase):
         self.assertFalse(keys.is_sensitive_key('api_secret_name'))
         self.assertFalse(keys.is_sensitive_key('pageToken'))
         self.assertFalse(keys.is_sensitive_key('nextPageToken'))
+        self.assertFalse(keys.is_sensitive_key('nextToken'))
+        self.assertFalse(keys.is_sensitive_key('next_token'))
         self.assertFalse(keys.is_sensitive_key('continuationToken'))
         self.assertFalse(keys.is_sensitive_key('ignoreTokens'))
         self.assertFalse(keys.is_sensitive_key('max_tokens'))
@@ -130,6 +133,26 @@ class IsSensitiveKeyTest(unittest.TestCase):
         self.assertFalse(keys.is_sensitive_key('nostrip_api_keys'))
         self.assertFalse(keys.is_sensitive_key('cookieWorked'))
         self.assertFalse(keys.is_sensitive_key('import_config_secret'))
+
+    def test_http_param_signatures_and_next_token_exclusion(self):
+        self.assertTrue(keys.is_sensitive_http_param('X-Goog-Signature'))
+        self.assertTrue(keys.is_sensitive_http_param('X-Amz-Signature'))
+        self.assertTrue(keys.is_sensitive_http_param('x_goog_signature'))
+        self.assertTrue(keys.is_sensitive_http_param('x_amz_signature'))
+        self.assertFalse(keys.is_sensitive_http_param('nextToken'))
+        self.assertFalse(keys.is_sensitive_http_param('next_token'))
+
+    def test_normalize_key_avoids_quadratic_backtracking_on_uppercase(self):
+        long_upper = 'A' * 20_000
+        start = time.perf_counter()
+        normalized = keys.normalize_key(long_upper)
+        elapsed = time.perf_counter() - start
+
+        self.assertEqual(normalized, 'a' * 20_000)
+        self.assertEqual(keys.normalize_key('XMLHTTPRequest'),
+                         'xmlhttp_request')
+        self.assertEqual(keys.normalize_key('APIKey'), 'api_key')
+        self.assertLess(elapsed, 0.5)
 
 
 if __name__ == '__main__':

@@ -212,6 +212,34 @@ class RedactCliArgsTest(unittest.TestCase):
             '{"api_key": "[REDACTED]", "count": 2}',
         )
 
+    def test_redacts_spaced_kv_nested_shell_pem_key_and_is_idempotent(self):
+        self.assertEqual(
+            cli.redact_config_string('dc_api_key = secret, mode = fast'),
+            'dc_api_key = [REDACTED], mode = fast',
+        )
+        self.assertEqual(
+            cli.redact_config_string('api_key=[REDACTED]'),
+            'api_key=[REDACTED]',
+        )
+        self.assertEqual(
+            cli.redact_cli_args(['sh', '-c', 'python run.py --dc_api_key=sec']),
+            ['sh', '-c', 'python run.py --dc_api_key=[REDACTED]'],
+        )
+        pem_value = ('-' * 5 + 'BEGIN TEST PEM' + '-' * 5 + '\nMIIEfake\n' +
+                     '-' * 5 + 'END TEST PEM' + '-' * 5)
+        self.assertEqual(
+            cli.redact_cli_args(['tool', '--private_key', pem_value]),
+            ['tool', '--private_key', '[REDACTED]'],
+        )
+        self.assertEqual(
+            cli.redact_cli_args(['tool', '--private_key', '--verbose']),
+            ['tool', '--private_key', '--verbose'],
+        )
+        self.assertEqual(
+            cli.redact_cli_args(['tool', '--private_key', '--', 'input.csv']),
+            ['tool', '--private_key', '--', 'input.csv'],
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

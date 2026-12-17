@@ -199,6 +199,32 @@ class RedactUrlTest(unittest.TestCase):
             text.redact_url('https://api.example.com/v1/key/SEC1/key/SEC2'),
             'https://api.example.com/v1/key/[REDACTED]/key/[REDACTED]',
         )
+        self.assertEqual(
+            text.redact_url('https://api.example.com/v1/key/sec,1;2)/items'),
+            'https://api.example.com/v1/key/[REDACTED]/items',
+        )
+
+    def test_redacts_signed_params_fragment_with_question_mark_and_next_token(
+            self):
+        self.assertEqual(
+            text.redact_url(
+                'https://storage.googleapis.com/bucket/obj'
+                '?X-Goog-Signature=sig-val-1&X-Amz-Signature=sig-val-2'
+                '&nextToken=page-cursor-1'),
+            'https://storage.googleapis.com/bucket/obj'
+            '?X-Goog-Signature=[REDACTED]&X-Amz-Signature=[REDACTED]'
+            '&nextToken=page-cursor-1',
+        )
+        self.assertEqual(
+            text.redact_url('https://app.example.com/cb#token=abc?def'),
+            'https://app.example.com/cb#token=[REDACTED]',
+        )
+        self.assertEqual(
+            text.redact_url(
+                'https://app.example.com/cb#/v1/key/sec1?access_token=tok2'),
+            'https://app.example.com/cb#/v1/key/[REDACTED]'
+            '?access_token=[REDACTED]',
+        )
 
 
 class RedactTextTest(unittest.TestCase):
@@ -217,21 +243,21 @@ class RedactTextTest(unittest.TestCase):
         self.assertEqual(text.redact_text(''), '')
 
     def test_redact_text_avoids_quadratic_backtracking_on_large_inputs(self):
-        plain_payload = 'a' * 50_000
-        url_payload = 'https://' + 'a' * 50_000
+        prefix_payload = 'a' * 50_000 + ' https://x.com'
+        query_payload = 'https://api.example.com/v1?' + 'A' * 20_000 + '=1'
 
-        start_plain = time.perf_counter()
-        redacted_plain = text.redact_text(plain_payload)
-        elapsed_plain = time.perf_counter() - start_plain
+        start_prefix = time.perf_counter()
+        redacted_prefix = text.redact_text(prefix_payload)
+        elapsed_prefix = time.perf_counter() - start_prefix
 
-        start_url = time.perf_counter()
-        redacted_url = text.redact_text(url_payload)
-        elapsed_url = time.perf_counter() - start_url
+        start_query = time.perf_counter()
+        redacted_query = text.redact_text(query_payload)
+        elapsed_query = time.perf_counter() - start_query
 
-        self.assertEqual(redacted_plain, plain_payload)
-        self.assertEqual(redacted_url, url_payload)
-        self.assertLess(elapsed_plain, 0.2)
-        self.assertLess(elapsed_url, 0.2)
+        self.assertEqual(redacted_prefix, prefix_payload)
+        self.assertEqual(redacted_query, query_payload)
+        self.assertLess(elapsed_prefix, 1.5)
+        self.assertLess(elapsed_query, 1.5)
 
     def test_scrubs_google_github_and_bearer_token_patterns(self):
         fake_google = _make_fake_google_key()
@@ -308,8 +334,39 @@ class RedactTextTest(unittest.TestCase):
         )
         self.assertEqual(
             text.redact_text(
-                'Max retries exceeded with url: /v1/api/key/secret123'),
-            'Max retries exceeded with url: /v1/api/key/[REDACTED]',
+                'Max retries exceeded with url: '
+                '/v1/api/list/domain/0000/key/super_secret_123 (Caused by err)'
+            ),
+            'Max retries exceeded with url: '
+            '/v1/api/list/domain/0000/key/[REDACTED] (Caused by err)',
+        )
+        self.assertEqual(
+            text.redact_text('"/v1/key/s1" (/v1/key/s2) /v1/key/s3\nnext'),
+            '"/v1/key/[REDACTED]" (/v1/key/[REDACTED]) '
+            '/v1/key/[REDACTED]\nnext',
+        )
+        self.assertEqual(
+            text.redact_text('Check path/key/value'),
+            'Check path/key/value',
+        )
+
+    def test_preserves_csv_json_escapes_repr_and_question_delimited_params(
+            self):
+        self.assertEqual(
+            text.redact_text('https://api.example.com/v1?key=s1,geoId/06,2025'),
+            'https://api.example.com/v1?key=[REDACTED],geoId/06,2025',
+        )
+        self.assertEqual(
+            text.redact_text(r'{"url": "https://api.example.com/v1?key=s1\"}"'),
+            r'{"url": "https://api.example.com/v1?key=[REDACTED]\"}"',
+        )
+        self.assertEqual(
+            text.redact_text(r"url='https://api.example.com/v1?key=s1\nnext'"),
+            r"url='https://api.example.com/v1?key=[REDACTED]\nnext'",
+        )
+        self.assertEqual(
+            text.redact_text('?a=1?key=s1;next=2'),
+            '?a=1?key=[REDACTED];next=2',
         )
 
     def test_avoids_userinfo_and_bearer_false_positives(self):

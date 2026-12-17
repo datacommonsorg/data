@@ -22,35 +22,98 @@ from . import registry
 
 # Standard prefix shared by Google API keys (e.g. Maps, Gemini, Data Commons).
 _GOOGLE_API_KEY_PREFIX = 'AIza'
+# Matches Google API keys: "AIzaSy..." (prefix plus 30+ URL-safe characters).
 _GOOGLE_API_KEY_RE = re.compile(_GOOGLE_API_KEY_PREFIX + r'[0-9A-Za-z_-]{30,}')
-_GITHUB_TOKEN_RE = re.compile(r'(?:(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{20,}'
-                              r'|github_pat_[0-9A-Za-z_]{20,})')
+# Matches classic ("ghp_...") and fine-grained ("github_pat_...") GitHub tokens.
+_GITHUB_TOKEN_RE = re.compile(
+    r"""
+    (?:
+        (?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{20,}  # Classic GitHub tokens
+        | github_pat_[0-9A-Za-z_]{20,}            # Fine-grained PATs
+    )
+    """,
+    re.VERBOSE,
+)
+# Matches HTTP Bearer auth values: "Bearer eyJhbGci..." (16+ token chars).
+# Uses "[ \t]+" so it does not match across newlines or prose like "Bearer of".
 _BEARER_TOKEN_RE = re.compile(
-    r'(\bBearer[ \t]+)[A-Za-z0-9._~+/=-]{16,}',
-    re.IGNORECASE,
+    r"""
+    (\bBearer[ \t]+)          # Scheme keyword + horizontal whitespace
+    [A-Za-z0-9._~+/=-]{16,}   # Credential payload (16+ chars avoids prose)
+    """,
+    re.IGNORECASE | re.VERBOSE,
 )
 
-# Anchored scheme prefix (bounded to avoid O(N^2) backtracking on long runs).
-_URL_SCHEME_PREFIX = r'(?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://'
+# Matches a URL scheme prefix such as "https://" or "gs://".
+# The lookbehind and 31-char cap prevent O(N^2) backtracking on long runs.
+_URL_SCHEME_PREFIX = r'(?<![a-zA-Z])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://'
+# Matches an already-redacted marker "[REDACTED]" or bracketed IPv6 "[::1]".
 _URL_BRACKET_ATOM = r'(?:\[REDACTED\]|\[[0-9A-Fa-f:.]{2,45}\])'
+# Matches inline URLs embedded in prose, logs, JSON, or CSV rows.
+# Stops at whitespace, quotes, brackets, commas, semicolons, and backslashes.
+# Example: "Failed fetching https://user:pass@api.example.com/v1?key=abc."
 _INLINE_URL_RE = re.compile(
-    _URL_SCHEME_PREFIX + f'(?:{_URL_BRACKET_ATOM}|' + r'[^\s/?#"\'<>)\]},;])+'
-    r'(?:[/?#]' + f'(?:{_URL_BRACKET_ATOM}|' +
-    r'[^\s"\'<>)\]},;]|,(?![a-zA-Z][a-zA-Z0-9+.-]{0,31}://))*)?')
-_URL_USERINFO_RE = re.compile(f'({_URL_SCHEME_PREFIX})'
-                              r'([^\s/?#"\'<>)\]},;]+@)')
-_URL_QUERY_PARAM_RE = re.compile(r'([?&#])([^=&#\s"\'<>()\[\]{},]{1,128})='
-                                 r'((?:\[REDACTED\]|[^&#\s"\'<>)\]},])*)')
+    rf"""
+    {_URL_SCHEME_PREFIX}                             # Scheme: "https://"
+    (?:{_URL_BRACKET_ATOM}|[^\s/?\#"'<>)\]}},;\\])+  # Host / authority
+    (?:
+        [/?\#]                                       # Optional path/query/frag
+        (?:{_URL_BRACKET_ATOM}|[^\s"'<>)\]}},;\\])*
+    )?
+    """,
+    re.VERBOSE,
+)
+# Matches "https://user:pass@" so we can mask "user:pass" as "[REDACTED]".
+_URL_USERINFO_RE = re.compile(
+    rf"""
+    ({_URL_SCHEME_PREFIX})            # Group 1: scheme ("https://")
+    ([^\s/?\#"'<>)\]}},;\\]+@)        # Group 2: userinfo + "@" ("user:pass@")
+    """,
+    re.VERBOSE,
+)
+# Matches query or fragment key=value pairs in free text.
+# Examples: "?api_key=abc123", "&token=xyz", "#access_token=tok".
+_URL_QUERY_PARAM_RE = re.compile(
+    r"""
+    ([?&\#])                                       # Group 1: delimiter
+    ([^?&\#;=\s"'<>()\[\]{},\\]{1,128})=           # Group 2: param name + "="
+    ((?:\[REDACTED\]|[^?&\#;\s"'<>)\]},\\])*)      # Group 3: param value
+    """,
+    re.VERBOSE,
+)
 
-# Path-embedded secret patterns (/api/area/csv/<key> and /key/<key>).
-_URL_SEG = r'(\[REDACTED\]|[^/?#\s"\'<>)\]},;]+)'
-_URL_PATH_FIRMS_RE = re.compile(
-    r'(/api/area/csv/)' + _URL_SEG + r'(?=/|$|[?#\s"\'<>)\]},;])',
+# Matches a single URL path segment (or "[REDACTED]") in free text.
+_URL_SEG = r'(\[REDACTED\]|[^/?#\s"\'<>)\]},;\\]+)'
+# Matches path secrets in already-parsed URL paths (allows commas/semicolons).
+# Examples: "/v1/key/sec,1;2)/items", "/api/area/csv/firms_key/world".
+_URL_PARSED_PATH_RE = re.compile(
+    r'(/api/area/csv/|/key/)(\[REDACTED\]|[^/?#]+)',
     re.IGNORECASE,
 )
-_URL_PATH_KEY_RE = re.compile(
+# Matches NASA FIRMS path keys in free text: "/api/area/csv/<val>".
+_URL_PATH_FIRMS_RE = re.compile(
+    r'(/api/area/csv/)' + _URL_SEG + r'(?=/|$|[?#\s"\'<>)\]},;\\])',
+    re.IGNORECASE,
+)
+# Matches mid-path "/key/<val>/" or "/key/<val>?..." segments in free text.
+_URL_PATH_MID_RE = re.compile(
+    r'(/key/)' + _URL_SEG + r'(?=/|[?#])',
+    re.IGNORECASE,
+)
+# Matches "/key/<val>" at end of a root-anchored path token or before "/?#".
+_URL_PATH_END_RE = re.compile(
     r'(/key/)' + _URL_SEG + r'(?=/|$|[?#])',
     re.IGNORECASE,
+)
+# Matches root-anchored URL path tokens in logs/errors (e.g. urllib3 errors
+# like "with url: /v1/api/key/abc123 (Caused by ...)"), skipping prose like
+# "path/key/value".
+_ROOT_PATH_SEGMENT_RE = re.compile(
+    r"""
+    (?:^|(?<=[\s"'<>(\[{=:;,]))            # Start of line or path delimiter
+    /(?:\[REDACTED\]|[^\s"'<>)\]},;\\])+   # Root "/" + non-delimiter path chars
+    """,
+    re.VERBOSE,
 )
 _TRAILING_URL_PUNCTUATION = '.,:;!?'
 
@@ -79,15 +142,29 @@ def _scrub_known_patterns(text: str) -> str:
     return text
 
 
-def _scrub_url_path(path: str) -> str:
+def _scrub_root_path_segment(match: re.Match[str]) -> str:
+    segment = match.group(0)
+    if '/key/' not in segment.lower():
+        return segment
+    return _URL_PATH_END_RE.sub(_replace_path_value, segment)
+
+
+def _scrub_url_path(path: str, *, parsed: bool = False) -> str:
     """Masks known path-embedded secret segments."""
     if '/' not in path:
         return path
     lower = path.lower()
-    if '/api/area/csv/' in lower:
+    has_firms = '/api/area/csv/' in lower
+    has_key = '/key/' in lower
+    if not has_firms and not has_key:
+        return path
+    if parsed:
+        return _URL_PARSED_PATH_RE.sub(r'\g<1>' + keys.REDACTED, path)
+    if has_firms:
         path = _URL_PATH_FIRMS_RE.sub(_replace_path_value, path)
-    if '/key/' in lower:
-        path = _URL_PATH_KEY_RE.sub(_replace_path_value, path)
+    if has_key:
+        path = _ROOT_PATH_SEGMENT_RE.sub(_scrub_root_path_segment, path)
+        path = _URL_PATH_MID_RE.sub(_replace_path_value, path)
     return path
 
 
@@ -141,10 +218,14 @@ def _scrub_url_fallback(url: str) -> str:
 
 def _redact_url_fragment(fragment: str) -> str:
     """Redacts secrets inside a parsed URL fragment component."""
-    if '?' in fragment:
-        frag_path, frag_query = fragment.split('?', 1)
-        return f'{_scrub_url_path(frag_path)}?{_redact_query_string(frag_query)}'
-    if '=' in fragment:
+    q_idx = fragment.find('?')
+    eq_idx = fragment.find('=')
+    if q_idx != -1 and (eq_idx == -1 or q_idx < eq_idx):
+        frag_path = fragment[:q_idx]
+        frag_query = fragment[q_idx + 1:]
+        return (f'{_scrub_url_fallback(frag_path)}?'
+                f'{_redact_query_string(frag_query)}')
+    if eq_idx != -1:
         return _redact_query_string(fragment)
     return _scrub_url_fallback(fragment)
 
@@ -169,7 +250,7 @@ def redact_url(url: str) -> str:
             netloc = new_netloc
             changed = True
 
-    path = _scrub_url_path(parts.path)
+    path = _scrub_url_path(parts.path, parsed=True)
     if path != parts.path:
         changed = True
 
