@@ -23,9 +23,15 @@ from absl import flags
 from google.cloud.logging.handlers import StructuredLogHandler
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(SCRIPT_DIR)
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+if REPO_ROOT not in sys.path:
+    sys.path.append(REPO_ROOT)
+if SCRIPT_DIR not in sys.path:
+    sys.path.append(SCRIPT_DIR)
 
 from timer import Timer
+
+from util import redaction_util
 
 flags.DEFINE_integer('funcion_call_log_level', logging.INFO,
                      'Log level for function call logs.')
@@ -44,7 +50,15 @@ def log_struct(level: str, message: str, labels: dict):
     # With Python logging lib, json is interpreted as text (populates textPayload field).
     # Using print to populate json as structured logs (populate jsonPayload field).
     # Ref: https://cloud.google.com/functions/docs/monitoring/logging#writing_structured_logs
-    print(json.dumps({"message": message, "severity": level, **labels}))
+    safe_message = (redaction_util.redact_text(message) if isinstance(
+        message, str) else message)
+    safe_labels = redaction_util.redact_dict(labels) if labels else {}
+    print(
+        json.dumps({
+            "message": safe_message,
+            "severity": level,
+            **safe_labels
+        }))
 
 
 def log_metric(log_type: str, level: str, message: str, metric_labels: dict):
@@ -80,6 +94,24 @@ def log_metric(log_type: str, level: str, message: str, metric_labels: dict):
     log_struct(level, message, {"log_type": log_type, **metric_labels})
 
 
+def _add_redacting_filter(target) -> None:
+    """Attaches SecretRedactingFilter to a logger or handler idempotently."""
+    if any(
+            isinstance(f, redaction_util.SecretRedactingFilter)
+            for f in target.filters):
+        return
+    target.addFilter(redaction_util.SecretRedactingFilter())
+
+
+def install_redacting_filter() -> None:
+    """Installs SecretRedactingFilter on root and absl loggers and handlers."""
+    for logger_name in ('', 'absl'):
+        logger = logging.getLogger(logger_name)
+        _add_redacting_filter(logger)
+        for handler in logger.handlers:
+            _add_redacting_filter(handler)
+
+
 def configure_cloud_logging():
     """Configure a structured log handler to send logs to stdout.
 
@@ -91,15 +123,15 @@ def configure_cloud_logging():
     """
     # Remove all existing handlers from the root logger.
     root = logging.getLogger()
-    if root.handlers:
-        for handler in root.handlers:
-            root.removeHandler(handler)
+    for handler in list(root.handlers):
+        root.removeHandler(handler)
 
     # Add a handler that formats logs as JSON and sends them to stdout.
     handler = StructuredLogHandler(stream=sys.stdout)
 
     root.addHandler(handler)
     root.setLevel(logging.INFO)  # Set root logger level
+    install_redacting_filter()
 
 
 def running_on_cloud() -> bool:
@@ -119,8 +151,10 @@ def configure_logging(enable_cloud_logging: bool):
             configure_cloud_logging()
             logging.info("Google Cloud Logging configured.")
         else:
+            install_redacting_filter()
             logging.info('Not enabling cloud logging')
     else:
+        install_redacting_filter()
         logging.info('Not running on cloud, using default logging')
 
 
@@ -150,10 +184,11 @@ def log_function_call(func):
                 f"Function end: {func_name}, time: {timer.time():.4f}s")
             return result
         except Exception as e:
-            logging.log(
-                log_level - 1,
-                f"Function error: {func_name}: {e}, time: {timer.time():.4f}s",
-                exc_info=True)
+            safe_error = redaction_util.redact_text(str(e))
+            logging.log(log_level - 1,
+                        f"Function error: {func_name}: {safe_error},"
+                        f" time: {timer.time():.4f}s",
+                        exc_info=True)
             raise  # Re-raise the exception after logging
 
     return wrapper
