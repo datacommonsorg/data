@@ -19,7 +19,6 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 import json
 import os
-import ssl
 import subprocess
 import threading
 from urllib.parse import urlparse
@@ -27,17 +26,38 @@ from urllib.parse import urlparse
 from absl import logging
 from download_config import DOWNLOAD_CONFIG
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # --- Configuration ---
 MAX_WORKERS = 5  # Number of concurrent downloads
+REQUEST_TIMEOUT = (30, 300)  # (connect_timeout_s, read_timeout_s)
+MAX_RETRIES = 3
+RETRY_BACKOFF_FACTOR = 2.0
+RETRY_STATUS_CODES = (429, 500, 502, 503, 504)
 _PROGRESS_LOCK = threading.Lock()
 PROGRESS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              'gcs_output', 'in_progress.json')
 DOWNLOAD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              'gcs_output', 'input_files')
 
-# --- SSL Context ---
-ssl._create_default_https_context = ssl._create_unverified_context
+
+def _create_session():
+    """Creates a requests.Session with bounded retries and exponential backoff."""
+    session = requests.Session()
+    retry = Retry(
+        total=MAX_RETRIES,
+        connect=MAX_RETRIES,
+        read=MAX_RETRIES,
+        status=MAX_RETRIES,
+        backoff_factor=RETRY_BACKOFF_FACTOR,
+        status_forcelist=RETRY_STATUS_CODES,
+        allowed_methods=frozenset(['GET']),
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount('https://', adapter)
+    session.mount('http://', adapter)
+    return session
 
 
 def load_progress():
@@ -105,12 +125,16 @@ def download_and_unzip(config):
     os.makedirs(extract_dir, exist_ok=True)
 
     try:
-        # Download the file
-        response = requests.get(url, verify=False, stream=True)
-        response.raise_for_status()
-        with open(zip_path, 'wb') as f:
-            for chunk in response.iter_content(chunk_size=8192):
-                f.write(chunk)
+        # Download the file with TLS verification, explicit timeout, and retries
+        with _create_session() as session:
+            with session.get(url, timeout=REQUEST_TIMEOUT,
+                             stream=True) as response:
+                logging.info(f"HTTP GET {url} -> status {response.status_code}")
+                response.raise_for_status()
+                with open(zip_path, 'wb') as f:
+                    for chunk in response.iter_content(chunk_size=8192):
+                        if chunk:
+                            f.write(chunk)
 
         logging.info(f"Successfully downloaded {url} to {zip_path}")
 

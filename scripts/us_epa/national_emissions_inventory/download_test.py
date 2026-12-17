@@ -88,8 +88,16 @@ class DownloadTest(unittest.TestCase):
             outer_bytes = f.read()
 
         fake_resp = mock.MagicMock()
+        fake_resp.status_code = 200
         fake_resp.iter_content.return_value = [outer_bytes]
         fake_resp.raise_for_status.return_value = None
+        fake_resp.__enter__.return_value = fake_resp
+        fake_resp.__exit__.return_value = False
+
+        fake_session = mock.MagicMock()
+        fake_session.get.return_value = fake_resp
+        fake_session.__enter__.return_value = fake_session
+        fake_session.__exit__.return_value = False
 
         config_item = {
             'url': 'https://gaftp.epa.gov/air/nei/2023/data_summaries/'
@@ -99,11 +107,16 @@ class DownloadTest(unittest.TestCase):
 
         with mock.patch.object(download, 'DOWNLOAD_PATH', self.download_dir), \
              mock.patch.object(download, 'PROGRESS_FILE', self.progress_file), \
-             mock.patch('download.requests.get', return_value=fake_resp), \
+             mock.patch('download._create_session', return_value=fake_session), \
              mock.patch('download.subprocess.run', side_effect=_fake_7z_extract):
             result = download.download_and_unzip(config_item)
 
         self.assertIn('Successfully processed', result)
+        fake_session.get.assert_called_once_with(
+            config_item['url'],
+            timeout=download.REQUEST_TIMEOUT,
+            stream=True,
+        )
         extract_dir = os.path.join(self.download_dir,
                                    '2023nei_facility_process_byregion')
         self.assertEqual(os.listdir(extract_dir), ['emis_sum_proc_38211.csv'])
@@ -111,15 +124,30 @@ class DownloadTest(unittest.TestCase):
             saved = json.load(f)
         self.assertEqual(saved, [config_item['url']])
 
+    def test_create_session_configures_retries(self):
+        session = download._create_session()
+        try:
+            adapter = session.get_adapter('https://gaftp.epa.gov/')
+            self.assertEqual(adapter.max_retries.total, download.MAX_RETRIES)
+            self.assertEqual(adapter.max_retries.backoff_factor,
+                             download.RETRY_BACKOFF_FACTOR)
+            self.assertEqual(tuple(adapter.max_retries.status_forcelist),
+                             download.RETRY_STATUS_CODES)
+        finally:
+            session.close()
+
     def test_download_and_unzip_raises_on_http_error(self):
         config_item = {
             'url': 'https://gaftp.epa.gov/air/nei/2023/bad.zip',
             'folder': '2023nei_bad',
         }
+        fake_session = mock.MagicMock()
+        fake_session.get.side_effect = requests.exceptions.HTTPError('404')
+        fake_session.__enter__.return_value = fake_session
+        fake_session.__exit__.return_value = False
         with mock.patch.object(download, 'DOWNLOAD_PATH', self.download_dir), \
              mock.patch.object(download, 'PROGRESS_FILE', self.progress_file), \
-             mock.patch('download.requests.get',
-                        side_effect=requests.exceptions.HTTPError('404')):
+             mock.patch('download._create_session', return_value=fake_session):
             with self.assertRaises(requests.exceptions.HTTPError):
                 download.download_and_unzip(config_item)
 

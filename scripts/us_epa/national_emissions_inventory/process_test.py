@@ -622,6 +622,47 @@ class RegularizeColumnsTest(unittest.TestCase):
             if os.path.exists(inter_dir):
                 shutil.rmtree(inter_dir)
 
+    def test_deterministic_intermediate_filenames(self):
+        temp_in = tempfile.mkdtemp()
+        temp_out_1 = tempfile.mkdtemp()
+        temp_out_2 = tempfile.mkdtemp()
+        inter_dir_1 = tempfile.mkdtemp()
+        inter_dir_2 = tempfile.mkdtemp()
+        try:
+            dir_23 = os.path.join(temp_in, '2023nei_onroad_byregion')
+            os.makedirs(dir_23)
+            for idx, val in enumerate([0.1, 0.2, 0.3]):
+                pd.DataFrame({
+                    'fips code': [1001],
+                    'scc': [2201210080],
+                    'pollutant code': ['CO'],
+                    'pollutant type(s)': ['CAP'],
+                    'total emissions': [val],
+                    'emissions uom': ['TON'],
+                    'emissions type code': [''],
+                }).to_csv(os.path.join(dir_23, f'esg_cty_scc_{idx}.csv'),
+                          index=False)
+
+            process_files(temp_in, temp_out_1, inter_dir_1)
+            process_files(temp_in, temp_out_2, inter_dir_2)
+
+            self.assertEqual(sorted(os.listdir(inter_dir_1)),
+                             sorted(os.listdir(inter_dir_2)))
+            self.assertEqual(sorted(os.listdir(inter_dir_1)), [
+                '00000_esg_cty_scc_0.csv.pkl',
+                '00001_esg_cty_scc_1.csv.pkl',
+                '00002_esg_cty_scc_2.csv.pkl',
+            ])
+            self.assertTrue(
+                filecmp.cmp(os.path.join(temp_out_1, 'national_emissions.csv'),
+                            os.path.join(temp_out_2, 'national_emissions.csv'),
+                            shallow=False))
+        finally:
+            for d in (temp_in, temp_out_1, temp_out_2, inter_dir_1,
+                      inter_dir_2):
+                if os.path.exists(d):
+                    shutil.rmtree(d)
+
     def test_process_files_raises_on_unhandled_year(self):
         temp_in = tempfile.mkdtemp()
         temp_out = tempfile.mkdtemp()

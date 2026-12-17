@@ -18,12 +18,12 @@ and generates cleaned CSV, MCF, TMCF file.
 
 import concurrent.futures
 import gc
+import hashlib
 import os
 import shutil
 import sys
 import time
 import traceback
-import uuid
 
 from absl import app
 from absl import flags
@@ -256,7 +256,9 @@ class USAirEmissionTrends:
         df = df.dropna(subset=['observation'])
         return df
 
-    def _process_file(self, file_path: str) -> None:
+    def _process_file(self,
+                      file_path: str,
+                      file_index: int | None = None) -> None:
         """
         Process a single file and save the intermediate result.
         """
@@ -276,9 +278,15 @@ class USAirEmissionTrends:
                 df = df.groupby(['geo_Id', 'year', 'Measurement_Method', 'SV'],
                                 as_index=False)['observation'].sum()
                 df['unit'] = "Ton"
+                if file_index is not None:
+                    prefix = f"{file_index:05d}"
+                else:
+                    prefix = hashlib.sha256(
+                        os.path.abspath(file_path).encode(
+                            'utf-8')).hexdigest()[:12]
                 intermediate_file_path = os.path.join(
                     self.temp_dir,
-                    f"{uuid.uuid4().hex}_{os.path.basename(file_path)}.pkl")
+                    f"{prefix}_{os.path.basename(file_path)}.pkl")
                 df.to_pickle(intermediate_file_path)
                 logging.info(
                     f"Saved intermediate file at : {intermediate_file_path}")
@@ -342,9 +350,14 @@ class USAirEmissionTrends:
         logging.info("Starting data processing across all input files.")
         if self.temp_dir and not os.path.exists(self.temp_dir):
             os.makedirs(self.temp_dir, exist_ok=True)
+        sorted_input_files = sorted(self._input_files)
         with concurrent.futures.ThreadPoolExecutor(
                 max_workers=MAX_WORKERS) as executor:
-            list(executor.map(self._process_file, self._input_files))
+            list(
+                executor.map(
+                    lambda args: self._process_file(args[1], file_index=args[0]
+                                                   ),
+                    enumerate(sorted_input_files)))
 
         logging.info("Consolidating intermediate files.")
         intermediate_files = sorted(
