@@ -20,9 +20,14 @@ import unittest
 from unittest import mock
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(_SCRIPT_DIR)
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
 sys.path.append(_SCRIPT_DIR)
 
 import download_util
+
+from util import redaction_util
 
 
 class DownloadUtilTest(unittest.TestCase):
@@ -233,6 +238,187 @@ class DownloadUtilTest(unittest.TestCase):
         self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
         self.assertEqual(mock_sleep.call_count, 1)
+
+    def test_request_url_redacts_secrets_in_info_and_debug_logs(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.text = 'ok'
+        url = 'https://api.example.com/v1/data?key=test-url-key&page=1'
+        params = {'key': 'test-param-key', 'format': 'json'}
+        headers = {'X-API-Key': 'test-header-key', 'Accept': 'application/json'}
+
+        with mock.patch('download_util.requests.get',
+                        return_value=mock_response) as mock_get:
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                result = download_util.request_url(url=url,
+                                                   params=params,
+                                                   headers=headers,
+                                                   output='text')
+
+        self.assertEqual(result, 'ok')
+        mock_get.assert_called_once_with(url,
+                                         headers=headers,
+                                         params=params,
+                                         timeout=30)
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f"'key': '{redaction_util.REDACTED}'", all_logs)
+        self.assertIn(f"'X-API-Key': '{redaction_util.REDACTED}'", all_logs)
+        self.assertIn('page=1', all_logs)
+        self.assertIn("'Accept': 'application/json'", all_logs)
+        self.assertNotIn('test-url-key', all_logs)
+        self.assertNotIn('test-param-key', all_logs)
+        self.assertNotIn('test-header-key', all_logs)
+
+    def test_request_url_redacts_url_in_http_error_warning(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 403
+        mock_response.reason = 'Forbidden'
+
+        with mock.patch('download_util.requests.get',
+                        return_value=mock_response):
+            with self.assertLogs('absl', level='WARNING') as logs:
+                result = download_util.request_url(
+                    url='https://api.example.com/v1?key=test-maps-key',
+                    retries=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f'key={redaction_util.REDACTED}', logs.output[0])
+        self.assertNotIn('test-maps-key', logs.output[0])
+
+    def test_request_url_redacts_url_and_exception_in_warning(self):
+        err = download_util.requests.exceptions.ConnectionError(
+            'Failed connecting to https://api.example.com/v1?key=test-maps-key')
+
+        with mock.patch('download_util.requests.get', side_effect=err):
+            with self.assertLogs('absl', level='WARNING') as logs:
+                result = download_util.request_url(
+                    url='https://api.example.com/v1?key=test-maps-key',
+                    retries=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f'key={redaction_util.REDACTED}', logs.output[0])
+        self.assertNotIn('test-maps-key', logs.output[0])
+
+    def test_download_file_from_url_redacts_url_in_info_log(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_path = os.path.join(tmp_dir, 'out.csv')
+            with mock.patch('download_util.requests.get',
+                            return_value=mock_response):
+                with self.assertLogs('absl', level='INFO') as logs:
+                    saved = download_util.download_file_from_url(
+                        url='https://api.example.com/data.csv?key=test-dc-key',
+                        output_file=out_path)
+
+        self.assertEqual(saved, out_path)
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
+
+    def test_download_file_from_url_redacts_url_and_params_in_error_log(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 404
+        mock_response.reason = 'Not Found'
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_path = os.path.join(tmp_dir, 'out.csv')
+            with mock.patch('download_util.requests.get',
+                            return_value=mock_response):
+                with self.assertLogs('absl', level='ERROR') as logs:
+                    saved = download_util.download_file_from_url(
+                        url='https://api.example.com/data.csv?key=test-dc-key',
+                        params={'api_key': 'test-param-key'},
+                        output_file=out_path,
+                        retries=1)
+
+        self.assertIsNone(saved)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f'key={redaction_util.REDACTED}', logs.output[0])
+        self.assertIn(f"'api_key': '{redaction_util.REDACTED}'", logs.output[0])
+        self.assertNotIn('test-dc-key', logs.output[0])
+        self.assertNotIn('test-param-key', logs.output[0])
+
+    def test_request_url_skips_http_cache_for_query_secret(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.text = 'ok'
+        seen_installed = []
+
+        def fake_get(*args, **kwargs):
+            seen_installed.append(download_util.requests_cache.is_installed())
+            return mock_response
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.dict(os.environ, {'DC_HTTP_CACHE_DIR': tmp_dir}):
+                with mock.patch('download_util.requests.get',
+                                side_effect=fake_get):
+                    result = download_util.request_url(
+                        url='https://example.com/data?key=test-search-key',
+                        use_cache=True)
+            cache_exists = os.path.exists(
+                os.path.join(tmp_dir, 'http_cache.sqlite'))
+
+        self.assertEqual(result, 'ok')
+        self.assertEqual(seen_installed, [False])
+        self.assertFalse(cache_exists)
+
+    def test_request_url_skips_http_cache_for_header_secret(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.text = 'ok'
+        seen_installed = []
+
+        def fake_get(*args, **kwargs):
+            seen_installed.append(download_util.requests_cache.is_installed())
+            return mock_response
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.dict(os.environ, {'DC_HTTP_CACHE_DIR': tmp_dir}):
+                with mock.patch('download_util.requests.get',
+                                side_effect=fake_get):
+                    result = download_util.request_url(
+                        url='https://example.com/data',
+                        headers={'X-API-Key': 'test-dc-key'},
+                        use_cache=True)
+            cache_exists = os.path.exists(
+                os.path.join(tmp_dir, 'http_cache.sqlite'))
+
+        self.assertEqual(result, 'ok')
+        self.assertEqual(seen_installed, [False])
+        self.assertFalse(cache_exists)
+
+    def test_request_url_skips_http_cache_for_path_secret(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.text = 'ok'
+        seen_installed = []
+
+        def fake_get(*args, **kwargs):
+            seen_installed.append(download_util.requests_cache.is_installed())
+            return mock_response
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.dict(os.environ, {'DC_HTTP_CACHE_DIR': tmp_dir}):
+                with mock.patch('download_util.requests.get',
+                                side_effect=fake_get):
+                    result = download_util.request_url(
+                        url='https://example.com/api/area/csv/'
+                        'test-firms-key/VIIRS/world/1',
+                        use_cache=True)
+            cache_exists = os.path.exists(
+                os.path.join(tmp_dir, 'http_cache.sqlite'))
+
+        self.assertEqual(result, 'ok')
+        self.assertEqual(seen_installed, [False])
+        self.assertFalse(cache_exists)
 
 
 if __name__ == '__main__':
