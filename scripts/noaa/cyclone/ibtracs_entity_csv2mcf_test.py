@@ -185,6 +185,75 @@ class IbtracsEntityCsv2McfTest(unittest.TestCase):
         self.resolver.prefetch.assert_called_once_with([(0.0, 0.0),
                                                         (5.0, 10.0)])
 
+    def test_north_atlantic_basin_subbasin_mapping(self):
+        agency_cols = [
+            f"{a}_{suffix}" for a in ibtracs_utils._AGENCIES
+            for suffix in ("WIND", "PRES")
+        ]
+        fieldnames = [
+            "SID",
+            "BASIN",
+            "SUBBASIN",
+            "NAME",
+            "ISO_TIME",
+            "NATURE",
+            "LAT",
+            "LON",
+            "TRACK_TYPE",
+            "DIST2LAND",
+        ] + agency_cols
+
+        def make_row(**overrides):
+            row = {col: "" for col in fieldnames}
+            row.update(overrides)
+            return row
+
+        cases = [
+            ("2020010N15285", "NA", "CS", "CARIB", "CaribbeanSea"),
+            ("2020011N25270", "NA", "GM", "GULF", "GulfOfMexico"),
+            ("2020012N30300", "NA", "NA", "NOT_NAMED", "NorthAtlantic"),
+            ("2020013N32310", "NA", "MM", "LEGACY", "NorthAtlantic"),
+        ]
+        rows = [make_row(SID=" ")]
+        for sid, basin, subbasin, name, _ in cases:
+            rows.append(
+                make_row(
+                    SID=sid,
+                    BASIN=basin,
+                    SUBBASIN=subbasin,
+                    NAME=name,
+                    ISO_TIME="2020-08-01 00:00:00",
+                    NATURE="TS",
+                    LAT="20.0",
+                    LON="-70.0",
+                    TRACK_TYPE="main",
+                    DIST2LAND="500",
+                    WMO_WIND="65",
+                    WMO_PRES="985",
+                ))
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            in_path = os.path.join(tmp_dir, "na_basins.csv")
+            out_path = os.path.join(tmp_dir, "actual.mcf")
+            with open(in_path, "w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+
+            with ibtracs_entity_csv2mcf.Processor(in_path, out_path,
+                                                  self.resolver) as proc:
+                proc.process_file()
+
+            with open(out_path, "r", encoding="utf-8") as f:
+                actual_mcf = f.read()
+
+        for sid, _, _, name, expected_basin in cases:
+            self.assertIn(f"dcid:oceanicBasin/{expected_basin}", actual_mcf)
+            if name == "NOT_NAMED":
+                self.assertIn(
+                    f'name: "Unnamed {expected_basin} Cyclone ({sid})"',
+                    actual_mcf)
+
 
 if __name__ == "__main__":
     unittest.main()

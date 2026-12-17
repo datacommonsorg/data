@@ -19,7 +19,6 @@ import sys
 
 from absl import app
 from absl import flags
-from absl import logging
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
@@ -123,11 +122,7 @@ class Processor:
 
         locations = set()
         for lat, lon in landfall:
-            try:
-                for geo in self._place_map.resolve(lat, lon):
-                    locations.add(geo)
-            except Exception:  # pylint: disable=broad-except
-                logging.error("Unresolved lat long: %s, %s", lat, lon)
+            locations.update(self._place_map.resolve(lat, lon))
 
         node = [
             "Node: dcid:" + node_dcid,
