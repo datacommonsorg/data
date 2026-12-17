@@ -2,7 +2,7 @@
   {
     "test_name": "Test_Indonesia_Census_Demographics_idn_population",
     "statvar_processor_args": {
-      "input_data": "test_data/idn_population_svp_input.csv",
+      "input_data": "test_data/idn_population_input.csv",
       "pv_map": "idn_population_pvmap.csv",
       "config_file": "idn_demographic_metadata.csv",
       "places_resolved_csv": "idn_places_resolved.csv",
@@ -33,7 +33,7 @@
   {
     "test_name": "Test_Indonesia_Census_Demographics_idn_age_gender",
     "statvar_processor_args": {
-      "input_data": "test_data/idn_age_gender_svp_input.csv",
+      "input_data": "test_data/idn_age_gender_input.csv",
       "pv_map": "idn_age_gender_pvmap.csv",
       "config_file": "idn_demographic_metadata.csv",
       "places_resolved_csv": "idn_places_resolved.csv",

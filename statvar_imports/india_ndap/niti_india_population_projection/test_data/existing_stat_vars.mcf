@@ -21,14 +21,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 gender: dcid:Male
 
-Node: dcid:Count_Person_Urban
-typeOf: dcs:StatisticalVariable
-name: "Population Living in Urban Areas"
-populationType: dcid:Person
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-placeOfResidenceClassification: dcid:Urban
-
 Node: dcid:Count_Person_Urban_Female
 typeOf: dcs:StatisticalVariable
 name: "Total urban female population"
@@ -45,5 +37,13 @@ populationType: dcid:Person
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Urban
+typeOf: dcs:StatisticalVariable
+name: "Population Living in Urban Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
 placeOfResidenceClassification: dcid:Urban
 

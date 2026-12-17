@@ -6,5 +6,5 @@ value: C:india_state_population_output->value
 unit: C:india_state_population_output->unit
 measurementMethod: C:india_state_population_output->measurementMethod
 observationPeriod: C:india_state_population_output->observationPeriod
-#Aggregate: sum
 typeOf: dcs:StatVarObservation
+#Aggregate: sum

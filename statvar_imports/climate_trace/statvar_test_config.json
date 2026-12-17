@@ -66,7 +66,8 @@
       "input_data": "test_data/output_greenhousegas_input.csv",
       "pv_map": "climate_pvmap_greenhousegas.csv",
       "config_file": "common_metadata.csv",
-      "output_path": "output/output_greenhousegas_output"
+      "output_path": "output/output_greenhousegas_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
     },
     "statvar_processor_outputs": [
       {
