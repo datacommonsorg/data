@@ -23,6 +23,7 @@ from unittest import mock
 import zipfile
 
 import openpyxl
+import requests
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 if _MODULE_DIR not in sys.path:
@@ -145,54 +146,156 @@ class DownloadTest(unittest.TestCase):
                 f'Unexpected URL domain: {url}',
             )
 
-    def test_resolve_infant_mortality_url_from_index_html(self):
+    @mock.patch('requests.get')
+    def test_resolve_infant_mortality_url_from_index_html(self, mock_get):
         sample_html = (
             '<a href="/ftp/cuadros/sociedad/010506_2025.xlsx">2025</a>'
             '<a href="/ftp/cuadros/sociedad/010506_2026.xlsx">2026</a>')
-        with mock.patch.dict(download.download_util._PREFILLED_RESPONSE, {},
-                             clear=True):
-            download.download_util.set_test_url_download_response(
-                download.SALUD_INDEX_URL, {}, sample_html)
-            self.assertEqual(
-                download.resolve_infant_mortality_url(),
-                'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx',
-            )
+        mock_response = mock.MagicMock()
+        mock_response.status_code = 200
+        mock_response.text = sample_html
+        mock_get.return_value = mock_response
+        self.assertEqual(
+            download.resolve_infant_mortality_url(retries=1, retry_secs=0),
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx',
+        )
 
-    def test_resolve_infant_mortality_url_fallback_skips_soft_404(self):
+    @mock.patch('requests.get')
+    def test_resolve_infant_mortality_url_fallback_skips_soft_404(
+            self, mock_get):
         url_2027 = (
             'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2027.xlsx')
         url_2026 = (
             'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx')
-        with mock.patch.dict(download.download_util._PREFILLED_RESPONSE, {},
-                             clear=True):
-            download.download_util.set_test_url_download_response(
-                download.SALUD_INDEX_URL, {}, '<html>No table links</html>')
-            download.download_util.set_test_url_download_response(
-                url_2027, {}, b'<!DOCTYPE html><html>Soft 404</html>')
-            download.download_util.set_test_url_download_response(
-                url_2026, {}, b'PK\x03\x04FAKE_XLSX_2026')
-            self.assertEqual(
-                download.resolve_infant_mortality_url(current_year=2026,
-                                                      min_year=2025),
-                url_2026,
-            )
 
-    def test_resolve_infant_mortality_url_raises_when_none_found(self):
+        def side_effect(url, **_kwargs):
+            mock_resp = mock.MagicMock()
+            if url == download.SALUD_INDEX_URL:
+                mock_resp.status_code = 200
+                mock_resp.text = '<html>No table links</html>'
+            elif url == url_2027:
+                mock_resp.status_code = 200
+                mock_resp.content = b'<!DOCTYPE html><html>Soft 404</html>'
+            elif url == url_2026:
+                mock_resp.status_code = 200
+                mock_resp.content = b'PK\x03\x04FAKE_XLSX_2026'
+            else:
+                mock_resp.status_code = 404
+            return mock_resp
+
+        mock_get.side_effect = side_effect
+        self.assertEqual(
+            download.resolve_infant_mortality_url(current_year=2026,
+                                                  min_year=2025,
+                                                  retries=1,
+                                                  retry_secs=0),
+            url_2026,
+        )
+
+    @mock.patch('requests.get')
+    def test_resolve_infant_mortality_url_fallback_on_index_404(self, mock_get):
+        url_2026 = (
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx')
+
+        def side_effect(url, **_kwargs):
+            mock_resp = mock.MagicMock()
+            if url == url_2026:
+                mock_resp.status_code = 200
+                mock_resp.content = b'PK\x03\x04FAKE_XLSX_2026'
+            else:
+                mock_resp.status_code = 404
+            return mock_resp
+
+        mock_get.side_effect = side_effect
+        self.assertEqual(
+            download.resolve_infant_mortality_url(current_year=2026,
+                                                  min_year=2025,
+                                                  retries=1,
+                                                  retry_secs=0),
+            url_2026,
+        )
+
+    @mock.patch('requests.get')
+    def test_resolve_infant_mortality_url_propagates_index_server_error(
+            self, mock_get):
+        mock_resp = mock.MagicMock()
+        mock_resp.status_code = 503
+        mock_resp.raise_for_status.side_effect = requests.HTTPError(
+            '503 Server Error', response=mock_resp)
+        mock_get.return_value = mock_resp
+        with self.assertRaises(RuntimeError):
+            download.resolve_infant_mortality_url(current_year=2026,
+                                                  min_year=2025,
+                                                  retries=1,
+                                                  retry_secs=0)
+        # Must fail fast instead of falling back to year probing.
+        self.assertEqual(mock_get.call_count, 1)
+
+    @mock.patch('requests.get')
+    def test_resolve_infant_mortality_url_propagates_probe_network_error(
+            self, mock_get):
         url_2026 = (
             'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx')
         url_2025 = (
             'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2025.xlsx')
-        with mock.patch.dict(download.download_util._PREFILLED_RESPONSE, {},
-                             clear=True):
-            download.download_util.set_test_url_download_response(
-                download.SALUD_INDEX_URL, {}, '')
-            download.download_util.set_test_url_download_response(
-                url_2026, {}, b'<!DOCTYPE html><html>Soft 404</html>')
-            download.download_util.set_test_url_download_response(
-                url_2025, {}, b'<!DOCTYPE html><html>Soft 404</html>')
-            with self.assertRaises(RuntimeError):
-                download.resolve_infant_mortality_url(current_year=2025,
-                                                      min_year=2025)
+
+        def side_effect(url, **_kwargs):
+            if url == download.SALUD_INDEX_URL:
+                resp = mock.MagicMock()
+                resp.status_code = 404
+                return resp
+            if url == url_2026:
+                raise requests.ConnectionError('transient timeout')
+            if url == url_2025:
+                resp = mock.MagicMock()
+                resp.status_code = 200
+                resp.content = b'PK\x03\x04FAKE_XLSX_2025'
+                return resp
+            resp = mock.MagicMock()
+            resp.status_code = 404
+            return resp
+
+        mock_get.side_effect = side_effect
+        with self.assertRaises(RuntimeError):
+            download.resolve_infant_mortality_url(current_year=2025,
+                                                  min_year=2025,
+                                                  retries=1,
+                                                  retry_secs=0)
+
+    @mock.patch('requests.get')
+    def test_resolve_infant_mortality_url_raises_when_none_found(
+            self, mock_get):
+        mock_resp = mock.MagicMock()
+        mock_resp.status_code = 404
+        mock_get.return_value = mock_resp
+        with self.assertRaises(RuntimeError):
+            download.resolve_infant_mortality_url(current_year=2025,
+                                                  min_year=2025,
+                                                  retries=1,
+                                                  retry_secs=0)
+
+    def test_parse_infant_mortality_xlsx_rejects_legacy_xls(self):
+        with self.assertRaises(ValueError):
+            download.parse_infant_mortality_xlsx(
+                b'LEGACY_XLS',
+                'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2025.xls',
+            )
+
+    def test_parse_infant_mortality_xlsx_dynamic_years(self):
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(['Jurisdicción', 2020, 2021, 2022, 2023, '2024*'])
+        for idx, j in enumerate(download.JURISDICTIONS):
+            ws.append([j[0], 8.0 + idx * 0.1, 8.1, 8.2, 8.3, 8.4])
+        buf = io.BytesIO()
+        wb.save(buf)
+
+        rows = download.parse_infant_mortality_xlsx(
+            buf.getvalue(),
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx',
+        )
+        self.assertEqual(len(rows), len(download.JURISDICTIONS) * 5)
+        self.assertIn(('2024', 'Total del país', '8.4'), rows)
 
     def test_parse_year_header(self):
         self.assertEqual(download._parse_year_header(2024.0), '2024')

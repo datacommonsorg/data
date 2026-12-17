@@ -33,6 +33,7 @@ import io
 import os
 import re
 import sys
+import time
 import unicodedata
 import zipfile
 
@@ -46,6 +47,7 @@ from absl import flags
 from absl import logging
 import download_util
 import openpyxl
+import requests
 import requests_cache
 import xlrd
 
@@ -454,37 +456,103 @@ def _extract_infant_mortality_url_from_html(html: str) -> str | None:
         candidates.append((year, full_url))
     if not candidates:
         return None
-    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    candidates.sort(
+        key=lambda item:
+        (item[0], not item[1].lower().endswith('.xls'), item[1]),
+        reverse=True,
+    )
     return candidates[0][1]
+
+
+def _http_get_with_retries(
+    url: str,
+    timeout: int,
+    retries: int = 3,
+    retry_secs: int = 5,
+) -> requests.Response:
+    """Performs an HTTP GET with retries on transient errors, propagating failures.
+
+    Returns the response directly for HTTP 200 and 404 so callers can handle
+    expected missing files. Critical failures (HTTP 429, 5xx, unexpected 4xx,
+    timeouts, or connection errors) are retried when transient and otherwise
+    propagated as RuntimeError instead of being silently swallowed.
+    """
+    attempts = max(1, retries)
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            with requests_cache.disabled():
+                response = requests.get(
+                    url,
+                    headers=DEFAULT_HEADERS,
+                    timeout=timeout,
+                )
+            if response.status_code in (200, 404):
+                return response
+            if response.status_code in (429, 500, 502, 503, 504):
+                try:
+                    response.raise_for_status()
+                except requests.RequestException as exc:
+                    last_error = exc
+                    logging.warning(
+                        'Transient HTTP %s on attempt %d/%d for %s',
+                        response.status_code,
+                        attempt + 1,
+                        attempts,
+                        url,
+                    )
+            else:
+                response.raise_for_status()
+                return response
+        except requests.RequestException as exc:
+            last_error = exc
+            if isinstance(exc, requests.HTTPError) and (
+                    exc.response is not None and
+                    exc.response.status_code not in (429, 500, 502, 503, 504)):
+                raise RuntimeError(
+                    f'Critical HTTP error while fetching {url}: {exc}') from exc
+            logging.warning(
+                'Request exception (%s) on attempt %d/%d for %s: %s',
+                type(exc).__name__,
+                attempt + 1,
+                attempts,
+                url,
+                exc,
+            )
+        if attempt + 1 < attempts and retry_secs > 0:
+            time.sleep(retry_secs)
+    raise RuntimeError(
+        f'Critical network or server failure while fetching {url}: {last_error}'
+    ) from last_error
 
 
 def resolve_infant_mortality_url(
     current_year: int | None = None,
     min_year: int = INFANT_MORTALITY_MIN_YEAR,
+    retries: int = 3,
+    retry_secs: int = 5,
 ) -> str:
     """Discovers the newest INDEC infant mortality XLSX URL.
 
     First checks INDEC's Indicadores de salud index page for the latest
-    010506_<YYYY>.xlsx link. If that page is unreachable or contains no
-    matching link, falls back to probing candidate year URLs in descending
-    order from current_year + 1 down to min_year while rejecting INDEC's
-    HTTP 200 HTML soft-404 responses.
+    010506_<YYYY>.xlsx link. If that page returns 404 or contains no matching
+    link, falls back to probing candidate year URLs in descending order from
+    current_year + 1 down to min_year while skipping expected HTTP 404 and
+    INDEC HTTP 200 HTML soft-404 responses. Critical network or server errors
+    (HTTP 429, 5xx, timeouts, connection errors) propagate as RuntimeError to
+    prevent silently falling back to older years.
     """
     logging.info('Checking INDEC Salud index page for latest %s file: %s',
                  INFANT_MORTALITY_FILE_PREFIX, SALUD_INDEX_URL)
-    html = download_util.request_url(
-        url=SALUD_INDEX_URL,
-        headers=DEFAULT_HEADERS,
-        output='text',
+    index_response = _http_get_with_retries(
+        SALUD_INDEX_URL,
         timeout=45,
-        retries=3,
-        retry_secs=5,
-        use_cache=False,
+        retries=retries,
+        retry_secs=retry_secs,
     )
-    if isinstance(html, bytes):
-        html = html.decode('utf-8', errors='ignore')
-    if isinstance(html, str) and html:
-        discovered = _extract_infant_mortality_url_from_html(html)
+    if index_response.status_code == 200:
+        discovered = _extract_infant_mortality_url_from_html(
+            index_response.text)
         if discovered:
             logging.info('Discovered latest infant mortality URL: %s',
                          discovered)
@@ -494,9 +562,9 @@ def resolve_infant_mortality_url(
             INFANT_MORTALITY_FILE_PREFIX,
             SALUD_INDEX_URL,
         )
-    else:
+    elif index_response.status_code == 404:
         logging.warning(
-            'Failed to fetch %s; falling back to year probing.',
+            'Salud index page %s returned 404; falling back to year probing.',
             SALUD_INDEX_URL,
         )
 
@@ -507,19 +575,24 @@ def resolve_infant_mortality_url(
             f'{SOCIEDAD_FTP_URL}/{INFANT_MORTALITY_FILE_PREFIX}_{year}.xlsx')
         logging.info('Probing candidate infant mortality URL: %s',
                      candidate_url)
-        data = download_util.request_url(
-            url=candidate_url,
-            headers=DEFAULT_HEADERS,
-            output='bytes',
+        probe_response = _http_get_with_retries(
+            candidate_url,
             timeout=30,
-            retries=1,
-            retry_secs=1,
-            use_cache=False,
+            retries=retries,
+            retry_secs=retry_secs,
         )
-        if _is_valid_xlsx_payload(data):
-            logging.info('Verified latest infant mortality URL via probe: %s',
-                         candidate_url)
-            return candidate_url
+        if probe_response.status_code == 404:
+            continue
+        if probe_response.status_code == 200:
+            if _is_valid_xlsx_payload(probe_response.content):
+                logging.info(
+                    'Verified latest infant mortality URL via probe: %s',
+                    candidate_url)
+                return candidate_url
+            if _is_html_payload(probe_response.content):
+                continue
+            raise RuntimeError(
+                f'Unexpected non-XLSX payload while probing {candidate_url}')
 
     raise RuntimeError(
         f'Could not discover any valid INDEC {INFANT_MORTALITY_FILE_PREFIX} '
@@ -701,6 +774,54 @@ def parse_age_sex_2022_xlsx(
         if v_tot or v_male or v_fem:
             rows_out.append((age, v_tot, v_male, v_fem))
     return rows_out
+
+
+def parse_infant_mortality_xlsx(
+    xlsx_bytes: bytes,
+    source_url: str,
+) -> list[tuple[str, str, str]]:
+    """Parses INDEC infant mortality XLSX workbook into (year, place, value) rows."""
+    if source_url.lower().endswith('.xls'):
+        raise ValueError(
+            f'Legacy .xls format is not supported by openpyxl: {source_url}')
+    im_filename = os.path.basename(source_url)
+    wb_im = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), data_only=True)
+    sh_im = wb_im[wb_im.sheetnames[0]]
+    im_matrix = list(sh_im.iter_rows(values_only=True))
+    years_im = []
+    for row in im_matrix[:10]:
+        yr_candidates = []
+        for idx, cell in enumerate(row):
+            yr_str = _parse_year_header(cell)
+            if yr_str:
+                yr_candidates.append((idx, yr_str))
+        if len(yr_candidates) >= 5:
+            years_im = yr_candidates
+            break
+    if not years_im:
+        raise RuntimeError(
+            f'Could not find year headers in infant mortality sheet {im_filename}'
+        )
+
+    im_rows: list[tuple[str, str, str]] = []
+    im_jurisdictions = set()
+    for row in im_matrix:
+        if not row or row[0] is None:
+            continue
+        nk = _norm_key(str(row[0]))
+        if nk in PROVINCE_NORM_MAP:
+            j_name = PROVINCE_NORM_MAP[nk]
+            for col_idx, yr_str in years_im:
+                if col_idx < len(row):
+                    val = fmt_num(row[col_idx])
+                    if val:
+                        im_rows.append((yr_str, j_name, val))
+                        im_jurisdictions.add(j_name)
+    if len(im_jurisdictions) < len(JURISDICTIONS):
+        raise RuntimeError(
+            f'Expected {len(JURISDICTIONS)} jurisdictions in {im_filename}, '
+            f'got {len(im_jurisdictions)}')
+    return im_rows
 
 
 def extract_xls_from_zip(zip_bytes: bytes, suffix: str) -> bytes:
@@ -1152,7 +1273,6 @@ def build_datasets(cache: dict[str, bytes],
     # -------------------------------------------------------------------------
     # 5. Infant Mortality Rate (2005-present, dynamically discovered)
     # -------------------------------------------------------------------------
-    im_rows = []
     url_im = infant_mortality_url
     if url_im is None:
         im_matches = sorted(
@@ -1165,42 +1285,7 @@ def build_datasets(cache: dict[str, bytes],
                 f'No cached {INFANT_MORTALITY_FILE_PREFIX} infant mortality '
                 'workbook found.')
         url_im = im_matches[0]
-    im_filename = os.path.basename(url_im)
-    wb_im = openpyxl.load_workbook(io.BytesIO(cache[url_im]), data_only=True)
-    sh_im = wb_im[wb_im.sheetnames[0]]
-    im_matrix = list(sh_im.iter_rows(values_only=True))
-    years_im = []
-    for row in im_matrix[:10]:
-        yr_candidates = []
-        for idx, cell in enumerate(row):
-            yr_str = _parse_year_header(cell)
-            if yr_str:
-                yr_candidates.append((idx, yr_str))
-        if len(yr_candidates) >= 5:
-            years_im = yr_candidates
-            break
-    if not years_im:
-        raise RuntimeError(
-            f'Could not find year headers in infant mortality sheet {im_filename}'
-        )
-
-    im_jurisdictions = set()
-    for row in im_matrix:
-        if not row or row[0] is None:
-            continue
-        nk = _norm_key(str(row[0]))
-        if nk in PROVINCE_NORM_MAP:
-            j_name = PROVINCE_NORM_MAP[nk]
-            for col_idx, yr_str in years_im:
-                if col_idx < len(row):
-                    val = fmt_num(row[col_idx])
-                    if val:
-                        im_rows.append((yr_str, j_name, val))
-                        im_jurisdictions.add(j_name)
-    if len(im_jurisdictions) < len(JURISDICTIONS):
-        raise RuntimeError(
-            f'Expected {len(JURISDICTIONS)} jurisdictions in {im_filename}, '
-            f'got {len(im_jurisdictions)}')
+    im_rows = parse_infant_mortality_xlsx(cache[url_im], url_im)
 
     im_csv_path = os.path.join(output_dir, 'argentina_infant_mortality.csv')
     _write_csv_atomically(
