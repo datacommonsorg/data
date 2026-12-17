@@ -14,7 +14,6 @@
 """Key, header, HTTP parameter, and CLI flag sensitivity classification."""
 
 import re
-from typing import Any
 
 REDACTED = '[REDACTED]'
 
@@ -109,15 +108,6 @@ _CAMEL_BOUNDARY_RE = re.compile(r'([a-z0-9])([A-Z])')
 _KEY_SEPARATOR_RE = re.compile(r'[-.\s_]+')
 
 
-def key_as_str(key: Any) -> str:
-    """Converts a mapping key (str, bytes, bytearray, or other) to str."""
-    if isinstance(key, str):
-        return key
-    if isinstance(key, (bytes, bytearray)):
-        return key.decode('utf-8', errors='replace')
-    return str(key)
-
-
 def normalize_key(key: str) -> str:
     """Normalizes a key name to lowercase snake_case."""
     normalized = _CAMEL_ACRONYM_RE.sub(r'\1_\2', key.strip())
@@ -153,10 +143,8 @@ def is_sensitive_http_param(name: str) -> bool:
     normalized = normalize_key(name)
     if not normalized:
         return False
-    if (normalized in _SENSITIVE_QUERY_PARAM_NAMES or
-            normalized.endswith('_signature')):
-        return True
-    return is_sensitive_key(name)
+    return (normalized in _SENSITIVE_QUERY_PARAM_NAMES or
+            is_sensitive_key(name))
 
 
 def is_sensitive_cli_flag(flag: str) -> bool:

@@ -22,7 +22,6 @@ from typing import Any, Optional
 
 from . import containers
 from . import keys
-from . import registry
 from . import text
 
 _SHORT_FLAG_RE = re.compile(r'^-[a-zA-Z]$')
@@ -36,15 +35,7 @@ _CONFIG_KV_PAIR_RE = re.compile(
 
 
 def _coerce_cli_arg(arg: Any) -> str:
-    if isinstance(arg, str):
-        return arg
-    if isinstance(arg, os.PathLike):
-        raw = os.fspath(arg)
-        return (raw.decode('utf-8', errors='replace')
-                if isinstance(raw, bytes) else raw)
-    if isinstance(arg, (bytes, bytearray)):
-        return arg.decode('utf-8', errors='replace')
-    return str(arg)
+    return os.fspath(arg) if isinstance(arg, os.PathLike) else str(arg)
 
 
 def _looks_like_cli_flag(token: str) -> bool:
@@ -175,62 +166,3 @@ def redact_cli_args(args: Sequence[Any]) -> list[str]:
         index += 1
 
     return redacted
-
-
-def register_secrets_from_cli_args(args: Sequence[Any]) -> None:
-    """Extracts and registers runtime secrets present in CLI arguments."""
-    if not args:
-        return
-    collected: list[str] = []
-
-    def _collect_from_config(value: str) -> None:
-        parsed_info = _try_parse_inline_container(value)
-        if parsed_info is not None:
-            _, parsed, _ = parsed_info
-            containers.collect_secrets_from_obj(parsed, collected)
-            return
-        if ':' in value:
-            for match in _CONFIG_QUOTED_PAIR_RE.finditer(value):
-                if keys.is_sensitive_key(match.group(2)) and match.group(5):
-                    collected.append(match.group(5))
-        if '=' in value:
-            for match in _CONFIG_KV_PAIR_RE.finditer(value):
-                if keys.is_sensitive_key(match.group(1)):
-                    val = match.group(3) if match.group(2) else match.group(4)
-                    if val:
-                        collected.append(val)
-
-    index = 0
-    total = len(args)
-    while index < total:
-        arg = _coerce_cli_arg(args[index])
-        if arg.startswith('-') and '=' in arg:
-            flag, value = arg.split('=', 1)
-            if keys.is_sensitive_cli_flag(flag):
-                if value:
-                    collected.append(value)
-            else:
-                _collect_from_config(value)
-            index += 1
-            continue
-
-        if arg.startswith('-') and keys.is_sensitive_cli_flag(arg):
-            if index + 1 < total:
-                next_val = _coerce_cli_arg(args[index + 1])
-                if not _looks_like_cli_flag(next_val):
-                    if next_val:
-                        collected.append(next_val)
-                    index += 2
-                    continue
-            index += 1
-            continue
-
-        env_match = _ENV_ASSIGNMENT_RE.match(arg)
-        if env_match and keys.is_sensitive_key(env_match.group(1)):
-            collected.append(env_match.group(2))
-        else:
-            _collect_from_config(arg)
-        index += 1
-
-    if collected:
-        registry.register_secrets(*collected)

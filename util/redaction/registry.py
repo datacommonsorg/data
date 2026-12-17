@@ -16,7 +16,7 @@
 from collections.abc import Iterable
 import re
 import threading
-from typing import Any, Optional
+from typing import Optional
 import urllib.parse
 
 from . import keys
@@ -75,42 +75,9 @@ def clear_registered_secrets() -> None:
         _REGISTRY_SNAPSHOT = ((), None)
 
 
-def scrub_registered_and_extra_secrets(
-        text: str,
-        extra_secrets: Iterable[str] = (),
-) -> str:
-    """Replaces registered runtime secrets and explicit extra_secrets."""
-    if extra_secrets is None:
-        raw_extras: Iterable[Any] = ()
-    elif isinstance(extra_secrets, str):
-        raw_extras = (extra_secrets,)
-    elif isinstance(extra_secrets, (bytes, bytearray)):
-        decoded = bytes(extra_secrets).decode('utf-8', errors='ignore')
-        raw_extras = (decoded,) if decoded else ()
-    else:
-        raw_extras = extra_secrets
-
-    cleaned_extras: list[str] = []
-    for secret in raw_extras:
-        if not isinstance(secret, str):
-            continue
-        stripped = secret.strip()
-        if stripped and stripped not in keys.REDACTED:
-            cleaned_extras.append(stripped)
-
+def scrub_registered_secrets(text: str) -> str:
+    """Replaces runtime-registered secrets in text."""
     registered, pattern = _REGISTRY_SNAPSHOT
-    if not cleaned_extras:
-        if pattern is None:
-            return text
-        if not any(secret in text for secret in registered):
-            return text
-        return pattern.sub(keys.REDACTED, text)
-
-    combined = set(registered)
-    combined.update(cleaned_extras)
-    if not any(secret in text for secret in combined):
+    if pattern is None or not any(secret in text for secret in registered):
         return text
-    combined_pattern = _compile_secrets_regex(combined)
-    if combined_pattern is None:
-        return text
-    return combined_pattern.sub(keys.REDACTED, text)
+    return pattern.sub(keys.REDACTED, text)

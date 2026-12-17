@@ -25,7 +25,6 @@ if _REPO_ROOT not in sys.path:
 
 from util.redaction import cli
 from util.redaction import registry
-from util.redaction import text
 
 
 class RedactCliArgsTest(unittest.TestCase):
@@ -211,33 +210,6 @@ class RedactCliArgsTest(unittest.TestCase):
         self.assertEqual(
             cli.redact_config_string('{"api_key": "json-secret", "count": 2}'),
             '{"api_key": "[REDACTED]", "count": 2}',
-        )
-
-    def test_register_secrets_from_cli_args_extracts_all_secret_shapes(self):
-        args = [
-            'env',
-            'GOOGLE_API_KEY=cli-env-secret-111',
-            'python',
-            pathlib.Path('/tmp/run.py'),
-            '--dc_api_key=cli-eq-secret-222',
-            '--maps_api_key',
-            '-cli-dash-secret-333',
-            '--config_file="{\'genai_api_key\': \'cli-dict-secret-444\'}"',
-            '--configs=[{"api_key": "cli-list-secret-555"}]',
-            '--kv=search_key=cli-kv-secret-666,mode=fast',
-            '--strip_api_keys',
-            'input.csv',
-        ]
-
-        cli.register_secrets_from_cli_args(args)
-
-        self.assertEqual(
-            text.redact_text('1=cli-env-secret-111 2=cli-eq-secret-222 '
-                             '3=-cli-dash-secret-333 4=cli-dict-secret-444 '
-                             '5=cli-list-secret-555 6=cli-kv-secret-666 '
-                             'ok=input.csv mode=fast'),
-            '1=[REDACTED] 2=[REDACTED] 3=[REDACTED] 4=[REDACTED] '
-            '5=[REDACTED] 6=[REDACTED] ok=input.csv mode=fast',
         )
 
 

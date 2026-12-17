@@ -71,10 +71,7 @@ class SecretRegistryTest(unittest.TestCase):
         sample = 'key=[REDACTED] status=REDACTED'
 
         once = text.redact_text(sample)
-        twice = text.redact_text(
-            once,
-            extra_secrets=('REDACTED', '[REDACTED]'),
-        )
+        twice = text.redact_text(once)
 
         self.assertEqual(once, sample)
         self.assertEqual(twice, sample)
@@ -85,33 +82,6 @@ class SecretRegistryTest(unittest.TestCase):
         redacted = text.redact_text('raw=sec+ret/123 encoded=sec%2Bret%2F123')
 
         self.assertEqual(redacted, 'raw=[REDACTED] encoded=[REDACTED]')
-
-    def test_bare_string_and_bytes_extra_secrets_treated_as_single_values(self):
-        self.assertEqual(
-            text.redact_text(
-                'hello my-secret-value world',
-                extra_secrets='my-secret-value',
-            ),
-            'hello [REDACTED] world',
-        )
-        self.assertEqual(
-            text.redact_text(
-                'hello my-bytes-secret world',
-                extra_secrets=b'my-bytes-secret',  # type: ignore[arg-type]
-            ),
-            'hello [REDACTED] world',
-        )
-
-    def test_extra_secrets_scrubbed_longest_first_without_persisting(self):
-        sample = 'a=tok_abc_full b=tok_abc'
-
-        redacted = text.redact_text(
-            sample,
-            extra_secrets=('tok_abc', 'tok_abc_full', '', '   '),
-        )
-
-        self.assertEqual(redacted, 'a=[REDACTED] b=[REDACTED]')
-        self.assertEqual(text.redact_text(sample), sample)
 
     def test_register_secrets_is_thread_safe(self):
         worker_count = 16

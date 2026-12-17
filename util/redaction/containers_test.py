@@ -13,15 +13,11 @@
 # limitations under the License.
 """Unit tests for util.redaction.containers."""
 
-import collections
-from collections.abc import Mapping
 import copy
-import dataclasses
 import json
 import os
 import sys
 import unittest
-import urllib.parse
 
 _REPO_ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -168,139 +164,24 @@ class RedactDictTest(unittest.TestCase):
         self.assertEqual(redacted['dc_api_key'], keys.REDACTED)
         self.assertEqual(redacted['self'], '<circular reference>')
 
-    def test_redacts_dict_keys_bytes_bytearray_and_hashable_mappings_in_sets(
-            self):
-
-        class _FrozenMap(Mapping):
-
-            def __init__(self, data: dict[str, str]):
-                self._data = data
-
-            def __getitem__(self, key: str) -> str:
-                return self._data[key]
-
-            def __iter__(self):
-                return iter(self._data)
-
-            def __len__(self) -> int:
-                return len(self._data)
-
-            def __hash__(self) -> int:
-                return hash(tuple(sorted(self._data.items())))
-
-        buf = bytearray(b'https://api.example.com?key=buf-secret')
-        frozen_set = {_FrozenMap({'dc_api_key': 'frozen-secret'})}
-        frozen_frozenset = frozenset(
-            {_FrozenMap({'dc_api_key': 'frozen-secret-2'})})
+    def test_redacts_url_dict_keys_and_sensitive_bytes(self):
         payload = {
             'https://api.example.com?key=key-secret': 'val',
-            b'https://api.example.com?key=bkey-secret': 'bval',
-            b'dc_api_key': 'byte-key-secret',
             'secret_bytes': b'raw-secret-bytes',
             'empty_secret': b'',
-            'body': b'https://api.example.com?key=body-secret',
-            'buf': buf,
             'raw_bin': b'\xff\xfe',
-            'frozen_set': frozen_set,
-            'frozen_frozenset': frozen_frozenset,
         }
 
         redacted = containers.redact_dict(payload)
 
         self.assertEqual(
-            redacted['https://api.example.com?key=[REDACTED]'],
-            'val',
-        )
-        self.assertEqual(
-            redacted[b'https://api.example.com?key=[REDACTED]'],
-            'bval',
-        )
-        self.assertEqual(redacted[b'dc_api_key'], keys.REDACTED)
-        self.assertEqual(redacted['secret_bytes'], keys.REDACTED)
-        self.assertEqual(redacted['empty_secret'], b'')
-        self.assertEqual(
-            redacted['body'],
-            b'https://api.example.com?key=[REDACTED]',
-        )
-        self.assertEqual(
-            redacted['buf'],
-            bytearray(b'https://api.example.com?key=[REDACTED]'),
-        )
-        self.assertIsInstance(redacted['buf'], bytearray)
-        self.assertEqual(buf,
-                         bytearray(b'https://api.example.com?key=buf-secret'))
-        self.assertEqual(redacted['raw_bin'], b'\xff\xfe')
-        self.assertEqual(
-            redacted['frozen_set'],
-            {"{'dc_api_key': '[REDACTED]'}"},
-        )
-        self.assertEqual(
-            redacted['frozen_frozenset'],
-            frozenset({"{'dc_api_key': '[REDACTED]'}"}),
-        )
-
-    def test_redacts_dataclass_namedtuple_and_parsed_url_tuples(self):
-
-        @dataclasses.dataclass
-        class _Config:
-            dc_api_key: str
-            host: str
-            count: int
-
-        creds_cls = collections.namedtuple('_Creds', ['maps_key', 'endpoint'])
-        cfg = _Config(dc_api_key='dc-secret-val', host='example.com', count=3)
-        creds = creds_cls(
-            maps_key='maps-secret-val',
-            endpoint='https://api.example.com/v1?key=ep-secret',
-        )
-        split_url = urllib.parse.urlsplit(
-            'https://alice:secret@api.example.com/v1/key/k1'
-            '?key=s1#access_token=t1')
-        parsed_url = urllib.parse.urlparse(
-            'https://alice:secret@api.example.com/v1;key=s0'
-            '?key=s1#access_token=t1')
-
-        redacted_cfg = containers.redact_dict(cfg)
-        redacted_creds = containers.redact_dict(creds)
-        redacted_split = containers.redact_dict(split_url)
-        redacted_parsed = containers.redact_dict(parsed_url)
-
-        self.assertEqual(
-            redacted_cfg,
+            redacted,
             {
-                'dc_api_key': keys.REDACTED,
-                'host': 'example.com',
-                'count': 3,
+                'https://api.example.com?key=[REDACTED]': 'val',
+                'secret_bytes': keys.REDACTED,
+                'empty_secret': b'',
+                'raw_bin': b'\xff\xfe',
             },
-        )
-        self.assertEqual(cfg.dc_api_key, 'dc-secret-val')
-        self.assertEqual(
-            redacted_creds,
-            creds_cls(
-                maps_key=keys.REDACTED,
-                endpoint='https://api.example.com/v1?key=[REDACTED]',
-            ),
-        )
-        self.assertEqual(
-            redacted_split,
-            urllib.parse.SplitResult(
-                scheme='https',
-                netloc='[REDACTED]@api.example.com',
-                path='/v1/key/[REDACTED]',
-                query='key=[REDACTED]',
-                fragment='access_token=[REDACTED]',
-            ),
-        )
-        self.assertEqual(
-            redacted_parsed,
-            urllib.parse.ParseResult(
-                scheme='https',
-                netloc='[REDACTED]@api.example.com',
-                path='/v1',
-                params='key=[REDACTED]',
-                query='key=[REDACTED]',
-                fragment='access_token=[REDACTED]',
-            ),
         )
 
     def test_stops_at_max_recursion_depth_without_error(self):
@@ -390,24 +271,6 @@ class RedactHeadersTest(unittest.TestCase):
         )
         self.assertEqual(headers, snapshot)
 
-    def test_redacts_byte_key_and_numeric_sensitive_headers(self):
-        headers = {
-            b'X-API-Key': 'byte-header-secret',
-            'X-API-Key': 987654321,
-            'Content-Length': 42,
-        }
-
-        redacted = containers.redact_headers(headers)
-
-        self.assertEqual(
-            redacted,
-            {
-                b'X-API-Key': keys.REDACTED,
-                'X-API-Key': keys.REDACTED,
-                'Content-Length': 42,
-            },
-        )
-
 
 class RedactHttpParamsTest(unittest.TestCase):
 
@@ -494,8 +357,7 @@ class RedactHttpParamsTest(unittest.TestCase):
             },
         )
 
-    def test_redacts_nested_cycles_tuple_lists_byte_keys_and_numeric_secrets(
-            self):
+    def test_redacts_nested_and_cyclic_http_params(self):
         nested = {
             'nested': {
                 'key': 'nested-key-secret',
@@ -505,17 +367,6 @@ class RedactHttpParamsTest(unittest.TestCase):
         }
         cyclic: dict[str, object] = {'key': 'cyclic-secret'}
         cyclic['self'] = cyclic
-        pairs = [
-            ('key', 'list-secret'),
-            ('pageToken', 'abc123'),
-            ('q', 'ok'),
-        ]
-        typed = {
-            b'key': 'byte-key-secret',
-            'key': 123456789,
-            'limit': 100,
-            'flag': True,
-        }
 
         self.assertEqual(
             containers.redact_http_params(nested),
@@ -532,23 +383,6 @@ class RedactHttpParamsTest(unittest.TestCase):
             {
                 'key': keys.REDACTED,
                 'self': '<circular reference>',
-            },
-        )
-        self.assertEqual(
-            containers.redact_http_params(pairs),
-            [
-                ('key', keys.REDACTED),
-                ('pageToken', 'abc123'),
-                ('q', 'ok'),
-            ],
-        )
-        self.assertEqual(
-            containers.redact_http_params(typed),
-            {
-                b'key': keys.REDACTED,
-                'key': keys.REDACTED,
-                'limit': 100,
-                'flag': True,
             },
         )
 

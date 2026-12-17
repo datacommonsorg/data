@@ -14,7 +14,6 @@
 """Fail-closed Python logging filter for secret redaction."""
 
 from collections.abc import Mapping
-import dataclasses
 import logging
 import traceback
 
@@ -42,10 +41,8 @@ class SecretRedactingFilter(logging.Filter):
                 record.msg = containers.redact_value(record.msg,
                                                      redact_exceptions=True)
             else:
-                if (isinstance(record.msg,
-                               (Mapping, list, tuple, set, frozenset)) or
-                    (dataclasses.is_dataclass(record.msg) and
-                     not isinstance(record.msg, type))):
+                if isinstance(record.msg,
+                              (Mapping, list, tuple, set, frozenset)):
                     record.msg = containers.redact_value(record.msg,
                                                          redact_exceptions=True)
                 if record.args:

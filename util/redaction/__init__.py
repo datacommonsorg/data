@@ -37,7 +37,6 @@ redact_http_params = containers.redact_http_params
 redact_text = text.redact_text
 redact_url = text.redact_url
 register_secrets = registry.register_secrets
-register_secrets_from_cli_args = cli.register_secrets_from_cli_args
 register_secrets_from_mapping = containers.register_secrets_from_mapping
 
 _SUBMODULES = (
@@ -104,6 +103,5 @@ __all__ = [
     'redact_text',
     'redact_url',
     'register_secrets',
-    'register_secrets_from_cli_args',
     'register_secrets_from_mapping',
 ]

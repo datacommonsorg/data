@@ -60,8 +60,6 @@ class RedactionPackageTest(unittest.TestCase):
         self.assertIs(redaction.redact_text, text.redact_text)
         self.assertIs(redaction.redact_url, text.redact_url)
         self.assertIs(redaction.register_secrets, registry.register_secrets)
-        self.assertIs(redaction.register_secrets_from_cli_args,
-                      cli.register_secrets_from_cli_args)
         self.assertIs(redaction.register_secrets_from_mapping,
                       containers.register_secrets_from_mapping)
 
