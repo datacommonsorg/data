@@ -422,17 +422,17 @@ class ImportExecutorTest(unittest.TestCase):
             self):
         redaction.clear_registered_secrets()
         self.addCleanup(redaction.clear_registered_secrets)
-        secret = 'test-boundary-secret-1234'
-        redaction.register_secrets(secret)
-        payload = ('a' * (import_executor.MAX_LOG_CHUNK_SIZE - 10) + secret +
-                   'b' * 20)
+        registered_value = 'test-boundary-secret-1234'
+        redaction.register_secrets(registered_value)
+        payload = ('a' * (import_executor.MAX_LOG_CHUNK_SIZE - 10) +
+                   registered_value + 'b' * 20)
 
         with self.assertLogs(level='INFO') as logs:
             import_executor._stream_payload_in_chunks('stdout', payload)
 
         all_logs = '\n'.join(logs.output)
         self.assertIn(redaction.REDACTED, all_logs)
-        self.assertNotIn(secret, all_logs)
+        self.assertNotIn(registered_value, all_logs)
         self.assertNotIn('test-bound', all_logs)
         self.assertNotIn('secret-1234', all_logs)
 

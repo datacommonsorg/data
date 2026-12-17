@@ -75,9 +75,9 @@ def clear_registered_secrets() -> None:
         _REGISTRY_SNAPSHOT = ((), None)
 
 
-def scrub_registered_secrets(text: str) -> str:
+def scrub_registered_values(text: str) -> str:
     """Replaces runtime-registered secrets in text."""
     registered, pattern = _REGISTRY_SNAPSHOT
-    if pattern is None or not any(secret in text for secret in registered):
+    if pattern is None or not any(item in text for item in registered):
         return text
     return pattern.sub(keys.REDACTED, text)

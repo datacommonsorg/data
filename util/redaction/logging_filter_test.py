@@ -250,7 +250,7 @@ class SecretRedactingFilterTest(unittest.TestCase):
     def test_redacts_split_bearer_custom_objects_bytes_and_dict_percent_s_arg(
             self):
 
-        class _SecretHolder:
+        class _UrlHolder:
 
             def __str__(self) -> str:
                 return 'https://api.example.com/v1?key=custom-obj-secret'
@@ -260,8 +260,8 @@ class SecretRedactingFilterTest(unittest.TestCase):
 
         self.logger.info('Authorization: Bearer %s',
                          'eyJhbGciOiJIUzI1NiJ9.payload1234')
-        self.logger.info(_SecretHolder())
-        self.logger.info('got %s', _SecretHolder())
+        self.logger.info(_UrlHolder())
+        self.logger.info('got %s', _UrlHolder())
         self.logger.info('bytes %s',
                          b'https://api.example.com/v1?key=bytes-secret')
         self.logger.info('cfg=%s', cfg)

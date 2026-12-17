@@ -63,12 +63,12 @@ def mask_preserving_punct(prefix: str, value: str) -> Optional[str]:
     return f'{prefix}{keys.REDACTED}{value[len(stripped):]}'
 
 
-def _replace_path_secret(match: re.Match[str]) -> str:
+def _replace_path_value(match: re.Match[str]) -> str:
     return mask_preserving_punct(match.group(1),
                                  match.group(2)) or match.group(0)
 
 
-def _scrub_secret_patterns(text: str) -> str:
+def _scrub_known_patterns(text: str) -> str:
     """Scrubs high-precision credential patterns from text."""
     if _GOOGLE_API_KEY_PREFIX in text:
         text = _GOOGLE_API_KEY_RE.sub(keys.REDACTED, text)
@@ -85,9 +85,9 @@ def _scrub_url_path(path: str) -> str:
         return path
     lower = path.lower()
     if '/api/area/csv/' in lower:
-        path = _URL_PATH_FIRMS_RE.sub(_replace_path_secret, path)
+        path = _URL_PATH_FIRMS_RE.sub(_replace_path_value, path)
     if '/key/' in lower:
-        path = _URL_PATH_KEY_RE.sub(_replace_path_secret, path)
+        path = _URL_PATH_KEY_RE.sub(_replace_path_value, path)
     return path
 
 
@@ -134,8 +134,8 @@ def _scrub_url_fallback(url: str) -> str:
     scrubbed = _scrub_query_params(scrubbed)
     if '/' in scrubbed:
         scrubbed = _scrub_url_path(scrubbed)
-    scrubbed = _scrub_secret_patterns(scrubbed)
-    scrubbed = registry.scrub_registered_secrets(scrubbed)
+    scrubbed = _scrub_known_patterns(scrubbed)
+    scrubbed = registry.scrub_registered_values(scrubbed)
     return scrubbed
 
 
@@ -189,8 +189,8 @@ def redact_url(url: str) -> str:
 
     result = (urllib.parse.urlunsplit(
         (parts.scheme, netloc, path, query, fragment)) if changed else url)
-    result = _scrub_secret_patterns(result)
-    result = registry.scrub_registered_secrets(result)
+    result = _scrub_known_patterns(result)
+    result = registry.scrub_registered_values(result)
     return result
 
 
@@ -217,6 +217,6 @@ def redact_text(text: str) -> str:
     scrubbed = _scrub_query_params(scrubbed)
     if '/' in scrubbed:
         scrubbed = _scrub_url_path(scrubbed)
-    scrubbed = _scrub_secret_patterns(scrubbed)
-    scrubbed = registry.scrub_registered_secrets(scrubbed)
+    scrubbed = _scrub_known_patterns(scrubbed)
+    scrubbed = registry.scrub_registered_values(scrubbed)
     return scrubbed
