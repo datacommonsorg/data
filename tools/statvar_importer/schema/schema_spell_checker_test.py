@@ -27,9 +27,8 @@ sys.path.append(_REPO_ROOT)
 sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from config_map import ConfigMap
+import redaction
 import schema_spell_checker
-
-from util import redaction
 
 
 class SchemaSpellCheckerTest(unittest.TestCase):

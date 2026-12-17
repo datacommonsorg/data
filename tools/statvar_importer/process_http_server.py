@@ -94,8 +94,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
 
 from config_map import ConfigMap
-
-from util import redaction
+import redaction
 
 # Config for HTTP Web Server.
 # Note: this is modified to the form required at run time.

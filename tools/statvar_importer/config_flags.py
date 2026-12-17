@@ -31,8 +31,7 @@ sys.path.append(
 from config_map import ConfigMap
 import file_util
 from mcf_file_util import get_numeric_value
-
-from util import redaction
+import redaction
 
 _FLAGS = flags.FLAGS
 

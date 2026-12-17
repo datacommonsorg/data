@@ -72,8 +72,7 @@ sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 from counters import Counters
 import file_util
 from ngram_matcher import NgramMatcher
-
-from util import redaction
+import redaction
 
 _DEFAULT_CONFIG = {
     # Ordered list of parent places

@@ -82,9 +82,12 @@ class SecretRedactingFilter(logging.Filter):
             record.exc_info = None
             record.exc_text = None
             record.stack_info = None
+            record.__dict__.pop('message', None)
             for key in list(record.__dict__.keys()):
                 if key not in _STANDARD_LOG_RECORD_ATTRS:
-                    del record.__dict__[key]
+                    value = record.__dict__.get(key)
+                    if value is not None and not isinstance(value, bool):
+                        record.__dict__.pop(key, None)
 
         record._dc_redacted = True
         return True

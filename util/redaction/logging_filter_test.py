@@ -397,6 +397,42 @@ class SecretRedactingFilterTest(unittest.TestCase):
         self.assertFalse(hasattr(record, 'http_request'))
         self.assertTrue(getattr(record, '_dc_redacted', False))
 
+    def test_fail_closed_preserves_bool_and_none_extras_while_removing_others(
+            self):
+
+        class _BrokenObj:
+
+            def __str__(self) -> str:
+                raise RuntimeError('broken-str-value')
+
+        record = logging.LogRecord(
+            name='test',
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=1,
+            msg=_BrokenObj(),
+            args=(),
+            exc_info=None,
+        )
+        record.message = 'stale-unredacted-message'
+        record._fatal_flag = True
+        record.none_flag = None
+        record.raw_field = 'raw-extra-value'
+        record.nested_field = {'field': 'nested-value'}
+
+        self.filter.filter(record)
+
+        self.assertEqual(
+            record.msg,
+            '[REDACTED: log redaction failed (RuntimeError)]',
+        )
+        self.assertIs(record._fatal_flag, True)
+        self.assertIsNone(record.none_flag)
+        self.assertFalse(hasattr(record, 'message'))
+        self.assertFalse(hasattr(record, 'raw_field'))
+        self.assertFalse(hasattr(record, 'nested_field'))
+        self.assertTrue(getattr(record, '_dc_redacted', False))
+
     def test_redacts_exc_info_tuple_with_none_type_and_exception_instance(self):
         record = logging.LogRecord(
             name='test',

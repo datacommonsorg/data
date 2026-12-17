@@ -98,17 +98,22 @@ class RedactionPackageTest(unittest.TestCase):
             shadow_util = os.path.join(tmp_dir, 'util')
             os.makedirs(shadow_util)
             with open(os.path.join(shadow_util, '__init__.py'), 'w') as f:
-                f.write('')
+                f.write(
+                    "raise RuntimeError('shadowed util must not be imported')\n"
+                )
 
             env = dict(os.environ)
             env['PYTHONPATH'] = _UTIL_DIR
             proc = subprocess.run(
                 [
                     sys.executable,
+                    '-B',
                     '-S',
                     '-c',
-                    ('import redaction; '
-                     'assert redaction.redact_url('
+                    ("import sys, redaction; "
+                     "assert 'util' not in sys.modules; "
+                     "assert 'util.redaction' not in sys.modules; "
+                     "assert redaction.redact_url("
                      "'https://api.example.com?key=abc') == "
                      "'https://api.example.com?key=[REDACTED]'"),
                 ],
@@ -118,6 +123,34 @@ class RedactionPackageTest(unittest.TestCase):
                 text=True,
                 check=False,
             )
+
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+
+    def test_delayed_repo_root_import_shares_canonical_module_and_registry(
+            self):
+        env = dict(os.environ)
+        env['PYTHONPATH'] = _UTIL_DIR
+        script = (
+            "import sys, redaction; "
+            "assert 'util.redaction' not in sys.modules; "
+            "redaction.register_secrets('delayed-root-val-42'); "
+            f"sys.path.append({_REPO_ROOT!r}); "
+            "import util.redaction; "
+            "from util import redaction as pkg_redaction; "
+            "assert util.redaction is redaction; "
+            "assert pkg_redaction is redaction; "
+            "assert sys.modules['util.redaction.registry'] is "
+            "sys.modules['redaction.registry']; "
+            "assert util.redaction.redact_text('v=delayed-root-val-42') == "
+            "'v=[REDACTED]'")
+        proc = subprocess.run(
+            [sys.executable, '-B', '-S', '-c', script],
+            cwd=_UTIL_DIR,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
 

@@ -31,9 +31,8 @@ sys.path.append(
 
 import download_util
 import file_util
+import redaction
 from wiki_place_resolver import WikiPlaceResolver
-
-from util import redaction
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, "test_data")
 

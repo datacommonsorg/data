@@ -361,6 +361,50 @@ class LogUtilTest(unittest.TestCase):
         self.assertNotIn('secret-msg-1111', raw_output)
         self.assertNotIn('secret-label-2222', raw_output)
 
+    def test_log_struct_redacts_url_in_level(self):
+        buf = io.StringIO()
+
+        with contextlib.redirect_stdout(buf):
+            log_util.log_struct(
+                'https://api.example.com/v1?key=level-val-123',
+                'ok',
+                {},
+            )
+
+        raw_output = buf.getvalue()
+        payload = json.loads(raw_output)
+        self.assertEqual(
+            payload,
+            {
+                'message': 'ok',
+                'severity': 'https://api.example.com/v1?key=[REDACTED]',
+            },
+        )
+        self.assertNotIn('level-val-123', raw_output)
+
+    def test_log_struct_fails_closed_when_level_str_raises(self):
+
+        class _BrokenLevel:
+
+            def __str__(self) -> str:
+                raise RuntimeError('broken-level-val-999')
+
+        buf = io.StringIO()
+
+        with contextlib.redirect_stdout(buf):
+            log_util.log_struct(_BrokenLevel(), 'ok', {})
+
+        raw_output = buf.getvalue()
+        payload = json.loads(raw_output)
+        self.assertEqual(
+            payload,
+            {
+                'message': '[REDACTED: log redaction failed (RuntimeError)]',
+                'severity': 'ERROR',
+            },
+        )
+        self.assertNotIn('broken-level-val-999', raw_output)
+
 
 if __name__ == '__main__':
     unittest.main()

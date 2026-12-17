@@ -95,8 +95,7 @@ import file_util
 import mcf_file_util
 import process_http_server
 from property_value_cache import PropertyValueCache
-
-from util import redaction
+import redaction
 
 _DEFAULT_CONFIG = {
     # Map of wiki place property to named property

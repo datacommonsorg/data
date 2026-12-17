@@ -34,8 +34,7 @@ sys.path.append(
 
 from download_util import download_file_from_url
 import file_util
-
-from util import redaction
+import redaction
 
 
 def capitalize_first_char(string: str) -> str:

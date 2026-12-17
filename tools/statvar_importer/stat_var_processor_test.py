@@ -33,12 +33,11 @@ sys.path.append(
 
 from counters import Counters
 from mcf_diff import diff_mcf_files
+import redaction
 import stat_var_processor
 from stat_var_processor import StatVarDataProcessor
 from stat_var_processor import StatVarsMap
 from stat_var_processor import process
-
-from util import redaction
 
 
 class TestStatVarProcessor(unittest.TestCase):

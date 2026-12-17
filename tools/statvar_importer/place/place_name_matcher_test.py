@@ -26,8 +26,7 @@ sys.path.append(_REPO_ROOT)
 sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from place_name_matcher import PlaceNameMatcher
-
-from util import redaction
+import redaction
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, "test_data")
 

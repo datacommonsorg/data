@@ -30,8 +30,7 @@ sys.path.append(_REPO_ROOT)
 sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 import config_flags
-
-from util import redaction
+import redaction
 
 
 class GetValueTypeTest(unittest.TestCase):

@@ -84,6 +84,7 @@ from property_value_mapper import PropertyValueMapper
 
 # import llm_statvar_name_generator
 import property_value_utils as pv_utils
+import redaction
 from schema_checker import sanity_check_nodes
 from schema_generator import generate_schema_nodes
 from schema_generator import generate_statvar_name
@@ -97,8 +98,6 @@ from utils import is_place_dcid
 from utils import prepare_input_data
 from utils import pvs_has_any_prop
 from utils import str_from_number
-
-from util import redaction
 
 _FLAGS = flags.FLAGS
 

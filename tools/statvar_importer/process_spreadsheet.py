@@ -46,9 +46,8 @@ sys.path.append(
 import config_flags
 import file_util
 import process_http_server
+import redaction
 import stat_var_processor
-
-from util import redaction
 
 _FLAGS = flags.FLAGS
 

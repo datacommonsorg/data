@@ -58,6 +58,7 @@ def log_struct(level: str, message: str, labels: dict):
     # Using print to populate json as structured logs (populate jsonPayload field).
     # Ref: https://cloud.google.com/functions/docs/monitoring/logging#writing_structured_logs
     try:
+        safe_level = redaction.redact_dict(level)
         safe_message = redaction.redact_dict(message)
         if labels is None:
             safe_labels = {}
@@ -69,17 +70,23 @@ def log_struct(level: str, message: str, labels: dict):
             safe_labels = {'labels': redaction.redact_dict(labels)}
         payload = {
             'message': safe_message,
-            'severity': level,
+            'severity': safe_level,
             **safe_labels,
         }
         serialized = json.dumps(payload, default=_json_default)
     except Exception as exc:
+        fallback_level = 'ERROR'
+        if isinstance(level, str):
+            try:
+                fallback_level = redaction.redact_text(level)
+            except Exception:
+                fallback_level = 'ERROR'
         print(
             json.dumps({
                 'message':
                     (f'[REDACTED: log redaction failed ({type(exc).__name__})]'
                     ),
-                'severity': str(level),
+                'severity': fallback_level,
             }))
         return
     print(serialized)

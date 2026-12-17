@@ -32,8 +32,7 @@ sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 _TEST_DIR = os.path.join(_SCRIPT_DIR, 'test_data')
 
 import data_sampler
-
-from util import redaction
+import redaction
 
 
 class DataSamplerTest(unittest.TestCase):
