@@ -18,7 +18,8 @@ minimal runtime environments.
 """
 
 import ast
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
+import dataclasses
 import importlib
 import importlib.util
 import json
@@ -110,37 +111,55 @@ def register_secrets(*values: str) -> None:
         _REGISTRY_SNAPSHOT = (ordered, pattern)
 
 
+def _collect_secrets_from_obj(
+    obj: Any,
+    collected: list[str],
+    *,
+    under_sensitive_key: bool = False,
+    seen: Optional[set[int]] = None,
+) -> None:
+    """Recursively collects string values under sensitive keys into collected."""
+    if isinstance(obj, str):
+        if under_sensitive_key and obj:
+            collected.append(obj)
+        return
+    if not isinstance(obj, (Mapping, list, tuple, set, frozenset)):
+        return
+    if seen is None:
+        seen = set()
+    obj_id = id(obj)
+    if obj_id in seen:
+        return
+    seen.add(obj_id)
+    try:
+        if isinstance(obj, Mapping):
+            for key, value in obj.items():
+                sensitive = under_sensitive_key or is_sensitive_key(
+                    _key_as_str(key))
+                _collect_secrets_from_obj(
+                    value,
+                    collected,
+                    under_sensitive_key=sensitive,
+                    seen=seen,
+                )
+        else:
+            for item in obj:
+                _collect_secrets_from_obj(
+                    item,
+                    collected,
+                    under_sensitive_key=under_sensitive_key,
+                    seen=seen,
+                )
+    finally:
+        seen.remove(obj_id)
+
+
 def register_secrets_from_mapping(mapping: Optional[Mapping[str, Any]]) -> None:
     """Recursively registers string values under sensitive keys in mapping."""
     if not isinstance(mapping, Mapping):
         return
     collected: list[str] = []
-    seen: set[int] = set()
-
-    def _collect(obj: Any, *, under_sensitive_key: bool) -> None:
-        if isinstance(obj, str):
-            if under_sensitive_key and obj:
-                collected.append(obj)
-            return
-        if not isinstance(obj, (Mapping, list, tuple, set, frozenset)):
-            return
-        obj_id = id(obj)
-        if obj_id in seen:
-            return
-        seen.add(obj_id)
-        try:
-            if isinstance(obj, Mapping):
-                for key, value in obj.items():
-                    sensitive = under_sensitive_key or is_sensitive_key(
-                        str(key))
-                    _collect(value, under_sensitive_key=sensitive)
-            else:
-                for item in obj:
-                    _collect(item, under_sensitive_key=under_sensitive_key)
-        finally:
-            seen.remove(obj_id)
-
-    _collect(mapping, under_sensitive_key=False)
+    _collect_secrets_from_obj(mapping, collected)
     if collected:
         register_secrets(*collected)
 
@@ -296,7 +315,7 @@ def _normalize_key(key: str) -> str:
 
 def is_sensitive_key(key: str) -> bool:
     """Returns True if key name matches a known credential/secret pattern."""
-    if not isinstance(key, str) or not key:
+    if not isinstance(key, str) or not key or '://' in key:
         return False
     normalized = _normalize_key(key)
     if not normalized:
@@ -305,6 +324,14 @@ def is_sensitive_key(key: str) -> bool:
             normalized.endswith(_NON_SECRET_KEY_SUFFIXES)):
         return False
     return any(pattern in normalized for pattern in _SENSITIVE_KEY_SUBSTRINGS)
+
+
+def _is_sensitive_header(name: str) -> bool:
+    """Returns True if an HTTP header name is sensitive."""
+    if not isinstance(name, str) or not name:
+        return False
+    return (name.strip().lower() in _SENSITIVE_HEADER_NAMES or
+            is_sensitive_key(name))
 
 
 def _is_sensitive_http_param(name: str) -> bool:
@@ -502,6 +529,17 @@ def _scrub_url_fallback(url: str) -> str:
     return scrubbed
 
 
+def _redact_url_fragment(fragment: str) -> str:
+    """Redacts secrets inside a parsed URL fragment component."""
+    if '?' in fragment:
+        frag_path, frag_query = fragment.split('?', 1)
+        return (f'{_scrub_url_path(frag_path, parsed=True)}'
+                f'?{_redact_query_string(frag_query)}')
+    if '=' in fragment:
+        return _redact_query_string(fragment)
+    return _scrub_url_fallback(fragment)
+
+
 def redact_url(url: str) -> str:
     """Redacts credentials, sensitive query/fragment params, and secret paths."""
     if not isinstance(url, str) or not url:
@@ -535,14 +573,7 @@ def redact_url(url: str) -> str:
 
     fragment = parts.fragment
     if fragment:
-        if '?' in fragment:
-            frag_path, frag_query = fragment.split('?', 1)
-            scrubbed_fragment = (f'{_scrub_url_path(frag_path, parsed=True)}'
-                                 f'?{_redact_query_string(frag_query)}')
-        elif '=' in fragment:
-            scrubbed_fragment = _redact_query_string(fragment)
-        else:
-            scrubbed_fragment = _scrub_url_fallback(fragment)
+        scrubbed_fragment = _redact_url_fragment(fragment)
         if scrubbed_fragment != fragment:
             fragment = scrubbed_fragment
             changed = True
@@ -586,16 +617,76 @@ def redact_text(text: str, extra_secrets: Iterable[str] = ()) -> str:
 
 # === Container, header & HTTP parameter redaction ===
 
+_MAX_REDACTION_DEPTH = 64
+
+
+def _key_as_str(key: Any) -> str:
+    if isinstance(key, str):
+        return key
+    if isinstance(key, (bytes, bytearray)):
+        return key.decode('utf-8', errors='replace')
+    return str(key)
+
+
+def _redact_dict_key(key: Any) -> Any:
+    if isinstance(key, str):
+        return redact_text(key)
+    if isinstance(key, bytes):
+        decoded = key.decode('utf-8', errors='replace')
+        scrubbed = redact_text(decoded)
+        return scrubbed.encode('utf-8') if scrubbed != decoded else key
+    return key
+
+
+def _redact_parsed_url_tuple(
+    obj: urllib.parse.ParseResult | urllib.parse.SplitResult,
+) -> urllib.parse.ParseResult | urllib.parse.SplitResult:
+    netloc = obj.netloc
+    if '@' in netloc:
+        _, hostport = netloc.rsplit('@', 1)
+        netloc = f'{REDACTED}@{hostport}'
+    path = _scrub_url_path(obj.path, parsed=True)
+    query = _redact_query_string(obj.query) if obj.query else obj.query
+    fragment = (_redact_url_fragment(obj.fragment)
+                if obj.fragment else obj.fragment)
+    if isinstance(obj, urllib.parse.ParseResult):
+        params = _redact_query_string(obj.params) if obj.params else obj.params
+        raw_fields: tuple[Any, ...] = (
+            obj.scheme,
+            netloc,
+            path,
+            params,
+            query,
+            fragment,
+        )
+    else:
+        raw_fields = (obj.scheme, netloc, path, query, fragment)
+    scrubbed_fields = tuple(
+        _scrub_registered_and_extra_secrets(_scrub_secret_patterns(field))
+        if isinstance(field, str) else field for field in raw_fields)
+    return type(obj)(*scrubbed_fields)
+
 
 def _redact_value(
     obj: Any,
     *,
     force_redact_strings: bool = False,
     redact_exceptions: bool = False,
+    key_matcher: Callable[[str], bool] = is_sensitive_key,
+    redact_numbers_under_sensitive: bool = False,
     seen: Optional[set[int]] = None,
+    depth: int = 0,
 ) -> Any:
     """Recursively returns a redacted copy of obj without mutating inputs."""
-    if obj is None or isinstance(obj, (bool, int, float, numbers.Number)):
+    if depth > _MAX_REDACTION_DEPTH:
+        return '<max depth exceeded>'
+
+    if obj is None or isinstance(obj, bool):
+        return obj
+
+    if isinstance(obj, (int, float, numbers.Number)):
+        if force_redact_strings and redact_numbers_under_sensitive:
+            return REDACTED
         return obj
 
     if isinstance(obj, str):
@@ -604,16 +695,27 @@ def _redact_value(
         return redact_text(obj)
 
     if isinstance(obj, (bytes, bytearray)):
-        if force_redact_strings and obj:
-            return REDACTED
-        return obj
+        if force_redact_strings:
+            if obj:
+                return REDACTED
+            return bytearray() if isinstance(obj, bytearray) else obj
+        decoded = obj.decode('utf-8', errors='replace')
+        scrubbed = redact_text(decoded)
+        if scrubbed != decoded:
+            encoded = scrubbed.encode('utf-8')
+            return bytearray(encoded) if isinstance(obj, bytearray) else encoded
+        return bytearray(obj) if isinstance(obj, bytearray) else obj
 
     if isinstance(obj, BaseException):
         if redact_exceptions:
             return redact_text(str(obj))
         return obj
 
-    if isinstance(obj, (Mapping, list, tuple, set, frozenset)):
+    if isinstance(obj, (urllib.parse.ParseResult, urllib.parse.SplitResult)):
+        return _redact_parsed_url_tuple(obj)
+
+    is_dc = dataclasses.is_dataclass(obj) and not isinstance(obj, type)
+    if is_dc or isinstance(obj, (Mapping, list, tuple, set, frozenset)):
         if seen is None:
             seen = set()
         obj_id = id(obj)
@@ -621,33 +723,68 @@ def _redact_value(
             return '<circular reference>'
         seen.add(obj_id)
         try:
+            next_depth = depth + 1
+
+            def _recurse(item: Any,
+                         *,
+                         force: bool = force_redact_strings) -> Any:
+                return _redact_value(
+                    item,
+                    force_redact_strings=force,
+                    redact_exceptions=redact_exceptions,
+                    key_matcher=key_matcher,
+                    redact_numbers_under_sensitive=(
+                        redact_numbers_under_sensitive),
+                    seen=seen,
+                    depth=next_depth,
+                )
+
+            if is_dc:
+                dc_result: dict[str, Any] = {}
+                for field in dataclasses.fields(obj):
+                    if not hasattr(obj, field.name):
+                        continue
+                    sensitive = force_redact_strings or key_matcher(field.name)
+                    dc_result[field.name] = _recurse(getattr(obj, field.name),
+                                                     force=sensitive)
+                return dc_result
+
             if isinstance(obj, Mapping):
                 result: dict[Any, Any] = {}
                 for key, value in obj.items():
-                    sensitive = force_redact_strings or is_sensitive_key(
-                        str(key))
-                    result[key] = _redact_value(
-                        value,
-                        force_redact_strings=sensitive,
-                        redact_exceptions=redact_exceptions,
-                        seen=seen,
-                    )
+                    sensitive = force_redact_strings or key_matcher(
+                        _key_as_str(key))
+                    result[_redact_dict_key(key)] = _recurse(value,
+                                                             force=sensitive)
                 return result
-            if isinstance(obj, list):
-                ctor: Any = list
-            elif isinstance(obj, tuple):
-                ctor = tuple
-            elif isinstance(obj, set):
-                ctor = set
-            else:
-                ctor = frozenset
-            return ctor(
-                _redact_value(
-                    item,
-                    force_redact_strings=force_redact_strings,
-                    redact_exceptions=redact_exceptions,
-                    seen=seen,
-                ) for item in obj)
+
+            if isinstance(obj, tuple) and hasattr(obj, '_fields'):
+                redacted_values = [
+                    _recurse(
+                        field_value,
+                        force=force_redact_strings or
+                        key_matcher(str(field_name)),
+                    ) for field_name, field_value in zip(obj._fields, obj)
+                ]
+                try:
+                    return type(obj)(*redacted_values)
+                except (TypeError, ValueError):
+                    return tuple(redacted_values)
+
+            if isinstance(obj, (set, frozenset)):
+                redacted_items = []
+                for item in obj:
+                    redacted_item = _recurse(item)
+                    try:
+                        hash(redacted_item)
+                    except TypeError:
+                        redacted_item = repr(redacted_item)
+                    redacted_items.append(redacted_item)
+                return (set(redacted_items)
+                        if isinstance(obj, set) else frozenset(redacted_items))
+
+            ctor: Any = list if isinstance(obj, list) else tuple
+            return ctor(_recurse(item) for item in obj)
         finally:
             seen.remove(obj_id)
 
@@ -664,35 +801,89 @@ def redact_headers(
     """Returns a redacted copy of an HTTP headers mapping."""
     if headers is None:
         return None
-    result: dict[str, Any] = {}
-    for key, value in headers.items():
-        key_str = str(key)
-        sensitive = (key_str.strip().lower() in _SENSITIVE_HEADER_NAMES or
-                     is_sensitive_key(key_str))
-        result[key] = _redact_value(value, force_redact_strings=sensitive)
-    return result
+    return _redact_value(
+        headers,
+        key_matcher=_is_sensitive_header,
+        redact_numbers_under_sensitive=True,
+    )
 
 
-def redact_http_params(
-        params: Optional[Mapping[str, Any]]) -> Optional[dict[str, Any]]:
-    """Returns a redacted copy of an HTTP query parameters mapping."""
+def redact_http_params(params: Any) -> Any:
+    """Returns a redacted copy of HTTP query parameters (mapping or pairs)."""
     if params is None:
         return None
-    result: dict[str, Any] = {}
-    for key, value in params.items():
-        sensitive = _is_sensitive_http_param(str(key))
-        result[key] = _redact_value(value, force_redact_strings=sensitive)
-    return result
+    if isinstance(params, Mapping):
+        return _redact_value(
+            params,
+            key_matcher=_is_sensitive_http_param,
+            redact_numbers_under_sensitive=True,
+        )
+    if isinstance(params, (list, tuple)):
+        redacted_pairs: list[Any] = []
+        for item in params:
+            if isinstance(item, tuple) and len(item) == 2:
+                key, value = item
+                sensitive = _is_sensitive_http_param(_key_as_str(key))
+                redacted_pairs.append((
+                    _redact_dict_key(key),
+                    _redact_value(
+                        value,
+                        force_redact_strings=sensitive,
+                        key_matcher=_is_sensitive_http_param,
+                        redact_numbers_under_sensitive=True,
+                    ),
+                ))
+            else:
+                redacted_pairs.append(
+                    _redact_value(
+                        item,
+                        key_matcher=_is_sensitive_http_param,
+                        redact_numbers_under_sensitive=True,
+                    ))
+        return redacted_pairs if isinstance(params,
+                                            list) else tuple(redacted_pairs)
+    if isinstance(params, str):
+        return (_redact_query_string(params)
+                if '=' in params else redact_text(params))
+    return _redact_value(
+        params,
+        key_matcher=_is_sensitive_http_param,
+        redact_numbers_under_sensitive=True,
+    )
 
 
 # === CLI argument redaction ===
 
+_SHORT_FLAG_RE = re.compile(r'^-[a-zA-Z]$')
+_ENV_ASSIGNMENT_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_.-]*)=(.+)$', re.DOTALL)
+_CONFIG_QUOTED_PAIR_RE = re.compile(
+    r'(["\'])([A-Za-z0-9_.-]{1,128})\1(\s*:\s*)(["\'])((?:\\.|(?!\4)[^\\])*?)\4'
+)
+_CONFIG_KV_PAIR_RE = re.compile(
+    r'(?<![A-Za-z0-9_.-])([A-Za-z_][A-Za-z0-9_.-]{0,127})='
+    r'(?:(["\'])((?:\\.|(?!\2)[^\\])*?)\2|([^\s,;}\])\&#"\']+))')
 
-def _redact_inline_dict_string(value: str) -> Optional[str]:
-    """Attempts to parse and redact a dict-like CLI argument value.
 
-    Returns the reformatted redacted string if value parses as a dict, or None
-    if value is not a valid dict literal or JSON object.
+def _coerce_cli_arg(arg: Any) -> str:
+    if isinstance(arg, str):
+        return arg
+    if isinstance(arg, os.PathLike):
+        raw = os.fspath(arg)
+        return (raw.decode('utf-8', errors='replace')
+                if isinstance(raw, bytes) else raw)
+    if isinstance(arg, (bytes, bytearray)):
+        return arg.decode('utf-8', errors='replace')
+    return str(arg)
+
+
+def _looks_like_cli_flag(token: str) -> bool:
+    return token.startswith('--') or bool(_SHORT_FLAG_RE.match(token))
+
+
+def _try_parse_inline_container(value: str) -> Optional[tuple[str, Any, bool]]:
+    """Tries to parse an inline JSON/Python dict or list string.
+
+    Returns (outer_quote, parsed_obj, is_json) or None.
     """
     stripped = value.strip()
     if len(stripped) < 2:
@@ -702,77 +893,175 @@ def _redact_inline_dict_string(value: str) -> Optional[str]:
     inner = stripped
     if stripped[0] in ('"', "'") and stripped[-1] == stripped[0]:
         candidate = stripped[1:-1].strip()
-        if candidate.startswith('{') and candidate.endswith('}'):
+        if ((candidate.startswith('{') and candidate.endswith('}')) or
+            (candidate.startswith('[') and candidate.endswith(']'))):
             outer_quote = stripped[0]
             inner = candidate
 
-    if not (inner.startswith('{') and inner.endswith('}')):
+    is_container = ((inner.startswith('{') and inner.endswith('}')) or
+                    (inner.startswith('[') and inner.endswith(']')))
+    if not is_container:
         return None
 
     try:
-        parsed = ast.literal_eval(inner)
-        if isinstance(parsed, dict):
-            formatted = repr(redact_dict(parsed))
-            return f'{outer_quote}{formatted}{outer_quote}'
-    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+        parsed = json.loads(inner)
+        if isinstance(parsed, (dict, list)):
+            return (outer_quote, parsed, True)
+    except (ValueError, TypeError, MemoryError, RecursionError):
         pass
 
     try:
-        parsed = json.loads(inner)
-        if isinstance(parsed, dict):
-            formatted = json.dumps(redact_dict(parsed))
-            return f'{outer_quote}{formatted}{outer_quote}'
-    except (ValueError, TypeError, MemoryError, RecursionError):
+        parsed = ast.literal_eval(inner)
+        if isinstance(parsed, (dict, list, tuple)):
+            return (outer_quote, parsed, False)
+    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
         pass
 
     return None
 
 
-def redact_cli_args(args: Sequence[str]) -> list[str]:
+def _redact_config_quoted_pair(match: re.Match[str]) -> str:
+    key_quote, key, sep, val_quote, val = (
+        match.group(1),
+        match.group(2),
+        match.group(3),
+        match.group(4),
+        match.group(5),
+    )
+    if not val or not is_sensitive_key(key):
+        return match.group(0)
+    return f'{key_quote}{key}{key_quote}{sep}{val_quote}{REDACTED}{val_quote}'
+
+
+def _redact_config_kv_pair(match: re.Match[str]) -> str:
+    key = match.group(1)
+    if not is_sensitive_key(key):
+        return match.group(0)
+    val_quote = match.group(2)
+    if val_quote:
+        val = match.group(3)
+        return (f'{key}={val_quote}{REDACTED}{val_quote}'
+                if val else match.group(0))
+    val = match.group(4)
+    return _mask_preserving_punct(f'{key}=', val) or match.group(0)
+
+
+def redact_config_string(value: str) -> str:
+    """Redacts secrets from inline JSON/Python containers or key=val strings."""
+    if not isinstance(value, str) or not value:
+        return value
+
+    parsed_info = _try_parse_inline_container(value)
+    if parsed_info is not None:
+        outer_quote, parsed, is_json = parsed_info
+        redacted = redact_dict(parsed)
+        formatted = json.dumps(redacted) if is_json else repr(redacted)
+        return f'{outer_quote}{formatted}{outer_quote}'
+
+    scrubbed = value
+    if ':' in scrubbed:
+        scrubbed = _CONFIG_QUOTED_PAIR_RE.sub(_redact_config_quoted_pair,
+                                              scrubbed)
+    if '=' in scrubbed:
+        scrubbed = _CONFIG_KV_PAIR_RE.sub(_redact_config_kv_pair, scrubbed)
+    return redact_text(scrubbed)
+
+
+def redact_cli_args(args: Sequence[Any]) -> list[str]:
     """Returns a redacted copy of a CLI argument list without mutating input."""
     redacted: list[str] = []
     index = 0
     total = len(args)
     while index < total:
-        arg = args[index]
-        if not isinstance(arg, str):
-            redacted.append(arg)
-            index += 1
-            continue
+        arg = _coerce_cli_arg(args[index])
 
         if arg.startswith('-') and '=' in arg:
             flag, value = arg.split('=', 1)
             if _is_sensitive_cli_flag(flag):
                 redacted.append(f'{flag}={REDACTED}' if value else arg)
             else:
-                dict_redacted = _redact_inline_dict_string(value)
-                if dict_redacted is not None:
-                    redacted.append(f'{flag}={dict_redacted}')
-                else:
-                    redacted.append(f'{flag}={redact_text(value)}')
+                redacted.append(f'{flag}={redact_config_string(value)}')
             index += 1
             continue
 
         if arg.startswith('-') and _is_sensitive_cli_flag(arg):
             redacted.append(arg)
-            if index + 1 < total and isinstance(
-                    args[index + 1],
-                    str) and not args[index + 1].startswith('-'):
-                next_val = args[index + 1]
-                redacted.append(REDACTED if next_val else next_val)
-                index += 2
-                continue
+            if index + 1 < total:
+                next_val = _coerce_cli_arg(args[index + 1])
+                if not _looks_like_cli_flag(next_val):
+                    redacted.append(REDACTED if next_val else next_val)
+                    index += 2
+                    continue
             index += 1
             continue
 
-        dict_redacted = _redact_inline_dict_string(arg)
-        if dict_redacted is not None:
-            redacted.append(dict_redacted)
+        env_match = _ENV_ASSIGNMENT_RE.match(arg)
+        if env_match and is_sensitive_key(env_match.group(1)):
+            redacted.append(f'{env_match.group(1)}={REDACTED}')
         else:
-            redacted.append(redact_text(arg))
+            redacted.append(redact_config_string(arg))
         index += 1
 
     return redacted
+
+
+def register_secrets_from_cli_args(args: Sequence[Any]) -> None:
+    """Extracts and registers runtime secrets present in CLI arguments."""
+    if not args:
+        return
+    collected: list[str] = []
+
+    def _collect_from_config(value: str) -> None:
+        parsed_info = _try_parse_inline_container(value)
+        if parsed_info is not None:
+            _, parsed, _ = parsed_info
+            _collect_secrets_from_obj(parsed, collected)
+            return
+        if ':' in value:
+            for match in _CONFIG_QUOTED_PAIR_RE.finditer(value):
+                if is_sensitive_key(match.group(2)) and match.group(5):
+                    collected.append(match.group(5))
+        if '=' in value:
+            for match in _CONFIG_KV_PAIR_RE.finditer(value):
+                if is_sensitive_key(match.group(1)):
+                    val = match.group(3) if match.group(2) else match.group(4)
+                    if val:
+                        collected.append(val)
+
+    index = 0
+    total = len(args)
+    while index < total:
+        arg = _coerce_cli_arg(args[index])
+        if arg.startswith('-') and '=' in arg:
+            flag, value = arg.split('=', 1)
+            if _is_sensitive_cli_flag(flag):
+                if value:
+                    collected.append(value)
+            else:
+                _collect_from_config(value)
+            index += 1
+            continue
+
+        if arg.startswith('-') and _is_sensitive_cli_flag(arg):
+            if index + 1 < total:
+                next_val = _coerce_cli_arg(args[index + 1])
+                if not _looks_like_cli_flag(next_val):
+                    if next_val:
+                        collected.append(next_val)
+                    index += 2
+                    continue
+            index += 1
+            continue
+
+        env_match = _ENV_ASSIGNMENT_RE.match(arg)
+        if env_match and is_sensitive_key(env_match.group(1)):
+            collected.append(env_match.group(2))
+        else:
+            _collect_from_config(arg)
+        index += 1
+
+    if collected:
+        register_secrets(*collected)
 
 
 # === Logging filter ===
@@ -796,8 +1085,10 @@ class SecretRedactingFilter(logging.Filter):
             if not record.args and isinstance(record.msg, Mapping):
                 record.msg = _redact_value(record.msg, redact_exceptions=True)
             else:
-                if isinstance(record.msg,
-                              (Mapping, list, tuple, set, frozenset)):
+                if (isinstance(record.msg,
+                               (Mapping, list, tuple, set, frozenset)) or
+                    (dataclasses.is_dataclass(record.msg) and
+                     not isinstance(record.msg, type))):
                     record.msg = _redact_value(record.msg,
                                                redact_exceptions=True)
                 if record.args:

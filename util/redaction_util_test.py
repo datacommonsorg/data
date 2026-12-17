@@ -13,17 +13,23 @@
 # limitations under the License.
 """Unit tests for util.redaction_util."""
 
+import collections
+from collections.abc import Mapping
 import concurrent.futures
 import copy
+import dataclasses
 import importlib
 import io
+import json
 import logging
 import os
+import pathlib
 import sys
 import threading
 import time
 import unittest
 from unittest import mock
+import urllib.parse
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
@@ -288,6 +294,150 @@ class RedactDictTest(unittest.TestCase):
         self.assertEqual(redacted['dc_api_key'], redaction_util.REDACTED)
         self.assertEqual(redacted['self'], '<circular reference>')
 
+    def test_redacts_dict_keys_bytes_bytearray_and_hashable_mappings_in_sets(
+            self):
+
+        class _FrozenMap(Mapping):
+
+            def __init__(self, data: dict[str, str]):
+                self._data = data
+
+            def __getitem__(self, key: str) -> str:
+                return self._data[key]
+
+            def __iter__(self):
+                return iter(self._data)
+
+            def __len__(self) -> int:
+                return len(self._data)
+
+            def __hash__(self) -> int:
+                return hash(tuple(sorted(self._data.items())))
+
+        buf = bytearray(b'https://api.example.com?key=buf-secret')
+        frozen_set = {_FrozenMap({'dc_api_key': 'frozen-secret'})}
+        frozen_frozenset = frozenset(
+            {_FrozenMap({'dc_api_key': 'frozen-secret-2'})})
+        payload = {
+            'https://api.example.com?key=key-secret': 'val',
+            b'https://api.example.com?key=bkey-secret': 'bval',
+            b'dc_api_key': 'byte-key-secret',
+            'secret_bytes': b'raw-secret-bytes',
+            'empty_secret': b'',
+            'body': b'https://api.example.com?key=body-secret',
+            'buf': buf,
+            'raw_bin': b'\xff\xfe',
+            'frozen_set': frozen_set,
+            'frozen_frozenset': frozen_frozenset,
+        }
+
+        redacted = redaction_util.redact_dict(payload)
+
+        self.assertEqual(
+            redacted['https://api.example.com?key=[REDACTED]'],
+            'val',
+        )
+        self.assertEqual(
+            redacted[b'https://api.example.com?key=[REDACTED]'],
+            'bval',
+        )
+        self.assertEqual(redacted[b'dc_api_key'], redaction_util.REDACTED)
+        self.assertEqual(redacted['secret_bytes'], redaction_util.REDACTED)
+        self.assertEqual(redacted['empty_secret'], b'')
+        self.assertEqual(
+            redacted['body'],
+            b'https://api.example.com?key=[REDACTED]',
+        )
+        self.assertEqual(
+            redacted['buf'],
+            bytearray(b'https://api.example.com?key=[REDACTED]'),
+        )
+        self.assertIsInstance(redacted['buf'], bytearray)
+        self.assertEqual(buf,
+                         bytearray(b'https://api.example.com?key=buf-secret'))
+        self.assertEqual(redacted['raw_bin'], b'\xff\xfe')
+        self.assertEqual(
+            redacted['frozen_set'],
+            {"{'dc_api_key': '[REDACTED]'}"},
+        )
+        self.assertEqual(
+            redacted['frozen_frozenset'],
+            frozenset({"{'dc_api_key': '[REDACTED]'}"}),
+        )
+
+    def test_redacts_dataclass_namedtuple_and_parsed_url_tuples(self):
+
+        @dataclasses.dataclass
+        class _Config:
+            dc_api_key: str
+            host: str
+            count: int
+
+        creds_cls = collections.namedtuple('_Creds', ['maps_key', 'endpoint'])
+        cfg = _Config(dc_api_key='dc-secret-val', host='example.com', count=3)
+        creds = creds_cls(
+            maps_key='maps-secret-val',
+            endpoint='https://api.example.com/v1?key=ep-secret',
+        )
+        split_url = urllib.parse.urlsplit(
+            'https://alice:secret@api.example.com/v1/key/k1'
+            '?key=s1#access_token=t1')
+        parsed_url = urllib.parse.urlparse(
+            'https://alice:secret@api.example.com/v1;key=s0'
+            '?key=s1#access_token=t1')
+
+        redacted_cfg = redaction_util.redact_dict(cfg)
+        redacted_creds = redaction_util.redact_dict(creds)
+        redacted_split = redaction_util.redact_dict(split_url)
+        redacted_parsed = redaction_util.redact_dict(parsed_url)
+
+        self.assertEqual(
+            redacted_cfg,
+            {
+                'dc_api_key': redaction_util.REDACTED,
+                'host': 'example.com',
+                'count': 3,
+            },
+        )
+        self.assertEqual(cfg.dc_api_key, 'dc-secret-val')
+        self.assertEqual(
+            redacted_creds,
+            creds_cls(
+                maps_key=redaction_util.REDACTED,
+                endpoint='https://api.example.com/v1?key=[REDACTED]',
+            ),
+        )
+        self.assertEqual(
+            redacted_split,
+            urllib.parse.SplitResult(
+                scheme='https',
+                netloc='[REDACTED]@api.example.com',
+                path='/v1/key/[REDACTED]',
+                query='key=[REDACTED]',
+                fragment='access_token=[REDACTED]',
+            ),
+        )
+        self.assertEqual(
+            redacted_parsed,
+            urllib.parse.ParseResult(
+                scheme='https',
+                netloc='[REDACTED]@api.example.com',
+                path='/v1',
+                params='key=[REDACTED]',
+                query='key=[REDACTED]',
+                fragment='access_token=[REDACTED]',
+            ),
+        )
+
+    def test_stops_at_max_recursion_depth_without_error(self):
+        deep = json.loads('{"a":' * 100 + '"leaf"' + '}' * 100)
+
+        redacted = redaction_util.redact_dict(deep)
+
+        rendered = repr(redacted)
+        self.assertIn('<max depth exceeded>', rendered)
+        self.assertNotIn('leaf', rendered)
+
 
 class RedactHeadersTest(unittest.TestCase):
 
@@ -339,6 +489,24 @@ class RedactHeadersTest(unittest.TestCase):
             },
         )
         self.assertEqual(headers, snapshot)
+
+    def test_redacts_byte_key_and_numeric_sensitive_headers(self):
+        headers = {
+            b'X-API-Key': 'byte-header-secret',
+            'X-API-Key': 987654321,
+            'Content-Length': 42,
+        }
+
+        redacted = redaction_util.redact_headers(headers)
+
+        self.assertEqual(
+            redacted,
+            {
+                b'X-API-Key': redaction_util.REDACTED,
+                'X-API-Key': redaction_util.REDACTED,
+                'Content-Length': 42,
+            },
+        )
 
 
 class RedactHttpParamsTest(unittest.TestCase):
@@ -423,6 +591,64 @@ class RedactHttpParamsTest(unittest.TestCase):
                 'continuationToken': 'ghi789',
                 'ignoreTokens': 'foo',
                 'key': redaction_util.REDACTED,
+            },
+        )
+
+    def test_redacts_nested_cycles_tuple_lists_byte_keys_and_numeric_secrets(
+            self):
+        nested = {
+            'nested': {
+                'key': 'nested-key-secret',
+                'auth': 'nested-auth-secret',
+                'ok': 'keep-me',
+            },
+        }
+        cyclic: dict[str, object] = {'key': 'cyclic-secret'}
+        cyclic['self'] = cyclic
+        pairs = [
+            ('key', 'list-secret'),
+            ('pageToken', 'abc123'),
+            ('q', 'ok'),
+        ]
+        typed = {
+            b'key': 'byte-key-secret',
+            'key': 123456789,
+            'limit': 100,
+            'flag': True,
+        }
+
+        self.assertEqual(
+            redaction_util.redact_http_params(nested),
+            {
+                'nested': {
+                    'key': redaction_util.REDACTED,
+                    'auth': redaction_util.REDACTED,
+                    'ok': 'keep-me',
+                },
+            },
+        )
+        self.assertEqual(
+            redaction_util.redact_http_params(cyclic),
+            {
+                'key': redaction_util.REDACTED,
+                'self': '<circular reference>',
+            },
+        )
+        self.assertEqual(
+            redaction_util.redact_http_params(pairs),
+            [
+                ('key', redaction_util.REDACTED),
+                ('pageToken', 'abc123'),
+                ('q', 'ok'),
+            ],
+        )
+        self.assertEqual(
+            redaction_util.redact_http_params(typed),
+            {
+                b'key': redaction_util.REDACTED,
+                'key': redaction_util.REDACTED,
+                'limit': 100,
+                'flag': True,
             },
         )
 
@@ -749,6 +975,92 @@ class RedactCliArgsTest(unittest.TestCase):
                 '--data_url=https://a.com?key=[REDACTED],'
                 'https://b.com?key=[REDACTED]'
             ],
+        )
+
+    def test_redacts_path_env_assignment_dash_secret_and_json_list_flags(self):
+        args = [
+            'env',
+            'DC_API_KEY=env-secret-123',
+            'PWD=/work',
+            pathlib.Path('/tmp/run.py'),
+            '--dc_api_key',
+            '-secret-123',
+            '--dc_api_key',
+            '-v',
+            '--configs=[{"api_key": "list-secret", "name": "a"}]',
+        ]
+
+        redacted = redaction_util.redact_cli_args(args)
+
+        self.assertEqual(
+            redacted,
+            [
+                'env',
+                'DC_API_KEY=[REDACTED]',
+                'PWD=/work',
+                '/tmp/run.py',
+                '--dc_api_key',
+                '[REDACTED]',
+                '--dc_api_key',
+                '-v',
+                '--configs=[{"api_key": "[REDACTED]", "name": "a"}]',
+            ],
+        )
+        self.assertIn('/tmp/run.py', ' '.join(redacted))
+
+    def test_redact_config_string_handles_json_malformed_dicts_and_kv_pairs(
+            self):
+        self.assertEqual(
+            redaction_util.redact_config_string(
+                "{'dc_api_key': 'secret', 'mode': 'fast', broken()}"),
+            "{'dc_api_key': '[REDACTED]', 'mode': 'fast', broken()}",
+        )
+        self.assertEqual(
+            redaction_util.redact_config_string(
+                '{"dc_api_key": "secret", broken}'),
+            '{"dc_api_key": "[REDACTED]", broken}',
+        )
+        self.assertEqual(
+            redaction_util.redact_config_string('dc_api_key=secret,mode=fast'),
+            'dc_api_key=[REDACTED],mode=fast',
+        )
+        self.assertEqual(
+            redaction_util.redact_config_string(
+                "dc_api_key='my secret',mode=fast"),
+            "dc_api_key='[REDACTED]',mode=fast",
+        )
+        self.assertEqual(
+            redaction_util.redact_config_string(
+                '{"api_key": "json-secret", "count": 2}'),
+            '{"api_key": "[REDACTED]", "count": 2}',
+        )
+
+    def test_register_secrets_from_cli_args_extracts_all_secret_shapes(self):
+        args = [
+            'env',
+            'GOOGLE_API_KEY=cli-env-secret-111',
+            'python',
+            pathlib.Path('/tmp/run.py'),
+            '--dc_api_key=cli-eq-secret-222',
+            '--maps_api_key',
+            '-cli-dash-secret-333',
+            '--config_file="{\'genai_api_key\': \'cli-dict-secret-444\'}"',
+            '--configs=[{"api_key": "cli-list-secret-555"}]',
+            '--kv=search_key=cli-kv-secret-666,mode=fast',
+            '--strip_api_keys',
+            'input.csv',
+        ]
+
+        redaction_util.register_secrets_from_cli_args(args)
+
+        self.assertEqual(
+            redaction_util.redact_text(
+                '1=cli-env-secret-111 2=cli-eq-secret-222 '
+                '3=-cli-dash-secret-333 4=cli-dict-secret-444 '
+                '5=cli-list-secret-555 6=cli-kv-secret-666 '
+                'ok=input.csv mode=fast'),
+            '1=[REDACTED] 2=[REDACTED] 3=[REDACTED] 4=[REDACTED] '
+            '5=[REDACTED] 6=[REDACTED] ok=input.csv mode=fast',
         )
 
 
