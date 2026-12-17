@@ -110,7 +110,15 @@ def _write_output_csv(reader: csv.DictReader, writer: csv.DictWriter,
         utils.update_statvar_dcids(statvar_list, config)
 
         for idx, c in enumerate(columns):
-            _write_row(crime['Year'], statvar_list[idx]['Node'], crime[c],
+            val = crime[c]
+            if val is None or pd.isna(val):
+                continue
+            val_str = str(val).strip()
+            if not val_str or val_str.lower() == 'nan':
+                continue
+            if val_str.endswith('.0') and val_str[:-2].lstrip('-').isdigit():
+                val_str = val_str[:-2]
+            _write_row(crime['Year'], statvar_list[idx]['Node'], val_str,
                        writer)
 
         statvars.extend(statvar_list)
@@ -156,6 +164,14 @@ def _clean_dataframe(df: pd.DataFrame, year: str,
         df.loc['rape (revised definition)'] += df.loc[
             'rape (legacy definition)']
         df = df.drop(['rape (legacy definition)'])
+
+    # Keep integral columns as nullable Int64 so a blank/NaN cell does not
+    # float-cast other integer counts in the same column (e.g., 2024 Table 3).
+    for col in df.columns:
+        if pd.api.types.is_float_dtype(df[col]):
+            non_null = df[col].dropna()
+            if (non_null % 1 == 0).all():
+                df[col] = df[col].astype('Int64')
     return df
 
 

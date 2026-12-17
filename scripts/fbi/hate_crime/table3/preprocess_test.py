@@ -13,6 +13,7 @@
 # limitations under the License.
 """Tests for Hate Crime Table 3."""
 
+import csv
 import json
 import os
 import sys
@@ -79,3 +80,54 @@ class HateCrimeTable3Test(unittest.TestCase):
                           encoding='utf-8') as f_expected:
                     expected_result = f_expected.read()
                 self.assertEqual(test_result, expected_result)
+
+    def test_blank_cell_skipped_and_integers_preserved(self):
+        """Blank/NaN cells are omitted and sibling integer counts stay integral."""
+        df = pd.DataFrame({
+            'offense type': [
+                'Total',
+                'Murder and nonnegligent manslaughter',
+                'Rape',
+            ],
+            'total offenses': [13683, 7, 21],
+            'white': [5534, 5, 10],
+            'unknown offender': [3820.0, float('nan'), 2.0],
+        })
+        cleaned = preprocess._clean_dataframe(df, '2024', '3')
+        self.assertEqual(str(cleaned['unknown offender'].dtype), 'Int64')
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            csv_path = os.path.join(tmp_dir, '2024.csv')
+            cleaned.insert(_YEAR_INDEX, 'Year', '2024')
+            cleaned.to_csv(csv_path, header=True)
+
+            with open(os.path.join(_SCRIPT_PATH, 'config.json'),
+                      'r',
+                      encoding='utf-8') as f:
+                config = json.load(f)
+
+            out_path = os.path.join(tmp_dir, 'cleaned.csv')
+            utils.create_csv_mcf([csv_path], out_path, config, _OUTPUT_COLUMNS,
+                                 preprocess._write_output_csv)
+
+            with open(out_path, 'r', encoding='utf-8') as f:
+                rows = list(csv.DictReader(f))
+
+            by_sv = {r['StatVar']: r['Quantity'] for r in rows}
+            # Blank/NaN cell must not emit an empty-Quantity row.
+            self.assertNotIn(
+                'Offense_Count_CriminalIncidents_MurderAndNonNegligentManslaughter_IsHateCrime_UnknownOffender',
+                by_sv,
+            )
+            # Sibling cells in the same column must be formatted as integers.
+            self.assertEqual(
+                by_sv[
+                    'Offense_Count_CriminalIncidents_IsHateCrime_UnknownOffender'],
+                '3820',
+            )
+            self.assertEqual(
+                by_sv[
+                    'Offense_Count_CriminalIncidents_ForcibleRape_IsHateCrime_UnknownOffender'],
+                '2',
+            )
+            self.assertTrue(all(r['Quantity'].strip() != '' for r in rows))
