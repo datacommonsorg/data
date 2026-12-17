@@ -30,6 +30,7 @@
 * `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
 * `statvar_remap.csv`: Maps 6 legacy Data Commons StatVar DCIDs whose existing schema DCIDs differ from `stat_var_processor.py` auto-generated DCIDs (including active production `AmountFarmInventory_WinterWheatForGrain`).
 * `manifest.json` & `validation_config.json`: Auto-refresh schedule, execution commands, artifact retention globs, and freshness/StatVar-count validation rules.
+* `provenance.mcf`: Data Commons `Provenance` node (`dcid:dc/base/USDA_AgricultureSurvey`) ingested via `manifest.json` (`import_inputs[0].node_mcf`).
 * `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv` and expected outputs `test_data/ag.csv` and `test_data/ag.tmcf`).
 
 ---
