@@ -91,6 +91,73 @@ class DownloadUtilTest(unittest.TestCase):
                 contents = fp.read()
                 self.assertEqual('{"param": "value"}', contents)
 
+    @mock.patch('download_util.requests.get')
+    def test_download_file_forwards_headers(self, mock_get):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+        mock_get.return_value = mock_response
+        headers = {'User-Agent': 'DataCommons-Import/1.0'}
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'test.txt')
+            result = download_util.download_file_from_url(
+                url='https://example.com/test.txt',
+                output_file=filename,
+                headers=headers)
+            self.assertEqual(result, filename)
+            with open(filename, 'rb') as fp:
+                self.assertEqual(fp.read(), b'hello')
+
+        mock_get.assert_called_once_with('https://example.com/test.txt',
+                                         headers=headers,
+                                         params={},
+                                         timeout=30)
+
+    @mock.patch('download_util.requests.get')
+    def test_download_file_default_headers(self, mock_get):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+        mock_get.return_value = mock_response
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'test.txt')
+            result = download_util.download_file_from_url(
+                url='https://example.com/test.txt', output_file=filename)
+            self.assertEqual(result, filename)
+
+        mock_get.assert_called_once_with('https://example.com/test.txt',
+                                         headers={},
+                                         params={},
+                                         timeout=30)
+
+    @mock.patch('download_util.logging.debug')
+    @mock.patch('download_util.requests.get')
+    def test_download_file_omits_header_values_from_debug_logs(
+            self, mock_get, mock_debug):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+        mock_get.return_value = mock_response
+        secret = 'Bearer test-secret-token'
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'test.txt')
+            download_util.download_file_from_url(
+                url='https://example.com/test.txt',
+                output_file=filename,
+                headers={
+                    'Authorization': secret,
+                    'X-API-Key': 'api-key-value',
+                })
+
+        logged = '\n'.join(
+            call.args[0] for call in mock_debug.call_args_list if call.args)
+        self.assertNotIn(secret, logged)
+        self.assertNotIn('api-key-value', logged)
+        self.assertIn("header_keys:['Authorization', 'X-API-Key']", logged)
+
     def test_request_url_scopes_http_cache_to_env_dir(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             mock_response = mock.MagicMock()

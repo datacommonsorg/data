@@ -25,6 +25,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG OS_PATCH_WEEK=1
 RUN echo "OS patch week: ${OS_PATCH_WEEK}" && \
     apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
       jq \
       gnupg \
@@ -62,7 +63,9 @@ COPY requirements.txt .
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential && \
+    uv pip install --system --no-cache --upgrade "pip>=26.2" && \
     uv pip install --system --no-cache -r requirements.txt && \
+    rm -rf /usr/local/lib/python3.12/ensurepip && \
     apt-get purge -y --auto-remove build-essential && \
     rm -rf /var/lib/apt/lists/*
 
