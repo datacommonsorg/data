@@ -36,7 +36,7 @@ from stat_var_processor import StatVarDataProcessor
 from stat_var_processor import StatVarsMap
 from stat_var_processor import process
 
-from util import redaction_util
+from util import redaction
 
 
 class TestStatVarProcessor(unittest.TestCase):
@@ -226,8 +226,8 @@ class TestStatVarProcessor(unittest.TestCase):
                 content = f.read()
 
         self.assertIn('# Auto generated using command:', content)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', content)
-        self.assertIn(f'--google_genai_key {redaction_util.REDACTED}', content)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', content)
+        self.assertIn(f'--google_genai_key {redaction.REDACTED}', content)
         self.assertIn('--input_data=input.csv', content)
         self.assertNotIn('test-dc-key', content)
         self.assertNotIn('test-genai-key', content)
@@ -258,7 +258,7 @@ class TestStatVarProcessor(unittest.TestCase):
         all_logs = '\n'.join(logs.output)
         self.assertIn('Updated configs:', all_logs)
         self.assertIn('Creating PropertyValueMapper with', all_logs)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertNotIn('test-dc-key', all_logs)
         self.assertNotIn('test-maps-key', all_logs)
         self.assertNotIn('test-google-key', all_logs)
@@ -301,11 +301,11 @@ class TestStatVarProcessor(unittest.TestCase):
                         pv_map_files=[pvmap_file],
                     )
         finally:
-            redaction_util.clear_registered_secrets()
+            redaction.clear_registered_secrets()
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('using config:', all_logs)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertNotIn('test-dc-key-1234', all_logs)
         self.assertNotIn('test-maps-key-5678', all_logs)
         self.assertNotIn('test-google-key-9012', all_logs)

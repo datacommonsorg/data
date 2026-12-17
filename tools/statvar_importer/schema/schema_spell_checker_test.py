@@ -29,7 +29,7 @@ sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 from config_map import ConfigMap
 import schema_spell_checker
 
-from util import redaction_util
+from util import redaction
 
 
 class SchemaSpellCheckerTest(unittest.TestCase):
@@ -105,7 +105,7 @@ class SchemaSpellCheckerTest(unittest.TestCase):
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('Spell check:', all_logs)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertIn("'spell_check_text_only': True", all_logs)
         self.assertNotIn('test-dc-key', all_logs)
 

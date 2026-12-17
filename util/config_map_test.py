@@ -26,7 +26,7 @@ from config_map import ConfigMap
 from config_map import get_config_map_from_file
 from config_map import read_py_dict_from_file
 
-from util import redaction_util
+from util import redaction
 
 
 class TestConfigMap(unittest.TestCase):
@@ -136,12 +136,12 @@ class TestConfigMap(unittest.TestCase):
             'resolver_normalize_key': 'norm_col',
         }
         expected_redacted = {
-            'dc_api_key': redaction_util.REDACTED,
-            'maps_api_key': redaction_util.REDACTED,
-            'google_api_key': redaction_util.REDACTED,
-            'custom_search_key': redaction_util.REDACTED,
+            'dc_api_key': redaction.REDACTED,
+            'maps_api_key': redaction.REDACTED,
+            'google_api_key': redaction.REDACTED,
+            'custom_search_key': redaction.REDACTED,
             'stages': [{
-                'nasa_firms_api_key': redaction_util.REDACTED
+                'nasa_firms_api_key': redaction.REDACTED
             }],
             'aggregate_key': 'agg_col',
             'duplicate_svobs_key': 'svobs_col',
@@ -155,7 +155,7 @@ class TestConfigMap(unittest.TestCase):
         self.assertEqual(cfg.get_redacted_configs(), expected_redacted)
         self.assertEqual(str(cfg), str(expected_redacted))
         self.assertEqual(repr(cfg), f'ConfigMap({expected_redacted!r})')
-        self.assertIn(redaction_util.REDACTED, pretty)
+        self.assertIn(redaction.REDACTED, pretty)
         self.assertIn('agg_col', pretty)
         self.assertNotIn('test-dc-key', pretty)
         self.assertNotIn('test-maps-key', pretty)
@@ -189,7 +189,7 @@ class TestConfigMap(unittest.TestCase):
             with open(raw_path) as f:
                 raw_content = f.read()
 
-        self.assertIn(redaction_util.REDACTED, redacted_content)
+        self.assertIn(redaction.REDACTED, redacted_content)
         self.assertIn('agg_col', redacted_content)
         self.assertNotIn('test-dc-key', redacted_content)
         self.assertIn('test-dc-key', raw_content)
@@ -210,7 +210,7 @@ class TestConfigMap(unittest.TestCase):
         self.assertEqual(len(logs.output), 1)
         log_line = logs.output[0]
         self.assertIn('Loaded ConfigMap:', log_line)
-        self.assertIn(redaction_util.REDACTED, log_line)
+        self.assertIn(redaction.REDACTED, log_line)
         self.assertIn('agg_col', log_line)
         self.assertNotIn('test-dc-key', log_line)
         self.assertNotIn('test-nested-key', log_line)
@@ -237,5 +237,5 @@ class TestConfigMap(unittest.TestCase):
         self.assertNotIn('test-dc-key', all_logs)
         self.assertNotIn('test-nested-key', all_logs)
         self.assertIn(f'Loaded {config_path} into dict', logs.output[-1])
-        self.assertIn(redaction_util.REDACTED, logs.output[-1])
+        self.assertIn(redaction.REDACTED, logs.output[-1])
         self.assertIn('agg_col', logs.output[-1])

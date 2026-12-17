@@ -40,7 +40,7 @@ from app.executor import import_target
 from app.service import file_uploader
 import log_util
 
-from util import redaction_util
+from util import redaction
 
 _IMPORT_NAME_FORM = '''
 <path to the directory containing the manifest>:<import name>
@@ -86,14 +86,14 @@ def _register_local_secrets(config: configs.ExecutorConfig) -> None:
     """Registers sensitive env vars and config keys for log redaction."""
     secrets: list[str] = [config.dc_api_key, config.autopush_dc_api_key]
     for env_key, env_value in os.environ.items():
-        if redaction_util.is_sensitive_key(env_key):
+        if redaction.is_sensitive_key(env_key):
             secrets.append(env_value)
     if config.user_script_env:
         for env_key, env_value in config.user_script_env.items():
-            if (redaction_util.is_sensitive_key(str(env_key)) and
+            if (redaction.is_sensitive_key(str(env_key)) and
                     isinstance(env_value, str)):
                 secrets.append(env_value)
-    redaction_util.register_secrets(*secrets)
+    redaction.register_secrets(*secrets)
 
 
 def main(_):
@@ -107,7 +107,7 @@ def main(_):
         config=config,
         local_repo_dir=FLAGS.repo_dir)
     results = executor.execute_imports_on_update(FLAGS.import_name)
-    print(redaction_util.redact_text(str(results)))
+    print(redaction.redact_text(str(results)))
 
 
 if __name__ == '__main__':

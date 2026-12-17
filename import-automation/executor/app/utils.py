@@ -32,7 +32,7 @@ from croniter import croniter
 import pytz
 import requests
 
-from util import redaction_util
+from util import redaction
 
 _PACIFIC_TIME = 'America/Los_Angeles'
 
@@ -157,6 +157,6 @@ def download_file(url: str, dest_dir: str, timeout: float = None) -> str:
                 out.write(data)
                 if timeout is not None and time.time() - start > timeout:
                     raise requests.Timeout(
-                        f'Downloading {redaction_util.redact_url(url)}'
+                        f'Downloading {redaction.redact_url(url)}'
                         ' timed out')
         return path

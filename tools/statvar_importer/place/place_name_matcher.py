@@ -73,7 +73,7 @@ from counters import Counters
 import file_util
 from ngram_matcher import NgramMatcher
 
-from util import redaction_util
+from util import redaction
 
 _DEFAULT_CONFIG = {
     # Ordered list of parent places
@@ -117,7 +117,7 @@ class PlaceNameMatcher:
         if config:
             self._config.update(config)
         logging.info(f'Setting up PlaceNameMatcher with config:'
-                     f' {redaction_util.redact_dict(self._config)}')
+                     f' {redaction.redact_dict(self._config)}')
 
         # Dictionary of place dcid to set of property-values
         # { 'country/IND': {

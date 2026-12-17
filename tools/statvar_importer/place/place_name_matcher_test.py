@@ -27,7 +27,7 @@ sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from place_name_matcher import PlaceNameMatcher
 
-from util import redaction_util
+from util import redaction
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, "test_data")
 
@@ -102,7 +102,7 @@ class PlaceNameMatcherTest(unittest.TestCase):
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('Setting up PlaceNameMatcher with config:', all_logs)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertIn("'ngram_size': 5", all_logs)
         self.assertNotIn('test-dc-key', all_logs)
         self.assertNotIn('test-maps-key', all_logs)

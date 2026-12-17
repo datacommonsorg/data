@@ -31,7 +31,7 @@ sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 import config_flags
 
-from util import redaction_util
+from util import redaction
 
 
 class GetValueTypeTest(unittest.TestCase):
@@ -169,10 +169,10 @@ class SecretRedactionTest(unittest.TestCase):
 
     def setUp(self):
         super().setUp()
-        redaction_util.clear_registered_secrets()
+        redaction.clear_registered_secrets()
 
     def tearDown(self):
-        redaction_util.clear_registered_secrets()
+        redaction.clear_registered_secrets()
         super().tearDown()
 
     def test_parse_dict_error_log_redacts_secrets(self):
@@ -184,7 +184,7 @@ class SecretRedactionTest(unittest.TestCase):
         self.assertEqual(parsed, {})
         self.assertEqual(len(logs.output), 1)
         self.assertIn('Unable to parse dict', logs.output[0])
-        self.assertIn(redaction_util.REDACTED, logs.output[0])
+        self.assertIn(redaction.REDACTED, logs.output[0])
         self.assertNotIn('test-url-secret', logs.output[0])
 
     def test_get_value_type_dict_conversion_log_redacts_secrets(self):
@@ -198,7 +198,7 @@ class SecretRedactionTest(unittest.TestCase):
             {'endpoint': 'https://api.example.com/v1?key=test-url-secret'},
         )
         self.assertEqual(len(logs.output), 1)
-        self.assertIn(redaction_util.REDACTED, logs.output[0])
+        self.assertIn(redaction.REDACTED, logs.output[0])
         self.assertNotIn('test-url-secret', logs.output[0])
 
     def test_init_config_from_flags_registers_api_keys(self):
@@ -209,9 +209,9 @@ class SecretRedactionTest(unittest.TestCase):
         })
 
         self.assertEqual(config.get('dc_api_key'), 'test-dc-secret-1234')
-        scrubbed = redaction_util.redact_text('dc=test-dc-secret-1234 '
-                                              'maps=test-maps-secret-5678 '
-                                              'google=test-google-secret-9012')
+        scrubbed = redaction.redact_text('dc=test-dc-secret-1234 '
+                                         'maps=test-maps-secret-5678 '
+                                         'google=test-google-secret-9012')
         self.assertEqual(
             scrubbed,
             'dc=[REDACTED] maps=[REDACTED] google=[REDACTED]',

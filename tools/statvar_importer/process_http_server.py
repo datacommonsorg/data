@@ -95,7 +95,7 @@ sys.path.append(
 
 from config_map import ConfigMap
 
-from util import redaction_util
+from util import redaction
 
 # Config for HTTP Web Server.
 # Note: this is modified to the form required at run time.
@@ -130,7 +130,7 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         """Returns a HTML form to the client."""
         # Send the HTML form
         logging.info(f'HTTP GET: Generating form for config:'
-                     f' {redaction_util.redact_dict(_HTTP_CONFIG)}')
+                     f' {redaction.redact_dict(_HTTP_CONFIG)}')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html')
         self.end_headers()
@@ -158,7 +158,7 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         # Add args from the form that can override this script's invoked args.
         for key, value in form_data.items():
             args.append(f'--{key}={value}')
-        safe_cmd = ' '.join(redaction_util.redact_cli_args(args))
+        safe_cmd = ' '.join(redaction.redact_cli_args(args))
 
         # Fork a process to run the script with the args from the form
         logging.info(f'Launching process: "{safe_cmd}"')
@@ -252,7 +252,7 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
                 if value:
                     form_input[param_name] = value
         logging.info(
-            f'Got HTTP POST input: {redaction_util.redact_dict(form_input)}')
+            f'Got HTTP POST input: {redaction.redact_dict(form_input)}')
         return form_input
 
 
@@ -369,7 +369,7 @@ def run_http_server(
     form_config['form_input'] = form_inputs
 
     logging.info(f'Starting HTTP server with config:'
-                 f' {redaction_util.redact_dict(config)}')
+                 f' {redaction.redact_dict(config)}')
 
     # TODO: find a way to pass config to handler.
     _HTTP_CONFIG = dict(config)

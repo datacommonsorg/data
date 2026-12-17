@@ -41,7 +41,7 @@ from app.service import file_uploader
 from google.cloud import secretmanager
 import log_util
 
-from util import redaction_util
+from util import redaction
 
 _FLAGS = flags.FLAGS
 
@@ -96,7 +96,7 @@ def _override_configs(import_name: str, import_dir: str,
     logging.info('Overriding config from manifest %s', manifest_path)
     manifest_config = manifest_utils.parse_manifest(manifest_path)
     logging.info(f'Import manifest:'
-                 f' {json.dumps(redaction_util.redact_dict(manifest_config))}')
+                 f' {json.dumps(redaction.redact_dict(manifest_config))}')
     import_spec = manifest_utils.get_import_spec(manifest_config, import_name)
     if import_spec:
         config = dataclasses.replace(config,
@@ -111,10 +111,10 @@ def _register_config_secrets(config: configs.ExecutorConfig) -> None:
     secrets: list[str] = [config.dc_api_key, config.autopush_dc_api_key]
     if isinstance(config.user_script_env, Mapping):
         for env_key, env_value in config.user_script_env.items():
-            if (redaction_util.is_sensitive_key(str(env_key)) and
+            if (redaction.is_sensitive_key(str(env_key)) and
                     isinstance(env_value, str)):
                 secrets.append(env_value)
-    redaction_util.register_secrets(*secrets)
+    redaction.register_secrets(*secrets)
 
 
 def run_import_job(absolute_import_name: str, import_config: str):

@@ -96,7 +96,7 @@ import mcf_file_util
 import process_http_server
 from property_value_cache import PropertyValueCache
 
-from util import redaction_util
+from util import redaction
 
 _DEFAULT_CONFIG = {
     # Map of wiki place property to named property
@@ -281,7 +281,7 @@ class WikiPlaceResolver:
         logging.level_debug() and logging.log_every_n(
             logging.DEBUG,
             f'Searching for {max_results} wikis for name "{name}" with'
-            f' {redaction_util.redact_url(search_url)}', self._log_every_n)
+            f' {redaction.redact_url(search_url)}', self._log_every_n)
         self._counters.add_counter('wiki-name-searches', 1, name)
         resp = download_util.request_url(search_url,
                                          output='json',

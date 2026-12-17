@@ -55,7 +55,7 @@ from tools.import_validation.result import ValidationResult
 from tools.import_validation.result import ValidationStatus
 from tools.import_validation.runner import ValidationRunner
 from tools.import_validation.validation_config import merge_and_save_config
-from util import redaction_util
+from util import redaction
 
 _IMPORT_METADATA_MCF_TEMPLATE = """
 Node: dcid:dc/base/{import_name}
@@ -221,7 +221,7 @@ class ImportExecutor:
                     raise ExecutionError(
                         ExecutionResult(
                             ImportStatus.FAILURE, executed_imports,
-                            redaction_util.redact_text(
+                            redaction.redact_text(
                                 traceback.format_exc()))) from e
                 executed_imports.append(
                     import_target.get_absolute_import_name(
@@ -998,15 +998,15 @@ def run_and_handle_exception(
         return result
     except Exception:
         logging.exception('An unexpected exception was thrown')
-        message = redaction_util.redact_text(traceback.format_exc())
+        message = redaction.redact_text(traceback.format_exc())
         return ExecutionResult(ImportStatus.FAILURE, [], message)
 
 
 def _redact_args(args):
     """Returns a redacted copy of subprocess command args for logging."""
     if isinstance(args, (list, tuple)):
-        return redaction_util.redact_cli_args(args)
-    return redaction_util.redact_text(str(args))
+        return redaction.redact_cli_args(args)
+    return redaction.redact_text(str(args))
 
 
 def _stream_payload_in_chunks(label: str, payload) -> None:
@@ -1021,7 +1021,7 @@ def _stream_payload_in_chunks(label: str, payload) -> None:
         payload_str = payload.decode('utf-8', errors='replace')
     else:
         payload_str = str(payload)
-    payload_str = redaction_util.redact_text(payload_str)
+    payload_str = redaction.redact_text(payload_str)
 
     chunk_size = MAX_LOG_CHUNK_SIZE
     total_len = len(payload_str)
@@ -1077,7 +1077,7 @@ def _run_with_timeout_async(args: List[str],
                 output.append(line)
                 decoded = (line.decode('utf-8', errors='replace') if isinstance(
                     line, bytes) else str(line))
-                safe_line = redaction_util.redact_text(decoded.rstrip('\r\n'))
+                safe_line = redaction.redact_text(decoded.rstrip('\r\n'))
                 logging.info(f'Process {stream_name}:{name}: {safe_line}')
 
         stdout_thread = threading.Thread(
@@ -1110,8 +1110,8 @@ def _run_with_timeout_async(args: List[str],
             stderr=b''.join(stderr),
         )
     except Exception as e:
-        message = redaction_util.redact_text(traceback.format_exc())
-        safe_err = redaction_util.redact_text(str(e))
+        message = redaction.redact_text(traceback.format_exc())
+        safe_err = redaction.redact_text(str(e))
         logging.exception(
             f'An unexpected exception was thrown: {safe_err} when running'
             f' {name}:{safe_args}: {message}')
@@ -1158,8 +1158,8 @@ def _run_with_timeout(args: List[str],
 
         return process
     except Exception as e:
-        message = redaction_util.redact_text(traceback.format_exc())
-        safe_err = redaction_util.redact_text(str(e))
+        message = redaction.redact_text(traceback.format_exc())
+        safe_err = redaction.redact_text(str(e))
         logging.exception(
             f'An unexpected exception was thrown: {safe_err} when running'
             f' {safe_args}: {message}')

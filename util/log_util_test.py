@@ -30,14 +30,14 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from util import log_util
-from util import redaction_util
+from util import redaction
 
 
 class LogUtilTest(unittest.TestCase):
 
     def setUp(self):
         super().setUp()
-        redaction_util.clear_registered_secrets()
+        redaction.clear_registered_secrets()
         self.root_logger = logging.getLogger()
         self.absl_logger = logging.getLogger('absl')
         self._saved_root_handlers = list(self.root_logger.handlers)
@@ -59,10 +59,10 @@ class LogUtilTest(unittest.TestCase):
         self.absl_logger.handlers[:] = self._saved_absl_handlers
         self.absl_logger.filters[:] = self._saved_absl_filters
         self.absl_logger.setLevel(self._saved_absl_level)
-        redaction_util.clear_registered_secrets()
+        redaction.clear_registered_secrets()
 
     def test_log_struct_redacts_message_and_labels(self):
-        redaction_util.register_secrets('test-dc-key-1234')
+        redaction.register_secrets('test-dc-key-1234')
         buf = io.StringIO()
 
         with contextlib.redirect_stdout(buf):
@@ -84,7 +84,7 @@ class LogUtilTest(unittest.TestCase):
                 'message': ('Fetched https://api.example.com?key=[REDACTED]'
                             ' using [REDACTED]'),
                 'severity': 'INFO',
-                'api_key': redaction_util.REDACTED,
+                'api_key': redaction.REDACTED,
                 'stage': 'SCRIPT',
                 'rows': 10,
             },
@@ -108,11 +108,11 @@ class LogUtilTest(unittest.TestCase):
         self.assertIsInstance(handler, StructuredLogHandler)
         self.assertEqual(handler.filters, filters_before)
         self.assertIsInstance(handler.filters[-1],
-                              redaction_util.SecretRedactingFilter)
+                              redaction.SecretRedactingFilter)
         self.assertEqual(len(self.root_logger.filters), 1)
         output = buf.getvalue()
-        self.assertIn(f'key={redaction_util.REDACTED}', output)
-        self.assertIn(f'Bearer {redaction_util.REDACTED}', output)
+        self.assertIn(f'key={redaction.REDACTED}', output)
+        self.assertIn(f'Bearer {redaction.REDACTED}', output)
         self.assertNotIn('test-dc-key-1234', output)
         self.assertNotIn('test-bearer-token-9999', output)
 
@@ -131,8 +131,8 @@ class LogUtilTest(unittest.TestCase):
 
         output = buf.getvalue()
         self.assertEqual(len(handler.filters), 1)
-        self.assertIn(f'token={redaction_util.REDACTED}', output)
-        self.assertIn(f'Bearer {redaction_util.REDACTED}', output)
+        self.assertIn(f'token={redaction.REDACTED}', output)
+        self.assertIn(f'Bearer {redaction.REDACTED}', output)
         self.assertNotIn('test-dc-key-1234', output)
         self.assertNotIn('test-bearer-token-9999', output)
 
@@ -148,7 +148,7 @@ class LogUtilTest(unittest.TestCase):
 
         output = buf.getvalue()
         self.assertEqual(len(handler.filters), 1)
-        self.assertIn(f'key={redaction_util.REDACTED}', output)
+        self.assertIn(f'key={redaction.REDACTED}', output)
         self.assertNotIn('test-dc-key-1234', output)
 
     def test_log_function_call_redacts_exception_message_and_traceback(self):
@@ -157,7 +157,7 @@ class LogUtilTest(unittest.TestCase):
         self.root_logger.addHandler(handler)
         self.root_logger.setLevel(logging.DEBUG)
         log_util.install_redacting_filter()
-        redaction_util.register_secrets('test-dc-key-1234')
+        redaction.register_secrets('test-dc-key-1234')
 
         @log_util.log_function_call
         def failing_fn():
@@ -170,14 +170,14 @@ class LogUtilTest(unittest.TestCase):
         output = buf.getvalue()
         self.assertIn('Function error: failing_fn:', output)
         self.assertIn('Traceback', output)
-        self.assertIn(f'key={redaction_util.REDACTED}', output)
+        self.assertIn(f'key={redaction.REDACTED}', output)
         self.assertNotIn('test-dc-key-1234', output)
 
     def test_log_struct_fails_closed_when_redaction_raises(self):
         buf = io.StringIO()
 
         with mock.patch.object(
-                redaction_util,
+                redaction,
                 'redact_text',
                 side_effect=RuntimeError('secret-from-exc-9999'),
         ):

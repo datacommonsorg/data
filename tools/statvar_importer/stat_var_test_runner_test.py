@@ -31,7 +31,7 @@ sys.path.append(
 
 import stat_var_test_runner
 
-from util import redaction_util
+from util import redaction
 
 
 class StatVarTestRunnerTest(unittest.TestCase):
@@ -1055,13 +1055,12 @@ class StatVarTestRunnerTest(unittest.TestCase):
             )
 
         self.assertEqual(status['returncode'], 0)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}',
-                      status['command'])
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', status['command'])
         self.assertIn('--input_data=data.csv', status['command'])
         self.assertNotIn('test-dc-key', status['command'])
 
         all_logs = '\n'.join(logs.output)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', all_logs)
         self.assertNotIn('test-dc-key', all_logs)
 
         # Child process still receives the real unredacted CLI argument.
@@ -1091,12 +1090,12 @@ class StatVarTestRunnerTest(unittest.TestCase):
                 runner.run_statvar_processor(runner.get_config()[0])
 
         load_output = '\n'.join(load_logs.output)
-        self.assertIn(redaction_util.REDACTED, load_output)
+        self.assertIn(redaction.REDACTED, load_output)
         self.assertNotIn('test-dc-key', load_output)
 
         save_output = '\n'.join(save_logs.output)
         self.assertIn('Saved statvar processor configs', save_output)
-        self.assertIn(redaction_util.REDACTED, save_output)
+        self.assertIn(redaction.REDACTED, save_output)
         self.assertNotIn('test-dc-key', save_output)
 
 

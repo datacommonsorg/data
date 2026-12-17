@@ -33,7 +33,7 @@ import download_util
 import file_util
 from wiki_place_resolver import WikiPlaceResolver
 
-from util import redaction_util
+from util import redaction
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, "test_data")
 
@@ -118,6 +118,6 @@ class WikiPlaceResolverTest(unittest.TestCase):
             absl_logging.set_verbosity(prev_verbosity)
 
         all_logs = '\n'.join(logs.output)
-        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
         self.assertNotIn('test-search-key', all_logs)
         self.assertIn('key=test-search-key', mock_req.call_args[0][0])

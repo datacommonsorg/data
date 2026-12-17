@@ -25,7 +25,7 @@ import app.utils
 import requests
 import test.utils
 
-from util import redaction_util
+from util import redaction
 
 
 class AppUtilsTest(unittest.TestCase):
@@ -94,7 +94,7 @@ class AppUtilsTest(unittest.TestCase):
         self.assertEqual(
             str(ctx.exception),
             f'Downloading https://api.example.com/data.csv'
-            f'?api_key={redaction_util.REDACTED}&page=1 timed out',
+            f'?api_key={redaction.REDACTED}&page=1 timed out',
         )
         self.assertNotIn('test-download-key', str(ctx.exception))
 

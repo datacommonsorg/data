@@ -89,11 +89,13 @@ import requests
 import requests_cache
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-_REPO_ROOT = os.path.dirname(_MODULE_DIR)
-if _REPO_ROOT not in sys.path:
-    sys.path.append(_REPO_ROOT)
+if _MODULE_DIR not in sys.path:
+    sys.path.append(_MODULE_DIR)
 
-from util import redaction_util
+if __package__:
+    from . import redaction
+else:
+    import redaction
 
 # Response pre-filled for tests.
 _PREFILLED_RESPONSE = {}
@@ -101,16 +103,16 @@ _PREFILLED_RESPONSE = {}
 
 def _redact_params(params: Any) -> Any:
     if isinstance(params, Mapping):
-        return redaction_util.redact_http_params(params)
+        return redaction.redact_http_params(params)
     if isinstance(params, str):
-        return redaction_util.redact_text(params)
-    return redaction_util.redact_dict(params)
+        return redaction.redact_text(params)
+    return redaction.redact_dict(params)
 
 
 def _redact_headers(headers: Any) -> Any:
     if isinstance(headers, Mapping):
-        return redaction_util.redact_headers(headers)
-    return redaction_util.redact_dict(headers)
+        return redaction.redact_headers(headers)
+    return redaction.redact_dict(headers)
 
 
 def _value_was_redacted(original: Any, redacted: Any) -> bool:
@@ -155,7 +157,7 @@ def request_url(url: str,
     if key in _PREFILLED_RESPONSE:
         return _PREFILLED_RESPONSE[key]
 
-    safe_url = redaction_util.redact_url(url)
+    safe_url = redaction.redact_url(url)
     safe_params = _redact_params(params)
     safe_headers = _redact_headers(headers)
 
@@ -245,7 +247,7 @@ def request_url(url: str,
                 logging.warning(
                     f'Request exception ({type(e).__name__}) on attempt '
                     f'{attempt + 1}/{retries} for {method} {safe_url}:'
-                    f' {redaction_util.redact_text(str(e))}')
+                    f' {redaction.redact_text(str(e))}')
 
             # retry in case of errors
             if attempt + 1 < retries:
@@ -316,7 +318,7 @@ def download_file_from_url(url: str,
     '''
     if params is None:
         params = {}
-    safe_url = redaction_util.redact_url(url)
+    safe_url = redaction.redact_url(url)
     safe_params = _redact_params(params)
     if output_file is None:
         # Get output file from the URL after stripping any params.

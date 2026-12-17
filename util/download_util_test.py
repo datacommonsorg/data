@@ -27,7 +27,7 @@ sys.path.append(_SCRIPT_DIR)
 
 import download_util
 
-from util import redaction_util
+from util import redaction
 
 
 class DownloadUtilTest(unittest.TestCase):
@@ -261,9 +261,9 @@ class DownloadUtilTest(unittest.TestCase):
                                          params=params,
                                          timeout=30)
         all_logs = '\n'.join(logs.output)
-        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
-        self.assertIn(f"'key': '{redaction_util.REDACTED}'", all_logs)
-        self.assertIn(f"'X-API-Key': '{redaction_util.REDACTED}'", all_logs)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
+        self.assertIn(f"'key': '{redaction.REDACTED}'", all_logs)
+        self.assertIn(f"'X-API-Key': '{redaction.REDACTED}'", all_logs)
         self.assertIn('page=1', all_logs)
         self.assertIn("'Accept': 'application/json'", all_logs)
         self.assertNotIn('test-url-key', all_logs)
@@ -285,7 +285,7 @@ class DownloadUtilTest(unittest.TestCase):
 
         self.assertIsNone(result)
         self.assertEqual(len(logs.output), 1)
-        self.assertIn(f'key={redaction_util.REDACTED}', logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', logs.output[0])
         self.assertNotIn('test-maps-key', logs.output[0])
 
     def test_request_url_redacts_url_and_exception_in_warning(self):
@@ -300,7 +300,7 @@ class DownloadUtilTest(unittest.TestCase):
 
         self.assertIsNone(result)
         self.assertEqual(len(logs.output), 1)
-        self.assertIn(f'key={redaction_util.REDACTED}', logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', logs.output[0])
         self.assertNotIn('test-maps-key', logs.output[0])
 
     def test_download_file_from_url_redacts_url_in_info_log(self):
@@ -319,7 +319,7 @@ class DownloadUtilTest(unittest.TestCase):
 
         self.assertEqual(saved, out_path)
         all_logs = '\n'.join(logs.output)
-        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
         self.assertNotIn('test-dc-key', all_logs)
 
     def test_download_file_from_url_redacts_url_and_params_in_error_log(self):
@@ -341,8 +341,8 @@ class DownloadUtilTest(unittest.TestCase):
 
         self.assertIsNone(saved)
         self.assertEqual(len(logs.output), 1)
-        self.assertIn(f'key={redaction_util.REDACTED}', logs.output[0])
-        self.assertIn(f"'api_key': '{redaction_util.REDACTED}'", logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', logs.output[0])
+        self.assertIn(f"'api_key': '{redaction.REDACTED}'", logs.output[0])
         self.assertNotIn('test-dc-key', logs.output[0])
         self.assertNotIn('test-param-key', logs.output[0])
 

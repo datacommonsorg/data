@@ -64,15 +64,15 @@ from typing import Union
 from absl import logging
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-_REPO_ROOT = os.path.dirname(_MODULE_DIR)
-if _REPO_ROOT not in sys.path:
-    sys.path.append(_REPO_ROOT)
 if _MODULE_DIR not in sys.path:
     sys.path.append(_MODULE_DIR)
 
 import file_util
 
-from util import redaction_util
+if __package__:
+    from . import redaction
+else:
+    import redaction
 
 
 class ConfigMap:
@@ -233,7 +233,7 @@ class ConfigMap:
 
     Never mutates the underlying configuration dictionary.
     """
-        return redaction_util.redact_dict(self._config_dict)
+        return redaction.redact_dict(self._config_dict)
 
     def __str__(self) -> str:
         return str(self.get_redacted_configs())
@@ -332,7 +332,7 @@ def read_py_dict_from_file(filename: str) -> dict:
   """
     param_dict = file_util.file_load_py_dict(filename)
     logging.debug(
-        f'Loaded {filename} into dict {redaction_util.redact_dict(param_dict)}')
+        f'Loaded {filename} into dict {redaction.redact_dict(param_dict)}')
     return param_dict
 
 

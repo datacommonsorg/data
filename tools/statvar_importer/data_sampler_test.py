@@ -33,7 +33,7 @@ _TEST_DIR = os.path.join(_SCRIPT_DIR, 'test_data')
 
 import data_sampler
 
-from util import redaction_util
+from util import redaction
 
 
 class DataSamplerTest(unittest.TestCase):
@@ -526,7 +526,7 @@ class DataSamplerTest(unittest.TestCase):
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('Sampling rows from', all_logs)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertIn("'sampler_rows_per_key': 2", all_logs)
         self.assertIn("'sampler_row_keys': ['Name']", all_logs)
         self.assertNotIn('test-dc-key', all_logs)

@@ -33,7 +33,7 @@ import main as executor_main
 from tools.import_validation.result import ValidationResult
 from tools.import_validation.result import ValidationStatus
 from tools.import_validation.runner import ValidationRunner
-from util import redaction_util
+from util import redaction
 
 
 class ImportExecutorTest(unittest.TestCase):
@@ -322,8 +322,8 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertNotIn('test-env-secret-5678', rendered)
 
     def test_register_config_secrets_registers_api_keys_and_sensitive_env(self):
-        redaction_util.clear_registered_secrets()
-        self.addCleanup(redaction_util.clear_registered_secrets)
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
         config = configs.ExecutorConfig(
             dc_api_key='test-prod-key-1111',
             autopush_dc_api_key='test-autopush-key-2222',
@@ -335,10 +335,10 @@ class ImportExecutorTest(unittest.TestCase):
 
         executor_main._register_config_secrets(config)
 
-        scrubbed = redaction_util.redact_text('prod=test-prod-key-1111 '
-                                              'auto=test-autopush-key-2222 '
-                                              'maps=test-maps-key-3333 '
-                                              'mcf=gs://bucket/stat_vars.mcf')
+        scrubbed = redaction.redact_text('prod=test-prod-key-1111 '
+                                         'auto=test-autopush-key-2222 '
+                                         'maps=test-maps-key-3333 '
+                                         'mcf=gs://bucket/stat_vars.mcf')
         self.assertEqual(
             scrubbed,
             'prod=[REDACTED] auto=[REDACTED] maps=[REDACTED]'
@@ -371,16 +371,16 @@ class ImportExecutorTest(unittest.TestCase):
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('Import manifest:', all_logs)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertIn('SampleImport', all_logs)
         self.assertNotIn('test-manifest-secret-4444', all_logs)
         self.assertEqual(result_config.dc_api_key, 'test-manifest-secret-4444')
 
     def test_run_with_timeout_async_redacts_stream_and_args_preserving_bytes(
             self):
-        redaction_util.clear_registered_secrets()
-        self.addCleanup(redaction_util.clear_registered_secrets)
-        redaction_util.register_secrets('test-runtime-secret-99')
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        redaction.register_secrets('test-runtime-secret-99')
 
         process = mock.Mock(returncode=0)
         process.stdout = [b'url=https://api.example.com?key=test-url-key\n']
@@ -400,19 +400,19 @@ class ImportExecutorTest(unittest.TestCase):
                          b'url=https://api.example.com?key=test-url-key\n')
         self.assertEqual(result.stderr, b'secret=test-runtime-secret-99\n')
         all_logs = '\n'.join(logs.output)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', all_logs)
-        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
-        self.assertIn(f'secret={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', all_logs)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
+        self.assertIn(f'secret={redaction.REDACTED}', all_logs)
         self.assertNotIn('test-cli-key', all_logs)
         self.assertNotIn('test-url-key', all_logs)
         self.assertNotIn('test-runtime-secret-99', all_logs)
 
     def test_stream_payload_in_chunks_redacts_secret_across_chunk_boundary(
             self):
-        redaction_util.clear_registered_secrets()
-        self.addCleanup(redaction_util.clear_registered_secrets)
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
         secret = 'test-boundary-secret-1234'
-        redaction_util.register_secrets(secret)
+        redaction.register_secrets(secret)
         payload = ('a' * (import_executor.MAX_LOG_CHUNK_SIZE - 10) + secret +
                    'b' * 20)
 
@@ -420,7 +420,7 @@ class ImportExecutorTest(unittest.TestCase):
             import_executor._stream_payload_in_chunks('stdout', payload)
 
         all_logs = '\n'.join(logs.output)
-        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
         self.assertNotIn(secret, all_logs)
         self.assertNotIn('test-bound', all_logs)
         self.assertNotIn('secret-1234', all_logs)
@@ -447,12 +447,12 @@ class ImportExecutorTest(unittest.TestCase):
 
         self.assertEqual(mock_run.call_args[0][0], raw_args)
         run_output = '\n'.join(run_logs.output)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', run_output)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', run_output)
         self.assertNotIn('test-cli-key', run_output)
 
         msg = import_executor._construct_process_message(
             'Subprocess failed', proc)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', msg)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', msg)
         self.assertIn('--input=a.csv', msg)
         self.assertNotIn('test-cli-key', msg)
 
@@ -466,17 +466,17 @@ class ImportExecutorTest(unittest.TestCase):
                 )
 
         proc_output = '\n'.join(proc_logs.output)
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', proc_output)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', proc_output)
         self.assertNotIn('test-cli-key', proc_output)
         metric_json = json.loads(metric_buf.getvalue())
-        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}',
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}',
                       metric_json['message'])
         self.assertNotIn('test-cli-key', metric_buf.getvalue())
 
     def test_run_and_handle_exception_redacts_traceback_in_result_message(self):
-        redaction_util.clear_registered_secrets()
-        self.addCleanup(redaction_util.clear_registered_secrets)
-        redaction_util.register_secrets('test-trace-secret-77')
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        redaction.register_secrets('test-trace-secret-77')
 
         def fail():
             raise RuntimeError('Failed https://api.example.com?key=test-url-key'
@@ -486,7 +486,7 @@ class ImportExecutorTest(unittest.TestCase):
             result = import_executor.run_and_handle_exception(fail)
 
         self.assertEqual(result.status, ImportStatus.FAILURE)
-        self.assertIn(f'key={redaction_util.REDACTED}', result.message)
-        self.assertIn(f'with {redaction_util.REDACTED}', result.message)
+        self.assertIn(f'key={redaction.REDACTED}', result.message)
+        self.assertIn(f'with {redaction.REDACTED}', result.message)
         self.assertNotIn('test-url-key', result.message)
         self.assertNotIn('test-trace-secret-77', result.message)

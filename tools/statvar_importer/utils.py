@@ -35,7 +35,7 @@ sys.path.append(
 from download_util import download_file_from_url
 import file_util
 
-from util import redaction_util
+from util import redaction
 
 
 def capitalize_first_char(string: str) -> str:
@@ -350,14 +350,13 @@ def download_csv_from_url(urls: Union[str, List[str]],
             filename = download_files[index]
         else:
             filename = get_filename_for_url(url, data_path)
-        logging.info(
-            f'Downloading {redaction_util.redact_url(url)} into {filename}')
+        logging.info(f'Downloading {redaction.redact_url(url)} into {filename}')
         output_file = download_file_from_url(url=url,
                                              output_file=filename,
                                              overwrite=False)
         if output_file:
             data_files.append(output_file)
-    redacted_urls = [redaction_util.redact_url(u) for u in urls]
+    redacted_urls = [redaction.redact_url(u) for u in urls]
     logging.info(f'Downloaded {redacted_urls} into {data_files}.')
     return data_files
 

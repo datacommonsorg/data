@@ -32,7 +32,7 @@ from config_map import ConfigMap
 import file_util
 from mcf_file_util import get_numeric_value
 
-from util import redaction_util
+from util import redaction
 
 _FLAGS = flags.FLAGS
 
@@ -530,7 +530,7 @@ def init_config_from_flags(filename: str = None) -> ConfigMap:
             update_config(file_config, config_dict)
     else:
         logging.error(f'Unknown config {filename}, ignored')
-    redaction_util.register_secrets(
+    redaction.register_secrets(
         config_dict.get('dc_api_key', ''),
         config_dict.get('maps_api_key', ''),
         config_dict.get('google_api_key', ''),
@@ -624,7 +624,7 @@ def get_value_type(value: str, default_value):
     if value_type is dict or value_type is OrderedDict:
         if isinstance(value, str):
             logging.info(
-                f'Converting {redaction_util.redact_text(str(value))} to dict')
+                f'Converting {redaction.redact_text(str(value))} to dict')
             value = value.strip()
             if value and value[0] == '{':
                 value = _parse_dict(value)
@@ -644,6 +644,5 @@ def _parse_dict(dict_str: str) -> dict:
     try:
         return ast.literal_eval(dict_str)
     except (NameError, ValueError):
-        logging.error(
-            f'Unable to parse dict {redaction_util.redact_text(dict_str)}')
+        logging.error(f'Unable to parse dict {redaction.redact_text(dict_str)}')
     return {}

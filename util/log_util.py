@@ -23,15 +23,15 @@ from absl import flags
 from google.cloud.logging.handlers import StructuredLogHandler
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.dirname(SCRIPT_DIR)
-if REPO_ROOT not in sys.path:
-    sys.path.append(REPO_ROOT)
 if SCRIPT_DIR not in sys.path:
     sys.path.append(SCRIPT_DIR)
 
 from timer import Timer
 
-from util import redaction_util
+if __package__:
+    from . import redaction
+else:
+    import redaction
 
 flags.DEFINE_integer('funcion_call_log_level', logging.INFO,
                      'Log level for function call logs.')
@@ -51,9 +51,9 @@ def log_struct(level: str, message: str, labels: dict):
     # Using print to populate json as structured logs (populate jsonPayload field).
     # Ref: https://cloud.google.com/functions/docs/monitoring/logging#writing_structured_logs
     try:
-        safe_message = (redaction_util.redact_text(message) if isinstance(
+        safe_message = (redaction.redact_text(message) if isinstance(
             message, str) else message)
-        safe_labels = redaction_util.redact_dict(labels) if labels else {}
+        safe_labels = redaction.redact_dict(labels) if labels else {}
     except Exception as exc:
         print(
             json.dumps({
@@ -107,10 +107,10 @@ def log_metric(log_type: str, level: str, message: str, metric_labels: dict):
 def _add_redacting_filter(target) -> None:
     """Attaches SecretRedactingFilter to a logger or handler idempotently."""
     if any(
-            isinstance(f, redaction_util.SecretRedactingFilter)
+            isinstance(f, redaction.SecretRedactingFilter)
             for f in target.filters):
         return
-    target.addFilter(redaction_util.SecretRedactingFilter())
+    target.addFilter(redaction.SecretRedactingFilter())
 
 
 def install_redacting_filter() -> None:
@@ -194,7 +194,7 @@ def log_function_call(func):
                 f"Function end: {func_name}, time: {timer.time():.4f}s")
             return result
         except Exception as e:
-            safe_error = redaction_util.redact_text(str(e))
+            safe_error = redaction.redact_text(str(e))
             logging.log(log_level - 1,
                         f"Function error: {func_name}: {safe_error},"
                         f" time: {timer.time():.4f}s",
