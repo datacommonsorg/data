@@ -516,12 +516,10 @@ class DataSamplerTest(unittest.TestCase):
                 'sampler_row_keys': ['Name'],
             })
         prev_verbosity = absl_logging.get_verbosity()
+        self.addCleanup(absl_logging.set_verbosity, prev_verbosity)
         absl_logging.set_verbosity(absl_logging.DEBUG)
-        try:
-            with self.assertLogs('absl', level='DEBUG') as logs:
-                sampler.sample_csv_file(input_file, self.output_file)
-        finally:
-            absl_logging.set_verbosity(prev_verbosity)
+        with self.assertLogs('absl', level='DEBUG') as logs:
+            sampler.sample_csv_file(input_file, self.output_file)
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('Sampling rows from', all_logs)

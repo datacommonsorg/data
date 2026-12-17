@@ -16,6 +16,7 @@
 import contextlib
 import datetime
 import io
+import itertools
 import json
 import logging
 import os
@@ -37,6 +38,19 @@ import log_util
 from util import redaction
 
 
+def _collect_logger_handlers(obj):
+    return list(obj.handlers) if isinstance(obj, logging.Logger) else []
+
+
+def _snapshot_handler_filters(handler: logging.Handler):
+    return (handler, list(handler.filters))
+
+
+def _restore_handler_filters(entry):
+    handler, saved_filters = entry
+    handler.filters[:] = saved_filters
+
+
 class LogUtilTest(unittest.TestCase):
 
     def setUp(self):
@@ -49,6 +63,19 @@ class LogUtilTest(unittest.TestCase):
         self._saved_last_resort_filters = (list(logging.lastResort.filters)
                                            if logging.lastResort is not None
                                            else None)
+        absl_logging = sys.modules.get('absl.logging')
+        get_handler = (getattr(absl_logging, 'get_absl_handler', None)
+                       if absl_logging is not None else None)
+        self._absl_handler = get_handler() if callable(get_handler) else None
+        self._saved_absl_handler_filters = (list(self._absl_handler.filters)
+                                            if self._absl_handler is not None
+                                            else None)
+        all_handlers = (list(self._saved_root_handlers) + list(
+            itertools.chain.from_iterable(
+                map(_collect_logger_handlers,
+                    logging.Logger.manager.loggerDict.values()))))
+        self._saved_handler_filters = list(
+            map(_snapshot_handler_filters, all_handlers))
         existing_absl = logging.Logger.manager.loggerDict.get('absl')
         self._absl_logger = (existing_absl if isinstance(
             existing_absl, logging.Logger) else None)
@@ -71,6 +98,10 @@ class LogUtilTest(unittest.TestCase):
         if (logging.lastResort is not None and
                 self._saved_last_resort_filters is not None):
             logging.lastResort.filters[:] = self._saved_last_resort_filters
+        if (self._absl_handler is not None and
+                self._saved_absl_handler_filters is not None):
+            self._absl_handler.filters[:] = self._saved_absl_handler_filters
+        list(map(_restore_handler_filters, self._saved_handler_filters))
         if self._absl_logger is not None:
             self._absl_logger.handlers[:] = self._saved_absl_handlers
             self._absl_logger.filters[:] = self._saved_absl_filters

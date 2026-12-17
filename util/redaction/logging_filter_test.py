@@ -125,8 +125,8 @@ class SecretRedactingFilterTest(unittest.TestCase):
 
         try:
             raise ValueError(
-                'Failed https://user:pass@api.example.com?token=tok123 '
-                'with traceback-secret-9876')
+                'Failed https://user:fake-trace-pw-99@api.example.com'
+                '?token=tok123 with traceback-secret-9876')
         except ValueError:
             self.logger.exception('Operation failed')
 
@@ -137,7 +137,7 @@ class SecretRedactingFilterTest(unittest.TestCase):
             '?token=[REDACTED] with [REDACTED]',
             output,
         )
-        self.assertNotIn('pass', output)
+        self.assertNotIn('fake-trace-pw-99', output)
         self.assertNotIn('tok123', output)
         self.assertNotIn('traceback-secret-9876', output)
         self.assertEqual(len(captured_records), 1)

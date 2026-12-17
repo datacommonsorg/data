@@ -25,8 +25,7 @@ sys.path.append(_SCRIPT_DIR)
 from config_map import ConfigMap
 from config_map import get_config_map_from_file
 from config_map import read_py_dict_from_file
-
-from util import redaction
+import redaction
 
 
 class TestConfigMap(unittest.TestCase):

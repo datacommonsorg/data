@@ -249,12 +249,10 @@ class TestStatVarProcessor(unittest.TestCase):
                 'log_every_n': 1,
             }
             prev_verbosity = logging.get_verbosity()
+            self.addCleanup(logging.set_verbosity, prev_verbosity)
             logging.set_verbosity(logging.DEBUG)
-            try:
-                with self.assertLogs('absl', level='DEBUG') as logs:
-                    StatVarDataProcessor(config_dict=config_dict)
-            finally:
-                logging.set_verbosity(prev_verbosity)
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                StatVarDataProcessor(config_dict=config_dict)
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('Updated configs:', all_logs)
@@ -266,43 +264,41 @@ class TestStatVarProcessor(unittest.TestCase):
         self.assertNotIn('test-search-key', all_logs)
 
     def test_process_info_config_log_redacts_all_sensitive_keys(self):
-        try:
-            with tempfile.TemporaryDirectory() as tmp_dir:
-                input_file = os.path.join(tmp_dir, 'input.csv')
-                with open(input_file, 'w') as f:
-                    f.write('Place,Year,Population\n'
-                            'country/USA,2020,100\n')
-                pvmap_file = os.path.join(tmp_dir, 'pvmap.csv')
-                with open(pvmap_file, 'w') as f:
-                    f.write(
-                        'key,property,value,property2,value2,property3,value3\n'
+        self._reset_and_restore_logging_filters()
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            input_file = os.path.join(tmp_dir, 'input.csv')
+            with open(input_file, 'w') as f:
+                f.write('Place,Year,Population\n'
+                        'country/USA,2020,100\n')
+            pvmap_file = os.path.join(tmp_dir, 'pvmap.csv')
+            with open(pvmap_file, 'w') as f:
+                f.write('key,property,value,property2,value2,property3,value3\n'
                         'Place,observationAbout,{Data},,,,\n'
                         'Year,observationDate,{Number},,,,\n'
                         'Population,populationType,Person,'
                         'measuredProperty,count,value,{Number}\n')
-                output_prefix = os.path.join(tmp_dir, 'output')
-                config_dict = {
-                    'dc_api_key': 'test-dc-key-1234',
-                    'maps_api_key': 'test-maps-key-5678',
-                    'google_api_key': 'test-google-key-9012',
-                    'custom_search_key': 'test-search-key-3456',
-                    'header_rows': 1,
-                    'reconcile_nodes': False,
-                    'output_only_new_statvars': False,
-                    'generate_schema_mcf': False,
-                    'check_url': False,
-                    'spell_check': False,
-                }
-                with self.assertLogs('absl', level='INFO') as logs:
-                    process(
-                        data_processor_class=self.data_processor_class,
-                        input_data=[input_file],
-                        output_path=output_prefix,
-                        config=config_dict,
-                        pv_map_files=[pvmap_file],
-                    )
-        finally:
-            redaction.clear_registered_secrets()
+            output_prefix = os.path.join(tmp_dir, 'output')
+            config_dict = {
+                'dc_api_key': 'test-dc-key-1234',
+                'maps_api_key': 'test-maps-key-5678',
+                'google_api_key': 'test-google-key-9012',
+                'google_genai_key': 'dc-k1',
+                'custom_search_key': 'test-search-key-3456',
+                'header_rows': 1,
+                'reconcile_nodes': False,
+                'output_only_new_statvars': False,
+                'generate_schema_mcf': False,
+                'check_url': False,
+                'spell_check': False,
+            }
+            with self.assertLogs('absl', level='INFO') as logs:
+                process(
+                    data_processor_class=self.data_processor_class,
+                    input_data=[input_file],
+                    output_path=output_prefix,
+                    config=config_dict,
+                    pv_map_files=[pvmap_file],
+                )
 
         all_logs = '\n'.join(logs.output)
         self.assertIn('using config:', all_logs)
@@ -310,6 +306,7 @@ class TestStatVarProcessor(unittest.TestCase):
         self.assertNotIn('test-dc-key-1234', all_logs)
         self.assertNotIn('test-maps-key-5678', all_logs)
         self.assertNotIn('test-google-key-9012', all_logs)
+        self.assertNotIn('dc-k1', all_logs)
         self.assertNotIn('test-search-key-3456', all_logs)
 
     def _reset_and_restore_logging_filters(self):
@@ -320,14 +317,24 @@ class TestStatVarProcessor(unittest.TestCase):
 
         orig_root_filters = list(root_logger.filters)
         orig_absl_filters = list(absl_logger.filters)
+        orig_root_handler_filters = list(
+            map(lambda h: (h, list(h.filters)), root_logger.handlers))
+        orig_absl_logger_handler_filters = list(
+            map(lambda h: (h, list(h.filters)), absl_logger.handlers))
         orig_absl_handler_filters = (list(absl_handler.filters)
                                      if absl_handler is not None else None)
         orig_last_resort_filters = (list(last_resort.filters)
                                     if last_resort is not None else None)
 
+        def _restore_handler(entry):
+            handler, saved = entry
+            handler.filters[:] = saved
+
         def _restore():
             root_logger.filters[:] = orig_root_filters
             absl_logger.filters[:] = orig_absl_filters
+            list(map(_restore_handler, orig_root_handler_filters))
+            list(map(_restore_handler, orig_absl_logger_handler_filters))
             if absl_handler is not None and orig_absl_handler_filters is not None:
                 absl_handler.filters[:] = orig_absl_handler_filters
             if last_resort is not None and orig_last_resort_filters is not None:

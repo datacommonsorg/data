@@ -86,18 +86,23 @@ class SecretRegistryTest(unittest.TestCase):
     def test_register_secrets_is_thread_safe(self):
         worker_count = 16
         barrier = threading.Barrier(worker_count)
+        values = tuple(
+            map('thread-secret-value-{:04d}'.format, range(worker_count)))
 
-        def worker(idx: int) -> str:
-            secret = f'thread-secret-value-{idx:04d}'
+        def worker(val: str) -> str:
             barrier.wait(timeout=5)
-            registry.register_secrets(secret)
-            return text.redact_text(f'leak={secret}')
+            registry.register_secrets(val)
+            return text.redact_text(f'leak={val}')
 
         with concurrent.futures.ThreadPoolExecutor(
                 max_workers=worker_count) as executor:
-            outputs = list(executor.map(worker, range(worker_count)))
+            outputs = list(executor.map(worker, values))
 
         self.assertEqual(outputs, ['leak=[REDACTED]'] * worker_count)
+        self.assertEqual(
+            text.redact_text(' '.join(values)),
+            ' '.join(['[REDACTED]'] * worker_count),
+        )
 
 
 if __name__ == '__main__':

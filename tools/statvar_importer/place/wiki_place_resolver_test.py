@@ -106,15 +106,13 @@ class WikiPlaceResolverTest(unittest.TestCase):
                 'log_every_n': 1,
             })
         prev_verbosity = absl_logging.get_verbosity()
+        self.addCleanup(absl_logging.set_verbosity, prev_verbosity)
         absl_logging.set_verbosity(absl_logging.DEBUG)
-        try:
-            with mock.patch.object(download_util,
-                                   'request_url',
-                                   return_value={'items': []}) as mock_req:
-                with self.assertLogs('absl', level='DEBUG') as logs:
-                    resolver.search_wiki_name('SamplePlace')
-        finally:
-            absl_logging.set_verbosity(prev_verbosity)
+        with mock.patch.object(download_util,
+                               'request_url',
+                               return_value={'items': []}) as mock_req:
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                resolver.search_wiki_name('SamplePlace')
 
         all_logs = '\n'.join(logs.output)
         self.assertIn(f'key={redaction.REDACTED}', all_logs)

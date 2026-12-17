@@ -457,12 +457,27 @@ class ImportExecutorTest(unittest.TestCase):
                 proc = import_executor._run_with_timeout(raw_args, 5)
 
         self.assertEqual(mock_run.call_args[0][0], raw_args)
+        self.assertEqual(
+            proc.args,
+            [
+                'python',
+                'run.py',
+                f'--dc_api_key={redaction.REDACTED}',
+                '--input=a.csv',
+            ],
+        )
         run_output = '\n'.join(run_logs.output)
         self.assertIn(f'--dc_api_key={redaction.REDACTED}', run_output)
         self.assertNotIn('test-cli-key', run_output)
 
+        raw_completed = subprocess.CompletedProcess(
+            args=list(raw_args),
+            returncode=0,
+            stdout='',
+            stderr='',
+        )
         msg = import_executor._construct_process_message(
-            'Subprocess failed', proc)
+            'Subprocess failed', raw_completed)
         self.assertIn(f'--dc_api_key={redaction.REDACTED}', msg)
         self.assertIn('--input=a.csv', msg)
         self.assertNotIn('test-cli-key', msg)
@@ -471,7 +486,7 @@ class ImportExecutorTest(unittest.TestCase):
         with contextlib.redirect_stdout(metric_buf):
             with self.assertLogs(level='INFO') as proc_logs:
                 import_executor._log_process(
-                    proc,
+                    raw_completed,
                     import_name='SampleImport',
                     skip_stream_logging=True,
                 )
@@ -526,9 +541,13 @@ class ImportExecutorTest(unittest.TestCase):
                       str(cpe_ctx.exception))
         self.assertNotIn('fake-custom-secret', str(cpe_ctx.exception))
 
-        with mock.patch.object(import_executor.subprocess,
-                               'Popen',
-                               side_effect=OSError('launch failed')):
+        with mock.patch.object(
+                import_executor.subprocess,
+                'Popen',
+                side_effect=OSError(
+                    'launch failed for '
+                    'https://api.example.com/v1?key=fake-err-val-1'),
+        ):
             with self.assertLogs(level='ERROR') as err_logs:
                 err_result = import_executor._run_with_timeout_async(
                     raw_args, 5, name='sample')
@@ -538,7 +557,9 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertIsNone(err_logs.records[0].exc_info)
         self.assertIn(f'--custom_api_key={redaction.REDACTED}',
                       err_logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', err_logs.output[0])
         self.assertNotIn('fake-custom-secret', err_logs.output[0])
+        self.assertNotIn('fake-err-val-1', err_logs.output[0])
 
     def test_run_with_timeout_sanitizes_args_timeout_cmd_and_error_log(self):
         raw_args = ['python', 'run.py', '--custom_api_key=fake-custom-secret']
@@ -584,3 +605,20 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertIn(f'--custom_api_key={redaction.REDACTED}',
                       err_logs.output[0])
         self.assertNotIn('fake-custom-secret', err_logs.output[0])
+
+        os_err = OSError(
+            'spawn failed for https://api.example.com/v1?key=fake-err-val-2')
+        with mock.patch.object(import_executor.subprocess,
+                               'run',
+                               side_effect=os_err):
+            with self.assertLogs(level='ERROR') as os_logs:
+                with self.assertRaises(OSError):
+                    import_executor._run_with_timeout(raw_args, 1)
+
+        self.assertEqual(len(os_logs.records), 1)
+        self.assertIsNone(os_logs.records[0].exc_info)
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      os_logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', os_logs.output[0])
+        self.assertNotIn('fake-custom-secret', os_logs.output[0])
+        self.assertNotIn('fake-err-val-2', os_logs.output[0])

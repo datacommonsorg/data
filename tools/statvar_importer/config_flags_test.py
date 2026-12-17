@@ -74,6 +74,7 @@ class InitConfigTest(unittest.TestCase):
 
     def setUp(self):
         self._tmp_dir = tempfile.mkdtemp()
+        self.addCleanup(redaction.clear_registered_secrets)
 
     def tearDown(self):
         shutil.rmtree(self._tmp_dir)
@@ -133,6 +134,7 @@ class LookupFlagsTest(unittest.TestCase):
     def setUp(self):
         self._tmp_dir = tempfile.mkdtemp()
         self._saved_flags = flagsaver.save_flag_values()
+        self.addCleanup(redaction.clear_registered_secrets)
 
     def tearDown(self):
         flagsaver.restore_flag_values(self._saved_flags)
