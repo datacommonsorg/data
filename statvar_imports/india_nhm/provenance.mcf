@@ -1,0 +1,20 @@
+Node: dcid:dc/base/IndiaNHM
+typeOf: dcid:Provenance
+source: dcid:dc/s/IndiaNationalHealthMission
+isPartOf: dcid:dc/d/IndiaNationalHealthMission_HealthManagementInformationSystem
+name: "IndiaNHM"
+url: "https://hmis.mohfw.gov.in/"
+sourceDataUrl: "https://hmis.mohfw.gov.in/#!/standardReports"
+descriptionUrl: "https://nhm.gov.in/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/unresolved_mcf/india_nhm/raw_source_files"
+description: "Healthcare data for India from the Health Management Information System (HMIS) portal of the National Health Mission (NHM), Ministry of Health and Family Welfare (MoHFW)."
+citation: "Health Management Information System (HMIS), National Health Mission (NHM), Ministry of Health and Family Welfare, Government of India."
+license: "https://nhm.gov.in/index4.php?lang=1&level=0&linkid=8&lid=13"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_nhm"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1Y"

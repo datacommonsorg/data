@@ -24,7 +24,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/country.tmcf",
-                    "cleaned_csv": "output/country.csv"
+                    "cleaned_csv": "output/country.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output/state.tmcf",

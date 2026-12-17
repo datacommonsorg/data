@@ -1,0 +1,2 @@
+year,date,statefips,countyfips,pm25_max_pred,pm25_med_pred,pm25_mean_pred,pm25_pop_pred,dcid
+2008,2008-07-15,26,055,9.414273,9.0872045,9.0381226875,9.02748461,geoId/26055
