@@ -1104,7 +1104,7 @@ def _run_with_timeout_async(args: List[str],
                    f'time: {end_time - start_time:.3f} secs.\n')
         logging.info(end_msg)
         return subprocess.CompletedProcess(
-            args=args,
+            args=safe_args,
             returncode=return_code,
             stdout=b''.join(stdout),
             stderr=b''.join(stderr),
@@ -1112,11 +1112,11 @@ def _run_with_timeout_async(args: List[str],
     except Exception as e:
         message = redaction.redact_text(traceback.format_exc())
         safe_err = redaction.redact_text(str(e))
-        logging.exception(
+        logging.error(
             f'An unexpected exception was thrown: {safe_err} when running'
             f' {name}:{safe_args}: {message}')
         return subprocess.CompletedProcess(
-            args=args,
+            args=safe_args,
             returncode=1,
             stdout=b''.join(stdout),
             stderr=b''.join(stderr),
@@ -1155,12 +1155,14 @@ def _run_with_timeout(args: List[str],
                                  check=False)
         logging.info(
             f'Completed command: {safe_args}, retcode: {process.returncode}')
-
+        process.args = safe_args
         return process
     except Exception as e:
+        if isinstance(e, subprocess.TimeoutExpired):
+            e.cmd = safe_args
         message = redaction.redact_text(traceback.format_exc())
         safe_err = redaction.redact_text(str(e))
-        logging.exception(
+        logging.error(
             f'An unexpected exception was thrown: {safe_err} when running'
             f' {safe_args}: {message}')
         raise e

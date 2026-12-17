@@ -14,7 +14,6 @@
 """
 Import executor entrypoint.
 """
-from collections.abc import Mapping
 import dataclasses
 import json
 import logging
@@ -107,14 +106,10 @@ def _override_configs(import_name: str, import_dir: str,
 
 
 def _register_config_secrets(config: configs.ExecutorConfig) -> None:
-    """Registers runtime secrets from ExecutorConfig for log redaction."""
-    secrets: list[str] = [config.dc_api_key, config.autopush_dc_api_key]
-    if isinstance(config.user_script_env, Mapping):
-        for env_key, env_value in config.user_script_env.items():
-            if (redaction.is_sensitive_key(str(env_key)) and
-                    isinstance(env_value, str)):
-                secrets.append(env_value)
-    redaction.register_secrets(*secrets)
+    """Registers runtime secrets from ExecutorConfig and process environment."""
+    redaction.register_secrets(config.dc_api_key, config.autopush_dc_api_key)
+    redaction.register_secrets_from_mapping(config.user_script_env)
+    redaction.register_secrets_from_mapping(os.environ)
 
 
 def run_import_job(absolute_import_name: str, import_config: str):
