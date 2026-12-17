@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_StandardizedPrecipitationEvapotranspirationIndex
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/resource/6nbv-ifib"
+sourceDataUrl: "https://data.cdc.gov/resource/6nbv-ifib.csv"
+descriptionUrl: "https://data.cdc.gov/Environmental-Health-Toxicology/Standardized-Precipitation-Evapotranspiration-Inde/6nbv-ifib/about_data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/StandardizedPrecipitationEvapotranspirationIndex/latest/input_files/"
+description: "Monthly county-level Standardized Precipitation Evapotranspiration Index (SPEI) from the CDC Environmental Health & Toxicology program, tracking drought severity and moisture surplus."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Environmental Health, Environmental Health and Toxicology - Standardized Precipitation Evapotranspiration Index."
+license: "https://www.cdc.gov/nchs/data_access/ftp_data.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/cdc_standardized_precipitation/evapotranspiration_index"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 0 * * 6"
+sourceReleaseFrequency: "P1M"

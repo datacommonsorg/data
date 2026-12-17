@@ -12,7 +12,8 @@
             ],
             "import_inputs": [
                 {
-                    "cleaned_csv": "cleaned_wdi.csv"
+                    "cleaned_csv": "cleaned_wdi.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "config_override": {

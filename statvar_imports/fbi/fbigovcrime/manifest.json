@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/fbi_gov_crime.tmcf",
-                    "cleaned_csv": "output/fbi_gov_crime.csv"
+                    "cleaned_csv": "output/fbi_gov_crime.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

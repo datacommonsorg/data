@@ -1,0 +1,19 @@
+Node: dcid:dc/base/FBIHateCrime
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsFederalBureauOfInvestigationFbi
+isPartOf: dcid:dc/d/UsFederalBureauOfInvestigationFbi_HateCrimeStatistics
+url: "https://cde.ucr.cjis.gov/LATEST/webapp/"
+sourceDataUrl: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime.zip"
+descriptionUrl: "https://www.justice.gov/hatecrimes/hate-crime-statistics"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/fbi/hate_crime/aggregated/20250114/input_files/"
+description: "Federal Bureau of Investigation (FBI) Uniform Crime Reporting (UCR) Hate Crime Statistics Incident Aggregations dataset containing comprehensive statistical aggregations computed from individual incident records across bias motivations, offense categories, offender demographics, and victim types across US states, counties, and cities."
+citation: "Federal Bureau of Investigation (FBI), Uniform Crime Reporting (UCR) Program, Master Hate Crime Incident Data."
+license: "https://www.justice.gov/legalpolicies"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/fbi/hate_crime/aggregations"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 1 * * 4"
+sourceReleaseFrequency: "P1Y"

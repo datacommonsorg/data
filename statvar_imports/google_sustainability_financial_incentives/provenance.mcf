@@ -1,0 +1,15 @@
+Node: dcid:dc/base/Google_SustainabilityFinancialIncentives
+typeOf: dcid:Provenance
+source: dcid:dc/s/Google
+isPartOf: dcid:dc/d/Google_SustainabilityEnergyAndTransportFinancialIncentives
+provenanceCategory: dcid:EntityProvenance
+license: "https://creativecommons.org/publicdomain/zero/1.0/"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+sourceDataUrl: "https://storage.googleapis.com/datacommons_public/source_csv/sustainability_financial_incentives/2025_06_16/financial_incentives_prod_data.textproto"
+sourceReleaseFrequency: "P1M"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 3"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/google_sustainability_financial_incentives"
+url: "https://www.google.com"
+description: "A set of energy and transportation related financial incentives offered by government and utility organizations."

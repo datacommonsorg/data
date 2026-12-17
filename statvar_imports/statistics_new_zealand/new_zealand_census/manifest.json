@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/nzl_national_output.tmcf",
-                    "cleaned_csv": "output_files/nzl_national_output.csv"
+                    "cleaned_csv": "output_files/nzl_national_output.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_files/nzl_subnational_output.tmcf",

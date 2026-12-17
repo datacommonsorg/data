@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/nces_steam_degree.tmcf",
-                    "cleaned_csv": "output/nces_steam_degree.csv"
+                    "cleaned_csv": "output/nces_steam_degree.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 9 * * 3",

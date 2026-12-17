@@ -1,0 +1,16 @@
+Node: dcid:dc/base/Dartmouth_Atlas_Medicare
+typeOf: dcid:Provenance
+source: dcid:dc/s/DartmouthAtlasProject
+isPartOf: dcid:dc/d/DartmouthAtlasProject_DartmouthAtlasOfHealthCare
+license: "https://data.dartmouthatlas.org/"
+url: "https://data.dartmouthatlas.org/"
+sourceDataUrl: "https://data.dartmouthatlas.org/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/dartmouth_atlas_medicare/Dartmouth_Atlas_Medicare"
+description: "Medicare expenditures, utilization, and mortality rates from the Dartmouth Atlas Data."
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/dartmouth_atlas_medicare"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1Y"

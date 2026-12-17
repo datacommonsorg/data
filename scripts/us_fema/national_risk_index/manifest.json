@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/fema_nri_counties.tmcf",
-                    "cleaned_csv": "output/*.csv"
+                    "cleaned_csv": "output/*.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/population_estimate_by_srh.tmcf",
-                    "cleaned_csv": "output_files/population_estimate_by_srh.csv"
+                    "cleaned_csv": "output_files/population_estimate_by_srh.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_files/population_estimate_by_srh_agg.tmcf",
