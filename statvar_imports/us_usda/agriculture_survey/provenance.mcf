@@ -3,7 +3,7 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsDepartmentOfAgricultureUsda
 isPartOf: dcid:dc/d/UsDepartmentOfAgricultureUsda_AgriculturalSurvey
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://creativecommons.org/publicdomain/zero/1.0/"
+license: "https://www.usda.gov/open"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/blob/master/statvar_imports/us_usda/agriculture_survey/README.md"
