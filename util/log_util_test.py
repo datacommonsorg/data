@@ -173,6 +173,37 @@ class LogUtilTest(unittest.TestCase):
         self.assertIn(f'key={redaction_util.REDACTED}', output)
         self.assertNotIn('test-dc-key-1234', output)
 
+    def test_log_struct_fails_closed_when_redaction_raises(self):
+        buf = io.StringIO()
+
+        with mock.patch.object(
+                redaction_util,
+                'redact_text',
+                side_effect=RuntimeError('secret-from-exc-9999'),
+        ):
+            with contextlib.redirect_stdout(buf):
+                log_util.log_struct(
+                    'ERROR',
+                    'Raw secret-msg-1111',
+                    {
+                        'api_key': 'secret-label-2222',
+                        'stage': 'SCRIPT',
+                    },
+                )
+
+        raw_output = buf.getvalue()
+        payload = json.loads(raw_output)
+        self.assertEqual(
+            payload,
+            {
+                'message': '[REDACTED: log redaction failed (RuntimeError)]',
+                'severity': 'ERROR',
+            },
+        )
+        self.assertNotIn('secret-from-exc-9999', raw_output)
+        self.assertNotIn('secret-msg-1111', raw_output)
+        self.assertNotIn('secret-label-2222', raw_output)
+
 
 if __name__ == '__main__':
     unittest.main()

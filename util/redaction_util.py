@@ -542,34 +542,45 @@ class SecretRedactingFilter(logging.Filter):
     """Logging filter that redacts secrets from LogRecords before emission."""
 
     def filter(self, record: logging.LogRecord) -> bool:
-        if isinstance(record.msg, str):
-            record.msg = redact_text(record.msg)
-        elif isinstance(record.msg,
-                        (Mapping, list, tuple, set, frozenset, BaseException)):
-            record.msg = _redact_value(record.msg, redact_exceptions=True)
+        try:
+            if isinstance(record.msg, str):
+                record.msg = redact_text(record.msg)
+            elif isinstance(
+                    record.msg,
+                (Mapping, list, tuple, set, frozenset, BaseException)):
+                record.msg = _redact_value(record.msg, redact_exceptions=True)
 
-        if record.args:
-            if isinstance(record.args, Mapping):
-                record.args = _redact_value(record.args, redact_exceptions=True)
-            elif isinstance(record.args, tuple):
-                record.args = tuple(
-                    _redact_value(arg, redact_exceptions=True)
-                    for arg in record.args)
-            else:
-                record.args = _redact_value(record.args, redact_exceptions=True)
+            if record.args:
+                if isinstance(record.args, Mapping):
+                    record.args = _redact_value(record.args,
+                                                redact_exceptions=True)
+                elif isinstance(record.args, tuple):
+                    record.args = tuple(
+                        _redact_value(arg, redact_exceptions=True)
+                        for arg in record.args)
+                else:
+                    record.args = _redact_value(record.args,
+                                                redact_exceptions=True)
 
-        if record.exc_text:
-            record.exc_text = redact_text(record.exc_text)
-            if record.exc_info:
+            if record.exc_text:
+                record.exc_text = redact_text(record.exc_text)
+                if record.exc_info:
+                    record.exc_info = None
+            elif (record.exc_info and isinstance(record.exc_info, tuple) and
+                  len(record.exc_info) == 3 and record.exc_info[0] is not None):
+                formatted_exc = ''.join(
+                    traceback.format_exception(*record.exc_info)).rstrip('\n')
+                record.exc_text = redact_text(formatted_exc)
                 record.exc_info = None
-        elif (record.exc_info and isinstance(record.exc_info, tuple) and
-              len(record.exc_info) == 3 and record.exc_info[0] is not None):
-            formatted_exc = ''.join(
-                traceback.format_exception(*record.exc_info)).rstrip('\n')
-            record.exc_text = redact_text(formatted_exc)
-            record.exc_info = None
 
-        if record.stack_info and isinstance(record.stack_info, str):
-            record.stack_info = redact_text(record.stack_info)
+            if record.stack_info and isinstance(record.stack_info, str):
+                record.stack_info = redact_text(record.stack_info)
+        except Exception as exc:
+            record.msg = (
+                f'[REDACTED: log redaction failed ({type(exc).__name__})]')
+            record.args = ()
+            record.exc_info = None
+            record.exc_text = None
+            record.stack_info = None
 
         return True

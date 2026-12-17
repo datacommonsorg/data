@@ -846,6 +846,43 @@ class SecretRedactingFilterTest(unittest.TestCase):
         )
         self.assertEqual(msg_dict, snapshot)
 
+    def test_fails_closed_without_crashing_when_redaction_raises(self):
+
+        class _BrokenException(Exception):
+
+            def __str__(self) -> str:
+                raise RuntimeError('secret-from-exc-9999')
+
+        record = logging.LogRecord(
+            name='test',
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=1,
+            msg='Raw secret-msg-1111: %s %s',
+            args=(_BrokenException(), 'secret-arg-2222'),
+            exc_info=(ValueError, ValueError('secret-exc-3333'), None),
+            sinfo='Stack secret-stack-5555',
+        )
+        record.exc_text = 'Traceback secret-trace-4444'
+
+        self.logger.handle(record)
+
+        output = self.stream.getvalue()
+        self.assertEqual(
+            output,
+            'ERROR:[REDACTED: log redaction failed (RuntimeError)]\n',
+        )
+        self.assertEqual(record.args, ())
+        self.assertIsNone(record.exc_info)
+        self.assertIsNone(record.exc_text)
+        self.assertIsNone(record.stack_info)
+        self.assertNotIn('secret-from-exc-9999', output)
+        self.assertNotIn('secret-msg-1111', output)
+        self.assertNotIn('secret-arg-2222', output)
+        self.assertNotIn('secret-exc-3333', output)
+        self.assertNotIn('secret-trace-4444', output)
+        self.assertNotIn('secret-stack-5555', output)
+
 
 if __name__ == '__main__':
     unittest.main()
