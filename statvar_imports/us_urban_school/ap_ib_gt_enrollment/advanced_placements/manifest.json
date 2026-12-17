@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "common_output.tmcf",
-                    "cleaned_csv": "output_files/output_*.csv"
+                    "cleaned_csv": "output_files/output_*.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 10 * * 4",

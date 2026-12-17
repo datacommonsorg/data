@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_CPI
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_ConsumerPriceIndex
+url: "https://www.bls.gov/cpi/"
+sourceDataUrl: "https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems","https://download.bls.gov/pub/time.series/cw/cw.data.1.AllItems","https://download.bls.gov/pub/time.series/su/su.data.1.AllItems"
+descriptionUrl: "https://www.bls.gov/cpi/overview.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/bls/cpi/latest/input_files/"
+description: "Monthly and annual Consumer Price Index (CPI) datasets for All Urban Consumers (CPI-U), Urban Wage Earners and Clerical Workers (CPI-W), and Chained CPI (C-CPI-U) produced by the U.S. Bureau of Labor Statistics (BLS)."
+citation: "U.S. Bureau of Labor Statistics, Consumer Price Index, https://www.bls.gov/cpi/"
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bls/cpi"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 2 * * 3"
+sourceReleaseFrequency: "P1M"

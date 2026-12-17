@@ -1,0 +1,19 @@
+Node: dcid:dc/base/OECDRegionalEducation
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_OecdRegionalEducationStatistics
+url: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_EDU%40DF_ATTAIN&df[ag]=OECD.CFE.EDS&dq=A..AUS%2BAU1%2BAU2%2BAU3%2BAU4%2BAU5%2BAU6%2BAU7%2BAU8%2BAUT%2BAT11%2BAT12%2BAT13%2BAT21%2BAT22%2BAT31%2BAT32%2BAT33%2BAT34.......&lom=LASTNPERIODS&lo=5&to[TIME_PERIOD]=false"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_EDU@DF_ATTAIN,/A.........?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_EDU%40DF_ATTAIN&df[ag]=OECD.CFE.EDS&df[vs]=2.5&dq=A"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/oecd/oecd_education/latest/input_files/"
+description: "Educational attainment statistics (below upper secondary, upper secondary and post-secondary non-tertiary, tertiary education) by age group and sex across OECD territorial levels (TL2 and TL3 regions)."
+citation: "OECD (2026), Regional Education: Educational Attainment, OECD Regional Statistics (database), https://data-explorer.oecd.org/"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/oecd/regional_education"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 1 * * 2"
+sourceReleaseFrequency: "P1Y"

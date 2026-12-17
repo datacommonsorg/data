@@ -1,0 +1,17 @@
+Node: dcid:dc/base/WHO_TuberculosisBacteriologicallyConfirmed
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldHealthOrganizationWho
+isPartOf: dcid:dc/d/WorldHealthOrganizationWho_WhoTuberculosisBacteriologicallyConfirmed
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.who.int/about/policies/publishing/data-policy"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+sourceDataUrl: "https://data.who.int/indicators/i/1891124/5D51DB1"
+sourceReleaseFrequency: "P1Y"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/who/PulmonaryTuberculosis_Bacteriologically_Confirmed/source_files"
+descriptionUrl: "https://data.who.int"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 11 * * 6"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/PulmonaryTuberculosis_Bacteriologically_Confirmed"
+url: "https://data.who.int/indicators/i/1891124/5D51DB1"
+description: "Number of people diagnosed with a new episode of pulmonary tuberculosis whose disease was bacteriologically confirmed"

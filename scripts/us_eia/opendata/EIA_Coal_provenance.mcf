@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_Coal
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/coal"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/COAL.zip"
+descriptionUrl: "https://www.eia.gov/coal/data.php"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/coal/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) Coal dataset providing national, regional, and state-level statistics on coal production, consumption, receipts, stocks, average sales prices, ash content, sulfur content, and heat content across consuming sectors."
+citation: "U.S. Energy Information Administration (EIA), Open Data Bulk Data - Coal Series (COAL), U.S. Department of Energy."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 0"
+sourceReleaseFrequency: "P1Y"

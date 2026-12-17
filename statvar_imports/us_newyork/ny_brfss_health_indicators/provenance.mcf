@@ -1,0 +1,18 @@
+Node: dcid:dc/base/NewYork_BRFSS_Health_Indicators
+typeOf: dcid:Provenance
+source: dcid:dc/s/NewYorkStateDepartmentOfHealth
+isPartOf: dcid:dc/d/NewYorkStateDepartmentOfHealth_NewYorkBrfssHealthIndicators
+url: "https://www.health.ny.gov/statistics/brfss/expanded/"
+description: "New York State Behavioral Risk Factor Surveillance System (BRFSS) data from 2014 to present used to generate percentages of adult (18+) NYS residents for various health indicators for a range of geographies"
+citation: "New York State Department of Health, Bureau of Chronic Disease Evaluation and Research. (2024). Behavioral Risk Factor Surveillance System (BRFSS) Health Indicators by County and Region (2014–2024) [Data set]. Health Data NY."
+license: "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data"
+licenseType: dcid:PublicDomain
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 1 * * 1"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_newyork/ny_brfss_health_indicators"
+sourceDataUrl: "https://health.data.ny.gov/resource/jsy7-eb4n.json?$limit=50000"
+sourceReleaseFrequency: "P3Y"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_newyork/ny_brfss_health_indicators/input_files/"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/OECDRegionalDemography_Population
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_OecdRegionalDemographyStatisticsPopulation
+url: "https://data-explorer.oecd.org/vis?fs[0]=Topic%2C0%7CRegional%252C%20rural%20and%20urban%20development%23GEO%23&pg=40&fc=Topic&bp=true&snb=117&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_POP_5Y&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&to[TIME_PERIOD]=false&vw=tb&pd=%2C"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_POP_5Y&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/oecd/sharded/20241015/"
+description: "Population statistics by age and sex for OECD large (TL2) and small (TL3) territorial regions."
+citation: "OECD (2026), Regional Demography: Population by age and sex, OECD Regional Statistics (database), https://data-explorer.oecd.org/"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/oecd/regional_demography/population"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 3 * * 4"
+sourceReleaseFrequency: "P1Y"

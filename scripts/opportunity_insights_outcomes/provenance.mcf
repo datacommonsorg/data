@@ -1,0 +1,20 @@
+Node: dcid:dc/base/OpportunityInsightsOutcomes
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpportunityInsights
+isPartOf: dcid:dc/d/OpportunityInsights_TheOpportunityAtlas
+url: "https://opportunityinsights.org/data/"
+sourceDataUrl: "https://opportunityinsights.org/wp-content/uploads/2018/10/cz_outcomes.csv","https://opportunityinsights.org/wp-content/uploads/2018/10/county_outcomes.zip","https://opportunityinsights.org/wp-content/uploads/2018/10/tract_outcomes.zip","https://opportunityinsights.org/wp-content/uploads/2024/08/tract_outcomes_late_simple.csv","https://opportunityinsights.org/wp-content/uploads/2024/07/Table_3_County_by_Cohort_Estimates.csv","https://opportunityinsights.org/wp-content/uploads/2024/07/Table_4_cz_by_cohort_estimates.csv"
+descriptionUrl: "https://opportunityinsights.org/paper/the-opportunity-atlas/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/opportunity_insights_outcomes/OpportunityInsightsOutcomes"
+description: "Data on intergenerational mobility and economic outcomes based on geographic childhood environments across commuting zones, counties, and census tracts from the Opportunity Atlas."
+earliestObservationDate: "1991"
+citation: "Opportunity Insights and the U.S. Census Bureau, The Opportunity Atlas: Mapping the Childhood Roots of Social Mobility, https://opportunityinsights.org/data/"
+license: "https://opportunityinsights.org/contact/reprints/"
+licenseType: dcid:CreativeCommonsAttributionNonCommercialLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/opportunity_insights_outcomes"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 8 1 * *"
