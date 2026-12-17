@@ -612,7 +612,8 @@ def find_existing_year_raw_files(
     xlsx_files = [f for f in entries if f.lower().endswith('.xlsx')]
     if not xlsx_files:
         raise FileNotFoundError(f'No RecordLayouts.xlsx found in {year_dir}')
-    xlsx_path = os.path.join(year_dir, xlsx_files[0])
+    layout_files = [f for f in xlsx_files if 'recordlayout' in f.lower()]
+    xlsx_path = os.path.join(year_dir, (layout_files or xlsx_files)[0])
     table_txt_paths: dict[str, str] = {}
     for table_code in TABLE_CODES:
         matches = [

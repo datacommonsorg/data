@@ -18,9 +18,7 @@
                 }
             ],
             "source_files": [
-                "raw_input_files/*/*.txt",
-                "raw_input_files/*/*.xlsx",
-                "raw_input_files/*/*.pdf",
+                "raw_input_files/*/*",
                 "acsed_5yr_output.tmcf",
                 "golden_data/golden_summary_report.csv",
                 "validation_config.json",

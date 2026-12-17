@@ -14,6 +14,7 @@
 """Unit tests for ACSED5YrSurvey transformation and config consistency."""
 
 import csv
+import glob
 import io
 import json
 import os
@@ -536,6 +537,23 @@ class ProcessingPipelineTest(unittest.TestCase):
             out_csv = os.path.join(tmp, 'output', 'acsed_5yr_output.csv')
             self._create_year_raw_fixture(raw_dir, 2024, era='2024')
             self._create_year_raw_fixture(raw_dir, 2017, era='2017')
+            # Metadata/error subdirectories and extra non-data files archived
+            # for GCS must not interfere with year discovery or layout lookup.
+            os.makedirs(os.path.join(raw_dir, 'metadata'))
+            with open(os.path.join(raw_dir, 'metadata',
+                                   'dataset_dropdown.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                f.write('{}')
+            os.makedirs(os.path.join(raw_dir, 'errors'))
+            with open(
+                    os.path.join(raw_dir, 'errors',
+                                 '2024_CDP02_105.zip.attempt_1.error'),
+                    'wb') as f:
+                f.write(b'503')
+            with open(os.path.join(raw_dir, '2024', '00_Codebook.xlsx'),
+                      'wb') as f:
+                f.write(b'not-a-record-layout')
 
             counts = process.run_processing(raw_dir=raw_dir, output_csv=out_csv)
             self.assertEqual(counts, {2017: 2, 2024: 2})
@@ -602,8 +620,8 @@ class ImportConfigConsistencyTest(unittest.TestCase):
             tmcf_cols.append(col)
 
             sv_ref = block['variableMeasured']
-            self.assertTrue(sv_ref.startswith('dcs:'))
-            dcid = sv_ref.removeprefix('dcs:')
+            self.assertTrue(sv_ref.startswith('dcid:'))
+            dcid = sv_ref.removeprefix('dcid:')
             if col.endswith(('_dollars', '_dollars_moe')):
                 self.assertEqual(block.get('unit'), 'dcs:USDollar')
                 tmcf_sv_units[dcid] = '[USDollar]'
@@ -671,6 +689,39 @@ class ImportConfigConsistencyTest(unittest.TestCase):
                     os.path.exists(os.path.join(_IMPORT_DIR, src)),
                     f'Missing source_file referenced in manifest: {src}',
                 )
+
+        # Verify raw_input_files source_files globs capture data, metadata,
+        # non-data, and error artifacts as regular files (never directories).
+        raw_patterns = [
+            src for src in spec['source_files']
+            if src.startswith('raw_input_files/')
+        ]
+        sample_rel_files = {
+            'raw_input_files/2024/CDP02_105_USSchoolDistrictAll_1.txt',
+            'raw_input_files/2024/ACS-ED_2024_RecordLayouts.xlsx',
+            'raw_input_files/2024/ReadMe_2024.pdf',
+            'raw_input_files/2024/notes.html',
+            'raw_input_files/2024/README',
+            'raw_input_files/metadata/dataset_dropdown.json',
+            'raw_input_files/metadata/2024_CDP02_105_export.json',
+            'raw_input_files/errors/dataset_dropdown.json.attempt_1.error',
+            'raw_input_files/errors/2024_CDP02_105.zip.attempt_1.error',
+            'raw_input_files/errors/2024_CDP02_105.zip.error',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in sample_rel_files:
+                full = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, 'wb') as f:
+                    f.write(b'x')
+            matched = {
+                os.path.relpath(p, tmp)
+                for pat in raw_patterns
+                for p in glob.glob(os.path.join(tmp, pat), recursive=True)
+            }
+            self.assertEqual(matched, sample_rel_files)
+            for rel in matched:
+                self.assertTrue(os.path.isfile(os.path.join(tmp, rel)))
 
         val_cfg_path = os.path.join(_IMPORT_DIR, spec['validation_config_file'])
         with open(val_cfg_path, encoding='utf-8') as f:

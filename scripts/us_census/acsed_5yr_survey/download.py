@@ -17,6 +17,9 @@ Fetches the 5 ACS-ED 5-Year profile tables (CDP02, CDP03, CDP04 for public
 school children population 105; PDP02, PDP03 for parents population 205) across
 all US school districts (USSchoolDistrictAll) directly from the NCES EDGE
 TableViewer JSON export API and extracts raw files into raw_input_files/<year>/.
+Also archives raw API metadata responses under raw_input_files/metadata/ and
+failed HTTP or invalid ZIP payloads under raw_input_files/errors/ so they are
+covered by manifest.json source_files for GCS retention and troubleshooting.
 
 Transformation into output/acsed_5yr_output.csv lives in process.py so source
 acquisition remains decoupled from custom processing.
@@ -75,6 +78,11 @@ TABLE_SPECS: tuple[tuple[str, str], ...] = (
 
 # Earliest 5-year release with full coverage of all 31 concepts (114 StatVars).
 DEFAULT_START_YEAR = 2012
+
+# Flat subdirectories under raw_dir (kept at depth 1 so manifest.json's
+# raw_input_files/*/* glob matches only regular files, never directories).
+METADATA_SUBDIR = 'metadata'
+ERRORS_SUBDIR = 'errors'
 
 # HTTP client timeout and retry configuration.
 CONNECT_TIMEOUT_SECS = 30
@@ -168,6 +176,65 @@ def _check_not_soft_404(content: bytes, url: str) -> None:
             f'Unexpected HTML document returned instead of data from {url}')
 
 
+def atomic_write_bytes(path: str, content: bytes) -> None:
+    """Atomically writes bytes to path via a temp file in the same directory.
+
+    Args:
+        path: Destination file path.
+        content: Raw bytes to write.
+    """
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=parent, prefix='.tmp_')
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(content)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def _save_error_bytes(path: str, content: bytes, url: str) -> None:
+    """Best-effort atomic write of a failed download payload for debugging."""
+    try:
+        atomic_write_bytes(path, content)
+        logging.info(
+            'Saved failed response content (%d bytes) from %s to %s',
+            len(content),
+            url,
+            path,
+        )
+    except OSError as err:
+        logging.warning(
+            'Failed to save error response from %s to %s: %s',
+            url,
+            path,
+            err,
+        )
+
+
+def _save_error_response(
+    path: str,
+    response: requests.Response,
+    url: str,
+) -> None:
+    """Best-effort save of raw bytes from a failed HTTP response."""
+    try:
+        content = response.content
+    except requests.exceptions.RequestException as err:
+        logging.warning(
+            'Could not read response body from %s to save to %s: %s',
+            url,
+            path,
+            err,
+        )
+        return
+    if isinstance(content, (bytes, bytearray)):
+        _save_error_bytes(path, bytes(content), url)
+
+
 def post_json_with_retry(
     session: requests.Session,
     url: str,
@@ -175,6 +242,8 @@ def post_json_with_retry(
     timeout: tuple[int, int] = (CONNECT_TIMEOUT_SECS, EXPORT_READ_TIMEOUT_SECS),
     max_retries: int = MAX_RETRIES,
     backoff_secs: float = BASE_BACKOFF_SECS,
+    response_path: str | None = None,
+    error_path_prefix: str | None = None,
 ) -> dict[str, Any]:
     """Sends a JSON POST request with bounded retries on transient errors.
 
@@ -185,6 +254,11 @@ def post_json_with_retry(
         timeout: (connect_timeout_secs, read_timeout_secs) tuple.
         max_retries: Maximum number of attempts (must be >= 1).
         backoff_secs: Base delay in seconds for exponential retry backoff.
+        response_path: Optional file path where the unmodified raw response body
+            is written atomically on a valid JSON response.
+        error_path_prefix: Optional file path prefix for saving raw response
+            bodies of failed attempts as '<prefix>.attempt_<n>.error'. Defaults
+            to response_path when omitted.
 
     Returns:
         Parsed JSON object dictionary returned by the endpoint.
@@ -197,6 +271,7 @@ def post_json_with_retry(
     """
     if max_retries < 1:
         raise ValueError(f'max_retries must be >= 1, got {max_retries}')
+    err_prefix = error_path_prefix or response_path
     payload_json = json.dumps(payload, sort_keys=True)
     last_error: Exception | None = None
     for attempt in range(max_retries):
@@ -207,6 +282,7 @@ def post_json_with_retry(
             attempt + 1,
             max_retries,
         )
+        response: requests.Response | None = None
         try:
             response = session.post(url, json=payload, timeout=timeout)
             status = response.status_code
@@ -226,13 +302,11 @@ def post_json_with_retry(
             if not isinstance(data, dict):
                 raise ValueError(
                     f'Expected JSON object from POST {url}, got {type(data)}')
-            logging.info(
-                'HTTP POST %s succeeded (status=%d, bytes=%d)',
-                url,
-                status,
-                len(response.content),
-            )
-            return data
+        except ValueError:
+            if response is not None and err_prefix:
+                _save_error_response(
+                    f'{err_prefix}.attempt_{attempt + 1}.error', response, url)
+            raise
         except (
                 requests.exceptions.Timeout,
                 requests.exceptions.ConnectionError,
@@ -240,6 +314,10 @@ def post_json_with_retry(
                 requests.HTTPError,
         ) as err:
             resp = getattr(err, 'response', None)
+            save_resp = resp if resp is not None else response
+            if save_resp is not None and err_prefix:
+                _save_error_response(
+                    f'{err_prefix}.attempt_{attempt + 1}.error', save_resp, url)
             if (resp is not None and
                     resp.status_code not in TRANSIENT_HTTP_STATUS_CODES):
                 logging.error(
@@ -264,6 +342,23 @@ def post_json_with_retry(
                     sleep_s,
                 )
                 time.sleep(sleep_s)
+            continue
+
+        if response_path:
+            atomic_write_bytes(response_path, response.content)
+            logging.info(
+                'Saved raw POST response (%d bytes) from %s to %s',
+                len(response.content),
+                url,
+                response_path,
+            )
+        logging.info(
+            'HTTP POST %s succeeded (status=%d, bytes=%d)',
+            url,
+            status,
+            len(response.content),
+        )
+        return data
     logging.error(
         'POST %s failed after %d attempts (payload=%s): %s',
         url,
@@ -283,6 +378,8 @@ def download_bytes_with_retry(
                    int] = (CONNECT_TIMEOUT_SECS, DOWNLOAD_READ_TIMEOUT_SECS),
     max_retries: int = MAX_RETRIES,
     backoff_secs: float = BASE_BACKOFF_SECS,
+    response_path: str | None = None,
+    error_path_prefix: str | None = None,
 ) -> bytes:
     """Downloads binary content with bounded retries and soft-404 checks.
 
@@ -292,6 +389,11 @@ def download_bytes_with_retry(
         timeout: (connect_timeout_secs, read_timeout_secs) tuple.
         max_retries: Maximum number of attempts (must be >= 1).
         backoff_secs: Base delay in seconds for exponential retry backoff.
+        response_path: Optional file path where the unmodified raw response body
+            is written atomically on success.
+        error_path_prefix: Optional file path prefix for saving raw response
+            bodies of failed attempts as '<prefix>.attempt_<n>.error'. Defaults
+            to response_path when omitted.
 
     Returns:
         Non-empty raw bytes returned by the remote server.
@@ -304,6 +406,7 @@ def download_bytes_with_retry(
     """
     if max_retries < 1:
         raise ValueError(f'max_retries must be >= 1, got {max_retries}')
+    err_prefix = error_path_prefix or response_path
     last_error: Exception | None = None
     for attempt in range(max_retries):
         logging.info(
@@ -312,6 +415,7 @@ def download_bytes_with_retry(
             attempt + 1,
             max_retries,
         )
+        response: requests.Response | None = None
         try:
             response = session.get(url, timeout=timeout)
             status = response.status_code
@@ -325,13 +429,11 @@ def download_bytes_with_retry(
             if not content:
                 raise ValueError(f'Empty response body from GET {url}')
             _check_not_soft_404(content, url)
-            logging.info(
-                'HTTP GET %s succeeded (status=%d, bytes=%d)',
-                url,
-                status,
-                len(content),
-            )
-            return content
+        except ValueError:
+            if response is not None and err_prefix:
+                _save_error_response(
+                    f'{err_prefix}.attempt_{attempt + 1}.error', response, url)
+            raise
         except (
                 requests.exceptions.Timeout,
                 requests.exceptions.ConnectionError,
@@ -339,6 +441,10 @@ def download_bytes_with_retry(
                 requests.HTTPError,
         ) as err:
             resp = getattr(err, 'response', None)
+            save_resp = resp if resp is not None else response
+            if save_resp is not None and err_prefix:
+                _save_error_response(
+                    f'{err_prefix}.attempt_{attempt + 1}.error', save_resp, url)
             if (resp is not None and
                     resp.status_code not in TRANSIENT_HTTP_STATUS_CODES):
                 logging.error(
@@ -362,6 +468,23 @@ def download_bytes_with_retry(
                     sleep_s,
                 )
                 time.sleep(sleep_s)
+            continue
+
+        if response_path:
+            atomic_write_bytes(response_path, content)
+            logging.info(
+                'Saved raw GET response (%d bytes) from %s to %s',
+                len(content),
+                url,
+                response_path,
+            )
+        logging.info(
+            'HTTP GET %s succeeded (status=%d, bytes=%d)',
+            url,
+            status,
+            len(content),
+        )
+        return content
     logging.error(
         'GET %s failed after %d attempts: %s',
         url,
@@ -395,6 +518,8 @@ def discover_available_years(
     session: requests.Session,
     start_year: int = DEFAULT_START_YEAR,
     end_year: int = 0,
+    metadata_dir: str | None = None,
+    error_dir: str | None = None,
 ) -> list[int]:
     """Queries NCES EDGE DatasetDropdown for published ACS-ED 5-year releases.
 
@@ -403,6 +528,10 @@ def discover_available_years(
         start_year: Earliest release end year to include (inclusive).
         end_year: Latest release end year to include (inclusive), or <= 0 to
             include all published years through the latest available.
+        metadata_dir: Optional directory to save the raw DatasetDropdown JSON
+            response as dataset_dropdown.json.
+        error_dir: Optional directory to save failed DatasetDropdown response
+            bodies as dataset_dropdown.json.attempt_<n>.error.
 
     Returns:
         Sorted list of matching 4-digit release end years.
@@ -411,10 +540,16 @@ def discover_available_years(
         ValueError: If the dropdown payload is malformed or no years fall
             within [start_year, end_year].
     """
+    response_path = (os.path.join(metadata_dir, 'dataset_dropdown.json')
+                     if metadata_dir else None)
+    error_path_prefix = (os.path.join(error_dir, 'dataset_dropdown.json')
+                         if error_dir else None)
     data = post_json_with_retry(
         session,
         DATASET_DROPDOWN_URL,
         payload={'sListType': 'tables'},
+        response_path=response_path,
+        error_path_prefix=error_path_prefix,
     )
     dropdown_html = data.get('dropdownHtml', '')
     if not dropdown_html:
@@ -434,31 +569,13 @@ def discover_available_years(
     return selected
 
 
-def atomic_write_bytes(path: str, content: bytes) -> None:
-    """Atomically writes bytes to path via a temp file in the same directory.
-
-    Args:
-        path: Destination file path.
-        content: Raw bytes to write.
-    """
-    parent = os.path.dirname(os.path.abspath(path))
-    os.makedirs(parent, exist_ok=True)
-    fd, tmp_path = tempfile.mkstemp(dir=parent, prefix='.tmp_')
-    try:
-        with os.fdopen(fd, 'wb') as f:
-            f.write(content)
-        os.replace(tmp_path, path)
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.unlink(tmp_path)
-        raise
-
-
 def request_and_download_table_zip(
     session: requests.Session,
     year: int,
     pop_code: str,
     table_code: str,
+    metadata_dir: str | None = None,
+    error_dir: str | None = None,
 ) -> bytes:
     """Requests a full-US school district table export ZIP and downloads it.
 
@@ -467,10 +584,14 @@ def request_and_download_table_zip(
         year: 4-digit ACS-ED 5-year release end year.
         pop_code: NCES iteration/population code ('105' or '205').
         table_code: ACS-ED table code (e.g., 'CDP02', 'PDP03').
+        metadata_dir: Optional directory to save the raw TableExportToCSV JSON
+            response as <year>_<table_code>_<pop_code>_export.json.
+        error_dir: Optional directory to save failed export/download response
+            bodies and invalid ZIP payloads for troubleshooting.
 
     Returns:
         Validated ZIP archive bytes containing the table .txt,
-        RecordLayouts.xlsx, and ReadMe .pdf.
+        RecordLayouts.xlsx, and any accompanying metadata/non-data files.
 
     Raises:
         ValueError: If NCES returns an empty path/filename or non-ZIP bytes.
@@ -485,7 +606,18 @@ def request_and_download_table_zip(
             f'{table_code}---{pop_code}-USSchoolDistrictAll-USSchoolDistrictAll'
         ),
     }
-    meta = post_json_with_retry(session, TABLE_EXPORT_URL, payload=payload)
+    stem = f'{year}_{table_code}_{pop_code}'
+    export_response_path = (os.path.join(metadata_dir, f'{stem}_export.json')
+                            if metadata_dir else None)
+    export_error_prefix = (os.path.join(error_dir, f'{stem}_export.json')
+                           if error_dir else None)
+    meta = post_json_with_retry(
+        session,
+        TABLE_EXPORT_URL,
+        payload=payload,
+        response_path=export_response_path,
+        error_path_prefix=export_error_prefix,
+    )
     filename = (meta.get('filename') or '').strip()
     raw_path = (meta.get('path') or '').strip()
     if not filename or not raw_path:
@@ -494,8 +626,17 @@ def request_and_download_table_zip(
             f'table={table_code}, pop={pop_code}: {meta}')
     web_path = raw_path.replace('\\', '/').strip('/')
     download_url = f'{NCES_BASE_URL}/{web_path}/{filename}'
-    zip_bytes = download_bytes_with_retry(session, download_url)
+    zip_error_prefix = (os.path.join(error_dir, f'{stem}.zip')
+                        if error_dir else None)
+    zip_bytes = download_bytes_with_retry(
+        session,
+        download_url,
+        error_path_prefix=zip_error_prefix,
+    )
     if not zipfile.is_zipfile(io.BytesIO(zip_bytes)):
+        if zip_error_prefix:
+            _save_error_bytes(f'{zip_error_prefix}.error', zip_bytes,
+                              download_url)
         raise ValueError(
             f'Downloaded payload from {download_url} for year={year}, '
             f'table={table_code} is not a valid ZIP archive')
@@ -507,9 +648,10 @@ def extract_zip_to_year_dir(
     year_raw_dir: str,
     table_code: str,
 ) -> dict[str, str]:
-    """Extracts unaltered source files from an NCES export ZIP atomically.
+    """Extracts all unaltered source files from an NCES export ZIP atomically.
 
-    Preserves original .txt, .xlsx, and .pdf bytes unchanged.
+    Preserves every non-directory member (including .txt, .xlsx, .pdf, and any
+    other metadata or non-data files) unchanged as flat files in year_raw_dir.
 
     Args:
         zip_bytes: Raw ZIP archive bytes downloaded from NCES EDGE.
@@ -517,8 +659,8 @@ def extract_zip_to_year_dir(
         table_code: ACS-ED table code included in validation error messages.
 
     Returns:
-        Mapping from file extension ('txt', 'xlsx', and optionally 'pdf') to
-        extracted file paths.
+        Mapping from primary file extension ('txt', 'xlsx', and optionally
+        'pdf') to extracted file paths.
 
     Raises:
         ValueError: If the archive does not contain exactly one .txt file or
@@ -527,29 +669,39 @@ def extract_zip_to_year_dir(
     os.makedirs(year_raw_dir, exist_ok=True)
     extracted: dict[str, str] = {}
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-        members = zf.namelist()
-        txt_members = [m for m in members if m.lower().endswith('.txt')]
-        xlsx_members = [m for m in members if m.lower().endswith('.xlsx')]
-        pdf_members = [m for m in members if m.lower().endswith('.pdf')]
+        file_members = [
+            info.filename
+            for info in zf.infolist()
+            if not info.is_dir() and os.path.basename(
+                info.filename.replace('\\', '/')) not in ('', '.', '..')
+        ]
+        txt_members = [m for m in file_members if m.lower().endswith('.txt')]
+        xlsx_members = [m for m in file_members if m.lower().endswith('.xlsx')]
+        pdf_members = [m for m in file_members if m.lower().endswith('.pdf')]
         if len(txt_members) != 1:
             raise ValueError(
-                f'Expected 1 .txt table in {table_code} ZIP, found: {members}')
+                f'Expected 1 .txt table in {table_code} ZIP, found: '
+                f'{file_members}')
         if not xlsx_members:
-            raise ValueError(
-                f'Missing RecordLayouts.xlsx in {table_code} ZIP: {members}')
+            raise ValueError(f'Missing RecordLayouts.xlsx in {table_code} ZIP: '
+                             f'{file_members}')
 
-        for ext, member_list in (
-            ('txt', txt_members),
-            ('xlsx', xlsx_members[:1]),
-            ('pdf', pdf_members[:1]),
-        ):
-            if not member_list:
-                continue
-            member = member_list[0]
-            base_name = os.path.basename(member)
+        written_paths: dict[str, str] = {}
+        for member in file_members:
+            base_name = os.path.basename(member.replace('\\', '/'))
             out_path = os.path.join(year_raw_dir, base_name)
             atomic_write_bytes(out_path, zf.read(member))
-            extracted[ext] = out_path
+            written_paths[member] = out_path
+
+        layout_members = [
+            m for m in xlsx_members
+            if 'recordlayout' in os.path.basename(m.replace('\\', '/')).lower()
+        ]
+        primary_xlsx = layout_members[0] if layout_members else xlsx_members[0]
+        extracted['txt'] = written_paths[txt_members[0]]
+        extracted['xlsx'] = written_paths[primary_xlsx]
+        if pdf_members:
+            extracted['pdf'] = written_paths[pdf_members[0]]
     return extracted
 
 
@@ -562,7 +714,9 @@ def download_year_raw_files(
 
     Downloads into a temporary staging directory under raw_dir before replacing
     <raw_dir>/<year>/ so failed or interrupted downloads never leave partial
-    outputs or stale timestamped .txt files behind.
+    outputs or stale timestamped .txt files behind. Raw export metadata JSON
+    and failed HTTP/ZIP payloads are written directly under <raw_dir>/metadata/
+    and <raw_dir>/errors/ so they survive staging cleanup on failure.
 
     Args:
         year: 4-digit ACS-ED 5-year release end year.
@@ -578,6 +732,8 @@ def download_year_raw_files(
     """
     start_time = time.monotonic()
     year_dir = os.path.join(raw_dir, str(year))
+    metadata_dir = os.path.join(raw_dir, METADATA_SUBDIR)
+    error_dir = os.path.join(raw_dir, ERRORS_SUBDIR)
     os.makedirs(raw_dir, exist_ok=True)
     staging_dir = tempfile.mkdtemp(dir=raw_dir, prefix=f'.tmp_{year}_')
     workers = max(1, min(max_workers, len(TABLE_SPECS)))
@@ -604,9 +760,25 @@ def download_year_raw_files(
     def _fetch_one(pop_table: tuple[str, str]) -> tuple[str, dict[str, str]]:
         pop_code, table_code = pop_table
         session = _get_thread_session()
-        zip_bytes = request_and_download_table_zip(session, year, pop_code,
-                                                   table_code)
-        extracted = extract_zip_to_year_dir(zip_bytes, staging_dir, table_code)
+        zip_bytes = request_and_download_table_zip(
+            session,
+            year,
+            pop_code,
+            table_code,
+            metadata_dir=metadata_dir,
+            error_dir=error_dir,
+        )
+        try:
+            extracted = extract_zip_to_year_dir(zip_bytes, staging_dir,
+                                                table_code)
+        except (ValueError, zipfile.BadZipFile):
+            _save_error_bytes(
+                os.path.join(error_dir,
+                             f'{year}_{table_code}_{pop_code}.zip.error'),
+                zip_bytes,
+                f'{TABLE_EXPORT_URL} (year={year}, table={table_code})',
+            )
+            raise
         return table_code, extracted
 
     try:
@@ -690,9 +862,13 @@ def run_download(
         target_years = sorted({int(y) for y in explicit_years})
     else:
         with build_session() as session:
-            target_years = discover_available_years(session,
-                                                    start_year=start_year,
-                                                    end_year=end_year)
+            target_years = discover_available_years(
+                session,
+                start_year=start_year,
+                end_year=end_year,
+                metadata_dir=os.path.join(raw_dir, METADATA_SUBDIR),
+                error_dir=os.path.join(raw_dir, ERRORS_SUBDIR),
+            )
 
     logging.info(
         'Starting ACSED5YrSurvey download: years=%s, raw_dir=%s',

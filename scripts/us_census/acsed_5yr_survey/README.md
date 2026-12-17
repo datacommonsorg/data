@@ -37,9 +37,10 @@ Automated Data Commons import for the **NCES Education Demographic and Geographi
 
 `download.py` performs source discovery and unaltered raw archival only:
 
-1. Queries NCES `DatasetDropdown` to find all published `acsProfile/<year>` 5-year releases (`>= --start_year`, default `2012`; `--end_year=0` auto-discovers through the latest release).
-2. Exports and downloads full-US school district ZIP archives for all 5 tables per year with bounded timeouts, retries with exponential backoff on transient HTTP (`429`, `5xx`) and network errors, immediate failure on permanent `4xx` errors, soft-404 HTML detection, and ZIP integrity checks.
-3. Extracts unaltered source files (`.txt`, `RecordLayouts.xlsx`, `ReadMe_*.pdf`) atomically into `raw_input_files/<year>/`.
+1. Queries NCES `DatasetDropdown` to find all published `acsProfile/<year>` 5-year releases (`>= --start_year`, default `2012`; `--end_year=0` auto-discovers through the latest release) and saves the unmodified JSON response to `raw_input_files/metadata/dataset_dropdown.json`.
+2. Exports and downloads full-US school district ZIP archives for all 5 tables per year with bounded timeouts, retries with exponential backoff on transient HTTP (`429`, `5xx`) and network errors, immediate failure on permanent `4xx` errors, soft-404 HTML detection, and ZIP integrity checks. Saves each unmodified `TableExportToCSV` JSON response to `raw_input_files/metadata/<year>_<table>_<pop>_export.json`.
+3. Writes raw response bodies from failed HTTP attempts (transient, permanent, soft-404 HTML, empty, or invalid/non-object JSON) to `raw_input_files/errors/<name>.attempt_<n>.error`, and invalid or unextractable ZIP payloads to `raw_input_files/errors/<year>_<table>_<pop>.zip.error`, outside the per-year staging directory so they survive cleanup for troubleshooting.
+4. Extracts all unaltered non-directory source files from each ZIP (`.txt`, `RecordLayouts.xlsx`, `ReadMe_*.pdf`, and any other metadata/non-data files) atomically as flat files into `raw_input_files/<year>/`. All files under `raw_input_files/*/*` (data, metadata, non-data, and error artifacts) are covered by `source_files` in `manifest.json` for GCS archival.
 
 ### 2. Processing (`process.py`)
 
@@ -65,13 +66,13 @@ python3 process.py --years=2024
 
 | File | Purpose |
 | --- | --- |
-| `download.py` | Discovers available years and downloads unaltered NCES EDGE source files into `raw_input_files/<year>/`. |
+| `download.py` | Discovers available years, archives raw API metadata and failed response payloads under `raw_input_files/metadata/` and `raw_input_files/errors/`, and extracts all unaltered NCES EDGE source files into `raw_input_files/<year>/`. |
 | `process.py` | Parses `RecordLayouts.xlsx`, resolves the 114 canonical columns, converts `GeoId`, blanks non-numeric placeholders, and writes `output/acsed_5yr_output.csv`. |
-| `acsed_5yr_output.tmcf` | Checked-in static wide template mapping all 114 canonical columns directly to their pinned existing Data Commons `StatisticalVariable` DCIDs (`unit: dcs:USDollar` on the 4 median income nodes). |
-| `manifest.json` | Auto-refresh Cloud Batch manifest (`import_name: ACSED5YrSurvey`, monthly cron `0 6 1 * *`, sequential `download.py` and `process.py` scripts, `import_inputs`, `source_files`, resource limits). |
+| `acsed_5yr_output.tmcf` | Checked-in static wide template mapping all 114 canonical columns directly to their pinned existing Data Commons `StatisticalVariable` DCIDs using the `dcid:` prefix (`dcs:` for core schema elements such as `typeOf: dcs:StatVarObservation`, `measurementMethod: dcs:CensusACS5yrSurveyEducationTabulation`, and `unit: dcs:USDollar` on the 4 median income nodes). |
+| `manifest.json` | Auto-refresh Cloud Batch manifest (`import_name: ACSED5YrSurvey`, monthly cron `0 6 1 * *`, sequential `download.py` and `process.py` scripts, `import_inputs`, `source_files` including `raw_input_files/*/*`, resource limits). |
 | `validation_config.json` | Import-specific validation rules merged with `tools/import_validation/validation_config.json`. |
 | `golden_data/golden_summary_report.csv` | Golden summary rows pinning all 114 expected StatVar DCIDs, `MinDate`, `MeasurementMethods`, and `Units` for `GOLDENS_CHECK`. |
-| `download_test.py` | Hermetic unit tests for year discovery, HTTP retry/soft-404 handling, and ZIP extraction/publication. |
+| `download_test.py` | Hermetic unit tests for year discovery, metadata and error-response archival, HTTP retry/soft-404 handling, and ZIP extraction/publication. |
 | `process_test.py` | Hermetic unit tests for `GeoId` conversion, numeric cleaning, multi-era `RecordLayouts.xlsx` resolution (`2017`/`2019`/`2024`), multi-table joining, end-to-end `test_data/` fixture verification, and TMCF/golden/manifest alignment. |
 | `test_data/input/` | Representative per-year raw input fixtures for `2017` and `2024` (each containing `RecordLayouts.xlsx` and the 5 pipe-delimited table `.txt` files with top-coded `250,000+`/`***`, suppressed `-`/`**`, and distractor columns) paired with `test_data/acsed_5yr_output.csv`. |
 | `test_data/acsed_5yr_output.csv` | Expected 4-row cleaned wide CSV produced by running `process.py` on `test_data/input/`. |
