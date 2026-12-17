@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "CensusCountyBusinessPatterns.tmcf",
-                    "cleaned_csv": "gcs_output/output/*.csv"
+                    "cleaned_csv": "gcs_output/output/*.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 0 * * 0",

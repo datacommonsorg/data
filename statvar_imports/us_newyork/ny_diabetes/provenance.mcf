@@ -1,0 +1,17 @@
+Node: dcid:dc/base/NewYorkUniversity_Diabetes
+typeOf: dcid:Provenance
+source: dcid:dc/s/NewYorkUniversity
+isPartOf: dcid:dc/d/NewYorkUniversity_NewYorkUniversityDiabetes
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://data.ny.gov/download/77gx-ii52/application/pdf"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+descriptionUrl: "https://www.health.ny.gov/statistics/prevention/injury_prevention/information_for_action/"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_newyork/ny_diabetes"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/nyu_diabetes/adult_diabetes/input_files"
+sourceDataUrl: "https://www.health.ny.gov/"
+sourceReleaseFrequency: "P2Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 7 * * 2"
+url: "https://www.health.ny.gov/statistics/prevention/injury_prevention/information_for_action/"
+description: "New York's county-level data on diagnosed diabetes in adults."

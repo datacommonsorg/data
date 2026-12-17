@@ -19,6 +19,7 @@ import os
 import re
 import sys
 
+from absl import app
 from absl import flags
 
 # pylint: disable = wrong-import-position
@@ -29,65 +30,34 @@ from dcid_existence import check_dcid_existence
 # pylint: enable = wrong-import-position
 
 _FLAGS = flags.FLAGS
-import_name = [
+_DEFAULT_IMPORT_NAMES = [
     "social_environment", "bmi", "alcohol_consumption", "tobacco_consumption",
     "physical_activity", "fruits_vegetables"
 ]
-flags.DEFINE_list("import_name", import_name, "Import Data File's List")
-_FLAGS(sys.argv)
-for _import in _FLAGS.import_name:
-    if _import == "social_environment":
-        _MODULE_DIR = os.path.join(_COMMON_PATH, "..", _import)
+_IMPORT_MCF_PREFIXES = {
+    "social_environment": "eurostat_population_social_environment",
+    "bmi": "eurostat_population_bmi",
+    "alcohol_consumption": "eurostat_population_alcoholconsumption",
+    "tobacco_consumption": "eurostat_population_tobaccoconsumption",
+    "physical_activity": "eurostat_population_physicalactivity",
+    "fruits_vegetables": "eurostat_population_fruits_vegetables",
+}
 
-        _INPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_social_environment.mcf")
-        _OUTPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_social_environment_deno.mcf")
-    elif _import == "bmi":
-        _MODULE_DIR = os.path.join(_COMMON_PATH, "..", _import)
 
-        _INPUT_MCF_FILE_PATH = os.path.join(_MODULE_DIR, "output_files",
-                                            "eurostat_population_bmi.mcf")
-        _OUTPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files", "eurostat_population_bmi_deno.mcf")
-    elif _import == "alcohol_consumption":
-        _MODULE_DIR = os.path.join(_COMMON_PATH, "..", _import)
+def _define_flags() -> None:
+    flags.DEFINE_list("import_name", _DEFAULT_IMPORT_NAMES,
+                      "Import Data File's List")
 
-        _INPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_alcoholconsumption.mcf")
-        _OUTPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_alcoholconsumption_deno.mcf")
-    elif _import == "tobacco_consumption":
-        _MODULE_DIR = os.path.join(_COMMON_PATH, "..", _import)
 
-        _INPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_tobaccoconsumption.mcf")
-        _OUTPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_tobaccoconsumption_deno.mcf")
-    elif _import == "physical_activity":
-        _MODULE_DIR = os.path.join(_COMMON_PATH, "..", _import)
+def _get_mcf_paths(import_name: str) -> tuple[str, str]:
+    module_dir = os.path.join(_COMMON_PATH, "..", import_name)
+    prefix = _IMPORT_MCF_PREFIXES[import_name]
+    input_mcf_file_path = os.path.join(module_dir, "output_files",
+                                       f"{prefix}.mcf")
+    output_mcf_file_path = os.path.join(module_dir, "output_files",
+                                        f"{prefix}_deno.mcf")
+    return input_mcf_file_path, output_mcf_file_path
 
-        _INPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_physicalactivity.mcf")
-        _OUTPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_physicalactivity_deno.mcf")
-    elif _import == "fruits_vegetables":
-        _MODULE_DIR = os.path.join(_COMMON_PATH, "..", _import)
-
-        _INPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_fruits_vegetables.mcf")
-        _OUTPUT_MCF_FILE_PATH = os.path.join(
-            _MODULE_DIR, "output_files",
-            "eurostat_population_fruits_vegetables_deno.mcf")
 
 _INCOME_QUINTILE_VALUES = {
     "IncomeOf0To20Percentile": "[0 20 Percentile]",
@@ -262,29 +232,44 @@ def write_to_mcf_path(final_mcf_nodes: list, mcf_path: str) -> None:
         f_out.write(final_mcf.rstrip('\n'))
 
 
-if __name__ == '__main__':
+def run(import_names: list[str]) -> None:
     actual_mcf_template = ("Node: dcid:{dcid}\n"
                            "typeOf: dcs:StatisticalVariable\n"
                            "populationType: dcs:Person\n"
                            "statType: dcs:measuredValue\n"
                            "measuredProperty: dcs:count\n"
                            "{xtra_pvs}\n")
-    with open(_INPUT_MCF_FILE_PATH, "r", encoding="UTF-8") as mcf_file:
-        sv_mcf = mcf_file.read()
-        deno_matched = re.findall(r"(measurementDenominator: dcs:)(\w+)", \
-                                  sv_mcf)
-        f_deno = []
-        for deno in deno_matched:
-            f_deno.append(deno[1])
-        f_deno = list(set(f_deno))
-        node_status = check_dcid_existence(f_deno)
-        f_deno = []
-        for node, status in node_status.items():
-            if not status:
-                f_deno.append(node)
-        f_deno.sort()
-        sv_mcf_nodes = []
-        for deno in f_deno:
-            sv_mcf = generate_mcf_template(deno, actual_mcf_template, [])
-            sv_mcf_nodes.append(sv_mcf)
-        write_to_mcf_path(sv_mcf_nodes, _OUTPUT_MCF_FILE_PATH)
+    for import_name in import_names:
+        if import_name not in _IMPORT_MCF_PREFIXES:
+            raise ValueError(
+                f"Invalid import name: '{import_name}'. "
+                f"Allowed values are: {list(_IMPORT_MCF_PREFIXES.keys())}")
+        input_mcf_file_path, output_mcf_file_path = _get_mcf_paths(import_name)
+        with open(input_mcf_file_path, "r", encoding="UTF-8") as mcf_file:
+            sv_mcf = mcf_file.read()
+            deno_matched = re.findall(r"(measurementDenominator: dcs:)(\w+)",
+                                      sv_mcf)
+            f_deno = []
+            for deno in deno_matched:
+                f_deno.append(deno[1])
+            f_deno = list(set(f_deno))
+            node_status = check_dcid_existence(f_deno)
+            f_deno = []
+            for node, status in node_status.items():
+                if not status:
+                    f_deno.append(node)
+            f_deno.sort()
+            sv_mcf_nodes = []
+            for deno in f_deno:
+                sv_mcf = generate_mcf_template(deno, actual_mcf_template, [])
+                sv_mcf_nodes.append(sv_mcf)
+            write_to_mcf_path(sv_mcf_nodes, output_mcf_file_path)
+
+
+def main(_) -> None:
+    run(_FLAGS.import_name)
+
+
+if __name__ == '__main__':
+    _define_flags()
+    app.run(main)

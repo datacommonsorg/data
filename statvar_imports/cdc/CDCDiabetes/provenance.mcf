@@ -1,0 +1,17 @@
+Node: dcid:dc/base/CDCDiabetes
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_DiabetesSurveillanceSystem
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/cdc/CDCDiabetes/CDCDiabetes"
+sourceDataUrl: "https://usdss.cdc.gov/diabetes/data/surveillance/SurveillanceIndicatorsYearsList_Counties.json"
+descriptionUrl: "https://www.cdc.gov/diabetes/php/data-research/index.html"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/cdc/CDCDiabetes"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+sourceReleaseFrequency: "P1Y"
+automaticRefreshSchedule: "30 05 * * 1"
+url: "https://usdss.cdc.gov/diabetes/surveillance.html"
+description: "County-level data and estimates regarding diabetes prevalence, obesity, and physical inactivity in the United States."

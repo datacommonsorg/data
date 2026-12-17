@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CensusSAIPE
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesCensusBureau
+isPartOf: dcid:dc/d/UnitedStatesCensusBureau_SmallAreaIncomeAndPovertyEstimatesSaipe
+url: "https://www.census.gov/programs-surveys/saipe.html"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/saipe/datasets/2003/2003-school-districts/ussd03.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2004/2004-school-districts/ussd04.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2005/2005-school-districts/ussd05.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2006/2006-school-districts/ussd06.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2007/2007-school-districts/ussd07.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2008/2008-school-districts/ussd08.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2009/2009-school-districts/ussd09.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2010/2010-school-districts/ussd10.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2011/2011-school-districts/ussd11.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2012/2012-school-districts/ussd12.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2013/2013-school-districts/ussd13.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2014/2014-school-districts/ussd14.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2015/2015-school-districts/ussd15.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2016/2016-school-districts/ussd16.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2017/2017-school-districts/ussd17.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2018/2018-school-districts/ussd18.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2019/2019-school-districts/ussd19.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2020/2020-school-districts/ussd20.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2021/2021-school-districts/ussd21.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2022/2022-school-districts/ussd22.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2023/2023-school-districts/ussd23.xls","https://www2.census.gov/programs-surveys/saipe/datasets/2024/2024-school-districts/ussd24.xls"
+descriptionUrl: "https://www.census.gov/programs-surveys/saipe/technical-documentation/methodology.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/census_v2/saipe/latest/input_files/"
+description: "US Census Bureau Small Area Income and Poverty Estimates (SAIPE) program providing annual estimates of total population, school-age children (5-17 years old), and school-age children in poverty for school districts across all US states."
+citation: "U.S. Census Bureau, Small Area Income and Poverty Estimates (SAIPE) Program, School District Estimates."
+license: "https://www.census.gov/topics/research/research-transparency-public-access/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/census_v2/saipe"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 5 * * 6"
+sourceReleaseFrequency: "P1Y"

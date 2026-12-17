@@ -1,0 +1,16 @@
+Node: dcid:dc/base/crdc_instructional_wifi_devices
+typeOf: dcid:Provenance
+source: dcid:dc/s/Crdc_instructional_wifi_devices
+isPartOf: dcid:dc/d/Crdc_instructional_wifi_devices_CrdcInstructionalWifiDevices
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://civilrightsdata.ed.gov/data"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/crdc/instructional_wifi_devices"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/crdc/instructional_wifi_devices/latest/input_files"
+sourceDataUrl: "https://civilrightsdata.ed.gov/data"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 0 * * 2"
+url: "https://civilrightsdata.ed.gov/data"
+description: "The Civil Rights Data Collection (CRDC) has released data concerning the total number of devices (computers, laptops, tablets, etc.) that can connect via Wi-Fi and are used by students for instructional purposes"

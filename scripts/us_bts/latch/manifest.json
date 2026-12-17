@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/us_transportation_household_part1.tmcf",
-                    "cleaned_csv": "output_files/us_transportation_household_part1.csv"
+                    "cleaned_csv": "output_files/us_transportation_household_part1.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_files/us_transportation_household_part2.tmcf",

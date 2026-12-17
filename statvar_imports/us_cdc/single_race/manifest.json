@@ -14,7 +14,10 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/underlyingcauseofdeath_singlerace.tmcf",
-                    "node_mcf": "output/underlyingcauseofdeath_singlerace*.mcf",
+                    "node_mcf": [
+                        "output/underlyingcauseofdeath_singlerace*.mcf",
+                        "provenance.mcf"
+                    ],
                     "cleaned_csv": "output/underlyingcauseofdeath_singlerace.csv"
                 }
             ],

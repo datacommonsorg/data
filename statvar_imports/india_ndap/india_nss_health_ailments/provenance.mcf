@@ -1,0 +1,19 @@
+Node: dcid:dc/base/IndiaNSS_HealthAilments
+typeOf: dcid:Provenance
+source: dcid:dc/s/IndiaNationalSampleSurvey
+isPartOf: dcid:dc/d/IndiaNationalSampleSurvey_IndiaNationalSampleSurvey-Health
+url: "https://ndap.niti.gov.in/"
+sourceDataUrl: "https://ndap.niti.gov.in/dataset/7300"
+descriptionUrl: "https://microdata.gov.in/NADA/index.php/catalog/135"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/india_ndap/NDAP_NSS_Health/latest/20250820/input_files/"
+description: "A quantitative dataset from the NSS Report No. 556 on Health in India, providing a profile of ailments, healthcare facility usage, and expenditures based on a survey across states, age groups, genders, and rural/urban areas."
+citation: "National Data and Analytics Platform (NDAP), NITI Aayog & MOSPI, Government of India (2026), Health in India - NSS Report No. 556, https://ndap.niti.gov.in/dataset/7300"
+license: "https://ndap.niti.gov.in/static/media/Gazette_Notification_OGDL.bce101da.pdf"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_ndap/india_nss_health_ailments"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 10 * * 6"
+sourceReleaseFrequency: "P5Y"

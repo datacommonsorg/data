@@ -22,7 +22,10 @@
                 {
                     "template_mcf": "artifacts/BLS_JOLTS/output/BLSJolts_StatisticalVariables.tmcf",
                     "cleaned_csv": "artifacts/BLS_JOLTS/output/BLSJolts_StatisticalVariables.csv",
-                    "node_mcf": "artifacts/BLS_JOLTS/output/*.mcf"
+                    "node_mcf": [
+                        "artifacts/BLS_JOLTS/output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "30 02 * * 5",
