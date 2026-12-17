@@ -1,0 +1,855 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Unit tests for util.redaction_util."""
+
+import copy
+import io
+import logging
+import os
+import sys
+import threading
+import unittest
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import redaction_util
+
+
+def _make_fake_google_key() -> str:
+    # Assemble at runtime so static secret scanners do not flag test literals.
+    return 'AIza' + 'SyFakeTestKey' + '0' * 22
+
+
+def _make_fake_github_token(prefix: str = 'ghp') -> str:
+    return prefix + '_' + 'a1b2c3d4e5' * 3
+
+
+def _make_fake_github_pat() -> str:
+    return 'github_pat' + '_' + 'test1234567890_abcdefghij'
+
+
+class IsSensitiveKeyTest(unittest.TestCase):
+
+    def test_matches_all_sensitive_key_shapes(self):
+        sensitive_keys = [
+            'dc_api_key',
+            'maps_api_key',
+            'google_api_key',
+            'google_genai_key',
+            'custom_search_key',
+            'maps_key',
+            'resolve_api_key',
+            'genai_api_key',
+            'llm_api_key',
+            'nasa_firms_api_key',
+            'credentials',
+            'credential',
+            'API_KEY',
+            'apiKey',
+            'api-key',
+            'access_key',
+            'private_key',
+            'client_secret',
+            'access_token',
+            'auth_token',
+            'password',
+            'passwd',
+            'db_pwd',
+            'Authorization',
+            'bearer',
+            'cookie',
+            'X-API-Key',
+            'X-Goog-Api-Key',
+            'X-App-Token',
+            'X-ClientId',
+        ]
+        for key in sensitive_keys:
+            with self.subTest(key=key):
+                self.assertTrue(redaction_util.is_sensitive_key(key))
+
+    def test_does_not_match_bare_key_or_operational_keys(self):
+        non_sensitive_keys = [
+            'key',
+            'KEY',
+            '',
+            'resolver_normalize_key',
+            'duplicate_svobs_key',
+            'duplicate_statvars_key',
+            'aggregate_key',
+            'data_key',
+            'numeric_data_key',
+            'pv_lookup_key',
+            'default_pvs_key',
+            'filter_key',
+            'date_format_key',
+            'regex_key',
+            'format_key',
+            'eval_key',
+            'sampler_rows_per_key',
+            'sampler_row_keys',
+            'sampler_column_keys',
+            'keyString',
+        ]
+        for key in non_sensitive_keys:
+            with self.subTest(key=key):
+                self.assertFalse(redaction_util.is_sensitive_key(key))
+
+    def test_non_string_key_returns_false(self):
+        self.assertFalse(
+            redaction_util.is_sensitive_key(None))  # type: ignore[arg-type]
+        self.assertFalse(
+            redaction_util.is_sensitive_key(123))  # type: ignore[arg-type]
+
+
+class RedactDictTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_masks_sensitive_strings_and_preserves_scalars_and_empty_values(
+            self):
+        config = {
+            'dc_api_key': 'fake-dc-key-123456',
+            'maps_api_key': '',
+            'google_api_key': None,
+            'strip_api_keys': True,
+            'max_tokens': 4096,
+            'token_timeout': 2.5,
+            'output_dir': '/tmp/out',
+        }
+        snapshot = copy.deepcopy(config)
+
+        redacted = redaction_util.redact_dict(config)
+
+        self.assertEqual(
+            redacted,
+            {
+                'dc_api_key': redaction_util.REDACTED,
+                'maps_api_key': '',
+                'google_api_key': None,
+                'strip_api_keys': True,
+                'max_tokens': 4096,
+                'token_timeout': 2.5,
+                'output_dir': '/tmp/out',
+            },
+        )
+        self.assertEqual(config, snapshot)
+
+    def test_preserves_all_eighteen_non_secret_operational_keys(self):
+        config = {
+            'resolver_normalize_key': 'normalize_val',
+            'duplicate_svobs_key': 'svobs_col',
+            'duplicate_statvars_key': 'statvar_col',
+            'aggregate_key': 'agg_col',
+            'data_key': 'value_col',
+            'numeric_data_key': 'num_col',
+            'pv_lookup_key': 'lookup_col',
+            'default_pvs_key': 'default_col',
+            'filter_key': 'filter_expr',
+            'date_format_key': '%Y-%m-%d',
+            'regex_key': r'^\d+$',
+            'format_key': 'csv',
+            'eval_key': 'expr',
+            'sampler_rows_per_key': '10',
+            'sampler_row_keys': 'row_id',
+            'sampler_column_keys': 'col_id',
+            'strip_api_keys': True,
+            'keyString': '"k1=v1k2=v2"',
+        }
+
+        redacted = redaction_util.redact_dict(config)
+
+        self.assertEqual(redacted, config)
+
+    def test_recurses_into_nested_firms_style_containers_without_mutation(self):
+        config = {
+            'pipeline': 'fires',
+            'stages': [{
+                'name': 'download',
+                'nasa_firms_api_key': 'fake-firms-secret-key',
+                'url': ('https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
+                        'fake-firms-secret-key/VIIRS_SNPP_NRT/world/10'),
+                'batch_days': 10,
+            }],
+            'api_keys': ['secret-key-one', '', None, 'secret-key-two'],
+            'tokens': ('tok-alpha', 'tok-beta'),
+            'credentials': {
+                'private_key': 'fake-private-key-pem',
+                'client_email': 'sa@example.invalid',
+                'enabled': False,
+            },
+            'tags': {'public', 'https://api.example.com/v1?key=secret-in-set'},
+        }
+        snapshot = copy.deepcopy(config)
+
+        redacted = redaction_util.redact_dict(config)
+
+        self.assertEqual(
+            redacted['stages'][0],
+            {
+                'name': 'download',
+                'nasa_firms_api_key': redaction_util.REDACTED,
+                'url': ('https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
+                        '[REDACTED]/VIIRS_SNPP_NRT/world/10'),
+                'batch_days': 10,
+            },
+        )
+        self.assertEqual(
+            redacted['api_keys'],
+            [redaction_util.REDACTED, '', None, redaction_util.REDACTED],
+        )
+        self.assertEqual(
+            redacted['tokens'],
+            (redaction_util.REDACTED, redaction_util.REDACTED),
+        )
+        self.assertEqual(
+            redacted['credentials'],
+            {
+                'private_key': redaction_util.REDACTED,
+                'client_email': redaction_util.REDACTED,
+                'enabled': False,
+            },
+        )
+        self.assertEqual(
+            redacted['tags'],
+            {'public', 'https://api.example.com/v1?key=[REDACTED]'},
+        )
+        self.assertEqual(config, snapshot)
+
+    def test_handles_circular_references_safely(self):
+        cyclic: dict[str, object] = {'dc_api_key': 'fake-secret-value'}
+        cyclic['self'] = cyclic
+
+        redacted = redaction_util.redact_dict(cyclic)
+
+        self.assertEqual(redacted['dc_api_key'], redaction_util.REDACTED)
+        self.assertEqual(redacted['self'], '<circular reference>')
+
+
+class RedactHeadersTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_returns_none_for_none_input(self):
+        self.assertIsNone(redaction_util.redact_headers(None))
+
+    def test_masks_sensitive_headers_and_scrubs_non_sensitive_values(self):
+        headers = {
+            'Authorization': 'Bearer fake-jwt-token-value-123456',
+            'Proxy-Authorization': 'Basic ZmFrZTpwYXNz',
+            'X-API-Key': 'fake-api-key',
+            'X-Goog-Api-Key': _make_fake_google_key(),
+            'X-App-Token': 'fake-app-token',
+            'X-ClientId': 'fake-client-id',
+            'Cookie': 'session=fake-session-id',
+            'Set-Cookie': 'session=fake-session-id; HttpOnly',
+            'X-Custom-Secret': 'fake-custom-secret',
+            'X-Empty-Token': '',
+            'Accept': 'application/json',
+            'Referer': 'https://api.example.com/v1?key=fake-ref-key&page=1',
+        }
+        snapshot = copy.deepcopy(headers)
+
+        redacted = redaction_util.redact_headers(headers)
+
+        self.assertEqual(
+            redacted,
+            {
+                'Authorization': redaction_util.REDACTED,
+                'Proxy-Authorization': redaction_util.REDACTED,
+                'X-API-Key': redaction_util.REDACTED,
+                'X-Goog-Api-Key': redaction_util.REDACTED,
+                'X-App-Token': redaction_util.REDACTED,
+                'X-ClientId': redaction_util.REDACTED,
+                'Cookie': redaction_util.REDACTED,
+                'Set-Cookie': redaction_util.REDACTED,
+                'X-Custom-Secret': redaction_util.REDACTED,
+                'X-Empty-Token': '',
+                'Accept': 'application/json',
+                'Referer': 'https://api.example.com/v1?key=[REDACTED]&page=1',
+            },
+        )
+        self.assertEqual(headers, snapshot)
+
+
+class RedactHttpParamsTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_returns_none_for_none_input(self):
+        self.assertIsNone(redaction_util.redact_http_params(None))
+
+    def test_masks_sensitive_params_including_bare_key_and_sequence_values(
+            self):
+        params = {
+            'key': 'fake-bare-key',
+            'KEY': 'fake-upper-key',
+            'api_key': 'fake-api-key',
+            'auth': 'fake-auth',
+            'sig': 'fake-sig',
+            'signature': 'fake-signature',
+            'apitoken': 'fake-api-token',
+            'access_token': 'fake-access-token',
+            'multi_token': ['tok-1', '', None, 'tok-2'],
+            'tuple_secret': ('sec-1', ''),
+            'empty_key': '',
+            'none_key': None,
+            'format': 'json',
+            'limit': 100,
+            'callback': 'https://example.com/hook?token=fake-nested-token',
+        }
+        snapshot = copy.deepcopy(params)
+
+        redacted = redaction_util.redact_http_params(params)
+
+        self.assertEqual(
+            redacted,
+            {
+                'key': redaction_util.REDACTED,
+                'KEY': redaction_util.REDACTED,
+                'api_key': redaction_util.REDACTED,
+                'auth': redaction_util.REDACTED,
+                'sig': redaction_util.REDACTED,
+                'signature': redaction_util.REDACTED,
+                'apitoken': redaction_util.REDACTED,
+                'access_token': redaction_util.REDACTED,
+                'multi_token': [
+                    redaction_util.REDACTED,
+                    '',
+                    None,
+                    redaction_util.REDACTED,
+                ],
+                'tuple_secret': (redaction_util.REDACTED, ''),
+                'empty_key': '',
+                'none_key': None,
+                'format': 'json',
+                'limit': 100,
+                'callback': 'https://example.com/hook?token=[REDACTED]',
+            },
+        )
+        self.assertEqual(params, snapshot)
+
+
+class RedactUrlTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_redacts_userinfo_preserving_host_and_port(self):
+        cases = [
+            (
+                'https://alice:supersecret@api.example.com:8443/v1/items',
+                'https://[REDACTED]@api.example.com:8443/v1/items',
+            ),
+            (
+                'https://user:p@ssword@api.example.com/v1',
+                'https://[REDACTED]@api.example.com/v1',
+            ),
+            (
+                'https://tokenonly@github.com/org/repo.git',
+                'https://[REDACTED]@github.com/org/repo.git',
+            ),
+            (
+                'https://alice:secret@[::1]:8080/data',
+                'https://[REDACTED]@[::1]:8080/data',
+            ),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(redaction_util.redact_url(raw), expected)
+
+    def test_redacts_sensitive_query_params_and_preserves_others(self):
+        sensitive_params = [
+            'key',
+            'api_key',
+            'apikey',
+            'api-key',
+            'apitoken',
+            'token',
+            'access_token',
+            'auth',
+            'auth_token',
+            'secret',
+            'password',
+            'passwd',
+            'pwd',
+            'sig',
+            'signature',
+            'credential',
+            'client_secret',
+        ]
+        for param in sensitive_params:
+            with self.subTest(param=param):
+                url = f'https://api.example.com/v1?{param}=fake-val&format=json'
+                self.assertEqual(
+                    redaction_util.redact_url(url),
+                    f'https://api.example.com/v1?{param}=[REDACTED]&format=json',
+                )
+
+    def test_preserves_blank_query_values_and_clean_urls(self):
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1?key=&format=json'),
+            'https://api.example.com/v1?key=&format=json',
+        )
+        clean = 'https://api.example.com/v1?q=hello%20world&page=2'
+        self.assertEqual(redaction_util.redact_url(clean), clean)
+
+    def test_redacts_path_embedded_key_and_firms_patterns(self):
+        cases = [
+            (
+                'https://api.example.com/v1/key/fake-path-secret/items',
+                'https://api.example.com/v1/key/[REDACTED]/items',
+            ),
+            (
+                'https://api.example.com/v1/key/fake-path-secret',
+                'https://api.example.com/v1/key/[REDACTED]',
+            ),
+            (
+                'https://api.example.com/v1/key/fake-path-secret?format=json',
+                'https://api.example.com/v1/key/[REDACTED]?format=json',
+            ),
+            (
+                'https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
+                'fake-firms-key/VIIRS_SNPP_NRT/world/10',
+                'https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
+                '[REDACTED]/VIIRS_SNPP_NRT/world/10',
+            ),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(redaction_util.redact_url(raw), expected)
+
+    def test_scrubs_registered_secrets_and_google_api_keys_in_urls(self):
+        redaction_util.register_secrets('runtime-url-secret-99')
+        fake_google_key = _make_fake_google_key()
+        url = (f'https://api.example.com/v1/runtime-url-secret-99/data'
+               f'?custom={fake_google_key}&page=1')
+
+        self.assertEqual(
+            redaction_util.redact_url(url),
+            'https://api.example.com/v1/[REDACTED]/data'
+            '?custom=[REDACTED]&page=1',
+        )
+
+    def test_is_idempotent_and_handles_malformed_or_empty_inputs(self):
+        url = 'https://user:pass@api.example.com:8080/v1/key/sec1?key=sec2&q=1'
+        once = redaction_util.redact_url(url)
+        twice = redaction_util.redact_url(once)
+
+        self.assertEqual(
+            once,
+            'https://[REDACTED]@api.example.com:8080/v1/key/[REDACTED]'
+            '?key=[REDACTED]&q=1',
+        )
+        self.assertEqual(twice, once)
+        self.assertEqual(redaction_util.redact_url(''), '')
+        self.assertIsNone(
+            redaction_util.redact_url(None))  # type: ignore[arg-type]
+        self.assertEqual(
+            redaction_util.redact_url('http://[invalid/path?key=fake-secret'),
+            'http://[invalid/path?key=[REDACTED]',
+        )
+
+
+class RedactCliArgsTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_redacts_flag_equals_and_space_separated_sensitive_flags(self):
+        args = [
+            'python3',
+            'script.py',
+            '--dc_api_key=fake-dc-secret',
+            '-key=fake-short-key',
+            '--maps_api_key=',
+            '--google_genai_key',
+            'fake-genai-secret',
+            '-token',
+            'fake-token-val',
+            '--strip_api_keys',
+            '--filter_key=col_name',
+            '--data_key',
+            'value_col',
+        ]
+        snapshot = list(args)
+
+        redacted = redaction_util.redact_cli_args(args)
+
+        self.assertEqual(
+            redacted,
+            [
+                'python3',
+                'script.py',
+                '--dc_api_key=[REDACTED]',
+                '-key=[REDACTED]',
+                '--maps_api_key=',
+                '--google_genai_key',
+                '[REDACTED]',
+                '-token',
+                '[REDACTED]',
+                '--strip_api_keys',
+                '--filter_key=col_name',
+                '--data_key',
+                'value_col',
+            ],
+        )
+        self.assertEqual(args, snapshot)
+
+    def test_redacts_inline_dict_flags_and_falls_back_for_malformed_dicts(self):
+        args = [
+            '--config_file="{\'dc_api_key\': \'fake-secret\', \'mode\': \'fast\'}"',
+            "--config_params={'maps_key': 'fake-maps', 'limit': 5}",
+            '--json_cfg',
+            '{"api_key": "fake-json-secret", "enabled": true}',
+            '--bad_dict={invalid https://api.example.com/v1?key=fake-url-secret}',
+        ]
+
+        redacted = redaction_util.redact_cli_args(args)
+
+        self.assertEqual(
+            redacted,
+            [
+                '--config_file="{\'dc_api_key\': \'[REDACTED]\', \'mode\': \'fast\'}"',
+                "--config_params={'maps_key': '[REDACTED]', 'limit': 5}",
+                '--json_cfg',
+                '{"api_key": "[REDACTED]", "enabled": true}',
+                '--bad_dict={invalid https://api.example.com/v1?key=[REDACTED]}',
+            ],
+        )
+
+    def test_redacts_positional_urls_and_registered_secrets(self):
+        redaction_util.register_secrets('cli-registered-secret-42')
+        args = (
+            'curl',
+            'https://user:pass@api.example.com/v1?key=fake-key&q=ok',
+            'cli-registered-secret-42',
+        )
+
+        redacted = redaction_util.redact_cli_args(args)
+
+        self.assertEqual(
+            redacted,
+            [
+                'curl',
+                'https://[REDACTED]@api.example.com/v1?key=[REDACTED]&q=ok',
+                '[REDACTED]',
+            ],
+        )
+
+
+class RedactTextAndRegistryTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_handles_non_strings_and_empty_string(self):
+        self.assertIsNone(
+            redaction_util.redact_text(None))  # type: ignore[arg-type]
+        self.assertEqual(redaction_util.redact_text(123),
+                         123)  # type: ignore[arg-type]
+        self.assertEqual(redaction_util.redact_text(''), '')
+
+    def test_registered_secrets_respect_min_length_and_longest_first(self):
+        redaction_util.register_secrets(
+            None,  # type: ignore[arg-type]
+            12345678,  # type: ignore[arg-type]
+            '        ',
+            '1234567',
+            '   abc   ',
+            '12345678',
+            'shared_secret',
+            'shared_secret_extended',
+            'sec+ret.key$123[0]',
+            'REDACTED',
+        )
+        text = ('short=1234567 exact8=12345678 '
+                'long=shared_secret_extended base=shared_secret '
+                'regex=sec+ret.key$123[0] lit=REDACTED')
+
+        redacted = redaction_util.redact_text(text)
+
+        self.assertEqual(
+            redacted,
+            'short=1234567 exact8=[REDACTED] '
+            'long=[REDACTED] base=[REDACTED] '
+            'regex=[REDACTED] lit=[REDACTED]',
+        )
+
+        redaction_util.clear_registered_secrets()
+        self.assertEqual(redaction_util.redact_text('exact8=12345678'),
+                         'exact8=12345678')
+
+    def test_extra_secrets_scrubbed_longest_first_without_persisting(self):
+        text = 'a=tok_abc_full b=tok_abc'
+
+        redacted = redaction_util.redact_text(
+            text,
+            extra_secrets=('tok_abc', 'tok_abc_full', '', '   '),
+        )
+
+        self.assertEqual(redacted, 'a=[REDACTED] b=[REDACTED]')
+        self.assertEqual(redaction_util.redact_text(text), text)
+
+    def test_scrubs_google_github_and_bearer_token_patterns(self):
+        fake_google = _make_fake_google_key()
+        fake_ghp = _make_fake_github_token('ghp')
+        fake_ghs = _make_fake_github_token('ghs')
+        fake_pat = _make_fake_github_pat()
+        text = (
+            f'gkey={fake_google} ghp={fake_ghp} ghs={fake_ghs} pat={fake_pat} '
+            'hdr="Bearer eyJhbGciOiJIUzI1NiJ9.payload1234567890==" '
+            'lower="bearer abcdefghijklmnop" '
+            'prose="Bearer of good news"')
+
+        redacted = redaction_util.redact_text(text)
+
+        self.assertEqual(
+            redacted,
+            'gkey=[REDACTED] ghp=[REDACTED] ghs=[REDACTED] pat=[REDACTED] '
+            'hdr="Bearer [REDACTED]" '
+            'lower="bearer [REDACTED]" '
+            'prose="Bearer of good news"',
+        )
+
+    def test_scrubs_inline_urls_without_corrupting_normal_prose(self):
+        text = ('Failed fetching https://alice:secret@api.example.com:8080/v1'
+                '?apiToken=fake-tok&format=json. '
+                'Also GET /v1/key/fake-path-key/items and '
+                'GET /api/area/csv/fake-firms-key/VIIRS/world/1. '
+                'Prose: What is the key? Check key=value, path/key/value, '
+                'and email admin@example.com.')
+
+        redacted = redaction_util.redact_text(text)
+
+        self.assertEqual(
+            redacted,
+            'Failed fetching https://[REDACTED]@api.example.com:8080/v1'
+            '?apiToken=[REDACTED]&format=json. '
+            'Also GET /v1/key/[REDACTED]/items and '
+            'GET /api/area/csv/[REDACTED]/VIIRS/world/1. '
+            'Prose: What is the key? Check key=value, path/key/value, '
+            'and email admin@example.com.',
+        )
+
+    def test_register_secrets_is_thread_safe(self):
+        errors: list[Exception] = []
+
+        def worker(idx: int) -> None:
+            try:
+                secret = f'thread-secret-value-{idx:04d}'
+                redaction_util.register_secrets(secret)
+                output = redaction_util.redact_text(f'leak={secret}')
+                self.assertEqual(output, 'leak=[REDACTED]')
+            except Exception as exc:  # pylint: disable=broad-except
+                errors.append(exc)
+
+        threads = [
+            threading.Thread(target=worker, args=(i,)) for i in range(16)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        self.assertEqual(errors, [])
+
+
+class SecretRedactingFilterTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+        self.stream = io.StringIO()
+        self.handler = logging.StreamHandler(self.stream)
+        self.handler.setFormatter(
+            logging.Formatter('%(levelname)s:%(message)s'))
+        self.filter = redaction_util.SecretRedactingFilter()
+        self.handler.addFilter(self.filter)
+        self.logger = logging.getLogger(f'{__name__}.{self.id()}')
+        self.logger.setLevel(logging.DEBUG)
+        self.logger.propagate = False
+        self.logger.handlers = [self.handler]
+
+    def tearDown(self):
+        self.logger.handlers.clear()
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_redacts_string_msg_and_preserves_numeric_and_bool_tuple_args(self):
+        fake_google = _make_fake_google_key()
+        self.logger.info(
+            'Fetched %d rows in %.2fs ok=%s extra=%s from %s (key=%s)',
+            42,
+            1.25,
+            True,
+            None,
+            'https://api.example.com/v1?key=fake-url-secret&page=2',
+            fake_google,
+        )
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            'INFO:Fetched 42 rows in 1.25s ok=True extra=None from '
+            'https://api.example.com/v1?key=[REDACTED]&page=2 '
+            '(key=[REDACTED])\n',
+        )
+
+    def test_redacts_dict_args_for_named_formatting_without_mutating_input(
+            self):
+        payload = {
+            'dc_api_key': 'fake-dc-secret',
+            'count': 7,
+            'ratio': 0.75,
+            'url': 'https://user:pass@example.com/v1',
+        }
+        snapshot = copy.deepcopy(payload)
+
+        self.logger.info(
+            'key=%(dc_api_key)s count=%(count)d ratio=%(ratio).2f url=%(url)s',
+            payload,
+        )
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            'INFO:key=[REDACTED] count=7 ratio=0.75 '
+            'url=https://[REDACTED]@example.com/v1\n',
+        )
+        self.assertEqual(payload, snapshot)
+
+    def test_redacts_exception_argument(self):
+        err = RuntimeError('Request failed for https://api.example.com?key=sec')
+
+        self.logger.error('Download error: %s', err)
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            'ERROR:Download error: Request failed for '
+            'https://api.example.com?key=[REDACTED]\n',
+        )
+
+    def test_redacts_exc_info_traceback_and_clears_raw_exc_info(self):
+        redaction_util.register_secrets('traceback-secret-9876')
+        captured_records: list[logging.LogRecord] = []
+
+        class _CaptureHandler(logging.Handler):
+
+            def emit(self, record: logging.LogRecord) -> None:
+                captured_records.append(record)
+
+        capture = _CaptureHandler()
+        capture.addFilter(self.filter)
+        self.logger.addHandler(capture)
+
+        try:
+            raise ValueError(
+                'Failed https://user:pass@api.example.com?token=tok123 '
+                'with traceback-secret-9876')
+        except ValueError:
+            self.logger.exception('Operation failed')
+
+        output = self.stream.getvalue()
+        self.assertIn('ERROR:Operation failed', output)
+        self.assertIn(
+            'ValueError: Failed https://[REDACTED]@api.example.com'
+            '?token=[REDACTED] with [REDACTED]',
+            output,
+        )
+        self.assertNotIn('pass', output)
+        self.assertNotIn('tok123', output)
+        self.assertNotIn('traceback-secret-9876', output)
+        self.assertEqual(len(captured_records), 1)
+        self.assertIsNone(captured_records[0].exc_info)
+
+    def test_redacts_preformatted_exc_text_and_stack_info(self):
+        record = logging.LogRecord(
+            name='test',
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=1,
+            msg='Failure with https://api.example.com?key=msg-secret',
+            args=(),
+            exc_info=None,
+            sinfo='Stack frame: https://api.example.com?token=stack-secret',
+        )
+        record.exc_text = 'Traceback: Bearer supersecretbearertoken123456'
+
+        allowed = self.filter.filter(record)
+
+        self.assertTrue(allowed)
+        self.assertEqual(
+            record.msg,
+            'Failure with https://api.example.com?key=[REDACTED]',
+        )
+        self.assertEqual(record.exc_text, 'Traceback: Bearer [REDACTED]')
+        self.assertEqual(
+            record.stack_info,
+            'Stack frame: https://api.example.com?token=[REDACTED]',
+        )
+
+    def test_redacts_non_string_dict_msg_without_mutating_original(self):
+        msg_dict = {
+            'dc_api_key': 'fake-dict-msg-secret',
+            'count': 3,
+            'strip_api_keys': True,
+        }
+        snapshot = copy.deepcopy(msg_dict)
+
+        self.logger.info(msg_dict)
+
+        self.assertEqual(
+            self.stream.getvalue(),
+            "INFO:{'dc_api_key': '[REDACTED]', 'count': 3, "
+            "'strip_api_keys': True}\n",
+        )
+        self.assertEqual(msg_dict, snapshot)
+
+
+if __name__ == '__main__':
+    unittest.main()
