@@ -420,6 +420,38 @@ class DownloadUtilTest(unittest.TestCase):
         self.assertEqual(seen_installed, [False])
         self.assertFalse(cache_exists)
 
+    def test_request_url_omits_response_repr_and_redacts_reason(self):
+        ok_resp = mock.MagicMock()
+        ok_resp.ok = True
+        ok_resp.status_code = 200
+        ok_resp.text = 'ok'
+        ok_resp.__str__.return_value = (
+            '<CachedResponse [200] https://api.example.com?key=repr-secret>')
+
+        with mock.patch('download_util.requests.get', return_value=ok_resp):
+            with self.assertLogs('absl', level='DEBUG') as debug_logs:
+                result = download_util.request_url(
+                    url='https://example.com/public', output='text')
+
+        self.assertEqual(result, 'ok')
+        all_debug = '\n'.join(debug_logs.output)
+        self.assertIn('status=200', all_debug)
+        self.assertNotIn('repr-secret', all_debug)
+
+        err_resp = mock.MagicMock()
+        err_resp.ok = False
+        err_resp.status_code = 403
+        err_resp.reason = 'Denied https://api.example.com?key=reason-secret'
+
+        with mock.patch('download_util.requests.get', return_value=err_resp):
+            with self.assertLogs('absl', level='WARNING') as warn_logs:
+                err_result = download_util.request_url(
+                    url='https://example.com/public', retries=1)
+
+        self.assertIsNone(err_result)
+        self.assertIn(f'key={redaction.REDACTED}', warn_logs.output[0])
+        self.assertNotIn('reason-secret', warn_logs.output[0])
+
 
 if __name__ == '__main__':
     unittest.main()

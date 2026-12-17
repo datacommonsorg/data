@@ -56,6 +56,7 @@ Usage:
 
 import ast
 import collections.abc
+import logging as std_logging
 import os
 import pprint
 import sys
@@ -73,6 +74,12 @@ if __package__:
     from . import redaction
 else:
     import redaction
+
+
+def _is_debug_enabled() -> bool:
+    """Returns True if absl DEBUG logging is active (avoids eager redaction)."""
+    return (logging.level_debug() or
+            logging.get_absl_logger().isEnabledFor(std_logging.DEBUG))
 
 
 class ConfigMap:
@@ -100,7 +107,8 @@ class ConfigMap:
             self.load_config_file(filename)
         # Add additional configs from dictionary string.
         self.load_config_string(config_string)
-        logging.debug(f'Loaded ConfigMap: {self.get_redacted_configs()}')
+        if _is_debug_enabled():
+            logging.debug(f'Loaded ConfigMap: {self.get_redacted_configs()}')
 
     def load_config_file(self, filename: str) -> dict:
         """Load configs from a file overwriting any existing parameter with a new value.
@@ -331,8 +339,9 @@ def read_py_dict_from_file(filename: str) -> dict:
     exceptions on parsing errors string dict from literal_eval()
   """
     param_dict = file_util.file_load_py_dict(filename)
-    logging.debug(
-        f'Loaded {filename} into dict {redaction.redact_dict(param_dict)}')
+    if _is_debug_enabled():
+        logging.debug(
+            f'Loaded {filename} into dict {redaction.redact_dict(param_dict)}')
     return param_dict
 
 

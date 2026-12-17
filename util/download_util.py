@@ -220,9 +220,8 @@ def request_url(url: str,
                                              headers=headers,
                                              json=params,
                                              timeout=timeout)
-                logging.debug(
-                    f'Got API response {response} for {safe_url}, {safe_params}'
-                )
+                logging.debug(f'Got API response status={response.status_code}'
+                              f' for {safe_url}, {safe_params}')
                 if response.ok:
                     if 'json' in output.lower():
                         return response.json()
@@ -230,8 +229,9 @@ def request_url(url: str,
                         return response.text
                     else:
                         return response.content
+                safe_reason = redaction.redact_text(str(response.reason))
                 logging.warning(f'HTTP error status={response.status_code} '
-                                f'reason={response.reason!r} on attempt '
+                                f'reason={safe_reason!r} on attempt '
                                 f'{attempt + 1}/{retries} for {method}'
                                 f' {safe_url}')
                 if (isinstance(response.status_code, int) and
