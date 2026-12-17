@@ -2,7 +2,7 @@
   {
     "test_name": "Test_Srilanka_Census",
     "statvar_processor_args": {
-      "input_data": "test_data/srilanka_census_input.csv",
+      "input_data": "test_data/srilanka_population_svp_input.csv,test_data/srilanka_agriculture_svp_input.csv,test_data/srilanka_education_svp_input.csv",
       "pv_map": "srilanka_census_pvmap.csv",
       "config_file": "srilanka_census_metadata.csv",
       "places_resolved_csv": "srilanka_places_resolved.csv",

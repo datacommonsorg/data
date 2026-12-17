@@ -17,16 +17,137 @@ educationalAttainment: dcid:BachelorsDegreeOrHigher
 employmentStatus: dcid:Employed
 race: dcid:Asian
 
-Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_SOCLifeScientistsOccupation_Asian
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Female
 typeOf: dcs:StatisticalVariable
-name: "Population: Bachelors Degree or Higher, Employed, Life Scientists, Asian"
+name: "Population: Bachelors Degree or Higher, Employed, Female"
 populationType: dcid:Person
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 educationalAttainment: dcid:BachelorsDegreeOrHigher
 employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Female_BlackOrAfricanAmericanAlone
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Female, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Female_ScienceAndEngineeringOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Female, Science And Engineering, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:ScienceAndEngineering
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_HispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_HispanicOrLatino_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Hispanic or Latino, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_HispanicOrLatino_Female_ScienceAndEngineeringOccupation
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Hispanic or Latino, Female, Science And Engineering"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Male_AmericanIndianOrAlaskaNative
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Male, American Indian or Alaska Native"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Male_NonScienceAndEngineeringOccupation_WhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Male, Non Science And Engineering, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Male_SOCLifeScientistsOccupation_AmericanIndianOrAlaskaNative
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Male, Life Scientists, American Indian or Alaska Native"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Male
 occupation: dcid:SOCv2018/19-1000
-race: dcid:Asian
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_Male_WhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Male, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_ScienceAndEngineeringOccupation
+typeOf: dcs:StatisticalVariable
+name: "Population: Bachelors Degree or Higher, Employed, Science And Engineering"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
 
 Node: dcid:Count_Person_EducationalAttainmentBachelorsDegreeOrHigher_Employed_ScienceAndEngineeringOccupation_Asian
 typeOf: dcs:StatisticalVariable

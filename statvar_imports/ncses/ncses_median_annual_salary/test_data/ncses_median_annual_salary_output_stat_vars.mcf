@@ -8,6 +8,29 @@ citizenship: dcid:Citizen
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 
+Node: dcid:Median_Earnings_Person_29OrLessYears_Citizen_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_Citizen_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
 Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
@@ -16,6 +39,17 @@ statType: dcid:medianValue
 age: [- 29 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
 
 Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino
 typeOf: dcid:StatisticalVariable
@@ -26,6 +60,29 @@ age: [- 29 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+occupation: dcid:ScienceAndEngineering
 
 Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
 typeOf: dcid:StatisticalVariable
@@ -38,6 +95,113 @@ employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
 race: dcid:Asian
 
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCPhysicalScientistsOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCPhysicalScientistsOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:TwoOrMoreRaces
+
 Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
@@ -49,6 +213,16 @@ employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
 race: dcid:WhiteAlone
 
+Node: dcid:Median_Earnings_Person_29OrLessYears_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
 Node: dcid:Median_Earnings_Person_29OrLessYears_NoDisability_EducationalAttainmentCollegeGraduate_Employed
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
@@ -58,6 +232,50 @@ age: [- 29 Years]
 disabilityStatus: dcid:NoDisability
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_NoDisability_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
 
 Node: dcid:Median_Earnings_Person_29OrLessYears_WithDisability_EducationalAttainmentCollegeGraduate_Employed
 typeOf: dcid:StatisticalVariable
@@ -69,7 +287,30 @@ disabilityStatus: dcid:WithDisability
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 
-Node: dcid:Median_Earnings_Person_30To39Years_Citizen_EducationalAttainmentCollegeGraduate_Employed
+Node: dcid:Median_Earnings_Person_29OrLessYears_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_29OrLessYears_WithDisability_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [- 29 Years]
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_30To39Years_Citizen_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -78,17 +319,10 @@ age: [30 39 Years]
 citizenship: dcid:Citizen
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed
-typeOf: dcid:StatisticalVariable
-populationType: dcid:Person
-measuredProperty: dcid:earnings
-statType: dcid:medianValue
-age: [30 39 Years]
-educationalAttainment: dcid:CollegeGraduate
-employmentStatus: dcid:Employed
-
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Male_ScienceAndEngineeringOccupation
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -97,8 +331,21 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:HispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_AmericanIndianOrAlaskaNativeAlone
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [30 39 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_AmericanIndianOrAlaskaNativeAlone
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -107,9 +354,11 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 race: dcid:AmericanIndianOrAlaskaNativeAlone
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_Asian
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -118,9 +367,11 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 race: dcid:Asian
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_BlackOrAfricanAmericanAlone
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_BlackOrAfricanAmericanAlone
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -129,9 +380,11 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 race: dcid:BlackOrAfricanAmericanAlone
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_NativeHawaiianOrOtherPacificIslanderAlone
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_NativeHawaiianOrOtherPacificIslanderAlone
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -140,9 +393,11 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_TwoOrMoreRaces
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_TwoOrMoreRaces
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -151,9 +406,11 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 race: dcid:TwoOrMoreRaces
 
-Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
+Node: dcid:Median_Earnings_Person_30To39Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_WhiteAlone
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -162,9 +419,11 @@ age: [30 39 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 race: dcid:WhiteAlone
 
-Node: dcid:Median_Earnings_Person_30To39Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed
+Node: dcid:Median_Earnings_Person_30To39Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -173,8 +432,10 @@ age: [30 39 Years]
 disabilityStatus: dcid:NoDisability
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 
-Node: dcid:Median_Earnings_Person_30To39Years_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed
+Node: dcid:Median_Earnings_Person_30To39Years_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -183,8 +444,10 @@ age: [30 39 Years]
 citizenship: dcid:NotAUSCitizen
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 
-Node: dcid:Median_Earnings_Person_30To39Years_WithDisability_EducationalAttainmentCollegeGraduate_Employed
+Node: dcid:Median_Earnings_Person_30To39Years_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
 measuredProperty: dcid:earnings
@@ -193,46 +456,8 @@ age: [30 39 Years]
 disabilityStatus: dcid:WithDisability
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
-
-Node: dcid:Median_Earnings_Person_40To49Years_Citizen_EducationalAttainmentCollegeGraduate_Employed
-typeOf: dcid:StatisticalVariable
-populationType: dcid:Person
-measuredProperty: dcid:earnings
-statType: dcid:medianValue
-age: [40 49 Years]
-citizenship: dcid:Citizen
-educationalAttainment: dcid:CollegeGraduate
-employmentStatus: dcid:Employed
-
-Node: dcid:Median_Earnings_Person_40To49Years_EducationalAttainmentCollegeGraduate_Employed
-typeOf: dcid:StatisticalVariable
-populationType: dcid:Person
-measuredProperty: dcid:earnings
-statType: dcid:medianValue
-age: [40 49 Years]
-educationalAttainment: dcid:CollegeGraduate
-employmentStatus: dcid:Employed
-
-Node: dcid:Median_Earnings_Person_40To49Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
-typeOf: dcid:StatisticalVariable
-populationType: dcid:Person
-measuredProperty: dcid:earnings
-statType: dcid:medianValue
-age: [40 49 Years]
-educationalAttainment: dcid:CollegeGraduate
-employmentStatus: dcid:Employed
-ethnicity: dcid:NotHispanicOrLatino
-race: dcid:WhiteAlone
-
-Node: dcid:Median_Earnings_Person_40To49Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed
-typeOf: dcid:StatisticalVariable
-populationType: dcid:Person
-measuredProperty: dcid:earnings
-statType: dcid:medianValue
-age: [40 49 Years]
-disabilityStatus: dcid:NoDisability
-educationalAttainment: dcid:CollegeGraduate
-employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
 
 Node: dcid:Median_Earnings_Person_50To75Years_Citizen_EducationalAttainmentCollegeGraduate_Employed
 typeOf: dcid:StatisticalVariable
@@ -244,6 +469,18 @@ citizenship: dcid:Citizen
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 
+Node: dcid:Median_Earnings_Person_50To75Years_Citizen_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
 Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
@@ -252,6 +489,38 @@ statType: dcid:medianValue
 age: [50 75 Years]
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:AmericanIndianOrAlaskaNativeAlone
 
 Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
 typeOf: dcid:StatisticalVariable
@@ -275,6 +544,67 @@ employmentStatus: dcid:Employed
 ethnicity: dcid:NotHispanicOrLatino
 race: dcid:BlackOrAfricanAmericanAlone
 
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:TwoOrMoreRaces
+
 Node: dcid:Median_Earnings_Person_50To75Years_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
@@ -296,6 +626,28 @@ disabilityStatus: dcid:NoDisability
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
 
+Node: dcid:Median_Earnings_Person_50To75Years_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_50To75Years_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
 Node: dcid:Median_Earnings_Person_50To75Years_WithDisability_EducationalAttainmentCollegeGraduate_Employed
 typeOf: dcid:StatisticalVariable
 populationType: dcid:Person
@@ -305,4 +657,1004 @@ age: [50 75 Years]
 disabilityStatus: dcid:WithDisability
 educationalAttainment: dcid:CollegeGraduate
 employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_50To75Years_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+age: [50 75 Years]
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_Male_NonScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_Citizen_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:Citizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Male
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Male_NonScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_HispanicOrLatino_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:HispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_Male_NonScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCComputerMathematicalOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCPhysicalScientistsOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCPhysicalScientistsOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCPhysicalScientistsOccupation_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_SOCPhysicalScientistsOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Female_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Female
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NonScienceAndEngineeringOccupation_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NonScienceAndEngineeringOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NonScienceAndEngineeringOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NonScienceAndEngineeringOccupation_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NonScienceAndEngineeringOccupation_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_NonScienceAndEngineeringOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_ScienceAndEngineeringOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_Male_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_Asian
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:Asian
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_ScienceAndEngineeringOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+occupation: dcid:ScienceAndEngineering
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_NotHispanicOrLatino_WhiteAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+ethnicity: dcid:NotHispanicOrLatino
+race: dcid:WhiteAlone
+
+Node: dcid:Median_Earnings_Person_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Male_NonScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_NoDisability_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:NoDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Male_NonScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_NotAUSCitizen_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+citizenship: dcid:NotAUSCitizen
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCComputerMathematicalOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/15-0000
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Female_SOCPhysicalScientistsOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-2000
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Male_NonScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:NonScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Median_Earnings_Person_WithDisability_EducationalAttainmentCollegeGraduate_Employed_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+statType: dcid:medianValue
+disabilityStatus: dcid:WithDisability
+educationalAttainment: dcid:CollegeGraduate
+employmentStatus: dcid:Employed
+occupation: dcid:ScienceAndEngineering
 
