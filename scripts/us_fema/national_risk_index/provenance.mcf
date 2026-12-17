@@ -1,0 +1,14 @@
+Node: dcid:dc/base/USFEMA_NationalRiskIndex
+licenseType: dcid:PublicDomain
+license: "https://www.fema.gov/about/website-information#copyright"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_fema/national_risk_index/latest"
+processingMethod: dcid:CustomScript
+typeOf: dcid:Provenance
+source: dcid:dc/s/FederalEmergencyManagementAgency
+isPartOf: dcid:dc/d/FederalEmergencyManagementAgency_NationalRiskIndex
+provenanceCategory: dcid:StatisticsProvenance
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_fema/national_risk_index"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 6 * * 4"
+url: "https://hazards.fema.gov/nri/"
+description: "Data assessing community risk to natural hazards, combining hazard probability with socio-economic vulnerability."

@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/USA_Population_Count.tmcf",
-                    "cleaned_csv": "output/USA_Population_Count.csv"
+                    "cleaned_csv": "output/USA_Population_Count.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 7 * * 6",

@@ -1,0 +1,17 @@
+Node: dcid:dc/base/Google_COVID19Mobility
+typeOf: dcid:Provenance
+source: dcid:dc/s/Google
+isPartOf: dcid:dc/d/Google_Covid-19CommunityMobilityReports
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://www.google.com/covid19/mobility"
+license: "https://policies.google.com/terms?hl=en"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/google_covid/mobility"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/google_covid/mobility/latest/input_files/"
+sourceDataUrl: "https://www.google.com/covid19/mobility"
+sourceReleaseFrequency: "P1D"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 2 * * 0"
+url: "https://www.google.com/covid19/mobility/"
+description: "Aggregated and anonymized data showing movement trends across different categories of places during the COVID-19 pandemic."

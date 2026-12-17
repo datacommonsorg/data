@@ -1,0 +1,19 @@
+Node: dcid:dc/base/SouthKorea_Employment
+typeOf: dcid:Provenance
+source: dcid:dc/s/SouthKoreaStatisticsAgencyKosa
+isPartOf: dcid:dc/d/SouthKoreaStatisticsAgencyKosa_SouthKoreaStatistics
+url: "https://kosis.kr/eng/statisticsList/statisticsListIndex.do"
+sourceDataUrl: "https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DB17%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1DA7010S%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26","https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DB16%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1DA7087S%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26","https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DB15%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1DA7102S%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26","https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DB16%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1DA7088S%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26"
+descriptionUrl: "https://kosis.kr/eng/statisticsList/statisticsListIndex.do"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/southkorea/employment/input_files/"
+description: "Statistics from South Korea Statistics Agency (KOSA / KOSIS) covering employed persons by worker classification, unemployment counts by province, sex, and educational attainment, and unemployment rates by sex and age."
+citation: "Korean Statistical Information Service (KOSIS), Statistics Korea (KOSTAT), https://kosis.kr/eng/"
+license: "https://kosis.kr/eng/aboutKosis/policyPublicData.do"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/southkorea_statistics/employment"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 6 * * 2"
+sourceReleaseFrequency: "P1Y"

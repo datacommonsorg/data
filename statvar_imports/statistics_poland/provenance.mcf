@@ -1,0 +1,20 @@
+Node: dcid:dc/base/statistics_poland
+typeOf: dcid:Provenance
+dcid: "dc/base/statistics_poland"
+name: "statistics_poland"
+url: "https://bdl.stat.gov.pl/bdl/dane/podgrup/tablica"
+sourceDataUrl: "https://bdl.stat.gov.pl/api/v1/subjects/P3447"
+descriptionUrl: "https://stat.gov.pl/en/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/statistics_poland/statistics_poland"
+description: "Population data for demographic variables such as population counts, age distributions, and other census-related metrics in Poland."
+citation: "Statistics Poland (GUS), Local Data Bank (BDL), https://bdl.stat.gov.pl/"
+license: "https://api.stat.gov.pl/Home/BdlApi?lang=en"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/statistics_poland"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+earliestObservationDate: "2003"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 11 * * 3"
+sourceReleaseFrequency: "P1Y"

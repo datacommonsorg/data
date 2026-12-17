@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Israel_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/CentralBureauOfStatisticsCbsIsrael
+isPartOf: dcid:dc/d/CentralBureauOfStatisticsCbsIsrael_IsraelCensus
+url: "https://www.cbs.gov.il/"
+sourceDataUrl: "https://apis.cbs.gov.il/series/data/path?id=2,1,1,1&Page=1&PageSize=100&format=csv&download=true&lang=en","https://apis.cbs.gov.il/series/data/path?id=2,3,1&Page=1&PageSize=100&format=csv&download=true&lang=en","https://apis.cbs.gov.il/series/data/path?id=4,2,1&Page=1&PageSize=100&format=csv&download=true&lang=en","https://boardsgenerator.cbs.gov.il/Handlers/WebParts/YishuvHandler.ashx?mode=GetCensusData&id=999&dataMode=Machoz&language=English&rova=&tatRova=","https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables/dem1_2.xls","https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables/dem1_14.xls","https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables/lab4_14.xls","https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables/lab4_14a.xls","https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables/lab4_14b.xls"
+descriptionUrl: "https://boardsgenerator.cbs.gov.il/Help/Mifkad/hagdarot.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/israel/latest/input_files"
+description: "Israel Population and Housing Census, Annual Locality Population, Employment by Marital Status, and Vital Statistics from the Central Bureau of Statistics of Israel (CBS)."
+citation: "Central Bureau of Statistics of Israel (CBS). Population and Housing Census, Statistical Abstract of Israel, and Time-Series DataBank."
+license: "https://www.cbs.gov.il/en/cbsNewBrand/Pages/Enduser-license.aspx"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/israel_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1Y"

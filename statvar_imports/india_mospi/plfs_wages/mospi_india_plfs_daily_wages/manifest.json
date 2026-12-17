@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output/daily_wages_output.tmcf",
                     "cleaned_csv": "output/daily_wages_output.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

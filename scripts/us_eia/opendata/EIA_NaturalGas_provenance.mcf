@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_NaturalGas
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/natural-gas"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/NG.zip"
+descriptionUrl: "https://www.eia.gov/naturalgas/data.php"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/natural_gas/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) Natural Gas dataset providing national, state-level, and regional statistics on natural gas production, exploration, drilling activity, gross withdrawals, dry production, interstate pipeline movements, imports, exports, underground storage levels, and consumption and prices across residential, commercial, industrial, vehicle fuel, and electric power sectors."
+citation: "U.S. Energy Information Administration (EIA), Open Data Bulk Data - Natural Gas Series (NG), U.S. Department of Energy."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 5 * * 4"
+sourceReleaseFrequency: "P1M"

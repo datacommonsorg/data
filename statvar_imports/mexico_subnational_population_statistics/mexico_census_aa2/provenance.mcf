@@ -1,0 +1,19 @@
+Node: dcid:dc/base/MexicoCensus_AA2
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedNationsOfficeForTheCoordinationOfHumanitarianAffairsUnOcha
+isPartOf: dcid:dc/d/UnitedNationsOfficeForTheCoordinationOfHumanitarianAffairsUnOcha_MexicoSubnationalPopulationStatistics
+url: "https://data.humdata.org/dataset/cod-ps-mex"
+sourceDataUrl: "https://data.humdata.org/dataset/05d82fd1-c2a8-402a-86f5-745837553eed/resource/12898001-e1e3-4ae6-8bb8-946319d12b65/download/mex_admpop_2021_v2.xlsx","https://data.humdata.org/dataset/05d82fd1-c2a8-402a-86f5-745837553eed/resource/b07fc6f2-5637-4cee-9a80-a38154f3403f/download/mex_admpop_2024.xlsx"
+descriptionUrl: "https://data.humdata.org/dataset/cod-ps-mex"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/mexico/latest/input_files/"
+description: "Mexican Subnational Population Statistics and Demographics data from The Humanitarian Data Exchange (HDX) / UN OCHA at National (Adm0), State (Adm1), and Municipal (Adm2) Levels from 2021 to 2024."
+citation: "The Humanitarian Data Exchange (HDX), Mexico - Subnational Population Statistics (COD-PS), https://data.humdata.org/dataset/cod-ps-mex"
+license: "https://data.humdata.org/faqs/licenses"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mexico_subnational_population_statistics/mexico_census_aa2"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 3"
+sourceReleaseFrequency: "P1Y"

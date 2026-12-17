@@ -1,0 +1,16 @@
+Node: dcid:dc/base/US_Texas_Diabetes
+typeOf: dcid:Provenance
+source: dcid:dc/s/TexasDepartmentOfHealth
+isPartOf: dcid:dc/d/TexasDepartmentOfHealth_TexasDepartmentOfHealthDeathStatistics
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://healthdata.dshs.texas.gov/policy/datause"
+licenseType: dcid:TexasDepartmentOfStateHealthServicesDataUsePolicy
+processingMethod: dcid:StatVarProcessor
+descriptionUrl: "https://healthdata.dshs.texas.gov/dashboard/births-and-deaths/deaths"
+sourceDataUrl: "https://healthdata.dshs.texas.gov/dashboard/births-and-deaths/deaths"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 5"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/nyu_diabetes/texas"
+url: "https://healthdata.dshs.texas.gov/dashboard/births-and-deaths/deaths"
+description: "This import utilizes official mortality data from the Texas Department of Health, detailing county-level death statistics."

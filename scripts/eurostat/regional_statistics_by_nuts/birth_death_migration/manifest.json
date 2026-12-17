@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "EurostatNUTS3_BirthDeathMigration.tmcf",
-                    "cleaned_csv": "EurostatNUTS3_BirthDeathMigration.csv"
+                    "cleaned_csv": "EurostatNUTS3_BirthDeathMigration.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

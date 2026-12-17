@@ -1,0 +1,16 @@
+Node: dcid:dc/base/Indonesia_Census_Education
+typeOf: dcid:Provenance
+source: dcid:dc/s/TheCentralBureauOfStatisticsIndonesia
+isPartOf: dcid:dc/d/TheCentralBureauOfStatisticsIndonesia_IndonesiaCensus
+url: "https://www.bps.go.id/en/statistics-table?subject=521"
+sourceDataUrl: "https://webapi.bps.go.id/developer/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/indonesia_census/education/Indonesia_Census_Education"
+description: "Statistics Indonesia (Badan Pusat Statistik - BPS) - Literacy Rate and Schools, Teachers, and Students by Province."
+license: "https://www.bps.go.id/en/term-of-use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/indonesia_census/education"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"
+sourceReleaseFrequency: "P1Y"
