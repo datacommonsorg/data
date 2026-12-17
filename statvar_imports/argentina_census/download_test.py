@@ -134,13 +134,73 @@ class DownloadTest(unittest.TestCase):
                 download._write_csv_atomically(out_csv, ['Year', 'Val'], [])
 
     def test_collect_required_urls_uses_https_indec(self):
-        urls = download.collect_required_urls()
+        test_im_url = (
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx')
+        urls = download.collect_required_urls(infant_mortality_url=test_im_url)
         self.assertGreater(len(urls), 150)
+        self.assertIn(test_im_url, urls)
         for url in urls:
             self.assertTrue(
                 url.startswith('https://www.indec.gob.ar/ftp/'),
                 f'Unexpected URL domain: {url}',
             )
+
+    def test_resolve_infant_mortality_url_from_index_html(self):
+        sample_html = (
+            '<a href="/ftp/cuadros/sociedad/010506_2025.xlsx">2025</a>'
+            '<a href="/ftp/cuadros/sociedad/010506_2026.xlsx">2026</a>')
+        with mock.patch.dict(download.download_util._PREFILLED_RESPONSE, {},
+                             clear=True):
+            download.download_util.set_test_url_download_response(
+                download.SALUD_INDEX_URL, {}, sample_html)
+            self.assertEqual(
+                download.resolve_infant_mortality_url(),
+                'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx',
+            )
+
+    def test_resolve_infant_mortality_url_fallback_skips_soft_404(self):
+        url_2027 = (
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2027.xlsx')
+        url_2026 = (
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx')
+        with mock.patch.dict(download.download_util._PREFILLED_RESPONSE, {},
+                             clear=True):
+            download.download_util.set_test_url_download_response(
+                download.SALUD_INDEX_URL, {}, '<html>No table links</html>')
+            download.download_util.set_test_url_download_response(
+                url_2027, {}, b'<!DOCTYPE html><html>Soft 404</html>')
+            download.download_util.set_test_url_download_response(
+                url_2026, {}, b'PK\x03\x04FAKE_XLSX_2026')
+            self.assertEqual(
+                download.resolve_infant_mortality_url(current_year=2026,
+                                                      min_year=2025),
+                url_2026,
+            )
+
+    def test_resolve_infant_mortality_url_raises_when_none_found(self):
+        url_2026 = (
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2026.xlsx')
+        url_2025 = (
+            'https://www.indec.gob.ar/ftp/cuadros/sociedad/010506_2025.xlsx')
+        with mock.patch.dict(download.download_util._PREFILLED_RESPONSE, {},
+                             clear=True):
+            download.download_util.set_test_url_download_response(
+                download.SALUD_INDEX_URL, {}, '')
+            download.download_util.set_test_url_download_response(
+                url_2026, {}, b'<!DOCTYPE html><html>Soft 404</html>')
+            download.download_util.set_test_url_download_response(
+                url_2025, {}, b'<!DOCTYPE html><html>Soft 404</html>')
+            with self.assertRaises(RuntimeError):
+                download.resolve_infant_mortality_url(current_year=2025,
+                                                      min_year=2025)
+
+    def test_parse_year_header(self):
+        self.assertEqual(download._parse_year_header(2024.0), '2024')
+        self.assertEqual(download._parse_year_header('2025'), '2025')
+        self.assertEqual(download._parse_year_header('2024*'), '2024')
+        self.assertEqual(download._parse_year_header('2024 (1)'), '2024')
+        self.assertIsNone(download._parse_year_header('1999'))
+        self.assertIsNone(download._parse_year_header('Jurisdicción'))
 
     def test_fetch_url_with_download_util(self):
         test_url = 'https://www.indec.gob.ar/ftp/test_payload.xls'

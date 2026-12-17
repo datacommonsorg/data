@@ -19,7 +19,7 @@ This script downloads official INDEC Excel/ZIP publications for:
 2. Urban and rural population by age and sex (1980, 1991, 2001, 2010)
 3. Department (AA2) total population (2001, 2010, 2022)
 4. Literacy and illiteracy for population aged 10+ years (2010)
-5. Infant mortality rate per 1,000 live births (2005-2023)
+5. Infant mortality rate per 1,000 live births (2005-present, dynamically discovered)
 
 The extracted CSV files are written atomically to `input_files/` ready for
 processing by `tools/statvar_importer/stat_var_processor.py`.
@@ -28,6 +28,7 @@ processing by `tools/statvar_importer/stat_var_processor.py`.
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 import csv
+import datetime
 import io
 import os
 import re
@@ -62,8 +63,13 @@ def _define_flags() -> None:
                          'Maximum number of concurrent HTTP downloads.')
 
 
-BASE_FTP_URL = 'https://www.indec.gob.ar/ftp'
+BASE_INDEC_URL = 'https://www.indec.gob.ar'
+BASE_FTP_URL = f'{BASE_INDEC_URL}/ftp'
 POBLACION_FTP_URL = f'{BASE_FTP_URL}/cuadros/poblacion'
+SOCIEDAD_FTP_URL = f'{BASE_FTP_URL}/cuadros/sociedad'
+SALUD_INDEX_URL = f'{BASE_INDEC_URL}/Nivel4/Tema/4/32/94'
+INFANT_MORTALITY_FILE_PREFIX = '010506'
+INFANT_MORTALITY_MIN_YEAR = 2025
 
 # Canonical Jurisdiction Metadata:
 # (canonical_name, code_2001, zip_slug_1980, g2_slug_1980, c02_code_1980,
@@ -419,6 +425,120 @@ AA2_2022_ALIASES = {
 DEFAULT_HEADERS = {'User-Agent': 'Mozilla/5.0 (DataCommons-StatVarImporter)'}
 
 
+def _is_html_payload(data: bytes) -> bool:
+    """Returns True if payload looks like an HTML error/soft-404 page."""
+    head = data[:64].lstrip().lower()
+    return head.startswith((b'<!doctype', b'<html'))
+
+
+def _is_valid_xlsx_payload(data: bytes | str | dict | None) -> bool:
+    """Returns True if payload is a non-HTML ZIP-based XLSX workbook."""
+    return (isinstance(data, bytes) and len(data) >= 4 and
+            not _is_html_payload(data) and data.startswith(b'PK\x03\x04'))
+
+
+def _extract_infant_mortality_url_from_html(html: str) -> str | None:
+    """Extracts the newest 010506 infant mortality workbook URL from INDEC HTML."""
+    pattern = re.compile(
+        r'href=["\']((?:https?://www\.indec\.gob\.ar)?/ftp/cuadros/sociedad/'
+        rf'{INFANT_MORTALITY_FILE_PREFIX}(?:_(\d{{4}}))?\.xlsx?)["\']',
+        re.IGNORECASE,
+    )
+    candidates: list[tuple[int, str]] = []
+    for href, year_str in pattern.findall(html):
+        if href.lower().startswith('http'):
+            full_url = re.sub(r'^http://', 'https://', href, flags=re.I)
+        else:
+            full_url = f'{BASE_INDEC_URL}{href}'
+        year = int(year_str) if year_str else 0
+        candidates.append((year, full_url))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return candidates[0][1]
+
+
+def resolve_infant_mortality_url(
+    current_year: int | None = None,
+    min_year: int = INFANT_MORTALITY_MIN_YEAR,
+) -> str:
+    """Discovers the newest INDEC infant mortality XLSX URL.
+
+    First checks INDEC's Indicadores de salud index page for the latest
+    010506_<YYYY>.xlsx link. If that page is unreachable or contains no
+    matching link, falls back to probing candidate year URLs in descending
+    order from current_year + 1 down to min_year while rejecting INDEC's
+    HTTP 200 HTML soft-404 responses.
+    """
+    logging.info('Checking INDEC Salud index page for latest %s file: %s',
+                 INFANT_MORTALITY_FILE_PREFIX, SALUD_INDEX_URL)
+    html = download_util.request_url(
+        url=SALUD_INDEX_URL,
+        headers=DEFAULT_HEADERS,
+        output='text',
+        timeout=45,
+        retries=3,
+        retry_secs=5,
+        use_cache=False,
+    )
+    if isinstance(html, bytes):
+        html = html.decode('utf-8', errors='ignore')
+    if isinstance(html, str) and html:
+        discovered = _extract_infant_mortality_url_from_html(html)
+        if discovered:
+            logging.info('Discovered latest infant mortality URL: %s',
+                         discovered)
+            return discovered
+        logging.warning(
+            'No %s link found on %s; falling back to year probing.',
+            INFANT_MORTALITY_FILE_PREFIX,
+            SALUD_INDEX_URL,
+        )
+    else:
+        logging.warning(
+            'Failed to fetch %s; falling back to year probing.',
+            SALUD_INDEX_URL,
+        )
+
+    start_year = (current_year if current_year is not None else
+                  datetime.date.today().year) + 1
+    for year in range(start_year, min_year - 1, -1):
+        candidate_url = (
+            f'{SOCIEDAD_FTP_URL}/{INFANT_MORTALITY_FILE_PREFIX}_{year}.xlsx')
+        logging.info('Probing candidate infant mortality URL: %s',
+                     candidate_url)
+        data = download_util.request_url(
+            url=candidate_url,
+            headers=DEFAULT_HEADERS,
+            output='bytes',
+            timeout=30,
+            retries=1,
+            retry_secs=1,
+            use_cache=False,
+        )
+        if _is_valid_xlsx_payload(data):
+            logging.info('Verified latest infant mortality URL via probe: %s',
+                         candidate_url)
+            return candidate_url
+
+    raise RuntimeError(
+        f'Could not discover any valid INDEC {INFANT_MORTALITY_FILE_PREFIX} '
+        f'infant mortality workbook (checked {SALUD_INDEX_URL} and years '
+        f'{start_year}..{min_year}).')
+
+
+def _parse_year_header(raw_val) -> str | None:
+    """Extracts a 4-digit year >= 2000 from a table header cell."""
+    num_str = fmt_num(raw_val)
+    if len(num_str) == 4 and num_str.isdigit() and int(num_str) >= 2000:
+        return num_str
+    if raw_val is not None:
+        match = re.match(r'^(\d{4})(?:\*|\s*\([^)]*\))?$', str(raw_val).strip())
+        if match and int(match.group(1)) >= 2000:
+            return match.group(1)
+    return None
+
+
 def fetch_url(url: str, retries: int = 3, retry_secs: int = 5) -> bytes:
     """Downloads bytes from an HTTP/HTTPS URL using download_util.request_url."""
     logging.info('GET %s', url)
@@ -431,8 +551,7 @@ def fetch_url(url: str, retries: int = 3, retry_secs: int = 5) -> bytes:
         retry_secs=retry_secs,
         use_cache=False,
     )
-    if not data or not isinstance(data, bytes) or data[:15].lstrip().startswith(
-        (b'<!DOCTYPE', b'<html')):
+    if not data or not isinstance(data, bytes) or _is_html_payload(data):
         raise RuntimeError(f'Received HTML error or empty payload for {url}')
     return data
 
@@ -601,7 +720,9 @@ def extract_xls_from_zip(zip_bytes: bytes, suffix: str) -> bytes:
     raise KeyError(f'Could not find {suffix} in zip archive')
 
 
-def build_datasets(cache: dict[str, bytes], output_dir: str) -> None:
+def build_datasets(cache: dict[str, bytes],
+                   output_dir: str,
+                   infant_mortality_url: str | None = None) -> None:
     """Extracts all 5 datasets from downloaded bytes into CSV files."""
     os.makedirs(output_dir, exist_ok=True)
 
@@ -1029,25 +1150,38 @@ def build_datasets(cache: dict[str, bytes], output_dir: str) -> None:
     logging.info('Wrote %d rows to %s', len(lit_rows), lit_csv_path)
 
     # -------------------------------------------------------------------------
-    # 5. Infant Mortality Rate (2005-2023, refreshed from 2012-2019)
+    # 5. Infant Mortality Rate (2005-present, dynamically discovered)
     # -------------------------------------------------------------------------
     im_rows = []
-    url_im = f'{BASE_FTP_URL}/cuadros/sociedad/010506_2025.xlsx'
+    url_im = infant_mortality_url
+    if url_im is None:
+        im_matches = sorted(
+            (u for u in cache if f'/{INFANT_MORTALITY_FILE_PREFIX}' in u and
+             u.lower().endswith(('.xlsx', '.xls'))),
+            reverse=True,
+        )
+        if not im_matches:
+            raise RuntimeError(
+                f'No cached {INFANT_MORTALITY_FILE_PREFIX} infant mortality '
+                'workbook found.')
+        url_im = im_matches[0]
+    im_filename = os.path.basename(url_im)
     wb_im = openpyxl.load_workbook(io.BytesIO(cache[url_im]), data_only=True)
     sh_im = wb_im[wb_im.sheetnames[0]]
     im_matrix = list(sh_im.iter_rows(values_only=True))
     years_im = []
     for row in im_matrix[:10]:
-        yr_candidates = [(idx, fmt_num(c))
-                         for idx, c in enumerate(row)
-                         if len(fmt_num(c)) == 4 and fmt_num(c).isdigit() and
-                         int(fmt_num(c)) >= 2000]
+        yr_candidates = []
+        for idx, cell in enumerate(row):
+            yr_str = _parse_year_header(cell)
+            if yr_str:
+                yr_candidates.append((idx, yr_str))
         if len(yr_candidates) >= 5:
             years_im = yr_candidates
             break
     if not years_im:
         raise RuntimeError(
-            'Could not find year headers in infant mortality sheet 010506_2025.xlsx'
+            f'Could not find year headers in infant mortality sheet {im_filename}'
         )
 
     im_jurisdictions = set()
@@ -1065,8 +1199,8 @@ def build_datasets(cache: dict[str, bytes], output_dir: str) -> None:
                         im_jurisdictions.add(j_name)
     if len(im_jurisdictions) < len(JURISDICTIONS):
         raise RuntimeError(
-            f'Expected {len(JURISDICTIONS)} jurisdictions in 010506_2025.xlsx, got {len(im_jurisdictions)}'
-        )
+            f'Expected {len(JURISDICTIONS)} jurisdictions in {im_filename}, '
+            f'got {len(im_jurisdictions)}')
 
     im_csv_path = os.path.join(output_dir, 'argentina_infant_mortality.csv')
     _write_csv_atomically(
@@ -1077,12 +1211,15 @@ def build_datasets(cache: dict[str, bytes], output_dir: str) -> None:
     logging.info('Wrote %d rows to %s', len(im_rows), im_csv_path)
 
 
-def collect_required_urls() -> list[str]:
+def collect_required_urls(
+    infant_mortality_url: str | None = None,) -> list[str]:
     """Returns the complete list of INDEC source URLs required."""
+    resolved_im_url = (infant_mortality_url if infant_mortality_url is not None
+                       else resolve_infant_mortality_url())
     urls = [
         f'{BASE_FTP_URL}/cuadros/poblacion/n020210.xls',
         f'{BASE_FTP_URL}/censos/2010/CuadrosDefinitivos/Total_pais/P7-P_Total_pais.xls',
-        f'{BASE_FTP_URL}/cuadros/sociedad/010506_2025.xlsx',
+        resolved_im_url,
     ]
     for (
             _,
@@ -1119,10 +1256,11 @@ def collect_required_urls() -> list[str]:
 
 
 def main(_):
-    urls = collect_required_urls()
+    im_url = resolve_infant_mortality_url()
+    urls = collect_required_urls(infant_mortality_url=im_url)
     raw_dir = os.path.join(FLAGS.output_dir, 'raw')
     cache = fetch_all_urls(urls, max_workers=FLAGS.max_workers, raw_dir=raw_dir)
-    build_datasets(cache, FLAGS.output_dir)
+    build_datasets(cache, FLAGS.output_dir, infant_mortality_url=im_url)
 
 
 if __name__ == '__main__':
