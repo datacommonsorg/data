@@ -25,6 +25,8 @@ import app.utils
 import requests
 import test.utils
 
+from util import redaction_util
+
 
 class AppUtilsTest(unittest.TestCase):
     """Tests for app/utils.py."""
@@ -72,6 +74,29 @@ class AppUtilsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dest_dir:
             self.assertRaises(requests.Timeout, app.utils.download_file, url,
                               dest_dir, 0.000000001)
+
+    def test_download_file_timeout_redacts_secret_url(self):
+        mock_response = mock.MagicMock()
+        mock_response.__enter__.return_value = mock_response
+        mock_response.headers.get.return_value = (
+            'attachment; filename=data.csv')
+        mock_response.iter_content.return_value = [b'chunk1', b'chunk2']
+        url = ('https://api.example.com/data.csv'
+               '?api_key=test-download-key&page=1')
+
+        with tempfile.TemporaryDirectory() as dest_dir:
+            with mock.patch('app.utils.requests.get',
+                            return_value=mock_response):
+                with mock.patch('app.utils.time.time', side_effect=[0.0, 10.0]):
+                    with self.assertRaises(requests.Timeout) as ctx:
+                        app.utils.download_file(url, dest_dir, timeout=1.0)
+
+        self.assertEqual(
+            str(ctx.exception),
+            f'Downloading https://api.example.com/data.csv'
+            f'?api_key={redaction_util.REDACTED}&page=1 timed out',
+        )
+        self.assertNotIn('test-download-key', str(ctx.exception))
 
     @mock.patch('requests.Response')
     def test_get_filename(self, response):

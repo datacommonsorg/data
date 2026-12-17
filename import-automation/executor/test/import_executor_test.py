@@ -15,6 +15,8 @@
 Tests for import_executor.py.
 """
 
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -373,3 +375,118 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertIn('SampleImport', all_logs)
         self.assertNotIn('test-manifest-secret-4444', all_logs)
         self.assertEqual(result_config.dc_api_key, 'test-manifest-secret-4444')
+
+    def test_run_with_timeout_async_redacts_stream_and_args_preserving_bytes(
+            self):
+        redaction_util.clear_registered_secrets()
+        self.addCleanup(redaction_util.clear_registered_secrets)
+        redaction_util.register_secrets('test-runtime-secret-99')
+
+        process = mock.Mock(returncode=0)
+        process.stdout = [b'url=https://api.example.com?key=test-url-key\n']
+        process.stderr = [b'secret=test-runtime-secret-99\n']
+        raw_args = ['python', 'run.py', '--dc_api_key=test-cli-key']
+
+        with mock.patch.object(import_executor.subprocess,
+                               'Popen',
+                               return_value=process) as mock_popen:
+            with self.assertLogs(level='INFO') as logs:
+                result = import_executor._run_with_timeout_async(raw_args,
+                                                                 5,
+                                                                 name='sample')
+
+        self.assertEqual(mock_popen.call_args[0][0], raw_args)
+        self.assertEqual(result.stdout,
+                         b'url=https://api.example.com?key=test-url-key\n')
+        self.assertEqual(result.stderr, b'secret=test-runtime-secret-99\n')
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f'key={redaction_util.REDACTED}', all_logs)
+        self.assertIn(f'secret={redaction_util.REDACTED}', all_logs)
+        self.assertNotIn('test-cli-key', all_logs)
+        self.assertNotIn('test-url-key', all_logs)
+        self.assertNotIn('test-runtime-secret-99', all_logs)
+
+    def test_stream_payload_in_chunks_redacts_secret_across_chunk_boundary(
+            self):
+        redaction_util.clear_registered_secrets()
+        self.addCleanup(redaction_util.clear_registered_secrets)
+        secret = 'test-boundary-secret-1234'
+        redaction_util.register_secrets(secret)
+        payload = ('a' * (import_executor.MAX_LOG_CHUNK_SIZE - 10) + secret +
+                   'b' * 20)
+
+        with self.assertLogs(level='INFO') as logs:
+            import_executor._stream_payload_in_chunks('stdout', payload)
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertNotIn(secret, all_logs)
+        self.assertNotIn('test-bound', all_logs)
+        self.assertNotIn('secret-1234', all_logs)
+
+    def test_subprocess_helpers_and_log_process_redact_cli_args(self):
+        raw_args = [
+            'python',
+            'run.py',
+            '--dc_api_key=test-cli-key',
+            '--input=a.csv',
+        ]
+        completed = subprocess.CompletedProcess(
+            args=raw_args,
+            returncode=0,
+            stdout='',
+            stderr='',
+        )
+
+        with mock.patch.object(import_executor.subprocess,
+                               'run',
+                               return_value=completed) as mock_run:
+            with self.assertLogs(level='INFO') as run_logs:
+                proc = import_executor._run_with_timeout(raw_args, 5)
+
+        self.assertEqual(mock_run.call_args[0][0], raw_args)
+        run_output = '\n'.join(run_logs.output)
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', run_output)
+        self.assertNotIn('test-cli-key', run_output)
+
+        msg = import_executor._construct_process_message(
+            'Subprocess failed', proc)
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', msg)
+        self.assertIn('--input=a.csv', msg)
+        self.assertNotIn('test-cli-key', msg)
+
+        metric_buf = io.StringIO()
+        with contextlib.redirect_stdout(metric_buf):
+            with self.assertLogs(level='INFO') as proc_logs:
+                import_executor._log_process(
+                    proc,
+                    import_name='SampleImport',
+                    skip_stream_logging=True,
+                )
+
+        proc_output = '\n'.join(proc_logs.output)
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', proc_output)
+        self.assertNotIn('test-cli-key', proc_output)
+        metric_json = json.loads(metric_buf.getvalue())
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}',
+                      metric_json['message'])
+        self.assertNotIn('test-cli-key', metric_buf.getvalue())
+
+    def test_run_and_handle_exception_redacts_traceback_in_result_message(self):
+        redaction_util.clear_registered_secrets()
+        self.addCleanup(redaction_util.clear_registered_secrets)
+        redaction_util.register_secrets('test-trace-secret-77')
+
+        def fail():
+            raise RuntimeError('Failed https://api.example.com?key=test-url-key'
+                               ' with test-trace-secret-77')
+
+        with self.assertLogs(level='ERROR'):
+            result = import_executor.run_and_handle_exception(fail)
+
+        self.assertEqual(result.status, ImportStatus.FAILURE)
+        self.assertIn(f'key={redaction_util.REDACTED}', result.message)
+        self.assertIn(f'with {redaction_util.REDACTED}', result.message)
+        self.assertNotIn('test-url-key', result.message)
+        self.assertNotIn('test-trace-secret-77', result.message)

@@ -55,6 +55,7 @@ from tools.import_validation.result import ValidationResult
 from tools.import_validation.result import ValidationStatus
 from tools.import_validation.runner import ValidationRunner
 from tools.import_validation.validation_config import merge_and_save_config
+from util import redaction_util
 
 _IMPORT_METADATA_MCF_TEMPLATE = """
 Node: dcid:dc/base/{import_name}
@@ -218,8 +219,10 @@ class ImportExecutor:
                     )
                 except Exception as e:
                     raise ExecutionError(
-                        ExecutionResult(ImportStatus.FAILURE, executed_imports,
-                                        traceback.format_exc())) from e
+                        ExecutionResult(
+                            ImportStatus.FAILURE, executed_imports,
+                            redaction_util.redact_text(
+                                traceback.format_exc()))) from e
                 executed_imports.append(
                     import_target.get_absolute_import_name(
                         import_dir, import_name_in_spec))
@@ -995,8 +998,15 @@ def run_and_handle_exception(
         return result
     except Exception:
         logging.exception('An unexpected exception was thrown')
-        message = traceback.format_exc()
+        message = redaction_util.redact_text(traceback.format_exc())
         return ExecutionResult(ImportStatus.FAILURE, [], message)
+
+
+def _redact_args(args):
+    """Returns a redacted copy of subprocess command args for logging."""
+    if isinstance(args, (list, tuple)):
+        return redaction_util.redact_cli_args(args)
+    return redaction_util.redact_text(str(args))
 
 
 def _stream_payload_in_chunks(label: str, payload) -> None:
@@ -1011,6 +1021,7 @@ def _stream_payload_in_chunks(label: str, payload) -> None:
         payload_str = payload.decode('utf-8', errors='replace')
     else:
         payload_str = str(payload)
+    payload_str = redaction_util.redact_text(payload_str)
 
     chunk_size = MAX_LOG_CHUNK_SIZE
     total_len = len(payload_str)
@@ -1045,12 +1056,13 @@ def _run_with_timeout_async(args: List[str],
   Raises:
       Same exceptions as subprocess.run.
   """
+    safe_args = _redact_args(args)
+    stdout = []
+    stderr = []
     try:
-        logging.info(f'Launching async command for {name}: {args} '
+        logging.info(f'Launching async command for {name}: {safe_args} '
                      f'with timeout {timeout} in {cwd}')
         start_time = time.time()
-        stdout = []
-        stderr = []
         process = subprocess.Popen(
             args,
             cwd=cwd,
@@ -1063,7 +1075,10 @@ def _run_with_timeout_async(args: List[str],
         def drain_stream(stream, output, stream_name):
             for line in stream:
                 output.append(line)
-                logging.info(f'Process {stream_name}:{name}: {line}')
+                decoded = (line.decode('utf-8', errors='replace') if isinstance(
+                    line, bytes) else str(line))
+                safe_line = redaction_util.redact_text(decoded.rstrip('\r\n'))
+                logging.info(f'Process {stream_name}:{name}: {safe_line}')
 
         stdout_thread = threading.Thread(
             target=drain_stream,
@@ -1084,7 +1099,7 @@ def _run_with_timeout_async(args: List[str],
         end_time = time.time()
 
         return_code = process.returncode
-        end_msg = (f'Completed script:{name}: "{args}", '
+        end_msg = (f'Completed script:{name}: "{safe_args}", '
                    f'Return code: {return_code}, '
                    f'time: {end_time - start_time:.3f} secs.\n')
         logging.info(end_msg)
@@ -1095,10 +1110,11 @@ def _run_with_timeout_async(args: List[str],
             stderr=b''.join(stderr),
         )
     except Exception as e:
-        message = traceback.format_exc()
+        message = redaction_util.redact_text(traceback.format_exc())
+        safe_err = redaction_util.redact_text(str(e))
         logging.exception(
-            f'An unexpected exception was thrown: {e} when running {name}:'
-            f'{args}: {message}')
+            f'An unexpected exception was thrown: {safe_err} when running'
+            f' {name}:{safe_args}: {message}')
         return subprocess.CompletedProcess(
             args=args,
             returncode=1,
@@ -1126,9 +1142,10 @@ def _run_with_timeout(args: List[str],
   Raises:
       Same exceptions as subprocess.run.
   """
+    safe_args = _redact_args(args)
     try:
         logging.info(
-            f'Running command: {args} with timeout {timeout} in dir:{cwd}')
+            f'Running command: {safe_args} with timeout {timeout} in dir:{cwd}')
         process = subprocess.run(args,
                                  capture_output=True,
                                  text=True,
@@ -1137,14 +1154,15 @@ def _run_with_timeout(args: List[str],
                                  env=env,
                                  check=False)
         logging.info(
-            f'Completed command: {args}, retcode: {process.returncode}')
+            f'Completed command: {safe_args}, retcode: {process.returncode}')
 
         return process
     except Exception as e:
-        message = traceback.format_exc()
+        message = redaction_util.redact_text(traceback.format_exc())
+        safe_err = redaction_util.redact_text(str(e))
         logging.exception(
-            f'An unexpected exception was thrown: {e} when running {args}:'
-            f' {message}')
+            f'An unexpected exception was thrown: {safe_err} when running'
+            f' {safe_args}: {message}')
         raise e
 
 
@@ -1325,7 +1343,7 @@ def _construct_process_message(message: str,
       process: subprocess.CompletedProcess object whose arguments, return code,
         stdout, and stderr are to be added to the message.
   """
-    command = process.args
+    command = _redact_args(process.args)
     if isinstance(command, list):
         command = utils.list_to_str(command, ' ')
     message = (f'{message}\n'
@@ -1367,9 +1385,13 @@ def _log_process(process: subprocess.CompletedProcess,
         metrics["import_name"] = import_name
     metrics["status"] = status.name
 
+    safe_args = _redact_args(process.args)
+    safe_cmd = (' '.join(safe_args) if isinstance(safe_args,
+                                                  (list,
+                                                   tuple)) else str(safe_args))
     log_metric(
         AUTO_IMPORT_JOB_STAGE, "INFO" if process.returncode == 0 else "ERROR",
-        f"Import: {import_name}, process: {' '.join(process.args)}, {process_message}",
+        f"Import: {import_name}, process: {safe_cmd}, {process_message}",
         metrics)
 
 

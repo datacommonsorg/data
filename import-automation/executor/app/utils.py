@@ -18,12 +18,21 @@ Utility functions.
 import datetime
 import os
 import re
+import sys
 import time
 from typing import List
+
+_REPO_DIR = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))))
+if _REPO_DIR not in sys.path:
+    sys.path.append(_REPO_DIR)
 
 from croniter import croniter
 import pytz
 import requests
+
+from util import redaction_util
 
 _PACIFIC_TIME = 'America/Los_Angeles'
 
@@ -147,5 +156,7 @@ def download_file(url: str, dest_dir: str, timeout: float = None) -> str:
             for data in response.iter_content(chunk_size=4096):
                 out.write(data)
                 if timeout is not None and time.time() - start > timeout:
-                    raise requests.Timeout(f'Downloading {url} timed out')
+                    raise requests.Timeout(
+                        f'Downloading {redaction_util.redact_url(url)}'
+                        ' timed out')
         return path
