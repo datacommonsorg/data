@@ -1,0 +1,15 @@
+Node: dcid:dc/base/Indonesia_Census_Health
+typeOf: dcid:Provenance
+source: dcid:dc/s/TheCentralBureauOfStatisticsIndonesia
+isPartOf: dcid:dc/d/TheCentralBureauOfStatisticsIndonesia_IndonesiaCensus
+url: "https://webapi.bps.go.id/developer/"
+sourceDataUrl: "https://webapi.bps.go.id/developer/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/indonesia_census/health/Indonesia_Census_Health"
+description: "Health Statistics for Indonesia (Mortality, Disease, Risk Factors, and Health Service Utilization)."
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/blob/master/statvar_imports/indonesia_census/health/README.md"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"
+sourceReleaseFrequency: "P1Y"

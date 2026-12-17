@@ -12,7 +12,10 @@
             ],
             "import_inputs": [
                 {
-                    "node_mcf": "covid_mobility_output.mcf"
+                    "node_mcf": [
+                        "covid_mobility_output.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

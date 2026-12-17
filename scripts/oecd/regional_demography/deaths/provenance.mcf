@@ -1,0 +1,19 @@
+Node: dcid:dc/base/OECDRegionalDemography_Deaths
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_OecdRegionalDemographyStatisticsDeaths
+url: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEATH_5Y&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&to[TIME_PERIOD]=false&pd=%2C"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_DEATH_5Y,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEATH_5Y&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/oecd/sharded/20241015/"
+description: "Regional demographic statistics of deaths by age and sex measured by OECD (Organisation for Economic Co-operation and Development) for Territorial Level 3 (TL3) small regions."
+citation: "OECD (2026), 'Regional demography: Deaths by age and sex', OECD Regional Statistics (database), https://data-explorer.oecd.org/"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/oecd/regional_demography/deaths"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 2 * * 4"
+sourceReleaseFrequency: "P1Y"

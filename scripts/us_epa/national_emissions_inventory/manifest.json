@@ -19,7 +19,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/output_files/national_emissions.tmcf",
-                    "cleaned_csv": "gcs_output/output_files/national_emissions.csv"
+                    "cleaned_csv": "gcs_output/output_files/national_emissions.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 9 * * 2",

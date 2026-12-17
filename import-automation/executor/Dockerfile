@@ -23,6 +23,7 @@ ARG build_type=cloud
 FROM python:3.12-slim-trixie AS base
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
       jq \
       gnupg \
@@ -33,6 +34,7 @@ RUN apt-get update && \
       chromium \
       chromium-driver \
       7zip \
+      mdbtools \
       libeccodes-dev \
       libeccodes-tools && \
     curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
@@ -59,7 +61,9 @@ COPY requirements.txt .
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential && \
+    uv pip install --system --no-cache --upgrade "pip>=26.2" && \
     uv pip install --system --no-cache -r requirements.txt && \
+    rm -rf /usr/local/lib/python3.12/ensurepip && \
     apt-get purge -y --auto-remove build-essential && \
     rm -rf /var/lib/apt/lists/*
 

@@ -1,0 +1,230 @@
+#key,prop,value,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6,p7,v7
+location.id:AFR,#IgnoreRow,True
+location.name,observationAbout,{Data},LocationName,{Data}
+indicator.name,IndicatorName,{Data}
+subgroup.name,SubgroupName,{Data}
+subgroup.name:Metropolitan districts,#IgnoreRow,True
+subgroup.name:ISRDP districts,#IgnoreRow,True
+indicator.name:Life expectancy at birth,measuredProperty,lifeExpectancy,statType,measuredValue,populationType,Person,unit,Year
+indicator.name:Total fertility rate (TFR),measuredProperty,fertilityRate,populationType,Person,statType,measuredValue,gender,Female
+indicator.name:Crude birth rate,populationType,BirthEvent,measurementDenominator,+populationType=Person,measuredProperty,count,#Multiply,0.001
+indicator.name:Population size,populationType,Person,measuredProperty,count
+indicator.name:Annual population growth rate,statType,growthRate,populationType,Person,measuredProperty,count,unit,Percent
+indicator.name:Annual number of births,populationType,BirthEvent,measuredProperty,count
+indicator.name:Crude death rate,populationType,MortalityEvent,measurementDenominator,dcid:Count_Person,measuredProperty,count,#Multiply,0.001
+indicator.name:Unemployment rate (official definition),measuredProperty,unemploymentRate,populationType,Person,statType,measuredValue,scalingFactor,100
+indicator.name:Youth unemployment rate,measuredProperty,unemploymentRate,populationType,Person,statType,measuredValue,scalingFactor,100
+indicator.name:Employment-to-population ratio,employmentStatus,Employed,populationType,Person,measuredProperty,count,measurementDenominator,dcid:Count_Person,scalingFactor,100,unit,Percent
+indicator.name:Learners in pre-grade R,enrollmentLevel,SouthAfrica_PreGradeR,populationType,Student,measuredProperty,count
+indicator.name:Learners in grade R,enrollmentLevel,SouthAfrica_GradeR,populationType,Student,measuredProperty,count
+indicator.name:Learners in primary school,enrollmentLevel,PrimaryEducation,populationType,Student,measuredProperty,count
+indicator.name:Learners in secondary school,enrollmentLevel,SecondaryEducation,populationType,Student,measuredProperty,count
+indicator.name:Learner-to-educator ratio,populationType,Student,measuredProperty,count,measurementDenominator,dcid:Count_Teacher,statType,measuredValue
+indicator.name:Child mortality rate (1-4 years),age,[1 4 Years],measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000,measuredProperty,count,populationType,MortalityEvent
+indicator.name:Maternal mortality ratio (MMR),populationType,MaternalMortalityEvent,measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,100000,measuredProperty,count
+indicator.name:Neonatal mortality rate (< 1 month),measuredProperty,count,populationType,MortalityEvent,ageGroupClassification,Newborn,measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000
+indicator.name:Postneonatal mortality rate (1-11 months),age,Month1To11,measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000,measuredProperty,count,populationType,MortalityEvent
+indicator.name:AIDS deaths,causeOfDeath,AIDS,populationType,MortalityEvent,measuredProperty,count
+indicator.name:Under-five mortality rate (U5MR),age,[- 5 Years],measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000,measuredProperty,count,populationType,MortalityEvent
+indicator.name:Infant mortality rate (IMR),ageGroupClassification,Infant,measurementDenominator,dcid:Count_BirthEvent_LiveBirth,scalingFactor,1000,measuredProperty,count,populationType,MortalityEvent
+indicator.name:Incidences of malaria,medicalCondition,Malaria,measuredProperty,count,populationType,MedicalConditionIncident,#Filter_denom,"measurementDenominator='dcid:Count_Person' if observationDate not in ('1999', '2000', '2003') else None",#Filter_scale,"scalingFactor='100000' if observationDate not in ('1999', '2000', '2003') else None"
+indicator.name:Death rate associated with malaria,measuredProperty,count,populationType,MortalityEvent,causeOfDeath,Malaria,measurementDenominator,-causeOfDeath,scalingFactor,100,unit,Percent
+indicator.name:Incidences of tuberculosis,medicalCondition,Tuberculosis,measuredProperty,count,populationType,MedicalConditionIncident,measurementDenominator,dcid:Count_Person,scalingFactor,100000
+indicator.name:Death rate associated with tuberculosis,measuredProperty,count,populationType,MortalityEvent,causeOfDeath,Tuberculosis,measurementDenominator,dcid:Count_Person,scalingFactor,100000
+indicator.name:Annual number of under-five deaths,age,[- 5 Years],measuredProperty,count,populationType,MortalityEvent
+indicator.name:Stillbirth rate,measuredProperty,count,populationType,BirthEvent,statType,measuredValue,scalingFactor,1000,measurementDenominator,dcid:Count_BirthEvent,medicalStatus,StillBirth
+indicator.name:Proportion of 1-year old children immunised against tuberculosis (BCG),age,[1 Years],measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,BCG,measurementDenominator,"-vaccineStatus, -vaccineType",scalingFactor,100,unit,Percent
+indicator.name:Proportion of 1-year old children immunised against DPT3,age,[1 Years],measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,DPT3,measurementDenominator,"-vaccineStatus, -vaccineType",scalingFactor,100,unit,Percent
+indicator.name:Proportion of 1 year-old children immunised against measles,age,[1 Years],measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,Measles,measurementDenominator,"-vaccineStatus, -vaccineType",scalingFactor,100,unit,Percent
+indicator.name:Proportion of 1-year old children immunised against polio,age,[1 Years],measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,Polio,measurementDenominator,"-vaccineStatus, -vaccineType",scalingFactor,100,unit,Percent
+indicator.name:Proportion of 1-year old children immunised against Haemophilus influenzae type b,age,[1 Years],measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,HaemophilusInfluenzaeTypeB,measurementDenominator,"-vaccineStatus, -vaccineType",scalingFactor,100,unit,Percent
+subgroup.name:Male,gender,Male
+subgroup.name:Female,gender,Female
+subgroup.name:Female Total,gender,Female
+subgroup.name:Male Total,gender,Male
+subgroup.name:<18 yr Total,age,YearsUpto18
+subgroup.name:Male <18 yr,gender,Male,age,YearsUpto18
+subgroup.name:Female <18 yr,gender,Female,age,YearsUpto18
+subgroup.name:<5 yr Total,age,YearsUpto5
+subgroup.name:Female <5 yr,gender,Female,age,YearsUpto5
+subgroup.name:Male <5 yr,gender,Male,age,YearsUpto5
+subgroup.name:15-65 yr Total,age,[15 65 Years]
+subgroup.name:Female 15-65 yr,gender,Female,age,[15 65 Years]
+subgroup.name:Male 15-65 yr,gender,Male,age,[15 65 Years]
+subgroup.name:15-24 yr Total,age,[15 24 Years]
+province.name,observationAbout,{Data},populationType,Person,measuredProperty,count,LocationName,NONE,IndicatorName,NONE,SubgroupName,NONE
+population-group.name:GRAND TOTAL,#IgnoreRow,True
+population-group.name:Black African,race,BlackAfrican
+population-group.name:Coloured,race,SouthAfrica_Coloured
+population-group.name:Indian/Asian,race,Indian__Asian
+population-group.name:White,race,White
+population-group.name,observationAbout,country/ZAF,populationType,Person,measuredProperty,count,LocationName,NONE,IndicatorName,NONE,SubgroupName,NONE
+sex.name:Male,gender,Male
+sex.name:Female,gender,Female
+age.name:0-4,age,[0 4 Years]
+age.name:5-9,age,[5 9 Years]
+age.name:10-14,age,[10 14 Years]
+age.name:15-19,age,[15 19 Years]
+age.name:20-24,age,[20 24 Years]
+age.name:25-29,age,[25 29 Years]
+age.name:30-34,age,[30 34 Years]
+age.name:35-39,age,[35 39 Years]
+age.name:40-44,age,[40 44 Years]
+age.name:45-49,age,[45 49 Years]
+age.name:50-54,age,[50 54 Years]
+age.name:55-59,age,[55 59 Years]
+age.name:60-64,age,[60 64 Years]
+age.name:65-69,age,[65 69 Years]
+age.name:70-74,age,[70 74 Years]
+age.name:75-79,age,[75 79 Years]
+age.name:80+,age,[80 - Years]
+startDate,StartDate,{Data}
+values.0,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+0)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.1,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+1)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.2,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+2)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.3,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+3)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.4,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+4)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.5,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+5)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.6,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+6)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.7,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+7)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.8,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+8)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.9,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+9)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.10,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+10)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.11,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+11)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.12,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+12)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.13,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+13)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.14,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+14)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.15,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+15)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.16,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+16)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.17,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+17)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.18,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+18)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.19,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+19)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.20,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+20)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.21,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+21)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.22,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+22)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.23,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+23)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.24,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+24)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.25,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+25)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.26,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+26)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.27,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+27)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.28,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+28)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.29,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+29)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.30,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+30)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.31,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+31)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.32,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+32)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.33,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+33)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.34,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+34)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.35,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+35)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.36,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+36)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.37,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+37)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.38,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+38)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.39,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+39)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.40,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+40)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.41,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+41)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.42,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+42)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.43,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+43)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.44,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+44)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.45,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+45)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.46,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+46)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.47,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+47)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.48,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+48)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.49,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+49)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.50,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+50)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.51,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+51)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.52,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+52)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.53,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+53)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.54,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+54)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.55,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+55)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.56,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+56)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.57,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+57)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.58,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+58)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.59,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+59)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.60,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+60)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.61,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+61)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.62,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+62)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.63,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+63)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.64,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+64)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.65,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+65)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.66,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+66)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.67,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+67)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.68,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+68)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.69,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+69)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.70,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+70)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.71,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+71)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.72,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+72)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.73,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+73)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.74,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+74)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.75,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+75)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.76,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+76)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.77,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+77)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.78,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+78)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+values.79,value,{Number},#Eval,"observationDate=str(int(format_date(StartDate, ""%Y""))+79)",#Filter,"Allow=not (LocationName == ""South Africa"" and IndicatorName == ""Population size"" and SubgroupName == ""Total"" and int(observationDate) >= 2002)"
+ID_VARIABLE,VarId,{Data},observationPeriod,P3M
+ID_VARIABLE:KN.S1,#IgnoreRow,True
+ID_VARIABLE:KN.S2,measuredProperty,count,age,[15 64 Years],populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S3,#IgnoreRow,True
+ID_VARIABLE:KN.S4,measuredProperty,count,age,[15 64 Years],populationType,Person,#Multiply,1000,race,BlackAfrican
+ID_VARIABLE:KN.S5,measuredProperty,count,age,[15 64 Years],populationType,Person,#Multiply,1000,race,SouthAfrica_Coloured
+ID_VARIABLE:KN.S6,measuredProperty,count,age,[15 64 Years],populationType,Person,#Multiply,1000,race,Indian__Asian
+ID_VARIABLE:KN.S7,measuredProperty,count,age,[15 64 Years],populationType,Person,#Multiply,1000,race,White
+ID_VARIABLE:KN.S8,#IgnoreRow,True
+ID_VARIABLE:KN.S9,#IgnoreRow,True
+ID_VARIABLE:KN.S10,employmentStatus,BLS_InLaborForce,measuredProperty,count,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S11,measuredProperty,count,employment,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S12,#IgnoreRow,True
+ID_VARIABLE:KN.S13,#IgnoreRow,True
+ID_VARIABLE:KN.S14,#IgnoreRow,True
+ID_VARIABLE:KN.S15,#IgnoreRow,True
+ID_VARIABLE:KN.S16,measuredProperty,count,employment,Unemployed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S17,#IgnoreRow,True
+ID_VARIABLE:KN.S18,#IgnoreRow,True
+ID_VARIABLE:KN.S19,#IgnoreRow,True
+ID_VARIABLE:KN.S20,#IgnoreRow,True
+ID_VARIABLE:KN.S21,measuredProperty,unemploymentRate,populationType,Person
+ID_VARIABLE:KN.S22,#IgnoreRow,True
+ID_VARIABLE:KN.S23,#IgnoreRow,True
+ID_VARIABLE:KN.S24,#IgnoreRow,True
+ID_VARIABLE:KN.S25,economicSector,Agriculture,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S26,economicSector,MiningQuarrying,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S27,economicSector,ManufacturingSector,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S28,economicSector,UtilitySector,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S29,economicSector,ConstructionSector,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S30,economicSector,TradeSector,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S31,economicSector,TransportStorageSector,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S32,economicSector,FinancialActivities,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S33,economicSector,CommunityAndSocialService,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_VARIABLE:KN.S34,#IgnoreRow,True
+ID_VARIABLE:KN.S35,economicSector,SouthAfrica_OtherSector,measuredProperty,count,employmentStatus,Employed,populationType,Person,#Multiply,1000
+ID_SEX:KN.S1,gender,Male
+ID_SEX:KN.S2,gender,Female
+ID_SEX:KN.S3,#Eval,employment='BLS_Employed' if VarId == 'KN.S11' else ('BLS_Unemployed' if VarId == 'KN.S16' else None)
+ID_LOCATION:KN.L1,observationAbout,country/ZAF
+ID_LOCATION:KN.L2,observationAbout,wikidataId/Q130840
+ID_LOCATION:KN.L3,observationAbout,wikidataId/Q160284
+ID_LOCATION:KN.L4,observationAbout,wikidataId/Q133083
+ID_LOCATION:KN.L5,observationAbout,wikidataId/Q81725
+ID_LOCATION:KN.L6,observationAbout,wikidataId/Q134907
+ID_LOCATION:KN.L7,observationAbout,wikidataId/Q132410
+ID_LOCATION:KN.L8,observationAbout,wikidataId/Q132418
+ID_LOCATION:KN.L9,observationAbout,wikidataId/Q165956
+ID_LOCATION:KN.L10,observationAbout,wikidataId/Q127167
+ID_LOCATION:KN.L11,#IgnoreRow,True
+ID_LOCATION:KN.L12,observationAbout,wikidataId/Q1185115
+ID_LOCATION:KN.L13,#IgnoreRow,True
+ID_LOCATION:KN.L14,#IgnoreRow,True
+ID_LOCATION:KN.L15,observationAbout,wikidataId/Q1856565
+ID_LOCATION:KN.L16,#IgnoreRow,True
+ID_LOCATION:KN.L17,observationAbout,wikidataId/Q37701
+ID_LOCATION:KN.L18,#IgnoreRow,True
+ID_LOCATION:KN.L19,observationAbout,wikidataId/Q311544
+ID_LOCATION:KN.L20,#IgnoreRow,True
+ID_LOCATION:KN.L21,observationAbout,wikidataId/Q326891
+ID_LOCATION:KN.L22,observationAbout,wikidataId/Q2346838
+ID_LOCATION:KN.L23,observationAbout,wikidataId/Q1094207
+ID_REGION,observationAbout,country/ZAF,RegionId,{Data},#Filter_region,"Allow=RegionId == 'KN.A35'"
+ID_INDICATOR:KN.A1,populationType,Person,measuredProperty,count,placeOfResidenceClassification,Urban,#Multiply,1000
+ID_INDICATOR:KN.A2,#IgnoreRow,True
+ID_INDICATOR:KN.A3,placeOfResidenceClassification,SlumArea,populationType,Person,measuredProperty,count,#Multiply,1000
+ID_INDICATOR:KN.A4,populationType,Person,measuredProperty,count,placeOfResidenceClassification,Urban,measurementDenominator,Count_Person,unit,Percent
+TIME_PERIOD,#Eval,"observationDate=f'{Data[:4]}-{int(Data[6:])*3:02d}' if re.match('^[0-9][0-9][0-9][0-9]-Q[1-4]$', Data) else (Data if re.match('^[0-9][0-9][0-9][0-9]$', Data) else None)"
+OBS_VALUE,value,{Number}

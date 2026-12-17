@@ -1,0 +1,293 @@
+Node: dcid:Count_Person_15To19Year_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, in Labor Force, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+employmentStatus: dcid:InLaborForce
+gender: dcid:Male
+
+Node: dcid:Count_Person_15To19Years_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Count of people 15 to 19 years old in the labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_15To19Years_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of females 15 to 19 years old in the labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+employmentStatus: dcid:InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_15To19Years_Unemployed_AsAFractionOf_Count_Person_15To19Years_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 15 to 19 years in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To19Years_InLaborForce
+age: [15 19 Years]
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_15To19Years_Unemployed_Female_AsAFractionOf_Count_Person_15To19Years_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 15 to 19 years in labor force, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To19Years_InLaborForce_Female
+age: [15 19 Years]
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_15To19Years_Unemployed_Male_AsAFractionOf_Count_Person_15To19Year_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 15 to 19 years in labor force, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To19Year_InLaborForce_Male
+age: [15 19 Years]
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:Count_Person_15To64Years_InLaborForce
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 64 Years]
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_15To64Years_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 64 Years]
+employmentStatus: dcid:InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_15To64Years_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 64 Years]
+employmentStatus: dcid:InLaborForce
+gender: dcid:Male
+
+Node: dcid:Count_Person_15To64Years_Unemployed_AsAFractionOf_Count_Person_15To64Years_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 15 to 64 years in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To64Years_InLaborForce
+age: [15 64 Years]
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_15To64Years_Unemployed_Female_AsAFractionOf_Count_Person_15To64Years_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 15 to 64 years in labor force, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To64Years_InLaborForce_Female
+age: [15 64 Years]
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_15To64Years_Unemployed_Male_AsAFractionOf_Count_Person_15To64Years_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 15 to 64 years in labor force, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To64Years_InLaborForce_Male
+age: [15 64 Years]
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To29Years_Unemployed_AsAFractionOf_Count_Person_Years25To29_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 25 to 29 years in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years25To29_InLaborForce
+age: [25 29 Years]
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_25To29Years_Unemployed_Female_AsAFractionOf_Count_Person_Years25To29_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 25 to 29 years in labor force, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years25To29_InLaborForce_Female
+age: [25 29 Years]
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To29Years_Unemployed_Male_AsAFractionOf_Count_Person_Years25To29_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons aged 25 to 29 years in labor force, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years25To29_InLaborForce_Male
+age: [25 29 Years]
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:GeneralOrAzhariSecondaryEducation
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:GeneralOrAzhariSecondaryEducation
+employmentStatus: dcid:InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:GeneralOrAzhariSecondaryEducation
+employmentStatus: dcid:InLaborForce
+gender: dcid:Male
+
+Node: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_Unemployed_AsAFractionOf_Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons with general or Azhari secondary education in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce
+educationalAttainment: dcid:GeneralOrAzhariSecondaryEducation
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_Unemployed_Female_AsAFractionOf_Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons with general or Azhari secondary education in labor force, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce_Female
+educationalAttainment: dcid:GeneralOrAzhariSecondaryEducation
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_Unemployed_Male_AsAFractionOf_Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among persons with general or Azhari secondary education in labor force, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentGeneralOrAzhariSecondaryEducation_InLaborForce_Male
+educationalAttainment: dcid:GeneralOrAzhariSecondaryEducation
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:Count_Person_InLaborForce_Female_Illiterate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:InLaborForce
+gender: dcid:Female
+literacyStatus: dcid:Illiterate
+
+Node: dcid:Count_Person_InLaborForce_Illiterate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:InLaborForce
+literacyStatus: dcid:Illiterate
+
+Node: dcid:Count_Person_InLaborForce_Male_Illiterate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:InLaborForce
+gender: dcid:Male
+literacyStatus: dcid:Illiterate
+
+Node: dcid:Count_Person_Unemployed_Female_Illiterate_AsAFractionOf_Count_Person_InLaborForce_Female_Illiterate
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among illiterate persons in labor force, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce_Female_Illiterate
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+literacyStatus: dcid:Illiterate
+
+Node: dcid:Count_Person_Unemployed_Illiterate_AsAFractionOf_Count_Person_InLaborForce_Illiterate
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among illiterate persons in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce_Illiterate
+employmentStatus: dcid:Unemployed
+literacyStatus: dcid:Illiterate
+
+Node: dcid:Count_Person_Unemployed_Male_Illiterate_AsAFractionOf_Count_Person_InLaborForce_Male_Illiterate
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate among illiterate persons in labor force, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce_Male_Illiterate
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+literacyStatus: dcid:Illiterate
+
+Node: dcid:Count_Person_Years25To29_InLaborForce
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_Years25To29_InLaborForce_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+employmentStatus: dcid:InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_Years25To29_InLaborForce_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+employmentStatus: dcid:InLaborForce
+gender: dcid:Male
+
