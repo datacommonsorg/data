@@ -530,11 +530,7 @@ def init_config_from_flags(filename: str = None) -> ConfigMap:
             update_config(file_config, config_dict)
     else:
         logging.error(f'Unknown config {filename}, ignored')
-    redaction.register_secrets(
-        config_dict.get('dc_api_key', ''),
-        config_dict.get('maps_api_key', ''),
-        config_dict.get('google_api_key', ''),
-    )
+    redaction.register_secrets_from_mapping(config_dict)
     _set_verbosity(config_dict)
     config = ConfigMap(config_dict=config_dict)
     return config
@@ -624,7 +620,7 @@ def get_value_type(value: str, default_value):
     if value_type is dict or value_type is OrderedDict:
         if isinstance(value, str):
             logging.info(
-                f'Converting {redaction.redact_text(str(value))} to dict')
+                f'Converting {redaction.redact_config_string(value)} to dict')
             value = value.strip()
             if value and value[0] == '{':
                 value = _parse_dict(value)
@@ -644,5 +640,6 @@ def _parse_dict(dict_str: str) -> dict:
     try:
         return ast.literal_eval(dict_str)
     except (NameError, ValueError):
-        logging.error(f'Unable to parse dict {redaction.redact_text(dict_str)}')
+        logging.error(
+            f'Unable to parse dict {redaction.redact_config_string(dict_str)}')
     return {}

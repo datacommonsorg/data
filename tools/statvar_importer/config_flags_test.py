@@ -170,13 +170,12 @@ class SecretRedactionTest(unittest.TestCase):
     def setUp(self):
         super().setUp()
         redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
 
-    def tearDown(self):
-        redaction.clear_registered_secrets()
-        super().tearDown()
-
-    def test_parse_dict_error_log_redacts_secrets(self):
-        bad_dict = "{'url': fn('https://api.example.com/v1?key=test-url-secret')}"
+    def test_parse_dict_error_log_redacts_dict_and_url_secrets(self):
+        bad_dict = (
+            "{'dc_api_key': 'test-dc-secret', "
+            "'url': fn('https://api.example.com/v1?key=test-url-secret')}")
 
         with self.assertLogs('absl', level='ERROR') as logs:
             parsed = config_flags._parse_dict(bad_dict)
@@ -185,36 +184,67 @@ class SecretRedactionTest(unittest.TestCase):
         self.assertEqual(len(logs.output), 1)
         self.assertIn('Unable to parse dict', logs.output[0])
         self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertNotIn('test-dc-secret', logs.output[0])
         self.assertNotIn('test-url-secret', logs.output[0])
 
-    def test_get_value_type_dict_conversion_log_redacts_secrets(self):
-        raw_value = 'endpoint=https://api.example.com/v1?key=test-url-secret'
+    def test_get_value_type_dict_string_log_redacts_secrets(self):
+        raw_value = "{'dc_api_key': 'test-dc-secret', 'output_dir': 'out'}"
 
         with self.assertLogs('absl', level='INFO') as logs:
             converted = config_flags.get_value_type(raw_value, {})
 
         self.assertEqual(
             converted,
-            {'endpoint': 'https://api.example.com/v1?key=test-url-secret'},
+            {
+                'dc_api_key': 'test-dc-secret',
+                'output_dir': 'out',
+            },
         )
         self.assertEqual(len(logs.output), 1)
         self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertIn('output_dir', logs.output[0])
+        self.assertNotIn('test-dc-secret', logs.output[0])
+
+    def test_get_value_type_kv_string_log_redacts_secrets(self):
+        raw_value = ('dc_api_key=test-kv-secret,'
+                     'endpoint=https://api.example.com/v1?key=test-url-secret')
+
+        with self.assertLogs('absl', level='INFO') as logs:
+            converted = config_flags.get_value_type(raw_value, {})
+
+        self.assertEqual(
+            converted,
+            {
+                'dc_api_key': 'test-kv-secret',
+                'endpoint': 'https://api.example.com/v1?key=test-url-secret',
+            },
+        )
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertNotIn('test-kv-secret', logs.output[0])
         self.assertNotIn('test-url-secret', logs.output[0])
 
-    def test_init_config_from_flags_registers_api_keys(self):
+    def test_init_config_from_flags_registers_all_sensitive_keys(self):
         config = config_flags.init_config_from_flags({
             'dc_api_key': 'test-dc-secret-1234',
             'maps_api_key': 'test-maps-secret-5678',
             'google_api_key': 'test-google-secret-9012',
+            'custom_search_key': 'test-search-secret-3456',
+            'output_dir': 'non-secret-output-dir',
         })
 
         self.assertEqual(config.get('dc_api_key'), 'test-dc-secret-1234')
+        self.assertEqual(config.get('custom_search_key'),
+                         'test-search-secret-3456')
         scrubbed = redaction.redact_text('dc=test-dc-secret-1234 '
                                          'maps=test-maps-secret-5678 '
-                                         'google=test-google-secret-9012')
+                                         'google=test-google-secret-9012 '
+                                         'search=test-search-secret-3456 '
+                                         'dir=non-secret-output-dir')
         self.assertEqual(
             scrubbed,
-            'dc=[REDACTED] maps=[REDACTED] google=[REDACTED]',
+            'dc=[REDACTED] maps=[REDACTED] google=[REDACTED] '
+            'search=[REDACTED] dir=non-secret-output-dir',
         )
 
 

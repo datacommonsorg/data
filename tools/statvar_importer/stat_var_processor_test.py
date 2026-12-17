@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for stat_var_processor.py."""
 
+import logging as std_logging
 import os
 import sys
 import tempfile
@@ -32,6 +33,7 @@ sys.path.append(
 
 from counters import Counters
 from mcf_diff import diff_mcf_files
+import stat_var_processor
 from stat_var_processor import StatVarDataProcessor
 from stat_var_processor import StatVarsMap
 from stat_var_processor import process
@@ -310,6 +312,97 @@ class TestStatVarProcessor(unittest.TestCase):
         self.assertNotIn('test-maps-key-5678', all_logs)
         self.assertNotIn('test-google-key-9012', all_logs)
         self.assertNotIn('test-search-key-3456', all_logs)
+
+    def _reset_and_restore_logging_filters(self):
+        root_logger = std_logging.getLogger()
+        absl_logger = std_logging.getLogger('absl')
+        absl_handler = logging.get_absl_handler()
+        last_resort = std_logging.lastResort
+
+        orig_root_filters = list(root_logger.filters)
+        orig_absl_filters = list(absl_logger.filters)
+        orig_absl_handler_filters = (list(absl_handler.filters)
+                                     if absl_handler is not None else None)
+        orig_last_resort_filters = (list(last_resort.filters)
+                                    if last_resort is not None else None)
+
+        def _restore():
+            root_logger.filters[:] = orig_root_filters
+            absl_logger.filters[:] = orig_absl_filters
+            if absl_handler is not None and orig_absl_handler_filters is not None:
+                absl_handler.filters[:] = orig_absl_handler_filters
+            if last_resort is not None and orig_last_resort_filters is not None:
+                last_resort.filters[:] = orig_last_resort_filters
+
+        self.addCleanup(_restore)
+        self.addCleanup(redaction.clear_registered_secrets)
+        redaction.clear_registered_secrets()
+        root_logger.filters.clear()
+        absl_logger.filters.clear()
+        return root_logger
+
+    def test_main_installs_redacting_filter_without_cloud_logging(self):
+        root_logger = self._reset_and_restore_logging_filters()
+        orig_root_handlers = list(root_logger.handlers)
+        fake_flags = mock.MagicMock(
+            enable_cloud_logging=False,
+            http_port=0,
+            input_data=[],
+            output_path='',
+            config_file='',
+            pv_map=[],
+            parallelism=0,
+        )
+
+        with mock.patch.object(
+                stat_var_processor,
+                '_FLAGS',
+                fake_flags,
+        ), mock.patch.object(
+                stat_var_processor.log_util,
+                'running_on_cloud',
+                return_value=False,
+        ), mock.patch.object(
+                stat_var_processor.process_http_server,
+                'run_http_server',
+        ), mock.patch.object(stat_var_processor, 'process'):
+            stat_var_processor.main(['stat_var_processor.py'])
+
+        self.assertEqual(list(root_logger.handlers), orig_root_handlers)
+        with self.assertLogs('absl', level='INFO') as logs:
+            logging.info(
+                'Fetching https://api.example.com/v1?key=test-main-key')
+
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertNotIn('test-main-key', logs.output[0])
+
+    def test_process_installs_redacting_filter_for_programmatic_calls(self):
+        self._reset_and_restore_logging_filters()
+
+        with mock.patch.object(
+                stat_var_processor,
+                'prepare_input_data',
+                return_value=[],
+        ), mock.patch.object(
+                stat_var_processor.file_util,
+                'file_get_matching',
+                return_value=[],
+        ), mock.patch.object(stat_var_processor, 'StatVarDataProcessor'):
+            process(
+                data_processor_class=None,
+                input_data=[],
+                output_path='',
+                config={'dc_api_key': 'test-proc-secret-1234'},
+                pv_map_files=[],
+            )
+
+        with self.assertLogs('absl', level='INFO') as logs:
+            logging.info('Leaked value: test-proc-secret-1234')
+
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertNotIn('test-proc-secret-1234', logs.output[0])
 
 
 if __name__ == '__main__':

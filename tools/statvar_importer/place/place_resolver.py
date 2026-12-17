@@ -864,10 +864,13 @@ class PlaceResolver:
                                                       set()))
             filter_value_set['containedInPlace'] = places_within
 
-        logging.log_every_n(
-            logging.DEBUG,
-            f'Filtering {places} with filter_pvs: {filter_value_set} with config'
-            f' {self._config.get_redacted_configs()}', self._log_every_n)
+        if logging.level_debug():
+            logging.log_every_n(
+                logging.DEBUG,
+                f'Filtering {places} with filter_pvs: {filter_value_set} with'
+                f' config {self._config.get_redacted_configs()}',
+                self._log_every_n,
+            )
         lookup_props = set(filter_value_set.keys())
         if not lookup_props:
             # No property to filter by. Return all results.

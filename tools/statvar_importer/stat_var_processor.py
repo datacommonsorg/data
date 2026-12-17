@@ -70,8 +70,7 @@ import eval_functions
 import file_util
 from filter_data_outliers import filter_data_svobs
 from json_to_csv import file_json_to_csv
-from log_util import configure_cloud_logging
-from log_util import running_on_cloud
+import log_util
 from mcf_diff import diff_mcf_node_pvs
 from mcf_diff import fingerprint_mcf_nodes
 from mcf_file_util import add_namespace
@@ -2956,6 +2955,7 @@ def process(
 
   Emit the StatVars and StataVarObs into output mcf and csv files.
   """
+    log_util.install_redacting_filter()
     config = config_flags.init_config_from_flags(config)
     config_dict = config.get_configs()
     if input_data:
@@ -3014,10 +3014,10 @@ def process(
 
 def main(_):
     # Configure cloud logging if running on Cloud
-    if running_on_cloud():
+    if log_util.running_on_cloud():
         logging.info("Running under Cloud detected.")
         if _FLAGS.enable_cloud_logging:
-            configure_cloud_logging()
+            log_util.configure_cloud_logging()
             logging.info("Google Cloud Logging configured.")
         else:
             logging.info(
@@ -3025,6 +3025,7 @@ def main(_):
             )
     else:
         logging.info("Not running under Cloud")
+    log_util.install_redacting_filter()
 
     # uncomment to run pprof
     # start_pprof_server(port=8123)
