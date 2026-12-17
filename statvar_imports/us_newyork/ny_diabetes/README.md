@@ -5,7 +5,7 @@
 This project processes and imports data on the percentage of adults with diagnosed diabetes in New York, provided by the New York State Department of Health. The dataset provides annual county-level estimates for the years 2016, 2018, and 2021.
 
 *   **Source URL**: [https://www.health.ny.gov/statistics/prevention/injury_prevention/information_for_action/](https://www.health.ny.gov/statistics/prevention/injury_prevention/information_for_action/)
-*   **Import Type**: Manual
+*   **Import Type**: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh` — manual GCS staging + scheduled Cloud Batch pipeline)
 *   **Source Data Availability**: Data is available for 2016, 2018, and 2021.
 *   **Release Frequency**: No fixed frequency.
 *   **Notes**: This dataset provides county-level estimates of the percentage of adults with diagnosed diabetes. The data originates from the Behavioral Risk Factor Surveillance System (BRFSS).
@@ -32,16 +32,19 @@ The import process involves running a processing script on manually downloaded s
 
 ---
 
-## 3. Manual Import
+## 3. Semi-Automated Import & Manual Staging Steps
 
-This import is **not** designed to be autorefreshed. The data is downloaded and processed manually. Any future updates will require repeating the manual download and processing steps.
+Refresh mode is **Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`). Cloud Batch executes `run.sh` on a schedule and reads CSV inputs exclusively from `gs://unresolved_mcf/nyu_diabetes/adult_diabetes/input_files/*.csv` with no automated external download step. New releases must be manually downloaded, extracted, and staged to GCS.
 
 ### Manual Steps
-1. From the source URL, manually download the PDF files containing the data.
-2. Extract the relevant tables/data from the PDF files (e.g., by copy-pasting the data).
-3. Place the extracted input files in the `input_files/` directory( in gcs bucket).
-4. Run the `run.sh` script to download the data from gcs bucket.
-5. The downloaded data will be available in the `input_files/` directory in local.
+1. Download the latest NY adult diabetes tables/PDFs from `https://www.health.ny.gov/statistics/prevention/injury_prevention/information_for_action/`.
+2. Extract the county-level CSV files matching the existing column schema in `input_files/`.
+3. Stage the CSV files to GCS so the scheduled Cloud Batch pipeline picks them up:
+   ```bash
+   gcloud storage cp <local_csv_files> \
+     gs://unresolved_mcf/nyu_diabetes/adult_diabetes/input_files/
+   ```
+4. The scheduled pipeline (or a manual `run.sh` invocation) downloads those CSV files from GCS into local `input_files/` and runs `stat_var_processor.py`.
 
 ---
 

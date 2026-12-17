@@ -5,7 +5,7 @@ Date: *September 2026*
 
 | Parameter | Details |
 | :--- | :--- |
-| Import Type | **Automated Import** (raw dataset downloaded directly from source website or local input file, and processed locally) |
+| Import Type | **Semi-Automated Import** (`dcid:GCPCloudRunSemiAutomaticRefresh` — hardcoded FY workbook URL with archive mirror failover and manual `--input_file` override for new releases) |
 | Link to dataset preview or raw data | [EDA Persistent Poverty Counties](https://www.eda.gov/performance/resources/persistent-poverty-counties) |
 | Direct Workbook URL | [`EDA_FY23_PPCs.xlsx`](https://www.eda.gov/sites/default/files/2023-03/EDA_FY23_PPCs.xlsx) |
 | Archive Mirror URL | [`EDA_FY23_PPCs.xlsx` (Wayback Machine)](https://web.archive.org/web/20250308204521if_/https://www.eda.gov/sites/default/files/2023-03/EDA_FY23_PPCs.xlsx) |
@@ -21,7 +21,7 @@ Date: *September 2026*
 
 ## Overview
 
-This automated dataset import fetches and processes historical and recent county-level poverty percentage rates published by the U.S. Economic Development Administration (EDA) (`https://www.eda.gov/performance/resources/persistent-poverty-counties`) for Persistent Poverty Counties (PPCs) and all benchmarked U.S. counties.
+This semi-automated dataset import fetches and processes historical and recent county-level poverty percentage rates published by the U.S. Economic Development Administration (EDA) (`https://www.eda.gov/performance/resources/persistent-poverty-counties`) for Persistent Poverty Counties (PPCs) and all benchmarked U.S. counties.
 
 The download script (`download_poverty.py`) downloads the official `EDA_FY23_PPCs.xlsx` workbook directly from EDA (with automatic fallback to the Wayback Machine archive mirror if Cloudflare bot detection blocks automated requests, or from a local file via `--input_file`) into `input_files/EDA_FY23_PPCs.xlsx`. It extracts the `Underlying_Data` sheet (3,241 rows) into `input_files/Poverty.csv`, which is then processed directly by `stat_var_processor.py` using `poverty_pvmap.csv` and `poverty_metadata.csv`.
 
@@ -34,7 +34,7 @@ The dataset benchmarks poverty rates across statutory periods:
 It covers 3,232 U.S. counties, county equivalents, and island territories (`3,143` state/DC counties + `78` Puerto Rico municipios + `11` island territory county equivalents). Island territories in the EDA dataset use 5-digit county-equivalent FIPS codes (e.g., 60010 for Eastern District, AS; 66010 for Guam; 69085 for Northern Islands, MP; 78010 for St. Croix, VI).
 
 > [!NOTE]
-> Direct automated HTTP requests to `eda.gov` from GCP VMs encounter Cloudflare bot protection (HTTP 403 Forbidden). `download_poverty.py` detects permanent HTTP 4xx errors and HTML challenge responses and falls back to an archive mirror of the official FY23 workbook. For manual/semi-automated refresh when upstream releases a new workbook, operators can download via a browser and provide it locally via `--input_file`.
+> Direct automated HTTP requests to `eda.gov` from GCP VMs encounter Cloudflare bot protection (HTTP 403 Forbidden). `download_poverty.py` hardcodes the FY23 workbook URL (`EDA_PPC_XLSX_URL`) and detects permanent HTTP 4xx errors or HTML challenge responses, falling back to an archive mirror (`EDA_PPC_MIRROR_URL`) of the FY23 workbook. When EDA publishes a new fiscal-year workbook, update `EDA_PPC_XLSX_URL` / `EDA_PPC_MIRROR_URL` in `download_poverty.py` (or download manually via browser and pass `--input_file`).
 >
 > **Legacy `Commerce_EDA` Migration Note:** This standalone `Commerce_EDA_Poverty` import (`dc/base/Commerce_EDA_Poverty`) splits the Persistent Poverty Counties table out of the legacy combined `Commerce_EDA` import (`statvar_imports/commerce_eda`, alongside `Commerce_EDA_USAspending`). In accordance with Data Commons migration practice, the legacy `Commerce_EDA` import is retained temporarily until all split imports are merged and verified in production, and will be retired in a follow-up cleanup PR.
 
@@ -75,7 +75,7 @@ Commands in this workflow depend on the working directory:
 
 ---
 
-## Pipeline Execution (Automated Import)
+## Pipeline Execution (Semi-Automated Import)
 
 ### Prerequisites
 Ensure Python dependencies are available:

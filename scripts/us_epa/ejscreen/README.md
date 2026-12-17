@@ -31,10 +31,15 @@ To run unit tests:
     `python3 -m unittest discover -v -s ../ -p "*_test.py"`
 
 ## Data Download and Documentation
-https://www.epa.gov/ejscreen/download-ejscreen-data
-- Since the file columns are inconsistent, we are manually checking the url, column names and add them in the config.
-- Hence, setting up the import under autorefresh where the donwload congif has to be updated manually to bring new data into DataCommons 
-- In the download config, attach new year with the URL and check if it exist.
-- Add the suffix and filename. Refer previous years.
-- Fill eht remaining dicts and also create config column list for new file.
-- Update the config file in `gs://unresolved_mcf/epa/ejscreen/download_config.json` path.
+
+**Refresh Mode: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`).** Because EJSCREEN release archive paths and column names vary across years, `download.py` relies on a manually maintained `download_config.json` hosted in GCS (`gs://unresolved_mcf/epa/ejscreen/download_config.json`). When EPA publishes a new EJSCREEN release:
+
+1. Check [EPA EJSCREEN Data Downloads](https://www.epa.gov/ejscreen/download-ejscreen-data) or the Zenodo EJSCREEN archive (`https://zenodo.org/records/14767363`) for the new release year URL and column headers.
+2. Update `download_config.json` for the new year:
+   - Add the new year to `YEARS`.
+   - Add an entry under `FILES_TO_PROCESS[<year>]` with `url_suffix` and `internal_zip_name` matching the new archive (following previous years).
+   - Add the column list for the new year under `CSV_COLUMNS_BY_YEAR[<year>]`.
+3. Upload the updated `download_config.json` to GCS (and keep the local copy in sync):
+   ```bash
+   gcloud storage cp download_config.json gs://unresolved_mcf/epa/ejscreen/download_config.json
+   ```

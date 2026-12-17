@@ -34,6 +34,12 @@ The data imported in this effort is from the CDC's [500 Places project](https://
 
 ### Notes and Caveats
 
+**Refresh Mode: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`).** New CDC PLACES releases use changing Socrata resource IDs on `data.cdc.gov` rather than predictable URLs, so operators must manually look up the latest export URLs, update `download_config.json`, and upload it to `gs://unresolved_mcf/cdc/cdc500places/download_config.json`:
+
+```bash
+gcloud storage cp download_config.json gs://unresolved_mcf/cdc/cdc500places/download_config.json
+```
+
 For data refresh for CDC500 import we need to manually search in the website for the latest release files across all geo levels and add the required configuration in [Json file](gs://unresolved_mcf/cdc/cdc500places/download_config.json) present in the GCP Bucket Location. The config file is present locally as well [download_config.json](https://github.com/datacommonsorg/data/blob/master/scripts/us_cdc/500_places/download_config.json) we can use this file as well to generate the output.
 
 NOTE: If any changes made in local config update same changes in config file present in GCP as well vice versa. We should always keep both config file in sync.

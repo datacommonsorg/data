@@ -11,7 +11,7 @@ dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/sta
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/nyu_diabetes/adult_diabetes/input_files"
 sourceDataUrl: "https://www.health.ny.gov/"
 sourceReleaseFrequency: "P2Y"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 7 * * 2"
 url: "https://www.health.ny.gov/statistics/prevention/injury_prevention/information_for_action/"
 description: "New York's county-level data on diagnosed diabetes in adults."

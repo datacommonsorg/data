@@ -37,7 +37,14 @@ The precipitation index datasets contain precipitation index data for a given ye
 
 ### Notes and Caveats
 
-None.
+**Refresh Mode: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`) for Air Quality imports (`CDC_PM25CensusTract`, `CDC_OzoneCensusTract`, `CDC_PM25County`, `CDC_OzoneCounty`).** These four imports read fixed Socrata resource URLs from a GCS-hosted `import_configs.json` rather than discovering new datasets automatically (unlike `CDCPM25`). When CDC publishes new air-quality releases, operators must manually update the configuration:
+
+1. Check [data.cdc.gov Environmental Health & Toxicology](https://data.cdc.gov/browse?category=Environmental+Health+%26+Toxicology&sortBy=last_modified&page=1) for new Socrata resource IDs/URLs for the PM2.5 and Ozone county/census-tract datasets.
+2. Update `import_configs.json` with the new download URLs and output filenames.
+3. Upload the updated config to GCS so the scheduled Cloud Batch runs pick up the new URLs:
+   ```bash
+   gcloud storage cp import_configs.json gs://unresolved_mcf/cdc/environmental/import_configs.json
+   ```
 
 ### License
 The data is made available for public-use by the [CDC](https://www.cdc.gov/nchs/data_access/ftp_data.htm). Users of CDC National Center for Health Statistics Data must comply with the CDC's [data use agreement](https://www.cdc.gov/nchs/data_access/restrictions.htm).

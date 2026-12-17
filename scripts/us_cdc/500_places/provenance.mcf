@@ -14,6 +14,6 @@ processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/500_places"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:NoEntityResolution
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "0 4 * * 5"
 sourceReleaseFrequency: "P1Y"
