@@ -20,18 +20,18 @@
 #   --substitutions=_DOCKER_IMAGE="us-docker.pkg.dev/datcom-ci/gcr.io/dc-import-validator" .
 
 steps:
-  # Docker Build from data repo root
+  # Docker Build from data repo root (no --cache-from so ~18s build always picks up fresh Debian security patches)
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - |
-        docker build -f import-automation/validator/Dockerfile \
-          --cache-from ${_DOCKER_IMAGE}:latest \
-          --build-arg BUILDKIT_INLINE_CACHE=1 \
-          -t ${_DOCKER_IMAGE}:${_TAG} \
-          -t ${_DOCKER_IMAGE}:latest .
+      - 'build'
+      - '-f'
+      - 'import-automation/validator/Dockerfile'
+      - '-t'
+      - '${_DOCKER_IMAGE}:${_TAG}'
+      - '-t'
+      - '${_DOCKER_IMAGE}:latest'
+      - '.'
     env: ['DOCKER_BUILDKIT=1']
 
   # Run unit tests inside built container before pushing
