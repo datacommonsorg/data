@@ -914,8 +914,12 @@ class ImportExecutor:
             for file in import_spec.get('source_files', [])
         ]
         source_files = file_util.file_get_matching(source_files)
+        repo_dir = self.local_repo_dir or self.config.local_repo_dir
         for file in source_files:
-            dest = f'{output_dir}/{version}/source_files/{os.path.relpath(file, import_dir)}'
+            if not os.path.isfile(file):
+                continue
+            rel_dest = _get_source_file_dest_relpath(file, import_dir, repo_dir)
+            dest = f'{output_dir}/{version}/source_files/{rel_dest}'
             data_size += os.path.getsize(file)
             self._upload_file_helper(
                 src=file,
@@ -1253,6 +1257,24 @@ def _run_user_script(
     if args:
         script_args.extend(args)
     return _run_with_timeout_async(script_args, timeout, cwd, env, name)
+
+
+def _get_source_file_dest_relpath(file_path: str,
+                                  import_dir: str,
+                                  repo_dir: str = '') -> str:
+    """Returns a relative destination path under source_files/ without '..' segments."""
+    abs_file = os.path.abspath(file_path)
+    for base_dir in (import_dir, repo_dir):
+        if not base_dir:
+            continue
+        abs_base = os.path.abspath(base_dir)
+        try:
+            common_path = os.path.commonpath([abs_base, abs_file])
+        except ValueError:
+            continue
+        if abs_file != abs_base and common_path == abs_base:
+            return os.path.relpath(abs_file, abs_base).replace(os.sep, '/')
+    return os.path.basename(abs_file)
 
 
 def _get_cpu_count() -> int:
