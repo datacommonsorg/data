@@ -553,6 +553,73 @@ class RedactUrlTest(unittest.TestCase):
             'http://[invalid/path?key=[REDACTED]',
         )
 
+    def test_redacts_fragments_semicolons_encoded_names_commas_and_signed_urls(
+            self):
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://app.example.com/cb#access_token=frag-secret&state=ok'),
+            'https://app.example.com/cb#access_token=[REDACTED]&state=ok',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://app.example.com/cb#key=frag-key;state=ok'),
+            'https://app.example.com/cb#key=[REDACTED];state=ok',
+        )
+        self.assertEqual(
+            redaction_util.redact_url('https://app.example.com/doc#section-2'),
+            'https://app.example.com/doc#section-2',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1?a=1;key=semi-secret;b=2'),
+            'https://api.example.com/v1?a=1;key=[REDACTED];b=2',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1?%61pi_key=enc-sec&pageToken=abc123'
+            ),
+            'https://api.example.com/v1?%61pi_key=[REDACTED]&pageToken=abc123',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://storage.example.com/obj'
+                '?X-Goog-Signature=gsig123&X-Amz-Signature=asig456'
+                '&url_signature=usig789&expires=999'),
+            'https://storage.example.com/obj'
+            '?X-Goog-Signature=[REDACTED]&X-Amz-Signature=[REDACTED]'
+            '&url_signature=[REDACTED]&expires=999',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://maps.googleapis.com/maps/api/geocode/json'
+                '?latlng=40.7,-73.9&api_key_prod=maps-secret&maps-key=mkey'),
+            'https://maps.googleapis.com/maps/api/geocode/json'
+            '?latlng=40.7,-73.9&api_key_prod=[REDACTED]&maps-key=[REDACTED]',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://alice:secret@[::ffff:192.0.2.1]:8080/v1?key=k1'),
+            'https://[REDACTED]@[::ffff:192.0.2.1]:8080/v1?key=[REDACTED]',
+        )
+
+    def test_redacts_firms_without_slash_and_special_chars_in_parsed_path(self):
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
+                'fake-firms-key'),
+            'https://firms.modaps.eosdis.nasa.gov/api/area/csv/[REDACTED]',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1/key/sec,1;2)/items'),
+            'https://api.example.com/v1/key/[REDACTED]/items',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1/key/SEC1/key/SEC2'),
+            'https://api.example.com/v1/key/[REDACTED]/key/[REDACTED]',
+        )
+
 
 class RedactCliArgsTest(unittest.TestCase):
 
@@ -668,6 +735,19 @@ class RedactCliArgsTest(unittest.TestCase):
                 '--strip_api_keys=True',
                 '--pageToken=abc123',
                 '--mapsKey=[REDACTED]',
+            ],
+        )
+
+    def test_redacts_comma_separated_urls_in_cli_flag(self):
+        args = ['--data_url=https://a.com?key=s1,https://b.com?key=s2']
+
+        redacted = redaction_util.redact_cli_args(args)
+
+        self.assertEqual(
+            redacted,
+            [
+                '--data_url=https://a.com?key=[REDACTED],'
+                'https://b.com?key=[REDACTED]'
             ],
         )
 
@@ -855,6 +935,90 @@ class RedactTextAndRegistryTest(unittest.TestCase):
             'GET /api/area/csv/[REDACTED]/VIIRS/world/1. '
             'Prose: What is the key? Check key=value, path/key/value, '
             'and email admin@example.com.',
+        )
+
+    def test_scrubs_fragments_commas_signed_urls_and_basic_auth_in_text(self):
+        self.assertEqual(
+            redaction_util.redact_text(
+                'Redirect https://app.example.com/cb#access_token=frag-sec'
+                '&state=ok'),
+            'Redirect https://app.example.com/cb#access_token=[REDACTED]'
+            '&state=ok',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'Maps https://maps.googleapis.com/maps/api/geocode/json'
+                '?latlng=40.7,-73.9&api_key_prod=maps-secret, done.'),
+            'Maps https://maps.googleapis.com/maps/api/geocode/json'
+            '?latlng=40.7,-73.9&api_key_prod=[REDACTED], done.',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'Signed https://storage.example.com/obj'
+                '?X-Goog-Signature=gsig123&X-Amz-Signature=asig456'),
+            'Signed https://storage.example.com/obj'
+            '?X-Goog-Signature=[REDACTED]&X-Amz-Signature=[REDACTED]',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'Authorization: Basic ZmFrZTpwYXNz and '
+                'Proxy-Authorization: Basic dXNlcjpwYXNz. '
+                'Prose: Basic authentication_handler.'),
+            'Authorization: Basic [REDACTED] and '
+            'Proxy-Authorization: Basic [REDACTED]. '
+            'Prose: Basic authentication_handler.',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'IPv6 https://alice:secret@[::ffff:192.0.2.1]:8080/v1?key=k1'),
+            'IPv6 https://[REDACTED]@[::ffff:192.0.2.1]:8080/v1?key=[REDACTED]',
+        )
+
+    def test_scrubs_firms_without_slash_multi_key_and_urllib3_paths(self):
+        self.assertEqual(
+            redaction_util.redact_text('GET /api/area/csv/firms-secret'),
+            'GET /api/area/csv/[REDACTED]',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'GET /v1/key/SEC1/key/SEC2/ and /v1/key/SEC3?format=json'),
+            'GET /v1/key/[REDACTED]/key/[REDACTED]/ and '
+            '/v1/key/[REDACTED]?format=json',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'Max retries exceeded with url: /v1/api/key/secret123 '
+                '(Caused by NewConnectionError)'),
+            'Max retries exceeded with url: /v1/api/key/[REDACTED] '
+            '(Caused by NewConnectionError)',
+        )
+        self.assertEqual(
+            redaction_util.redact_text(
+                'Max retries exceeded with url: /v1/api/key/secret123'),
+            'Max retries exceeded with url: /v1/api/key/[REDACTED]',
+        )
+
+    def test_avoids_userinfo_and_bearer_false_positives(self):
+        self.assertEqual(
+            redaction_util.redact_text(
+                'https://api.example.com,admin@example.com'),
+            'https://api.example.com,admin@example.com',
+        )
+        self.assertEqual(
+            redaction_util.redact_text('Header: Bearer\n/tmp/output.csv'),
+            'Header: Bearer\n/tmp/output.csv',
+        )
+        self.assertEqual(
+            redaction_util.redact_text('use_bearer /tmp/very_long_path.csv'),
+            'use_bearer /tmp/very_long_path.csv',
+        )
+        self.assertEqual(
+            redaction_util.redact_text('cupbearer /tmp/very_long_path.csv'),
+            'cupbearer /tmp/very_long_path.csv',
+        )
+        self.assertEqual(
+            redaction_util.redact_text('Bearer abcdefgh=ijklmnop1234'),
+            'Bearer [REDACTED]',
         )
 
     def test_register_secrets_is_thread_safe(self):

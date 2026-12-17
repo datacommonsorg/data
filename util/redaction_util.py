@@ -34,18 +34,13 @@ import urllib.parse
 
 REDACTED = '[REDACTED]'
 
+# === Module canonicalization & secret registry ===
+
 _MIN_SECRET_LENGTH = 8
 _SECRETS_LOCK = threading.Lock()
 _REGISTERED_SECRETS: set[str] = set()
 _REGISTRY_SNAPSHOT: tuple[tuple[str, ...],
                           Optional[re.Pattern[str]]] = ((), None)
-
-_STANDARD_LOG_RECORD_ATTRS = frozenset(
-    logging.LogRecord('', 0, '', 0, '', (), None).__dict__.keys()) | {
-        'message',
-        'asctime',
-        '_dc_redacted',
-    }
 
 
 def _canonicalize_module_aliases() -> None:
@@ -74,143 +69,6 @@ def _canonicalize_module_aliases() -> None:
 
 
 _canonicalize_module_aliases()
-
-# Substrings matched against normalized snake_case config keys to identify
-# secret-bearing fields. Intentionally excludes bare 'key' so non-secret
-# operational '*_key' config fields are not masked.
-_SENSITIVE_KEY_SUBSTRINGS = (
-    'api_key',
-    'apikey',
-    'maps_key',
-    'genai_key',
-    'search_key',
-    'access_key',
-    'private_key',
-    'auth_key',
-    'subscription_key',
-    'registration_key',
-    'registrationkey',
-    'secret',
-    'token',
-    'password',
-    'passwd',
-    'passphrase',
-    'pwd',
-    'credential',
-    'authorization',
-    'bearer',
-    'cookie',
-    'jsessionid',
-    'session_id',
-    'x_clientid',
-    'x_client_id',
-    'gh_pat',
-)
-
-# Exact normalized key names that match a sensitive substring above but hold
-# operational flags, shell paths, pagination cursors, or Secret Manager names
-# rather than raw credentials.
-_NON_SECRET_KEYS = frozenset({
-    'pwd',
-    'oldpwd',
-    'google_application_credentials',
-    'strip_api_keys',
-    'nostrip_api_keys',
-    'ignore_tokens',
-    'missing_tokens',
-    'token_list',
-    'get_tokens',
-    'noget_tokens',
-    'page_token',
-    'next_page_token',
-    'continuation_token',
-    'max_tokens',
-    'cookie_worked',
-    'import_config_secret',
-})
-
-# Suffixes for normalized keys that point to file paths, directories, or Secret
-# Manager resource identifiers rather than raw secret values.
-_NON_SECRET_KEY_SUFFIXES = (
-    '_path',
-    '_file',
-    '_dir',
-    '_directory',
-    '_resource',
-    '_secret_name',
-)
-
-_SENSITIVE_HEADER_NAMES = frozenset({
-    'authorization',
-    'proxy-authorization',
-    'x-api-key',
-    'x-goog-api-key',
-    'x-app-token',
-    'x-clientid',
-    'cookie',
-    'set-cookie',
-})
-
-_SENSITIVE_QUERY_PARAM_NAMES = frozenset({
-    'key',
-    'api_key',
-    'apikey',
-    'api-key',
-    'apitoken',
-    'token',
-    'access_token',
-    'auth',
-    'auth_token',
-    'secret',
-    'password',
-    'passwd',
-    'pwd',
-    'sig',
-    'signature',
-    'credential',
-    'client_secret',
-})
-
-_CAMEL_ACRONYM_RE = re.compile(r'([A-Z]+)([A-Z][a-z])')
-_CAMEL_BOUNDARY_RE = re.compile(r'([a-z0-9])([A-Z])')
-_KEY_SEPARATOR_RE = re.compile(r'[-.\s_]+')
-
-# High-precision token patterns for free-form text.
-_GOOGLE_API_KEY_RE = re.compile(r'AIza[0-9A-Za-z_-]{30,}')
-_GITHUB_TOKEN_RE = re.compile(r'(?:(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{20,}'
-                              r'|github_pat_[0-9A-Za-z_]{20,})')
-_BEARER_TOKEN_RE = re.compile(
-    r'(Bearer\s+)[A-Za-z0-9._~+/-]{16,}=*',
-    re.IGNORECASE,
-)
-
-# Inline URL and URL-component patterns.
-_INLINE_URL_RE = re.compile(
-    r'(?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://'
-    r'(?:(?:\[REDACTED\]|\[[0-9A-Fa-f:]+\])|[^\s"\'<>)\]},;])+')
-_URL_USERINFO_RE = re.compile(
-    r'((?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://)'
-    r'([^\s/?#"\'<>)]+@)')
-_URL_QUERY_SECRET_RE = re.compile(
-    r'([?&](?:key|auth|sig|signature|'
-    r'[A-Za-z0-9_-]*(?:api_?key|api-key|maps_key|genai_key|search_key|'
-    r'access_key|private_key|token|secret|password|passwd|pwd|credential))'
-    r'=)(?:\[REDACTED\]|[^&\s#"\'<>)\]},;]+)',
-    re.IGNORECASE,
-)
-_URL_PATH_KEY_END_RE = re.compile(
-    r'(/key/)(?:\[REDACTED\]|[^/?#\s"\'<>)\]},;]+)(?=/|$|[?#])',
-    re.IGNORECASE,
-)
-_URL_PATH_KEY_SLASH_RE = re.compile(
-    r'(/key/)(?:\[REDACTED\]|[^/?#\s"\'<>)\]},;]+)(/)',
-    re.IGNORECASE,
-)
-_URL_PATH_FIRMS_RE = re.compile(
-    r'(/api/area/csv/)(?:\[REDACTED\]|[^/?#\s"\'<>)\]},;]+)(/)',
-    re.IGNORECASE,
-)
-_TRAILING_URL_PUNCTUATION = '.,:;!?'
 
 
 def _compile_secrets_regex(secrets: Iterable[str]) -> Optional[re.Pattern[str]]:
@@ -336,45 +194,97 @@ def _scrub_registered_and_extra_secrets(
     return combined_pattern.sub(REDACTED, text)
 
 
-def _scrub_secret_patterns(text: str) -> str:
-    """Scrubs high-precision credential patterns from text."""
-    if 'AIza' in text:
-        text = _GOOGLE_API_KEY_RE.sub(REDACTED, text)
-    if 'gh' in text or 'github_pat_' in text:
-        text = _GITHUB_TOKEN_RE.sub(REDACTED, text)
-    if 'bearer' in text.lower():
-        text = _BEARER_TOKEN_RE.sub(r'\g<1>' + REDACTED, text)
-    return text
+# === Key classification ===
 
+# Substrings matched against normalized snake_case config keys to identify
+# secret-bearing fields. Intentionally excludes bare 'key' so non-secret
+# operational '*_key' config fields are not masked.
+_SENSITIVE_KEY_SUBSTRINGS = (
+    'api_key',
+    'apikey',
+    'maps_key',
+    'genai_key',
+    'search_key',
+    'access_key',
+    'private_key',
+    'auth_key',
+    'subscription_key',
+    'registration_key',
+    'registrationkey',
+    'secret',
+    'token',
+    'password',
+    'passwd',
+    'passphrase',
+    'pwd',
+    'credential',
+    'authorization',
+    'bearer',
+    'cookie',
+    'jsessionid',
+    'session_id',
+    'x_clientid',
+    'x_client_id',
+    'gh_pat',
+)
 
-def _scrub_url_path(path: str, *, match_end: bool) -> str:
-    """Masks known path-embedded secret segments."""
-    if '/' not in path:
-        return path
-    lower = path.lower()
-    if '/api/area/csv/' in lower:
-        path = _URL_PATH_FIRMS_RE.sub(r'\g<1>' + REDACTED + r'\g<2>', path)
-    if '/key/' in lower:
-        if match_end:
-            path = _URL_PATH_KEY_END_RE.sub(r'\g<1>' + REDACTED, path)
-        else:
-            path = _URL_PATH_KEY_SLASH_RE.sub(r'\g<1>' + REDACTED + r'\g<2>',
-                                              path)
-    return path
+# Exact normalized key names that match a sensitive substring above but hold
+# operational flags, shell paths, pagination cursors, or Secret Manager names
+# rather than raw credentials.
+_NON_SECRET_KEYS = frozenset({
+    'pwd',
+    'oldpwd',
+    'google_application_credentials',
+    'strip_api_keys',
+    'nostrip_api_keys',
+    'ignore_tokens',
+    'missing_tokens',
+    'token_list',
+    'get_tokens',
+    'noget_tokens',
+    'page_token',
+    'next_page_token',
+    'continuation_token',
+    'max_tokens',
+    'cookie_worked',
+    'import_config_secret',
+})
 
+# Suffixes for normalized keys that point to file paths, directories, or Secret
+# Manager resource identifiers rather than raw secret values.
+_NON_SECRET_KEY_SUFFIXES = (
+    '_path',
+    '_file',
+    '_dir',
+    '_directory',
+    '_resource',
+    '_secret_name',
+)
 
-def _scrub_url_fallback(url: str) -> str:
-    """Regex-based URL scrubbing fallback when urlsplit cannot parse a URL."""
-    scrubbed = url
-    if '://' in scrubbed and '@' in scrubbed:
-        scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', scrubbed)
-    if '?' in scrubbed or '&' in scrubbed:
-        scrubbed = _URL_QUERY_SECRET_RE.sub(r'\g<1>' + REDACTED, scrubbed)
-    if '/' in scrubbed:
-        scrubbed = _scrub_url_path(scrubbed, match_end=True)
-    scrubbed = _scrub_secret_patterns(scrubbed)
-    scrubbed = _scrub_registered_and_extra_secrets(scrubbed)
-    return scrubbed
+_SENSITIVE_HEADER_NAMES = frozenset({
+    'authorization',
+    'proxy-authorization',
+    'x-api-key',
+    'x-goog-api-key',
+    'x-app-token',
+    'x-clientid',
+    'cookie',
+    'set-cookie',
+})
+
+# Extra normalized parameter names that are sensitive in HTTP query/fragment
+# positions beyond is_sensitive_key() (e.g. bare 'key', 'auth', 'sig', 'pwd').
+_SENSITIVE_QUERY_PARAM_NAMES = frozenset({
+    'key',
+    'auth',
+    'sig',
+    'signature',
+    'pwd',
+})
+
+_CAMEL_ACRONYM_RE = re.compile(r'([A-Z]+)([A-Z][a-z])')
+_CAMEL_BOUNDARY_RE = re.compile(r'([a-z0-9])([A-Z])')
+_KEY_SEPARATOR_RE = re.compile(r'[-.\s_]+')
 
 
 def _normalize_key(key: str) -> str:
@@ -398,11 +308,16 @@ def is_sensitive_key(key: str) -> bool:
 
 
 def _is_sensitive_http_param(name: str) -> bool:
-    """Returns True if an HTTP query parameter name is sensitive."""
+    """Returns True if an HTTP query or fragment parameter name is sensitive."""
     if not isinstance(name, str) or not name:
         return False
-    lower = name.strip().lower()
-    return lower in _SENSITIVE_QUERY_PARAM_NAMES or is_sensitive_key(name)
+    normalized = _normalize_key(name)
+    if not normalized:
+        return False
+    if (normalized in _SENSITIVE_QUERY_PARAM_NAMES or
+            normalized.endswith('_signature')):
+        return True
+    return is_sensitive_key(name)
 
 
 def _is_sensitive_cli_flag(flag: str) -> bool:
@@ -413,8 +328,182 @@ def _is_sensitive_cli_flag(flag: str) -> bool:
     return name.lower() == 'key' or is_sensitive_key(name)
 
 
+# === Auth-token & URL redaction ===
+
+# Standard prefix shared by Google API keys (e.g. Maps, Gemini, Data Commons).
+_GOOGLE_API_KEY_PREFIX = 'AIza'
+_GOOGLE_API_KEY_RE = re.compile(_GOOGLE_API_KEY_PREFIX + r'[0-9A-Za-z_-]{30,}')
+_GITHUB_TOKEN_RE = re.compile(r'(?:(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{20,}'
+                              r'|github_pat_[0-9A-Za-z_]{20,})')
+_BEARER_TOKEN_RE = re.compile(
+    r'(\bBearer[ \t]+)[A-Za-z0-9._~+/=-]{16,}',
+    re.IGNORECASE,
+)
+_BASIC_AUTH_RE = re.compile(
+    r'(\b(?:Proxy-)?Authorization["\']?\s*[:=]\s*["\']?Basic[ \t]+)'
+    r'[A-Za-z0-9+/=-]{8,}',
+    re.IGNORECASE,
+)
+
+# Anchored scheme prefix (bounded to avoid O(N^2) backtracking on long runs).
+_URL_SCHEME_PREFIX = r'(?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://'
+_URL_BRACKET_ATOM = r'(?:\[REDACTED\]|\[[0-9A-Fa-f:.%]{2,64}\])'
+_INLINE_URL_RE = re.compile(
+    _URL_SCHEME_PREFIX + f'(?:{_URL_BRACKET_ATOM}|' + r'[^\s/?#"\'<>)\]},;])+'
+    r'(?:[/?#]' + f'(?:{_URL_BRACKET_ATOM}|' +
+    r'[^\s"\'<>)\]},;]|,(?![a-zA-Z][a-zA-Z0-9+.-]{0,31}://))*)?')
+_URL_USERINFO_RE = re.compile(f'({_URL_SCHEME_PREFIX})'
+                              r'([^\s/?#"\'<>)\]},;]+@)')
+_URL_QUERY_PARAM_RE = re.compile(r'([?&#;])([^=&#;\s"\'<>()\[\]{},]{1,128})='
+                                 r'((?:\[REDACTED\]|[^&#;\s"\'<>)\]},])*)')
+_QUERY_SPLIT_RE = re.compile(r'([&;])')
+
+# Path-embedded secret patterns (parsed URL paths vs. free-form text).
+_URL_SEG = r'(\[REDACTED\]|[^/?#\s"\'<>)\]},;]+)'
+_URL_PATH_PARSED_RE = re.compile(
+    r'(/api/area/csv/|/key/)(?:\[REDACTED\]|[^/?#]+)(?=/|$)',
+    re.IGNORECASE,
+)
+_URL_PATH_FALLBACK_RE = re.compile(
+    r'(/api/area/csv/|/key/)' + _URL_SEG + r'(?=/|$|[?#\s"\'<>)\]},;])',
+    re.IGNORECASE,
+)
+_URL_PATH_FIRMS_RE = re.compile(
+    r'(/api/area/csv/)' + _URL_SEG + r'(?=/|$|[?#\s"\'<>)\]},;])',
+    re.IGNORECASE,
+)
+_URL_PATH_KEY_TEXT_RE = re.compile(
+    r'(/key/)(?:\[REDACTED\]|[^/?#\s"\'<>)\]},;]+)(?=/|[?#])',
+    re.IGNORECASE,
+)
+_URLLIB3_PATH_KEY_RE = re.compile(
+    r'(\bwith url:\s*(?:/[^\s"\'<>)\]},;]*)?/key/)' + _URL_SEG,
+    re.IGNORECASE,
+)
+_TRAILING_URL_PUNCTUATION = '.,:;!?'
+
+
+def _mask_preserving_punct(prefix: str, value: str) -> Optional[str]:
+    """Replaces value with REDACTED while keeping trailing sentence punctuation."""
+    stripped = value.rstrip(_TRAILING_URL_PUNCTUATION)
+    if not stripped:
+        return None
+    return f'{prefix}{REDACTED}{value[len(stripped):]}'
+
+
+def _replace_path_secret(match: re.Match[str]) -> str:
+    return _mask_preserving_punct(match.group(1),
+                                  match.group(2)) or match.group(0)
+
+
+def _scrub_secret_patterns(text: str) -> str:
+    """Scrubs high-precision credential patterns from text."""
+    if _GOOGLE_API_KEY_PREFIX in text:
+        text = _GOOGLE_API_KEY_RE.sub(REDACTED, text)
+    if 'gh' in text or 'github_pat_' in text:
+        text = _GITHUB_TOKEN_RE.sub(REDACTED, text)
+    if 'b' in text or 'B' in text:
+        lower = text.lower()
+        if 'bearer' in lower:
+            text = _BEARER_TOKEN_RE.sub(r'\g<1>' + REDACTED, text)
+        if 'basic' in lower and 'authorization' in lower:
+            text = _BASIC_AUTH_RE.sub(r'\g<1>' + REDACTED, text)
+    return text
+
+
+def _scrub_url_path(
+    path: str,
+    *,
+    parsed: bool = False,
+    match_end: bool = False,
+) -> str:
+    """Masks known path-embedded secret segments."""
+    if '/' not in path:
+        return path
+    lower = path.lower()
+    has_firms = '/api/area/csv/' in lower
+    has_key = '/key/' in lower
+    if not (has_firms or has_key):
+        return path
+    if parsed:
+        return _URL_PATH_PARSED_RE.sub(r'\g<1>' + REDACTED, path)
+    if match_end:
+        return _URL_PATH_FALLBACK_RE.sub(_replace_path_secret, path)
+    if has_firms:
+        path = _URL_PATH_FIRMS_RE.sub(_replace_path_secret, path)
+    if has_key:
+        path = _URL_PATH_KEY_TEXT_RE.sub(r'\g<1>' + REDACTED, path)
+        if 'with url:' in lower:
+            path = _URLLIB3_PATH_KEY_RE.sub(_replace_path_secret, path)
+    return path
+
+
+def _redact_query_param_match(match: re.Match[str]) -> str:
+    prefix, name, value = match.group(1), match.group(2), match.group(3)
+    if not value or not _is_sensitive_http_param(urllib.parse.unquote(name)):
+        return match.group(0)
+    return _mask_preserving_punct(f'{prefix}{name}=', value) or match.group(0)
+
+
+def _scrub_query_params(text: str, *, include_semicolon: bool = False) -> str:
+    """Masks sensitive query/fragment parameters via single-source key check."""
+    if '=' not in text or not ('?' in text or '&' in text or '#' in text or
+                               (include_semicolon and ';' in text)):
+        return text
+    return _URL_QUERY_PARAM_RE.sub(_redact_query_param_match, text)
+
+
+def _scrub_query_param_value(value: str) -> str:
+    """Scrubs embedded secrets from a non-sensitive query parameter value."""
+    if not value:
+        return value
+    scrubbed = _scrub_url_fallback(value)
+    if scrubbed != value:
+        return scrubbed
+    if '%' in value:
+        unquoted = urllib.parse.unquote(value)
+        if unquoted != value:
+            scrubbed_unquoted = _scrub_url_fallback(unquoted)
+            if scrubbed_unquoted != unquoted:
+                return urllib.parse.quote(scrubbed_unquoted, safe=':/?&=+[],')
+    return value
+
+
+def _redact_query_string(raw: str) -> str:
+    """Redacts sensitive parameter values in a URL query or fragment string."""
+    parts = _QUERY_SPLIT_RE.split(raw)
+    changed = False
+    for idx in range(0, len(parts), 2):
+        segment = parts[idx]
+        if '=' not in segment:
+            scrubbed = _scrub_url_fallback(segment)
+        else:
+            name, value = segment.split('=', 1)
+            if _is_sensitive_http_param(urllib.parse.unquote(name)):
+                scrubbed = f'{name}={REDACTED}' if value else segment
+            else:
+                scrubbed = f'{name}={_scrub_query_param_value(value)}'
+        if scrubbed != segment:
+            parts[idx] = scrubbed
+            changed = True
+    return ''.join(parts) if changed else raw
+
+
+def _scrub_url_fallback(url: str) -> str:
+    """Regex-based URL scrubbing fallback when urlsplit cannot parse a URL."""
+    scrubbed = url
+    if '://' in scrubbed and '@' in scrubbed:
+        scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', scrubbed)
+    scrubbed = _scrub_query_params(scrubbed, include_semicolon=True)
+    if '/' in scrubbed:
+        scrubbed = _scrub_url_path(scrubbed, match_end=True)
+    scrubbed = _scrub_secret_patterns(scrubbed)
+    scrubbed = _scrub_registered_and_extra_secrets(scrubbed)
+    return scrubbed
+
+
 def redact_url(url: str) -> str:
-    """Redacts credentials, sensitive query params, and secret path segments."""
+    """Redacts credentials, sensitive query/fragment params, and secret paths."""
     if not isinstance(url, str) or not url:
         return url
 
@@ -433,35 +522,27 @@ def redact_url(url: str) -> str:
             netloc = new_netloc
             changed = True
 
-    path = _scrub_url_path(parts.path, match_end=True)
+    path = _scrub_url_path(parts.path, parsed=True)
     if path != parts.path:
         changed = True
 
     query = parts.query
     if query:
-        pairs = urllib.parse.parse_qsl(query, keep_blank_values=True)
-        query_changed = False
-        redacted_pairs: list[tuple[str, str]] = []
-        for param_name, param_value in pairs:
-            if _is_sensitive_http_param(param_name):
-                if param_value:
-                    if param_value != REDACTED:
-                        query_changed = True
-                    redacted_pairs.append((param_name, REDACTED))
-                else:
-                    redacted_pairs.append((param_name, param_value))
-            else:
-                scrubbed_value = _scrub_url_fallback(param_value)
-                if scrubbed_value != param_value:
-                    query_changed = True
-                redacted_pairs.append((param_name, scrubbed_value))
-        if query_changed:
-            query = urllib.parse.urlencode(redacted_pairs, safe='[]')
+        scrubbed_query = _redact_query_string(query)
+        if scrubbed_query != query:
+            query = scrubbed_query
             changed = True
 
     fragment = parts.fragment
     if fragment:
-        scrubbed_fragment = _scrub_url_fallback(fragment)
+        if '?' in fragment:
+            frag_path, frag_query = fragment.split('?', 1)
+            scrubbed_fragment = (f'{_scrub_url_path(frag_path, parsed=True)}'
+                                 f'?{_redact_query_string(frag_query)}')
+        elif '=' in fragment:
+            scrubbed_fragment = _redact_query_string(fragment)
+        else:
+            scrubbed_fragment = _scrub_url_fallback(fragment)
         if scrubbed_fragment != fragment:
             fragment = scrubbed_fragment
             changed = True
@@ -471,6 +552,9 @@ def redact_url(url: str) -> str:
     result = _scrub_secret_patterns(result)
     result = _scrub_registered_and_extra_secrets(result)
     return result
+
+
+# === Text redaction ===
 
 
 def _redact_inline_url_match(match: re.Match[str]) -> str:
@@ -492,13 +576,15 @@ def redact_text(text: str, extra_secrets: Iterable[str] = ()) -> str:
         scrubbed = _INLINE_URL_RE.sub(_redact_inline_url_match, scrubbed)
         if '://' in scrubbed and '@' in scrubbed:
             scrubbed = _URL_USERINFO_RE.sub(r'\g<1>' + REDACTED + '@', scrubbed)
-    if '?' in scrubbed or '&' in scrubbed:
-        scrubbed = _URL_QUERY_SECRET_RE.sub(r'\g<1>' + REDACTED, scrubbed)
+    scrubbed = _scrub_query_params(scrubbed)
     if '/' in scrubbed:
         scrubbed = _scrub_url_path(scrubbed, match_end=False)
     scrubbed = _scrub_secret_patterns(scrubbed)
     scrubbed = _scrub_registered_and_extra_secrets(scrubbed, extra_secrets)
     return scrubbed
+
+
+# === Container, header & HTTP parameter redaction ===
 
 
 def _redact_value(
@@ -548,39 +634,20 @@ def _redact_value(
                     )
                 return result
             if isinstance(obj, list):
-                return [
-                    _redact_value(
-                        item,
-                        force_redact_strings=force_redact_strings,
-                        redact_exceptions=redact_exceptions,
-                        seen=seen,
-                    ) for item in obj
-                ]
-            if isinstance(obj, tuple):
-                return tuple(
-                    _redact_value(
-                        item,
-                        force_redact_strings=force_redact_strings,
-                        redact_exceptions=redact_exceptions,
-                        seen=seen,
-                    ) for item in obj)
-            if isinstance(obj, set):
-                return {
-                    _redact_value(
-                        item,
-                        force_redact_strings=force_redact_strings,
-                        redact_exceptions=redact_exceptions,
-                        seen=seen,
-                    ) for item in obj
-                }
-            if isinstance(obj, frozenset):
-                return frozenset(
-                    _redact_value(
-                        item,
-                        force_redact_strings=force_redact_strings,
-                        redact_exceptions=redact_exceptions,
-                        seen=seen,
-                    ) for item in obj)
+                ctor: Any = list
+            elif isinstance(obj, tuple):
+                ctor = tuple
+            elif isinstance(obj, set):
+                ctor = set
+            else:
+                ctor = frozenset
+            return ctor(
+                _redact_value(
+                    item,
+                    force_redact_strings=force_redact_strings,
+                    redact_exceptions=redact_exceptions,
+                    seen=seen,
+                ) for item in obj)
         finally:
             seen.remove(obj_id)
 
@@ -616,6 +683,9 @@ def redact_http_params(
         sensitive = _is_sensitive_http_param(str(key))
         result[key] = _redact_value(value, force_redact_strings=sensitive)
     return result
+
+
+# === CLI argument redaction ===
 
 
 def _redact_inline_dict_string(value: str) -> Optional[str]:
@@ -703,6 +773,16 @@ def redact_cli_args(args: Sequence[str]) -> list[str]:
         index += 1
 
     return redacted
+
+
+# === Logging filter ===
+
+_STANDARD_LOG_RECORD_ATTRS = frozenset(
+    logging.LogRecord('', 0, '', 0, '', (), None).__dict__.keys()) | {
+        'message',
+        'asctime',
+        '_dc_redacted',
+    }
 
 
 class SecretRedactingFilter(logging.Filter):
