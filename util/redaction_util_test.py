@@ -118,6 +118,46 @@ class IsSensitiveKeyTest(unittest.TestCase):
         self.assertFalse(
             redaction_util.is_sensitive_key(123))  # type: ignore[arg-type]
 
+    def test_matches_camel_case_dotted_and_repo_credential_names(self):
+        self.assertTrue(redaction_util.is_sensitive_key('mapsKey'))
+        self.assertTrue(redaction_util.is_sensitive_key('googleGenaiKey'))
+        self.assertTrue(redaction_util.is_sensitive_key('accessKey'))
+        self.assertTrue(redaction_util.is_sensitive_key('privateKey'))
+        self.assertTrue(redaction_util.is_sensitive_key('api.key'))
+        self.assertTrue(redaction_util.is_sensitive_key('X-Client-Id'))
+        self.assertTrue(redaction_util.is_sensitive_key('registrationkey'))
+        self.assertTrue(redaction_util.is_sensitive_key('registrationKey'))
+        self.assertTrue(redaction_util.is_sensitive_key('JSESSIONID'))
+        self.assertTrue(redaction_util.is_sensitive_key('session_id'))
+        self.assertTrue(redaction_util.is_sensitive_key('db_pwd'))
+        self.assertTrue(redaction_util.is_sensitive_key('passphrase'))
+        self.assertTrue(redaction_util.is_sensitive_key('auth_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('subscription_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('gh_pat'))
+
+    def test_excludes_non_secret_env_vars_flags_pagination_and_pointers(self):
+        self.assertFalse(redaction_util.is_sensitive_key('PWD'))
+        self.assertFalse(redaction_util.is_sensitive_key('OLDPWD'))
+        self.assertFalse(
+            redaction_util.is_sensitive_key('GOOGLE_APPLICATION_CREDENTIALS'))
+        self.assertFalse(
+            redaction_util.is_sensitive_key('BDL_API_SECRET_RESOURCE'))
+        self.assertFalse(redaction_util.is_sensitive_key('api_key_gcs_path'))
+        self.assertFalse(redaction_util.is_sensitive_key('credentials_file'))
+        self.assertFalse(redaction_util.is_sensitive_key('secrets_dir'))
+        self.assertFalse(redaction_util.is_sensitive_key('token_directory'))
+        self.assertFalse(redaction_util.is_sensitive_key('api_secret_name'))
+        self.assertFalse(redaction_util.is_sensitive_key('pageToken'))
+        self.assertFalse(redaction_util.is_sensitive_key('nextPageToken'))
+        self.assertFalse(redaction_util.is_sensitive_key('continuationToken'))
+        self.assertFalse(redaction_util.is_sensitive_key('ignoreTokens'))
+        self.assertFalse(redaction_util.is_sensitive_key('max_tokens'))
+        self.assertFalse(redaction_util.is_sensitive_key('strip_api_keys'))
+        self.assertFalse(redaction_util.is_sensitive_key('nostrip_api_keys'))
+        self.assertFalse(redaction_util.is_sensitive_key('cookieWorked'))
+        self.assertFalse(
+            redaction_util.is_sensitive_key('import_config_secret'))
+
 
 class RedactDictTest(unittest.TestCase):
 
@@ -364,6 +404,28 @@ class RedactHttpParamsTest(unittest.TestCase):
         )
         self.assertEqual(params, snapshot)
 
+    def test_preserves_pagination_token_params_while_redacting_key(self):
+        params = {
+            'pageToken': 'abc123',
+            'nextPageToken': 'def456',
+            'continuationToken': 'ghi789',
+            'ignoreTokens': 'foo',
+            'key': 'secret',
+        }
+
+        redacted = redaction_util.redact_http_params(params)
+
+        self.assertEqual(
+            redacted,
+            {
+                'pageToken': 'abc123',
+                'nextPageToken': 'def456',
+                'continuationToken': 'ghi789',
+                'ignoreTokens': 'foo',
+                'key': redaction_util.REDACTED,
+            },
+        )
+
 
 class RedactUrlTest(unittest.TestCase):
 
@@ -580,6 +642,32 @@ class RedactCliArgsTest(unittest.TestCase):
                 'curl',
                 'https://[REDACTED]@api.example.com/v1?key=[REDACTED]&q=ok',
                 '[REDACTED]',
+            ],
+        )
+
+    def test_preserves_non_secret_boolean_flags_and_positional_args(self):
+        args = [
+            'python',
+            'run.py',
+            '--strip_api_keys',
+            'input.csv',
+            '--strip_api_keys=True',
+            '--pageToken=abc123',
+            '--mapsKey=fake-maps-secret',
+        ]
+
+        redacted = redaction_util.redact_cli_args(args)
+
+        self.assertEqual(
+            redacted,
+            [
+                'python',
+                'run.py',
+                '--strip_api_keys',
+                'input.csv',
+                '--strip_api_keys=True',
+                '--pageToken=abc123',
+                '--mapsKey=[REDACTED]',
             ],
         )
 

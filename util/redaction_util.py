@@ -75,9 +75,9 @@ def _canonicalize_module_aliases() -> None:
 
 _canonicalize_module_aliases()
 
-# Substrings matched against normalized (lowercased, hyphen/space -> underscore)
-# config keys to identify secret-bearing fields. Intentionally excludes bare
-# 'key' so non-secret operational '*_key' config fields are not masked.
+# Substrings matched against normalized snake_case config keys to identify
+# secret-bearing fields. Intentionally excludes bare 'key' so non-secret
+# operational '*_key' config fields are not masked.
 _SENSITIVE_KEY_SUBSTRINGS = (
     'api_key',
     'apikey',
@@ -86,20 +86,58 @@ _SENSITIVE_KEY_SUBSTRINGS = (
     'search_key',
     'access_key',
     'private_key',
+    'auth_key',
+    'subscription_key',
+    'registration_key',
+    'registrationkey',
     'secret',
     'token',
     'password',
     'passwd',
+    'passphrase',
     'pwd',
     'credential',
     'authorization',
-    'auth_token',
     'bearer',
     'cookie',
-    'x_api_key',
-    'x_goog_api_key',
-    'x_app_token',
+    'jsessionid',
+    'session_id',
     'x_clientid',
+    'x_client_id',
+    'gh_pat',
+)
+
+# Exact normalized key names that match a sensitive substring above but hold
+# operational flags, shell paths, pagination cursors, or Secret Manager names
+# rather than raw credentials.
+_NON_SECRET_KEYS = frozenset({
+    'pwd',
+    'oldpwd',
+    'google_application_credentials',
+    'strip_api_keys',
+    'nostrip_api_keys',
+    'ignore_tokens',
+    'missing_tokens',
+    'token_list',
+    'get_tokens',
+    'noget_tokens',
+    'page_token',
+    'next_page_token',
+    'continuation_token',
+    'max_tokens',
+    'cookie_worked',
+    'import_config_secret',
+})
+
+# Suffixes for normalized keys that point to file paths, directories, or Secret
+# Manager resource identifiers rather than raw secret values.
+_NON_SECRET_KEY_SUFFIXES = (
+    '_path',
+    '_file',
+    '_dir',
+    '_directory',
+    '_resource',
+    '_secret_name',
 )
 
 _SENSITIVE_HEADER_NAMES = frozenset({
@@ -133,7 +171,9 @@ _SENSITIVE_QUERY_PARAM_NAMES = frozenset({
     'client_secret',
 })
 
-_KEY_SEPARATOR_RE = re.compile(r'[-\s]+')
+_CAMEL_ACRONYM_RE = re.compile(r'([A-Z]+)([A-Z][a-z])')
+_CAMEL_BOUNDARY_RE = re.compile(r'([a-z0-9])([A-Z])')
+_KEY_SEPARATOR_RE = re.compile(r'[-.\s_]+')
 
 # High-precision token patterns for free-form text.
 _GOOGLE_API_KEY_RE = re.compile(r'AIza[0-9A-Za-z_-]{30,}')
@@ -337,11 +377,23 @@ def _scrub_url_fallback(url: str) -> str:
     return scrubbed
 
 
+def _normalize_key(key: str) -> str:
+    """Normalizes a key name to lowercase snake_case."""
+    normalized = _CAMEL_ACRONYM_RE.sub(r'\1_\2', key.strip())
+    normalized = _CAMEL_BOUNDARY_RE.sub(r'\1_\2', normalized)
+    return _KEY_SEPARATOR_RE.sub('_', normalized.lower()).strip('_')
+
+
 def is_sensitive_key(key: str) -> bool:
     """Returns True if key name matches a known credential/secret pattern."""
     if not isinstance(key, str) or not key:
         return False
-    normalized = _KEY_SEPARATOR_RE.sub('_', key.strip().lower())
+    normalized = _normalize_key(key)
+    if not normalized:
+        return False
+    if (normalized in _NON_SECRET_KEYS or
+            normalized.endswith(_NON_SECRET_KEY_SUFFIXES)):
+        return False
     return any(pattern in normalized for pattern in _SENSITIVE_KEY_SUBSTRINGS)
 
 
@@ -355,10 +407,10 @@ def _is_sensitive_http_param(name: str) -> bool:
 
 def _is_sensitive_cli_flag(flag: str) -> bool:
     """Returns True if a CLI flag name is sensitive."""
-    name = flag.lstrip('-').strip().lower()
+    name = flag.lstrip('-').strip()
     if not name:
         return False
-    return name == 'key' or is_sensitive_key(name)
+    return name.lower() == 'key' or is_sensitive_key(name)
 
 
 def redact_url(url: str) -> str:
