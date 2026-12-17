@@ -19,7 +19,10 @@
                 {
                     "template_mcf": "output/alndfrg.tmcf",
                     "cleaned_csv": "output/alndfrg.csv",
-                    "node_mcf": "output/alndfrg*.mcf"
+                    "node_mcf": [
+                        "output/alndfrg*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/topryig.tmcf",
