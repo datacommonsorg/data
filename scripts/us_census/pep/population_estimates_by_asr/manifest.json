@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/usa_population_asr.tmcf",
-                    "cleaned_csv": "output/usa_population_asr.csv"
+                    "cleaned_csv": "output/usa_population_asr.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

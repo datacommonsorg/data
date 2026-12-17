@@ -1,0 +1,19 @@
+Node: dcid:dc/base/FBIGovCrime
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsFederalBureauOfInvestigationFbi
+isPartOf: dcid:dc/d/UsFederalBureauOfInvestigationFbi_UniformCrimeReportingUcrProgram
+url: "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/explorer/crime/crime-trend"
+sourceDataUrl: "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads"
+descriptionUrl: "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/fbi/city/20250206/input_files/"
+description: "Federal Bureau of Investigation (FBI) Crime Data Explorer (CDE) nationwide Uniform Crime Reporting (UCR) Program dataset providing Table 8 Offenses Known to Law Enforcement by State by City, detailing violent crime, property crime, murder, rape, robbery, aggravated assault, burglary, larceny-theft, motor vehicle theft, and arson for US cities."
+citation: "Federal Bureau of Investigation (FBI), Uniform Crime Reporting (UCR) Program, Crime Data Explorer (CDE)."
+license: "https://www.justice.gov/legalpolicies"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/fbi/fbigovcrime"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 8 * * 4"
+sourceReleaseFrequency: "P1Y"

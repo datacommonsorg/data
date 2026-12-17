@@ -31,7 +31,10 @@
                 {
                     "template_mcf": "output/CIEI2010R.tmcf",
                     "cleaned_csv": "output/CIEI2010R.csv",
-                    "node_mcf": "output/CIEI2010R*.mcf"
+                    "node_mcf": [
+                        "output/CIEI2010R*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/akfhutb.tmcf",

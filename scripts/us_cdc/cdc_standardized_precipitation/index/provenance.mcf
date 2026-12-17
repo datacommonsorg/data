@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_StandardizedPrecipitationIndex
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/resource/xbk2-5i4e"
+sourceDataUrl: "https://data.cdc.gov/resource/xbk2-5i4e.csv"
+descriptionUrl: "https://data.cdc.gov/api/views/xbk2-5i4e/files/ed7c71a5-ff0a-4dfe-966e-0ed0f380d4a2?download=true&filename=SPI_Metadata_Jan2017.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/StandardizedPrecipitationIndex/latest/input_files/"
+description: "Monthly county-level Standardized Precipitation Index (SPI) measuring meteorological drought severity, precipitation deficit, and moisture anomalies across US counties."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Environmental Health - Standardized Precipitation Index."
+license: "https://www.cdc.gov/nchs/data_access/ftp_data.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/cdc_standardized_precipitation/index"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 4 * * 0"
+sourceReleaseFrequency: "P1M"

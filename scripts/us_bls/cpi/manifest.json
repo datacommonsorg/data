@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "cpi_u.tmcf",
-                    "cleaned_csv": "output/cpi_u.csv"
+                    "cleaned_csv": "output/cpi_u.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "cpi_w.tmcf",

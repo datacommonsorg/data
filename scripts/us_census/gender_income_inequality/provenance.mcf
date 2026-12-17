@@ -1,0 +1,19 @@
+Node: dcid:dc/base/GenderIncomeInequality
+typeOf: dcid:Provenance
+source: dcid:dc/s/DataCommons
+isPartOf: dcid:dc/d/DataCommons_DataCommonsAggregations
+url: "https://www.census.gov/programs-surveys/acs"
+sourceDataUrl: "https://data.census.gov/table?q=B19326"
+descriptionUrl: "https://www.census.gov/programs-surveys/acs/technical-documentation.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/census_v2/inequality/gender_income/"
+description: "Derived statistical import computing gender income inequality across United States geographic entities using U.S. Census Bureau American Community Survey (ACS) 5-Year estimates for median income of males and females aged 15 years and over with income."
+citation: "U.S. Census Bureau, American Community Survey (ACS) 5-Year Estimates."
+processingMethod: dcid:CustomScript
+license: "https://www.census.gov/about/policies/open-gov/open-data.html"
+licenseType: dcid:PublicDomain
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/gender_income_inequality"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 03 * * 1"
+sourceReleaseFrequency: "P1Y"

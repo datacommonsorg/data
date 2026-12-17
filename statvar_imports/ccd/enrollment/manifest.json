@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/CCD_Enrollment_output.tmcf",
-                    "cleaned_csv": "output/CCD_Enrollment_output.csv"
+                    "cleaned_csv": "output/CCD_Enrollment_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 06 * * 5"
