@@ -99,6 +99,7 @@ All 4 active numeric StatisticalVariables already exist in Data Commons
      `input_files/raw/` using a shared `curl_cffi` session
      (`impersonate="chrome124"`, needed because `download.bls.gov` WAF blocks
      standard Python `requests` TLS fingerprints on GCP VMs) with bounded
+     exponential per-attempt timeouts (`60s -> 120s -> 240s`, capped at `480s`),
      exponential-backoff retries, structured URL/status logging, and soft-404 /
      header / data-row validation.
 2. **`preprocess.py`** (staging and pre-processing before `stat_var_processor`):

@@ -38,7 +38,9 @@ OBS_FILES: Tuple[str, ...] = (
     'la.data.65.City',
 )
 
-DOWNLOAD_TIMEOUT_SECS = 120
+DOWNLOAD_TIMEOUT_SECS = 60
+DOWNLOAD_TIMEOUT_MULTIPLIER = 2
+DOWNLOAD_MAX_TIMEOUT_SECS = 480
 DOWNLOAD_MAX_ATTEMPTS = 3
 DOWNLOAD_RETRY_DELAY_SECS = 5
 DOWNLOAD_IMPERSONATE = 'chrome124'
@@ -95,9 +97,14 @@ def download_bls_file(
     max_attempts: int = DOWNLOAD_MAX_ATTEMPTS,
     retry_delay_secs: float = DOWNLOAD_RETRY_DELAY_SECS,
     timeout_secs: int = DOWNLOAD_TIMEOUT_SECS,
+    timeout_multiplier: int = DOWNLOAD_TIMEOUT_MULTIPLIER,
+    max_timeout_secs: int = DOWNLOAD_MAX_TIMEOUT_SECS,
     session: Optional[curl_requests.Session] = None,
 ) -> str:
     """Download one BLS LAUS file atomically with bounded retries.
+
+    Uses exponential per-attempt request timeouts (e.g., 60s -> 120s -> 240s,
+    capped at max_timeout_secs) and exponential retry backoff.
 
     Uses curl_cffi with browser TLS impersonation rather than
     util/download_util_script.py because download.bls.gov Akamai WAF blocks
@@ -114,22 +121,26 @@ def download_bls_file(
     last_status: Optional[int] = None
     for attempt in range(1, max_attempts + 1):
         last_status = None
+        attempt_timeout = min(
+            timeout_secs * (timeout_multiplier**(attempt - 1)),
+            max_timeout_secs,
+        )
         try:
             logging.info(
                 'Download attempt %d/%d: GET %s (params=None, body=None, '
                 'impersonate=%s, timeout=%ds)', attempt, max_attempts, url,
-                DOWNLOAD_IMPERSONATE, timeout_secs)
+                DOWNLOAD_IMPERSONATE, attempt_timeout)
             if session is not None:
                 response = session.get(
                     url,
-                    timeout=timeout_secs,
+                    timeout=attempt_timeout,
                     stream=True,
                 )
             else:
                 response = curl_requests.get(
                     url,
                     impersonate=DOWNLOAD_IMPERSONATE,
-                    timeout=timeout_secs,
+                    timeout=attempt_timeout,
                     stream=True,
                 )
             status_code = response.status_code

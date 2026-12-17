@@ -106,6 +106,47 @@ class DownloadTest(unittest.TestCase):
                                            retry_delay_secs=1)
             self.assertEqual(mock_get.call_count, 2)
 
+    @mock.patch.object(download.time, 'sleep', return_value=None)
+    @mock.patch.object(download.curl_requests, 'get')
+    def test_download_bls_file_exponential_timeout_and_cap(
+            self, mock_get, mock_sleep):
+        valid_body = b'area_type_code\tarea_code\tarea_text\nA\tST0600000000000\tCA\n'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mock_get.side_effect = [
+                OSError('timed out'),
+                OSError('timed out'),
+                _FakeResponse(200, valid_body),
+            ]
+            download.download_bls_file('la.area',
+                                       tmpdir,
+                                       max_attempts=3,
+                                       retry_delay_secs=1)
+            timeouts = [c.kwargs['timeout'] for c in mock_get.call_args_list]
+            self.assertEqual(timeouts, [60, 120, 240])
+            self.assertEqual(mock_sleep.call_args_list,
+                             [mock.call(1), mock.call(2)])
+
+            # Cap at max_timeout_secs when additional attempts exceed the cap.
+            mock_get.reset_mock()
+            mock_sleep.reset_mock()
+            mock_get.side_effect = [
+                OSError('timed out'),
+                OSError('timed out'),
+                OSError('timed out'),
+                _FakeResponse(200, valid_body),
+            ]
+            download.download_bls_file('la.area',
+                                       tmpdir,
+                                       max_attempts=4,
+                                       retry_delay_secs=1,
+                                       timeout_secs=60,
+                                       timeout_multiplier=2,
+                                       max_timeout_secs=180)
+            capped_timeouts = [
+                c.kwargs['timeout'] for c in mock_get.call_args_list
+            ]
+            self.assertEqual(capped_timeouts, [60, 120, 180, 180])
+
     @mock.patch.object(download.curl_requests, 'Session')
     def test_download_all_files_reuses_session(self, mock_session_cls):
         session_instance = mock.MagicMock()
