@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for util.redaction_util."""
 
+import concurrent.futures
 import copy
 import io
 import logging
@@ -43,69 +44,70 @@ def _make_fake_github_pat() -> str:
 
 class IsSensitiveKeyTest(unittest.TestCase):
 
-    def test_matches_all_sensitive_key_shapes(self):
-        sensitive_keys = [
-            'dc_api_key',
-            'maps_api_key',
-            'google_api_key',
-            'google_genai_key',
-            'custom_search_key',
-            'maps_key',
-            'resolve_api_key',
-            'genai_api_key',
-            'llm_api_key',
-            'nasa_firms_api_key',
-            'credentials',
-            'credential',
-            'API_KEY',
-            'apiKey',
-            'api-key',
-            'access_key',
-            'private_key',
-            'client_secret',
-            'access_token',
-            'auth_token',
-            'password',
-            'passwd',
-            'db_pwd',
-            'Authorization',
-            'bearer',
-            'cookie',
-            'X-API-Key',
-            'X-Goog-Api-Key',
-            'X-App-Token',
-            'X-ClientId',
-        ]
-        for key in sensitive_keys:
-            with self.subTest(key=key):
-                self.assertTrue(redaction_util.is_sensitive_key(key))
+    def test_matches_api_and_service_keys(self):
+        self.assertTrue(redaction_util.is_sensitive_key('dc_api_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('maps_api_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('google_api_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('google_genai_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('custom_search_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('maps_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('resolve_api_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('genai_api_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('llm_api_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('nasa_firms_api_key'))
 
-    def test_does_not_match_bare_key_or_operational_keys(self):
-        non_sensitive_keys = [
-            'key',
-            'KEY',
-            '',
-            'resolver_normalize_key',
-            'duplicate_svobs_key',
-            'duplicate_statvars_key',
-            'aggregate_key',
-            'data_key',
-            'numeric_data_key',
-            'pv_lookup_key',
-            'default_pvs_key',
-            'filter_key',
-            'date_format_key',
-            'regex_key',
-            'format_key',
-            'eval_key',
-            'sampler_rows_per_key',
-            'sampler_row_keys',
-            'sampler_column_keys',
-            'keyString',
-        ]
-        for key in non_sensitive_keys:
-            with self.subTest(key=key):
-                self.assertFalse(redaction_util.is_sensitive_key(key))
+    def test_normalizes_key_case_and_separators(self):
+        self.assertTrue(redaction_util.is_sensitive_key('API_KEY'))
+        self.assertTrue(redaction_util.is_sensitive_key('apiKey'))
+        self.assertTrue(redaction_util.is_sensitive_key('api-key'))
+
+    def test_matches_credentials_tokens_and_passwords(self):
+        self.assertTrue(redaction_util.is_sensitive_key('credentials'))
+        self.assertTrue(redaction_util.is_sensitive_key('credential'))
+        self.assertTrue(redaction_util.is_sensitive_key('access_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('private_key'))
+        self.assertTrue(redaction_util.is_sensitive_key('client_secret'))
+        self.assertTrue(redaction_util.is_sensitive_key('access_token'))
+        self.assertTrue(redaction_util.is_sensitive_key('auth_token'))
+        self.assertTrue(redaction_util.is_sensitive_key('password'))
+        self.assertTrue(redaction_util.is_sensitive_key('passwd'))
+        self.assertTrue(redaction_util.is_sensitive_key('db_pwd'))
+
+    def test_matches_auth_headers_and_cookies(self):
+        self.assertTrue(redaction_util.is_sensitive_key('Authorization'))
+        self.assertTrue(redaction_util.is_sensitive_key('bearer'))
+        self.assertTrue(redaction_util.is_sensitive_key('cookie'))
+        self.assertTrue(redaction_util.is_sensitive_key('X-API-Key'))
+        self.assertTrue(redaction_util.is_sensitive_key('X-Goog-Api-Key'))
+        self.assertTrue(redaction_util.is_sensitive_key('X-App-Token'))
+        self.assertTrue(redaction_util.is_sensitive_key('X-ClientId'))
+
+    def test_does_not_match_bare_or_empty_key(self):
+        self.assertFalse(redaction_util.is_sensitive_key('key'))
+        self.assertFalse(redaction_util.is_sensitive_key('KEY'))
+        self.assertFalse(redaction_util.is_sensitive_key(''))
+
+    def test_does_not_match_operational_keys(self):
+        self.assertFalse(
+            redaction_util.is_sensitive_key('resolver_normalize_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('duplicate_svobs_key'))
+        self.assertFalse(
+            redaction_util.is_sensitive_key('duplicate_statvars_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('aggregate_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('data_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('numeric_data_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('pv_lookup_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('default_pvs_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('filter_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('date_format_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('regex_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('format_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('eval_key'))
+        self.assertFalse(
+            redaction_util.is_sensitive_key('sampler_rows_per_key'))
+        self.assertFalse(redaction_util.is_sensitive_key('sampler_row_keys'))
+        self.assertFalse(redaction_util.is_sensitive_key('sampler_column_keys'))
+        self.assertFalse(redaction_util.is_sensitive_key('keyString'))
 
     def test_non_string_key_returns_false(self):
         self.assertFalse(
@@ -371,55 +373,54 @@ class RedactUrlTest(unittest.TestCase):
         super().tearDown()
 
     def test_redacts_userinfo_preserving_host_and_port(self):
-        cases = [
-            (
-                'https://alice:supersecret@api.example.com:8443/v1/items',
-                'https://[REDACTED]@api.example.com:8443/v1/items',
-            ),
-            (
-                'https://user:p@ssword@api.example.com/v1',
-                'https://[REDACTED]@api.example.com/v1',
-            ),
-            (
-                'https://tokenonly@github.com/org/repo.git',
-                'https://[REDACTED]@github.com/org/repo.git',
-            ),
-            (
-                'https://alice:secret@[::1]:8080/data',
-                'https://[REDACTED]@[::1]:8080/data',
-            ),
-        ]
-        for raw, expected in cases:
-            with self.subTest(raw=raw):
-                self.assertEqual(redaction_util.redact_url(raw), expected)
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://alice:supersecret@api.example.com:8443/v1/items'),
+            'https://[REDACTED]@api.example.com:8443/v1/items',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://user:p@ssword@api.example.com/v1'),
+            'https://[REDACTED]@api.example.com/v1',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://tokenonly@github.com/org/repo.git'),
+            'https://[REDACTED]@github.com/org/repo.git',
+        )
+        self.assertEqual(
+            redaction_util.redact_url('https://alice:secret@[::1]:8080/data'),
+            'https://[REDACTED]@[::1]:8080/data',
+        )
 
-    def test_redacts_sensitive_query_params_and_preserves_others(self):
-        sensitive_params = [
-            'key',
-            'api_key',
-            'apikey',
-            'api-key',
-            'apitoken',
-            'token',
-            'access_token',
-            'auth',
-            'auth_token',
-            'secret',
-            'password',
-            'passwd',
-            'pwd',
-            'sig',
-            'signature',
-            'credential',
-            'client_secret',
-        ]
-        for param in sensitive_params:
-            with self.subTest(param=param):
-                url = f'https://api.example.com/v1?{param}=fake-val&format=json'
-                self.assertEqual(
-                    redaction_util.redact_url(url),
-                    f'https://api.example.com/v1?{param}=[REDACTED]&format=json',
-                )
+    def test_redacts_key_and_token_query_params(self):
+        url = ('https://api.example.com/v1'
+               '?key=fake-1&api_key=fake-2&apikey=fake-3&api-key=fake-4'
+               '&apitoken=fake-5&token=fake-6&access_token=fake-7'
+               '&auth=fake-8&auth_token=fake-9&format=json')
+
+        self.assertEqual(
+            redaction_util.redact_url(url),
+            'https://api.example.com/v1'
+            '?key=[REDACTED]&api_key=[REDACTED]&apikey=[REDACTED]'
+            '&api-key=[REDACTED]&apitoken=[REDACTED]&token=[REDACTED]'
+            '&access_token=[REDACTED]&auth=[REDACTED]&auth_token=[REDACTED]'
+            '&format=json',
+        )
+
+    def test_redacts_credential_password_and_sig_query_params(self):
+        url = ('https://api.example.com/v1'
+               '?secret=fake-1&password=fake-2&passwd=fake-3&pwd=fake-4'
+               '&sig=fake-5&signature=fake-6&credential=fake-7'
+               '&client_secret=fake-8&format=json')
+
+        self.assertEqual(
+            redaction_util.redact_url(url),
+            'https://api.example.com/v1'
+            '?secret=[REDACTED]&password=[REDACTED]&passwd=[REDACTED]'
+            '&pwd=[REDACTED]&sig=[REDACTED]&signature=[REDACTED]'
+            '&credential=[REDACTED]&client_secret=[REDACTED]&format=json',
+        )
 
     def test_preserves_blank_query_values_and_clean_urls(self):
         self.assertEqual(
@@ -430,30 +431,31 @@ class RedactUrlTest(unittest.TestCase):
         clean = 'https://api.example.com/v1?q=hello%20world&page=2'
         self.assertEqual(redaction_util.redact_url(clean), clean)
 
-    def test_redacts_path_embedded_key_and_firms_patterns(self):
-        cases = [
-            (
-                'https://api.example.com/v1/key/fake-path-secret/items',
-                'https://api.example.com/v1/key/[REDACTED]/items',
-            ),
-            (
-                'https://api.example.com/v1/key/fake-path-secret',
-                'https://api.example.com/v1/key/[REDACTED]',
-            ),
-            (
-                'https://api.example.com/v1/key/fake-path-secret?format=json',
-                'https://api.example.com/v1/key/[REDACTED]?format=json',
-            ),
-            (
+    def test_redacts_path_embedded_key_segments(self):
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1/key/fake-path-secret/items'),
+            'https://api.example.com/v1/key/[REDACTED]/items',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1/key/fake-path-secret'),
+            'https://api.example.com/v1/key/[REDACTED]',
+        )
+        self.assertEqual(
+            redaction_util.redact_url(
+                'https://api.example.com/v1/key/fake-path-secret?format=json'),
+            'https://api.example.com/v1/key/[REDACTED]?format=json',
+        )
+
+    def test_redacts_nasa_firms_path_key(self):
+        self.assertEqual(
+            redaction_util.redact_url(
                 'https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
-                'fake-firms-key/VIIRS_SNPP_NRT/world/10',
-                'https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
-                '[REDACTED]/VIIRS_SNPP_NRT/world/10',
-            ),
-        ]
-        for raw, expected in cases:
-            with self.subTest(raw=raw):
-                self.assertEqual(redaction_util.redact_url(raw), expected)
+                'fake-firms-key/VIIRS_SNPP_NRT/world/10'),
+            'https://firms.modaps.eosdis.nasa.gov/api/area/csv/'
+            '[REDACTED]/VIIRS_SNPP_NRT/world/10',
+        )
 
     def test_scrubs_registered_secrets_and_google_api_keys_in_urls(self):
         redaction_util.register_secrets('runtime-url-secret-99')
@@ -679,26 +681,20 @@ class RedactTextAndRegistryTest(unittest.TestCase):
         )
 
     def test_register_secrets_is_thread_safe(self):
-        errors: list[Exception] = []
+        worker_count = 16
+        barrier = threading.Barrier(worker_count)
 
-        def worker(idx: int) -> None:
-            try:
-                secret = f'thread-secret-value-{idx:04d}'
-                redaction_util.register_secrets(secret)
-                output = redaction_util.redact_text(f'leak={secret}')
-                self.assertEqual(output, 'leak=[REDACTED]')
-            except Exception as exc:  # pylint: disable=broad-except
-                errors.append(exc)
+        def worker(idx: int) -> str:
+            secret = f'thread-secret-value-{idx:04d}'
+            barrier.wait(timeout=5)
+            redaction_util.register_secrets(secret)
+            return redaction_util.redact_text(f'leak={secret}')
 
-        threads = [
-            threading.Thread(target=worker, args=(i,)) for i in range(16)
-        ]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
+        with concurrent.futures.ThreadPoolExecutor(
+                max_workers=worker_count) as executor:
+            outputs = list(executor.map(worker, range(worker_count)))
 
-        self.assertEqual(errors, [])
+        self.assertEqual(outputs, ['leak=[REDACTED]'] * worker_count)
 
 
 class SecretRedactingFilterTest(unittest.TestCase):
