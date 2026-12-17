@@ -96,8 +96,17 @@ class TableParserDiscoveryTest(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 table_parser.discover_table_files(tmp_dir, '1')
 
+            d2024 = os.path.join(tmp_dir, 'hate_crime_publication_2024_data')
             d2025 = os.path.join(tmp_dir, 'hate_crime_publication_2025_data')
+            os.makedirs(d2024)
             os.makedirs(d2025)
+            open(os.path.join(d2024, 'Hate_Crime_Table_1_Bias_2024.xlsx'),
+                 'w',
+                 encoding='utf-8').close()
+            # 2025 folder exists but is missing Table 1 -> fail fast.
+            with self.assertRaises(FileNotFoundError):
+                table_parser.discover_table_files(tmp_dir, '1')
+
             for name in ('Table_1_A_2025.xlsx',
                          'Hate_Crime_Table_1_B_2025.xlsx'):
                 open(os.path.join(d2025, name), 'w', encoding='utf-8').close()

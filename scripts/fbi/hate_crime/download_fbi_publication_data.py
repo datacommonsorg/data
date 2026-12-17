@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import time
+from typing import Optional
 import urllib.parse
 import zipfile
 
@@ -32,6 +33,7 @@ _DOWNLOAD_TIMEOUT_SECONDS = 120
 _MAX_RETRIES = 3
 _RETRY_BACKOFF_SECONDS = 2
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+_EXPECTED_TABLE_NUMS = frozenset(range(1, 15))
 
 
 def _define_flags() -> None:
@@ -69,21 +71,35 @@ def _request_with_retry(session: requests.Session,
     for attempt in range(1, _MAX_RETRIES + 1):
         try:
             response = session.get(url, timeout=timeout, stream=stream)
-            logging.info('GET %s -> HTTP %d (attempt %d/%d)', log_url,
-                         response.status_code, attempt, _MAX_RETRIES)
-            if (response.status_code in _RETRYABLE_STATUS_CODES and
-                    attempt < _MAX_RETRIES):
-                response.close()
-                time.sleep(_RETRY_BACKOFF_SECONDS * attempt)
-                continue
-            response.raise_for_status()
-            return response
         except requests.exceptions.RequestException as exc:
             last_exc = exc
             logging.warning('GET %s failed on attempt %d/%d: %s', log_url,
                             attempt, _MAX_RETRIES, exc)
             if attempt < _MAX_RETRIES:
                 time.sleep(_RETRY_BACKOFF_SECONDS * attempt)
+            continue
+
+        logging.info('GET %s -> HTTP %d (attempt %d/%d)', log_url,
+                     response.status_code, attempt, _MAX_RETRIES)
+        if response.status_code in _RETRYABLE_STATUS_CODES:
+            try:
+                response.raise_for_status()
+            except requests.exceptions.HTTPError as exc:
+                last_exc = exc
+                logging.warning('GET %s failed on attempt %d/%d: %s', log_url,
+                                attempt, _MAX_RETRIES, exc)
+            finally:
+                response.close()
+            if attempt < _MAX_RETRIES:
+                time.sleep(_RETRY_BACKOFF_SECONDS * attempt)
+            continue
+
+        if response.status_code >= 400:
+            try:
+                response.raise_for_status()
+            finally:
+                response.close()
+        return response
     raise RuntimeError(
         f'Failed to download {log_url} after {_MAX_RETRIES} attempts'
     ) from last_exc
@@ -137,31 +153,39 @@ def download_zip_file(extracted_zip_url: str,
             session.close()
 
 
-def _is_target_table_member(member_path: str, extracted_year: str) -> bool:
-    """Returns True if a ZIP member is a national publication Table 1-14 file."""
+def _extract_target_table_num(member_path: str,
+                              extracted_year: str) -> Optional[int]:
+    """Returns table number (1-14) if ZIP member is a national table, else None."""
     # Normalize slashes and ignore macOS metadata or State Cuts subdirectories.
     norm_path = member_path.replace('\\', '/')
     if norm_path.endswith('/'):
-        return False
+        return None
     parts = [p for p in norm_path.split('/') if p]
     if not parts:
-        return False
+        return None
     dir_parts = [p.lower() for p in parts[:-1]]
     if any('state cuts' in d or '__macosx' in d for d in dir_parts):
-        return False
+        return None
 
     basename = parts[-1]
     if basename.startswith('._'):
-        return False
+        return None
     table_year_pattern = re.compile(
         rf'^(?:Hate_Crime_)?Table_(\d+)_.*?{re.escape(str(extracted_year))}\.xlsx?$',
         re.IGNORECASE,
     )
     match = table_year_pattern.match(basename)
     if not match:
-        return False
+        return None
     table_num = int(match.group(1))
-    return 1 <= table_num <= 14
+    if table_num not in _EXPECTED_TABLE_NUMS:
+        return None
+    return table_num
+
+
+def _is_target_table_member(member_path: str, extracted_year: str) -> bool:
+    """Returns True if a ZIP member is a national publication Table 1-14 file."""
+    return _extract_target_table_num(member_path, extracted_year) is not None
 
 
 def process_zip_file(download_path: str, output_folder: str,
@@ -178,7 +202,7 @@ def process_zip_file(download_path: str, output_folder: str,
 
     Raises:
         FileNotFoundError: If ``download_path`` does not exist.
-        ValueError: If no matching table files are found in the archive.
+        ValueError: If any of Tables 1-14 is missing from the archive.
     """
     if not download_path or not os.path.exists(download_path):
         raise FileNotFoundError(
@@ -187,6 +211,7 @@ def process_zip_file(download_path: str, output_folder: str,
     logging.info('Unzipping %s to %s', download_path, output_folder)
     temp_extract_folder = os.path.join(output_folder, 'temp_zip_extract')
     extracted_count = 0
+    extracted_tables = set()
     try:
         if os.path.exists(temp_extract_folder):
             shutil.rmtree(temp_extract_folder)
@@ -194,7 +219,8 @@ def process_zip_file(download_path: str, output_folder: str,
 
         with zipfile.ZipFile(download_path, 'r') as zip_ref:
             for member in zip_ref.namelist():
-                if not _is_target_table_member(member, extracted_year):
+                table_num = _extract_target_table_num(member, extracted_year)
+                if table_num is None:
                     continue
                 basename = os.path.basename(member.replace('\\', '/'))
                 tmp_target = os.path.join(temp_extract_folder, basename)
@@ -205,12 +231,15 @@ def process_zip_file(download_path: str, output_folder: str,
                 logging.info('Extracted matching file: %s to %s', basename,
                              output_folder)
                 extracted_count += 1
+                extracted_tables.add(table_num)
 
-        if extracted_count == 0:
+        missing_tables = sorted(_EXPECTED_TABLE_NUMS - extracted_tables)
+        if missing_tables:
             raise ValueError(
-                f"No files matching '(Hate_Crime_)?Table_<1-14>_..._"
-                f"{extracted_year}.xls(x)' found in "
-                f'{os.path.basename(download_path)}.')
+                f'Missing FBI Hate Crime publication table(s) {missing_tables} '
+                f'for year {extracted_year} in '
+                f'{os.path.basename(download_path)} '
+                f'(found tables {sorted(extracted_tables)}).')
         return extracted_count
     finally:
         if os.path.exists(temp_extract_folder):

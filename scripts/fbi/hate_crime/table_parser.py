@@ -314,12 +314,15 @@ def discover_table_files(data_dir: str,
                 continue
             matches.append(full_path)
 
+        if not matches:
+            raise FileNotFoundError(
+                f'No file matched table {table_num} for year {year} '
+                f'in {year_dir}')
         if len(matches) > 1:
             raise ValueError(
                 f'Multiple files matched table {table_num} for year {year} '
                 f'in {year_dir}: {matches}')
-        if len(matches) == 1:
-            discovered.append((year, matches[0]))
+        discovered.append((year, matches[0]))
 
     if not discovered:
         raise FileNotFoundError(

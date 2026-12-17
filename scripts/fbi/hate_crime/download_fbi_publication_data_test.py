@@ -19,6 +19,8 @@ import unittest
 from unittest import mock
 import zipfile
 
+import requests
+
 if __package__:
     from . import download_fbi_publication_data as dl
 else:
@@ -65,23 +67,34 @@ class DownloadFbiPublicationDataTest(unittest.TestCase):
     def test_process_zip_file_extracts_matching_and_cleans_up(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             zip_path = os.path.join(tmp_dir, 'hate_crime_2025.zip')
+            expected_files = [
+                f'Hate_Crime_Table_{i}_Data_2025.xlsx' for i in range(1, 15)
+            ]
             with zipfile.ZipFile(zip_path, 'w') as zf:
-                zf.writestr('Hate_Crime_Table_1_Bias_2025.xlsx', b'table1')
-                zf.writestr('Hate_Crime_Table_14_Zero_2025.xlsx', b'table14')
+                for fname in expected_files:
+                    zf.writestr(fname, f'table-{fname}'.encode('utf-8'))
                 zf.writestr('Table 13 State Cuts/Table_13_Alabama_2025.xlsx',
                             b'statecut')
                 zf.writestr('2025 HATE CRIME DOCUMENTS/methodology.pdf', b'pdf')
 
             count = dl.process_zip_file(zip_path, tmp_dir, '2025')
-            self.assertEqual(count, 2)
+            self.assertEqual(count, 14)
             self.assertFalse(os.path.exists(zip_path))
-            self.assertEqual(
-                sorted(os.listdir(tmp_dir)),
-                [
-                    'Hate_Crime_Table_14_Zero_2025.xlsx',
-                    'Hate_Crime_Table_1_Bias_2025.xlsx',
-                ],
-            )
+            self.assertEqual(sorted(os.listdir(tmp_dir)),
+                             sorted(expected_files))
+
+    def test_process_zip_file_raises_when_any_table_missing(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            zip_path = os.path.join(tmp_dir, 'partial_2025.zip')
+            with zipfile.ZipFile(zip_path, 'w') as zf:
+                for i in range(1, 15):
+                    if i == 13:
+                        continue
+                    zf.writestr(f'Hate_Crime_Table_{i}_Data_2025.xlsx', b'data')
+
+            with self.assertRaisesRegex(ValueError, r'\[13\]'):
+                dl.process_zip_file(zip_path, tmp_dir, '2025')
+            self.assertFalse(os.path.exists(zip_path))
 
     def test_process_zip_file_raises_when_no_tables_match(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -105,6 +118,8 @@ class DownloadFbiPublicationDataTest(unittest.TestCase):
     def test_request_with_retry_recovers_from_503(self):
         fail_resp = mock.MagicMock()
         fail_resp.status_code = 503
+        fail_resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
+            '503 Server Error')
         ok_resp = mock.MagicMock()
         ok_resp.status_code = 200
         ok_resp.raise_for_status.return_value = None
@@ -115,9 +130,53 @@ class DownloadFbiPublicationDataTest(unittest.TestCase):
         with mock.patch.object(dl.time, 'sleep'):
             resp = dl._request_with_retry(session,
                                           'https://example.com/file',
-                                          timeout=10)
+                                          timeout=10,
+                                          stream=True)
         self.assertIs(resp, ok_resp)
         self.assertEqual(session.get.call_count, 2)
+        fail_resp.close.assert_called_once()
+
+    def test_request_with_retry_fails_fast_on_4xx_and_closes_response(self):
+        not_found_resp = mock.MagicMock()
+        not_found_resp.status_code = 404
+        not_found_resp.raise_for_status.side_effect = (
+            requests.exceptions.HTTPError('404 Not Found'))
+
+        session = mock.MagicMock()
+        session.get.return_value = not_found_resp
+
+        with mock.patch.object(dl.time, 'sleep') as mock_sleep:
+            with self.assertRaises(requests.exceptions.HTTPError):
+                dl._request_with_retry(session,
+                                       'https://example.com/missing',
+                                       timeout=10,
+                                       stream=True)
+        self.assertEqual(session.get.call_count, 1)
+        mock_sleep.assert_not_called()
+        not_found_resp.close.assert_called_once()
+
+    def test_request_with_retry_exhausts_5xx_and_closes_all_responses(self):
+        fail_resps = []
+        for _ in range(dl._MAX_RETRIES):
+            r = mock.MagicMock()
+            r.status_code = 502
+            r.raise_for_status.side_effect = requests.exceptions.HTTPError(
+                '502 Bad Gateway')
+            fail_resps.append(r)
+
+        session = mock.MagicMock()
+        session.get.side_effect = fail_resps
+
+        with mock.patch.object(dl.time, 'sleep') as mock_sleep:
+            with self.assertRaises(RuntimeError):
+                dl._request_with_retry(session,
+                                       'https://example.com/flaky',
+                                       timeout=10,
+                                       stream=True)
+        self.assertEqual(session.get.call_count, dl._MAX_RETRIES)
+        self.assertEqual(mock_sleep.call_count, dl._MAX_RETRIES - 1)
+        for r in fail_resps:
+            r.close.assert_called_once()
 
 
 if __name__ == '__main__':
