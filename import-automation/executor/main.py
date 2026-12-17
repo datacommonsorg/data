@@ -14,6 +14,8 @@
 """
 Import executor entrypoint.
 """
+from collections.abc import Mapping
+import dataclasses
 import json
 import logging
 import os
@@ -22,10 +24,11 @@ import time
 
 REPO_DIR = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.append(REPO_DIR)
-sys.path.append(os.path.join(REPO_DIR, 'util'))
-
-import dataclasses
+if REPO_DIR not in sys.path:
+    sys.path.append(REPO_DIR)
+_UTIL_DIR = os.path.join(REPO_DIR, 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.append(_UTIL_DIR)
 
 from absl import app
 from absl import flags
@@ -37,6 +40,8 @@ from app.executor.import_executor import ImportStatus
 from app.service import file_uploader
 from google.cloud import secretmanager
 import log_util
+
+from util import redaction_util
 
 _FLAGS = flags.FLAGS
 
@@ -90,7 +95,8 @@ def _override_configs(import_name: str, import_dir: str,
                                  config.manifest_filename)
     logging.info('Overriding config from manifest %s', manifest_path)
     manifest_config = manifest_utils.parse_manifest(manifest_path)
-    logging.info(f'Import manifest: {json.dumps(manifest_config)}')
+    logging.info(f'Import manifest:'
+                 f' {json.dumps(redaction_util.redact_dict(manifest_config))}')
     import_spec = manifest_utils.get_import_spec(manifest_config, import_name)
     if import_spec:
         config = dataclasses.replace(config,
@@ -98,6 +104,17 @@ def _override_configs(import_name: str, import_dir: str,
 
     config = dataclasses.replace(config, **user_config)
     return config
+
+
+def _register_config_secrets(config: configs.ExecutorConfig) -> None:
+    """Registers runtime secrets from ExecutorConfig for log redaction."""
+    secrets: list[str] = [config.dc_api_key, config.autopush_dc_api_key]
+    if isinstance(config.user_script_env, Mapping):
+        for env_key, env_value in config.user_script_env.items():
+            if (redaction_util.is_sensitive_key(str(env_key)) and
+                    isinstance(env_value, str)):
+                secrets.append(env_value)
+    redaction_util.register_secrets(*secrets)
 
 
 def run_import_job(absolute_import_name: str, import_config: str):
@@ -110,6 +127,7 @@ def run_import_job(absolute_import_name: str, import_config: str):
     base_config = configs.ExecutorConfig()
     config = _override_configs(import_name, import_dir, base_config,
                                import_config)
+    _register_config_secrets(config)
     if config.use_autopush_dc_api:
         os.environ['DC_API_KEY'] = config.autopush_dc_api_key
         os.environ['DC_API_ROOT'] = 'https://autopush.api.datacommons.org'

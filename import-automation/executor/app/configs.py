@@ -15,9 +15,21 @@
 
 import dataclasses
 import os
+import sys
 from typing import List
 
 from google.cloud import logging
+
+_REPO_DIR = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))))
+if _REPO_DIR not in sys.path:
+    sys.path.append(_REPO_DIR)
+_UTIL_DIR = os.path.join(_REPO_DIR, 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.append(_UTIL_DIR)
+
+import log_util
 
 
 def _production():
@@ -78,12 +90,15 @@ class ExecutorConfig:
     # Maximum time a user script can run for in seconds.
     user_script_timeout: float = 86400
     # Arguments for the user script
-    user_script_args: List[str] = ()
+    user_script_args: List[str] = dataclasses.field(default=(), repr=False)
     # Environment variables for the user script
-    user_script_env: dict = dataclasses.field(default_factory=lambda: {
-        "EXISTING_STATVAR_MCF":
-            "gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
-    })
+    user_script_env: dict = dataclasses.field(
+        default_factory=lambda: {
+            "EXISTING_STATVAR_MCF":
+                "gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+        },
+        repr=False,
+    )
     # API Environment used by the import tool
     use_autopush_dc_api: bool = True
     # Invoke import tool genmcf.
@@ -137,6 +152,7 @@ def _setup_logging():
     client = logging.Client(project=ExecutorConfig.gcp_project_id)
     client.get_default_handler()
     client.setup_logging()
+    log_util.install_redacting_filter()
 
 
 if _production():

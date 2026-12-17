@@ -26,10 +26,12 @@ from unittest import mock
 from app import configs
 from app.executor import import_executor
 from app.executor.import_executor import ImportStatus
+import main as executor_main
 
 from tools.import_validation.result import ValidationResult
 from tools.import_validation.result import ValidationStatus
 from tools.import_validation.runner import ValidationRunner
+from util import redaction_util
 
 
 class ImportExecutorTest(unittest.TestCase):
@@ -277,8 +279,6 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertNotIn('super-secret-env-key', combined)
 
     def test_override_configs_rejects_unknown_secret_keys(self):
-        import main as executor_main
-
         secret_payload = json.dumps({
             'configs': {
                 'dc_api_key': 'secret-key',
@@ -304,3 +304,72 @@ class ImportExecutorTest(unittest.TestCase):
                 executor_main._override_configs('SampleImport',
                                                 'scripts/sample', base_config,
                                                 '{}')
+
+    def test_executor_config_repr_hides_user_script_env_and_args(self):
+        config = configs.ExecutorConfig(
+            user_script_args=['--dc_api_key=test-arg-secret-1234'],
+            user_script_env={
+                'MAPS_API_KEY': 'test-env-secret-5678',
+                'EXISTING_STATVAR_MCF': 'gs://bucket/stat_vars.mcf',
+            },
+        )
+
+        rendered = repr(config)
+
+        self.assertNotIn('test-arg-secret-1234', rendered)
+        self.assertNotIn('test-env-secret-5678', rendered)
+
+    def test_register_config_secrets_registers_api_keys_and_sensitive_env(self):
+        redaction_util.clear_registered_secrets()
+        self.addCleanup(redaction_util.clear_registered_secrets)
+        config = configs.ExecutorConfig(
+            dc_api_key='test-prod-key-1111',
+            autopush_dc_api_key='test-autopush-key-2222',
+            user_script_env={
+                'MAPS_API_KEY': 'test-maps-key-3333',
+                'EXISTING_STATVAR_MCF': 'gs://bucket/stat_vars.mcf',
+            },
+        )
+
+        executor_main._register_config_secrets(config)
+
+        scrubbed = redaction_util.redact_text('prod=test-prod-key-1111 '
+                                              'auto=test-autopush-key-2222 '
+                                              'maps=test-maps-key-3333 '
+                                              'mcf=gs://bucket/stat_vars.mcf')
+        self.assertEqual(
+            scrubbed,
+            'prod=[REDACTED] auto=[REDACTED] maps=[REDACTED]'
+            ' mcf=gs://bucket/stat_vars.mcf',
+        )
+
+    def test_override_configs_redacts_sensitive_fields_in_manifest_log(self):
+        with tempfile.TemporaryDirectory() as repo_dir:
+            import_dir = os.path.join(repo_dir, 'scripts', 'sample')
+            os.makedirs(import_dir)
+            manifest = {
+                'import_specifications': [{
+                    'import_name': 'SampleImport',
+                    'config_override': {
+                        'dc_api_key': 'test-manifest-secret-4444',
+                    },
+                }]
+            }
+            with open(os.path.join(import_dir, 'manifest.json'), 'w') as f:
+                json.dump(manifest, f)
+
+            base_config = configs.ExecutorConfig(
+                import_config_secret='',
+                config_override_file='',
+                local_repo_dir=repo_dir,
+            )
+            with self.assertLogs(level='INFO') as logs:
+                result_config = executor_main._override_configs(
+                    'SampleImport', 'scripts/sample', base_config, '{}')
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('Import manifest:', all_logs)
+        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn('SampleImport', all_logs)
+        self.assertNotIn('test-manifest-secret-4444', all_logs)
+        self.assertEqual(result_config.dc_api_key, 'test-manifest-secret-4444')
