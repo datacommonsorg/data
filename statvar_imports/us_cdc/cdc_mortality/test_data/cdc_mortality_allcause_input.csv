@@ -1,0 +1,6 @@
+Notes,Year,Year Code,County,County Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,2018,2018,"Autauga County, AL",01001,532,55601,956.8,875.5,1038.1
+,2023,2023,"Kent County, DE",10001,1974,189789,1040.1,994.2,1086.0
+,2024 ,2024,"Kent County, DE",10001,2074,192690,1076.3,1030.0,1122.7
+,2024 ,2024,"New Castle County, DE",10003,5283,588093,898.3,874.1,922.6
+Total,2024 ,2024,,,10681,1051917,1015.4,996.1,1034.6

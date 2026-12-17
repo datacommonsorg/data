@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Subnational_Demographics_Stats
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldBank
+isPartOf: dcid:dc/d/WorldBank_WorldBankSubnationalPopulation
+url: "https://databank.worldbank.org/source/subnational-population"
+sourceDataUrl: "https://databank.worldbank.org/data/download/Subnational-Population_CSV.zip"
+descriptionUrl: "https://databank.worldbank.org/source/subnational-population"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/subnational/latest/input_files/"
+description: "World Bank Subnational Population Database containing total population estimates for countries and administrative level 1 regions."
+citation: "World Bank, Subnational Population Database, World Bank DataBank, https://databank.worldbank.org/source/subnational-population"
+license: "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/world_bank/subnational_demographics_stats"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 6"
+sourceReleaseFrequency: "P1Y"

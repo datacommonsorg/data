@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_NuclearOutages
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/nuclear-outages"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/NUC_STATUS.zip"
+descriptionUrl: "https://www.eia.gov/nuclear/outages/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/nuc_status/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) Nuclear Outages dataset providing daily capacity, outage capacity (in Megawatts), and percent capacity outages for U.S. nuclear power reactors and plants derived from Nuclear Regulatory Commission (NRC) Power Reactor Status Reports."
+citation: "U.S. Energy Information Administration (EIA), Open Data Bulk Data - Nuclear Status & Outages Series (NUC_STATUS), U.S. Department of Energy & Nuclear Regulatory Commission (NRC)."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 2 * * 6"
+sourceReleaseFrequency: "P1D"

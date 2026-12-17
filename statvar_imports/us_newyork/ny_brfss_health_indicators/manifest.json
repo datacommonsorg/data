@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output_files/ny_brfss_health_indicators_output.tmcf",
                     "cleaned_csv": "output_files/ny_brfss_health_indicators_output.csv",
-                    "node_mcf": "output_files/*.mcf"
+                    "node_mcf": [
+                        "output_files/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

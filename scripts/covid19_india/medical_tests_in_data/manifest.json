@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "COVID19_tests_india.tmcf",
-                    "cleaned_csv": "COVID19_tests_india.csv"
+                    "cleaned_csv": "COVID19_tests_india.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

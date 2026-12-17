@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "COVIDTracking_US.tmcf",
-                    "cleaned_csv": "COVIDTracking_US.csv"
+                    "cleaned_csv": "COVIDTracking_US.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/COV_VAC_UPTAKE_2021_2023.tmcf",
-                    "cleaned_csv": "output/COV_VAC_UPTAKE_2021_2023.csv"
+                    "cleaned_csv": "output/COV_VAC_UPTAKE_2021_2023.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output/COV_VAC_UPTAKE_2024.tmcf",

@@ -1,0 +1,15 @@
+Node: dcid:dc/base/usa_child_birth
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_StateAndNationalProvisionalBirthCounts
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm"
+sourceDataUrl: "https://data.cdc.gov/api/views/hmz2-vwda/rows.csv?accessType=DOWNLOAD"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/usa_child_birth/input_files/"
+sourceReleaseFrequency: "P1Y"
+processingMethod: dcid:StatVarProcessor
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 2"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/child_birth"
+url: "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm"
+description: "State and National Provisional Birth Counts."

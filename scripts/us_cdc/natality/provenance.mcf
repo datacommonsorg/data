@@ -1,0 +1,17 @@
+Node: dcid:dc/base/CDCWonderNatality
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_WonderNatality
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/natality"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/wonder/natality"
+sourceDataUrl: "https://wonder.cdc.gov/natality.html"
+descriptionUrl: "https://wonder.cdc.gov/wonder/help/natality.html"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 9 * * 5"
+sourceReleaseFrequency: "P1Y"
+url: "https://wonder.cdc.gov/natality.html"
+description: "Birth data and natality statistics, including birth weights and demographics, from the CDC WONDER database."

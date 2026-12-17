@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "wb_part1.tmcf",
-                    "cleaned_csv": "gcs_output/output/transformed_data_for_all_final.csv"
+                    "cleaned_csv": "gcs_output/output/transformed_data_for_all_final.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "wb_part2.tmcf",
