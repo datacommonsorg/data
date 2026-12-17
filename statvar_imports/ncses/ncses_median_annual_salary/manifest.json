@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/ncses_median_annual_salary.tmcf",
-                    "cleaned_csv": "output/ncses_median_annual_salary.csv"
+                    "cleaned_csv": "output/ncses_median_annual_salary.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

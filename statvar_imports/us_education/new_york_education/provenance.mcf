@@ -1,0 +1,19 @@
+Node: dcid:dc/base/NewYork_Education
+typeOf: dcid:Provenance
+source: dcid:dc/s/NewYorkCityDepartmentOfEducationUrbanData
+isPartOf: dcid:dc/d/NewYorkCityDepartmentOfEducationUrbanData_NewyorkEducation
+url: "https://data.cityofnewyork.us/browse?category=Education"
+sourceDataUrl: "https://data.cityofnewyork.us/api/views/9uqq-k6t8/files/6cb21873-4c19-42ab-aa31-13573b47ed45?download=true&filename=2006-2012%20ELA%20Test%20Results.zip","https://data.cityofnewyork.us/api/views/iebs-5yhr/files/33712362-a710-4640-a740-f6dc2c8ac991?download=true&filename=2013-2023%20ELA%20Test%20Results%20(Excel%20files).zip","https://data.cityofnewyork.us/api/views/74kb-55u9/files/ca3b8584-9b64-472c-ace4-683e795c12e2?download=true&filename=2013-2023%20Math%20Test%20Results%20(Excel%20files).zip","https://data.cityofnewyork.us/api/views/e5c5-ieuv/files/93fd3270-8d2e-47ac-878d-04d96e411168?download=true&filename=2006-2012%20Math%20Test%20Results.zip","https://data.cityofnewyork.us/api/views/9uqq-k6t8/files/59239f21-04fe-4527-b5f1-818e7d4e1b3c?download=true&filename=DOE_ELA_Results_2006-2012_Data-Dictionary.xlsx","https://data.cityofnewyork.us/api/views/iebs-5yhr/files/914835d0-1430-4616-a784-5cd3ab39d1ef?download=true&filename=DOE_ELA_Results_2013-2023_Data_Dictionary.xlsx","https://data.cityofnewyork.us/api/views/e5c5-ieuv/files/50b26dd0-df82-405a-8826-20dc380aa521?download=true&filename=DOE_Math_Results_2006-2012_Data-Dictionary.xlsx","https://data.cityofnewyork.us/api/views/74kb-55u9/files/8742c948-be88-4028-b90d-a69bb28a4926?download=true&filename=DOE_Math_Results_2013-2023_Data_Dictionary.xlsx"
+descriptionUrl: "https://data.cityofnewyork.us/browse?category=Education"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_edu/urban_new_york_education/latest/input_files/"
+description: "New York City Department of Education (NYC DOE) standardized English Language Arts (ELA) and Mathematics examination results for grades 3 through 8 across NYC public and charter schools and boroughs."
+citation: "New York City Department of Education (NYC DOE), NYC Open Data."
+license: "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_education/new_york_education"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 8 * * 5"
+sourceReleaseFrequency: "P1Y"

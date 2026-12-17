@@ -1,0 +1,15 @@
+Node: dcid:dc/base/Indonesia_Census_Labor
+typeOf: dcid:Provenance
+source: dcid:dc/s/TheCentralBureauOfStatisticsIndonesia
+isPartOf: dcid:dc/d/TheCentralBureauOfStatisticsIndonesia_IndonesiaCensus
+url: "https://www.bps.go.id/en/statistics-table/2/MjIwMCMy/labor-force-participation-rate-by-sex.html"
+descriptionUrl: "https://www.bps.go.id/en/statistics-table/2/MjIwMCMy/labor-force-participation-rate-by-sex.html"
+sourceDataUrl: "https://www.bps.go.id/en/statistics-table/2/MjIwMCMy/labor-force-participation-rate-by-sex.html","https://www.bps.go.id/en/statistics-table/2/MTE2OCMy/percentage-of-formal-labor-by-province--percent-.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/indonesia_census/labor/Indonesia_Census_Labor"
+description: "Statistics Indonesia (Badan Pusat Statistik - BPS), Labor Force Participation Rate by Sex and Percentage of Formal Labor by Province."
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/indonesia_census/labor"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 0 15 3 *"
+sourceReleaseFrequency: "P1Y"

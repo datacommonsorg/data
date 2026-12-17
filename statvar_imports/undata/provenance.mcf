@@ -1,0 +1,17 @@
+Node: dcid:dc/base/UNData
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedNationsUn
+isPartOf: dcid:dc/d/UnitedNationsUn_Undata
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://data.un.org/Host.aspx?Content=UNdataUse"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+descriptionUrl: "https://data.un.org/Host.aspx?Content=About"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/kg_person_counts/NewWikidata/pops_and_obs/UNData/20241016/input_files/"
+sourceDataUrl: "https://data.un.org/Handlers/DownloadHandler.ashx?DataFilter=tableCode:240&DataMartId=POP&Format=csv&c=2,3,6,8,10,12,14,16,17,18&s=_countryEnglishNameOrderBy:asc,refYear:desc,areaCode:asc"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 3"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/undata"
+url: "https://data.un.org/Data.aspx?q=city+population&d=POP&f=tableCode%3a240"
+description: "Population data for countries, capital cities, urban and rural areas not covered by other sources. Outliers were removed from the output."

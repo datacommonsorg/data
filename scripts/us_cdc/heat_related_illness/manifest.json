@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/output_part1.tmcf",
-                    "cleaned_csv": "output_files/cleaned.csv"
+                    "cleaned_csv": "output_files/cleaned.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_files/output_part2.tmcf",

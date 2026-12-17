@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "Eurostats_NUTS2_Enrollment.tmcf",
-                    "cleaned_csv": "Eurostats_NUTS2_Enrollment.csv"
+                    "cleaned_csv": "Eurostats_NUTS2_Enrollment.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_Mortality_UnderlyingCause_SingleRace
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_UnderlyingCauseOfDeath
+url: "https://wonder.cdc.gov/ucd.html"
+sourceDataUrl: "https://wonder.cdc.gov/ucd-icd10-expanded.html"
+descriptionUrl: "https://wonder.cdc.gov/wonder/help/ucd-expanded.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/UnderlyingCause/Single_Race/latest/input_files/"
+description: "Underlying Cause of Death mortality statistics, categorized by demographic factors (age, gender, race at state level) and specific causes of death (ICD-10 codes). Covers single-race statistics from 2018 onwards."
+citation: "Centers for Disease Control and Prevention, National Center for Health Statistics. Underlying Cause of Death on CDC WONDER Online Database."
+license: "https://wonder.cdc.gov/datause.html#"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_cdc/single_race"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 8 * * 6"
+sourceReleaseFrequency: "P1Y"

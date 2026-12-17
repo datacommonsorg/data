@@ -1,0 +1,17 @@
+Node: dcid:dc/base/Zurich_Population_Number_Of_Company_Workplace_Employees
+typeOf: dcid:Provenance
+source: dcid:dc/s/StadtZurichOpenData
+isPartOf: dcid:dc/d/StadtZurichOpenData_ZurichPopulation
+name: "Zurich_Population_Number_Of_Company_Workplace_Employees"
+description: "Number of companies, workplaces and employees of Zurich city contains structure and organization of the city administration."
+url: "https://data.stadt-zuerich.ch/dataset/bfs_wir_statent_ast_beschaeftigte_vza_rechtsform_betrgr_jahr_od2552"
+sourceDataUrl: "https://data.stadt-zuerich.ch/dataset/bfs_wir_statent_ast_beschaeftigte_vza_rechtsform_betrgr_jahr_od2552/download/WIR255OD2552.csv"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/zurich/latest/zurich_number_of_company_workplace_employees"
+license: "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/rahmenbedingungen.html#nutzungsbedingungen"
+licenseType: dcid:CreativeCommons0
+processingMethod: dcid:StatVarProcessor
+provenanceCategory: dcid:StatisticsProvenance
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/zurich"
+automaticRefreshSchedule: "0 10 * * 0"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+sourceReleaseFrequency: "P1Y"

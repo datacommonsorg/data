@@ -1,0 +1,19 @@
+Node: dcid:dc/base/MexicoCensus_Education
+typeOf: dcid:Provenance
+source: dcid:dc/s/MexicoNationalInstituteOfStatisticsAndGeographyInegi
+isPartOf: dcid:dc/d/MexicoNationalInstituteOfStatisticsAndGeographyInegi_MexicoCensus
+url: "https://www.inegi.org.mx/temas/"
+sourceDataUrl: "https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Educacion/Educacion_06","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Educacion/Educacion_08"
+descriptionUrl: "https://www.inegi.org.mx/temas/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/mexico_census/education/latest/input_files/"
+description: "Mexican education enrollment and student-to-teacher ratio data from the National Institute of Statistics and Geography (INEGI) at country and state level."
+citation: "National Institute of Statistics and Geography (INEGI), https://www.inegi.org.mx/temas/"
+license: "https://en.www.inegi.org.mx/inegi/terminos.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mexico_subnational_population_statistics/mexico_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 3"
+sourceReleaseFrequency: "P1Y"
