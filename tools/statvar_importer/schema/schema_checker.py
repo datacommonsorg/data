@@ -379,8 +379,8 @@ def sanity_check_mcf(input_mcf: str,
     if counters is None:
         counters = Counters()
 
-    logging.info(
-        f'Schema sanity check: {input_mcf} with config: {config.get_configs()}')
+    logging.info(f'Schema sanity check: {input_mcf} with config:'
+                 f' {config.get_redacted_configs()}')
 
     mcf_spell_checker = get_spell_checker(config, counters)
     urls_allowed = load_url_allowlist(config.get('url_allowlist', ''))

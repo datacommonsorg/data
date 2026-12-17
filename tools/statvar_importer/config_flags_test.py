@@ -23,12 +23,15 @@ from absl import flags
 from absl.testing import flagsaver
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
+sys.path.append(_REPO_ROOT)
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 import config_flags
+
+from util import redaction_util
 
 
 class GetValueTypeTest(unittest.TestCase):
@@ -159,6 +162,60 @@ class LookupFlagsTest(unittest.TestCase):
         config = config_flags.init_config_from_flags(config_file)
         self.assertIs(config.get('reconcile_nodes'), True)
         self.assertIs(config.get('resolve_places'), False)
+
+
+class SecretRedactionTest(unittest.TestCase):
+    """Tests for secret redaction and runtime registration in config_flags."""
+
+    def setUp(self):
+        super().setUp()
+        redaction_util.clear_registered_secrets()
+
+    def tearDown(self):
+        redaction_util.clear_registered_secrets()
+        super().tearDown()
+
+    def test_parse_dict_error_log_redacts_secrets(self):
+        bad_dict = "{'url': fn('https://api.example.com/v1?key=test-url-secret')}"
+
+        with self.assertLogs('absl', level='ERROR') as logs:
+            parsed = config_flags._parse_dict(bad_dict)
+
+        self.assertEqual(parsed, {})
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn('Unable to parse dict', logs.output[0])
+        self.assertIn(redaction_util.REDACTED, logs.output[0])
+        self.assertNotIn('test-url-secret', logs.output[0])
+
+    def test_get_value_type_dict_conversion_log_redacts_secrets(self):
+        raw_value = 'endpoint=https://api.example.com/v1?key=test-url-secret'
+
+        with self.assertLogs('absl', level='INFO') as logs:
+            converted = config_flags.get_value_type(raw_value, {})
+
+        self.assertEqual(
+            converted,
+            {'endpoint': 'https://api.example.com/v1?key=test-url-secret'},
+        )
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(redaction_util.REDACTED, logs.output[0])
+        self.assertNotIn('test-url-secret', logs.output[0])
+
+    def test_init_config_from_flags_registers_api_keys(self):
+        config = config_flags.init_config_from_flags({
+            'dc_api_key': 'test-dc-secret-1234',
+            'maps_api_key': 'test-maps-secret-5678',
+            'google_api_key': 'test-google-secret-9012',
+        })
+
+        self.assertEqual(config.get('dc_api_key'), 'test-dc-secret-1234')
+        scrubbed = redaction_util.redact_text('dc=test-dc-secret-1234 '
+                                              'maps=test-maps-secret-5678 '
+                                              'google=test-google-secret-9012')
+        self.assertEqual(
+            scrubbed,
+            'dc=[REDACTED] maps=[REDACTED] google=[REDACTED]',
+        )
 
 
 if __name__ == '__main__':

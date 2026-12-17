@@ -867,7 +867,7 @@ class PlaceResolver:
         logging.log_every_n(
             logging.DEBUG,
             f'Filtering {places} with filter_pvs: {filter_value_set} with config'
-            f' {self._config.get_configs()}', self._log_every_n)
+            f' {self._config.get_redacted_configs()}', self._log_every_n)
         lookup_props = set(filter_value_set.keys())
         if not lookup_props:
             # No property to filter by. Return all results.

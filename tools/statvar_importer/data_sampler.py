@@ -539,8 +539,8 @@ class DataSampler:
                                             doublequote=False,
                                             escapechar='\\')
                     logging.level_debug() and logging.debug(
-                        f'Sampling rows from {file} with config: {self._config.get_configs()}'
-                    )
+                        f'Sampling rows from {file} with config:'
+                        f' {self._config.get_redacted_configs()}')
                     # Examine each input row for any unique column values
                     csv_reader = csv.reader(csv_file, **csv_options)
                     row_index = 0

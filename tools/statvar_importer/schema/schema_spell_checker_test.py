@@ -15,19 +15,21 @@
 
 import os
 import sys
+import tempfile
 import unittest
 
-import schema_spell_checker
-
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
-                 'util'))
+sys.path.append(_REPO_ROOT)
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from config_map import ConfigMap
+import schema_spell_checker
+
+from util import redaction_util
 
 
 class SchemaSpellCheckerTest(unittest.TestCase):
@@ -87,6 +89,25 @@ class SchemaSpellCheckerTest(unittest.TestCase):
         }},
                          schema_spell_checker.spell_check_nodes(
                              nodes, ConfigMap({'spell_check_text_only': True})))
+
+    def test_spell_check_mcf_info_log_redacts_secrets(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            mcf_path = os.path.join(tmp_dir, 'sample.mcf')
+            with open(mcf_path, 'w') as f:
+                f.write('Node: dcid:TestNode\ntypeOf: dcs:Class\n')
+            config = ConfigMap({
+                'dc_api_key': 'test-dc-key',
+                'spell_check_text_only': True,
+            })
+
+            with self.assertLogs('absl', level='INFO') as logs:
+                schema_spell_checker.spell_check_mcf(mcf_path, config=config)
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('Spell check:', all_logs)
+        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn("'spell_check_text_only': True", all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
 
 
 if __name__ == '__main__':

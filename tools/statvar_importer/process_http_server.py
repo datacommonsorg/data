@@ -95,6 +95,8 @@ sys.path.append(
 
 from config_map import ConfigMap
 
+from util import redaction_util
+
 # Config for HTTP Web Server.
 # Note: this is modified to the form required at run time.
 # Only one call to run_http_server() is supported.
@@ -127,7 +129,8 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
     def do_GET(self):
         """Returns a HTML form to the client."""
         # Send the HTML form
-        logging.info(f'HTTP GET: Generating form for config: {_HTTP_CONFIG}')
+        logging.info(f'HTTP GET: Generating form for config:'
+                     f' {redaction_util.redact_dict(_HTTP_CONFIG)}')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html')
         self.end_headers()
@@ -155,10 +158,10 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         # Add args from the form that can override this script's invoked args.
         for key, value in form_data.items():
             args.append(f'--{key}={value}')
-        cmd = ' '.join(args)
+        safe_cmd = ' '.join(redaction_util.redact_cli_args(args))
 
         # Fork a process to run the script with the args from the form
-        logging.info(f'Launching process: "{cmd}"')
+        logging.info(f'Launching process: "{safe_cmd}"')
         start_time = time.perf_counter()
         process = subprocess.Popen(
             args,
@@ -170,7 +173,7 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', 'text/plain')
         self.end_headers()
-        self.wfile.write(bytes(f'Running script: "{cmd}"\n\n', 'utf-8'))
+        self.wfile.write(bytes(f'Running script: "{safe_cmd}"\n\n', 'utf-8'))
         for line in process.stdout:
             logging.info(f'Process stdout: {line}')
             self.wfile.write(bytes(line))
@@ -181,7 +184,7 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         end_time = time.perf_counter()
         return_code = process.returncode
         end_msg = (
-            f'Completed script: "{cmd}", Return code: {return_code}, time:'
+            f'Completed script: "{safe_cmd}", Return code: {return_code}, time:'
             f' {end_time - start_time:.3f} secs.\n')
         self.wfile.write(bytes(end_msg, 'utf-8'))
         logging.info(end_msg)
@@ -248,7 +251,8 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
                 value = form.getvalue(param_name)
                 if value:
                     form_input[param_name] = value
-        logging.info(f'Got HTTP POST input: {form_input}')
+        logging.info(
+            f'Got HTTP POST input: {redaction_util.redact_dict(form_input)}')
         return form_input
 
 
@@ -364,7 +368,8 @@ def run_http_server(
             form_inputs.append(input_param)
     form_config['form_input'] = form_inputs
 
-    logging.info(f'Starting HTTP server with config: {config}')
+    logging.info(f'Starting HTTP server with config:'
+                 f' {redaction_util.redact_dict(config)}')
 
     # TODO: find a way to pass config to handler.
     _HTTP_CONFIG = dict(config)

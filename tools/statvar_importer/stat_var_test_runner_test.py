@@ -31,6 +31,8 @@ sys.path.append(
 
 import stat_var_test_runner
 
+from util import redaction_util
+
 
 class StatVarTestRunnerTest(unittest.TestCase):
 
@@ -242,8 +244,13 @@ class StatVarTestRunnerTest(unittest.TestCase):
         self.assertEqual(len(intermediate_args), 1)
         self.assertTrue(intermediate_args[0].startswith(
             f'--intermediate_dir={runner._temp_dir_name}'))
-        self.assertEqual(captured['unset_env'],
-                         ['DC_API_KEY', 'MAPS_API_KEY', 'GOOGLE_GENAI_KEY'])
+        self.assertEqual(
+            captured['unset_env'],
+            [
+                'DC_API_KEY', 'MAPS_API_KEY', 'GOOGLE_GENAI_KEY',
+                'SEARCH_API_KEY'
+            ],
+        )
         self.assertTrue(captured['env'].get('TMPDIR', '').startswith(
             runner._temp_dir_name))
         self.assertTrue(captured['env'].get('DC_HTTP_CACHE_DIR', '').startswith(
@@ -1004,6 +1011,93 @@ class StatVarTestRunnerTest(unittest.TestCase):
         })
         self.assertEqual(res['returncode'], 1)
         self.assertIn('Env file not found', res['error'])
+
+    def test_strip_api_keys_includes_search_api_key(self):
+        script_path = self._write_file(
+            'print_search_env.py',
+            'import os\n'
+            'print("SEARCH=" + os.environ.get("SEARCH_API_KEY", "unset"))\n',
+        )
+        with mock.patch.dict(os.environ, {'SEARCH_API_KEY': 'test-search-key'}):
+            status = stat_var_test_runner.run_script(
+                interpreter='',
+                script=script_path,
+                args=[],
+                cwd=self._test_dir,
+                env={'SEARCH_API_KEY': 'test-search-key'},
+                output_dir=self._test_dir,
+                log_dir=os.path.join(self._test_dir, 'search_env_logs'),
+                quiet=True,
+                unset_env=stat_var_test_runner._API_KEY_ENV_VARS,
+            )
+
+        self.assertEqual(status['returncode'], 0)
+        with open(status['stdout']) as f:
+            self.assertIn('SEARCH=unset', f.read())
+
+    def test_run_script_redacts_secrets_in_logs_and_recorded_command(self):
+        script_path = self._write_file(
+            'echo_args.py',
+            'import sys\n'
+            'print(" ".join(sys.argv[1:]))\n',
+        )
+
+        with self.assertLogs('absl', level='INFO') as logs:
+            status = stat_var_test_runner.run_script(
+                interpreter='',
+                script=script_path,
+                args=['--dc_api_key=test-dc-key', '--input_data=data.csv'],
+                cwd=self._test_dir,
+                env={},
+                output_dir=self._test_dir,
+                log_dir=os.path.join(self._test_dir, 'cmd_logs'),
+                quiet=True,
+            )
+
+        self.assertEqual(status['returncode'], 0)
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}',
+                      status['command'])
+        self.assertIn('--input_data=data.csv', status['command'])
+        self.assertNotIn('test-dc-key', status['command'])
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'--dc_api_key={redaction_util.REDACTED}', all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
+
+        # Child process still receives the real unredacted CLI argument.
+        with open(status['stdout']) as f:
+            self.assertIn('--dc_api_key=test-dc-key', f.read())
+
+    def test_load_and_save_config_logs_redact_secrets(self):
+        cfg_path = self._write_file(
+            'statvar_test_config.json',
+            json.dumps([{
+                'test_name': 'secret_cfg_test',
+                'statvar_processor_config_override': {
+                    'dc_api_key': 'test-dc-key',
+                    'header_rows': 2,
+                },
+            }]),
+        )
+
+        with self.assertLogs('absl', level='INFO') as load_logs:
+            runner = stat_var_test_runner.StatVarProcessorTestRunner(
+                test_config_file=cfg_path)
+
+        with mock.patch.object(stat_var_test_runner,
+                               'run_script',
+                               return_value={'returncode': 0}):
+            with self.assertLogs('absl', level='INFO') as save_logs:
+                runner.run_statvar_processor(runner.get_config()[0])
+
+        load_output = '\n'.join(load_logs.output)
+        self.assertIn(redaction_util.REDACTED, load_output)
+        self.assertNotIn('test-dc-key', load_output)
+
+        save_output = '\n'.join(save_logs.output)
+        self.assertIn('Saved statvar processor configs', save_output)
+        self.assertIn(redaction_util.REDACTED, save_output)
+        self.assertNotIn('test-dc-key', save_output)
 
 
 if __name__ == '__main__':

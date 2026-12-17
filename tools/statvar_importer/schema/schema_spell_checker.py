@@ -295,7 +295,8 @@ def spell_check_mcf(input_mcf: str,
         config = ConfigMap()
 
     logging.info(
-        f'Spell check: {input_mcf} with config: {config.get_configs()}')
+        f'Spell check: {input_mcf} with config: {config.get_redacted_configs()}'
+    )
     spell_checker = get_spell_checker(config, counters)
 
     # Check spelling of each node in all MCF files.

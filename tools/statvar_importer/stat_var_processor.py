@@ -99,6 +99,8 @@ from utils import prepare_input_data
 from utils import pvs_has_any_prop
 from utils import str_from_number
 
+from util import redaction_util
+
 _FLAGS = flags.FLAGS
 
 
@@ -1089,7 +1091,7 @@ class StatVarsMap:
                                                dcid)
                     generate_statvar_name(pvs, self._config.get_configs())
 
-        commandline = ' '.join(sys.argv)
+        commandline = ' '.join(redaction_util.redact_cli_args(sys.argv))
         if not header:
             header = (f'# Auto generated using command: "{commandline}" on'
                       f' {datetime.datetime.now()}\n')
@@ -1406,7 +1408,8 @@ class StatVarDataProcessor:
             logging.level_debug() and logging.log_every_n(
                 logging.DEBUG,
                 f'Creating PropertyValueMapper with {pv_map_files}, config:'
-                f' {config_dict}', self._log_every_n)
+                f' {redaction_util.redact_dict(config_dict)}',
+                self._log_every_n)
             self._pv_mapper = PropertyValueMapper(
                 pv_map_files,
                 config_dict=config_dict,
@@ -1550,7 +1553,8 @@ class StatVarDataProcessor:
                 self._log_every_n)
             self._config.set_config('resolve_places', True)
         logging.level_debug() and logging.log_every_n(
-            logging.DEBUG, f'Updated configs: {self._config.get_configs()}',
+            logging.DEBUG,
+            f'Updated configs: {self._config.get_redacted_configs()}',
             self._log_every_n)
 
     def init_file_state(self, filename: str):
@@ -2915,7 +2919,7 @@ def parallel_process(
     mcf_files = f'{output_path}-*-of-*.mcf'
     statvar_nodes = load_mcf_nodes(mcf_files)
     output_mcf_file = f'{output_path}.mcf'
-    commandline = ' '.join(sys.argv)
+    commandline = ' '.join(redaction_util.redact_cli_args(sys.argv))
     header = (f'# Auto generated using command: "{commandline}" on'
               f' {datetime.datetime.now()}\n')
     write_mcf_nodes(
@@ -2959,13 +2963,9 @@ def process(
         config_dict['input_data'] = input_data
     if output_path:
         config_dict['output_path'] = output_path
-    log_config = {
-        k: ('***' if 'api_key' in k and v else v)
-        for k, v in config_dict.items()
-    }
     logging.info(
         f'Processing data {input_data} into {output_path} using config:'
-        f' {log_config}...')
+        f' {config.get_redacted_configs()}...')
     intermediate_dir = config_dict.get('intermediate_dir', '')
     if intermediate_dir and file_util.file_is_local(intermediate_dir):
         # Direct optional HTTP request caches to intermediate_dir instead of

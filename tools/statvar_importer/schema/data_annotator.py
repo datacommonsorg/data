@@ -638,8 +638,8 @@ def generate_pvmap(data_file: str,
         config = ConfigMap(config_dict=get_data_annotator_config())
     if counters is None:
         counters = Counters()
-    logging.info(
-        f'Generating pvmap for {data_file} with config: {config.get_configs()}')
+    logging.info(f'Generating pvmap for {data_file} with config:'
+                 f' {config.get_redacted_configs()}')
     da = DataAnnotator(config.get_configs(), counters)
     pvmap = da.annotate_file(data_file, pv_map_output)
     counters.print_counters()

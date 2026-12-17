@@ -81,12 +81,12 @@ flags.DEFINE_integer('wiki_place_pprof_port', 0,
                      'HTTP port for running pprof server.')
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
-                 'util'))
+sys.path.append(_REPO_ROOT)
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from config_map import ConfigMap
 from counters import Counters
@@ -95,6 +95,8 @@ import file_util
 import mcf_file_util
 import process_http_server
 from property_value_cache import PropertyValueCache
+
+from util import redaction_util
 
 _DEFAULT_CONFIG = {
     # Map of wiki place property to named property
@@ -278,8 +280,8 @@ class WikiPlaceResolver:
         search_url += urllib.parse.urlencode({'q': name})
         logging.level_debug() and logging.log_every_n(
             logging.DEBUG,
-            f'Searching for {max_results} wikis for name "{name}" with {search_url}',
-            self._log_every_n)
+            f'Searching for {max_results} wikis for name "{name}" with'
+            f' {redaction_util.redact_url(search_url)}', self._log_every_n)
         self._counters.add_counter('wiki-name-searches', 1, name)
         resp = download_util.request_url(search_url,
                                          output='json',

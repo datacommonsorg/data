@@ -63,15 +63,17 @@ from absl import flags
 from absl import logging
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
-                 'util'))
+sys.path.append(_REPO_ROOT)
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from counters import Counters
 import file_util
 from ngram_matcher import NgramMatcher
+
+from util import redaction_util
 
 _DEFAULT_CONFIG = {
     # Ordered list of parent places
@@ -114,7 +116,8 @@ class PlaceNameMatcher:
         self._config = dict(_DEFAULT_CONFIG)
         if config:
             self._config.update(config)
-        logging.info(f'Setting up PlaceNameMatcher with config: {self._config}')
+        logging.info(f'Setting up PlaceNameMatcher with config:'
+                     f' {redaction_util.redact_dict(self._config)}')
 
         # Dictionary of place dcid to set of property-values
         # { 'country/IND': {

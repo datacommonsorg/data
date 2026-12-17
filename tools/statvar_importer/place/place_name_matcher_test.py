@@ -18,13 +18,16 @@ import sys
 import unittest
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
+sys.path.append(_REPO_ROOT)
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 from place_name_matcher import PlaceNameMatcher
+
+from util import redaction_util
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, "test_data")
 
@@ -84,3 +87,25 @@ class PlaceNameMatcherTest(unittest.TestCase):
             matches)
         # Verify places outside India are not returned.
         self.assertNotIn(('Delhi, Texas TX', 'wikidataId/Q48851198'), matches)
+
+    def test_init_info_log_redacts_api_keys(self):
+        config = {
+            'dc_api_key': 'test-dc-key',
+            'maps_api_key': 'test-maps-key',
+            'google_api_key': 'test-google-key',
+            'custom_search_key': 'test-search-key',
+            'ngram_size': 5,
+        }
+
+        with self.assertLogs('absl', level='INFO') as logs:
+            PlaceNameMatcher(config=config)
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('Setting up PlaceNameMatcher with config:', all_logs)
+        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn("'ngram_size': 5", all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
+        self.assertNotIn('test-maps-key', all_logs)
+        self.assertNotIn('test-google-key', all_logs)
+        self.assertNotIn('test-search-key', all_logs)
+        self.assertEqual(config['dc_api_key'], 'test-dc-key')

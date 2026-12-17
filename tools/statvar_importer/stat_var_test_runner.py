@@ -90,10 +90,17 @@ from counters import Counters
 import file_util
 from mcf_diff import diff_mcf_files
 
+from util import redaction_util
+
 _FLAGS = flags.FLAGS
 
 # Environment variables with API keys removed for the statvar processor.
-_API_KEY_ENV_VARS = ['DC_API_KEY', 'MAPS_API_KEY', 'GOOGLE_GENAI_KEY']
+_API_KEY_ENV_VARS = [
+    'DC_API_KEY',
+    'MAPS_API_KEY',
+    'GOOGLE_GENAI_KEY',
+    'SEARCH_API_KEY',
+]
 
 # Keys reserved for top-level metadata in the run_tests() / verify_outputs()
 # result dictionaries.
@@ -289,7 +296,8 @@ class StatVarProcessorTestRunner:
                 raise FileNotFoundError(
                     f'Test config file not found: {test_config_file}')
             file_config = file_util.file_load_py_dict(test_config_file)
-            logging.info(f'Loading test config: {file_config}')
+            logging.info(f'Loading test config:'
+                         f' {redaction_util.redact_dict(file_config)}')
             if isinstance(file_config, dict):
                 self._test_config.append(file_config)
             elif file_config:
@@ -666,7 +674,8 @@ class StatVarProcessorTestRunner:
             output_file.write(pprint.pformat(merged_config, indent=4))
         logging.info(
             f'Saved statvar processor configs {config_file} with test configs:'
-            f' {test_config} into {test_config_file}')
+            f' {redaction_util.redact_dict(test_config)} into'
+            f' {test_config_file}')
         return test_config_file
 
     def verify_outputs(self,
@@ -962,7 +971,9 @@ def run_script(interpreter: str,
         cmd_args.extend(args)
 
     env_keys = sorted(env.keys()) if env else []
-    logging.info(f'Running command: {cmd_args} in {cwd}, env keys: {env_keys}')
+    safe_cmd_args = redaction_util.redact_cli_args(cmd_args)
+    logging.info(
+        f'Running command: {safe_cmd_args} in {cwd}, env keys: {env_keys}')
     env_dict = dict(os.environ)
     if env:
         env_dict.update(env)
@@ -1030,11 +1041,11 @@ def run_script(interpreter: str,
     duration = end_time - start_time
 
     logging.info(
-        f'Completed command: {cmd_args}, return code: {return_code}, time: {duration} secs, logs in: {log_dir}'
-    )
+        f'Completed command: {safe_cmd_args}, return code: {return_code}, time:'
+        f' {duration} secs, logs in: {log_dir}')
 
     result = {
-        'command': ' '.join(cmd_args),
+        'command': ' '.join(safe_cmd_args),
         'cwd': cwd,
         'returncode': return_code,
         'output_path': output_dir,

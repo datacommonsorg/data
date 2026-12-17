@@ -20,15 +20,20 @@ import sys
 import tempfile
 import unittest
 
+from absl import logging as absl_logging
+
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
+sys.path.append(_REPO_ROOT)
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, 'test_data')
 
 import data_sampler
+
+from util import redaction_util
 
 
 class DataSamplerTest(unittest.TestCase):
@@ -500,3 +505,28 @@ class DataSamplerTest(unittest.TestCase):
             lines = f.readlines()
             self.assertEqual(len(lines), 1)
             self.assertEqual(lines[0], 'header1,header2,header3\n')
+
+    def test_debug_log_redacts_secrets_and_preserves_sampler_keys(self):
+        input_file = os.path.join(self._tmp_dir, 'sample.csv')
+        with open(input_file, 'w') as f:
+            f.write('Name,Value\nAlpha,1\nBeta,2\n')
+        sampler = data_sampler.DataSampler(
+            config_dict={
+                'dc_api_key': 'test-dc-key',
+                'sampler_rows_per_key': 2,
+                'sampler_row_keys': ['Name'],
+            })
+        prev_verbosity = absl_logging.get_verbosity()
+        absl_logging.set_verbosity(absl_logging.DEBUG)
+        try:
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                sampler.sample_csv_file(input_file, self.output_file)
+        finally:
+            absl_logging.set_verbosity(prev_verbosity)
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('Sampling rows from', all_logs)
+        self.assertIn(redaction_util.REDACTED, all_logs)
+        self.assertIn("'sampler_rows_per_key': 2", all_logs)
+        self.assertIn("'sampler_row_keys': ['Name']", all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
