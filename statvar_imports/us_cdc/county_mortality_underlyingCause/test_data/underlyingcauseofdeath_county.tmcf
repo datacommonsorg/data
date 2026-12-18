@@ -1,0 +1,7 @@
+Node: E:underlyingcauseofdeath_county->E0
+observationAbout: C:underlyingcauseofdeath_county->observationAbout
+observationDate: C:underlyingcauseofdeath_county->observationDate
+variableMeasured: C:underlyingcauseofdeath_county->variableMeasured
+value: C:underlyingcauseofdeath_county->value
+observationPeriod: P1Y
+typeOf: dcs:StatVarObservation

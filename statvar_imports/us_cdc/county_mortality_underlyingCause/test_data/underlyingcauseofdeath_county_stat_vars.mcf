@@ -1,0 +1,882 @@
+
+Node: dcid:Count_MortalityEvent_AccidentalDrowningAndSubmersion
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Accidental Drowning And Submersion"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AccidentalDrowningAndSubmersion
+
+Node: dcid:Count_MortalityEvent_AccidentalExposureToSmokeFireAndFlames
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Accidental Exposure To Smoke_Fire And Flames"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AccidentalExposureToSmoke_FireAndFlames
+
+Node: dcid:Count_MortalityEvent_AccidentalPoisoningAndExposureToNoxiousSubstances
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Accidental Poisoning And Exposure To Noxious Substances"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AccidentalPoisoningAndExposureToNoxiousSubstances
+
+Node: dcid:Count_MortalityEvent_Accidents(UnintentionalInjuries)
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Accidents(Unintentional Injuries)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Accidents(UnintentionalInjuries)
+
+Node: dcid:Count_MortalityEvent_AcuteAndSubacuteEndocarditis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Acute And Subacute Endocarditis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AcuteAndSubacuteEndocarditis
+
+Node: dcid:Count_MortalityEvent_AcuteMyocardialInfarction
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Acute Myocardial Infarction"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AcuteMyocardialInfarction
+
+Node: dcid:Count_MortalityEvent_AcuteRheumaticFeverAndChronicRheumaticHeartDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Acute Rheumatic Fever And Chronic Rheumatic Heart Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AcuteRheumaticFeverAndChronicRheumaticHeartDiseases
+
+Node: dcid:Count_MortalityEvent_AlcoholicLiverDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Alcoholic Liver Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AlcoholicLiverDisease
+
+Node: dcid:Count_MortalityEvent_AllOtherAndUnspecifiedMalignantNeoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: All Other And Unspecified Malignant Neoplasms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherAndUnspecifiedMalignantNeoplasms
+
+Node: dcid:Count_MortalityEvent_AllOtherDiseases(Residual)
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: All Other Diseases(Residual)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherDiseases(Residual)
+
+Node: dcid:Count_MortalityEvent_AllOtherFormsOfChronicIschemicHeartDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: All Other Forms of Chronic Ischemic Heart Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherFormsOfChronicIschemicHeartDisease
+
+Node: dcid:Count_MortalityEvent_AllOtherFormsOfHeartDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: All Other Forms of Heart Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AllOtherFormsOfHeartDisease
+
+Node: dcid:Count_MortalityEvent_AlzheimersDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Alzheimers Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AlzheimersDisease
+
+Node: dcid:Count_MortalityEvent_Anemias
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Anemias
+
+Node: dcid:Count_MortalityEvent_AorticAneurysmAndDissection
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Aortic Aneurysm And Dissection"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AorticAneurysmAndDissection
+
+Node: dcid:Count_MortalityEvent_Assault(Homicide)
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Assault(Homicide)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)
+
+Node: dcid:Count_MortalityEvent_Assault(Homicide)ByDischargeOfFirearms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Assault(Homicide)By Discharge of Firearms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)ByDischargeOfFirearms
+
+Node: dcid:Count_MortalityEvent_Assault(Homicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Assault(Homicide)By Other And Unspecified Means And Their Sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
+
+Node: dcid:Count_MortalityEvent_Asthma
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Asthma"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Asthma
+
+Node: dcid:Count_MortalityEvent_Atherosclerosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Atherosclerosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Atherosclerosis
+
+Node: dcid:Count_MortalityEvent_AtheroscleroticCardiovascularDiseaseSoDescribed
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Atherosclerotic Cardiovascular Disease_So Described"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AtheroscleroticCardiovascularDisease_SoDescribed
+
+Node: dcid:Count_MortalityEvent_BronchitisChronicAndUnspecified
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Bronchitis_Chronic And Unspecified"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Bronchitis_ChronicAndUnspecified
+
+Node: dcid:Count_MortalityEvent_COVID19
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: COVID-19"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:COVID_19
+
+Node: dcid:Count_MortalityEvent_CerebrovascularDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Cerebrovascular Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CerebrovascularDiseases
+
+Node: dcid:Count_MortalityEvent_CertainConditionsOriginatingInThePerinatalPeriod
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CertainConditionsOriginatingInThePerinatalPeriod
+
+Node: dcid:Count_MortalityEvent_CertainOtherIntestinalInfections
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Certain Other Intestinal Infections"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CertainOtherIntestinalInfections
+
+Node: dcid:Count_MortalityEvent_CholelithiasisAndOtherDisordersOfGallbladder
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Cholelithiasis And Other Disorders of Gallbladder"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CholelithiasisAndOtherDisordersOfGallbladder
+
+Node: dcid:Count_MortalityEvent_ChronicLiverDiseaseAndCirrhosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Chronic Liver Disease And Cirrhosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ChronicLiverDiseaseAndCirrhosis
+
+Node: dcid:Count_MortalityEvent_ChronicLowerRespiratoryDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Chronic Lower Respiratory Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ChronicLowerRespiratoryDiseases
+
+Node: dcid:Count_MortalityEvent_ComplicationsOfMedicalAndSurgicalCare
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Complications of Medical And Surgical Care"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ComplicationsOfMedicalAndSurgicalCare
+
+Node: dcid:Count_MortalityEvent_CongenitalMalformationsDeformationsAndChromosomalAbnormalities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:CongenitalMalformations_DeformationsAndChromosomalAbnormalities
+
+Node: dcid:Count_MortalityEvent_DiabetesMellitus
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Diabetes Mellitus"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:DiabetesMellitus
+
+Node: dcid:Count_MortalityEvent_DiseasesOfHeart
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Diseases of Heart"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:DiseasesOfHeart
+
+Node: dcid:Count_MortalityEvent_Emphysema
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Emphysema"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Emphysema
+
+Node: dcid:Count_MortalityEvent_EnterocolitisDueToClostridiumDifficile
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Enterocolitis Due To Clostridium Difficile"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:EnterocolitisDueToClostridiumDifficile
+
+Node: dcid:Count_MortalityEvent_Essential(Primary)HypertensionAndHypertensiveRenalDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Essential(Primary)Hypertension And Hypertensive Renal Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Essential(Primary)HypertensionAndHypertensiveRenalDisease
+
+Node: dcid:Count_MortalityEvent_EventsOfUndeterminedIntent
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Events of Undetermined Intent"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:EventsOfUndeterminedIntent
+
+Node: dcid:Count_MortalityEvent_Falls
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Falls"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Falls
+
+Node: dcid:Count_MortalityEvent_HeartFailure
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Heart Failure"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HeartFailure
+
+Node: dcid:Count_MortalityEvent_Hernia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Hernia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Hernia
+
+Node: dcid:Count_MortalityEvent_HodgkinsDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Hodgkins Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HodgkinsDisease
+
+Node: dcid:Count_MortalityEvent_HumanImmunodeficiencyVirus_Hiv_Disease
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HumanImmunodeficiencyVirus(Hiv)Disease
+
+Node: dcid:Count_MortalityEvent_HyperplasiaOfProstate
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Hyperplasia of Prostate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HyperplasiaOfProstate
+
+Node: dcid:Count_MortalityEvent_HypertensiveHeartAndRenalDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Hypertensive Heart And Renal Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HypertensiveHeartAndRenalDisease
+
+Node: dcid:Count_MortalityEvent_HypertensiveHeartDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Hypertensive Heart Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:HypertensiveHeartDisease
+
+Node: dcid:Count_MortalityEvent_InSituNeoplasmsBenignNeoplasmsAndNeoplasmsOfUncertainOrUnknownBehavior
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: in Situ Neoplasms_Benign Neoplasms And Neoplasms of Uncertain or Unknown Behavior"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:InSituNeoplasms_BenignNeoplasmsAndNeoplasmsOfUncertainOrUnknownBehavior
+
+Node: dcid:Count_MortalityEvent_InfectionsOfKidney
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Infections of Kidney"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:InfectionsOfKidney
+
+Node: dcid:Count_MortalityEvent_Influenza
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Influenza"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Influenza
+
+Node: dcid:Count_MortalityEvent_InfluenzaAndPneumonia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Influenza And Pneumonia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:InfluenzaAndPneumonia
+
+Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm(Suicide)ByDischargeOfFirearms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Intentional Self-Harm(Suicide)By Discharge of Firearms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IntentionalSelf-Harm(Suicide)ByDischargeOfFirearms
+
+Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm(Suicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Intentional Self-Harm(Suicide)By Other And Unspecified Means And Their Sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IntentionalSelf-Harm(Suicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
+
+Node: dcid:Count_MortalityEvent_IschemicHeartDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Ischemic Heart Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IschemicHeartDiseases
+
+Node: dcid:Count_MortalityEvent_LegalIntervention
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Legal Intervention"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:LegalIntervention
+
+Node: dcid:Count_MortalityEvent_Leukemia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Leukemia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Leukemia
+
+Node: dcid:Count_MortalityEvent_MajorCardiovascularDiseases
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MajorCardiovascularDiseases
+
+Node: dcid:Count_MortalityEvent_MalignantMelanomaOfSkin
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Melanoma of Skin"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantMelanomaOfSkin
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfBladder
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Bladder"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfBladder
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfBreast
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Breast"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfBreast
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfCervixUteri
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Cervix Uteri"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfCervixUteri
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfEsophagus
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Esophagus"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfEsophagus
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfLarynx
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Larynx"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfLarynx
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfOvary
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Ovary"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfOvary
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfPancreas
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Pancreas"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfPancreas
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfProstate
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Prostate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfProstate
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfStomach
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasm of Stomach"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmOfStomach
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasms
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfColonRectumAndAnus
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms of Colon_Rectum And Anus"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfColon_RectumAndAnus
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfCorpusUteriAndUterusPartUnspecified
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms of Corpus Uteri And Uterus_Part Unspecified"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfCorpusUteriAndUterus_PartUnspecified
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfKidneyAndRenalPelvis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms of Kidney And Renal Pelvis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfKidneyAndRenalPelvis
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLipOralCavityAndPharynx
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms of Lip_Oral Cavity And Pharynx"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfLip_OralCavityAndPharynx
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLiverAndIntrahepaticBileDucts
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms of Liver And Intrahepatic Bile Ducts"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfLiverAndIntrahepaticBileDucts
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLymphoidHematopoieticAndRelatedTissue
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms of Lymphoid_Hematopoietic And Related Tissue"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfLymphoid_HematopoieticAndRelatedTissue
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfMeningesBrainAndOtherPartsOfCentralNervousSystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: MalignantNeoplasmsOfMeninges,BrainAndOtherPartsOfCentralNervousSystem"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfMeninges_BrainAndOtherPartsOfCentralNervousSystem
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfTracheaBronchusAndLung
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: MalignantNeoplasmsOfTrachea,BronchusAndLung"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasmsOfTrachea_BronchusAndLung
+
+Node: dcid:Count_MortalityEvent_Malnutrition
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malnutrition"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Malnutrition
+
+Node: dcid:Count_MortalityEvent_Meningitis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Meningitis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Meningitis
+
+Node: dcid:Count_MortalityEvent_MotorVehicleAccidents
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Motor Vehicle Accidents"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MotorVehicleAccidents
+
+Node: dcid:Count_MortalityEvent_MultipleMyelomaAndImmunoproliferativeNeoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Multiple Myeloma And Immunoproliferative Neoplasms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MultipleMyelomaAndImmunoproliferativeNeoplasms
+
+Node: dcid:Count_MortalityEvent_NephritisNephroticSyndromeAndNephrosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Nephritis_Nephrotic Syndrome And Nephrosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Nephritis_NephroticSyndromeAndNephrosis
+
+Node: dcid:Count_MortalityEvent_Non-HodgkinsLymphoma
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Non-Hodgkins Lymphoma"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Non-HodgkinsLymphoma
+
+Node: dcid:Count_MortalityEvent_NontransportAccidents
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Nontransport Accidents"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:NontransportAccidents
+
+Node: dcid:Count_MortalityEvent_NutritionalDeficiencies
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Nutritional Deficiencies"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:NutritionalDeficiencies
+
+Node: dcid:Count_MortalityEvent_OtherAcuteIschemicHeartDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Acute Ischemic Heart Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAcuteIschemicHeartDiseases
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedEventsOfUndeterminedIntentAndTheirSequelae
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other And Unspecified Events of Undetermined Intent And Their Sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedEventsOfUndeterminedIntentAndTheirSequelae
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae
+
+Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedNontransportAccidentsAndTheirSequelae
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other And Unspecified Nontransport Accidents And Their Sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherAndUnspecifiedNontransportAccidentsAndTheirSequelae
+
+Node: dcid:Count_MortalityEvent_OtherChronicLiverDiseaseAndCirrhosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Chronic Liver Disease And Cirrhosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherChronicLiverDiseaseAndCirrhosis
+
+Node: dcid:Count_MortalityEvent_OtherChronicLowerRespiratoryDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Chronic Lower Respiratory Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherChronicLowerRespiratoryDiseases
+
+Node: dcid:Count_MortalityEvent_OtherComplicationsOfPregnancyChildbirthAndThePuerperium
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Complications of Pregnancy_Childbirth And The Puerperium"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherComplicationsOfPregnancy_ChildbirthAndThePuerperium
+
+Node: dcid:Count_MortalityEvent_OtherDiseasesOfArteriesArteriolesAndCapillaries
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Diseases of Arteries_Arterioles And Capillaries"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDiseasesOfArteries_ArteriolesAndCapillaries
+
+Node: dcid:Count_MortalityEvent_OtherDiseasesOfCirculatorySystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Diseases of Circulatory System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDiseasesOfCirculatorySystem
+
+Node: dcid:Count_MortalityEvent_OtherDiseasesOfRespiratorySystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Diseases of Respiratory System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDiseasesOfRespiratorySystem
+
+Node: dcid:Count_MortalityEvent_OtherDisordersOfCirculatorySystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Disorders of Circulatory System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherDisordersOfCirculatorySystem
+
+Node: dcid:Count_MortalityEvent_OtherFormsOfChronicIschemicHeartDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Forms of Chronic Ischemic Heart Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherFormsOfChronicIschemicHeartDisease
+
+Node: dcid:Count_MortalityEvent_OtherHeartDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Heart Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherHeartDiseases
+
+Node: dcid:Count_MortalityEvent_OtherLandTransportAccidents
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Land Transport Accidents"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherLandTransportAccidents
+
+Node: dcid:Count_MortalityEvent_OtherNutritionalDeficiencies
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Other Nutritional Deficiencies"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherNutritionalDeficiencies
+
+Node: dcid:Count_MortalityEvent_ParkinsonsDisease
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Parkinsons Disease"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ParkinsonsDisease
+
+Node: dcid:Count_MortalityEvent_PepticUlcer
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Peptic Ulcer"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:PepticUlcer
+
+Node: dcid:Count_MortalityEvent_Pneumonia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Pneumonia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Pneumonia
+
+Node: dcid:Count_MortalityEvent_PneumonitisDueToSolidsAndLiquids
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Pneumonitis Due To Solids And Liquids"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:PneumonitisDueToSolidsAndLiquids
+
+Node: dcid:Count_MortalityEvent_PregnancyChildbirthAndThePuerperium
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Pregnancy_Childbirth And The Puerperium"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Pregnancy_ChildbirthAndThePuerperium
+
+Node: dcid:Count_MortalityEvent_RenalFailure
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Renal Failure"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:RenalFailure
+
+Node: dcid:Count_MortalityEvent_RespiratoryTuberculosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Respiratory Tuberculosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:RespiratoryTuberculosis
+
+Node: dcid:Count_MortalityEvent_Septicemia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Suicide
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Suicide"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Suicide
+
+Node: dcid:Count_MortalityEvent_SymptomsSignsAndAbnormalClinicalAndLaboratoryFindingsNotElsewhereClassified
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Symptoms_SignsAndAbnormalClinicalAndLaboratoryFindings_NotElsewhereClassified
+
+Node: dcid:Count_MortalityEvent_TransportAccidents
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Transport Accidents"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:TransportAccidents
+
+Node: dcid:Count_MortalityEvent_Tuberculosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Tuberculosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Tuberculosis
+
+Node: dcid:Count_MortalityEvent_ViralHepatitis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Viral Hepatitis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ViralHepatitis
+
+Node: dcid:Count_MortalityEvent_WaterAirAndSpaceAndOtherAndUnspecifiedTransportAccidentsAndTheirSequelae
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Water_Air And Space_And Other And Unspecified Transport Accidents And Their Sequelae"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Water_AirAndSpace_AndOtherAndUnspecifiedTransportAccidentsAndTheirSequelae
+

@@ -1,5 +1,4 @@
 key,p1,v1,p2,v2,p3,v3,p4,v4,p5,v5,p6,v6,CountyCode1,"""""",#End,#Value
-state,observationAbout,{Data},,,,,,,,,,,,,,
 County Code,#Format,CountyCode1={Number:0>5},observationAbout,geoId/{CountyCode1},,,,,,,,,,,,
 Year Code,observationDate,{Number},observationPeriod,P1Y,,,,,,,,,,,,
 Deaths,populationType,MortalityEvent,value,{Number},,,,,,,,,,,,
