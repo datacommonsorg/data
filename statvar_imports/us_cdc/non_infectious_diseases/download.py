@@ -123,7 +123,8 @@ def validate_raw_csv(filepath: str, url: str) -> int:
                 f'columns {missing}; got header {header!r}.')
 
         row_count = sum(
-            1 for row in reader if any(cell.strip() for cell in row))
+            1 for row in reader
+            if not all(cell is None or cell.strip() == '' for cell in row))
         if row_count == 0:
             raise ValueError(
                 f'Downloaded CSV {filepath} from {url} contains header only '

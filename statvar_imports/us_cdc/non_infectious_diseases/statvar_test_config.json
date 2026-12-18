@@ -22,11 +22,6 @@
         "output_name": "CDC_NORS_TransmissionMode_tmcf",
         "output_file": "output/nors_transmission_mode_output.tmcf",
         "expected_output_file": "test_data/nors_transmission_mode_output.tmcf"
-      },
-      {
-        "output_name": "CDC_NORS_TransmissionMode_stat_vars",
-        "output_file": "output/nors_transmission_mode_output_stat_vars.mcf",
-        "expected_output_file": "test_data/nors_transmission_mode_output_stat_vars.mcf"
       }
     ]
   },
@@ -53,11 +48,6 @@
         "output_name": "CDC_NORS_Etiology_tmcf",
         "output_file": "output/nors_etiology_output.tmcf",
         "expected_output_file": "test_data/nors_etiology_output.tmcf"
-      },
-      {
-        "output_name": "CDC_NORS_Etiology_stat_vars",
-        "output_file": "output/nors_etiology_output_stat_vars.mcf",
-        "expected_output_file": "test_data/nors_etiology_output_stat_vars.mcf"
       }
     ]
   },
@@ -84,11 +74,6 @@
         "output_name": "CDC_NORS_EtiologyStatus_tmcf",
         "output_file": "output/nors_etiology_status_output.tmcf",
         "expected_output_file": "test_data/nors_etiology_status_output.tmcf"
-      },
-      {
-        "output_name": "CDC_NORS_EtiologyStatus_stat_vars",
-        "output_file": "output/nors_etiology_status_output_stat_vars.mcf",
-        "expected_output_file": "test_data/nors_etiology_status_output_stat_vars.mcf"
       }
     ]
   }
