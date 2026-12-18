@@ -16,7 +16,10 @@
                 {
                     "template_mcf": "output/oecd_wastewatertreatment.tmcf",
                     "cleaned_csv": "output/oecd_wastewatertreatment.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "30 8 * * 3",

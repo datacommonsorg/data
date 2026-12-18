@@ -1,0 +1,19 @@
+Node: dcid:dc/base/New_Zealand_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsOfNewZealand
+isPartOf: dcid:dc/d/StatisticsOfNewZealand_NewZealandCensus
+url: "https://www.stats.govt.nz/large-datasets/csv-files-for-download/"
+sourceDataUrl: "https://www.stats.govt.nz/assets/Uploads/Subnational-population-estimates/Subnational-population-estimates-At-30-June-2021/Download-data/subnational-population-estimates-at-30-june-2021.zip","https://www.stats.govt.nz/assets/Topics/Population/Summary-figures-for-the-NZ-population-1991-2023.xlsx"
+descriptionUrl: "https://datainfoplus.stats.govt.nz/search/concepts"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/newzealand/latest/input_files/"
+description: "Population census and health statistics for New Zealand at country, district and city level."
+citation: "Stats NZ Tatauranga Aotearoa. Subnational Population Estimates and Longitudinal Census Demographics, Stats NZ, Government of New Zealand."
+license: "https://www.stats.govt.nz/about-us/copyright/"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/statistics_new_zealand/new_zealand_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 2"
+sourceReleaseFrequency: "P1Y"
