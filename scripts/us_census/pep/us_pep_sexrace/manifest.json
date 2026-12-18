@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/final/national_after_2000.tmcf",
-                    "cleaned_csv": "output_files/final/national_after_2000.csv"
+                    "cleaned_csv": "output_files/final/national_after_2000.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_files/final/national_before_2000.tmcf",

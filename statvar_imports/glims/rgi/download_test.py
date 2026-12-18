@@ -623,7 +623,10 @@ class ConfigAndFixtureTest(unittest.TestCase):
         self.assertIn('rgi_area_statvar_remap.csv', run_sh)
         self.assertIn('--statvar_dcid_remap_csv=', run_sh)
         self.assertIn('--output_counters=', run_sh)
-        self.assertEqual(spec['import_inputs'][0]['node_mcf'], 'output/*.mcf')
+        self.assertEqual(
+            spec['import_inputs'][0]['node_mcf'],
+            ['output/*.mcf', 'provenance.mcf'],
+        )
         self.assertIn('rgi_area_statvar_remap.csv', spec['source_files'])
         self.assertIn('validation_config.json', spec['source_files'])
 

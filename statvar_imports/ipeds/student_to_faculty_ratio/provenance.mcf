@@ -1,0 +1,17 @@
+Node: dcid:dc/base/IPEDS_StudentToFacultyRatio
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
+isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_IpedsStudentToFacultyRatio
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://ies.ed.gov/accessibility-statement"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+descriptionUrl: "https://nces.ed.gov/ipeds/about-ipeds"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ipeds/student_to_faculty_ratio"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_college/ipeds/student_faculty_ratio/input_files/"
+sourceDataUrl: "https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx?gotoReportId=7&fromIpeds=true&sid=859539d0-db09-4d03-a36a-eabf93d07355&rtid=1"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 2 * * 5"
+url: "https://nces.ed.gov/ipeds/datacenter/"
+description: "Student to Faculty Ratio data from the US Department of Education."

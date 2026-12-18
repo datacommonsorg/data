@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC500
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_PlacesLocalDataForBetterHealth
+url: "https://www.cdc.gov/places/index.html"
+sourceDataUrl: "https://chronicdata.cdc.gov/browse?category=500+Cities+%26+Places"
+descriptionUrl: "https://www.cdc.gov/places/measure-definitions/index.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/places/cdc_2024_release/raw_data/"
+description: "CDC PLACES (formerly 500 Cities) provides model-based local-level clinical practice estimates for 36 chronic disease measures, risk behaviors, and clinical preventive services for all counties, places (cities), census tracts, and ZIP Code Tabulation Areas (ZCTAs) across the United States."
+citation: "Centers for Disease Control and Prevention. PLACES: Local Data for Better Health."
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/500_places"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 4 * * 5"
+sourceReleaseFrequency: "P1Y"
