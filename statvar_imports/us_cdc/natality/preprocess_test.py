@@ -206,6 +206,41 @@ class PreprocessTest(unittest.TestCase):
                                         'Missing expected measure columns'):
                 preprocess.ingest_wonder_tsv(bad_tsv, 'state', {})
 
+    def test_ingest_wonder_tsv_missing_code_or_year_column_raises(self):
+        """Verifies ValueError when geo code or year columns are missing."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            missing_code = os.path.join(tmp_dir, 'no_code.tsv')
+            with open(missing_code, 'w', encoding='utf-8') as f:
+                f.write(f'"Notes"\t"Year"\t{_ALL_MEASURES_HEADER}\n')
+                f.write('\t"2025"\t58000\t28\t38\t38\t3200\t27\t10\t40\t35\n')
+            with self.assertRaisesRegex(ValueError,
+                                        'Missing State or County Code column'):
+                preprocess.ingest_wonder_tsv(missing_code, 'state', {})
+
+            missing_year = os.path.join(tmp_dir, 'no_year.tsv')
+            with open(missing_year, 'w', encoding='utf-8') as f:
+                f.write(f'"Notes"\t"State of Residence Code"\t'
+                        f'{_ALL_MEASURES_HEADER}\n')
+                f.write('\t"01"\t58000\t28\t38\t38\t3200\t27\t10\t40\t35\n')
+            with self.assertRaisesRegex(ValueError, 'Missing Year column'):
+                preprocess.ingest_wonder_tsv(missing_year, 'state', {})
+
+    def test_aggregate_state_to_country_handles_floats_and_rejects_invalid(
+            self):
+        """Verifies float count parsing and ASCII digit validation."""
+        rows = {
+            ('geoId/01', '2025', ''): ['50000.0'] + [''] * 8,
+            ('geoId/02', '2025', ''): ['9000'] + [''] * 8,
+        }
+        totals = preprocess.aggregate_state_to_country(rows)
+        self.assertEqual(totals[('2025', '')], 59000)
+
+        for bad_val in ('²', '٥٠', 'abc', '50000.bad', '-10'):
+            with self.assertRaises(ValueError):
+                preprocess.aggregate_state_to_country({
+                    ('geoId/01', '2025', ''): [bad_val] + [''] * 8
+                })
+
     def test_ingest_historical_csv_errors_fail_fast(self):
         """Verifies missing columns or unrecognized StatVars raise ValueError."""
         with tempfile.TemporaryDirectory() as tmp_dir:

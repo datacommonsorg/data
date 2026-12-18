@@ -434,6 +434,11 @@ def ingest_wonder_tsv(
             demo_col_name = col
             demo_col_idx = idx
 
+    if code_col_idx is None:
+        raise ValueError(f'Missing State or County Code column in {tsv_path}')
+    if year_col_idx is None:
+        raise ValueError(f'Missing Year column in {tsv_path}')
+
     measure_col_indices = [
         header.index(col_name) for col_name in expected_measure_headers
     ]
@@ -444,8 +449,8 @@ def ingest_wonder_tsv(
         if len(parts) != len(header):
             continue
 
-        fips = parts[code_col_idx] if code_col_idx is not None else ''
-        year_str = parts[year_col_idx] if year_col_idx is not None else ''
+        fips = parts[code_col_idx]
+        year_str = parts[year_col_idx]
         if not _YEAR_RE.match(year_str):
             continue
 
@@ -502,11 +507,25 @@ def aggregate_state_to_country(
     """Aggregates deduplicated state Births (Count_*) to country/USA totals."""
     country_totals: Dict[Tuple[str, str], int] = {}
     for (_, year_str, demographic), slot in state_wide_rows.items():
-        births_str = slot[0]
+        births_str = slot[0].strip()
         if not births_str:
             continue
+        if '.' in births_str:
+            int_part, frac_part = births_str.split('.', 1)
+            if not (int_part.isascii() and int_part.isdigit() and
+                    frac_part.isascii() and frac_part.isdigit()):
+                raise ValueError(
+                    f'Invalid float births count {births_str!r} for '
+                    f'year={year_str}, demographic={demographic!r}.')
+            births_val = int(round(float(births_str)))
+        else:
+            if not (births_str.isascii() and births_str.isdigit()):
+                raise ValueError(
+                    f'Invalid non-integer births count {births_str!r} for '
+                    f'year={year_str}, demographic={demographic!r}.')
+            births_val = int(births_str)
         key = (year_str, demographic)
-        country_totals[key] = country_totals.get(key, 0) + int(births_str)
+        country_totals[key] = country_totals.get(key, 0) + births_val
     return country_totals
 
 

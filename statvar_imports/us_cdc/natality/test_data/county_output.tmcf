@@ -1,9 +1,0 @@
-Node: E:county_output->E0
-observationAbout: C:county_output->observationAbout
-observationDate: C:county_output->observationDate
-variableMeasured: C:county_output->variableMeasured
-value: C:county_output->value
-observationPeriod: C:county_output->observationPeriod
-unit: C:county_output->unit
-measurementMethod: C:county_output->measurementMethod
-typeOf: dcs:StatVarObservation
