@@ -233,3 +233,10 @@ The primary implementation entry points are:
 - [validator.py](validator.py): validator-specific checks and result details.
 - [report_generator.py](report_generator.py): CSV and JSON report formats.
 - [result.py](result.py): validation result statuses.
+
+## Node-level validation (prototype)
+
+The validators above check artifacts produced after an import runs. The
+[`nodes/`](nodes/README.md) package adds a node-level engine that checks the
+data itself, as lists of nodes, while a caller such as the DCP preprocessor
+processes it. See [nodes/README.md](nodes/README.md).
