@@ -1,7 +1,7 @@
 {
     "import_specifications": [
         {
-            "import_name": "CDC_NORS_NonInfectious",
+            "import_name": "CDC_NORS_NonInfectious_Legacy",
             "curator_emails": [
                 "support@datacommons.org"
             ],
