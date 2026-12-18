@@ -109,12 +109,6 @@ def _redact_params(params: Any) -> Any:
     return redaction.redact_dict(params)
 
 
-def _redact_headers(headers: Any) -> Any:
-    if isinstance(headers, Mapping):
-        return redaction.redact_headers(headers)
-    return redaction.redact_dict(headers)
-
-
 def request_url(url: str,
                 params: dict | None = None,
                 method: str = 'GET',
@@ -153,7 +147,6 @@ def request_url(url: str,
 
     safe_url = redaction.redact_url(url)
     safe_params = _redact_params(params)
-    safe_headers = _redact_headers(headers)
 
     if url.startswith('gs:'):
         # Download GCS URL using Google Cloud Storage APIs.
@@ -191,10 +184,10 @@ def request_url(url: str,
     with cache_context:
         for attempt in range(retries):
             try:
-                logging.debug(
-                    f'Downloading URL {safe_url}, headers:{safe_headers}'
-                    f' params:{safe_params}, {method} #{attempt},'
-                    f' retries={retries}')
+                logging.debug(f'Downloading URL {safe_url},'
+                              f' header_keys:{sorted(str(k) for k in headers)}'
+                              f' params:{safe_params}, {method} #{attempt},'
+                              f' retries={retries}')
                 if 'get' in method.lower():
                     response = requests.get(url,
                                             headers=headers,
@@ -282,7 +275,8 @@ def download_file_from_url(url: str,
                            retries: int = 3,
                            retry_secs: int = 5,
                            output_file: str = None,
-                           overwrite: bool = True) -> str:
+                           overwrite: bool = True,
+                           headers: dict | None = None) -> str:
     '''Download a URL and save it as output_file.
     If the url is compressed, the output_file is uncompressed.
 
@@ -297,6 +291,7 @@ def download_file_from_url(url: str,
         if not specified, the filename if picked from the url.
         if set to empty string '', the downloaded content is returned as a string.
       overwrite: If set to False, will not download url if the output_file exists.
+      headers: Optional dictionary of HTTP headers to send with the request.
 
     Returns:
       filename if the file is downloaded successfully.
@@ -318,6 +313,7 @@ def download_file_from_url(url: str,
     content = request_url(url=url,
                           params=params,
                           method=method,
+                          headers=headers,
                           timeout=timeout,
                           retries=retries,
                           retry_secs=retry_secs,
