@@ -13,7 +13,9 @@
 # limitations under the License.
 """Unit tests for process_http_server.py."""
 
+import copy
 import io
+import itertools
 import logging as std_logging
 import os
 import sys
@@ -31,6 +33,19 @@ sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 import process_http_server
 import redaction
+
+
+def _collect_logger_handlers(obj):
+    return list(obj.handlers) if isinstance(obj, std_logging.Logger) else []
+
+
+def _snapshot_handler_filters(handler: std_logging.Handler):
+    return (handler, list(handler.filters))
+
+
+def _restore_handler_filters(entry):
+    handler, saved_filters = entry
+    handler.filters[:] = saved_filters
 
 
 class ProcessHttpServerTest(unittest.TestCase):
@@ -83,20 +98,30 @@ class ProcessHttpServerTest(unittest.TestCase):
 
         orig_root_filters = list(root_logger.filters)
         orig_absl_filters = list(absl_logger.filters)
+        all_handlers = (list(root_logger.handlers) + list(
+            itertools.chain.from_iterable(
+                map(_collect_logger_handlers,
+                    std_logging.Logger.manager.loggerDict.values()))))
+        orig_handler_filters = list(map(_snapshot_handler_filters,
+                                        all_handlers))
         orig_absl_handler_filters = (list(absl_handler.filters)
                                      if absl_handler is not None else None)
         orig_last_resort_filters = (list(last_resort.filters)
                                     if last_resort is not None else None)
+        orig_http_config = copy.deepcopy(process_http_server._HTTP_CONFIG)
 
         def _restore():
             root_logger.filters[:] = orig_root_filters
             absl_logger.filters[:] = orig_absl_filters
+            list(map(_restore_handler_filters, orig_handler_filters))
             if absl_handler is not None and orig_absl_handler_filters is not None:
                 absl_handler.filters[:] = orig_absl_handler_filters
             if last_resort is not None and orig_last_resort_filters is not None:
                 last_resort.filters[:] = orig_last_resort_filters
 
         self.addCleanup(_restore)
+        self.addCleanup(setattr, process_http_server, '_HTTP_CONFIG',
+                        orig_http_config)
         root_logger.filters.clear()
         absl_logger.filters.clear()
 

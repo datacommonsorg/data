@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for stat_var_processor.py."""
 
+import itertools
 import logging as std_logging
 import os
 import sys
@@ -38,6 +39,19 @@ import stat_var_processor
 from stat_var_processor import StatVarDataProcessor
 from stat_var_processor import StatVarsMap
 from stat_var_processor import process
+
+
+def _collect_logger_handlers(obj):
+    return list(obj.handlers) if isinstance(obj, std_logging.Logger) else []
+
+
+def _snapshot_handler_filters(handler: std_logging.Handler):
+    return (handler, list(handler.filters))
+
+
+def _restore_handler_filters(entry):
+    handler, saved_filters = entry
+    handler.filters[:] = saved_filters
 
 
 class TestStatVarProcessor(unittest.TestCase):
@@ -317,24 +331,21 @@ class TestStatVarProcessor(unittest.TestCase):
 
         orig_root_filters = list(root_logger.filters)
         orig_absl_filters = list(absl_logger.filters)
-        orig_root_handler_filters = list(
-            map(lambda h: (h, list(h.filters)), root_logger.handlers))
-        orig_absl_logger_handler_filters = list(
-            map(lambda h: (h, list(h.filters)), absl_logger.handlers))
+        all_handlers = (list(root_logger.handlers) + list(
+            itertools.chain.from_iterable(
+                map(_collect_logger_handlers,
+                    std_logging.Logger.manager.loggerDict.values()))))
+        orig_handler_filters = list(map(_snapshot_handler_filters,
+                                        all_handlers))
         orig_absl_handler_filters = (list(absl_handler.filters)
                                      if absl_handler is not None else None)
         orig_last_resort_filters = (list(last_resort.filters)
                                     if last_resort is not None else None)
 
-        def _restore_handler(entry):
-            handler, saved = entry
-            handler.filters[:] = saved
-
         def _restore():
             root_logger.filters[:] = orig_root_filters
             absl_logger.filters[:] = orig_absl_filters
-            list(map(_restore_handler, orig_root_handler_filters))
-            list(map(_restore_handler, orig_absl_logger_handler_filters))
+            list(map(_restore_handler_filters, orig_handler_filters))
             if absl_handler is not None and orig_absl_handler_filters is not None:
                 absl_handler.filters[:] = orig_absl_handler_filters
             if last_resort is not None and orig_last_resort_filters is not None:
