@@ -12,14 +12,15 @@ repository contracts and instructions take precedence.
   users: match the source dataset or page title closely and avoid internal
   terms.
 - Verify that `source_files` patterns cover every original file downloaded from
-  the source without modification (including API JSON responses saved locally
-  and non-data files like HTML and PDF) so each version keeps its raw source
-  data in GCS for debugging and source attribution. In addition (not as a
-  replacement for raw source files), include intermediate or partially
-  transformed script outputs (e.g., `staged_inputs/*`) and operational
-  artifacts (e.g., counter files from `--output_counters` or configs) in
-  `source_files` or `import_inputs` for troubleshooting; do not confuse source
-  artifacts with import inputs.
+  external URLs without modification—including API JSON responses saved locally,
+  metadata and other non-data files such as record layouts, codebooks, HTML, and
+  PDF, and downloaded responses from failed or error requests—so each version
+  keeps all raw source data and error payloads in GCS for troubleshooting and
+  source attribution. In addition (not as a replacement for raw source files),
+  include intermediate or partially transformed script outputs (e.g.,
+  `staged_inputs/*`) and operational artifacts (e.g., counter files from
+  `--output_counters` or configs) in `source_files` or `import_inputs` for
+  troubleshooting; do not confuse source artifacts with import inputs.
 - Add `cron_schedule`, `user_script_timeout`, and `resource_limits` only when
   the import needs scheduling or an override, and validate them when present.
 - Semi-automated imports run on their `cron_schedule` like other auto-refresh
@@ -325,6 +326,9 @@ Then apply these rules:
   query parameters, request body, and download status, such as HTTP status code
   and success or failure, redacting API keys, credentials, and sensitive data,
   so URL downloads can be analyzed directly from job logs.
+- Write all content downloaded from external URLs—including metadata or
+  non-data files and error or failed responses—to files covered by
+  `source_files` so failures can be troubleshot from GCS artifacts.
 - Consume every page from paginated sources.
 - Reuse HTTP connections via `requests.Session` when issuing frequent
   availability checks (e.g., repeated `HEAD` requests) to avoid connection
