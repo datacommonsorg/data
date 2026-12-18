@@ -630,6 +630,8 @@ def _define_flags():
 
 def main(_):
     FLAGS = flags.FLAGS
+    gcs_base = (os.environ.get('WIKIDATA_GCS_BASE_PATH') or
+                FLAGS.gcs_base_path or None)
     validate_anomalies(
         raw_population_csv=FLAGS.raw_population_csv,
         output_dir=FLAGS.output_dir,
@@ -640,7 +642,7 @@ def main(_):
         max_yearly_change_ratio=FLAGS.max_yearly_change_ratio,
         parent_tolerance=FLAGS.parent_tolerance,
         drop_parent_child_anomalies=FLAGS.drop_parent_child_anomalies,
-        gcs_base_path=FLAGS.gcs_base_path or None,
+        gcs_base_path=gcs_base,
     )
 
 

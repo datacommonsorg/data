@@ -424,13 +424,15 @@ def _define_flags():
 
 def main(_):
     FLAGS = flags.FLAGS
+    gcs_base = (os.environ.get('WIKIDATA_GCS_BASE_PATH') or
+                FLAGS.gcs_base_path or None)
     process_population(
         snapshot_dir=FLAGS.snapshot_dir,
         qid_to_dcid_csv=FLAGS.qid_to_dcid_csv,
         output_dir=FLAGS.output_dir,
         redirects_csv=FLAGS.redirects_csv or None,
         run_date=FLAGS.run_date or None,
-        gcs_base_path=FLAGS.gcs_base_path or None,
+        gcs_base_path=gcs_base,
     )
 
 
