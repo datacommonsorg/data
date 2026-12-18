@@ -97,6 +97,7 @@ Running the command above generates the following files in `S0804/output`:
 Checked-in files in `S0804/`:
 
 - `__init__.py`: Package marker enabling `unittest` discovery under `S0804/`.
+- `provenance.mcf`: Provenance metadata (`dcid:dc/base/CensusACS5YearSurvey_SubjectTables_S0804`) including source links, licensing, and refresh configuration.
 - `S0804_spec.json`: JSON specification mapping S0804 column tokens, units, percentage-to-count denominators, DCID overrides, and ignored columns to Data Commons schema properties.
 - `S0804_summary.json`: Year-by-year summary of column counts, row counts, StatVar counts, and observation counts.
 - `s0804_test.py`: Dedicated S0804 unit test verifying `--clean_numeric_values=True` normalization of comma-formatted and top-/bottom-coded earnings values (`"41,486"`, `"250,000+"`, `"2,500-"`, and `"-"`).
