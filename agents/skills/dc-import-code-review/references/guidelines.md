@@ -76,7 +76,9 @@ repository contracts and instructions take precedence.
   output.
 - Make directory creation and repeated execution safe, and do not expose
   incomplete output as successful output.
-- Use structured logging for operational progress and failures.
+- Use structured logging via [util/log_util.py](../../../../util/log_util.py)
+  (`configure_logging`, `install_redacting_filter`, `log_struct`) for
+  operational progress and failures.
 - Raise an exception for unrecoverable errors and let it propagate; put the
   details needed to debug it, such as the failed URL, file, or count, in its
   message, which the job log prints. Flag `absl.logging.fatal()` on these
@@ -323,8 +325,10 @@ Then apply these rules:
   it is built on instead of custom SDMX requests or parsing.
 - In download scripts, log every downloaded URL along with its HTTP method,
   query parameters, request body, and download status, such as HTTP status code
-  and success or failure, redacting API keys, credentials, and sensitive data,
-  so URL downloads can be analyzed directly from job logs.
+  and success or failure, redacting API keys, credentials, and sensitive data
+  using [download_util.py](../../../../util/download_util.py) or
+  [util/redaction/](../../../../util/redaction/README.md), so URL downloads can
+  be analyzed directly from job logs.
 - Consume every page from paginated sources.
 - Reuse HTTP connections via `requests.Session` when issuing frequent
   availability checks (e.g., repeated `HEAD` requests) to avoid connection
@@ -350,6 +354,17 @@ Then apply these rules:
 
 ## Security
 
+- In new scripts or tools that handle credentials, API keys, or authenticated
+  URLs, configure logging with [util/log_util.py](../../../../util/log_util.py)
+  (which installs `SecretRedactingFilter` automatically) or call
+  `log_util.install_redacting_filter()` at startup.
+- Register loaded runtime secrets immediately with
+  [util/redaction/](../../../../util/redaction/README.md) (`register_secrets`,
+  `register_secrets_from_mapping`, `register_secrets_from_cli_args`), and scrub
+  URLs, configs, CLI arguments, or errors with explicit helpers (`redact_url`,
+  `redact_http_params`, `redact_headers`, `redact_dict`, `redact_cli_args`,
+  `redact_config_string`, `redact_text`) before writing them to non-logging
+  outputs such as generated `.mcf` headers or HTTP responses.
 - Disabling SSL/TLS certificate verification (e.g., `verify=False` in Python
   requests) is strongly discouraged, as it allows downloading data from
   unverified sources.
