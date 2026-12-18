@@ -2,6 +2,19 @@
 
 This directory contains tools and processes for importing sustainability financial incentives data into the Data Commons platform.
 
+## Refresh Mode (Semi-Automated)
+
+This import is **Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`). `download_and_convert.py` makes no external HTTP downloads; instead, it scans `gs://datacommons_public/source_csv/sustainability_financial_incentives/` for the latest dated `YYYY_MM_DD` subdirectory and converts the staged JSON file (`financial_incentives_prod_data.json`) to CSV for `stat_var_processor.py`.
+
+### Manual Refresh Steps
+1. Obtain/prepare the updated `financial_incentives_prod_data.json` source export.
+2. Upload it under a new `YYYY_MM_DD` dated folder in GCS:
+   ```bash
+   gcloud storage cp financial_incentives_prod_data.json \
+     gs://datacommons_public/source_csv/sustainability_financial_incentives/<YYYY_MM_DD>/financial_incentives_prod_data.json
+   ```
+3. The scheduled pipeline (or `run.sh`) picks up the latest dated folder automatically on the next run.
+
 ## Prerequisites
 
 1. **Google Cloud Authentication**: Ensure you have proper GCS access credentials configured
