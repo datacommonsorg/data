@@ -1,0 +1,8 @@
+demographic,place,year,measurement_method,births,avg_mothers_age,avg_oe_gestational_age,avg_lmp_gestational_age,avg_birth_weight,avg_pre_pregnancy_bmi,avg_prenatal_visits,avg_interval_last_live_birth,avg_interval_last_other_outcome
+,geoId/01003,2025,,2245,28.50,38.30,38.50,3250.50,26.90,11.00,43.00,36.00
+,geoId/06037,2025,,95400,31.10,38.45,38.60,3265.80,27.35,11.55,52.10,46.20
+mother16years,geoId/01003,2025,,10,,38.30,38.70,2900.00,23.14,8.00,,
+motherblackorafricanamericanalone,geoId/06037,2025,,6800,29.80,37.90,38.10,3050.25,29.50,10.90,53.40,48.90
+motherlessthan9thgrade,geoId/06037,2025,,3100,30.20,38.35,38.50,3240.00,28.80,10.50,58.00,52.00
+motherunmarried,geoId/01003,2025,,850,25.40,38.10,38.30,3150.00,27.80,10.20,45.00,40.00
+mothernativityunknownornotstated,geoId/06037,2025,,410,30.50,38.20,38.40,3210.00,26.50,10.10,50.00,44.00

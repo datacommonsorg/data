@@ -1,0 +1,11 @@
+demographic,place,year,measurement_method,births
+,country/USA,2025,DataCommonsAggregate,3596017
+mother15ormoreyears,country/USA,2025,DataCommonsAggregate,1265
+mother25to29years,country/USA,2025,DataCommonsAggregate,986567
+motherwhitealone,country/USA,2025,DataCommonsAggregate,2647430
+motherbachelorsdegree,country/USA,2025,DataCommonsAggregate,817231
+motherhispanicorlatino,country/USA,2025,DataCommonsAggregate,1062779
+mothernowmarried,country/USA,2025,DataCommonsAggregate,2100000
+mothernative,country/USA,2025,DataCommonsAggregate,2650560
+mother14orlessyears,country/USA,1995,DataCommonsAggregate,12233
+motherasianorpacificislander,country/USA,2010,DataCommonsAggregate,250000

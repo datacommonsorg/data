@@ -37,8 +37,11 @@
                 }
             ],
             "cron_schedule": "0 9 * * 5",
-            "_comment": "Schedule: Weekly on Friday at 09:00 UTC",
-            "validation_config_file": "validation_config.json"
+            "_comment": "Schedule: Weekly on Friday at 09:00 UTC (superseded by statvar_imports/us_cdc/natality during migration)",
+            "validation_config_file": "validation_config.json",
+            "config_override": {
+                "exclude_import_workflow": true
+            }
         }
     ]
 }

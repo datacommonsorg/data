@@ -1,0 +1,92 @@
+[
+  {
+    "test_name": "Test_CDCWonderNatality_Country",
+    "statvar_processor_args": {
+      "pv_map": "cdcwonder_natality_pvmap.csv",
+      "config_file": "cdcwonder_natality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/country_input.csv",
+      "output_path": "output/country_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCWonderNatality_country_csv",
+        "output_file": "output/country_output.csv",
+        "expected_output_file": "test_data/country_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCWonderNatality_country_tmcf",
+        "output_file": "output/country_output.tmcf",
+        "expected_output_file": "test_data/country_output.tmcf"
+      },
+      {
+        "output_name": "CDCWonderNatality_country_stat_vars",
+        "output_file": "output/country_output_stat_vars.mcf",
+        "expected_output_file": "test_data/country_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_CDCWonderNatality_State",
+    "statvar_processor_args": {
+      "pv_map": "cdcwonder_natality_pvmap.csv",
+      "config_file": "cdcwonder_natality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/state_input.csv",
+      "output_path": "output/state_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCWonderNatality_state_csv",
+        "output_file": "output/state_output.csv",
+        "expected_output_file": "test_data/state_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCWonderNatality_state_tmcf",
+        "output_file": "output/state_output.tmcf",
+        "expected_output_file": "test_data/state_output.tmcf"
+      },
+      {
+        "output_name": "CDCWonderNatality_state_stat_vars",
+        "output_file": "output/state_output_stat_vars.mcf",
+        "expected_output_file": "test_data/state_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_CDCWonderNatality_County",
+    "statvar_processor_args": {
+      "pv_map": "cdcwonder_natality_pvmap.csv",
+      "config_file": "cdcwonder_natality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/county_input.csv",
+      "output_path": "output/county_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCWonderNatality_county_csv",
+        "output_file": "output/county_output.csv",
+        "expected_output_file": "test_data/county_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCWonderNatality_county_tmcf",
+        "output_file": "output/county_output.tmcf",
+        "expected_output_file": "test_data/county_output.tmcf"
+      },
+      {
+        "output_name": "CDCWonderNatality_county_stat_vars",
+        "output_file": "output/county_output_stat_vars.mcf",
+        "expected_output_file": "test_data/county_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,88 @@
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_BirthEvent_LiveBirth_Mother14OrLessYears
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Age is 14 Or Less Years"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersAge: dcid:YearsUpto14
+
+Node: dcid:Count_BirthEvent_LiveBirth_Mother15OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Live Birth, 15 Years or More"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersAge: dcid:Years15Onwards
+
+Node: dcid:Count_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Age is 25 To 29 Years"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersAge: dcid:Years25To29
+
+Node: dcid:Count_BirthEvent_LiveBirth_MotherAsianOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Race is Asian Or Pacific Islander"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersRace: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_BirthEvent_LiveBirth_MotherBachelorsDegree
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Education is Bachelors Degree"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersEducation: dcid:BachelorsDegree
+
+Node: dcid:Count_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Ethnicity is Hispanic Or Latino"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersEthnicity: dcid:HispanicOrLatino
+
+Node: dcid:Count_BirthEvent_LiveBirth_MotherNative
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Nativity is USC_ Native"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersNativity: dcid:USC_Native
+
+Node: dcid:Count_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Marital Status is Now Married"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersMaritalStatus: dcid:NowMarried
+
+Node: dcid:Count_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Count of live births where mothers Race is White Alone"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+mothersRace: dcid:WhiteAlone
+

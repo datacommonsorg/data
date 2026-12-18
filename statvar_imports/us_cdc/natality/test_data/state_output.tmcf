@@ -1,0 +1,9 @@
+Node: E:state_output->E0
+observationAbout: C:state_output->observationAbout
+observationDate: C:state_output->observationDate
+variableMeasured: C:state_output->variableMeasured
+value: C:state_output->value
+observationPeriod: C:state_output->observationPeriod
+unit: C:state_output->unit
+measurementMethod: C:state_output->measurementMethod
+typeOf: dcs:StatVarObservation

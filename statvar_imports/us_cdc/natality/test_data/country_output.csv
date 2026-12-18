@@ -1,0 +1,11 @@
+observationAbout,observationDate,variableMeasured,value,observationPeriod,unit,measurementMethod
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth,3596017,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_Mother15OrMoreYears,1265,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_Mother25To29Years,986567,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_MotherWhiteAlone,2647430,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_MotherBachelorsDegree,817231,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_MotherHispanicOrLatino,1062779,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_MotherNowMarried,2100000,P1Y,,DataCommonsAggregate
+country/USA,2025,dcid:Count_BirthEvent_LiveBirth_MotherNative,2650560,P1Y,,DataCommonsAggregate
+country/USA,1995,dcid:Count_BirthEvent_LiveBirth_Mother14OrLessYears,12233,P1Y,,DataCommonsAggregate
+country/USA,2010,dcid:Count_BirthEvent_LiveBirth_MotherAsianOrPacificIslander,250000,P1Y,,DataCommonsAggregate
