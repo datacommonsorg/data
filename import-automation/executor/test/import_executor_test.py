@@ -15,6 +15,8 @@
 Tests for import_executor.py.
 """
 
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -26,10 +28,12 @@ from unittest import mock
 from app import configs
 from app.executor import import_executor
 from app.executor.import_executor import ImportStatus
+import main as executor_main
 
 from tools.import_validation.result import ValidationResult
 from tools.import_validation.result import ValidationStatus
 from tools.import_validation.runner import ValidationRunner
+from util import redaction
 
 
 class ImportExecutorTest(unittest.TestCase):
@@ -277,8 +281,7 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertNotIn('super-secret-env-key', combined)
 
     def test_override_configs_rejects_unknown_secret_keys(self):
-        import main as executor_main
-
+        self.addCleanup(redaction.clear_registered_secrets)
         secret_payload = json.dumps({
             'configs': {
                 'dc_api_key': 'secret-key',
@@ -304,3 +307,370 @@ class ImportExecutorTest(unittest.TestCase):
                 executor_main._override_configs('SampleImport',
                                                 'scripts/sample', base_config,
                                                 '{}')
+
+    def test_executor_config_repr_hides_user_script_env_and_args(self):
+        config = configs.ExecutorConfig(
+            user_script_args=['--dc_api_key=test-arg-secret-1234'],
+            user_script_env={
+                'MAPS_API_KEY': 'test-env-secret-5678',
+                'EXISTING_STATVAR_MCF': 'gs://bucket/stat_vars.mcf',
+            },
+        )
+
+        rendered = repr(config)
+
+        self.assertNotIn('test-arg-secret-1234', rendered)
+        self.assertNotIn('test-env-secret-5678', rendered)
+
+    def test_register_config_secrets_registers_api_keys_and_sensitive_env(self):
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        config = configs.ExecutorConfig(
+            dc_api_key='test-prod-key-1111',
+            autopush_dc_api_key='test-autopush-key-2222',
+            user_script_args=[
+                '--custom_api_key=test-arg-eq-7777',
+                '--maps_key',
+                'test-arg-space-8888',
+                '--mode=fast-mode-value',
+            ],
+            user_script_env={
+                'MAPS_API_KEY': 'test-maps-key-3333',
+                'EXISTING_STATVAR_MCF': 'gs://bucket/stat_vars.mcf',
+            },
+        )
+        env_patch = {
+            'CUSTOM_SEARCH_KEY': 'test-env-search-5555',
+            'PWD': '/workspace/keep-pwd-path',
+            'GOOGLE_APPLICATION_CREDENTIALS': '/etc/creds/keep-adc-path.json',
+        }
+
+        with mock.patch.dict(os.environ, env_patch, clear=False):
+            executor_main._register_config_secrets(config)
+
+        scrubbed = redaction.redact_text('prod=test-prod-key-1111 '
+                                         'auto=test-autopush-key-2222 '
+                                         'maps=test-maps-key-3333 '
+                                         'search=test-env-search-5555 '
+                                         'arg1=test-arg-eq-7777 '
+                                         'arg2=test-arg-space-8888 '
+                                         'mode=fast-mode-value '
+                                         'mcf=gs://bucket/stat_vars.mcf '
+                                         'pwd=/workspace/keep-pwd-path '
+                                         'adc=/etc/creds/keep-adc-path.json')
+        self.assertEqual(
+            scrubbed,
+            'prod=[REDACTED] auto=[REDACTED] maps=[REDACTED] '
+            'search=[REDACTED] arg1=[REDACTED] arg2=[REDACTED] '
+            'mode=fast-mode-value mcf=gs://bucket/stat_vars.mcf '
+            'pwd=/workspace/keep-pwd-path '
+            'adc=/etc/creds/keep-adc-path.json',
+        )
+
+    def test_override_configs_registers_secrets_incrementally_before_failure(
+            self):
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        cloud_payload = json.dumps({
+            'configs': {
+                'dc_api_key': 'test-cloud-val-9999',
+                'unknown_field': 'boom',
+            }
+        }).encode('utf-8')
+        mock_response = mock.MagicMock()
+        mock_response.payload.data = cloud_payload
+        mock_client = mock.MagicMock()
+        mock_client.access_secret_version.return_value = mock_response
+
+        base_config = configs.ExecutorConfig(
+            import_config_secret='import-config',
+            config_override_file='',
+        )
+        user_cfg = json.dumps({'autopush_dc_api_key': 'test-user-val-8888'})
+        with mock.patch.object(
+                executor_main.secretmanager,
+                'SecretManagerServiceClient',
+                return_value=mock_client,
+        ):
+            with self.assertRaises(TypeError):
+                executor_main._override_configs('SampleImport',
+                                                'scripts/sample', base_config,
+                                                user_cfg)
+
+        self.assertEqual(
+            redaction.redact_text('u=test-user-val-8888 c=test-cloud-val-9999'),
+            'u=[REDACTED] c=[REDACTED]',
+        )
+
+    def test_override_configs_redacts_sensitive_fields_in_manifest_log(self):
+        self.addCleanup(redaction.clear_registered_secrets)
+        with tempfile.TemporaryDirectory() as repo_dir:
+            import_dir = os.path.join(repo_dir, 'scripts', 'sample')
+            os.makedirs(import_dir)
+            manifest = {
+                'import_specifications': [{
+                    'import_name': 'SampleImport',
+                    'config_override': {
+                        'dc_api_key': 'test-manifest-secret-4444',
+                    },
+                }]
+            }
+            with open(os.path.join(import_dir, 'manifest.json'), 'w') as f:
+                json.dump(manifest, f)
+
+            base_config = configs.ExecutorConfig(
+                import_config_secret='',
+                config_override_file='',
+                local_repo_dir=repo_dir,
+            )
+            with self.assertLogs(level='INFO') as logs:
+                result_config = executor_main._override_configs(
+                    'SampleImport', 'scripts/sample', base_config, '{}')
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('Import manifest:', all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
+        self.assertIn('SampleImport', all_logs)
+        self.assertNotIn('test-manifest-secret-4444', all_logs)
+        self.assertEqual(result_config.dc_api_key, 'test-manifest-secret-4444')
+
+    def test_run_with_timeout_async_redacts_stream_and_args_preserving_bytes(
+            self):
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        redaction.register_secrets('test-runtime-secret-99')
+
+        process = mock.Mock(returncode=0)
+        process.stdout = [b'url=https://api.example.com?key=test-url-key\n']
+        process.stderr = [b'secret=test-runtime-secret-99\n']
+        raw_args = ['python', 'run.py', '--dc_api_key=test-cli-key']
+
+        with mock.patch.object(import_executor.subprocess,
+                               'Popen',
+                               return_value=process) as mock_popen:
+            with self.assertLogs(level='INFO') as logs:
+                result = import_executor._run_with_timeout_async(raw_args,
+                                                                 5,
+                                                                 name='sample')
+
+        self.assertEqual(mock_popen.call_args[0][0], raw_args)
+        self.assertEqual(result.stdout,
+                         b'url=https://api.example.com?key=test-url-key\n')
+        self.assertEqual(result.stderr, b'secret=test-runtime-secret-99\n')
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', all_logs)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
+        self.assertIn(f'secret={redaction.REDACTED}', all_logs)
+        self.assertNotIn('test-cli-key', all_logs)
+        self.assertNotIn('test-url-key', all_logs)
+        self.assertNotIn('test-runtime-secret-99', all_logs)
+
+    def test_stream_payload_in_chunks_redacts_secret_across_chunk_boundary(
+            self):
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        registered_value = 'test-boundary-secret-1234'
+        redaction.register_secrets(registered_value)
+        payload = ('a' * (import_executor.MAX_LOG_CHUNK_SIZE - 10) +
+                   registered_value + 'b' * 20)
+
+        with self.assertLogs(level='INFO') as logs:
+            import_executor._stream_payload_in_chunks('stdout', payload)
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(redaction.REDACTED, all_logs)
+        self.assertNotIn(registered_value, all_logs)
+        self.assertNotIn('test-bound', all_logs)
+        self.assertNotIn('secret-1234', all_logs)
+
+    def test_subprocess_helpers_and_log_process_redact_cli_args(self):
+        raw_args = [
+            'python',
+            'run.py',
+            '--dc_api_key=test-cli-key',
+            '--input=a.csv',
+        ]
+        completed = subprocess.CompletedProcess(
+            args=raw_args,
+            returncode=0,
+            stdout='',
+            stderr='',
+        )
+
+        with mock.patch.object(import_executor.subprocess,
+                               'run',
+                               return_value=completed) as mock_run:
+            with self.assertLogs(level='INFO') as run_logs:
+                proc = import_executor._run_with_timeout(raw_args, 5)
+
+        self.assertEqual(mock_run.call_args[0][0], raw_args)
+        self.assertEqual(
+            proc.args,
+            [
+                'python',
+                'run.py',
+                f'--dc_api_key={redaction.REDACTED}',
+                '--input=a.csv',
+            ],
+        )
+        run_output = '\n'.join(run_logs.output)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', run_output)
+        self.assertNotIn('test-cli-key', run_output)
+
+        raw_completed = subprocess.CompletedProcess(
+            args=list(raw_args),
+            returncode=0,
+            stdout='',
+            stderr='',
+        )
+        msg = import_executor._construct_process_message(
+            'Subprocess failed', raw_completed)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', msg)
+        self.assertIn('--input=a.csv', msg)
+        self.assertNotIn('test-cli-key', msg)
+
+        metric_buf = io.StringIO()
+        with contextlib.redirect_stdout(metric_buf):
+            with self.assertLogs(level='INFO') as proc_logs:
+                import_executor._log_process(
+                    raw_completed,
+                    import_name='SampleImport',
+                    skip_stream_logging=True,
+                )
+
+        proc_output = '\n'.join(proc_logs.output)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', proc_output)
+        self.assertNotIn('test-cli-key', proc_output)
+        metric_json = json.loads(metric_buf.getvalue())
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}',
+                      metric_json['message'])
+        self.assertNotIn('test-cli-key', metric_buf.getvalue())
+        self.assertEqual(
+            import_executor._redact_args(
+                'python run.py --dc_api_key=fake-cmd-val --mode=fast'),
+            f'python run.py --dc_api_key={redaction.REDACTED} --mode=fast',
+        )
+
+    def test_run_and_handle_exception_redacts_traceback_in_result_message(self):
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        redaction.register_secrets('test-trace-secret-77')
+
+        def fail():
+            raise RuntimeError('Failed https://api.example.com?key=test-url-key'
+                               ' with test-trace-secret-77')
+
+        with self.assertLogs(level='ERROR'):
+            result = import_executor.run_and_handle_exception(fail)
+
+        self.assertEqual(result.status, ImportStatus.FAILURE)
+        self.assertIn(f'key={redaction.REDACTED}', result.message)
+        self.assertIn(f'with {redaction.REDACTED}', result.message)
+        self.assertNotIn('test-url-key', result.message)
+        self.assertNotIn('test-trace-secret-77', result.message)
+
+    def test_run_with_timeout_async_sanitizes_args_and_error_log(self):
+        raw_args = ['python', 'run.py', '--custom_api_key=fake-custom-secret']
+        expected_args = [
+            'python',
+            'run.py',
+            f'--custom_api_key={redaction.REDACTED}',
+        ]
+        failed_process = mock.Mock(returncode=1, stdout=[], stderr=[])
+
+        with mock.patch.object(import_executor.subprocess,
+                               'Popen',
+                               return_value=failed_process):
+            with self.assertLogs(level='INFO'):
+                result = import_executor._run_with_timeout_async(raw_args,
+                                                                 5,
+                                                                 name='sample')
+
+        self.assertEqual(result.args, expected_args)
+        with self.assertRaises(subprocess.CalledProcessError) as cpe_ctx:
+            result.check_returncode()
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      str(cpe_ctx.exception))
+        self.assertNotIn('fake-custom-secret', str(cpe_ctx.exception))
+
+        with mock.patch.object(
+                import_executor.subprocess,
+                'Popen',
+                side_effect=OSError(
+                    'launch failed for '
+                    'https://api.example.com/v1?key=fake-err-val-1'),
+        ):
+            with self.assertLogs(level='ERROR') as err_logs:
+                err_result = import_executor._run_with_timeout_async(
+                    raw_args, 5, name='sample')
+
+        self.assertEqual(err_result.args, expected_args)
+        self.assertEqual(len(err_logs.records), 1)
+        self.assertIsNone(err_logs.records[0].exc_info)
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      err_logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', err_logs.output[0])
+        self.assertNotIn('fake-custom-secret', err_logs.output[0])
+        self.assertNotIn('fake-err-val-1', err_logs.output[0])
+
+    def test_run_with_timeout_sanitizes_args_timeout_cmd_and_error_log(self):
+        raw_args = ['python', 'run.py', '--custom_api_key=fake-custom-secret']
+        expected_args = [
+            'python',
+            'run.py',
+            f'--custom_api_key={redaction.REDACTED}',
+        ]
+        failed_completed = subprocess.CompletedProcess(
+            args=list(raw_args),
+            returncode=1,
+            stdout='',
+            stderr='',
+        )
+
+        with mock.patch.object(import_executor.subprocess,
+                               'run',
+                               return_value=failed_completed):
+            with self.assertLogs(level='INFO'):
+                proc = import_executor._run_with_timeout(raw_args, 5)
+
+        self.assertEqual(proc.args, expected_args)
+        with self.assertRaises(subprocess.CalledProcessError) as cpe_ctx:
+            proc.check_returncode()
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      str(cpe_ctx.exception))
+        self.assertNotIn('fake-custom-secret', str(cpe_ctx.exception))
+
+        timeout_err = subprocess.TimeoutExpired(cmd=list(raw_args), timeout=1)
+        with mock.patch.object(import_executor.subprocess,
+                               'run',
+                               side_effect=timeout_err):
+            with self.assertLogs(level='ERROR') as err_logs:
+                with self.assertRaises(subprocess.TimeoutExpired) as to_ctx:
+                    import_executor._run_with_timeout(raw_args, 1)
+
+        self.assertEqual(to_ctx.exception.cmd, expected_args)
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      str(to_ctx.exception))
+        self.assertNotIn('fake-custom-secret', str(to_ctx.exception))
+        self.assertEqual(len(err_logs.records), 1)
+        self.assertIsNone(err_logs.records[0].exc_info)
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      err_logs.output[0])
+        self.assertNotIn('fake-custom-secret', err_logs.output[0])
+
+        os_err = OSError(
+            'spawn failed for https://api.example.com/v1?key=fake-err-val-2')
+        with mock.patch.object(import_executor.subprocess,
+                               'run',
+                               side_effect=os_err):
+            with self.assertLogs(level='ERROR') as os_logs:
+                with self.assertRaises(OSError):
+                    import_executor._run_with_timeout(raw_args, 1)
+
+        self.assertEqual(len(os_logs.records), 1)
+        self.assertIsNone(os_logs.records[0].exc_info)
+        self.assertIn(f'--custom_api_key={redaction.REDACTED}',
+                      os_logs.output[0])
+        self.assertIn(f'key={redaction.REDACTED}', os_logs.output[0])
+        self.assertNotIn('fake-custom-secret', os_logs.output[0])
+        self.assertNotIn('fake-err-val-2', os_logs.output[0])

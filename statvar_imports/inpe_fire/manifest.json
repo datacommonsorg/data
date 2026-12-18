@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_inpe.tmcf",
-                    "cleaned_csv": "output_inpe.csv"
+                    "cleaned_csv": "output_inpe.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

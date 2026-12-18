@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EPA_ParentCompanies
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_GreenhouseGasReportingProgram
+url: "https://www.epa.gov/ghgreporting"
+sourceDataUrl: "https://data.epa.gov/efservice/V_PARENT_COMPANY_INFO/ROWS/0:100/CSV"
+descriptionUrl: "https://www.epa.gov/ghgreporting/ghgrp-reported-data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/us_epa/parent_company/EPA_ParentCompanies/"
+description: "EPA Greenhouse Gas Reporting Program (GHGRP) parent companies."
+citation: "U.S. Environmental Protection Agency (EPA), Greenhouse Gas Reporting Program (GHGRP). https://www.epa.gov/ghgreporting"
+license: "https://edg.epa.gov/EPA_Data_License.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_epa/parent_company"
+provenanceCategory: dcid:PlaceProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 8 5,19 * *"
+sourceReleaseFrequency: "P1Y"

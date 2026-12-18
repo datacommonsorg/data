@@ -1,0 +1,349 @@
+Node: dcid:Count_Person_10To14Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 10 to 14 years old, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+alternateName: "من 10 الى اقل من 15 سنة,ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_10To14Years_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 10 to 14 years old, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+alternateName: "من 10 الى اقل من 15 سنة,ريف,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_10To14Years_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 10 to 14 years old, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+alternateName: "من 10 الى اقل من 15 سنة,ريف,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_10To14Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 10 to 14 years old, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+alternateName: "من 10 الى اقل من 15 سنة,حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_10To14Years_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 10 to 14 years old, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+alternateName: "من 10 الى اقل من 15 سنة,حضر,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_10To14Years_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 10 to 14 years old, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+alternateName: "من 10 الى اقل من 15 سنة,حضر,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_1OrLessYears_Female_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: less than 1 year old, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 1 Years]
+alternateName: "أقل من سنة,ريف,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_1OrLessYears_Female_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: less than 1 year old, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 1 Years]
+alternateName: "أقل من سنة,حضر,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_1OrLessYears_Male_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: less than 1 year old, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 1 Years]
+alternateName: "أقل من سنة,ريف,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_1OrLessYears_Male_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: less than 1 year old, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 1 Years]
+alternateName: "أقل من سنة,حضر,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_1OrLessYears_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: less than 1 year old, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 1 Years]
+alternateName: "أقل من سنة,ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_1OrLessYears_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: less than 1 year old, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 1 Years]
+alternateName: "أقل من سنة,حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_1To4Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 1 to 4 years old, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+alternateName: "من 1 الى اقل من 5 سنة,ريف,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_1To4Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 1 to 4 years old, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+alternateName: "من 1 الى اقل من 5 سنة,حضر,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_1To4Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 1 to 4 years old, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+alternateName: "من 1 الى اقل من 5 سنة,ريف,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_1To4Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 1 to 4 years old, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+alternateName: "من 1 الى اقل من 5 سنة,حضر,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_1To4Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 1 to 4 years old, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+alternateName: "من 1 الى اقل من 5 سنة,ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_1To4Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 1 to 4 years old, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+alternateName: "من 1 الى اقل من 5 سنة,حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_75To79Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 75 to 79 years old, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+alternateName: "من 75 الى اقل من80 سنة,ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_75To79Years_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 75 to 79 years old, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+alternateName: "من 75 الى اقل من80 سنة,ريف,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_75To79Years_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 75 to 79 years old, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+alternateName: "من 75 الى اقل من80 سنة,ريف,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_75To79Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 75 to 79 years old, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+alternateName: "من 75 الى اقل من80 سنة,حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_75To79Years_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 75 to 79 years old, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+alternateName: "من 75 الى اقل من80 سنة,حضر,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_75To79Years_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 75 to 79 years old, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+alternateName: "من 75 الى اقل من80 سنة,حضر,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_80To84Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 80 to 84 years old, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+alternateName: "من 80 الى اقل من 85 سنة,ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_80To84Years_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 80 to 84 years old, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+alternateName: "من 80 الى اقل من 85 سنة,ريف,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_80To84Years_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 80 to 84 years old, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+alternateName: "من 80 الى اقل من 85 سنة,ريف,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_80To84Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 80 to 84 years old, urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+alternateName: "من 80 الى اقل من 85 سنة,حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_80To84Years_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 80 to 84 years old, urban, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+alternateName: "من 80 الى اقل من 85 سنة,حضر,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_80To84Years_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: 80 to 84 years old, urban, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+alternateName: "من 80 الى اقل من 85 سنة,حضر,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: all ages, rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "اجمالى فئات السن,ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: all ages, rural, female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "اجمالى فئات السن,ريف,اناث@ar"
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of persons: all ages, rural, male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "اجمالى فئات السن,ريف,ذكور@ar"
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
