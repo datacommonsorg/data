@@ -1,7 +1,0 @@
-REF_AREA,TIME_PERIOD,UNIT_MULT,SEX,Education level,AGE,OBS_VALUE
-dcid:wikidataId/Q188785,2025,0,F,Bachelor’s or equivalent level,Y25T64,30.4
-dcid:country/EST,2000,0,M,Upper secondary and post-secondary non-tertiary all programmes,Y25T34,67.8
-dcid:nuts/FI19,2000,0,M,Tertiary education,Y25T64,27.8
-dcid:nuts/BE2,2016,0,_T,Master’s or equivalent level,Y25T64,15.42
-dcid:nuts/CZ080,2011,0,_T,"Pre-primary, primary and lower secondary education",Y25T34,5
-dcid:IE05,2016,0,F,Short-cycle tertiary education,Y25T34,10.31

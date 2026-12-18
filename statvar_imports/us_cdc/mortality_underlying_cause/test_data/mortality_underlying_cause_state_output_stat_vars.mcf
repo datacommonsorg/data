@@ -1,0 +1,90 @@
+Node: dcid:Count_Death_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Neoplasms (Tumors or Abnormal Growths)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_ICD10/C00-D48_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: C00-D48 (Neoplasms) (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_Septicemia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Septicemia_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Septicemia_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+gender: dcid:Female
+
+Node: dcid:Count_MortalityEvent_Septicemia_Female_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Female (As Fraction of Count Person Female)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+causeOfDeath: dcid:Septicemia
+gender: dcid:Female
+
+Node: dcid:Count_MortalityEvent_Septicemia_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+gender: dcid:Male
+
+Node: dcid:Count_MortalityEvent_Septicemia_Male_AsAFractionOf_Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Male (As Fraction of Count Person Male)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Male
+causeOfDeath: dcid:Septicemia
+gender: dcid:Male
+
+Node: dcid:Count_MortalityEvent_Years65To74_Septicemia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, Septicemia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Years65To74_Septicemia_AsAFractionOf_Count_Person_Years65To74
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years65To74
+age: dcid:Years65To74
+causeOfDeath: dcid:Septicemia
+

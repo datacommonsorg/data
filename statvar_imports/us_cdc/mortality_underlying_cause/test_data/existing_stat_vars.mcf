@@ -1,41 +1,268 @@
-Node: dcid:Count_MortalityEvent_CertainOtherIntestinalInfections
-typeOf: dcs:StatisticalVariable
-name: "Count of Mortality Event: Certain Other Intestinal Infections"
+Node: dcid:Count_Death_55To64Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 55 - 64 Years, C00-D48 (Neoplasms)"
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
-causeOfDeath: dcid:CertainOtherIntestinalInfections
+age: dcid:Years55To64
+causeOfDeath: dcid:ICD10/C00-D48
 
-Node: dcid:Count_MortalityEvent_CertainOtherIntestinalInfections_AsAFractionOf_Count_Person
-typeOf: dcs:StatisticalVariable
-name: "Count of Mortality Event: Certain Other Intestinal Infections (Per Capita)"
+Node: dcid:Count_Death_AgeNotStated_DiseasesOfTheCirculatorySystem
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Age Not Stated, I00-I99 (Diseases of The Circulatory System)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:USC_AgeNotStated
+causeOfDeath: dcid:ICD10/I00-I99
+
+Node: dcid:Count_Death_CertainInfectiousParasiticDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: A00-B99 (Certain Infectious And Parasitic Diseases)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/A00-B99
+
+Node: dcid:Count_Death_DiseasesOfTheCirculatorySystem
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Diseases of the Circulatory System"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/I00-I99
+
+Node: dcid:Count_Death_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Deaths From Neoplasms (Tumors or Abnormal Growths)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_85OrMoreYears_ICD10/C00-D48
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 85 Years or More, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years85Onwards
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_85OrMoreYears_ICD10/C00-D48_AsAFractionOf_Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 85 Years or More, C00-D48 (Neoplasms) (As Fraction of Count Person 85 or More Years)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85OrMoreYears
+age: dcid:Years85Onwards
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_85OrMoreYears_SalmonellaInfections
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 85 Years or More, Salmonella Infections"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years85Onwards
+causeOfDeath: dcid:SalmonellaInfections
+
+Node: dcid:Count_MortalityEvent_85OrMoreYears_SalmonellaInfections_AsAFractionOf_Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85OrMoreYears
+age: dcid:Years85Onwards
+causeOfDeath: dcid:SalmonellaInfections
+
+Node: dcid:Count_MortalityEvent_AIDS
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: AIDS"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:AIDS
+
+Node: dcid:Count_MortalityEvent_AIDS_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: AIDS (Per Capita)"
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 measurementDenominator: dcid:Count_Person
-causeOfDeath: dcid:CertainOtherIntestinalInfections
+causeOfDeath: dcid:AIDS
 
-Node: dcid:Count_Person
-typeOf: dcs:StatisticalVariable
-name: "Total population"
-populationType: dcid:Person
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-
-Node: dcid:Count_MortalityEvent_SalmonellaInfections
-typeOf: dcs:StatisticalVariable
-name: "Count of Mortality Event: Salmonella Infections"
+Node: dcid:Count_MortalityEvent_COVID19
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: COVID-19"
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
-causeOfDeath: dcid:SalmonellaInfections
+causeOfDeath: dcid:COVID_19
 
-Node: dcid:Count_MortalityEvent_SalmonellaInfections_AsAFractionOf_Count_Person
-typeOf: dcs:StatisticalVariable
-name: "Count of Mortality Event: Salmonella Infections (Per Capita)"
+Node: dcid:Count_MortalityEvent_COVID19_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: COVID-19 (Per Capita)"
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 measurementDenominator: dcid:Count_Person
-causeOfDeath: dcid:SalmonellaInfections
+causeOfDeath: dcid:COVID_19
 
+Node: dcid:Count_MortalityEvent_ICD10/A00-B99_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: A00-B99 (Certain Infectious And Parasitic Diseases) (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:ICD10/A00-B99
+
+Node: dcid:Count_MortalityEvent_ICD10/C00-D48_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: C00-D48 (Neoplasms) (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_ICD10/I00-I99_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: I00-I99 (Diseases of The Circulatory System) (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:ICD10/I00-I99
+
+Node: dcid:Count_MortalityEvent_InflammatoryDiseasesOfFemalePelvicOrgans
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Inflammatory Diseases of Female Pelvic Organs"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:InflammatoryDiseasesOfFemalePelvicOrgans
+
+Node: dcid:Count_MortalityEvent_InflammatoryDiseasesOfFemalePelvicOrgans_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Inflammatory Diseases of Female Pelvic Organs (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:InflammatoryDiseasesOfFemalePelvicOrgans
+
+Node: dcid:Count_MortalityEvent_Septicemia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Septicemia_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia (Per Capita)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Septicemia_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+gender: dcid:Female
+
+Node: dcid:Count_MortalityEvent_Septicemia_Female_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Female (As Fraction of Count Person Female)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+causeOfDeath: dcid:Septicemia
+gender: dcid:Female
+
+Node: dcid:Count_MortalityEvent_Septicemia_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Septicemia
+gender: dcid:Male
+
+Node: dcid:Count_MortalityEvent_Septicemia_Male_AsAFractionOf_Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Septicemia, Male (As Fraction of Count Person Male)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Male
+causeOfDeath: dcid:Septicemia
+gender: dcid:Male
+
+Node: dcid:Count_MortalityEvent_Years55To64_ICD10/C00-D48_AsAFractionOf_Count_Person_55To64Years
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 55 - 64 Years, C00-D48 (Neoplasms) (As Fraction of Count Person 55 To 64 Years)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_55To64Years
+age: dcid:Years55To64
+causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_MortalityEvent_YearsUpto1_CertainOtherIntestinalInfections
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 Years or Less, Certain Other Intestinal Infections"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:YearsUpto1
+causeOfDeath: dcid:CertainOtherIntestinalInfections
+
+Node: dcid:Count_MortalityEvent_YearsUpto1_CertainOtherIntestinalInfections_AsAFractionOf_Count_Person_YearsUpto1
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 Years or Less, Certain Other Intestinal Infections (As Fraction of Count Person 1 Years or Less)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_YearsUpto1
+age: dcid:YearsUpto1
+causeOfDeath: dcid:CertainOtherIntestinalInfections
+
+Node: dcid:Count_MortalityEvent_Years65To74_Septicemia
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, Septicemia"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_MortalityEvent_Years65To74_Septicemia_AsAFractionOf_Count_Person_65To74Years
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, Septicemia (As Fraction of Count Person 65 To 74 Years)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_65To74Years
+age: dcid:Years65To74
+causeOfDeath: dcid:Septicemia
+
+Node: dcid:Count_Death_65To74Years_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, C00-D48 (Neoplasms)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+causeOfDeath: dcid:ICD10/C00-D48

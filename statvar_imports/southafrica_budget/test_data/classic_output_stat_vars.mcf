@@ -96,6 +96,21 @@ statType: dcid:measuredValue
 activitySource: dcid:TransfersAndSubsidyCapitalNationalProvincialDistrict
 economicSector: dcid:MunicipalService
 
+Node: dcid:Expenditure_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+
+Node: dcid:Expenditure_EconomicActivity_ChiefFinancialOfficerService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Chief Financial Officer Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ChiefFinancialOfficerService
+
 Node: dcid:Expenditure_EconomicActivity_ChiefFinancialOfficerService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
 name: "Expenditure of Economic Activity: Chief Financial Officer Service, Employee Expenditure"
@@ -104,6 +119,23 @@ measuredProperty: dcid:expenditure
 statType: dcid:measuredValue
 economicSector: dcid:ChiefFinancialOfficerService
 expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_ChiefFinancialOfficerService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Chief Financial Officer Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ChiefFinancialOfficerService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_CorporateService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Corporate Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
 
 Node: dcid:Expenditure_EconomicActivity_CorporateService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
@@ -114,6 +146,23 @@ statType: dcid:measuredValue
 economicSector: dcid:CorporateService
 expenditureType: dcid:EmployeeExpenditure
 
+Node: dcid:Expenditure_EconomicActivity_CorporateService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Corporate Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndAgency
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Agency"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndAgency
+
 Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndAgency_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
 name: "Expenditure of Economic Activity: Economic Development And Agency, Employee Expenditure"
@@ -122,6 +171,23 @@ measuredProperty: dcid:expenditure
 statType: dcid:measuredValue
 economicSector: dcid:EconomicDevelopmentAndAgency
 expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndAgency_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Agency, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndAgency
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndPlanningSector
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Planning Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
 
 Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndPlanningSector_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
@@ -132,6 +198,15 @@ statType: dcid:measuredValue
 economicSector: dcid:EconomicDevelopmentAndPlanningSector
 expenditureType: dcid:EmployeeExpenditure
 
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndPlanningSector_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Planning Sector, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+expenditureType: dcid:TransferAndSubsidy
+
 Node: dcid:Expenditure_EconomicActivity_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
 name: "Expenditure of Economic Activity: Employee Expenditure"
@@ -139,6 +214,14 @@ populationType: dcid:EconomicActivity
 measuredProperty: dcid:expenditure
 statType: dcid:measuredValue
 expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_ExecutiveSupportService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Executive Support Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ExecutiveSupportService
 
 Node: dcid:Expenditure_EconomicActivity_ExecutiveSupportService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
@@ -149,6 +232,23 @@ statType: dcid:measuredValue
 economicSector: dcid:ExecutiveSupportService
 expenditureType: dcid:EmployeeExpenditure
 
+Node: dcid:Expenditure_EconomicActivity_ExecutiveSupportService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Executive Support Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ExecutiveSupportService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Health Service & Public Safety And Emergency Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+
 Node: dcid:Expenditure_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
 name: "Expenditure of Economic Activity: Health Service & Public Safety And Emergency Service, Employee Expenditure"
@@ -157,6 +257,23 @@ measuredProperty: dcid:expenditure
 statType: dcid:measuredValue
 economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
 expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Health Service & Public Safety And Emergency Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_HumanSettlementAndHousingSector
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Human Settlement And Housing Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
 
 Node: dcid:Expenditure_EconomicActivity_HumanSettlementAndHousingSector_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
@@ -167,6 +284,23 @@ statType: dcid:measuredValue
 economicSector: dcid:HumanSettlementAndHousingSector
 expenditureType: dcid:EmployeeExpenditure
 
+Node: dcid:Expenditure_EconomicActivity_HumanSettlementAndHousingSector_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Human Settlement And Housing Sector, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_InfrastructureService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Infrastructure Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:InfrastructureService
+
 Node: dcid:Expenditure_EconomicActivity_InfrastructureService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
 name: "Expenditure of Economic Activity: Infrastructure Service, Employee Expenditure"
@@ -175,6 +309,23 @@ measuredProperty: dcid:expenditure
 statType: dcid:measuredValue
 economicSector: dcid:InfrastructureService
 expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_InfrastructureService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Infrastructure Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:InfrastructureService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_MunicipalManagerService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Municipal Manager Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalManagerService
 
 Node: dcid:Expenditure_EconomicActivity_MunicipalManagerService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
@@ -185,6 +336,23 @@ statType: dcid:measuredValue
 economicSector: dcid:MunicipalManagerService
 expenditureType: dcid:EmployeeExpenditure
 
+Node: dcid:Expenditure_EconomicActivity_MunicipalManagerService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Municipal Manager Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalManagerService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_MunicipalService
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Municipal Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalService
+
 Node: dcid:Expenditure_EconomicActivity_MunicipalService_EmployeeExpenditure
 typeOf: dcid:StatisticalVariable
 name: "Expenditure of Economic Activity: Municipal Service, Employee Expenditure"
@@ -194,15 +362,31 @@ statType: dcid:measuredValue
 economicSector: dcid:MunicipalService
 expenditureType: dcid:EmployeeExpenditure
 
-Node: dcid:Revenue_EconomicActivity_ChiefFinancialOfficerService_ExternalInvestment_Interest
+Node: dcid:Expenditure_EconomicActivity_MunicipalService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Chief Financial Officer Service, External Investment, Interest"
+name: "Expenditure of Economic Activity: Municipal Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalService
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Expenditure_EconomicActivity_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+expenditureType: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_ChiefFinancialOfficerService_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Chief Financial Officer Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:ChiefFinancialOfficerService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_ChiefFinancialOfficerService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -213,15 +397,23 @@ statType: dcid:measuredValue
 economicSector: dcid:ChiefFinancialOfficerService
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_CorporateService_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_ChiefFinancialOfficerService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Corporate Service, External Investment, Interest"
+name: "Revenue of Economic Activity: Chief Financial Officer Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ChiefFinancialOfficerService
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_CorporateService_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Corporate Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:CorporateService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_CorporateService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -232,15 +424,23 @@ statType: dcid:measuredValue
 economicSector: dcid:CorporateService
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndAgency_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_CorporateService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Economic Development And Agency, External Investment, Interest"
+name: "Revenue of Economic Activity: Corporate Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndAgency_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Economic Development And Agency, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:EconomicDevelopmentAndAgency
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndAgency_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -251,15 +451,23 @@ statType: dcid:measuredValue
 economicSector: dcid:EconomicDevelopmentAndAgency
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndAgency_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Economic Development And Planning Sector, External Investment, Interest"
+name: "Revenue of Economic Activity: Economic Development And Agency, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndAgency
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Economic Development And Planning Sector, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:EconomicDevelopmentAndPlanningSector
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -270,15 +478,23 @@ statType: dcid:measuredValue
 economicSector: dcid:EconomicDevelopmentAndPlanningSector
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_ExecutiveSupportService_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Executive Support Service, External Investment, Interest"
+name: "Revenue of Economic Activity: Economic Development And Planning Sector, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_ExecutiveSupportService_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Executive Support Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:ExecutiveSupportService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_ExecutiveSupportService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -289,24 +505,23 @@ statType: dcid:measuredValue
 economicSector: dcid:ExecutiveSupportService
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_ExecutiveSupportService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: External Investment, Interest"
+name: "Revenue of Economic Activity: Executive Support Service, Transfer And Subsidy"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+economicSector: dcid:ExecutiveSupportService
+revenueSource: dcid:TransferAndSubsidy
 
-Node: dcid:Revenue_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_LicenceAndPermit
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Health Service & Public Safety And Emergency Service, External Investment, Interest"
+name: "Revenue Economic Activity: Economic Sector Health Service__ Public Safety And Emergency Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -317,15 +532,23 @@ statType: dcid:measuredValue
 economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrPublicSafetyAndEmergencyService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Human Settlement And Housing Sector, External Investment, Interest"
+name: "Revenue of Economic Activity: Health Service & Public Safety And Emergency Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HealthService__PublicSafetyAndEmergencyService
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Human Settlement And Housing Sector, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:HumanSettlementAndHousingSector
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -336,15 +559,23 @@ statType: dcid:measuredValue
 economicSector: dcid:HumanSettlementAndHousingSector
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_InfrastructureService_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Infrastructure Service, External Investment, Interest"
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_InfrastructureService_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Infrastructure Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:InfrastructureService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_InfrastructureService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -355,15 +586,31 @@ statType: dcid:measuredValue
 economicSector: dcid:InfrastructureService
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_MunicipalManagerService_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_InfrastructureService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Municipal Manager Service, External Investment, Interest"
+name: "Revenue of Economic Activity: Infrastructure Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:InfrastructureService
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Revenue Source Licence And Permit"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:LicenceAndPermit
+
+Node: dcid:Revenue_EconomicActivity_MunicipalManagerService_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Municipal Manager Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:MunicipalManagerService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_MunicipalManagerService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -374,15 +621,23 @@ statType: dcid:measuredValue
 economicSector: dcid:MunicipalManagerService
 revenueSource: dcid:PropertyRate
 
-Node: dcid:Revenue_EconomicActivity_MunicipalService_ExternalInvestment_Interest
+Node: dcid:Revenue_EconomicActivity_MunicipalManagerService_TransferAndSubsidy
 typeOf: dcid:StatisticalVariable
-name: "Revenue of Economic Activity: Municipal Service, External Investment, Interest"
+name: "Revenue of Economic Activity: Municipal Manager Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalManagerService
+revenueSource: dcid:TransferAndSubsidy
+
+Node: dcid:Revenue_EconomicActivity_MunicipalService_LicenceAndPermit
+typeOf: dcid:StatisticalVariable
+name: "Revenue Economic Activity: Economic Sector Municipal Service, Revenue Source Licence And Permit"
 populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 economicSector: dcid:MunicipalService
-investmentSource: dcid:ExternalInvestment
-revenueSource: dcid:Interest
+revenueSource: dcid:LicenceAndPermit
 
 Node: dcid:Revenue_EconomicActivity_MunicipalService_PropertyRate
 typeOf: dcid:StatisticalVariable
@@ -393,6 +648,15 @@ statType: dcid:measuredValue
 economicSector: dcid:MunicipalService
 revenueSource: dcid:PropertyRate
 
+Node: dcid:Revenue_EconomicActivity_MunicipalService_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Municipal Service, Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MunicipalService
+revenueSource: dcid:TransferAndSubsidy
+
 Node: dcid:Revenue_EconomicActivity_PropertyRate
 typeOf: dcid:StatisticalVariable
 name: "Revenue of Economic Activity: Property Rate"
@@ -400,4 +664,12 @@ populationType: dcid:EconomicActivity
 measuredProperty: dcid:revenue
 statType: dcid:measuredValue
 revenueSource: dcid:PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_TransferAndSubsidy
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Transfer And Subsidy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:TransferAndSubsidy
 
