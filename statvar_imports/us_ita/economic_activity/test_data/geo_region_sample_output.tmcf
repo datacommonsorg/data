@@ -1,0 +1,7 @@
+Node: E:geo_region_sample_output->E0
+observationAbout: C:geo_region_sample_output->observationAbout
+observationDate: C:geo_region_sample_output->observationDate
+variableMeasured: C:geo_region_sample_output->variableMeasured
+value: C:geo_region_sample_output->value
+unit: C:geo_region_sample_output->unit
+typeOf: dcs:StatVarObservation
