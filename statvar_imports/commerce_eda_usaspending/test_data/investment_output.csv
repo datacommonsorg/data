@@ -1,4 +1,14 @@
 observationAbout,observationDate,variableMeasured,value,unit,measurementMethod
-geoId/02,2024,dcid:Amount_Investment_DistressedAreaRecompetePilotProgram,303408,USDollar,dcs:DataCommonsAggregate
-geoId/02,2012,dcid:Amount_Investment_EconomicAdjustmentAssistance,2133425,USDollar,dcs:DataCommonsAggregate
-geoId/02,2014,dcid:Amount_Investment_EconomicAdjustmentAssistance,324000,USDollar,dcs:DataCommonsAggregate
+geoId/02,2020,dcid:Amount_Investment_EconomicAdjustmentAssistance,450000,USDollar,dcs:DataCommonsAggregate
+geoId/02,2020,dcid:Amount_Investment_ProgramPlanning,120000,USDollar,dcs:DataCommonsAggregate
+geoId/02,2023,dcid:Amount_Investment_PublicWorks,800000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2020,dcid:Amount_Investment_RegionalInnovationStrategies,310000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2020,dcid:Amount_Investment_TechnicalAssistance,95000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2023,dcid:Amount_Investment_ResearchNationalTechnicalAssistance,175000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2023,dcid:Amount_Investment_TradeAdjustmentAssistance,210000,USDollar,dcs:DataCommonsAggregate
+geoId/02,2023,dcid:Amount_Investment_RegionalTechnologyAndInnovationHubs,500000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2023,dcid:Amount_Investment_DistressedAreaRecompetePilotProgram,400000,USDollar,dcs:DataCommonsAggregate
+geoId/02,2023,dcid:Amount_Investment_ScienceAndResearchParkDevelopmentGrants,260000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2023,dcid:Amount_Investment_STEMTalentChallenge,190000,USDollar,dcs:DataCommonsAggregate
+geoId/02,2020,dcid:Amount_Investment,570000,USDollar,dcs:DataCommonsAggregate
+geoId/06,2023,dcid:Amount_Investment,1465000,USDollar,dcs:DataCommonsAggregate

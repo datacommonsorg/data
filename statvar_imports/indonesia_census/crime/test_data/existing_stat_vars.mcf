@@ -3,4 +3,3 @@ typeOf: dcid:StatisticalVariable
 populationType: dcid:CriminalActivities
 measuredProperty: dcid:count
 statType: dcid:measuredValue
-

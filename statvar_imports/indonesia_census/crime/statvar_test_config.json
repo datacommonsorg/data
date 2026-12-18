@@ -2,7 +2,7 @@
   {
     "test_name": "Test_Indonesia_Census_Crime",
     "statvar_processor_args": {
-      "input_data": "test_data/indonesia_crime_input.csv",
+      "input_data": "test_data/crime_according_to_police_territorial_jurisdiction_input.csv",
       "pv_map": "indonesia_crime_pvmap.csv",
       "config_file": "indonesia_crime_metadata.csv",
       "places_resolved_csv": "indonesia_crime_places_resolved.csv",

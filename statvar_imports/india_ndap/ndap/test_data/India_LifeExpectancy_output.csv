@@ -1,4 +1,6 @@
 observationAbout,observationDate,value,variableMeasured,unit,observationPeriod
 wikidataId/Q1177,1997,65.2,dcid:LifeExpectancy_Person_Female,Year,P4Y
-wikidataId/Q1177,1998,64.8,dcid:LifeExpectancy_Person_Male,Year,P4Y
-wikidataId/Q1177,1999,67.7,dcid:LifeExpectancy_Person_Female,Year,P4Y
+wikidataId/Q1177,1997,64.6,dcid:LifeExpectancy_Person_Male,Year,P4Y
+wikidataId/Q1177,1997,64.9,dcid:LifeExpectancy_Person,Year,P4Y
+wikidataId/Q1177,1998,65.2,dcid:LifeExpectancy_Person,Year,P4Y
+wikidataId/Q1180,2020,74.3,dcid:LifeExpectancy_Person,Year,P4Y

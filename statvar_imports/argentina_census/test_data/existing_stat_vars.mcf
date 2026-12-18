@@ -1,8 +1,0 @@
-Node: dcid:Count_BirthEvent_LiveBirth
-typeOf: dcs:StatisticalVariable
-name: "Count of live births"
-populationType: dcid:BirthEvent
-measuredProperty: dcid:Count_BirthEvent_LiveBirth
-statType: dcid:measuredValue
-medicalStatus: dcid:LiveBirth
-

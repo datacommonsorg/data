@@ -1,6 +1,7 @@
 Country,State/UT,Year,Time period,OBS_Year,Gender,Life expectancy in years
 India,Jammu And Kashmir,"Calendar Year (Jan - Dec), 2024",1993-97,1997,Female,
-India,Jammu And Kashmir,"Calendar Year (Jan - Dec), 2024",1993-97,1997,Male,
 India,Himachal Pradesh,"Calendar Year (Jan - Dec), 2024",1993-97,1997,Female,65.2
-India,Himachal Pradesh,"Calendar Year (Jan - Dec), 2024",1994-98,1998,Male,64.8
-India,Himachal Pradesh,"Calendar Year (Jan - Dec), 2024",1995-99,1999,Female,67.7
+India,Himachal Pradesh,"Calendar Year (Jan - Dec), 2024",1993-97,1997,Male,64.6
+India,Himachal Pradesh,"Calendar Year (Jan - Dec), 2024",1993-97,1997,Total,64.9
+India,Himachal Pradesh,"Calendar Year (Jan - Dec), 2024",1994-98,1998,Total,65.2
+India,Jammu And Kashmir,"Calendar Year (Jan - Dec), 2024",2016-20,2020,Total,74.3
