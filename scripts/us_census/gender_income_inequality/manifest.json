@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gender_income_inequality.tmcf",
-                    "cleaned_csv": "gender_income_inequality.csv"
+                    "cleaned_csv": "gender_income_inequality.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

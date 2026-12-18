@@ -1,0 +1,19 @@
+Node: dcid:dc/base/India_NFHS
+typeOf: dcid:Provenance
+source: dcid:dc/s/NationalInstitutionForTransformingIndia
+isPartOf: dcid:dc/d/NationalInstitutionForTransformingIndia_IndiaNationalFamilyHealthSurvey
+url: "https://ndap.niti.gov.in/"
+sourceDataUrl: "https://ndap.niti.gov.in/dataset/6821","https://ndap.niti.gov.in/dataset/7034","https://ndap.niti.gov.in/dataset/6822"
+descriptionUrl: "https://ndap.niti.gov.in/dataset/6821"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/ind_nfhs/latest/input_files/"
+description: "India National Family Health Survey (NFHS) datasets (Survey 4 and Survey 5), providing district-level and state-level data on population dynamics, health indicators, family planning, nutrition, anaemia, vaccination, and other health and family welfare domains."
+citation: "National Family Health Survey (NFHS), Ministry of Health and Family Welfare, Government of India. Compiled via National Data and Analytics Platform (NDAP), NITI Aayog."
+license: "https://ndap.niti.gov.in/static/media/Gazette_Notification_OGDL.bce101da.pdf"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_nfhs"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+sourceReleaseFrequency: "P5Y"

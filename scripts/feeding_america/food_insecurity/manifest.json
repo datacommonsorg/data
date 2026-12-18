@@ -1,25 +1,28 @@
 {
-  "import_specifications": [
-    {
-      "import_name": "FeedingAmerica_FoodInsecurity",
-      "curator_emails": ["support@datacommons.org"],
-      "provenance_url": "https://map.feedingamerica.org/",
-      "provenance_description": "Estimates of food insecurity by Feeding America at state, county, and congressional district level (Map the Meal Gap).",
-      "scripts": [
-        "process.py"
-      ],
-      "import_inputs": [
+    "import_specifications": [
         {
-          "template_mcf": "feedingamerica_foodinsecurity.tmcf",
-          "cleaned_csv": "output/feedingamerica_foodinsecurity.csv"
+            "import_name": "FeedingAmerica_FoodInsecurity",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://map.feedingamerica.org/",
+            "provenance_description": "Estimates of food insecurity by Feeding America at state, county, and congressional district level (Map the Meal Gap).",
+            "scripts": [
+                "process.py"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "feedingamerica_foodinsecurity.tmcf",
+                    "cleaned_csv": "output/feedingamerica_foodinsecurity.csv",
+                    "node_mcf": "provenance.mcf"
+                }
+            ],
+            "source_files": [
+                "raw_data/*.json",
+                "validation_config.json"
+            ],
+            "cron_schedule": "0 09 1 * *",
+            "validation_config_file": "validation_config.json"
         }
-      ],
-      "source_files": [
-        "raw_data/*.json",
-        "validation_config.json"
-      ],
-      "cron_schedule": "0 09 1 * *",
-      "validation_config_file": "validation_config.json"
-    }
-  ]
+    ]
 }

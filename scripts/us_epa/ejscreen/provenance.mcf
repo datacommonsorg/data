@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EPA_EJSCREEN
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_Ejscreen
+url: "https://zenodo.org/records/14767363"
+sourceDataUrl: "https://zenodo.org/records/14767363/files/2015.zip?download=1","https://zenodo.org/records/14767363/files/2016.zip?download=1","https://zenodo.org/records/14767363/files/2017.zip?download=1","https://zenodo.org/records/14767363/files/2018.zip?download=1","https://zenodo.org/records/14767363/files/2019.zip?download=1","https://zenodo.org/records/14767363/files/2020.zip?download=1","https://zenodo.org/records/14767363/files/2021.zip?download=1","https://zenodo.org/records/14767363/files/2022.zip?download=1","https://zenodo.org/records/14767363/files/2023.zip?download=1","https://zenodo.org/records/14767363/files/2024.zip?download=1"
+descriptionUrl: "https://zenodo.org/records/14767363"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/epa/ejscreen/latest/"
+description: "EPA EJSCREEN environmental justice mapping and screening tool dataset combining demographic data and environmental air pollutant indicators (Diesel PM, PM2.5, Ozone, cancer risk, and respiratory hazard index) at Census Block Group and Tract levels across the United States."
+citation: "U.S. Environmental Protection Agency (EPA), EJScreen: Environmental Justice Screening and Mapping Tool."
+license: "https://edg.epa.gov/EPA_Data_License.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_epa/ejscreen"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 0"
+sourceReleaseFrequency: "P1Y"

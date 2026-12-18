@@ -1,0 +1,12 @@
+parameter,value
+import_name,USEconomicCensus
+url,https://www.census.gov/programs-surveys/economic-census.html
+description,"United States Economic Census Economy-Wide Key Statistics (EWKS)"
+release_frequency,P5Y
+start_date,2022
+process,"Download and normalize Sector 00 EWKS .dat archives into year-independent US Census Division/state UTF-8 CSV shards via download.py, then run stat_var_processor.py in parallel via process.py to emit 9 deterministic US Census Division output shards"
+header_rows,1
+mapped_columns,"4,5"
+word_delimiter,""
+output_columns,"observationAbout,variableMeasured,observationDate,value,unit"
+generate_statvar_name,True

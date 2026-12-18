@@ -2,3 +2,31 @@ observationAbout,observationDate,value,variableMeasured
 dcid:wikidataId/Q1823,2000,4286,dcid:Count_CriminalActivities
 dcid:wikidataId/Q1823,2002,1668,dcid:Count_CriminalActivities
 dcid:country/IDN,2001,187226,dcid:Count_CriminalActivities
+<<<<<<< HEAD
+=======
+dcid:country/IDN,2002,184359,dcid:Count_CriminalActivities
+dcid:country/IDN,2003,196931,dcid:Count_CriminalActivities
+dcid:country/IDN,2004,220886,dcid:Count_CriminalActivities
+dcid:country/IDN,2005,256543,dcid:Count_CriminalActivities
+dcid:country/IDN,2006,299163,dcid:Count_CriminalActivities
+dcid:country/IDN,2007,330384,dcid:Count_CriminalActivities
+dcid:country/IDN,2008,326752,dcid:Count_CriminalActivities
+dcid:country/IDN,2009,344942,dcid:Count_CriminalActivities
+dcid:country/IDN,2010,332490,dcid:Count_CriminalActivities
+dcid:country/IDN,2011,347605,dcid:Count_CriminalActivities
+dcid:country/IDN,2012,341159,dcid:Count_CriminalActivities
+dcid:country/IDN,2013,342084,dcid:Count_CriminalActivities
+dcid:country/IDN,2014,325317,dcid:Count_CriminalActivities
+dcid:country/IDN,2015,352936,dcid:Count_CriminalActivities
+dcid:country/IDN,2016,357197,dcid:Count_CriminalActivities
+dcid:country/IDN,2017,336652,dcid:Count_CriminalActivities
+dcid:country/IDN,2018,294281,dcid:Count_CriminalActivities
+dcid:country/IDN,2019,269324,dcid:Count_CriminalActivities
+dcid:country/IDN,2020,247218,dcid:Count_CriminalActivities
+dcid:country/IDN,2021,239481,dcid:Count_CriminalActivities
+dcid:country/IDN,2022,372897,dcid:Count_CriminalActivities
+dcid:country/IDN,2023,584991,dcid:Count_CriminalActivities
+dcid:country/IDN,2024,561993,dcid:Count_CriminalActivities
+dcid:wikidataId/Q115253263,2025,3333,dcid:Count_CriminalActivities
+dcid:wikidataId/Q12486766,2025,2045,dcid:Count_CriminalActivities
+>>>>>>> upstream/master

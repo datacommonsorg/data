@@ -1,0 +1,8 @@
+Node: dcid:dc/base/FirePerimetersWFIGS
+typeOf: dcid:Provenance
+url: "https://data-nifc.opendata.arcgis.com/"
+description: "The Wildland Fire Interagency Geospatial Services (WFIGS) Group provides authoritative geospatial data products under the interagency Wildland Fire Data Program for the USA. This dataset provides perimeters for all reported wildland fires in the United States. We simplify those parameters by using Ramer-Douglas-Peucker algorithm on geoJsonCoordinates with epsilon of 0.01."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/fires/perimeter"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * *"
