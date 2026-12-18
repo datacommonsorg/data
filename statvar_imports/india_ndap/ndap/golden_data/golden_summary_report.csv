@@ -1,4 +1,4 @@
-"observationPeriods","StatVar","ScalingFactors","Units","NumPlaces","MinDate","MeasurementMethods"
-"[P4Y]","LifeExpectancy_Person_Male","[]","[Year]","21","1997","[]"
-"[P4Y]","LifeExpectancy_Person_Female","[]","[Year]","21","1997","[]"
-"[P4Y]","LifeExpectancy_Person","[]","[Year]","21","1997","[]"
+"ScalingFactors","NumPlaces","StatVar","observationPeriods","Units","MinDate","MeasurementMethods"
+"[]","23","LifeExpectancy_Person_Male","[P4Y]","[Year]","1997","[]"
+"[]","23","LifeExpectancy_Person_Female","[P4Y]","[Year]","1997","[]"
+"[]","23","LifeExpectancy_Person","[P4Y]","[Year]","1997","[]"

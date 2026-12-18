@@ -1,0 +1,6 @@
+{
+    "base_url": "https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook%20of%20Statistics%20on%20Indian%20States",
+    "source_dir": "source_files",
+    "input_dir": "input_files",
+    "output_filename": "India_LifeExpectancy_input.csv"
+}
