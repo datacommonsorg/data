@@ -5,7 +5,6 @@
       "pv_map": "daily_wages_pvmap.csv",
       "config_file": "daily_wages_metadata.csv",
       "places_resolved_csv": "daily_wages_places.csv",
-      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/daily_wages_input.csv",
       "output_path": "output/daily_wages_output"
     },
