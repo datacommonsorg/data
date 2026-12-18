@@ -1,0 +1,16 @@
+Node: dcid:dc/base/CDCPM25
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+description: "Estimates of fine particulate matter (PM2.5) air pollution levels tracked by the CDC Environmental Public Health Tracking Network."
+earliestObservationDate: "2001-01-01"
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://data.cdc.gov/Environmental-Health-Toxicology/Daily-County-Level-PM2-5-Concentrations-2001-2022/53mz-4zqd/about_data"
+license: "https://www.cdc.gov/nchs/policy/data-user-agreement.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/environmental_health_toxicology"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/CDCPM25/latest/input_files"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 5 * * 0"
+sourceReleaseFrequency: "P1Y"

@@ -303,13 +303,16 @@ class ProcessHelpersTest(unittest.TestCase):
         spec = manifest['import_specifications'][0]
         inputs = spec['import_inputs']
         self.assertEqual(len(inputs), len(process.CENSUS_DIVISIONS))
-        for entry, div_id in zip(inputs, process.CENSUS_DIVISIONS):
+        for idx, (entry,
+                  div_id) in enumerate(zip(inputs, process.CENSUS_DIVISIONS)):
             self.assertEqual(entry['template_mcf'],
                              f'output/us_economic_census_{div_id}.tmcf')
             self.assertEqual(entry['cleaned_csv'],
                              f'output/us_economic_census_{div_id}.csv')
-            self.assertEqual(entry['node_mcf'],
-                             'output/us_economic_census_stat_vars*.mcf')
+            expected_node_mcf = ([
+                'output/us_economic_census_stat_vars*.mcf', 'provenance.mcf'
+            ] if idx == 0 else 'output/us_economic_census_stat_vars*.mcf')
+            self.assertEqual(entry['node_mcf'], expected_node_mcf)
 
     def test_dedup_mcf_blocks_to_file(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
