@@ -91,7 +91,7 @@ From the repository root:
 
 ## Refresh Procedure
 
-All six imports run automatically via Cloud Composer (`auto1w`) on weekly UTC schedules defined in `manifest.json`:
+All six imports run automatically via Cloud Composer (`autogit`) on weekly UTC schedules defined in `manifest.json`:
 
 | Import | `cron_schedule` | Schedule (UTC) |
 | --- | --- | --- |
