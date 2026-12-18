@@ -123,8 +123,10 @@ repository contracts and instructions take precedence.
 ### Manifest and schema declaration
 
 - `node_mcf` (under `import_inputs` in `manifest.json`) is mandatory and must
-  use a wildcard pattern (e.g., `*.mcf`) for generated MCFs, alongside the
-  provenance MCF required by [rule-provenance-node-mcf].
+  use a wildcard pattern scoped to generated MCFs (e.g., `output/*.mcf`, or
+  `output/<ImportName>_*.mcf` when multiple imports share a directory) so it
+  does not match provenance MCFs or sibling imports, alongside the provenance
+  MCF required by [rule-provenance-node-mcf].
 - A separate manual schema change is only required if the import introduces
   new StatVars; declare them in that schema change for the initial import so
   future runs reuse ingested StatVars and only output new ones via `node_mcf`.
@@ -183,7 +185,7 @@ repository contracts and instructions take precedence.
   this causes double-ingestion as instance nodes. Provenance MCFs (see
   [rule-provenance-node-mcf]) are allowed and are not treated as entities here;
   entity imports that add no observations are also an exception and may list
-  their entity nodes in `node_mcf`, since that import is the source of those
+  their entity nodes in `node_mcf`, since each import is the source of those
   entities.
 
 ## Import validation
