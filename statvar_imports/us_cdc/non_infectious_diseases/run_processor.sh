@@ -43,9 +43,9 @@ PASS_NAMES=(
 PASS_SHARD_COUNTS=(3 2 3)
 
 PASS_PVMAPS=(
-  "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Primary Mode:cdc_nors_transmission_mode_pvmap.csv"
-  "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Primary Mode:cdc_nors_transmission_mode_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv"
-  "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Primary Mode:cdc_nors_transmission_mode_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv,cdc_nors_etiology_status_pvmap.csv"
+  "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv"
+  "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv"
+  "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv,cdc_nors_etiology_status_pvmap.csv"
 )
 
 for pass_name in "${PASS_NAMES[@]}"; do

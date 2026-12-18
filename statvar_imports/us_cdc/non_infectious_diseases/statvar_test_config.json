@@ -2,7 +2,7 @@
   {
     "test_name": "Test_CDC_NORS_TransmissionMode",
     "statvar_processor_args": {
-      "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Primary Mode:cdc_nors_transmission_mode_pvmap.csv",
+      "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv",
       "config_file": "cdc_nors_statvar_processor_config.csv",
       "statvar_dcid_remap_csv": "statvar_remap.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
@@ -28,7 +28,7 @@
   {
     "test_name": "Test_CDC_NORS_Etiology",
     "statvar_processor_args": {
-      "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Primary Mode:cdc_nors_transmission_mode_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv",
+      "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv",
       "config_file": "cdc_nors_statvar_processor_config.csv",
       "statvar_dcid_remap_csv": "statvar_remap.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
@@ -54,7 +54,7 @@
   {
     "test_name": "Test_CDC_NORS_EtiologyStatus",
     "statvar_processor_args": {
-      "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Primary Mode:cdc_nors_transmission_mode_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv,cdc_nors_etiology_status_pvmap.csv",
+      "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv,cdc_nors_etiology_status_pvmap.csv",
       "config_file": "cdc_nors_statvar_processor_config.csv",
       "statvar_dcid_remap_csv": "statvar_remap.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",

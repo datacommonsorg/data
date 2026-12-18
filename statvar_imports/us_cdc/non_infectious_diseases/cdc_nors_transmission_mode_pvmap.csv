@@ -1,8 +1,0 @@
-#Key,Property1,Value1
-animal contact,transmissionMode,AnimalContactTransmission
-environmental contamination other than food water,transmissionMode,EnvironmentalContaminationTransmissionExceptFoodOrWater
-food,transmissionMode,FoodborneTransmission
-indeterminate other unknown,transmissionMode,IndeterminateOrOtherOrUnknownTramissionMode
-indeterminate unknown,transmissionMode,IndeterminateOrOtherOrUnknownTramissionMode
-person-to-person,transmissionMode,PersonToPersonTransmission
-water,transmissionMode,WaterborneTransmission

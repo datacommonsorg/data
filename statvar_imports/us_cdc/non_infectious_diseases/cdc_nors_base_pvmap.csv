@@ -22,6 +22,13 @@ Month:09,Month,09
 Month:10,Month,10
 Month:11,Month,11
 Month:12,Month,12
+Primary Mode:Animal contact,transmissionMode,AnimalContactTransmission
+Primary Mode:Environmental contamination other than food water,transmissionMode,EnvironmentalContaminationTransmissionExceptFoodOrWater
+Primary Mode:Food,transmissionMode,FoodborneTransmission
+Primary Mode:Indeterminate other unknown,transmissionMode,IndeterminateOrOtherOrUnknownTramissionMode
+Primary Mode:Indeterminate unknown,transmissionMode,IndeterminateOrOtherOrUnknownTramissionMode
+Primary Mode:Person-to-person,transmissionMode,PersonToPersonTransmission
+Primary Mode:Water,transmissionMode,WaterborneTransmission
 illnesses,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,#Aggregate,sum
 hospitalizations,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,PatientHospitalized,#Aggregate,sum
 deaths,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,PatientDeceased,#Aggregate,sum

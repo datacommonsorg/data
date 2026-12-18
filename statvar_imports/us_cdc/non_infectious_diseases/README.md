@@ -88,9 +88,8 @@ Run import commands from this directory
 | `download.py` | Standalone SODA3 raw CSV downloader (atomic write, retries, validation). |
 | `preprocess.py` | Minimal count zero-filling and 3-level row partitioning. |
 | `run_processor.sh` | Parallel 3-pass `stat_var_processor.py` runner and atomic output merger. |
-| `cdc_nors_base_pvmap.csv` | Shared defaults (`observationDate`, `observationPeriod`, `measurementMethod`), `Year`/`Month` mappings, and value columns. |
+| `cdc_nors_base_pvmap.csv` | Shared defaults (`observationDate`, `observationPeriod`, `measurementMethod`), `Year`/`Month`/`Primary Mode` mappings, and value columns. |
 | `cdc_nors_places_pvmap.csv` | Column-scoped (`State`) place DCID mappings, `country/USA` roll-up, Pacific nations, and `#ignore` rules. |
-| `cdc_nors_transmission_mode_pvmap.csv` | Column-scoped (`Primary Mode`) `transmissionMode` mappings. |
 | `cdc_nors_etiology_pvmap.csv` | Column-scoped (`Etiology`) normalized lowercase etiology mappings. |
 | `cdc_nors_etiology_status_pvmap.csv` | Level 3 `Etiology Status` and combined `medicalStatus` (`__`) overrides. |
 | `cdc_nors_statvar_processor_config.csv` | Non-default processor config (`header_rows`, `mapped_columns`, `multi_value_properties`, `recon_property`, `spell_check`, `output_columns`). |
