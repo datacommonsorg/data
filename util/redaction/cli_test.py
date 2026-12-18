@@ -25,6 +25,7 @@ if _REPO_ROOT not in sys.path:
 
 from util.redaction import cli
 from util.redaction import registry
+from util.redaction import text
 
 
 class RedactCliArgsTest(unittest.TestCase):
@@ -238,6 +239,33 @@ class RedactCliArgsTest(unittest.TestCase):
         self.assertEqual(
             cli.redact_cli_args(['tool', '--private_key', '--', 'input.csv']),
             ['tool', '--private_key', '--', 'input.csv'],
+        )
+
+    def test_register_secrets_from_cli_args_registers_flags_and_env_only(self):
+        cli.register_secrets_from_cli_args(None)
+        cli.register_secrets_from_cli_args('--dc_api_key=bare-str-ignored')
+        cli.register_secrets_from_cli_args([
+            'python',
+            'run.py',
+            '--dc_api_key=cli-eq-val-1111',
+            '--maps_key',
+            'cli-space-val-2222',
+            '--private_key',
+            '--verbose',
+            'CUSTOM_SEARCH_KEY=cli-env-val-3333',
+            'PWD=/workspace/keep-pwd',
+            '--filter_key=keep-filter-val',
+        ])
+
+        scrubbed = text.redact_text(
+            'a=cli-eq-val-1111 b=cli-space-val-2222 c=cli-env-val-3333 '
+            'd=bare-str-ignored e=--verbose f=/workspace/keep-pwd '
+            'g=keep-filter-val')
+        self.assertEqual(
+            scrubbed,
+            'a=[REDACTED] b=[REDACTED] c=[REDACTED] '
+            'd=bare-str-ignored e=--verbose f=/workspace/keep-pwd '
+            'g=keep-filter-val',
         )
 
 

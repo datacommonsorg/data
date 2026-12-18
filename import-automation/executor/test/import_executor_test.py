@@ -281,6 +281,7 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertNotIn('super-secret-env-key', combined)
 
     def test_override_configs_rejects_unknown_secret_keys(self):
+        self.addCleanup(redaction.clear_registered_secrets)
         secret_payload = json.dumps({
             'configs': {
                 'dc_api_key': 'secret-key',
@@ -327,6 +328,12 @@ class ImportExecutorTest(unittest.TestCase):
         config = configs.ExecutorConfig(
             dc_api_key='test-prod-key-1111',
             autopush_dc_api_key='test-autopush-key-2222',
+            user_script_args=[
+                '--custom_api_key=test-arg-eq-7777',
+                '--maps_key',
+                'test-arg-space-8888',
+                '--mode=fast-mode-value',
+            ],
             user_script_env={
                 'MAPS_API_KEY': 'test-maps-key-3333',
                 'EXISTING_STATVAR_MCF': 'gs://bucket/stat_vars.mcf',
@@ -345,18 +352,58 @@ class ImportExecutorTest(unittest.TestCase):
                                          'auto=test-autopush-key-2222 '
                                          'maps=test-maps-key-3333 '
                                          'search=test-env-search-5555 '
+                                         'arg1=test-arg-eq-7777 '
+                                         'arg2=test-arg-space-8888 '
+                                         'mode=fast-mode-value '
                                          'mcf=gs://bucket/stat_vars.mcf '
                                          'pwd=/workspace/keep-pwd-path '
                                          'adc=/etc/creds/keep-adc-path.json')
         self.assertEqual(
             scrubbed,
             'prod=[REDACTED] auto=[REDACTED] maps=[REDACTED] '
-            'search=[REDACTED] mcf=gs://bucket/stat_vars.mcf '
+            'search=[REDACTED] arg1=[REDACTED] arg2=[REDACTED] '
+            'mode=fast-mode-value mcf=gs://bucket/stat_vars.mcf '
             'pwd=/workspace/keep-pwd-path '
             'adc=/etc/creds/keep-adc-path.json',
         )
 
+    def test_override_configs_registers_secrets_incrementally_before_failure(
+            self):
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
+        cloud_payload = json.dumps({
+            'configs': {
+                'dc_api_key': 'test-cloud-val-9999',
+                'unknown_field': 'boom',
+            }
+        }).encode('utf-8')
+        mock_response = mock.MagicMock()
+        mock_response.payload.data = cloud_payload
+        mock_client = mock.MagicMock()
+        mock_client.access_secret_version.return_value = mock_response
+
+        base_config = configs.ExecutorConfig(
+            import_config_secret='import-config',
+            config_override_file='',
+        )
+        user_cfg = json.dumps({'autopush_dc_api_key': 'test-user-val-8888'})
+        with mock.patch.object(
+                executor_main.secretmanager,
+                'SecretManagerServiceClient',
+                return_value=mock_client,
+        ):
+            with self.assertRaises(TypeError):
+                executor_main._override_configs('SampleImport',
+                                                'scripts/sample', base_config,
+                                                user_cfg)
+
+        self.assertEqual(
+            redaction.redact_text('u=test-user-val-8888 c=test-cloud-val-9999'),
+            'u=[REDACTED] c=[REDACTED]',
+        )
+
     def test_override_configs_redacts_sensitive_fields_in_manifest_log(self):
+        self.addCleanup(redaction.clear_registered_secrets)
         with tempfile.TemporaryDirectory() as repo_dir:
             import_dir = os.path.join(repo_dir, 'scripts', 'sample')
             os.makedirs(import_dir)
@@ -498,6 +545,11 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertIn(f'--dc_api_key={redaction.REDACTED}',
                       metric_json['message'])
         self.assertNotIn('test-cli-key', metric_buf.getvalue())
+        self.assertEqual(
+            import_executor._redact_args(
+                'python run.py --dc_api_key=fake-cmd-val --mode=fast'),
+            f'python run.py --dc_api_key={redaction.REDACTED} --mode=fast',
+        )
 
     def test_run_and_handle_exception_redacts_traceback_in_result_message(self):
         redaction.clear_registered_secrets()

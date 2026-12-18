@@ -1006,7 +1006,7 @@ def _redact_args(args):
     """Returns a redacted copy of subprocess command args for logging."""
     if isinstance(args, (list, tuple)):
         return redaction.redact_cli_args(args)
-    return redaction.redact_text(str(args))
+    return redaction.redact_config_string(str(args))
 
 
 def _stream_payload_in_chunks(label: str, payload) -> None:

@@ -94,6 +94,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
 
 from config_map import ConfigMap
+import log_util
 import redaction
 
 # Config for HTTP Web Server.
@@ -173,12 +174,20 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         self.send_header('Content-Type', 'text/plain')
         self.end_headers()
         self.wfile.write(bytes(f'Running script: "{safe_cmd}"\n\n', 'utf-8'))
-        for line in process.stdout:
-            logging.info(f'Process stdout: {line}')
-            self.wfile.write(bytes(line))
-        for line in process.stderr:
-            logging.info(f'Process stderr: {line}')
-            self.wfile.write(bytes(line))
+        if process.stdout:
+            for line in process.stdout:
+                decoded = (line.decode('utf-8', errors='replace') if isinstance(
+                    line, bytes) else str(line))
+                safe_line = redaction.redact_text(decoded)
+                logging.info(f'Process stdout: {safe_line.rstrip()}')
+                self.wfile.write(safe_line.encode('utf-8'))
+        if process.stderr:
+            for line in process.stderr:
+                decoded = (line.decode('utf-8', errors='replace') if isinstance(
+                    line, bytes) else str(line))
+                safe_line = redaction.redact_text(decoded)
+                logging.info(f'Process stderr: {safe_line.rstrip()}')
+                self.wfile.write(safe_line.encode('utf-8'))
 
         end_time = time.perf_counter()
         return_code = process.returncode
@@ -344,6 +353,7 @@ def run_http_server(
         http_port = _FLAGS.http_port
         if http_port <= 0:
             return False
+    log_util.install_redacting_filter()
     global _HTTP_CONFIG
     if not config:
         config = ConfigMap(_FLAGS.http_config).get_configs()
@@ -382,6 +392,7 @@ def run_http_server(
 
 
 def main(_):
+    log_util.install_redacting_filter()
     run_http_server()
 
 

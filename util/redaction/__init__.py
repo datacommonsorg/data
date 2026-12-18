@@ -73,6 +73,7 @@ else:
     redact_text = text.redact_text
     redact_url = text.redact_url
     register_secrets = registry.register_secrets
+    register_secrets_from_cli_args = cli.register_secrets_from_cli_args
     register_secrets_from_mapping = containers.register_secrets_from_mapping
 
     def _canonicalize_module_aliases() -> None:
@@ -131,5 +132,6 @@ __all__ = [
     'redact_text',
     'redact_url',
     'register_secrets',
+    'register_secrets_from_cli_args',
     'register_secrets_from_mapping',
 ]

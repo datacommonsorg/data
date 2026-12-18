@@ -22,6 +22,7 @@ from typing import Any, Optional
 
 from . import containers
 from . import keys
+from . import registry
 from . import text
 
 # Matches a single-letter short flag such as "-v" or "-k".
@@ -205,3 +206,41 @@ def redact_cli_args(args: Sequence[Any]) -> list[str]:
         index += 1
 
     return redacted
+
+
+def register_secrets_from_cli_args(args: Optional[Sequence[Any]]) -> None:
+    """Registers sensitive values found in a CLI argument sequence."""
+    if not args or isinstance(args, (str, bytes, bytearray)):
+        return
+    collected: list[str] = []
+    index = 0
+    total = len(args)
+    while index < total:
+        arg = _coerce_cli_arg(args[index])
+
+        if arg.startswith('-') and '=' in arg:
+            flag, value = arg.split('=', 1)
+            if _FLAG_NAME_RE.match(flag):
+                if keys.is_sensitive_cli_flag(flag) and value:
+                    collected.append(value)
+                index += 1
+                continue
+
+        if _FLAG_NAME_RE.match(arg) and keys.is_sensitive_cli_flag(arg):
+            if index + 1 < total:
+                next_val = _coerce_cli_arg(args[index + 1])
+                if not _looks_like_cli_flag(next_val):
+                    if next_val:
+                        collected.append(next_val)
+                    index += 2
+                    continue
+            index += 1
+            continue
+
+        env_match = _ENV_ASSIGNMENT_RE.match(arg)
+        if env_match and keys.is_sensitive_key(env_match.group(1)):
+            collected.append(env_match.group(2))
+        index += 1
+
+    if collected:
+        registry.register_secrets(*collected)
