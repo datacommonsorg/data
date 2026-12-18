@@ -1,0 +1,152 @@
+Node: dcid:Percent_Person_18To64Years_Female_WithHealthInsurance
+typeOf: dcid:StatisticalVariable
+name: "Percent: 18 - 64 Years, Female, With Health Insurance"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18To64
+gender: dcid:Female
+healthInsurance: dcid:WithHealthInsurance
+
+Node: dcid:Percent_Person_Obesity
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthBehavior: dcid:Obesity
+
+Node: dcid:Percent_Person_Years18Onwards_AnyDisability_WithCardiovascularDisease
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+disabilityStatus: dcid:AnyDisability
+healthOutcome: dcid:CardiovascularDisease
+
+Node: dcid:Percent_Person_Years18Onwards_DiabetesOrPrediabetesTesting
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthCareUtilization: dcid:DiabetesOrPrediabetesTesting
+
+Node: dcid:Percent_Person_Years18Onwards_DidNotReceiveCareDueToCost
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthCareAccessStatus: dcid:DidNotReceiveCareDueToCost
+
+Node: dcid:Percent_Person_Years18Onwards_FoodInsecurity
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthRelatedSocialNeed: dcid:FoodInsecurity
+
+Node: dcid:Percent_Person_Years18Onwards_FoodSecurityPast12Months
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthRelatedSocialNeed: dcid:FoodSecurityPast12Months
+
+Node: dcid:Percent_Person_Years18Onwards_HasPersonalHealthCareProvider
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthCareProviderStatus: dcid:HasPersonalHealthCareProvider
+
+Node: dcid:Percent_Person_Years18Onwards_HousingInsecurity
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthRelatedSocialNeed: dcid:HousingInsecurity
+
+Node: dcid:Percent_Person_Years18Onwards_HousingOrUtilityInsecurityPast12Months
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthRelatedSocialNeed: dcid:HousingOrUtilityInsecurityPast12Months
+
+Node: dcid:Percent_Person_Years18Onwards_Smoking_WithMentalHealthNotGood
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthBehavior: dcid:Smoking
+healthOutcome: dcid:MentalHealthNotGood
+
+Node: dcid:Percent_Person_Years18Onwards_WalkableNeighborhood
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+environmentStatus: dcid:WalkableNeighborhood
+
+Node: dcid:Percent_Person_Years18To44_Female_ProviderDiscussedHealthyPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18To44
+gender: dcid:Female
+healthCareUtilization: dcid:ProviderDiscussedHealthyPregnancy
+
+Node: dcid:Percent_Person_Years18To64_ReceivedAnnualCheckup
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18To64
+healthPrevention: dcid:AnnualCheckup
+
+Node: dcid:Percent_Person_Years21To65_Female_ReceivedCervicalCancerScreeningPre2012Guidelines_IncomeOf0To24999USDollar
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years21To65
+gender: dcid:Female
+healthPrevention: dcid:CervicalCancerScreeningPre2012Guidelines
+income: [0 24999 USDollar]
+
+Node: dcid:Percent_Person_Years47To68_HepatitisCTestingEver
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years47To68
+healthCareUtilization: dcid:HepatitisCTestingEver
+
+Node: dcid:Percent_Person_Years55To69_Male_ProstateSpecificAntigenScreeningSharedDecision
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years55To69
+gender: dcid:Male
+healthCareUtilization: dcid:ProstateSpecificAntigenScreeningSharedDecision
+
+Node: dcid:Percent_Person_Years65Onwards_PneumococcalVaccineEver
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years65Onwards
+healthCareUtilization: dcid:PneumococcalVaccineEver
+
