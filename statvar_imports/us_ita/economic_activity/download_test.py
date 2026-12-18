@@ -15,6 +15,7 @@
 """Unit tests for US ITA TradeStats Express download.py."""
 
 import csv
+import gzip
 import json
 import os
 import sys
@@ -30,6 +31,7 @@ if _REPODIR not in sys.path:
     sys.path.insert(0, _REPODIR)
 
 from statvar_imports.us_ita.economic_activity import download
+from statvar_imports.us_ita.economic_activity import preprocess
 
 
 def _make_response(
@@ -84,6 +86,19 @@ def _make_viz_data(
     }
 
 
+def _mock_landing_download(html_by_url: dict[str, str]):
+    """Returns a side_effect for download_util.download_file_from_url."""
+
+    def fake_download_file(url, **kwargs):
+        output_file = kwargs['output_file']
+        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+        with open(output_file, 'w', encoding='utf-8') as fp:
+            fp.write(html_by_url[url])
+        return output_file
+
+    return fake_download_file
+
+
 class DownloadTest(unittest.TestCase):
 
     def test_discover_tableau_vizql_base_success(self):
@@ -94,156 +109,81 @@ class DownloadTest(unittest.TestCase):
             'NationalAnnualDashboardLive_16421803529230/U_S_TradebyPartners'
             '?%3Atoolbar=yes&amp;%3Aembed=true"></iframe>'
             '</body></html>')
-        session = mock.MagicMock(spec=requests.Session)
-        session.request.return_value = _make_response(200, text=html_body)
-
-        vizql_base = download.discover_tableau_vizql_base(
-            session,
-            download.PARTNERS_LANDING_URL,
-        )
-        self.assertEqual(
-            vizql_base,
-            'https://tsereports.trade.gov/vizql/w/'
-            'NationalAnnualDashboardLive_16421803529230/v/U_S_TradebyPartners',
-        )
-
-    def test_discover_tableau_vizql_base_soft_404_and_missing_iframe(self):
-        session = mock.MagicMock(spec=requests.Session)
-        session.request.return_value = _make_response(
-            200,
-            text='<html><head><title>Page Not Found | trade.gov</title></head>'
-            '<body>Sorry, page not found.</body></html>',
-        )
-        with self.assertRaises(RuntimeError) as ctx:
-            download.discover_tableau_vizql_base(
-                session,
-                download.PARTNERS_LANDING_URL,
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            landing_path = os.path.join(tmp_dir, 'landing_country.html')
+            with mock.patch.object(
+                    download.download_util,
+                    'download_file_from_url',
+                    side_effect=_mock_landing_download(
+                        {download.PARTNERS_LANDING_URL: html_body}),
+            ) as mock_dl:
+                vizql_base = download.discover_tableau_vizql_base(
+                    download.PARTNERS_LANDING_URL,
+                    landing_path,
+                )
+            self.assertEqual(
+                vizql_base,
+                'https://tsereports.trade.gov/vizql/w/'
+                'NationalAnnualDashboardLive_16421803529230/v/U_S_TradebyPartners',
             )
-        self.assertIn('Soft 404', str(ctx.exception))
+            mock_dl.assert_called_once()
+            self.assertTrue(os.path.exists(landing_path))
+            with open(landing_path, 'r', encoding='utf-8') as fp:
+                self.assertEqual(fp.read(), html_body)
 
-        session.request.return_value = _make_response(
-            200,
-            text='<html><head><title>OK</title></head>'
-            '<body><iframe src="https://example.com/other"></iframe></body></html>',
-        )
-        with self.assertRaises(RuntimeError) as ctx2:
-            download.discover_tableau_vizql_base(
-                session,
-                download.PRODUCTS_LANDING_URL,
-            )
-        self.assertIn('No Tableau /views/ iframe found', str(ctx2.exception))
+    def test_discover_tableau_vizql_base_errors_preserve_saved_html(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            soft_404_path = os.path.join(tmp_dir, 'soft_404.html')
+            soft_404_html = (
+                '<html><head><title>Page Not Found | trade.gov</title></head>'
+                '<body>Sorry, page not found.</body></html>')
+            with mock.patch.object(
+                    download.download_util,
+                    'download_file_from_url',
+                    side_effect=_mock_landing_download(
+                        {download.PARTNERS_LANDING_URL: soft_404_html}),
+            ):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.discover_tableau_vizql_base(
+                        download.PARTNERS_LANDING_URL,
+                        soft_404_path,
+                    )
+            self.assertIn('Soft 404', str(ctx.exception))
+            self.assertTrue(os.path.exists(soft_404_path))
 
-    def test_parse_bootstrap_chunks_valid_and_malformed(self):
-        raw = _encode_bootstrap({'a': 1}, {'b': [2, 3]})
-        chunks = download.parse_bootstrap_chunks(raw)
-        self.assertEqual(chunks, [{'a': 1}, {'b': [2, 3]}])
+            missing_path = os.path.join(tmp_dir, 'missing_iframe.html')
+            no_iframe_html = (
+                '<html><head><title>OK</title></head>'
+                '<body><iframe src="https://example.com/other"></iframe>'
+                '</body></html>')
+            with mock.patch.object(
+                    download.download_util,
+                    'download_file_from_url',
+                    side_effect=_mock_landing_download(
+                        {download.PRODUCTS_LANDING_URL: no_iframe_html}),
+            ):
+                with self.assertRaises(RuntimeError) as ctx2:
+                    download.discover_tableau_vizql_base(
+                        download.PRODUCTS_LANDING_URL,
+                        missing_path,
+                    )
+            self.assertIn('No Tableau /views/ iframe found',
+                          str(ctx2.exception))
 
-        for bad_input in ['', '5;{}', 'abc;{}', '5;{"a":1}']:
-            with self.assertRaises(ValueError):
-                download.parse_bootstrap_chunks(bad_input)
-
-    def test_update_data_segments_insert_replace_and_delete(self):
-        seg_store: dict = {}
-        download.update_data_segments(
-            seg_store,
-            {
-                'dataSegments': {
-                    '0': {
-                        'dataColumns': [{
-                            'dataType': 'cstring',
-                            'dataValues': ['A'],
-                        }]
-                    },
-                    '1': {
-                        'dataColumns': [{
-                            'dataType': 'integer',
-                            'dataValues': [2020],
-                        }]
-                    },
-                }
-            },
-        )
-        self.assertEqual(seg_store['0']['cstring'], ['A'])
-        self.assertEqual(seg_store['1']['integer'], [2020])
-
-        # None deletes segment '1', non-None replaces segment '0'.
-        download.update_data_segments(
-            seg_store,
-            {
-                'dataSegments': {
-                    '0': {
-                        'dataColumns': [{
-                            'dataType': 'cstring',
-                            'dataValues': ['B'],
-                        }]
-                    },
-                    '1': None,
-                }
-            },
-        )
-        self.assertEqual(sorted(seg_store.keys()), ['0'])
-        self.assertEqual(seg_store['0']['cstring'], ['B'])
-
-    def test_decode_viz_table_multi_segment_and_negative_indices(self):
-        seg_store = {
-            '0': {
-                'cstring': ['0--All Merchandise', 'Exports', 'Millions of USD'],
-                'integer': [2024],
-                'real': [100.5],
-            },
-            '1': {
-                'cstring': ['China', '2025', '2024'],
-                'integer': [2025],
-                'real': [120.25],
-            },
-        }
-        viz_data = _make_viz_data(
-            [
-                (None, None),
-                ('Product ', 'cstring'),
-                ('Unit', 'cstring'),
-                ('Country', 'cstring'),
-                ('Flow', 'cstring'),
-                ('SUM(Trade Value )', 'real'),
-                ('YEAR(Year)', 'integer'),
-            ],
-            [
-                ([], []),
-                ([0, 0], []),
-                ([2, 2], []),
-                ([3, 3], []),
-                ([1, 1], []),
-                ([0, 1], []),
-                # Negative indices point into concatenated cstring: -6 -> '2024',
-                # -5 -> '2025'; valueIndices point into integer: 0 -> 2024, 1 -> 2025.
-                ([-6, -5], [0, 1]),
-            ],
-        )
-        rows = download.decode_viz_table(seg_store, viz_data)
-        self.assertEqual(
-            rows,
-            [
-                {
-                    'Product': '0--All Merchandise',
-                    'Unit': 'Millions of USD',
-                    'Country': 'China',
-                    'Flow': 'Exports',
-                    'SUM(Trade Value )': 100.5,
-                    'YEAR(Year)': 2024,
-                },
-                {
-                    'Product': '0--All Merchandise',
-                    'Unit': 'Millions of USD',
-                    'Country': 'China',
-                    'Flow': 'Exports',
-                    'SUM(Trade Value )': 120.25,
-                    'YEAR(Year)': 2025,
-                },
-            ],
-        )
+            with mock.patch.object(
+                    download.download_util,
+                    'download_file_from_url',
+                    return_value=None,
+            ):
+                with self.assertRaises(RuntimeError) as ctx3:
+                    download.discover_tableau_vizql_base(
+                        download.PARTNERS_LANDING_URL,
+                        os.path.join(tmp_dir, 'failed.html'),
+                    )
+            self.assertIn('download_util', str(ctx3.exception))
 
     @mock.patch('time.sleep')
-    def test_request_with_retry_transient_backoff_and_4xx_fail_fast(
+    def test_request_with_retry_backoff_4xx_fail_fast_and_saves_error_body(
         self,
         mock_sleep,
     ):
@@ -254,35 +194,47 @@ class DownloadTest(unittest.TestCase):
             _make_response(429, text='slow down'),
             _make_response(200, text='ok'),
         ]
-        resp = download.request_with_retry(
-            session,
-            'GET',
-            'https://example.org/data',
-            retries=4,
-            retry_delay=1.5,
-        )
-        self.assertEqual(resp.text, 'ok')
-        self.assertEqual(session.request.call_count, 4)
-        self.assertEqual(
-            [call.args[0] for call in mock_sleep.call_args_list],
-            [1.5, 3.0, 6.0],
-        )
-
-        # Permanent 404 fails fast with zero retries and zero sleep.
-        mock_sleep.reset_mock()
-        session.request.reset_mock()
-        session.request.side_effect = [_make_response(404, text='missing')]
-        with self.assertRaises(RuntimeError) as ctx:
-            download.request_with_retry(
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            err_file = os.path.join(tmp_dir, 'err.txt')
+            resp = download.request_with_retry(
                 session,
                 'GET',
-                'https://example.org/missing',
-                retries=3,
+                'https://example.org/data',
+                retries=4,
                 retry_delay=1.5,
+                error_save_path=err_file,
             )
-        self.assertEqual(session.request.call_count, 1)
-        mock_sleep.assert_not_called()
-        self.assertIsNotNone(ctx.exception.__cause__)
+            self.assertEqual(resp.text, 'ok')
+            self.assertEqual(session.request.call_count, 4)
+            self.assertEqual(
+                [call.args[0] for call in mock_sleep.call_args_list],
+                [1.5, 3.0, 6.0],
+            )
+            self.assertTrue(os.path.exists(err_file))
+            with open(err_file, 'r', encoding='utf-8') as fp:
+                self.assertIn('status_code=429', fp.read())
+
+            # Permanent 404 fails fast with zero retries and saves error body.
+            mock_sleep.reset_mock()
+            session.request.reset_mock()
+            err_404 = os.path.join(tmp_dir, 'err_404.txt')
+            session.request.side_effect = [_make_response(404, text='missing')]
+            with self.assertRaises(RuntimeError) as ctx:
+                download.request_with_retry(
+                    session,
+                    'POST',
+                    'https://example.org/missing',
+                    retries=3,
+                    retry_delay=1.5,
+                    error_save_path=err_404,
+                )
+            self.assertEqual(session.request.call_count, 1)
+            mock_sleep.assert_not_called()
+            self.assertIsNotNone(ctx.exception.__cause__)
+            with open(err_404, 'r', encoding='utf-8') as fp:
+                body = fp.read()
+                self.assertIn('status_code=404', body)
+                self.assertIn('missing', body)
 
     def _build_mock_session(
         self,
@@ -295,15 +247,11 @@ class DownloadTest(unittest.TestCase):
         session.__exit__.return_value = False
 
         if partner_type == 'country':
-            view_name = 'U_S_TradebyPartners'
             sheet_id = 'U.S. Trade by Partners'
             qf_ws = 'Table-Trade by Product'
             table_ws = 'Table-Trade by Product'
             qf_fn = '[ds].[Product]'
             init_sel = '0--All Merchandise'
-            landing_html = (
-                '<iframe src="https://tsereports.trade.gov/views/Wb1/'
-                f'{view_name}?:embed=true"></iframe>')
             cols = [
                 (None, None),
                 ('Product ', 'cstring'),
@@ -388,15 +336,11 @@ class DownloadTest(unittest.TestCase):
             }
             idx1_sel = '111--Agricultural Products'
         else:
-            view_name = 'U_S_TradebyProducts'
             sheet_id = 'U.S. Trade by Products'
             qf_ws = 'Bar Chart-Trade by Country Top Products'
             table_ws = 'Table-Trade by Country'
             qf_fn = '[ds].[Country]'
             init_sel = 'World'
-            landing_html = (
-                '<iframe src="https://tsereports.trade.gov/views/Wb1/'
-                f'{view_name}?:embed=true"></iframe>')
             cols = [
                 (None, None),
                 ('Product ', 'cstring'),
@@ -589,8 +533,6 @@ class DownloadTest(unittest.TestCase):
 
         def fake_request(method, url, **kwargs):
             data = kwargs.get('data') or {}
-            if method == 'GET':
-                return _make_response(200, text=landing_html)
             if 'startSession/viewing' in url:
                 return _make_response(
                     200,
@@ -645,8 +587,6 @@ class DownloadTest(unittest.TestCase):
                     )
                 if partner_type == 'country':
                     if filter_idx == 0:
-                        # Live Tableau omits workbookPresModel when idx=0 is
-                        # already selected at bootstrap (no-op delta).
                         return _make_response(
                             200,
                             json_data={
@@ -770,18 +710,64 @@ class DownloadTest(unittest.TestCase):
         session.request.side_effect = fake_request
         return session
 
-    def test_download_flow_country_and_geo_region_end_to_end(self):
+    def test_download_all_and_slice_raw_end_to_end(self):
+        landing_html_by_url = {
+            download.PARTNERS_LANDING_URL:
+                ('<iframe src="https://tsereports.trade.gov/views/Wb1/'
+                 'U_S_TradebyPartners?:embed=true"></iframe>'),
+            download.PRODUCTS_LANDING_URL:
+                ('<iframe src="https://tsereports.trade.gov/views/Wb1/'
+                 'U_S_TradebyProducts?:embed=true"></iframe>'),
+        }
         with tempfile.TemporaryDirectory() as tmp_dir:
-            country_session = self._build_mock_session(partner_type='country')
-            out_country = download.download_slice_table(
+            raw_dir = os.path.join(tmp_dir, 'raw')
+            csv_dir = os.path.join(tmp_dir, 'csv')
+
+            with mock.patch.object(
+                    download.download_util,
+                    'download_file_from_url',
+                    side_effect=_mock_landing_download(landing_html_by_url),
+            ):
+                country_raw = download.download_slice_raw(
+                    partner_type='country',
+                    flow='Trade Balance',
+                    raw_dir=raw_dir,
+                    session_factory=lambda: self._build_mock_session(
+                        partner_type='country'),
+                )
+                geo_raw = download.download_slice_raw(
+                    partner_type='geo_region',
+                    flow='Exports',
+                    raw_dir=raw_dir,
+                    session_factory=lambda: self._build_mock_session(
+                        partner_type='geo_region'),
+                )
+
+            self.assertTrue(
+                os.path.exists(os.path.join(raw_dir, 'landing_country.html')))
+            self.assertTrue(
+                os.path.exists(os.path.join(raw_dir,
+                                            'landing_geo_region.html')))
+            self.assertEqual(os.path.basename(country_raw),
+                             'us_ita_country_trade_balance_raw.jsonl.gz')
+            self.assertEqual(os.path.basename(geo_raw),
+                             'us_ita_geo_region_exports_raw.jsonl.gz')
+
+            with gzip.open(country_raw, 'rt', encoding='utf-8') as fp:
+                events = [json.loads(line)['event'] for line in fp]
+            self.assertEqual(events[:4], [
+                'metadata',
+                'start_session',
+                'bootstrap_session',
+                'set_parameter',
+            ])
+            self.assertIn('select_filter_index', events)
+
+            out_country = preprocess.preprocess_slice_table(
                 partner_type='country',
                 flow='Trade Balance',
-                output_dir=tmp_dir,
-                session_factory=lambda: country_session,
-            )
-            self.assertEqual(
-                os.path.basename(out_country),
-                'us_ita_country_trade_balance.csv',
+                raw_dir=raw_dir,
+                output_dir=csv_dir,
             )
             with open(out_country, encoding='utf-8', newline='') as fp:
                 country_rows = list(csv.reader(fp))
@@ -816,16 +802,11 @@ class DownloadTest(unittest.TestCase):
                 ],
             )
 
-            geo_session = self._build_mock_session(partner_type='geo_region')
-            out_geo = download.download_slice_table(
+            out_geo = preprocess.preprocess_slice_table(
                 partner_type='geo_region',
                 flow='Exports',
-                output_dir=tmp_dir,
-                session_factory=lambda: geo_session,
-            )
-            self.assertEqual(
-                os.path.basename(out_geo),
-                'us_ita_geo_region_exports.csv',
+                raw_dir=raw_dir,
+                output_dir=csv_dir,
             )
             with open(out_geo, encoding='utf-8', newline='') as fp:
                 geo_rows = list(csv.reader(fp))
@@ -862,20 +843,36 @@ class DownloadTest(unittest.TestCase):
                 ],
             )
 
+            # Verify download_all discovers landing page once per partner_type.
+            all_raw_dir = os.path.join(tmp_dir, 'all_raw')
+            with mock.patch.object(
+                    download.download_util,
+                    'download_file_from_url',
+                    side_effect=_mock_landing_download(landing_html_by_url),
+            ) as mock_dl:
+                written = download.download_all(
+                    raw_dir=all_raw_dir,
+                    partner_types=['country'],
+                    flows=['Exports', 'Imports'],
+                    session_factory=lambda: self._build_mock_session(
+                        partner_type='country'),
+                )
+            self.assertEqual(mock_dl.call_count, 1)
+            self.assertEqual(len(written), 2)
+
     def test_download_flow_raises_on_empty_result(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            empty_session = self._build_mock_session(
-                partner_type='country',
-                empty_slice=True,
-            )
             with self.assertRaises(RuntimeError) as ctx:
-                download.download_slice_table(
+                download.download_slice_raw(
                     partner_type='country',
                     flow='Exports',
-                    output_dir=tmp_dir,
-                    session_factory=lambda: empty_session,
+                    raw_dir=tmp_dir,
+                    vizql_base=
+                    'https://tsereports.trade.gov/vizql/w/Wb1/v/U_S_TradebyPartners',
+                    session_factory=lambda: self._build_mock_session(
+                        partner_type='country', empty_slice=True),
                 )
-            self.assertIn('No observations downloaded', str(ctx.exception))
+            self.assertIn('No slices downloaded', str(ctx.exception))
             self.assertEqual(os.listdir(tmp_dir), [])
 
     def _build_multi_slice_country_session(
@@ -889,8 +886,6 @@ class DownloadTest(unittest.TestCase):
         session.__enter__.return_value = session
         session.__exit__.return_value = False
 
-        landing_html = ('<iframe src="https://tsereports.trade.gov/views/Wb1/'
-                        'U_S_TradebyPartners?:embed=true"></iframe>')
         cols = [
             (None, None),
             ('Product ', 'cstring'),
@@ -1036,8 +1031,6 @@ class DownloadTest(unittest.TestCase):
 
         def fake_request(method, url, **kwargs):
             data = kwargs.get('data') or {}
-            if method == 'GET':
-                return _make_response(200, text=landing_html)
             if 'startSession/viewing' in url:
                 return _make_response(
                     200,
@@ -1232,8 +1225,7 @@ class DownloadTest(unittest.TestCase):
         session.request.side_effect = fake_request
         return session
 
-    def test_select_filter_index_does_not_reuse_stale_table_for_nonzero_slice(
-        self,):
+    def test_select_filter_index_and_empty_slice_skipped_in_preprocess(self):
         session = self._build_multi_slice_country_session(
             num_slices=3,
             missing_viz_slice_idx=1,
@@ -1244,29 +1236,29 @@ class DownloadTest(unittest.TestCase):
             'https://tsereports.trade.gov/vizql/w/Wb1/v/U_S_TradebyPartners',
         )
         client.start_session()
-        sel0, viz0 = client.select_filter_index(0)
-        self.assertEqual(sel0, '0--All Merchandise')
-        self.assertIsNotNone(viz0)
+        self.assertEqual(client.select_filter_index(0),
+                         ('0--All Merchandise', True))
+        self.assertEqual(client.select_filter_index(1),
+                         ('511--Newspapers & Other Published Matter', False))
+        self.assertEqual(client.select_filter_index(2), (None, False))
 
-        sel1, viz1 = client.select_filter_index(1)
-        self.assertEqual(sel1, '511--Newspapers & Other Published Matter')
-        self.assertIsNone(viz1)
-
-        sel2, viz2 = client.select_filter_index(2)
-        self.assertEqual((sel2, viz2), (None, None))
-
-        # End-to-end: an empty slice at idx=1 skips cleanly without duplicating
-        # idx=0's rows and continues downloading idx=2.
         with tempfile.TemporaryDirectory() as tmp_dir:
-            e2e_session = self._build_multi_slice_country_session(
-                num_slices=3,
-                missing_viz_slice_idx=1,
-            )
-            out_path = download.download_slice_table(
+            raw_dir = os.path.join(tmp_dir, 'raw')
+            csv_dir = os.path.join(tmp_dir, 'csv')
+            download.download_slice_raw(
                 partner_type='country',
                 flow='Exports',
-                output_dir=tmp_dir,
-                session_factory=lambda: e2e_session,
+                raw_dir=raw_dir,
+                vizql_base=
+                'https://tsereports.trade.gov/vizql/w/Wb1/v/U_S_TradebyPartners',
+                session_factory=lambda: self._build_multi_slice_country_session(
+                    num_slices=3, missing_viz_slice_idx=1),
+            )
+            out_path = preprocess.preprocess_slice_table(
+                partner_type='country',
+                flow='Exports',
+                raw_dir=raw_dir,
+                output_dir=csv_dir,
             )
             with open(out_path, encoding='utf-8', newline='') as fp:
                 rows = list(csv.reader(fp))
@@ -1294,31 +1286,41 @@ class DownloadTest(unittest.TestCase):
             )
 
     def test_download_raises_when_exceeding_max_filter_slices(self):
+        vizql_base = 'https://tsereports.trade.gov/vizql/w/Wb1/v/U_S_TradebyPartners'
         with mock.patch.object(download, 'MAX_FILTER_SLICES', 2):
             with tempfile.TemporaryDirectory() as tmp_dir:
                 over_limit_session = self._build_multi_slice_country_session(
                     num_slices=3)
                 with self.assertRaises(RuntimeError) as ctx:
-                    download.download_slice_table(
+                    download.download_slice_raw(
                         partner_type='country',
                         flow='Exports',
-                        output_dir=tmp_dir,
+                        raw_dir=tmp_dir,
                         max_slices=0,
+                        vizql_base=vizql_base,
                         session_factory=lambda: over_limit_session,
                     )
                 self.assertIn('MAX_FILTER_SLICES', str(ctx.exception))
                 self.assertEqual(os.listdir(tmp_dir), [])
 
-            # Explicit max_slices > 0 intentionally caps without raising.
             with tempfile.TemporaryDirectory() as tmp_dir:
+                raw_dir = os.path.join(tmp_dir, 'raw')
+                csv_dir = os.path.join(tmp_dir, 'csv')
                 capped_session = self._build_multi_slice_country_session(
                     num_slices=3)
-                out_path = download.download_slice_table(
+                download.download_slice_raw(
                     partner_type='country',
                     flow='Exports',
-                    output_dir=tmp_dir,
+                    raw_dir=raw_dir,
                     max_slices=1,
+                    vizql_base=vizql_base,
                     session_factory=lambda: capped_session,
+                )
+                out_path = preprocess.preprocess_slice_table(
+                    partner_type='country',
+                    flow='Exports',
+                    raw_dir=raw_dir,
+                    output_dir=csv_dir,
                 )
                 with open(out_path, encoding='utf-8', newline='') as fp:
                     rows = list(csv.reader(fp))
@@ -1337,16 +1339,24 @@ class DownloadTest(unittest.TestCase):
                     ],
                 )
 
-            # Exactly MAX_FILTER_SLICES slices succeeds when max_slices == 0.
             with tempfile.TemporaryDirectory() as tmp_dir:
+                raw_dir = os.path.join(tmp_dir, 'raw')
+                csv_dir = os.path.join(tmp_dir, 'csv')
                 exact_session = self._build_multi_slice_country_session(
                     num_slices=2)
-                out_path = download.download_slice_table(
+                download.download_slice_raw(
                     partner_type='country',
                     flow='Exports',
-                    output_dir=tmp_dir,
+                    raw_dir=raw_dir,
                     max_slices=0,
+                    vizql_base=vizql_base,
                     session_factory=lambda: exact_session,
+                )
+                out_path = preprocess.preprocess_slice_table(
+                    partner_type='country',
+                    flow='Exports',
+                    raw_dir=raw_dir,
+                    output_dir=csv_dir,
                 )
                 with open(out_path, encoding='utf-8', newline='') as fp:
                     rows = list(csv.reader(fp))

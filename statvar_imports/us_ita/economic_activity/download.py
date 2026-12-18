@@ -12,37 +12,39 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads US ITA TradeStats Express merchandise trade tables via Tableau VizQL.
+"""Downloads raw US ITA TradeStats Express sources (HTML + Tableau VizQL).
 
 This script discovers the live Tableau Server workbook URLs embedded on the
 International Trade Administration (ITA) TradeStats Express pages on trade.gov
-and extracts multi-year annual trade tables (Exports, Imports, Trade Balance,
-and Two-Way Trade) across partner countries and geographic regions into
-long-format CSV files under --output_dir.
+using util/download_util.py:download_file_from_url() (saving the raw HTML landing
+pages to --raw_dir) and captures all raw multi-year Tableau VizQL session
+responses (startSession, bootstrapSession, parameter updates, and quick-filter
+slices across Flows x {country, geo_region}) into gzipped JSONL files under
+--raw_dir for offline decoding by preprocess.py.
 
-Why util/download_util.py and util/download_util_script.py cannot be used here:
-1. util/download_util.py:request_url() uses stateless requests.get()/post()
-   calls without a persistent requests.Session, dropping the sticky cookies
-   required across Tableau VizQL's startSession -> bootstrapSession ->
-   commands/tabdoc workflow.
-2. util/download_util.py:request_url() sends POST payloads via json=params
-   (application/json), whereas Tableau VizQL commands require
-   application/x-www-form-urlencoded form bodies (data=...).
-3. util/download_util_script.py only supports single-file HEAD/GET downloads
-   and appends '.xlsx' when URLs lack a file extension.
-4. util/download_util.py:request_url() calls requests_cache.install_cache(),
-   globally monkey-patching requests.Session and writing an http_cache.sqlite
-   file in the working directory, which interferes with stateful VizQL POSTs.
+Why Tableau VizQL POSTs cannot use direct .csv GET or download_util.request_url():
+1. Direct Tableau .csv GET endpoints for the unpublished dashboard tables
+   (Table-Trade by Product and Table-Trade by Country) return HTTP 404/400, and
+   dashboard-level .csv URLs (U_S_TradebyPartners.csv / U_S_TradebyProducts.csv)
+   only export the first alphabetical sheet (single-year summary / top-5 bar
+   chart), not the multi-year NAICS-3 data tables.
+2. util/download_util.py:request_url() is stateless (dropping sticky cookies
+   across Tableau VizQL's startSession -> bootstrapSession -> commands/tabdoc
+   workflow) and sends POST payloads via json=params (application/json) rather
+   than application/x-www-form-urlencoded form bodies (data=...).
 
 Usage:
-  python3 download.py --output_dir=source_files
+  python3 download.py --raw_dir=raw_source_files
+  python3 preprocess.py --raw_dir=raw_source_files --output_dir=source_files
 """
 
-import csv
+from collections.abc import Callable
+import gzip
 import html
 import json
 import os
 import re
+import sys
 import tempfile
 import time
 from typing import Any
@@ -54,43 +56,21 @@ from absl import logging
 import requests
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPODIR = os.path.abspath(os.path.join(_SCRIPT_DIR, '../../..'))
+if _REPODIR not in sys.path:
+    sys.path.insert(0, _REPODIR)
+
+from statvar_imports.us_ita.economic_activity import preprocess
+from util import download_util
+
 FLAGS = flags.FLAGS
 
-PARTNERS_LANDING_URL = ('https://www.trade.gov/data-visualization/'
-                        'tradestats-express-us-trade-product')
-PRODUCTS_LANDING_URL = ('https://www.trade.gov/data-visualization/'
-                        'tradestats-express-us-trade-products')
+PARTNERS_LANDING_URL = preprocess.PARTNERS_LANDING_URL
+PRODUCTS_LANDING_URL = preprocess.PRODUCTS_LANDING_URL
+FLOW_SLUGS = preprocess.FLOW_SLUGS
+PARTNER_TYPE_CONFIGS = preprocess.PARTNER_TYPE_CONFIGS
+MAX_FILTER_SLICES = preprocess.MAX_FILTER_SLICES
 
-FLOW_SLUGS = {
-    'Exports': 'exports',
-    'Imports': 'imports',
-    'Trade Balance': 'trade_balance',
-    'Two-Way Trade': 'two_way_trade',
-}
-
-PARTNER_TYPE_CONFIGS = {
-    'country': {
-        'landing_url': PARTNERS_LANDING_URL,
-        'region_type': 'Country',
-    },
-    'geo_region': {
-        'landing_url': PRODUCTS_LANDING_URL,
-        'region_type': 'Geographic Region',
-    },
-}
-
-COUNTRY_HEADER = ['Country', 'Flow', 'Unit', 'Product', 'Year', 'Value']
-GEO_REGION_HEADER = [
-    'Product',
-    'Flow',
-    'Country',
-    'Product Classification',
-    'Unit',
-    'Year',
-    'Value',
-]
-
-MAX_FILTER_SLICES = 500
 _SOFT_404_MARKERS = ('page not found', '404 not found')
 _IFRAME_SRC_RE = re.compile(
     r'<iframe\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\']',
@@ -103,9 +83,9 @@ _TITLE_RE = re.compile(r'<title\b[^>]*>(.*?)</title>',
 def _define_flags() -> None:
     """Defines command-line flags for this script."""
     flags.DEFINE_string(
-        'output_dir',
-        os.path.join(_SCRIPT_DIR, 'source_files'),
-        'Directory where downloaded long-format CSV files are written.',
+        'raw_dir',
+        os.path.join(_SCRIPT_DIR, 'raw_source_files'),
+        'Directory where raw HTML and Tableau VizQL captures are written.',
     )
     flags.DEFINE_integer(
         'start_year',
@@ -149,6 +129,21 @@ def _define_flags() -> None:
     )
 
 
+def _save_error_response(
+    error_save_path: str,
+    *,
+    method: str,
+    url: str,
+    status_code: int,
+    body: str,
+) -> None:
+    """Persists a failing HTTP response body for post-mortem inspection."""
+    parent_dir = os.path.dirname(os.path.abspath(error_save_path))
+    os.makedirs(parent_dir, exist_ok=True)
+    with open(error_save_path, 'w', encoding='utf-8') as fp:
+        fp.write(f'{method} {url}\nstatus_code={status_code}\n\n{body}')
+
+
 def request_with_retry(
     session: requests.Session,
     method: str,
@@ -160,6 +155,7 @@ def request_with_retry(
     timeout: int = 60,
     retries: int = 3,
     retry_delay: float = 2.0,
+    error_save_path: str | None = None,
 ) -> requests.Response:
     """Executes an HTTP request with retry/backoff and full request logging."""
     http_method = method.upper()
@@ -201,6 +197,14 @@ def request_with_retry(
                 url,
                 status_code,
             )
+            if error_save_path:
+                _save_error_response(
+                    error_save_path,
+                    method=http_method,
+                    url=url,
+                    status_code=status_code,
+                    body=response.text,
+                )
             http_error = requests.HTTPError(
                 f'HTTP {status_code} for {http_method} {url}',
                 response=response,
@@ -240,23 +244,30 @@ def _has_soft_404_title(body: str) -> str | None:
 
 
 def discover_tableau_vizql_base(
-    session: requests.Session,
     landing_url: str,
+    landing_output_path: str,
     *,
     timeout: int = 60,
     retries: int = 3,
     retry_delay: float = 2.0,
 ) -> str:
-    """Fetches a trade.gov page and resolves the embedded Tableau VizQL URL."""
-    response = request_with_retry(
-        session,
-        'GET',
-        landing_url,
+    """Downloads a trade.gov page via download_util and resolves its VizQL URL."""
+    abs_output_path = os.path.abspath(landing_output_path)
+    saved_path = download_util.download_file_from_url(
+        url=landing_url,
+        method='GET',
         timeout=timeout,
         retries=retries,
-        retry_delay=retry_delay,
+        retry_secs=max(1, int(round(retry_delay))),
+        output_file=abs_output_path,
+        overwrite=True,
     )
-    body = response.text
+    if not saved_path or not os.path.exists(saved_path):
+        raise RuntimeError(
+            f'Failed to download landing page {landing_url} via download_util.')
+
+    with open(saved_path, 'r', encoding='utf-8', errors='replace') as fp:
+        body = fp.read()
 
     soft_404_title = _has_soft_404_title(body)
     if soft_404_title is not None:
@@ -283,163 +294,8 @@ def discover_tableau_vizql_base(
         f'No Tableau /views/ iframe found on landing page: {landing_url}')
 
 
-def parse_bootstrap_chunks(raw_text: str) -> list[dict[str, Any]]:
-    """Parses Tableau length-prefixed JSON chunks (`<len>;<json>...`)."""
-    if not raw_text or not raw_text.strip():
-        raise ValueError('Empty Tableau bootstrapSession response.')
-
-    pos = 0
-    total_len = len(raw_text)
-    chunks: list[dict[str, Any]] = []
-
-    while pos < total_len:
-        semi_idx = raw_text.find(';', pos)
-        if semi_idx == -1:
-            raise ValueError(
-                f'Malformed Tableau bootstrap chunk header at offset {pos}.')
-        len_token = raw_text[pos:semi_idx]
-        if not len_token.isdigit():
-            raise ValueError(
-                f'Invalid Tableau bootstrap chunk length {len_token!r} at {pos}.'
-            )
-        chunk_len = int(len_token)
-        start = semi_idx + 1
-        end = start + chunk_len
-        if end > total_len:
-            raise ValueError(
-                f'Truncated Tableau bootstrap chunk: expected {chunk_len} bytes '
-                f'from offset {start}, got {total_len - start}.')
-        try:
-            payload = json.loads(raw_text[start:end])
-        except json.JSONDecodeError as exc:
-            raise ValueError(
-                f'Invalid JSON in Tableau bootstrap chunk at offset {start}: {exc}'
-            ) from exc
-        if not isinstance(payload, dict):
-            raise ValueError(
-                f'Expected dict in Tableau bootstrap chunk, got {type(payload)}.'
-            )
-        chunks.append(payload)
-        pos = end
-
-    if len(chunks) < 2:
-        raise ValueError(
-            f'Expected at least 2 Tableau bootstrap chunks, got {len(chunks)}.')
-    return chunks
-
-
-def update_data_segments(
-    seg_store: dict[str, dict[str, list[Any]]],
-    data_dict: dict[str, Any] | None,
-) -> None:
-    """Applies incremental Tableau dataDictionary updates to seg_store.
-
-  Tableau encodes deleted segments as `null` (`None`), which must be removed
-  rather than preserved, and replaces active segments by string ID.
-  """
-    if not data_dict:
-        return
-    segments = data_dict.get('dataSegments') or {}
-    for seg_id, seg_val in segments.items():
-        seg_key = str(seg_id)
-        if seg_val is None:
-            seg_store.pop(seg_key, None)
-        else:
-            seg_store[seg_key] = {
-                col['dataType']: col['dataValues']
-                for col in seg_val.get('dataColumns', [])
-            }
-
-
-def _build_flat_lookup(
-        seg_store: dict[str, dict[str, list[Any]]]) -> dict[str, list[Any]]:
-    """Concatenates dataDictionary segments ordered by numeric segment ID."""
-    flat: dict[str, list[Any]] = {}
-    for seg_key in sorted(seg_store.keys(), key=int):
-        for data_type, values in seg_store[seg_key].items():
-            flat.setdefault(data_type, []).extend(values)
-    return flat
-
-
-def _resolve_lookup_value(
-    flat_lookup: dict[str, list[Any]],
-    data_type: str,
-    idx: int | None,
-) -> Any:
-    """Resolves a Tableau dataDictionary index (negative indices reference cstring)."""
-    if idx is None:
-        return None
-    if idx < 0:
-        cstrings = flat_lookup.get('cstring', [])
-        pos = -idx - 1
-        if not 0 <= pos < len(cstrings):
-            raise ValueError(
-                f'Out-of-range cstring index {idx} (pos={pos}, len={len(cstrings)}).'
-            )
-        return cstrings[pos]
-    values = flat_lookup.get(data_type, [])
-    if not 0 <= idx < len(values):
-        raise ValueError(
-            f'Out-of-range {data_type} index {idx} (len={len(values)}).')
-    return values[idx]
-
-
-def decode_viz_table(
-    seg_store: dict[str, dict[str, list[Any]]],
-    viz_data: dict[str, Any],
-) -> list[dict[str, Any]]:
-    """Decodes a Tableau genVizDataPresModel table into a list of row dicts."""
-    flat_lookup = _build_flat_lookup(seg_store)
-    pane_cols_data = viz_data.get('paneColumnsData') or {}
-    viz_cols = pane_cols_data.get('vizDataColumns') or []
-    pane_list = pane_cols_data.get('paneColumnsList') or []
-
-    rows: list[dict[str, Any]] = []
-    for pane_idx, pane_obj in enumerate(pane_list):
-        viz_pane_cols = pane_obj.get('vizPaneColumns') or []
-        mapped_cols: list[tuple[str, str, dict[str, Any]]] = []
-        nrows = 0
-
-        for col in viz_cols:
-            caption = (col.get('fieldCaption') or '').strip()
-            if not caption:
-                continue
-            data_type = col.get('dataType') or 'cstring'
-            for p_idx, c_idx in zip(
-                    col.get('paneIndices') or [],
-                    col.get('columnIndices') or [],
-            ):
-                if p_idx == pane_idx and 0 <= c_idx < len(viz_pane_cols):
-                    col_pane = viz_pane_cols[c_idx]
-                    mapped_cols.append((caption, data_type, col_pane))
-                    nrows = max(
-                        nrows,
-                        len(col_pane.get('aliasIndices') or []),
-                        len(col_pane.get('valueIndices') or []),
-                    )
-
-        for row_idx in range(nrows):
-            record: dict[str, Any] = {}
-            for caption, data_type, col_pane in mapped_cols:
-                val_indices = col_pane.get('valueIndices') or []
-                alias_indices = col_pane.get('aliasIndices') or []
-                if data_type in ('integer', 'real') and val_indices:
-                    idx = val_indices[row_idx]
-                elif alias_indices:
-                    idx = alias_indices[row_idx]
-                elif val_indices:
-                    idx = val_indices[row_idx]
-                else:
-                    idx = None
-                record[caption] = _resolve_lookup_value(flat_lookup, data_type,
-                                                        idx)
-            rows.append(record)
-
-    return rows
-
-
 class TableauVizQLClient:
-    """Stateful client for Tableau Server's VizQL viewing/command endpoints."""
+    """Stateful client that drives Tableau VizQL and records raw responses."""
 
     def __init__(
         self,
@@ -449,12 +305,16 @@ class TableauVizQLClient:
         timeout: int = 60,
         retries: int = 3,
         retry_delay: float = 2.0,
+        error_save_path: str | None = None,
+        event_writer: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self.session = session
         self.vizql_base = vizql_base.rstrip('/')
         self.timeout = timeout
         self.retries = retries
         self.retry_delay = retry_delay
+        self.error_save_path = error_save_path
+        self._event_writer = event_writer
 
         self.session_id: str = ''
         self.sheet_id: str = ''
@@ -464,9 +324,16 @@ class TableauVizQLClient:
         self.qf_fn: str = ''
         self.table_zone_id: str = ''
         self.table_worksheet: str = ''
-        self.seg_store: dict[str, dict[str, list[Any]]] = {}
         self.latest_selection: str | None = None
-        self.latest_table_viz_data: dict[str, Any] | None = None
+        self.has_bootstrap_viz_data: bool = False
+        self.raw_events: list[dict[str, Any]] = []
+
+    def _record_event(self, event: dict[str, Any]) -> None:
+        """Streams an event to event_writer when set, else buffers it."""
+        if self._event_writer is not None:
+            self._event_writer(event)
+        else:
+            self.raw_events.append(event)
 
     def _post_form(self, url: str, data: dict[str, Any]) -> requests.Response:
         """Issues a form-encoded POST request via request_with_retry."""
@@ -479,13 +346,20 @@ class TableauVizQLClient:
             timeout=self.timeout,
             retries=self.retries,
             retry_delay=self.retry_delay,
+            error_save_path=self.error_save_path,
         )
 
     def start_session(self) -> None:
-        """Starts and bootstraps a Tableau VizQL session, discovering controls."""
+        """Starts and bootstraps a Tableau VizQL session, recording raw replies."""
         start_url = (f'{self.vizql_base}/startSession/viewing'
                      '?:embed=y&:showVizHome=no')
         start_resp = self._post_form(start_url, data={})
+        self._record_event({
+            'event': 'start_session',
+            'url': start_url,
+            'status_code': start_resp.status_code,
+            'body': start_resp.text,
+        })
         try:
             sess_info = start_resp.json()
         except ValueError as exc:
@@ -505,83 +379,47 @@ class TableauVizQLClient:
             f'{self.vizql_base}/bootstrapSession/sessions/{self.session_id}')
         boot_resp = self._post_form(bootstrap_url,
                                     data={'sheet_id': self.sheet_id})
-        chunks = parse_bootstrap_chunks(boot_resp.text)
+        self._record_event({
+            'event': 'bootstrap_session',
+            'url': bootstrap_url,
+            'status_code': boot_resp.status_code,
+            'body': boot_resp.text,
+        })
+        chunks = preprocess.parse_bootstrap_chunks(boot_resp.text)
 
         zones = (chunks[0].get('worldUpdate',
                                {}).get('applicationPresModel',
                                        {}).get('workbookPresModel',
                                                {}).get('dashboardPresModel',
                                                        {}).get('zones', {}))
-        self._discover_controls(zones)
+        controls = preprocess.discover_controls(zones, self.sheet_id)
+        self.params_by_caption = controls['params_by_caption']
+        self.qf_zone_id = controls['qf_zone_id']
+        self.qf_worksheet = controls['qf_worksheet']
+        self.qf_fn = controls['qf_fn']
+        self.latest_selection = controls['latest_selection']
+        self.table_zone_id = controls['table_zone_id']
+        self.table_worksheet = controls['table_worksheet']
 
         sec_pres = chunks[1].get('secondaryInfo', {}).get('presModelMap', {})
-        dd_holder = (sec_pres.get('dataDictionary',
-                                  {}).get('presModelHolder',
-                                          {}).get('genDataDictionaryPresModel'))
-        self.seg_store = {}
-        update_data_segments(self.seg_store, dd_holder)
-
         viz_map = (sec_pres.get('vizData',
                                 {}).get('presModelHolder',
                                         {}).get('genPresModelMapPresModel',
                                                 {}).get('presModelMap', {}))
         table_entry = viz_map.get(self.table_worksheet, {})
-        self.latest_table_viz_data = (table_entry.get(
-            'presModelHolder', {}).get('genVizDataPresModel'))
+        boot_viz = table_entry.get('presModelHolder',
+                                   {}).get('genVizDataPresModel')
+        self.has_bootstrap_viz_data = boot_viz is not None
 
-    def _discover_controls(self, zones: dict[str, Any]) -> None:
-        """Discovers parameter names, quick-filter metadata, and table zone."""
-        self.params_by_caption = {}
-        self.qf_zone_id = ''
-        self.qf_worksheet = ''
-        self.qf_fn = ''
-        self.table_zone_id = ''
-        self.table_worksheet = ''
-
-        for zid, zone in zones.items():
-            pmh = zone.get('presModelHolder') or {}
-            if 'parameterControl' in pmh:
-                pc = pmh['parameterControl']
-                caption = (pc.get('fieldCaption') or '').strip().lower()
-                param_name = pc.get('parameterName') or ''
-                if caption and param_name:
-                    self.params_by_caption[caption] = param_name
-
-            if 'quickFilterDisplay' in pmh and not self.qf_zone_id:
-                qf = pmh['quickFilterDisplay'].get('quickFilter') or {}
-                self.qf_zone_id = str(zid)
-                self.qf_worksheet = zone.get('worksheet') or ''
-                self.qf_fn = qf.get('fn') or ''
-                self.latest_selection = qf.get('selectionSummary')
-
-            worksheet = zone.get('worksheet') or ''
-            if 'visual' in pmh and worksheet.startswith('Table-'):
-                self.table_zone_id = str(zid)
-                self.table_worksheet = worksheet
-
-        if not self.params_by_caption:
-            raise RuntimeError(
-                f'No parameter controls discovered for sheet {self.sheet_id!r}.'
-            )
-        if not self.qf_zone_id or not self.qf_fn:
-            raise RuntimeError(
-                f'No quickFilter control discovered for sheet {self.sheet_id!r}.'
-            )
-        if not self.table_zone_id or not self.table_worksheet:
-            raise RuntimeError(
-                f'No Table-* visual zone discovered for sheet {self.sheet_id!r}.'
-            )
-
-    def _apply_command_response(
-        self, payload: dict[str, Any]
-    ) -> tuple[dict[str, Any], str | None, dict[str, Any] | None]:
-        """Updates seg_store, selection, and table vizData from a command delta."""
+    def _inspect_command_response(
+        self,
+        payload: dict[str, Any],
+    ) -> tuple[dict[str, Any], str | None, bool]:
+        """Tracks selection and vizData presence from a command delta."""
         apm = (payload.get('vqlCmdResponse', {}).get(
             'layoutStatus', {}).get('applicationPresModel') or {})
-        update_data_segments(self.seg_store, apm.get('dataDictionary'))
-
         fresh_selection: str | None = None
-        fresh_viz_data: dict[str, Any] | None = None
+        has_fresh_viz_data = False
         zones = (apm.get('workbookPresModel', {}).get('dashboardPresModel',
                                                       {}).get('zones') or {})
         if self.qf_zone_id in zones:
@@ -595,14 +433,13 @@ class TableauVizQLClient:
         if self.table_zone_id in zones:
             visual = zones[self.table_zone_id].get('presModelHolder',
                                                    {}).get('visual', {})
-            if 'vizData' in visual:
-                fresh_viz_data = visual['vizData']
-                self.latest_table_viz_data = fresh_viz_data
+            if 'vizData' in visual and visual['vizData'] is not None:
+                has_fresh_viz_data = True
 
-        return apm, fresh_selection, fresh_viz_data
+        return apm, fresh_selection, has_fresh_viz_data
 
     def set_parameter(self, caption: str, value: str) -> None:
-        """Sets a Tableau dashboard parameter by its human-readable caption."""
+        """Sets a Tableau dashboard parameter and records its raw response."""
         key = caption.strip().lower()
         if key not in self.params_by_caption:
             raise KeyError(f'Parameter {caption!r} not found; available='
@@ -617,13 +454,18 @@ class TableauVizQLClient:
                 'useUsLocale': 'false',
             },
         )
-        self._apply_command_response(resp.json())
+        self._record_event({
+            'event': 'set_parameter',
+            'caption': caption,
+            'value': value,
+            'url': cmd_url,
+            'status_code': resp.status_code,
+            'body': resp.text,
+        })
+        self._inspect_command_response(resp.json())
 
-    def select_filter_index(
-        self,
-        idx: int,
-    ) -> tuple[str | None, dict[str, Any] | None]:
-        """Selects a single quick-filter item by 0-based index."""
+    def select_filter_index(self, idx: int) -> tuple[str | None, bool]:
+        """Selects a quick-filter item by 0-based index and saves raw reply."""
         cmd_url = (f'{self.vizql_base}/sessions/{self.session_id}'
                    '/commands/tabdoc/categorical-filter-by-index')
         resp = self._post_form(
@@ -644,123 +486,49 @@ class TableauVizQLClient:
                     'filter-replace',
             },
         )
-        apm, fresh_selection, fresh_viz_data = self._apply_command_response(
+        self._record_event({
+            'event': 'select_filter_index',
+            'idx': idx,
+            'url': cmd_url,
+            'status_code': resp.status_code,
+            'body': resp.text,
+        })
+        apm, fresh_selection, has_fresh_viz_data = self._inspect_command_response(
             resp.json())
         if 'workbookPresModel' not in apm:
-            # Tableau omits workbookPresModel when selecting idx=0 is a no-op
-            # because index 0 was already active at bootstrap/parameter setup.
             if (idx == 0 and self.latest_selection not in (None, '(None)') and
-                    self.latest_table_viz_data is not None):
-                return self.latest_selection, self.latest_table_viz_data
-            return None, None
+                    self.has_bootstrap_viz_data):
+                return self.latest_selection, True
+            return None, False
         if self.latest_selection in (None, '(None)'):
-            return self.latest_selection, None
+            return self.latest_selection, False
         if idx == 0:
-            viz_data = (fresh_viz_data if fresh_viz_data is not None else
-                        self.latest_table_viz_data)
-            return self.latest_selection, viz_data
-        # For idx > 0, never fall back to self.latest_table_viz_data from an
-        # earlier slice if Tableau omitted vizData for this filter selection.
-        if fresh_viz_data is not None:
-            return self.latest_selection, fresh_viz_data
+            return self.latest_selection, (has_fresh_viz_data or
+                                           self.has_bootstrap_viz_data)
+        if has_fresh_viz_data:
+            return self.latest_selection, True
         if fresh_selection is None:
-            return None, None
-        return fresh_selection, None
+            return None, False
+        return fresh_selection, False
 
 
-def format_trade_value(val: Any) -> str:
-    """Formats a trade value to up to 6 decimals without trailing zeros."""
-    if val is None or val == '':
-        return ''
-    if isinstance(val, (int, float)) and not isinstance(val, bool):
-        formatted = f'{val:.6f}'.rstrip('0').rstrip('.')
-        return '0' if formatted == '-0' else formatted
-    return str(val).strip()
-
-
-def write_csv_atomic(
-    output_path: str,
-    header: list[str],
-    rows: list[list[str]],
-) -> None:
-    """Writes rows to output_path atomically via a temporary sibling file."""
-    output_dir = os.path.dirname(os.path.abspath(output_path))
-    os.makedirs(output_dir, exist_ok=True)
-    base_name = os.path.basename(output_path)
-    tmp_path: str | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-                mode='w',
-                encoding='utf-8',
-                newline='',
-                dir=output_dir,
-                prefix=f'.{base_name}.',
-                suffix='.tmp',
-                delete=False,
-        ) as tmp_fp:
-            tmp_path = tmp_fp.name
-            writer = csv.writer(tmp_fp)
-            writer.writerow(header)
-            writer.writerows(rows)
-        os.replace(tmp_path, output_path)
-        tmp_path = None
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.remove(tmp_path)
-
-
-def _accumulate_rows(
-    partner_type: str,
-    decoded_rows: list[dict[str, Any]],
-    row_map: dict[tuple[str, ...], dict[int, Any]],
-    years_seen: set[int],
-) -> None:
-    """Accumulates decoded Tableau rows by (row_key, year) for long-format output."""
-    for rec in decoded_rows:
-        year_raw = rec.get('YEAR(Year)')
-        if year_raw is None:
-            continue
-        year = int(year_raw)
-        years_seen.add(year)
-
-        country = str(rec.get('Country') or '').strip()
-        flow_val = str(rec.get('Flow') or '').strip()
-        unit = str(rec.get('Unit') or '').strip()
-        product = str(rec.get('Product') or '').strip()
-        trade_val = rec.get('SUM(Trade Value )')
-
-        if partner_type == 'country':
-            key = (country, flow_val, unit, product)
-        else:
-            classification = str(rec.get('Product Classification') or
-                                 '').strip()
-            key = (product, flow_val, country, classification, unit)
-
-        row_map.setdefault(key, {})[year] = trade_val
-
-
-def _sort_key_for_row(partner_type: str,
-                      row_key: tuple[str, ...]) -> tuple[str, ...]:
-    """Orders rows deterministically by (Product, Country, ...)."""
-    if partner_type == 'country':
-        return (row_key[3], row_key[0], row_key[1], row_key[2])
-    return (row_key[0], row_key[2], row_key[1], row_key[3], row_key[4])
-
-
-def download_slice_table(
+def download_slice_raw(
     *,
     partner_type: str,
     flow: str,
-    output_dir: str,
+    raw_dir: str,
     start_year: int = 2009,
     classification: str = 'NAICS-3',
     max_slices: int = 0,
     timeout: int = 60,
     retries: int = 3,
     retry_delay: float = 2.0,
+    compress: bool = True,
+    vizql_base: str | None = None,
+    landing_file: str | None = None,
     session_factory: Any = requests.Session,
 ) -> str:
-    """Downloads one (partner_type, flow) table and writes its long-format CSV."""
+    """Downloads raw Tableau VizQL responses for one (partner_type, flow)."""
     if partner_type not in PARTNER_TYPE_CONFIGS:
         raise ValueError(
             f'Unsupported partner_type {partner_type!r}; expected one of '
@@ -772,104 +540,128 @@ def download_slice_table(
         raise ValueError(f'max_slices must be >= 0, got {max_slices}.')
 
     config = PARTNER_TYPE_CONFIGS[partner_type]
-    output_filename = f'us_ita_{partner_type}_{FLOW_SLUGS[flow]}.csv'
-    output_path = os.path.join(output_dir, output_filename)
-
-    row_map: dict[tuple[str, ...], dict[int, Any]] = {}
-    years_seen: set[int] = set()
-    slices_downloaded = 0
-    probe_limit = max_slices if max_slices > 0 else MAX_FILTER_SLICES + 1
-
-    with session_factory() as session:
+    landing_filename = landing_file or f'landing_{partner_type}.html'
+    landing_output_path = os.path.join(raw_dir, landing_filename)
+    if vizql_base is None:
         vizql_base = discover_tableau_vizql_base(
-            session,
             config['landing_url'],
+            landing_output_path,
             timeout=timeout,
             retries=retries,
             retry_delay=retry_delay,
         )
-        client = TableauVizQLClient(
-            session,
-            vizql_base,
-            timeout=timeout,
-            retries=retries,
-            retry_delay=retry_delay,
-        )
-        client.start_session()
 
-        # Start Year must be set first so historical products (e.g., 2009-2011)
-        # are included in the quick-filter domain before iterating filter indices.
-        client.set_parameter('Start Year Parameter', str(start_year))
-        client.set_parameter('Classification', classification)
-        client.set_parameter('Region Type', config['region_type'])
-        client.set_parameter('Trade Flow Parameter', flow)
+    output_filename = preprocess.raw_capture_filename(partner_type,
+                                                      flow,
+                                                      compressed=compress)
+    abs_raw_dir = os.path.abspath(raw_dir)
+    os.makedirs(abs_raw_dir, exist_ok=True)
+    output_path = os.path.join(abs_raw_dir, output_filename)
+    error_save_path = os.path.join(
+        abs_raw_dir, f'error_{partner_type}_{FLOW_SLUGS[flow]}.txt')
 
-        for idx in range(probe_limit):
-            selection, viz_data = client.select_filter_index(idx)
-            if selection in (None, '(None)'):
-                break
-            if max_slices == 0 and idx >= MAX_FILTER_SLICES:
-                raise RuntimeError(
-                    f'Tableau quick-filter domain exceeded MAX_FILTER_SLICES '
-                    f'({MAX_FILTER_SLICES}) for partner_type={partner_type!r}, '
-                    f'flow={flow!r}; aborting to prevent silent data '
-                    f'truncation.')
-            if viz_data is None:
-                logging.warning(
-                    'No table vizData returned for %s/%s slice idx=%d (%s); '
-                    'skipping slice.',
-                    partner_type,
-                    flow,
-                    idx,
-                    selection,
+    metadata_record = {
+        'event': 'metadata',
+        'partner_type': partner_type,
+        'flow': flow,
+        'landing_url': config['landing_url'],
+        'landing_file': os.path.basename(landing_output_path),
+        'vizql_base': vizql_base,
+        'start_year': start_year,
+        'classification': classification,
+        'region_type': config['region_type'],
+    }
+
+    slices_downloaded = 0
+    event_count = 0
+    probe_limit = max_slices if max_slices > 0 else MAX_FILTER_SLICES + 1
+    tmp_path: str | None = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+                mode='wb',
+                dir=abs_raw_dir,
+                prefix=f'.{output_filename}.',
+                suffix='.tmp',
+                delete=False,
+        ) as tmp_fp:
+            tmp_path = tmp_fp.name
+
+        out_fp = (gzip.open(tmp_path, 'wt', encoding='utf-8', compresslevel=3)
+                  if compress else open(tmp_path, 'w', encoding='utf-8'))
+        with out_fp:
+
+            def write_event(record: dict[str, Any]) -> None:
+                nonlocal event_count
+                out_fp.write(json.dumps(record, ensure_ascii=False))
+                out_fp.write('\n')
+                event_count += 1
+
+            write_event(metadata_record)
+
+            with session_factory() as session:
+                client = TableauVizQLClient(
+                    session,
+                    vizql_base,
+                    timeout=timeout,
+                    retries=retries,
+                    retry_delay=retry_delay,
+                    error_save_path=error_save_path,
+                    event_writer=write_event,
                 )
-                continue
-            decoded = decode_viz_table(client.seg_store, viz_data)
-            if not decoded:
-                logging.warning(
-                    'Empty decoded table for %s/%s slice idx=%d (%s).',
-                    partner_type,
-                    flow,
-                    idx,
-                    selection,
-                )
-                continue
-            _accumulate_rows(partner_type, decoded, row_map, years_seen)
-            slices_downloaded += 1
-            logging.info(
-                'Decoded %s/%s slice %d (%s): %d rows.',
-                partner_type,
-                flow,
-                idx,
-                selection,
-                len(decoded),
-            )
+                client.start_session()
 
-    header = COUNTRY_HEADER if partner_type == 'country' else GEO_REGION_HEADER
+                # Start Year must be set first so historical products
+                # (e.g., 2009-2011) are included in the quick-filter domain
+                # before iterating filter indices.
+                client.set_parameter('Start Year Parameter', str(start_year))
+                client.set_parameter('Classification', classification)
+                client.set_parameter('Region Type', config['region_type'])
+                client.set_parameter('Trade Flow Parameter', flow)
 
-    csv_rows: list[list[str]] = []
-    for row_key in sorted(
-            row_map.keys(),
-            key=lambda k: _sort_key_for_row(partner_type, k),
-    ):
-        year_values = row_map[row_key]
-        for year in sorted(year_values.keys()):
-            formatted_val = format_trade_value(year_values[year])
-            if formatted_val == '':
-                continue
-            csv_rows.append([*row_key, str(year), formatted_val])
+                for idx in range(probe_limit):
+                    selection, has_viz_data = client.select_filter_index(idx)
+                    if selection in (None, '(None)'):
+                        break
+                    if max_slices == 0 and idx >= MAX_FILTER_SLICES:
+                        raise RuntimeError(
+                            f'Tableau quick-filter domain exceeded '
+                            f'MAX_FILTER_SLICES ({MAX_FILTER_SLICES}) for '
+                            f'partner_type={partner_type!r}, flow={flow!r}; '
+                            f'aborting to prevent silent data truncation.')
+                    if not has_viz_data:
+                        logging.warning(
+                            'No table vizData returned for %s/%s slice '
+                            'idx=%d (%s); skipping slice.',
+                            partner_type,
+                            flow,
+                            idx,
+                            selection,
+                        )
+                        continue
+                    slices_downloaded += 1
+                    logging.info(
+                        'Captured raw %s/%s slice %d (%s).',
+                        partner_type,
+                        flow,
+                        idx,
+                        selection,
+                    )
 
-    if slices_downloaded == 0 or not row_map or not years_seen or not csv_rows:
-        raise RuntimeError(
-            f'No observations downloaded for partner_type={partner_type!r}, '
-            f'flow={flow!r} (slices_downloaded={slices_downloaded}).')
+        if slices_downloaded == 0:
+            raise RuntimeError(
+                f'No slices downloaded for partner_type={partner_type!r}, '
+                f'flow={flow!r} (slices_downloaded={slices_downloaded}).')
 
-    sorted_years = sorted(years_seen)
-    write_csv_atomic(output_path, header, csv_rows)
+        os.replace(tmp_path, output_path)
+        tmp_path = None
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
     logging.info(
-        'Wrote %d rows (%d years, %d slices) to %s.',
-        len(csv_rows),
-        len(sorted_years),
+        'Saved %d raw events (%d slices) to %s.',
+        event_count,
         slices_downloaded,
         output_path,
     )
@@ -878,7 +670,7 @@ def download_slice_table(
 
 def download_all(
     *,
-    output_dir: str,
+    raw_dir: str,
     start_year: int = 2009,
     classification: str = 'NAICS-3',
     flows: list[str] | None = None,
@@ -887,8 +679,10 @@ def download_all(
     timeout: int = 60,
     retries: int = 3,
     retry_delay: float = 2.0,
+    compress: bool = True,
+    session_factory: Any = requests.Session,
 ) -> list[str]:
-    """Downloads all requested (partner_type, flow) long-format CSV files."""
+    """Downloads raw landing HTML and VizQL captures for all slices."""
     flow_list = flows if flows is not None else list(FLOW_SLUGS.keys())
     partner_list = (partner_types if partner_types is not None else
                     list(PARTNER_TYPE_CONFIGS))
@@ -899,18 +693,34 @@ def download_all(
 
     written_paths: list[str] = []
     for partner_type in partner_list:
+        if partner_type not in PARTNER_TYPE_CONFIGS:
+            raise ValueError(
+                f'Unsupported partner_type {partner_type!r}; expected one of '
+                f'{sorted(PARTNER_TYPE_CONFIGS.keys())}.')
+        landing_file = f'landing_{partner_type}.html'
+        vizql_base = discover_tableau_vizql_base(
+            PARTNER_TYPE_CONFIGS[partner_type]['landing_url'],
+            os.path.join(raw_dir, landing_file),
+            timeout=timeout,
+            retries=retries,
+            retry_delay=retry_delay,
+        )
         for flow in flow_list:
             written_paths.append(
-                download_slice_table(
+                download_slice_raw(
                     partner_type=partner_type,
                     flow=flow,
-                    output_dir=output_dir,
+                    raw_dir=raw_dir,
                     start_year=start_year,
                     classification=classification,
                     max_slices=max_slices,
                     timeout=timeout,
                     retries=retries,
                     retry_delay=retry_delay,
+                    compress=compress,
+                    vizql_base=vizql_base,
+                    landing_file=landing_file,
+                    session_factory=session_factory,
                 ))
     return written_paths
 
@@ -921,7 +731,7 @@ def main(_) -> None:
         p.strip() for p in FLAGS.partner_types.split(',') if p.strip()
     ]
     download_all(
-        output_dir=FLAGS.output_dir,
+        raw_dir=FLAGS.raw_dir,
         start_year=FLAGS.start_year,
         classification=FLAGS.classification,
         flows=flows,

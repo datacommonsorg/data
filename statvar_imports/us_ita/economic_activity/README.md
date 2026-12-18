@@ -23,17 +23,19 @@
 | :--- | :--- |
 | `manifest.json` | Import automation specification (`US_ITA_Economic_Activity`), scripts, `import_inputs`, `source_files`, `validation_config_file`, and `cron_schedule` |
 | `validation_config.json` | Custom `SQL_VALIDATOR`, `UNIT_CONSISTENCY_CHECK`, and `MIN_VALUE_CHECK` rules merged with `tools/import_validation/validation_config.json` |
-| `download.py` | Downloads the 8 raw ITA long-format CSVs (4 flows × `{country, geo_region}`) from embedded Tableau VizQL dashboards |
-| `download_test.py` | Hermetic unit tests for `download.py` (`Mock`-based VizQL session, retry/backoff, soft-404, CSV parsing, and atomic write tests) |
+| `download.py` | Downloads raw `trade.gov` HTML pages (via `util/download_util.py:download_file_from_url`) and raw Tableau VizQL JSONL captures (4 flows × `{country, geo_region}`) into `raw_source_files/` |
+| `download_test.py` | Hermetic unit tests for `download.py` (`download_util` mock, VizQL session recording, error body capture, retry/backoff, and soft-404 tests) |
+| `preprocess.py` | Offline preprocessor that decodes raw Tableau VizQL JSONL captures from `raw_source_files/` into the 8 long-format CSVs under `source_files/` |
+| `preprocess_test.py` | Hermetic unit tests verifying `preprocess.py` against `test_data/*_raw.jsonl`, multi-segment table decoding, and stale-slice safeguards |
 | `us_ita_common_pvmap.csv` | Shared PV map for trade flows (`measuredProperty`), NAICS-3 products, `Millions of USD` → `USDollar` (`#Multiply: 1000000`), and dynamic `Year`/`Value` columns |
 | `us_ita_places_pvmap.csv` | Curated place mapping (`251` active `observationAbout` entries using `dcid:` prefixes, plus `transshipments,#ignore`) |
 | `us_ita_country_metadata.csv` | `stat_var_processor.py` metadata config for `us_ita_country` (`mapped_columns,4`, `recon_property,variableMeasured`) |
 | `us_ita_geo_region_metadata.csv` | `stat_var_processor.py` metadata config for `us_ita_geo_region` (`mapped_columns,5`, `recon_property,variableMeasured`) |
 | `statvar_remap.csv` | `28` StatVar DCID overrides (4 flows × 7 NAICS codes) mapping generated DCIDs onto canonical existing Data Commons StatVars |
 | `statvar_test_config.json` | Hermetic `stat_var_processor.py` regression test config (`us_ita_country` and `us_ita_geo_region`) discovered by `statvar_imports/statvar_imports_test.py` |
-| `test_data/` | Sample fixtures (`{country,geo_region}_sample_{input.csv,output.csv,output.tmcf,output_stat_vars.mcf}`) verifying PV mapping, places, and remaps |
+| `test_data/` | Sample fixtures (`*_raw.jsonl` raw Tableau captures and `{country,geo_region}_sample_{input.csv,output.csv,output.tmcf,output_stat_vars.mcf}` verifying PV mapping, places, and remaps) |
 | `README.md` | This documentation |
-| `source_files/`, `output/`, `counters/` | Runtime-generated directories (raw downloads, processed CSV/TMCF/MCF files, processor counters; excluded from committed source) |
+| `raw_source_files/`, `source_files/`, `output/`, `counters/` | Runtime-generated directories (raw source HTML/JSONL captures, preprocessed CSVs, processed CSV/TMCF/MCF files, processor counters; excluded from committed source) |
 
 ---
 
@@ -48,16 +50,25 @@
 
 ## 4. Download & Processing Pipeline
 
-### Stage 1: Download Raw Data (`download.py`)
+### Stage 1: Download Raw Sources (`download.py`)
 
 ```bash
-python3 download.py --output_dir=source_files
+python3 download.py --raw_dir=raw_source_files
 ```
 
-- **Why a custom downloader is required (`util/download_util.py` cannot be used):** ITA TradeStats Express serves its tables through embedded Tableau Server workbooks rather than static CSV URLs. `download.py` maintains a persistent `requests.Session` (needed for Tableau VizQL sticky session cookies across `startSession` → `bootstrapSession` → `commands/tabdoc` calls) and submits `application/x-www-form-urlencoded` form payloads. Using `util/download_util.py` fails because `request_url()` is stateless, sends JSON bodies, and enables global `requests_cache`, while `download_util_script.py` only handles single-file `GET` requests.
-- **Reliability & safety behavior:** Discovers embedded Tableau `<iframe>` URLs dynamically from the `trade.gov` pages, discovers future years automatically from the Tableau export, validates HTTP status and soft-404 bodies, retries transient failures with exponential backoff, and publishes all 8 CSVs atomically into `source_files/` (`us_ita_{country,geo_region}_{exports,imports,trade_balance,two_way_trade}.csv`).
+- **Reuse of `util/download_util.py`:** `discover_tableau_vizql_base()` uses `util/download_util.py:download_file_from_url()` to fetch both `trade.gov` landing pages and save them verbatim as `raw_source_files/landing_{country,geo_region}.html`.
+- **Why VizQL POSTs cannot use direct `.csv` GET or `download_util.request_url()`:** Direct `.csv` GET requests against the underlying dashboard sheets (`Table-Trade by Product`, `Table-Trade by Country`) return HTTP `404`/`400`, and top-level view `.csv` exports only return the first alphabetical sheet (a single-year summary or top-5 bar chart). Driving the multi-year NAICS-3 slices therefore requires a stateful `requests.Session` (to preserve sticky Tableau cookies across `startSession` → `bootstrapSession` → `commands/tabdoc`) and `application/x-www-form-urlencoded` payloads (`data=`), whereas `download_util.request_url()` is stateless and sends `json=params`.
+- **Reliability & raw archival:** Validates HTTP status and soft-404 bodies, retries transient failures with exponential backoff, persists every raw Tableau VizQL response (`us_ita_{partner_type}_{flow}_raw.jsonl.gz`) plus any HTTP error bodies atomically into `raw_source_files/`, and fails loudly if the quick-filter domain exceeds `MAX_FILTER_SLICES` (`500`).
 
-### Stage 2: Transform to Clean CSV & TMCF (`stat_var_processor.py`)
+### Stage 2: Preprocess Raw Captures (`preprocess.py`)
+
+```bash
+python3 preprocess.py --raw_dir=raw_source_files --output_dir=source_files
+```
+
+- **Offline transformation:** Decodes the compressed JSONL VizQL captures under `raw_source_files/` with zero network calls, applies incremental `dataSegments` updates, discovers all available years dynamically, and atomically writes the 8 long-format CSVs into `source_files/` (`us_ita_{country,geo_region}_{exports,imports,trade_balance,two_way_trade}.csv`).
+
+### Stage 3: Transform to Clean CSV & TMCF (`stat_var_processor.py`)
 
 Country tables (`413,318` observations across `236` places and `136` StatVars in `2009–2025`):
 
@@ -164,7 +175,7 @@ EOF
 Run the Python unit tests and `stat_var_processor` regression tests from the repository root (`data/`):
 
 ```bash
-# Downloader unit tests
+# Downloader & preprocessor unit tests
 PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -p statvar_imports/us_ita
 
 # Hermetic stat_var_processor regression tests (country + geo_region fixtures)
@@ -184,5 +195,5 @@ python3 tools/statvar_importer/stat_var_test_runner.py \
 
 ## 7. Refresh Procedure
 
-- **Automated refresh:** Executed on Cloud Batch according to `manifest.json` (`0 6 * * 1`), which downloads fresh ITA CSVs via `download.py`, runs both `stat_var_processor.py` commands, generates resolved MCF via `dc-import genmcf`, and runs `validation_config.json` merged with `tools/import_validation/validation_config.json`.
-- **Manual refresh:** From `statvar_imports/us_ita/economic_activity/`, run Stage 1 (`download.py --output_dir=source_files`), run both Stage 2 `stat_var_processor.py` commands, and generate `output/dc_generated` + `output/dc_generated_region` with `dc-import genmcf`. In `counters/*.csv`, expect `0` `1:process_input_warning-svobs-missing-place` warnings on both full data and the `test_data/` fixture, and `1:process_input_ignored-svobs-pvs = 42` on full country data (`2` on the `test_data/` fixture; `0` for `geo_region`) due to intentionally ignored `Transshipments` rows (`us_ita_places_pvmap.csv`); confirm no real places were dropped by checking `1:process_input_ignored-svobs-pvs` and the place counts in `summary_report.csv` / `counters/*.csv` (`236` places for country, `12` for geo-region). Finally, from the repository root (`data/`), merge the default and import validation configs and run `.env/bin/python3 -m tools.import_validation.runner` for both `output/dc_generated` and `output/dc_generated_region` to verify all checks pass.
+- **Automated refresh:** Executed on Cloud Batch according to `manifest.json` (`0 6 * * 1`), which downloads raw ITA HTML/VizQL captures via `download.py`, preprocesses them into CSVs via `preprocess.py`, runs both `stat_var_processor.py` commands, generates resolved MCF via `dc-import genmcf`, runs `validation_config.json` merged with `tools/import_validation/validation_config.json`, and archives `raw_source_files/*.html`, `raw_source_files/*.jsonl.gz`, `source_files/*.csv`, `counters/*.csv`, and `statvar_remap.csv` to GCS.
+- **Manual refresh:** From `statvar_imports/us_ita/economic_activity/`, run Stage 1 (`download.py --raw_dir=raw_source_files`), Stage 2 (`preprocess.py --raw_dir=raw_source_files --output_dir=source_files`), run both Stage 3 `stat_var_processor.py` commands, and generate `output/dc_generated` + `output/dc_generated_region` with `dc-import genmcf`. In `counters/*.csv`, expect `0` `1:process_input_warning-svobs-missing-place` warnings on both full data and the `test_data/` fixture, and `1:process_input_ignored-svobs-pvs = 42` on full country data (`2` on the `test_data/` fixture; `0` for `geo_region`) due to intentionally ignored `Transshipments` rows (`us_ita_places_pvmap.csv`); confirm no real places were dropped by checking `1:process_input_ignored-svobs-pvs` and the place counts in `summary_report.csv` / `counters/*.csv` (`236` places for country, `12` for geo-region). Finally, from the repository root (`data/`), merge the default and import validation configs and run `.env/bin/python3 -m tools.import_validation.runner` for both `output/dc_generated` and `output/dc_generated_region` to verify all checks pass.

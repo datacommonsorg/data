@@ -8,7 +8,8 @@
             "provenance_url": "https://www.trade.gov/report/tradestats-express-national-and-state-trade-data",
             "provenance_description": "Annual U.S. goods exports, imports, trade balance, and two-way trade by partner country, geographic region, and NAICS-3 product category from the U.S. International Trade Administration (ITA) TradeStats Express.",
             "scripts": [
-                "download.py --output_dir=source_files",
+                "download.py --raw_dir=raw_source_files",
+                "preprocess.py --raw_dir=raw_source_files --output_dir=source_files",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/us_ita_country_*.csv --pv_map=us_ita_common_pvmap.csv,us_ita_places_pvmap.csv --config_file=us_ita_country_metadata.csv --statvar_dcid_remap_csv=statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_ita_country --output_counters=counters/us_ita_country_counters.csv",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/us_ita_geo_region_*.csv --pv_map=us_ita_common_pvmap.csv,us_ita_places_pvmap.csv --config_file=us_ita_geo_region_metadata.csv --statvar_dcid_remap_csv=statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/us_ita_geo_region --output_counters=counters/us_ita_geo_region_counters.csv"
             ],
@@ -25,8 +26,11 @@
                 }
             ],
             "source_files": [
+                "raw_source_files/*.html",
+                "raw_source_files/*.jsonl.gz",
                 "source_files/*.csv",
-                "counters/*.csv"
+                "counters/*.csv",
+                "statvar_remap.csv"
             ],
             "validation_config_file": "validation_config.json",
             "cron_schedule": "0 6 * * 1"
