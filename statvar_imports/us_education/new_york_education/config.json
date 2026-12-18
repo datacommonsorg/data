@@ -21,8 +21,6 @@
         "Math_Test_Results_2006-2012_-_Borough_-_Ethnicity.csv",
         "02_borough-math-results-2013-2023-(public).xlsx",
         "04_school-math-results-2013-2023-(public).xlsx",
-        "borough-math-results-public.xlsx",
-        "school-math-results-public.xlsx",
         "2006_-_2012_Math_Test_Results_-_Borough_-_ELL.csv",
         "2006_-_2012_Math_Test_Results_-_Borough_-_Gender.csv",
         "2006_-_2012_Math_Test_Results_-_Borough_-_SWD.csv",
@@ -43,7 +41,6 @@
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_School_-_Gender.csv",
         "2006-2012_English_Language_Arts__ELA__Test_Results_-_School_-_SWD.csv",
         "school-ela-results-2013-2023-(public).xlsx",
-        "borough-ela-results-public.xlsx",
-        "school-ela-results-public.xlsx"
+        "borough-ela-results-public.xlsx"
     ]
 }

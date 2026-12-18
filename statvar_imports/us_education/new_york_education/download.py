@@ -33,6 +33,7 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 import file_util
+import log_util
 
 if _REPO_ROOT not in sys.path:
     sys.path.insert(1, _REPO_ROOT)
@@ -43,10 +44,13 @@ _EXTRACT_KEYWORDS = ('boro', 'borough', 'school')
 
 
 def setup_logging():
-    """Sets up basic logging for the script."""
-    logging.basicConfig(level=logging.INFO,
-                        format='%(asctime)s - %(levelname)s - %(message)s',
-                        datefmt='%Y-%m-%d %H:%M:%S')
+    """Configures structured Cloud Logging on Cloud Batch, basic locally."""
+    if log_util.running_on_cloud():
+        log_util.configure_logging(enable_cloud_logging=True)
+    else:
+        logging.basicConfig(level=logging.INFO,
+                            format='%(asctime)s - %(levelname)s - %(message)s',
+                            datefmt='%Y-%m-%d %H:%M:%S')
 
 
 def clean_directory(directory_path):
@@ -86,8 +90,16 @@ def _create_http_session():
         url = response.url
         if 'X-Amz-Signature=' in url:
             url = url.split('?', 1)[0] + '?<redacted>'
-        logging.info('HTTP %s %s -> status %s', response.request.method, url,
-                     response.status_code)
+        log_util.log_struct(
+            'INFO',
+            f'HTTP {response.request.method} {url} -> status {response.status_code}',
+            {
+                'event': 'http_response',
+                'method': response.request.method,
+                'url': url,
+                'status_code': response.status_code,
+            },
+        )
 
     session.hooks['response'].append(_log_response)
     return session
@@ -179,8 +191,15 @@ def download_and_organize_zip_files(urls,
                 raise RuntimeError(
                     f'ZIP archive from {url} contained no files matching '
                     f'{_EXTRACT_KEYWORDS}.')
-            logging.info('Extracted %d matching file(s) from %s.',
-                         extracted_count, raw_name)
+            log_util.log_struct(
+                'INFO',
+                f'Extracted {extracted_count} matching file(s) from {raw_name}.',
+                {
+                    'event': 'zip_extracted',
+                    'archive': raw_name,
+                    'extracted_count': extracted_count,
+                },
+            )
 
 
 def download_files(urls, output_folder, copy_to_folder=None, session=None):
@@ -222,7 +241,15 @@ def download_files(urls, output_folder, copy_to_folder=None, session=None):
             if copy_to_folder:
                 shutil.copy2(dest_path,
                              os.path.join(copy_to_folder, correct_filename))
-            logging.info('Saved raw file to %s', dest_path)
+            log_util.log_struct(
+                'INFO',
+                f'Saved raw file to {dest_path}',
+                {
+                    'event': 'file_saved',
+                    'filename': correct_filename,
+                    'dest_path': dest_path,
+                },
+            )
 
 
 def main():
@@ -255,7 +282,15 @@ def main():
                        metadata_path,
                        session=session)
 
-    logging.info('Download script finished.')
+    log_util.log_struct(
+        'INFO',
+        'Download script finished.',
+        {
+            'event': 'download_complete',
+            'raw_files_dir': raw_files_path,
+            'metadata_dir': metadata_path,
+        },
+    )
 
 
 if __name__ == '__main__':

@@ -119,6 +119,42 @@ class PreprocessTest(unittest.TestCase):
             self.assertEqual(rows[1][6], '')
             self.assertEqual(rows[2][4], 'Male')
 
+    def test_merge_raises_on_incomplete_pair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            frozen_only = os.path.join(
+                tmp, 'school-ela-results-2013-2023-(public)_Gender.csv')
+            with open(frozen_only, 'w', encoding='utf-8') as f:
+                f.write('DBN,Grade,Year,Category\n01M015,3,2023,Female\n')
+            with self.assertRaisesRegex(RuntimeError,
+                                        'Incomplete frozen/InfoHub pair'):
+                preprocess.merge_frozen_and_infohub(tmp)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            infohub_only = os.path.join(tmp,
+                                        'school-math-results-public_SWD.csv')
+            with open(infohub_only, 'w', encoding='utf-8') as f:
+                f.write('DBN,Grade,Year,Category\n01M015,3,2026,SWD\n')
+            with self.assertRaisesRegex(RuntimeError,
+                                        'Incomplete frozen/InfoHub pair'):
+                preprocess.merge_frozen_and_infohub(tmp)
+
+    def test_verify_expected_xlsx_outputs(self):
+        expected = (preprocess._EXPECTED_MERGED_CSVS +
+                    preprocess._EXPECTED_STANDALONE_INFOHUB_CSVS)
+        self.assertEqual(len(expected), 12)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in expected:
+                with open(os.path.join(tmp, name), 'w', encoding='utf-8') as f:
+                    f.write('DBN,Year\n')
+            preprocess.verify_expected_xlsx_outputs(tmp)
+
+            os.remove(os.path.join(tmp,
+                                   'borough-ela-results-public_Gender.csv'))
+            with self.assertRaisesRegex(
+                    RuntimeError, 'borough-ela-results-public_Gender.csv'):
+                preprocess.verify_expected_xlsx_outputs(tmp)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -42,6 +42,7 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
 sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 import file_util
+import log_util
 
 _ALLOWED_SHEETS = {
     'SWD',
@@ -65,12 +66,23 @@ _FROZEN_INFOHUB_PAIRS = (
 
 _MERGE_CATEGORIES = ('SWD', 'Ethnicity', 'Gender')
 
+_EXPECTED_MERGED_CSVS = tuple(f'{frozen_prefix}_{category}.csv'
+                              for frozen_prefix, _ in _FROZEN_INFOHUB_PAIRS
+                              for category in _MERGE_CATEGORIES)
+
+_EXPECTED_STANDALONE_INFOHUB_CSVS = tuple(
+    f'borough-ela-results-public_{category}.csv'
+    for category in _MERGE_CATEGORIES)
+
 
 def setup_logging():
-    """Sets up basic logging for the script."""
-    logging.basicConfig(level=logging.INFO,
-                        format='%(asctime)s - %(levelname)s - %(message)s',
-                        datefmt='%Y-%m-%d %H:%M:%S')
+    """Configures structured Cloud Logging on Cloud Batch, basic locally."""
+    if log_util.running_on_cloud():
+        log_util.configure_logging(enable_cloud_logging=True)
+    else:
+        logging.basicConfig(level=logging.INFO,
+                            format='%(asctime)s - %(levelname)s - %(message)s',
+                            datefmt='%Y-%m-%d %H:%M:%S')
 
 
 def clean_directory(directory_path):
@@ -171,9 +183,17 @@ def merge_frozen_and_infohub(directory_path):
                                        f'{frozen_prefix}_{category}.csv')
             infohub_path = os.path.join(directory_path,
                                         f'{infohub_prefix}_{category}.csv')
-            if not (os.path.isfile(frozen_path) and
-                    os.path.isfile(infohub_path)):
+            frozen_exists = os.path.isfile(frozen_path)
+            infohub_exists = os.path.isfile(infohub_path)
+            if not frozen_exists and not infohub_exists:
                 continue
+            if frozen_exists != infohub_exists:
+                missing = infohub_path if frozen_exists else frozen_path
+                present = frozen_path if frozen_exists else infohub_path
+                raise RuntimeError(
+                    f'Incomplete frozen/InfoHub pair for {category}: '
+                    f'found {os.path.basename(present)} but missing '
+                    f'{os.path.basename(missing)}.')
 
             with open(frozen_path, 'r', newline='', encoding='utf-8') as f:
                 f_reader = csv.reader(f)
@@ -225,14 +245,33 @@ def merge_frozen_and_infohub(directory_path):
                 writer.writerow(header)
                 writer.writerows(merged_rows)
             os.remove(infohub_path)
-            logging.info(
-                'Merged %s into %s (+%d post-%d, +%d backfill)',
-                os.path.basename(infohub_path),
-                os.path.basename(frozen_path),
-                added_new,
-                max_frozen_year,
-                added_backfill,
+            log_util.log_struct(
+                'INFO',
+                (f'Merged {os.path.basename(infohub_path)} into '
+                 f'{os.path.basename(frozen_path)} (+{added_new} '
+                 f'post-{max_frozen_year}, +{added_backfill} backfill)'),
+                {
+                    'event': 'merged_frozen_infohub',
+                    'infohub_file': os.path.basename(infohub_path),
+                    'frozen_file': os.path.basename(frozen_path),
+                    'added_post_frozen': added_new,
+                    'max_frozen_year': max_frozen_year,
+                    'added_backfill': added_backfill,
+                },
             )
+
+
+def verify_expected_xlsx_outputs(work_dir):
+    """Verifies all 9 merged CSVs and 3 standalone borough ELA CSVs exist."""
+    expected = _EXPECTED_MERGED_CSVS + _EXPECTED_STANDALONE_INFOHUB_CSVS
+    missing = [
+        name for name in expected
+        if not os.path.isfile(os.path.join(work_dir, name))
+    ]
+    if missing:
+        raise RuntimeError(
+            f'Missing expected extracted/merged CSV(s) before organizing '
+            f'files: {missing}')
 
 
 def organize_files(candidate_dirs, math_dir, english_dir, math_files,
@@ -273,8 +312,15 @@ def process_and_save_data(file_paths):
             df = df.drop_duplicates(subset=subset_cols, keep='first')
 
         df.to_csv(file_path, index=False)
-        logging.info('Processed %s (%d rows)', os.path.basename(file_path),
-                     len(df))
+        log_util.log_struct(
+            'INFO',
+            f'Processed {os.path.basename(file_path)} ({len(df)} rows)',
+            {
+                'event': 'csv_processed',
+                'filename': os.path.basename(file_path),
+                'rows': len(df),
+            },
+        )
 
 
 def main():
@@ -294,6 +340,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as work_dir:
         extract_sheets_from_xlsx(source_files_path, work_dir)
+        verify_expected_xlsx_outputs(work_dir)
         organize_files([source_files_path, work_dir], math_files_path,
                        english_files_path, config.get('math_files_to_keep', []),
                        config.get('english_files_to_keep', []))
@@ -310,7 +357,15 @@ def main():
 
     process_and_save_data(math_csvs)
     process_and_save_data(english_csvs)
-    logging.info('Preprocessing finished.')
+    log_util.log_struct(
+        'INFO',
+        'Preprocessing finished.',
+        {
+            'event': 'preprocess_complete',
+            'english_csv_count': len(english_csvs),
+            'math_csv_count': len(math_csvs),
+        },
+    )
 
 
 if __name__ == '__main__':
