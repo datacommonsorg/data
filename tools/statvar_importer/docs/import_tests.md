@@ -21,9 +21,10 @@ output is correct. Review the expected files before you commit them.
 
 Run the commands from the repository root with the repository environment
 active (`source .env/bin/activate`). In the commands, `<import-dir>` is the
-import's folder (such as `statvar_imports/uae_bayanat/uae_population`), and
-`<output>` is the file stem in the test config's `output_path` (such as
-`uae_population_output`).
+import's folder (such as `statvar_imports/uae_bayanat/uae_population`),
+`<import-name>` is the case-sensitive `import_name` from `manifest.json` (such
+as `UAE_Population`, not the folder name), and `<output>` is the file stem in
+the test config's `output_path` (such as `uae_population_output`).
 
 Follow these steps in order. Each step ends with a checkable completion
 criterion:
@@ -36,7 +37,9 @@ criterion:
    - **Existing import:** Reuse an existing `test_data/` input if it covers the
      PV map schema. Otherwise, sample from the latest accepted GCS run
      (`gs://datcom-prod-imports/<import-dir>/<import-name>/latest_version.txt`
-     → `<version>/source_files/`) or from a local download/preprocess run.
+     → `<version>/source_files/`) or from a local download/preprocess run. Note
+     that `source_files/` only holds files declared in `manifest.json` and is
+     usually raw input before preprocessing.
 
    Save each sample in `<import-dir>/test_data/` with an `_input` suffix, such
    as `<name>_input.csv`. If `<import-dir>` already has a unit test (such as
@@ -47,28 +50,36 @@ criterion:
 
    For large inputs, follow
    [A test input that covers every StatVar](data_sampler.md#a-test-input-that-covers-every-statvar)
-   or select rows so the sample covers all of the following without Cartesian
-   explosion:
+   and select rows so the sample covers all of the following without Cartesian
+   explosion (`data_sampler.md` only samples on emitted-observation fields, so
+   add `#ignore`, blank/placeholder, multi-date, and place-type rows manually):
 
    - every schema property mapped in the PV map (at least one emitted StatVar
      per property),
    - every observed place type emitted by the import,
    - each core StatVar template (`populationType`, `measuredProperty`,
-     `statType`, `measurementDenominator`, `unit`, `measurementMethod`, and
-     `scalingFactor`),
+     `statType`, `measurementDenominator`, `measurementQualifier`) and
+     SVObs-level property (`unit`, `measurementMethod`, `scalingFactor`,
+     `observationPeriod`),
    - representative constraint values (all values for low-cardinality
      properties; 2–3 values for high-cardinality properties), and
    - boundary and negative cases when present in source data: at least one
      `#ignore` row, blank or placeholder values (`NA`, `..`), boundary numeric
      values (`0`, decimals, or negatives), and multiple dates.
 
-   For Excel (`.xlsx`) inputs, preserve the original sheet names and header
-   rows, sample rows per sheet, and keep `--input_xls_sheets` if the import
-   sets it.
+   For hierarchical CSVs and multi-section tables, preserve stateful `#Header`
+   rows and any section headers interleaved within the file that set contextual
+   PVs for the rows below them. Keep the original input row order because PV
+   maps may reset certain values at a section row before setting them again. For
+   Excel (`.xlsx`) inputs, preserve the original sheet names and header rows
+   (including merged header cells), sample rows per sheet, and keep
+   `--input_xls_sheets` if the import sets it.
 
-   *Done when* every PV map schema property and observed place type appears in
-   the sample output, existing `*_test.py` fixtures remain untouched, and each
-   sample file meets [Keep test data small](#keep-test-data-small).
+   *Done when* every PV map schema property, observed place type, and applicable
+   boundary/negative case appears in the sample output (or every mapped
+   `variableMeasured` DCID for direct-`variableMeasured` imports), existing
+   `*_test.py` fixtures remain untouched, and each sample file meets
+   [Keep test data small](#keep-test-data-small).
 
 1. **Write the test config.** Create `<import-dir>/statvar_test_config.json`
    with one entry per `stat_var_processor.py` command in the import's
@@ -79,9 +90,9 @@ criterion:
      `test_data/existing_stat_vars.mcf`; see
      [Existing StatVars](#existing-statvars).
    - If the PV map maps `variableMeasured` directly to existing StatVar DCIDs
-     (emitting only `<output>.csv` and `<output>.tmcf`, with no
-     `<output>_stat_vars.mcf`), list only the CSV and TMCF in
-     `statvar_processor_outputs` and omit `existing_statvar_mcf`.
+     with no StatVar-level properties (emitting only `<output>.csv` and
+     `<output>.tmcf`, with no `<output>_stat_vars.mcf`), list only the CSV and
+     TMCF in `statvar_processor_outputs` and omit `existing_statvar_mcf`.
 
    *Done when* every `stat_var_processor.py` command, PV map, and config file
    used by the import is represented in `statvar_test_config.json`, every
@@ -97,10 +108,12 @@ criterion:
    ```
 
    This first run exits with code 1 and status `MISSING_EXPECTED` because the
-   expected files do not exist yet. Confirm `returncode` is `0` and
-   `error_counters` is empty in `/tmp/<output>_test.json` before copying
-   outputs. Read `output_dir` from `/tmp/<output>_test.json` and copy the
-   generated CSV, TMCF, and StatVar MCF (when generated) into `test_data/`:
+   expected files do not exist yet. Confirm under each `<test_name>` key in
+   `/tmp/<output>_test.json` that `returncode` is `0` and `error_counters` is
+   absent (omitted when there are no unexpected errors) before copying outputs.
+   Read `output_dir` from `/tmp/<output>_test.json` and copy the generated CSV,
+   TMCF, and StatVar MCF (omit `<output>_stat_vars.mcf` when none is generated)
+   into `test_data/`:
 
    ```bash
    cp <output_dir>/<output>.csv <output_dir>/<output>.tmcf \
@@ -115,7 +128,7 @@ criterion:
 
    *Done when* every `expected_output_file` in `statvar_test_config.json`
    exists, contains no local paths or `# Auto generated` headers, and has 0
-   error counters.
+   unexpected error counters.
 
 1. **Review the expected output.** Apply the
    [success checks](../README.md#check-the-results) to every copied file, and
@@ -126,14 +139,25 @@ criterion:
    size limit in [Keep test data small](#keep-test-data-small).
 
 1. **Run the tests.** Run `statvar_imports_test.py` twice (to verify
-   determinism across row ordering), and run any existing `*_test.py` files in
-   `<import-dir>`:
+   determinism across row ordering):
 
    ```bash
    python3 statvar_imports/statvar_imports_test.py --test_root=<import-dir>
    python3 statvar_imports/statvar_imports_test.py --test_root=<import-dir>
-   ./run_tests.sh -p <import-dir>
    ```
+
+   If `<import-dir>` also contains `*_test.py` files, run them too (skip this
+   when there are no `*_test.py` files, as `unittest discover` on Python 3.12
+   exits with code 5 when no tests run):
+
+   ```bash
+   PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -p <import-dir>
+   ```
+
+   Pass `PYTHON_REQUIREMENTS_INSTALLED=true` so `run_tests.sh` does not ignore
+   an active `.env` and reinstall requirements. Note that `-p <import-dir>`
+   does not catch missing parent `__init__.py` files needed by CI's
+   `./run_tests.sh -u`.
 
    *Done when* all runs print `OK` and `git status` shows only the test config
    and intended files in `test_data/`.
@@ -263,17 +287,23 @@ and `statvar_dcid_remap_csv`.
 
 An import that runs with `--existing_statvar_mcf` reuses the DCIDs of StatVars
 in that file. Because hermetic tests read only repository files (never `gs://`),
-commit a minimal local `test_data/existing_stat_vars.mcf` containing **only**
+choose the branch that matches your import:
+
+#### Reusing existing StatVars (existing imports or new imports reusing prod StatVars)
+
+Commit a minimal local `test_data/existing_stat_vars.mcf` containing **only**
 the StatVars emitted by the test sample (plus any `measurementDenominator`
 StatVars they reference):
 
-1. **Existing import (or new import reusing existing StatVars):** Set
-   `DATA_ROOT` to the repository root and run `stat_var_processor.py` on the
-   test input with `--existing_statvar_mcf` pointing to
+1. Set `DATA_ROOT` to the repository root and run `stat_var_processor.py` on
+   the test input with `--existing_statvar_mcf` pointing to
    `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` (or a local copy such as
-   `/tmp/stat_vars.mcf` downloaded once with `gcloud storage cp`). Pass
-   `--output_only_new_statvars=false` so the processor writes every StatVar of
-   the test input with its canonical DCID:
+   `/tmp/stat_vars.mcf` downloaded once with `gcloud storage cp`). Keep the
+   import's other flags (such as `--places_resolved_csv`,
+   `--statvar_dcid_remap_csv`, and `--input_xls_sheets`), pass
+   `--intermediate_dir` so intermediate files stay out of the import folder,
+   and pass `--output_only_new_statvars=false` so the processor writes every
+   StatVar of the test input with its canonical DCID:
 
    ```bash
    export DATA_ROOT=$(git rev-parse --show-toplevel)
@@ -289,21 +319,18 @@ StatVars they reference):
    ```
 
    Reading `gs://` requires bucket read access; without access, the command
-   fails with `403 Forbidden`. If the import's `--config_file` sets
+   fails with `403 Forbidden`. Without `--places_resolved_csv`, unresolved-place
+   observations get dropped and `drop_statvars_without_svobs` silently omits
+   their StatVars. Observation-less `measurementDenominator` StatVars also are
+   not emitted here unless copied manually or run with
+   `--drop_statvars_without_svobs=0`. If the import's `--config_file` sets
    `output_only_new_statvars`, it overrides the CLI flag during this manual run;
    temporarily set it to `false` so all sample StatVars are written. (During
    test runs, the test runner enforces `output_only_new_statvars: false`.)
 
-1. **New import with only new StatVars:** If none of the sample's StatVars exist
-   in production yet, either omit `existing_statvar_mcf` from
-   `statvar_processor_args` or copy `<output>_stat_vars.mcf` (stripped of line
-   1) into `test_data/existing_stat_vars.mcf`. Always commit valid MCF nodes
-   (never a comment-only placeholder file): `stat_var_processor.py` treats a
-   comment-only file as a DCID prefix and corrupts generated DCIDs.
-
 1. Copy the generated StatVar MCF into `test_data/` and strip its `# Auto
-   generated using command: ...` first line (and any other local paths) before
-   committing:
+   generated using command: ...` first line (and any other local paths or
+   standalone comment blocks) before committing:
 
    ```bash
    cp /tmp/<output>_existing/<output>_stat_vars.mcf \
@@ -318,6 +345,26 @@ StatVars they reference):
 
 Repeat these steps whenever the test input or PV map changes the sample's
 StatVars.
+
+#### All new StatVars (none exist in production yet)
+
+Omit `existing_statvar_mcf` from `statvar_processor_args`. If the import's
+`config_file` sets a `gs://` `existing_statvar_mcf`, omitting it from
+`statvar_processor_args` will not clear it; override it explicitly instead:
+
+```json
+"statvar_processor_config_override": {
+  "existing_statvar_mcf": ""
+}
+```
+
+> [!WARNING]
+> Never leave standalone comment blocks separated by a blank line inside
+> `existing_stat_vars.mcf` (including an unstripped `# Auto generated` header,
+> since `write_mcf_nodes` adds a blank line after it). `add_mcf_node` stores any
+> standalone comment block under `''` and injects it as the first constraint
+> segment of unmatched generated DCIDs (for example, `Count_Person__foo__Female`).
+> A 0-byte empty file is safe.
 
 ### Outputs
 
@@ -383,7 +430,8 @@ lists the counters in `error_counters`.
 Fix the PV map or config to eliminate the error. Keep `spell_check` enabled:
 fix genuine typos in the PV map, add valid import-specific terms to
 `spell_allow_words` in the import's config, or add shared Data Commons schema
-tokens to `tools/statvar_importer/words_allowlist.txt`. For a place or source
+tokens to `tools/statvar_importer/schema/words_allowlist.txt` (in a separate PR
+from import changes). For a place or source
 string that the import excludes intentionally, map it to `#ignore` in the PV
 map; see [Ignore places and source text](../README.md#ignore-places-and-source-text).
 
@@ -420,10 +468,10 @@ The test runner also enforces hermetic isolation:
 - Removes `DC_API_KEY`, `MAPS_API_KEY`, and `GOOGLE_GENAI_KEY` from the
   processor environment.
 - Rejects `gs://` and `http(s)://` paths unless `--allow_remote_paths` is set.
-- Stages input files (`input_data`, `places_resolved_csv`, `places_csv`, and
-  `existing_statvar_mcf`, whether set on the CLI or inside `config_file`) into a
-  temporary directory so committed files stay untouched and `config_file` cannot
-  override staged test inputs or temp output paths.
+- Stages input files (such as `input_data`, `places_resolved_csv`, `places_csv`,
+  and `existing_statvar_mcf`, whether set on the CLI or inside `config_file`)
+  into a temporary directory so committed files stay untouched and `config_file`
+  cannot override staged test inputs or temp output paths.
 
 To override a setting from `config_file` or the test defaults for one test, set
 it in `statvar_processor_config_override`:
