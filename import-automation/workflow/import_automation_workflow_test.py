@@ -813,6 +813,35 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
         self.assertFalse(override_cfg['skipStagingIngestion'])
         self.assertFalse(override_cfg['skipProdIngestion'])
 
+    def test_resolve_workflow_context_merges_dag_and_conf_import_config(self):
+        dag = import_automation_workflow.build_dag(
+            dag_id='MergeConfigImport',
+            import_name='scripts/test:MergeConfigImport',
+            config_override={
+                'invoke_import_validation': False,
+                'invoke_import_tool': True,
+                'skip_input_upload': True,
+            },
+        )
+        dag_run = MagicMock()
+        dag_run.conf = {
+            'importConfig': {
+                'import_version_override': '2026-12-18',
+                'skip_input_upload': False,
+            }
+        }
+        dag_run.run_id = 'test_merge_run'
+        cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': dag,
+            'dag_run': dag_run,
+        })
+        merged = json.loads(cfg['importConfig'])
+        self.assertFalse(merged['invoke_import_validation'])
+        self.assertTrue(merged['invoke_import_tool'])
+        self.assertFalse(merged['skip_input_upload'])
+        self.assertEqual(merged['import_version_override'], '2026-12-18')
+        self.assertTrue(cfg['skipValidationJob'])
+
     @patch('import_automation_workflow._make_http_post')
     def test_config_override_skip_delete_data(self, mock_post):
         dag = import_automation_workflow.build_dag(
