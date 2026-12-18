@@ -91,9 +91,12 @@ pre-processing script):
   (`header_rows`, `mapped_columns`, `output_columns`).
 - `validation_config.json`: Import-specific validation rules merged with
   `tools/import_validation/validation_config.json`.
-- `test_data/`: Sample input CSV (`OECD_pop_density_cleaned_input.csv`) and
+- `statvar_test_config.json`: Automated StatVar Processor test config for
+  `statvar_imports/statvar_imports_test.py`.
+- `test_data/`: Sample input CSV (`OECD_pop_density_cleaned_input.csv`),
   expected outputs (`OECD_pop_density_cleaned_output.csv`,
-  `OECD_pop_density_cleaned_output.tmcf`).
+  `OECD_pop_density_cleaned_output.tmcf`), and local existing StatVar fixture
+  (`existing_stat_vars.mcf`).
 
 ## Testing
 
@@ -103,24 +106,13 @@ From the repository root:
 # Unit tests for this import
 ./run_tests.sh -p statvar_imports/oecd/regional_demography/pop_density
 
+# Automated StatVar Processor fixture test (hermetic, uses statvar_test_config.json)
+.env/bin/python statvar_imports/statvar_imports_test.py \
+  --test_root=statvar_imports/oecd/regional_demography/pop_density
+
 # Lint check
 ./run_tests.sh -l
 ```
-
-To verify `test_data/` fixtures from this directory:
-
-```bash
-../../../../.env/bin/python ../../../../tools/statvar_importer/stat_var_processor.py \
-  --input_data=test_data/OECD_pop_density_cleaned_input.csv \
-  --pv_map=oecd_pop_density_pvmap.csv,REF_AREA:oecd_places_pvmap.csv \
-  --config_file=oecd_pop_density_statvar_processor_config.csv \
-  --output_path=/tmp/oecd_pop_density_check/OECD_pop_density_cleaned_output \
-  --output_counters=/tmp/oecd_pop_density_check/counters.csv
-```
-
-Compare the generated `.csv` and `.tmcf` against
-`test_data/OECD_pop_density_cleaned_output.csv` and
-`test_data/OECD_pop_density_cleaned_output.tmcf`.
 
 ## Refresh procedure
 
