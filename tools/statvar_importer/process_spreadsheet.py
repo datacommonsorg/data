@@ -46,6 +46,7 @@ sys.path.append(
 import config_flags
 import file_util
 import process_http_server
+import redaction
 import stat_var_processor
 
 _FLAGS = flags.FLAGS
@@ -248,7 +249,7 @@ def process_spreadsheets(
                     if metadata_config:
                         logging.info(
                             f'Using config from metadata {metadata_sheet}:'
-                            f' {metadata_config}')
+                            f' {redaction.redact_dict(metadata_config)}')
                         config_flags.update_config(metadata_config, data_config)
 
                 # Set input, output configs.
@@ -281,7 +282,8 @@ def process_spreadsheets(
                             data_config[sheet_name] = ws.url
 
                 # Process the sheet
-                logging.info(f'Processing sheet: {data_config}')
+                logging.info(f'Processing sheet:'
+                             f' {redaction.redact_dict(data_config)}')
                 process_args = {
                     'data_processor_class': data_processor_class,
                     'input_data': data_config.get('input_data', []),
