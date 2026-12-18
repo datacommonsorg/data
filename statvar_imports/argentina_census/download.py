@@ -488,6 +488,7 @@ def _http_get_with_retries(
                     timeout=timeout,
                 )
             if response.status_code in (200, 404):
+                logging.info('GET %s -> HTTP %s', url, response.status_code)
                 return response
             if response.status_code in (429, 500, 502, 503, 504):
                 try:
@@ -582,6 +583,7 @@ def resolve_infant_mortality_url(
             retry_secs=retry_secs,
         )
         if probe_response.status_code == 404:
+            logging.info('Skipping %s (HTTP 404).', candidate_url)
             continue
         if probe_response.status_code == 200:
             if _is_valid_xlsx_payload(probe_response.content):
@@ -590,6 +592,8 @@ def resolve_infant_mortality_url(
                     candidate_url)
                 return candidate_url
             if _is_html_payload(probe_response.content):
+                logging.info('Skipping %s (HTML soft-404 payload).',
+                             candidate_url)
                 continue
             raise RuntimeError(
                 f'Unexpected non-XLSX payload while probing {candidate_url}')
