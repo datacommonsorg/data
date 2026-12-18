@@ -56,7 +56,7 @@ function run_py_lint_fix {
 
 function run_ruff_lint {
   echo ""
-  echo "#### [1/3] Ruff lint ($(ruff --version) | ruff.toml)"
+  echo "#### [1/4] Ruff lint ($(ruff --version) | ruff.toml)"
   local start=$SECONDS
   local ruff_files
   ruff_files=$(ruff check --show-files . 2>/dev/null | wc -l | tr -d ' ')
@@ -82,7 +82,7 @@ function run_ruff_lint {
 
 function run_yapf_lint {
   echo ""
-  echo "#### [2/3] YAPF format ($(yapf --version) | style: google | .yapfignore)"
+  echo "#### [2/4] YAPF format ($(yapf --version) | style: google | .yapfignore)"
   local start=$SECONDS
   if yapf -r --diff -p --style=google .; then
     echo "YAPF format check passed ($((SECONDS - start))s)."
@@ -95,8 +95,14 @@ function run_yapf_lint {
 
 function run_absl_flags_lint {
   echo ""
-  echo "#### [3/3] absl flags lint (no module-level flag definitions)"
+  echo "#### [3/4] absl flags lint (no module-level flag definitions)"
   PYTHONUNBUFFERED=1 python3 tools/lint/absl_flags_lint.py
+}
+
+function run_provenance_mcf_lint {
+  echo ""
+  echo "#### [4/4] Provenance MCF lint (schema, public URLs, manifest parity)"
+  PYTHONUNBUFFERED=1 python3 tools/lint/provenance_mcf_lint.py
 }
 
 # Tests Python code style
@@ -107,6 +113,7 @@ function run_py_lint_test {
   local ruff_status="PASS"
   local yapf_status="PASS"
   local absl_flags_status="PASS"
+  local provenance_mcf_status="PASS"
 
   echo "### Running lint checks"
 
@@ -122,9 +129,13 @@ function run_py_lint_test {
     absl_flags_status="FAIL"
     failed=1
   fi
+  if ! run_provenance_mcf_lint; then
+    provenance_mcf_status="FAIL"
+    failed=1
+  fi
 
   echo ""
-  echo "### Lint summary ($((SECONDS - total_start))s total): Ruff=${ruff_status}, YAPF=${yapf_status}, absl_flags=${absl_flags_status}"
+  echo "### Lint summary ($((SECONDS - total_start))s total): Ruff=${ruff_status}, YAPF=${yapf_status}, absl_flags=${absl_flags_status}, provenance_mcf=${provenance_mcf_status}"
   if [[ $failed -ne 0 ]]; then
     echo "ERROR: One or more lint checks failed." >&2
     exit 1
