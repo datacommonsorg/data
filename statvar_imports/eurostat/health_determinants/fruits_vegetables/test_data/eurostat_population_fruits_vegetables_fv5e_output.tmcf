@@ -1,0 +1,9 @@
+Node: E:eurostat_population_fruits_vegetables_fv5e->E0
+observationDate: C:eurostat_population_fruits_vegetables_fv5e->observationDate
+observationAbout: C:eurostat_population_fruits_vegetables_fv5e->observationAbout
+variableMeasured: C:eurostat_population_fruits_vegetables_fv5e->variableMeasured
+value: C:eurostat_population_fruits_vegetables_fv5e->value
+measurementMethod: C:eurostat_population_fruits_vegetables_fv5e->measurementMethod
+unit: C:eurostat_population_fruits_vegetables_fv5e->unit
+scalingFactor: C:eurostat_population_fruits_vegetables_fv5e->scalingFactor
+typeOf: dcs:StatVarObservation
