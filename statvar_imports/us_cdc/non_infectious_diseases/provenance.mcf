@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_NORS_NonInfectious
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_NationalOutbreakReportingSystemNors
+url: "https://wwwn.cdc.gov/norsdashboard/"
+sourceDataUrl: "https://data.cdc.gov/api/v3/views/5xkq-dg7x/export.csv"
+descriptionUrl: "https://www.cdc.gov/nors/about/index.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/us_cdc/non_infectious_diseases/CDC_NORS_NonInfectious"
+description: "National Outbreak Reporting System (NORS) annual statistics on foodborne, waterborne, and environmental non-infectious disease outbreaks."
+citation: "Centers for Disease Control and Prevention (CDC), National Outbreak Reporting System (NORS) Dashboard."
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_cdc/non_infectious_diseases"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 1 * * 6"
+sourceReleaseFrequency: "P1Y"

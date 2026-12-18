@@ -1,0 +1,24 @@
+Year,Month,State,Primary Mode,Etiology,Etiology Status,Illnesses,Hospitalizations,Deaths
+2012,1,California,Food,,,3,0,0
+2012,1,California,Food,,,21,1,0
+2012,1,Illinois,Food,,,41,0,0
+2012,1,Georgia,Person-to-person,,,71,0,0
+1971,7,California,Water,,,3500,0,0
+2009,3,Multistate,Animal contact,,,59,0,0
+2022,12,Michigan,Environmental contamination other than food/water,,,121,16,1
+2022,2,Alabama,Indeterminate/unknown,,,2,1,0
+1989,12,Missouri,Water,,,243,32,4
+1994,1,Minnesota,Water,,,9,0,0
+2006,4,Florida,Food,,,2,0,0
+1979,6,Minnesota,Water,,,2,0,0
+2013,2,Virginia,Animal contact,,,2,2,0
+1998,9,District of Columbia,Food,,,88,0,0
+1998,1,Guam,Food,,,47,0,0
+1975,3,Puerto Rico,Water,,,550,0,0
+2002,4,Republic of Palau,Water,,,59,0,0
+2000,12,Republic of the Marshall Islands,Water,,,103,0,6
+2019,7,Multistate,Food,,,7,7,0
+1994,6,Northern Mariana Islands,Water,,,11,4,0
+1985,6,Virgin Islands,Water,,,60,48,0
+1980,12,California,Water,,,20,0,0
+1978,7,California,Water,,,200,0,0
