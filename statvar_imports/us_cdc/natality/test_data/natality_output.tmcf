@@ -1,0 +1,9 @@
+Node: E:natality_output->E0
+observationAbout: C:natality_output->observationAbout
+observationDate: C:natality_output->observationDate
+variableMeasured: C:natality_output->variableMeasured
+value: C:natality_output->value
+observationPeriod: C:natality_output->observationPeriod
+unit: C:natality_output->unit
+measurementMethod: C:natality_output->measurementMethod
+typeOf: dcs:StatVarObservation
