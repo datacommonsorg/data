@@ -149,6 +149,22 @@ import_groups: {
         with self.assertRaises(ValueError):
             process_text("unknown_field: 123\n")
 
+    def test_multiline_and_quoted_description_sanitized(self):
+        input_text = r'''
+import: {
+  import_name: "UNData"
+  provenance_description: "Population data for \"countries\".\nOutliers were removed.\n"
+  provenance_url: "https://data.un.org/\n"
+}
+'''
+        output_mcf = process_text(input_text)
+        self.assertIn(
+            r'description: "Population data for \"countries\". Outliers were removed."',
+            output_mcf)
+        self.assertIn('url: "https://data.un.org/"', output_mcf)
+        for line in output_mcf.splitlines():
+            self.assertIn(":", line)
+
 
 if __name__ == "__main__":
     unittest.main()
