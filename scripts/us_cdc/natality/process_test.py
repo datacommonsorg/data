@@ -204,12 +204,11 @@ class ProcessPipelineTest(unittest.TestCase):
 
     def test_validation_config_and_manifest(self):
         manifest_path = os.path.join(_SCRIPT_PATH, 'manifest.json')
-        if os.path.exists(manifest_path):
-            with open(manifest_path, encoding='utf-8') as f:
-                manifest = json.load(f)
-            spec = manifest['import_specifications'][0]
-            self.assertEqual(spec.get('validation_config_file'),
-                             'validation_config.json')
+        with open(manifest_path, encoding='utf-8') as f:
+            manifest = json.load(f)
+        spec = manifest['import_specifications'][0]
+        self.assertEqual(spec.get('validation_config_file'),
+                         'validation_config.json')
 
         config_path = os.path.join(_SCRIPT_PATH, 'validation_config.json')
         with open(config_path, encoding='utf-8') as f:
