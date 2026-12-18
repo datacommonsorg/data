@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output/southafrica_budget.tmcf",
                     "cleaned_csv": "output/southafrica_budget.csv",
-                    "node_mcf": "output/*_stat_vars.mcf"
+                    "node_mcf": [
+                        "output/*_stat_vars.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
