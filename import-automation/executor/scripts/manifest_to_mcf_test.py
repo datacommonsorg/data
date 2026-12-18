@@ -136,6 +136,19 @@ import: {
             16) & 0xffffffff
         self.assertIn(f"curator: dcid:dc/curator_{expected_hash}", output_mcf)
 
+    def test_import_groups_only_returns_empty(self):
+        input_text = """
+import_groups: {
+  name: "frequent"
+  description: "Frequent imports"
+}
+"""
+        self.assertEqual(process_text(input_text), "")
+
+    def test_invalid_textproto_raises(self):
+        with self.assertRaises(ValueError):
+            process_text("unknown_field: 123\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -772,22 +772,29 @@ def resolve_workflow_context(context: dict[str, Any],
         "storage_prod_bucket_name": gcs_import_bucket,
         "gcs_bucket_volume_mount": gcs_mount_bucket,
     }
-    import_config = get_val("importConfig")
-    if not import_config or import_config == "{}":
-        import_config_dict = dict(default_import_config)
-    elif isinstance(import_config, str):
-        try:
-            parsed_cfg = json.loads(import_config)
-            import_config_dict = {
-                **default_import_config,
-                **(parsed_cfg if isinstance(parsed_cfg, dict) else {}),
-            }
-        except Exception:
-            import_config_dict = dict(default_import_config)
-    elif isinstance(import_config, dict):
-        import_config_dict = {**default_import_config, **import_config}
-    else:
-        import_config_dict = dict(default_import_config)
+
+    def _parse_import_config(raw: Any) -> dict[str, Any]:
+        if hasattr(raw, "value"):
+            raw = raw.value
+        elif hasattr(raw, "default"):
+            raw = raw.default
+        if not raw or raw == "{}":
+            return {}
+        if isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+                return parsed if isinstance(parsed, dict) else {}
+            except Exception:
+                return {}
+        if isinstance(raw, dict):
+            return dict(raw)
+        return {}
+
+    import_config_dict = dict(default_import_config)
+    for src in (dag_params, params, conf):
+        if hasattr(src, "get"):
+            import_config_dict.update(
+                _parse_import_config(src.get("importConfig")))
 
     raw_invoke_val = import_config_dict.get("invoke_import_validation", True)
     skip_validation_job = (raw_invoke_val is False or

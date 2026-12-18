@@ -216,25 +216,25 @@ def process_text(input_text, dataset_to_source=None):
     manifest = dc_manifest_pb2.DataCommonsManifest()
     try:
         text_format.Merge(input_text, manifest)
-        # Use getattr because 'import' is a Python keyword and cannot be accessed via dot notation.
-        imports = getattr(manifest, 'import', [])
-        dataset_sources = getattr(manifest, 'dataset_source', [])
-
-        if imports or dataset_sources:
-            out_mcf = []
-            if dataset_sources:
-                out_mcf.append(convert_dataset_sources_to_mcf(dataset_sources))
-            if imports:
-                for imp in imports:
-                    out_mcf.append(convert_to_mcf(imp, dataset_to_source))
-
-            return "\n\n".join(out_mcf)
-        else:
-            raise ValueError(
-                "No imports or dataset_sources found in the parsed manifest.")
     except Exception as e:
         raise ValueError(
             f"Failed to parse input as DataCommonsManifest: {e}") from e
+
+    # Use getattr because 'import' is a Python keyword and cannot be accessed via dot notation.
+    imports = getattr(manifest, 'import', [])
+    dataset_sources = getattr(manifest, 'dataset_source', [])
+
+    if not imports and not dataset_sources:
+        return ""
+
+    out_mcf = []
+    if dataset_sources:
+        out_mcf.append(convert_dataset_sources_to_mcf(dataset_sources))
+    if imports:
+        for imp in imports:
+            out_mcf.append(convert_to_mcf(imp, dataset_to_source))
+
+    return "\n\n".join(out_mcf)
 
 
 def extract_dataset_source_map(textproto_path):
@@ -280,6 +280,11 @@ def process_directory(path):
 
                 try:
                     out_mcf = process_text(input_text, dataset_to_source)
+                    if not out_mcf:
+                        print(
+                            f"Skipping {textproto_path} (no imports or dataset_sources)"
+                        )
+                        continue
                     with open(mcf_path, 'w') as f:
                         f.write(out_mcf + "\n")
                     print(f"Processed {textproto_path} -> {mcf_path}")
