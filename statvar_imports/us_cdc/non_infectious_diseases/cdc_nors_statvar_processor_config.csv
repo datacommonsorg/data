@@ -1,0 +1,15 @@
+parameter,value
+import_name,CDC_NORS_NonInfectious
+url,https://wwwn.cdc.gov/norsdashboard/
+description,"National Outbreak Reporting System (NORS) monthly non-infectious disease outbreak counts (illnesses, hospitalizations, and deaths) aggregated by transmission mode, single etiology, and etiology status across US states, territories, and Pacific nations"
+release_frequency,annual
+start_date,1971-02
+process,"Download raw NORS outbreak CSV from CDC SODA3 export, fill empty Hospitalizations/Deaths counts with 0 and partition rows for the three aggregation levels (Transmission Mode, Etiology, Etiology Status), then run stat_var_processor.py with multi-value US roll-up and sum aggregation"
+header_rows,1
+mapped_columns,"2,3,4,5,6"
+multi_value_properties,observationAbout
+# Restrict DC API reconciliation to schema properties (keep reconcile_nodes enabled; avoid API lookups on numeric values, dates, #input paths, and pre-mapped geoId/* places).
+recon_property,"variableMeasured,measurementMethod"
+# Existing CDC NORS pathogen taxonomy and schema enum names (including IndeterminateOrOtherOrUnknownTramissionMode) are fixed in Data Commons KG
+spell_check,False
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod"

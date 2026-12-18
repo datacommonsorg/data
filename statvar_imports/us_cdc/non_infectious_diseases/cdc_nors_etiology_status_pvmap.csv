@@ -1,0 +1,6 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+Etiology Status:Confirmed,EtiologyStatus,ConfirmedCase
+Etiology Status:Suspected,EtiologyStatus,SuspectedCase
+illnesses,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,{EtiologyStatus},#Aggregate,sum
+hospitalizations,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,PatientHospitalized__{EtiologyStatus},#Aggregate,sum
+deaths,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,PatientDeceased__{EtiologyStatus},#Aggregate,sum

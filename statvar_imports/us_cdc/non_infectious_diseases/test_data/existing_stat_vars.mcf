@@ -1,0 +1,864 @@
+Node: Count_MedicalConditionIncident_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_Cholera_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: Cholera
+medicalStatus: ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Cholera_PatientDeceased_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Patient Deceased & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: Cholera
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Cholera_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: Cholera
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Cholera_PatientHospitalized_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Patient Hospitalized & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: Cholera
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Cholera_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: Cholera
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Cholera_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: Cholera
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: CryptosporidiumParvumEtiology
+medicalStatus: ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: CryptosporidiumParvumEtiology
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_PatientDeceased_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Patient Deceased & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: CryptosporidiumParvumEtiology
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_PatientDeceased_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Patient Deceased, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: CryptosporidiumParvumEtiology
+medicalStatus: PatientDeceased
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_PatientHospitalized_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Patient Hospitalized & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: CryptosporidiumParvumEtiology
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_PatientHospitalized_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Patient Hospitalized, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: CryptosporidiumParvumEtiology
+medicalStatus: PatientHospitalized
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: EntamoebaHistolyticaEtiology
+medicalStatus: ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_PatientDeceased_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Patient Deceased & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: EntamoebaHistolyticaEtiology
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: EntamoebaHistolyticaEtiology
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_PatientHospitalized_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Patient Hospitalized & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: EntamoebaHistolyticaEtiology
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: EntamoebaHistolyticaEtiology
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: EntamoebaHistolyticaEtiology
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Environmental Contamination Transmission Except Food or Water"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+transmissionMode: EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: Count_MedicalConditionIncident_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Indeterminate or Other or Unknown Tramission Mode"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+transmissionMode: IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: Count_MedicalConditionIncident_MonosodiumGlutamate_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: MonosodiumGlutamate
+medicalStatus: ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_MonosodiumGlutamate_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: MonosodiumGlutamate
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_MonosodiumGlutamate_PatientDeceased_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Patient Deceased & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: MonosodiumGlutamate
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_MonosodiumGlutamate_PatientDeceased_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Patient Deceased, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: MonosodiumGlutamate
+medicalStatus: PatientDeceased
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_MonosodiumGlutamate_PatientHospitalized_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Patient Hospitalized & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: MonosodiumGlutamate
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_MonosodiumGlutamate_PatientHospitalized_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Patient Hospitalized, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: MonosodiumGlutamate
+medicalStatus: PatientHospitalized
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSOtherChemical_Toxin_PatientDeceased_SuspectedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Patient Deceased & Suspected Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSOtherChemicalOrToxin
+medicalStatus: PatientDeceased__SuspectedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSOtherChemical_Toxin_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSOtherChemicalOrToxin
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSOtherChemical_Toxin_PatientHospitalized_SuspectedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Patient Hospitalized & Suspected Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSOtherChemicalOrToxin
+medicalStatus: PatientHospitalized__SuspectedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSOtherChemical_Toxin_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSOtherChemicalOrToxin
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSOtherChemical_Toxin_SuspectedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Suspected Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSOtherChemicalOrToxin
+medicalStatus: SuspectedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSOtherChemical_Toxin_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSOtherChemicalOrToxin
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSUnknown_PatientDeceased_SuspectedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Patient Deceased & Suspected Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSUnknown
+medicalStatus: PatientDeceased__SuspectedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSUnknown_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSUnknown
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSUnknown_PatientHospitalized_SuspectedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Patient Hospitalized & Suspected Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSUnknown
+medicalStatus: PatientHospitalized__SuspectedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSUnknown_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSUnknown
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSUnknown_SuspectedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Suspected Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSUnknown
+medicalStatus: SuspectedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NORSUnknown_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NORSUnknown
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientDeceased_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Deceased & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientDeceased_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Deceased, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientDeceased
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientDeceased_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Deceased, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientDeceased
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientDeceased_SuspectedCase_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Deceased & Suspected Case, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientDeceased__SuspectedCase
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientHospitalized_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Hospitalized & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientHospitalized_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Hospitalized, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientHospitalized
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientHospitalized_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Hospitalized, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientHospitalized
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PatientHospitalized_SuspectedCase_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Hospitalized & Suspected Case, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: PatientHospitalized__SuspectedCase
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_NorovirusGenogroupII_SuspectedCase_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Suspected Case, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: NorovirusGenogroupII
+medicalStatus: SuspectedCase
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_PatientDeceased_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientDeceased
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_PatientDeceased_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Environmental Contamination Transmission Except Food or Water"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientDeceased
+transmissionMode: EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: Count_MedicalConditionIncident_PatientDeceased_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientDeceased
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_PatientDeceased_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Indeterminate or Other or Unknown Tramission Mode"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientDeceased
+transmissionMode: IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: Count_MedicalConditionIncident_PatientDeceased_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientDeceased
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_PatientHospitalized_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientHospitalized
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_PatientHospitalized_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Environmental Contamination Transmission Except Food or Water"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientHospitalized
+transmissionMode: EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: Count_MedicalConditionIncident_PatientHospitalized_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientHospitalized
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_PatientHospitalized_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Indeterminate or Other or Unknown Tramission Mode"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientHospitalized
+transmissionMode: IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: Count_MedicalConditionIncident_PatientHospitalized_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientHospitalized
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_PersonToPersonTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Person To Person Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+transmissionMode: PersonToPersonTransmission
+
+Node: Count_MedicalConditionIncident_ShigaToxinEColi_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: ShigaToxinEColi
+medicalStatus: ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_ShigaToxinEColi_PatientDeceased_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Patient Deceased & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: ShigaToxinEColi
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_ShigaToxinEColi_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: ShigaToxinEColi
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_ShigaToxinEColi_PatientHospitalized_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Patient Hospitalized & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: ShigaToxinEColi
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_ShigaToxinEColi_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: ShigaToxinEColi
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_ShigaToxinEColi_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: ShigaToxinEColi
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Soap_Detergent_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: SoapOrDetergent
+medicalStatus: ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Soap_Detergent_PatientDeceased_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Patient Deceased & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: SoapOrDetergent
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Soap_Detergent_PatientDeceased_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Patient Deceased, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: SoapOrDetergent
+medicalStatus: PatientDeceased
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Soap_Detergent_PatientHospitalized_ConfirmedCase_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Patient Hospitalized & Confirmed Case, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: SoapOrDetergent
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Soap_Detergent_PatientHospitalized_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Patient Hospitalized, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: SoapOrDetergent
+medicalStatus: PatientHospitalized
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_Soap_Detergent_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: SoapOrDetergent
+transmissionMode: WaterborneTransmission
+
+Node: Count_MedicalConditionIncident_StreptococcusGroupB_C_G_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: StreptococcusGroupBOrCOrG
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_StreptococcusGroupB_C_G_ConfirmedCase_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Confirmed Case, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: StreptococcusGroupBOrCOrG
+medicalStatus: ConfirmedCase
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_StreptococcusGroupB_C_G_PatientDeceased_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Patient Deceased, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: StreptococcusGroupBOrCOrG
+medicalStatus: PatientDeceased
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_StreptococcusGroupB_C_G_PatientDeceased_ConfirmedCase_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Patient Deceased & Confirmed Case, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: StreptococcusGroupBOrCOrG
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_StreptococcusGroupB_C_G_PatientHospitalized_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Patient Hospitalized, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: StreptococcusGroupBOrCOrG
+medicalStatus: PatientHospitalized
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_StreptococcusGroupB_C_G_PatientHospitalized_ConfirmedCase_AnimalContactTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Patient Hospitalized & Confirmed Case, Animal Contact Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: StreptococcusGroupBOrCOrG
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: AnimalContactTransmission
+
+Node: Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: VibrioParahaemolyticusEtiology
+medicalStatus: ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: VibrioParahaemolyticusEtiology
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_PatientDeceased_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Patient Deceased & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: VibrioParahaemolyticusEtiology
+medicalStatus: PatientDeceased__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_PatientDeceased_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Patient Deceased, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: VibrioParahaemolyticusEtiology
+medicalStatus: PatientDeceased
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_PatientHospitalized_ConfirmedCase_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Patient Hospitalized & Confirmed Case, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: VibrioParahaemolyticusEtiology
+medicalStatus: PatientHospitalized__ConfirmedCase
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_PatientHospitalized_FoodborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Patient Hospitalized, Foodborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+etiology: VibrioParahaemolyticusEtiology
+medicalStatus: PatientHospitalized
+transmissionMode: FoodborneTransmission
+
+Node: Count_MedicalConditionIncident_WaterborneTransmission
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Waterborne Transmission"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+transmissionMode: WaterborneTransmission
+

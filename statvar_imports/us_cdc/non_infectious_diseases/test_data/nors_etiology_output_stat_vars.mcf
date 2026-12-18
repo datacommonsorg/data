@@ -1,0 +1,401 @@
+
+Node: dcid:Count_MedicalConditionIncident_BlastomycesGilchristiiEtiology_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:BlastomycesGilchristiiEtiology
+transmissionMode: dcid:EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: dcid:Count_MedicalConditionIncident_BlastomycesGilchristiiEtiology_PatientDeceased_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:BlastomycesGilchristiiEtiology
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: dcid:Count_MedicalConditionIncident_BlastomycesGilchristiiEtiology_PatientHospitalized_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:BlastomycesGilchristiiEtiology
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: dcid:Count_MedicalConditionIncident_Cholera_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:Cholera
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_Cholera_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:Cholera
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_Cholera_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Cholera, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:Cholera
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:CryptosporidiumParvumEtiology
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_PatientDeceased_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Patient Deceased, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:CryptosporidiumParvumEtiology
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_CryptosporidiumParvumEtiology_PatientHospitalized_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Cryptosporidium Parvum Etiology, Patient Hospitalized, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:CryptosporidiumParvumEtiology
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:EntamoebaHistolyticaEtiology
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:EntamoebaHistolyticaEtiology
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_EntamoebaHistolyticaEtiology_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Entamoeba Histolytica Etiology, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:EntamoebaHistolyticaEtiology
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_MonosodiumGlutamate_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:MonosodiumGlutamate
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_MonosodiumGlutamate_PatientDeceased_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Patient Deceased, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:MonosodiumGlutamate
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_MonosodiumGlutamate_PatientHospitalized_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Monosodium Glutamate, Patient Hospitalized, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:MonosodiumGlutamate
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NORSOtherChemical_Toxin_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NORSOtherChemicalOrToxin
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NORSOtherChemical_Toxin_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NORSOtherChemicalOrToxin
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NORSOtherChemical_Toxin_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSOther Chemical or Toxin, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NORSOtherChemicalOrToxin
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NORSUnknown_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NORSUnknown
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NORSUnknown_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NORSUnknown
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NORSUnknown_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: NORSUnknown, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NORSUnknown
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NorovirusGenogroupII_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NorovirusGenogroupII
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NorovirusGenogroupII_PatientDeceased_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Deceased, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NorovirusGenogroupII
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NorovirusGenogroupII_PatientDeceased_PersonToPersonTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Deceased, Person To Person Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NorovirusGenogroupII
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:PersonToPersonTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NorovirusGenogroupII_PatientHospitalized_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Hospitalized, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NorovirusGenogroupII
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NorovirusGenogroupII_PatientHospitalized_PersonToPersonTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Patient Hospitalized, Person To Person Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NorovirusGenogroupII
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:PersonToPersonTransmission
+
+Node: dcid:Count_MedicalConditionIncident_NorovirusGenogroupII_PersonToPersonTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Norovirus Genogroup II, Person To Person Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:NorovirusGenogroupII
+transmissionMode: dcid:PersonToPersonTransmission
+
+Node: dcid:Count_MedicalConditionIncident_ShigaToxinEColi_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:ShigaToxinEColi
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_ShigaToxinEColi_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:ShigaToxinEColi
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_ShigaToxinEColi_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Shiga Toxin EColi, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:ShigaToxinEColi
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_Soap_Detergent_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:SoapOrDetergent
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_Soap_Detergent_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:SoapOrDetergent
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_Soap_Detergent_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Soap or Detergent, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:SoapOrDetergent
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_StreptococcusGroupB_C_G_AnimalContactTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Animal Contact Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:StreptococcusGroupBOrCOrG
+transmissionMode: dcid:AnimalContactTransmission
+
+Node: dcid:Count_MedicalConditionIncident_StreptococcusGroupB_C_G_PatientDeceased_AnimalContactTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Patient Deceased, Animal Contact Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:StreptococcusGroupBOrCOrG
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:AnimalContactTransmission
+
+Node: dcid:Count_MedicalConditionIncident_StreptococcusGroupB_C_G_PatientHospitalized_AnimalContactTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Streptococcus Group BOr COr G, Patient Hospitalized, Animal Contact Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:StreptococcusGroupBOrCOrG
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:AnimalContactTransmission
+
+Node: dcid:Count_MedicalConditionIncident_VibrioEtiology_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:VibrioEtiology
+transmissionMode: dcid:IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: dcid:Count_MedicalConditionIncident_VibrioEtiology_PatientDeceased_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:VibrioEtiology
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: dcid:Count_MedicalConditionIncident_VibrioEtiology_PatientHospitalized_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:VibrioEtiology
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: dcid:Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:VibrioParahaemolyticusEtiology
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_PatientDeceased_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Patient Deceased, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:VibrioParahaemolyticusEtiology
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_VibrioParahaemolyticusEtiology_PatientHospitalized_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Vibrio Parahaemolyticus Etiology, Patient Hospitalized, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+etiology: dcid:VibrioParahaemolyticusEtiology
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:FoodborneTransmission
+

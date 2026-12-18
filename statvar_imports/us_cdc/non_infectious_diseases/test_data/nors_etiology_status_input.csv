@@ -1,0 +1,22 @@
+Year,Month,State,Primary Mode,Etiology,Etiology Status,Illnesses,Hospitalizations,Deaths
+2012,1,California,Food,Norovirus Genogroup II,Confirmed,3,0,0
+2012,1,California,Food,Norovirus Genogroup II,Confirmed,21,1,0
+2012,1,Illinois,Food,Norovirus Genogroup II,Confirmed,41,0,0
+2012,1,Georgia,Person-to-person,Norovirus Genogroup II,Suspected,71,0,0
+1971,7,California,Water,Unknown,Suspected,3500,0,0
+2009,3,Multistate,Animal contact,Salmonella enterica,Confirmed,59,0,0
+2022,12,Michigan,Environmental contamination other than food/water,Blastomyces gilchristii,Confirmed,121,16,1
+2022,2,Alabama,Indeterminate/unknown,Vibrio,Confirmed,2,1,0
+1989,12,Missouri,Water,"Escherichia coli, Shiga toxin-producing",Confirmed,243,32,4
+1994,1,Minnesota,Water,Other - Chemical/Toxin,Suspected,9,0,0
+2006,4,Florida,Food,Monosodium glutamate (MSG),Confirmed,2,0,0
+1979,6,Minnesota,Water,Soap/Detergent,Confirmed,2,0,0
+2013,2,Virginia,Animal contact,"Streptococcus Group B, C or G",Confirmed,2,2,0
+1998,9,District of Columbia,Food,Cryptosporidium parvum,Confirmed,88,0,0
+1998,1,Guam,Food,Vibrio parahaemolyticus,Confirmed,47,0,0
+1975,3,Puerto Rico,Water,Unknown,Suspected,550,0,0
+2002,4,Republic of Palau,Water,Entamoeba histolytica,Confirmed,59,0,0
+2000,12,Republic of the Marshall Islands,Water,Vibrio cholerae,Confirmed,103,0,6
+2019,7,Multistate,Food,Listeria,Confirmed,7,7,0
+1994,6,Northern Mariana Islands,Water,Vibrio cholerae,Confirmed,11,4,0
+1985,6,Virgin Islands,Water,Salmonella enterica,Confirmed,60,48,0

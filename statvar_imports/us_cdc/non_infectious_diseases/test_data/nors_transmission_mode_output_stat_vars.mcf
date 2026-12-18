@@ -1,0 +1,157 @@
+
+Node: dcid:Count_MedicalConditionIncident_AnimalContactTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Animal Contact Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+transmissionMode: dcid:AnimalContactTransmission
+
+Node: dcid:Count_MedicalConditionIncident_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Environmental Contamination Transmission Except Food or Water"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+transmissionMode: dcid:EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: dcid:Count_MedicalConditionIncident_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Indeterminate or Other or Unknown Tramission Mode"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+transmissionMode: dcid:IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: dcid:Count_MedicalConditionIncident_PatientDeceased_AnimalContactTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Animal Contact Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:AnimalContactTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientDeceased_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Environmental Contamination Transmission Except Food or Water"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: dcid:Count_MedicalConditionIncident_PatientDeceased_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientDeceased_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Indeterminate or Other or Unknown Tramission Mode"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: dcid:Count_MedicalConditionIncident_PatientDeceased_PersonToPersonTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Person To Person Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:PersonToPersonTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientDeceased_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Deceased, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientDeceased
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientHospitalized_AnimalContactTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Animal Contact Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:AnimalContactTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientHospitalized_EnvironmentalContaminationTransmissionExceptFood_Water
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Environmental Contamination Transmission Except Food or Water"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:EnvironmentalContaminationTransmissionExceptFoodOrWater
+
+Node: dcid:Count_MedicalConditionIncident_PatientHospitalized_FoodborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Foodborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:FoodborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientHospitalized_Indeterminate_Other_UnknownTramissionMode
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Indeterminate or Other or Unknown Tramission Mode"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:IndeterminateOrOtherOrUnknownTramissionMode
+
+Node: dcid:Count_MedicalConditionIncident_PatientHospitalized_PersonToPersonTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Person To Person Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:PersonToPersonTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PatientHospitalized_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Patient Hospitalized, Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:PatientHospitalized
+transmissionMode: dcid:WaterborneTransmission
+
+Node: dcid:Count_MedicalConditionIncident_PersonToPersonTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Person To Person Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+transmissionMode: dcid:PersonToPersonTransmission
+
+Node: dcid:Count_MedicalConditionIncident_WaterborneTransmission
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Waterborne Transmission"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+transmissionMode: dcid:WaterborneTransmission
+
