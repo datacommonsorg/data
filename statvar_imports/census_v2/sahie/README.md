@@ -17,15 +17,15 @@ This project processes and imports the Small Area Health Insurance Estimates (SA
 The import process is divided into two main stages: downloading the raw data and then processing it to generate the final artifacts for ingestion.
 
 * **Input files**:
-  * `download_script.py`: Downloads and performs initial cleaning of the raw data.
+  * `download_script.py`: Discovers published annual SAHIE archives from the Census directory index (with hardened ZIP-signature / CDN cache-buster fallback probing), downloads and unzips them into `raw_files/`, and writes header-cleaned UTF-8 CSVs to `input_files/`.
+  * `run.sh`: Runs `stat_var_processor.py` in parallel across yearly CSVs (`input_files/sahie_*.csv`, bounded by `MAX_PARALLEL=8`) using a single local copy of `stat_vars.mcf`, then merges shard CSVs, normalizes the TMCF table name (`census_sahie`), and conditionally merges any new StatVar/schema MCFs into `output_files/`.
   * `census_sahie_metadata.csv`: Configuration file for the data processing script.
   * `census_sahie_pv_map.csv`: Property-value mapping file used by the processor.
   * `validation_config.json`: Validation rules for consistency and date freshness checks.
 
 * **Transformation pipeline**:
-  1. `download_script.py` downloads and unzips the annual data releases for all available years from 2018 to the current year into `raw_files/`, and writes the header-cleaned CSV files to the `input_files/` directory.
-  2. After the download is complete, the `stat_var_processor.py` tool is run on all cleaned CSV files.
-  3. The processor uses the `census_sahie_metadata.csv` and `census_sahie_pv_map.csv` files to generate the final `census_sahie.csv`, `census_sahie.tmcf`, `census_sahie_stat_vars.mcf`, and `census_sahie_counters.csv` files, placing them in the `output_files/` directory.
+  1. `download_script.py` discovers available annual releases from 2018 onward, downloads and unzips them into `raw_files/`, and writes the header-cleaned CSV files to `input_files/`.
+  2. `run.sh` runs `stat_var_processor.py` in parallel across each yearly CSV in `input_files/`, writing per-year counters to `counters/` and merging the outputs into `output_files/census_sahie.csv`, `output_files/census_sahie.tmcf`, and (when new StatVars are produced) `output_files/census_sahie_stat_vars.mcf`.
 
 * **Data Quality Checks**:
   * Linting is performed on the generated output files using the DataCommons import tool.
@@ -39,8 +39,8 @@ This import is designed to be autorefreshed.
 
 * **Steps**:
   1. A Cloud Scheduler job, defined in `manifest.json`, runs weekly on Thursday at 11:00 UTC (`0 11 * * 4`).
-  2. The job first executes `download_script.py` to automatically download all available annual data releases.
-  3. It then runs the `stat_var_processor.py` tool, which processes all the yearly files and generates the final artifacts.
+  2. The job first executes `download_script.py` to discover, download, and clean all available annual data releases.
+  3. It then runs `run.sh`, which executes `stat_var_processor.py` in parallel across yearly CSVs (`MAX_PARALLEL=8`) and merges the final artifacts into `output_files/`.
   4. The final, validated output files are uploaded to a GCS bucket for ingestion into the Data Commons Knowledge Graph.
 
 ---
@@ -64,17 +64,11 @@ The cleaned source files will be located in `input_files/`.
 
 ### Step 2: Process the Data
 
-This script processes all cleaned input files to generate `census_sahie.csv`, `census_sahie.tmcf`, and `census_sahie_stat_vars.mcf` in `output_files/`.
+This wrapper script processes all cleaned yearly CSVs in parallel (`MAX_PARALLEL=8`) and merges them into `output_files/census_sahie.csv`, `output_files/census_sahie.tmcf`, and (if any new StatVars are generated) `output_files/census_sahie_stat_vars.mcf`, with per-year counters in `counters/`.
 
 **Usage**:
 ```bash
-python3 ../../../tools/statvar_importer/stat_var_processor.py \
-  --input_data='input_files/*.csv' \
-  --pv_map='census_sahie_pv_map.csv' \
-  --config_file='census_sahie_metadata.csv' \
-  --output_path='output_files/census_sahie' \
-  --output_counters='output_files/census_sahie_counters.csv' \
-  --existing_statvar_mcf='gs://unresolved_mcf/scripts/statvar/stat_vars.mcf'
+bash run.sh
 ```
 
 ---

@@ -1,0 +1,36 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "ACSED5YrSurvey",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://nces.ed.gov/programs/edge/Demographic/ACS",
+            "provenance_description": "NCES Education Demographic and Geographic Estimates (EDGE) American Community Survey Education Tabulation (ACS-ED) 5-Year School District Demographic, Economic, and Housing Profiles.",
+            "scripts": [
+                "download.py",
+                "process.py"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "acsed_5yr_output.tmcf",
+                    "cleaned_csv": "output/acsed_5yr_output.csv"
+                }
+            ],
+            "source_files": [
+                "raw_input_files/*/*",
+                "acsed_5yr_output.tmcf",
+                "golden_data/golden_summary_report.csv",
+                "validation_config.json",
+                "manifest.json"
+            ],
+            "cron_schedule": "0 6 1 * *",
+            "validation_config_file": "validation_config.json",
+            "resource_limits": {
+                "cpu": 4,
+                "memory": 64,
+                "disk": 100
+            }
+        }
+    ]
+}

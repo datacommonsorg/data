@@ -28,7 +28,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "tables1-10/t1tot10.tmcf",
-                    "cleaned_csv": "tables1-10/t1tot10_combined.csv"
+                    "cleaned_csv": "tables1-10/t1tot10_combined.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "table11/table11_output.tmcf",

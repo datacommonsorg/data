@@ -1,0 +1,58 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4,property-5,value-5,property-6,value-6,property-7,value-7
+# file dates
+iod2019_file7.csv,observationDate,2019,,,,,,,,,,,,
+iod2025_file7.csv,observationDate,2025,,,,,,,,,,,,
+# place code
+lsoa code,observationAbout,gss/{Data},,,,,,,,,,,,
+# overall imd
+index of multiple deprivation (imd) score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,,,,
+index of multiple deprivation (imd) rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,,,,
+index of multiple deprivation (imd) decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,,,,
+# domains
+income score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,,
+income rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,,
+income decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,,
+employment score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,EmploymentDeprivation,,
+employment rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,EmploymentDeprivation,,
+employment decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,EmploymentDeprivation,,
+"education, skills and training score",value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,EducationSkillsAndTrainingDeprivation,,
+"education, skills and training rank",value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,EducationSkillsAndTrainingDeprivation,,
+"education, skills and training decile",value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,EducationSkillsAndTrainingDeprivation,,
+health deprivation and disability score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,HealthAndDisabilityDeprivation,,
+health deprivation and disability rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,HealthAndDisabilityDeprivation,,
+health deprivation and disability decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,HealthAndDisabilityDeprivation,,
+crime score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,CrimeDeprivation,,
+crime rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,CrimeDeprivation,,
+crime decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,CrimeDeprivation,,
+barriers to housing and services score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,BarriersToHousingAndServices,,
+barriers to housing and services rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,BarriersToHousingAndServices,,
+barriers to housing and services decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,BarriersToHousingAndServices,,
+living environment score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,LivingEnvironmentDeprivation,,
+living environment rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,LivingEnvironmentDeprivation,,
+living environment decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,LivingEnvironmentDeprivation,,
+# supplementary indices
+income deprivation affecting children index (idaci) score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,age,YearsUpto15
+income deprivation affecting children index (idaci) rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,age,YearsUpto15
+income deprivation affecting children index (idaci) decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,age,YearsUpto15
+income deprivation affecting older people (idaopi) score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,age,Years60Onwards
+income deprivation affecting older people (idaopi) rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,age,Years60Onwards
+income deprivation affecting older people (idaopi) decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IncomeDeprivation,age,Years60Onwards
+# sub-domains
+children and young people sub-domain score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,ChildrenAndYoungPeopleEducationDeprivation,,
+children and young people sub-domain rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,ChildrenAndYoungPeopleEducationDeprivation,,
+children and young people sub-domain decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,ChildrenAndYoungPeopleEducationDeprivation,,
+adult skills sub-domain score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,AdultSkillsDeprivation,,
+adult skills sub-domain rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,AdultSkillsDeprivation,,
+adult skills sub-domain decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,AdultSkillsDeprivation,,
+geographical barriers sub-domain score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,GeographicalBarriersToServices,,
+geographical barriers sub-domain rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,GeographicalBarriersToServices,,
+geographical barriers sub-domain decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,GeographicalBarriersToServices,,
+wider barriers sub-domain score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,HousingDeprivation,,
+wider barriers sub-domain rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,HousingDeprivation,,
+wider barriers sub-domain decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,HousingDeprivation,,
+indoors sub-domain score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IndoorLivingEnvironmentDeprivation,,
+indoors sub-domain rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IndoorLivingEnvironmentDeprivation,,
+indoors sub-domain decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,IndoorLivingEnvironmentDeprivation,,
+outdoors sub-domain score,value,{Number},populationType,Person,measuredProperty,deprivation,statType,measuredValue,comparisonRegion,wikidataId/Q21,deprivationDomain,OutdoorLivingEnvironmentDeprivation,,
+outdoors sub-domain rank,value,{Number},populationType,Person,measuredProperty,deprivation,statType,rankingValue,comparisonRegion,wikidataId/Q21,deprivationDomain,OutdoorLivingEnvironmentDeprivation,,
+outdoors sub-domain decile,value,{Number},populationType,Person,measuredProperty,deprivation,statType,decileValue,comparisonRegion,wikidataId/Q21,deprivationDomain,OutdoorLivingEnvironmentDeprivation,,

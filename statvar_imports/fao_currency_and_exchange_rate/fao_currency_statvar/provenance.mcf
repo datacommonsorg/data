@@ -1,0 +1,19 @@
+Node: dcid:dc/base/FAO_Currency_statvar
+typeOf: dcid:Provenance
+source: dcid:dc/s/FoodAndAgricultureOrganizationFaoOfTheUnitedNations
+isPartOf: dcid:dc/d/FoodAndAgricultureOrganizationFaoOfTheUnitedNations_FaoCurrencyAndExchangeRate
+url: "https://www.fao.org/faostat/en/#data/PE"
+sourceDataUrl: "https://bulks-faostat.fao.org/production/Exchange_rate_E_All_Data.zip"
+descriptionUrl: "https://www.fao.org/faostat/en/#data/PE/metadata"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/fao/latest/input_files/"
+description: "Annual and monthly exchange rates of national currencies against the US dollar, including official exchange rates and principal exchange rates."
+citation: "Food and Agriculture Organization of the United Nations (FAO)."
+license: "https://www.fao.org/contact-us/terms/en/"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/fao_currency_and_exchange_rate/fao_currency_statvar"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 4"
+sourceReleaseFrequency: "P1Y"

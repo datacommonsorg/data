@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Brazil_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/BrazilianInstituteOfGeographyAndStatisticsIbge
+isPartOf: dcid:dc/d/BrazilianInstituteOfGeographyAndStatisticsIbge_BrazilCensus
+name: "Brazil_Census"
+url: "https://www.ibge.gov.br/en/statistics/social/population.html"
+sourceDataUrl: "https://sidra.ibge.gov.br/tabela/608","https://sidra.ibge.gov.br/tabela/1378","https://sidra.ibge.gov.br/tabela/1972","https://sidra.ibge.gov.br/tabela/2094","https://sidra.ibge.gov.br/tabela/6579","https://sidra.ibge.gov.br/tabela/9514","https://sidra.ibge.gov.br/tabela/9537","https://sidra.ibge.gov.br/tabela/9542","https://sidra.ibge.gov.br/tabela/9543","https://sidra.ibge.gov.br/tabela/9605","https://sidra.ibge.gov.br/tabela/9923","https://sidra.ibge.gov.br/tabela/9952","https://sidra.ibge.gov.br/tabela/10057","https://sidra.ibge.gov.br/tabela/10058","https://sidra.ibge.gov.br/tabela/10059"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/unresolved_mcf/country/brazil/20261101/source_files"
+description: "Population Census and Statistics for Brazil from the Brazilian Institute of Geography and Statistics (IBGE)."
+citation: "Brazilian Institute of Geography and Statistics (IBGE)"
+license: "https://www.ibge.gov.br/acesso-informacao/dados-abertos.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/brazil_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 10 * * 1"
+sourceReleaseFrequency: "P1W"

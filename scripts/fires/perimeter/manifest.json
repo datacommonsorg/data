@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "fire_geojson.tmcf",
-                    "cleaned_csv": "perimeter_data.csv"
+                    "cleaned_csv": "perimeter_data.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [
