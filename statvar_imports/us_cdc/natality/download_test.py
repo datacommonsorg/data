@@ -52,6 +52,19 @@ class DownloadTest(unittest.TestCase):
                         'downloadPath': tmp_dir,
                     })
 
+    def test_chrome_driver_quits_on_cdp_failure(self):
+        """Verifies create_chrome_driver calls driver.quit() if CDP setup fails."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(download.webdriver, 'Chrome') as mock_chrome:
+                mock_driver = MagicMock()
+                mock_driver.execute_cdp_cmd.side_effect = RuntimeError(
+                    'CDP error')
+                mock_chrome.return_value = mock_driver
+
+                with self.assertRaisesRegex(RuntimeError, 'CDP error'):
+                    download.create_chrome_driver(tmp_dir, headless=True)
+                mock_driver.quit.assert_called_once()
+
     @patch.object(download.time, 'sleep', return_value=None)
     def test_download_natality_dataset_timeout(self, _):
         """Verifies TimeoutError is raised when file download does not complete."""
@@ -184,6 +197,31 @@ class DownloadTest(unittest.TestCase):
                                       timeout=1)
             self.assertEqual(mock_download.call_count, 3)
             self.assertEqual(mock_sleep.call_count, 2)
+
+    @patch.object(download, 'download_historical_baseline', return_value=8)
+    @patch.object(download, 'create_chrome_driver')
+    @patch.object(download,
+                  'get_available_live_years',
+                  return_value=['2023', '2024', '2025'])
+    @patch.object(download, 'download_natality_dataset')
+    @patch.object(download.time, 'sleep', return_value=None)
+    def test_download_all_does_not_retry_permanent_error(
+            self, mock_sleep, mock_download, mock_years, mock_driver,
+            mock_baseline):
+        """Verifies PermanentDownloadError propagates immediately without retries."""
+        mock_download.side_effect = download.PermanentDownloadError(
+            'CDC WONDER error: Your request returned too much data.')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_dir = os.path.join(tmp_dir, 'raw')
+            hist_dir = os.path.join(tmp_dir, 'historical')
+            with self.assertRaisesRegex(download.PermanentDownloadError,
+                                        'too much data'):
+                download.download_all(raw_dir,
+                                      hist_dir,
+                                      max_retries=3,
+                                      timeout=1)
+            self.assertEqual(mock_download.call_count, 1)
+            self.assertEqual(mock_sleep.call_count, 0)
 
     @patch.object(download, 'download_historical_baseline', return_value=8)
     @patch.object(download, 'create_chrome_driver')

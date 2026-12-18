@@ -225,6 +225,27 @@ class PreprocessTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Missing Year column'):
                 preprocess.ingest_wonder_tsv(missing_year, 'state', {})
 
+    def test_ingest_wonder_tsv_sample_fixture(self):
+        """Verifies test_data/sample_state_raw.tsv parses cleanly with footer stripped."""
+        sample_tsv = os.path.join(_SCRIPT_PATH, 'test_data',
+                                  'sample_state_raw.tsv')
+        wide_rows = {}
+        added = preprocess.ingest_wonder_tsv(sample_tsv, 'state', wide_rows)
+
+        # 3 state-year rows x 9 measures = 27 observations (Total & footer stripped).
+        self.assertEqual(added, 27)
+        self.assertEqual(
+            sorted(wide_rows.keys()),
+            [
+                ('geoId/01', '2024', ''),
+                ('geoId/01', '2025', ''),
+                ('geoId/02', '2025', ''),
+            ],
+        )
+        self.assertEqual(wide_rows[('geoId/01', '2024', '')][0], '58118')
+        self.assertEqual(wide_rows[('geoId/01', '2025', '')][4], '3195.40')
+        self.assertEqual(wide_rows[('geoId/02', '2025', '')][0], '9150')
+
     def test_aggregate_state_to_country_handles_floats_and_rejects_invalid(
             self):
         """Verifies float count parsing and ASCII digit validation."""

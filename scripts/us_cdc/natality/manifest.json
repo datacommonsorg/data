@@ -36,8 +36,7 @@
                     "cleaned_csv": "output/county.csv"
                 }
             ],
-            "cron_schedule": "0 9 * * 5",
-            "_comment": "Schedule: Weekly on Friday at 09:00 UTC (excluded from Airflow DAG catalog while migrating to statvar_imports/us_cdc/natality)",
+            "_comment": "Legacy custom-script manifest (excluded from Airflow DAG catalog while migrating to statvar_imports/us_cdc/natality)",
             "validation_config_file": "validation_config.json",
             "config_override": {
                 "exclude_import_workflow": true

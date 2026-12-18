@@ -45,6 +45,7 @@ import glob
 import math
 import os
 import re
+import sys
 from typing import Dict, List, Optional, Sequence, Tuple
 import zlib
 
@@ -53,6 +54,13 @@ from absl import flags
 from absl import logging
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
+_UTIL_DIR = os.path.join(_REPO_ROOT, 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.insert(0, _UTIL_DIR)
+
+import log_util
+
 _DEFAULT_RAW_DIR = os.path.join(_SCRIPT_DIR, 'input_files', 'raw')
 _DEFAULT_HISTORICAL_DIR = os.path.join(_SCRIPT_DIR, 'input_files', 'historical')
 _DEFAULT_STAGED_DIR = os.path.join(_SCRIPT_DIR, 'input_files', 'staged')
@@ -687,24 +695,39 @@ def stage_all(
 
 def main(argv: Sequence[str]) -> None:
     del argv
+    log_util.configure_logging(enable_cloud_logging=True)
+    log_util.install_redacting_filter()
     raw_dir = os.path.abspath(_FLAGS.raw_dir)
     historical_dir = os.path.abspath(_FLAGS.historical_dir)
     staged_dir = os.path.abspath(_FLAGS.staged_dir)
-    logging.info(
-        'Starting CDC Wonder Natality preprocessing: raw_dir=%s, '
-        'historical_dir=%s, staged_dir=%s, num_county_shards=%d',
-        raw_dir,
-        historical_dir,
-        staged_dir,
-        _FLAGS.num_county_shards,
+    log_util.log_struct(
+        'INFO',
+        'Starting CDC Wonder Natality preprocessing',
+        {
+            'import_name': 'CDCWonderNatality',
+            'stage': 'preprocess',
+            'raw_dir': raw_dir,
+            'historical_dir': historical_dir,
+            'staged_dir': staged_dir,
+            'num_county_shards': _FLAGS.num_county_shards,
+        },
     )
-    stage_all(
+    stats = stage_all(
         raw_dir=raw_dir,
         historical_dir=historical_dir,
         staged_dir=staged_dir,
         num_county_shards=_FLAGS.num_county_shards,
     )
-    logging.info('CDC Wonder Natality preprocessing completed successfully.')
+    log_util.log_struct(
+        'INFO',
+        'CDC Wonder Natality preprocessing completed successfully',
+        {
+            'import_name': 'CDCWonderNatality',
+            'stage': 'preprocess',
+            'status': 'ok',
+            **stats,
+        },
+    )
 
 
 if __name__ == '__main__':

@@ -45,6 +45,12 @@ if _UTIL_DIR not in sys.path:
     sys.path.insert(0, _UTIL_DIR)
 
 import file_util
+import log_util
+
+
+class PermanentDownloadError(RuntimeError):
+    """Raised for non-retryable CDC WONDER form or query-limit failures."""
+
 
 _DEFAULT_RAW_DIR = os.path.join(_SCRIPT_DIR, 'input_files', 'raw')
 _DEFAULT_HISTORICAL_DIR = os.path.join(_SCRIPT_DIR, 'input_files', 'historical')
@@ -187,14 +193,14 @@ def get_available_live_years(driver,
 
     year_filter = driver.find_elements(By.NAME, 'V_D149.V20')
     if not year_filter:
-        raise RuntimeError(
+        raise PermanentDownloadError(
             f'Year selection listbox (V_D149.V20) not found on {_CDC_WONDER_NATALITY_URL}.'
         )
 
     year_select = Select(year_filter[0])
     avail_years = _extract_live_years(year_select, min_year=min_year)
     if not avail_years:
-        raise RuntimeError(
+        raise PermanentDownloadError(
             f'No available years >= {min_year} found in CDC WONDER year '
             f'selector (V_D149.V20) at {_CDC_WONDER_NATALITY_URL}.')
     logging.info(
@@ -270,10 +276,14 @@ def create_chrome_driver(download_dir: str, headless: bool = True):
     except Exception:
         service = Service(service_args=['--disable-build-check'])
         driver = webdriver.Chrome(options=chrome_options, service=service)
-    driver.execute_cdp_cmd('Page.setDownloadBehavior', {
-        'behavior': 'allow',
-        'downloadPath': download_dir,
-    })
+    try:
+        driver.execute_cdp_cmd('Page.setDownloadBehavior', {
+            'behavior': 'allow',
+            'downloadPath': download_dir,
+        })
+    except Exception:
+        driver.quit()
+        raise
     return driver
 
 
@@ -314,8 +324,9 @@ def download_natality_dataset(
     if group_by_3 and group_by_3 != '*None*':
         b3_elements = driver.find_elements(By.NAME, 'B_3')
         if not b3_elements:
-            raise RuntimeError(f'Group By level 3 listbox (B_3) not found at '
-                               f'{_CDC_WONDER_NATALITY_URL} ({req_params}).')
+            raise PermanentDownloadError(
+                f'Group By level 3 listbox (B_3) not found at '
+                f'{_CDC_WONDER_NATALITY_URL} ({req_params}).')
         b3_select = Select(b3_elements[0])
         b3_select.select_by_value(group_by_3)
         time.sleep(0.5)
@@ -323,8 +334,9 @@ def download_natality_dataset(
     # Select years in Year listbox.
     year_filter = driver.find_elements(By.NAME, 'V_D149.V20')
     if not year_filter:
-        raise RuntimeError(f'Year selection listbox (V_D149.V20) not found at '
-                           f'{_CDC_WONDER_NATALITY_URL} ({req_params}).')
+        raise PermanentDownloadError(
+            f'Year selection listbox (V_D149.V20) not found at '
+            f'{_CDC_WONDER_NATALITY_URL} ({req_params}).')
     year_select = Select(year_filter[0])
     try:
         year_select.deselect_all()
@@ -343,7 +355,7 @@ def download_natality_dataset(
         if not selected_specific_years:
             year_select.select_by_value('*All*')
     except Exception as exc:
-        raise RuntimeError(
+        raise PermanentDownloadError(
             f'Failed to select years in V_D149.V20 at '
             f'{_CDC_WONDER_NATALITY_URL} ({req_params}): {exc}') from exc
 
@@ -354,7 +366,7 @@ def download_natality_dataset(
             if not chk.is_selected():
                 driver.execute_script('arguments[0].click();', chk)
         except Exception as exc:
-            raise RuntimeError(
+            raise PermanentDownloadError(
                 f'Optional measure {measure_id} could not be checked at '
                 f'{_CDC_WONDER_NATALITY_URL} ({req_params}): {exc}') from exc
 
@@ -392,9 +404,13 @@ def download_natality_dataset(
                 logging.error('POST %s (%s) status=FAILED error=%s',
                               _CDC_WONDER_NATALITY_URL, req_params,
                               wonder_error)
-                raise RuntimeError(
+                err_msg = (
                     f'Failed to download {geo_level} ({req_params}) from '
                     f'{_CDC_WONDER_NATALITY_URL}: {wonder_error}')
+                if ('too much data' in wonder_error.lower() or
+                        'wonder message' in wonder_error.lower()):
+                    raise PermanentDownloadError(err_msg)
+                raise RuntimeError(err_msg)
 
     if not downloaded_file or not os.path.exists(downloaded_file):
         logging.error('POST %s (%s) status=TIMEOUT after %ss',
@@ -554,6 +570,8 @@ def download_all(
                                 )
                     success = True
                     break
+                except PermanentDownloadError:
+                    raise
                 except Exception as exc:
                     logging.warning('Attempt %d/%d failed for %s: %s', attempt,
                                     max_retries, geo_level, exc)
@@ -576,11 +594,20 @@ def download_all(
 
 def main(argv: Sequence[str]) -> None:
     del argv
+    log_util.configure_logging(enable_cloud_logging=True)
+    log_util.install_redacting_filter()
     raw_dir = os.path.abspath(_FLAGS.raw_dir)
     historical_dir = os.path.abspath(_FLAGS.historical_dir)
-    logging.info(
-        'Starting CDC Wonder Natality download: raw_dir=%s, historical_dir=%s',
-        raw_dir, historical_dir)
+    log_util.log_struct(
+        'INFO',
+        'Starting CDC Wonder Natality download',
+        {
+            'import_name': 'CDCWonderNatality',
+            'stage': 'download',
+            'raw_dir': raw_dir,
+            'historical_dir': historical_dir,
+        },
+    )
     download_all(
         raw_dir=raw_dir,
         historical_dir=historical_dir,
@@ -589,7 +616,15 @@ def main(argv: Sequence[str]) -> None:
         timeout=_FLAGS.timeout_seconds,
         max_retries=_FLAGS.max_retries,
     )
-    logging.info('CDC Wonder Natality download completed successfully.')
+    log_util.log_struct(
+        'INFO',
+        'CDC Wonder Natality download completed successfully',
+        {
+            'import_name': 'CDCWonderNatality',
+            'stage': 'download',
+            'status': 'ok',
+        },
+    )
 
 
 if __name__ == '__main__':

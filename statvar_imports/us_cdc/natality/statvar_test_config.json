@@ -21,6 +21,16 @@
         "output_name": "CDCWonderNatality_output_tmcf",
         "output_file": "output/natality_output.tmcf",
         "expected_output_file": "test_data/natality_output.tmcf"
+      },
+      {
+        "output_name": "CDCWonderNatality_output_stat_vars",
+        "output_file": "output/natality_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf",
+        "diff_config": {
+          "ignore_property": [
+            "name"
+          ]
+        }
       }
     ]
   }
