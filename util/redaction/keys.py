@@ -68,6 +68,12 @@ _NON_SECRET_KEYS = frozenset({
     'next_token',
     'continuation_token',
     'max_tokens',
+    'max_output_tokens',
+    'prompt_tokens',
+    'completion_tokens',
+    'total_tokens',
+    'token_count',
+    'tokenizer',
     'cookie_worked',
     'import_config_secret',
 })

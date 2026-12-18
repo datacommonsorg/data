@@ -32,12 +32,23 @@ def _make_fake_google_key() -> str:
     return 'AIza' + 'SyFakeTestKey' + '0' * 22
 
 
+def _make_fake_google_access() -> str:
+    return 'ya29' + '.a0AfB_byC1234567890-'
+
+
 def _make_fake_github_token(prefix: str = 'ghp') -> str:
     return prefix + '_' + 'a1b2c3d4e5' * 3
 
 
 def _make_fake_github_pat() -> str:
     return 'github_pat' + '_' + 'test1234567890_abcdefghij'
+
+
+def _make_fake_pem(label: str = '') -> str:
+    prefix = f'{label} ' if label else ''
+    hdr = '-----BEGIN ' + prefix + 'PRIVATE ' + 'KEY-----'
+    ftr = '-----END ' + prefix + 'PRIVATE ' + 'KEY-----'
+    return f'{hdr}\nMIIEfakeBody123456\n{ftr}'
 
 
 class RedactUrlTest(unittest.TestCase):
@@ -279,6 +290,48 @@ class RedactTextTest(unittest.TestCase):
             'lower="bearer [REDACTED]" '
             'prose="Bearer of good news"',
         )
+
+    def test_scrubs_google_access_and_pem_private_blocks(self):
+        fake_access = _make_fake_google_access()
+        short_access = 'ya29' + '.short'
+        pkcs8_pem = _make_fake_pem()
+        rsa_pem = _make_fake_pem('RSA')
+        cert_pem = '-----BEGIN CERTIFICATE-----\nMIIEcert\n-----END CERTIFICATE-----'
+
+        self.assertEqual(
+            text.redact_text(
+                f'Sent {fake_access}. Short {short_access} stays.'),
+            f'Sent [REDACTED]. Short {short_access} stays.',
+        )
+        self.assertEqual(
+            text.redact_text(f'pkcs8:\n{pkcs8_pem}\nrsa:\n{rsa_pem}'),
+            'pkcs8:\n[REDACTED]\nrsa:\n[REDACTED]',
+        )
+        self.assertEqual(text.redact_text(cert_pem), cert_pem)
+
+    def test_scrubs_pem_and_access_patterns_in_linear_time(self):
+        pem_hdr = '-----BEGIN ' + 'PRIVATE ' + 'KEY-----'
+        pem_ftr = '-----END ' + 'PRIVATE ' + 'KEY-----'
+        many_begins = pem_hdr * 2000
+        begins_plus_end = pem_hdr * 1000 + pem_ftr
+        long_access = 'ya29' + '.' + 'a' * 50_000
+
+        t0 = time.perf_counter()
+        self.assertEqual(text.redact_text(many_begins), many_begins)
+        elapsed_many = time.perf_counter() - t0
+
+        t1 = time.perf_counter()
+        self.assertTrue(
+            text.redact_text(begins_plus_end).endswith('[REDACTED]'))
+        elapsed_end = time.perf_counter() - t1
+
+        t2 = time.perf_counter()
+        self.assertEqual(text.redact_text(long_access), '[REDACTED]')
+        elapsed_access = time.perf_counter() - t2
+
+        self.assertLess(elapsed_many, 0.5)
+        self.assertLess(elapsed_end, 0.5)
+        self.assertLess(elapsed_access, 0.5)
 
     def test_scrubs_inline_urls_without_corrupting_normal_prose(self):
         sample = ('Failed fetching https://alice:secret@api.example.com:8080/v1'

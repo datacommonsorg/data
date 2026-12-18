@@ -30,8 +30,11 @@ def _collect_secrets_from_obj(
     *,
     under_sensitive_key: bool = False,
     seen: Optional[set[int]] = None,
+    depth: int = 0,
 ) -> None:
     """Recursively collects string values under sensitive keys into collected."""
+    if depth > _MAX_REDACTION_DEPTH:
+        return
     if isinstance(obj, str):
         if under_sensitive_key and obj:
             collected.append(obj)
@@ -45,6 +48,7 @@ def _collect_secrets_from_obj(
         return
     seen.add(obj_id)
     try:
+        next_depth = depth + 1
         if isinstance(obj, Mapping):
             for key, value in obj.items():
                 sensitive = under_sensitive_key or keys.is_sensitive_key(
@@ -54,6 +58,7 @@ def _collect_secrets_from_obj(
                     collected,
                     under_sensitive_key=sensitive,
                     seen=seen,
+                    depth=next_depth,
                 )
         else:
             for item in obj:
@@ -62,6 +67,7 @@ def _collect_secrets_from_obj(
                     collected,
                     under_sensitive_key=under_sensitive_key,
                     seen=seen,
+                    depth=next_depth,
                 )
     finally:
         seen.remove(obj_id)
@@ -104,6 +110,8 @@ def redact_value(
         return obj
 
     if isinstance(obj, BaseException):
+        if force_redact_strings:
+            return keys.REDACTED
         if redact_exceptions:
             return text.redact_text(str(obj))
         return obj
@@ -151,6 +159,8 @@ def redact_value(
         finally:
             seen.remove(obj_id)
 
+    if force_redact_strings:
+        return keys.REDACTED
     return obj
 
 

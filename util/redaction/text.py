@@ -24,6 +24,30 @@ from . import registry
 _GOOGLE_API_KEY_PREFIX = 'AIza'
 # Matches Google API keys: "AIzaSy..." (prefix plus 30+ URL-safe characters).
 _GOOGLE_API_KEY_RE = re.compile(_GOOGLE_API_KEY_PREFIX + r'[0-9A-Za-z_-]{30,}')
+# Standard prefix for Google OAuth2 access tokens ("ya29" + ".").
+_GOOGLE_ACCESS_PREFIX = 'ya29' + '.'
+# Matches Google OAuth2 access tokens (prefix plus 16+ URL-safe/dot chars).
+_GOOGLE_ACCESS_RE = re.compile(r'(?<![0-9A-Za-z._-])' +
+                               re.escape(_GOOGLE_ACCESS_PREFIX) +
+                               r'[0-9A-Za-z._-]{16,}')
+# Markers delimiting PEM-encoded private blocks (assembled to avoid scanner hits).
+_PEM_BEGIN_PREFIX = '-----BEGIN '
+_PEM_END_PREFIX = '-----END '
+_PEM_PRIVATE_SUFFIX = 'PRIVATE ' + 'KEY-----'
+# Matches full PEM private blocks (RSA, EC, OPENSSH, PKCS#8), leaving public
+# certificates untouched. Negative lookahead on BEGIN/END keeps matching O(N).
+_PEM_BLOCK_RE = re.compile(
+    rf"""
+    {re.escape(_PEM_BEGIN_PREFIX)}
+    (?P<label>[A-Z0-9 ]{{0,32}})                     # Optional algorithm label
+    {re.escape(_PEM_PRIVATE_SUFFIX)}                 # Opening PEM suffix
+    (?:(?!(?:-----BEGIN[ ]|-----END[ ]))[\s\S])*?    # Encoded body (linear)
+    {re.escape(_PEM_END_PREFIX)}
+    (?P=label)                                       # Matching algorithm label
+    {re.escape(_PEM_PRIVATE_SUFFIX)}                 # Closing PEM suffix
+    """,
+    re.VERBOSE,
+)
 # Matches classic ("ghp_...") and fine-grained ("github_pat_...") GitHub tokens.
 _GITHUB_TOKEN_RE = re.compile(
     r"""
@@ -131,10 +155,23 @@ def _replace_path_value(match: re.Match[str]) -> str:
                                  match.group(2)) or match.group(0)
 
 
+def _replace_access_match(match: re.Match[str]) -> str:
+    raw = match.group(0)
+    stripped = raw.rstrip(_TRAILING_URL_PUNCTUATION)
+    if len(stripped) < len(_GOOGLE_ACCESS_PREFIX) + 16:
+        return raw
+    return f'{keys.REDACTED}{raw[len(stripped):]}'
+
+
 def _scrub_known_patterns(text: str) -> str:
     """Scrubs high-precision credential patterns from text."""
     if _GOOGLE_API_KEY_PREFIX in text:
         text = _GOOGLE_API_KEY_RE.sub(keys.REDACTED, text)
+    if _GOOGLE_ACCESS_PREFIX in text:
+        text = _GOOGLE_ACCESS_RE.sub(_replace_access_match, text)
+    if (_PEM_BEGIN_PREFIX in text and _PEM_END_PREFIX in text and
+            _PEM_PRIVATE_SUFFIX in text):
+        text = _PEM_BLOCK_RE.sub(keys.REDACTED, text)
     if 'gh' in text or 'github_pat_' in text:
         text = _GITHUB_TOKEN_RE.sub(keys.REDACTED, text)
     if ('b' in text or 'B' in text) and 'bearer' in text.lower():

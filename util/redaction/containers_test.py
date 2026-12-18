@@ -219,6 +219,44 @@ class RedactDictTest(unittest.TestCase):
             'd=not-a-secret-value e=short',
         )
 
+    def test_register_secrets_from_mapping_stops_at_max_depth(self):
+        deep = json.loads('{"a":' * 100 +
+                          '{"dc_api_key": "deep-leaf-val-9999"}' + '}' * 100)
+        deep['top_api_key'] = 'top-level-val-8888'
+
+        containers.register_secrets_from_mapping(deep)
+
+        self.assertEqual(
+            text.redact_text('top=top-level-val-8888 leaf=deep-leaf-val-9999'),
+            'top=[REDACTED] leaf=deep-leaf-val-9999',
+        )
+
+    def test_masks_custom_objects_and_exceptions_under_sensitive_keys(self):
+
+        class _CustomValue:
+
+            def __init__(self, raw: str):
+                self.raw = raw
+
+            def __str__(self) -> str:
+                return self.raw
+
+        public_obj = _CustomValue('public-custom-val')
+        public_exc = ValueError('public-err')
+        payload = {
+            'api_key': _CustomValue('sensitive-custom-val'),
+            'client_secret': ValueError('sensitive-err-val'),
+            'public_obj': public_obj,
+            'public_exc': public_exc,
+        }
+
+        redacted = containers.redact_dict(payload)
+
+        self.assertEqual(redacted['api_key'], keys.REDACTED)
+        self.assertEqual(redacted['client_secret'], keys.REDACTED)
+        self.assertIs(redacted['public_obj'], public_obj)
+        self.assertIs(redacted['public_exc'], public_exc)
+
 
 class RedactHeadersTest(unittest.TestCase):
 
