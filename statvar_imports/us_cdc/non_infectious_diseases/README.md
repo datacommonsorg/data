@@ -92,7 +92,7 @@ Run import commands from this directory
 | `cdc_nors_places_pvmap.csv` | Column-scoped (`State`) place DCID mappings, `country/USA` roll-up, Pacific nations, and `#ignore` rules. |
 | `cdc_nors_etiology_pvmap.csv` | Column-scoped (`Etiology`) normalized lowercase etiology mappings. |
 | `cdc_nors_etiology_status_pvmap.csv` | Level 3 `Etiology Status` and combined `medicalStatus` (`__`) overrides. |
-| `cdc_nors_statvar_processor_config.csv` | Non-default processor config (`header_rows`, `mapped_columns`, `multi_value_properties`, `recon_property`, `spell_check`, `output_columns`). |
+| `cdc_nors_statvar_processor_config.csv` | Non-default processor config (`header_rows`, `mapped_columns`, `word_delimiter=""`, `required_statvar_properties`, `multi_value_properties`, `recon_property`, `spell_check`, `output_columns`). |
 | `statvar_remap.csv` | 75 DCID remaps for production StatVars not present in `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`. |
 | `provenance.mcf` | Provenance metadata node (`dcid:dc/base/CDC_NORS_NonInfectious`). |
 | `validation_config.json` | Scoped `SQL_VALIDATOR` freshness, coverage, and non-negative value bounds rules (replaces the legacy 2,637-row full-dump golden CSV). |

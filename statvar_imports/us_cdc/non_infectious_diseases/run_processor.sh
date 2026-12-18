@@ -48,6 +48,12 @@ PASS_PVMAPS=(
   "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv,cdc_nors_etiology_status_pvmap.csv"
 )
 
+PASS_REQUIRED_PROPS=(
+  "measuredProperty,populationType,transmissionMode"
+  "measuredProperty,populationType,transmissionMode,etiology"
+  "measuredProperty,populationType,transmissionMode,etiology,medicalStatus"
+)
+
 for pass_name in "${PASS_NAMES[@]}"; do
   if [[ ! -s "${STAGED_DIR}/${pass_name}.csv" ]]; then
     echo "ERROR: Missing or empty staged input: ${STAGED_DIR}/${pass_name}.csv" >&2
@@ -181,6 +187,9 @@ echo "Running stat_var_processor.py across Year-balanced shards (max_parallel=${
 for idx in "${!PASS_NAMES[@]}"; do
   pass_name="${PASS_NAMES[$idx]}"
   pv_map="${PASS_PVMAPS[$idx]}"
+  pass_config="${TMP_DIR}/${pass_name}_config.csv"
+  cp cdc_nors_statvar_processor_config.csv "${pass_config}"
+  printf '\nrequired_statvar_properties,"%s"\n' "${PASS_REQUIRED_PROPS[$idx]}" >> "${pass_config}"
   shopt -s nullglob
   shard_files=("${STAGE_SHARDS_DIR}/${pass_name}_shard_"*.csv)
   shopt -u nullglob
@@ -198,7 +207,7 @@ for idx in "${!PASS_NAMES[@]}"; do
       "${PYTHON_BIN}" "${SV_PROCESSOR}"
       --input_data="${shard_path}"
       --pv_map="${pv_map}"
-      --config_file=cdc_nors_statvar_processor_config.csv
+      --config_file="${pass_config}"
       --statvar_dcid_remap_csv=statvar_remap.csv
       --intermediate_dir="${inter_dir}"
       --output_path="${STAGE_PASS_DIR}/${stem}"
@@ -261,6 +270,27 @@ for stem in "${ALL_STEMS[@]}"; do
   fi
   tail -n +2 "${shard_csv}" >> "${STAGE_OUTPUT_DIR}/${OUTPUT_STEM}.csv"
 done
+
+# Fail fast if any cross-pass or cross-shard duplicate observation keys exist.
+"${PYTHON_BIN}" -c '
+import csv, sys
+csv_path = sys.argv[1]
+seen = set()
+dups = []
+with open(csv_path, "r", encoding="utf-8", newline="") as fin:
+    reader = csv.DictReader(fin)
+    for row_num, row in enumerate(reader, start=2):
+        key = (row["observationAbout"], row["observationDate"], row["variableMeasured"])
+        if key in seen:
+            if len(dups) < 10:
+                dups.append((row_num, key))
+        else:
+            seen.add(key)
+if dups:
+    print(f"ERROR: Found duplicate (observationAbout, observationDate, variableMeasured) rows in {csv_path}: {dups}", file=sys.stderr)
+    sys.exit(1)
+print(f"Verified 0 duplicate observation keys across {len(seen)} rows in {csv_path}.")
+' "${STAGE_OUTPUT_DIR}/${OUTPUT_STEM}.csv"
 
 # Deduplicate any generated StatVar or schema MCF files across shards.
 merge_shard_mcfs() {

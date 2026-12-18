@@ -27,6 +27,10 @@
   },
   {
     "test_name": "Test_CDC_NORS_Etiology",
+    "expected_error_counters": [
+      "dropped-svobs-with-invalid-statvar",
+      "error-statvar-missing-property"
+    ],
     "statvar_processor_args": {
       "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv",
       "config_file": "cdc_nors_statvar_processor_config.csv",
@@ -34,6 +38,14 @@
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/nors_etiology_input.csv",
       "output_path": "output/nors_etiology_output"
+    },
+    "statvar_processor_config_override": {
+      "required_statvar_properties": [
+        "measuredProperty",
+        "populationType",
+        "transmissionMode",
+        "etiology"
+      ]
     },
     "statvar_processor_outputs": [
       {
@@ -53,6 +65,10 @@
   },
   {
     "test_name": "Test_CDC_NORS_EtiologyStatus",
+    "expected_error_counters": [
+      "dropped-svobs-with-invalid-statvar",
+      "error-statvar-missing-property"
+    ],
     "statvar_processor_args": {
       "pv_map": "cdc_nors_base_pvmap.csv,State:cdc_nors_places_pvmap.csv,Etiology:cdc_nors_etiology_pvmap.csv,cdc_nors_etiology_status_pvmap.csv",
       "config_file": "cdc_nors_statvar_processor_config.csv",
@@ -60,6 +76,15 @@
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/nors_etiology_status_input.csv",
       "output_path": "output/nors_etiology_status_output"
+    },
+    "statvar_processor_config_override": {
+      "required_statvar_properties": [
+        "measuredProperty",
+        "populationType",
+        "transmissionMode",
+        "etiology",
+        "medicalStatus"
+      ]
     },
     "statvar_processor_outputs": [
       {

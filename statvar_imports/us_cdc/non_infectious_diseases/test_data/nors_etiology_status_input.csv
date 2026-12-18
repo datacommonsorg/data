@@ -20,3 +20,6 @@ Year,Month,State,Primary Mode,Etiology,Etiology Status,Illnesses,Hospitalization
 2019,7,Multistate,Food,Listeria,Confirmed,7,7,0
 1994,6,Northern Mariana Islands,Water,Vibrio cholerae,Confirmed,11,4,0
 1985,6,Virgin Islands,Water,Salmonella enterica,Confirmed,60,48,0
+2027,1,California,Food,Zika virus,Confirmed,5,1,0
+2027,1,California,Food,Vibrio fluvialis,Confirmed,4,1,0
+2027,1,California,Food,Norovirus,Probable,7,2,1

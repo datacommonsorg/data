@@ -36,6 +36,7 @@ stat_var_processor.py via the PV maps and config.
 """
 
 import csv
+import math
 import os
 import sys
 from typing import Sequence
@@ -71,6 +72,8 @@ _REQUIRED_COLUMNS: tuple[str, ...] = (
     'Deaths',
 )
 _COUNT_COLUMNS: tuple[str, ...] = ('Illnesses', 'Hospitalizations', 'Deaths')
+_ZERO_FILL_COUNT_COLUMNS: frozenset[str] = frozenset(
+    {'Hospitalizations', 'Deaths'})
 
 STAGED_COLUMNS: tuple[str, ...] = (
     'Year',
@@ -99,21 +102,27 @@ def _define_flags() -> None:
     )
 
 
-def _normalize_count(raw_value: str) -> str:
-    """Normalizes a numeric count cell, filling blank/non-numeric values with '0'.
+def _normalize_count(raw_value: str, *, fill_blank_with_zero: bool) -> str:
+    """Normalizes a numeric count cell without coercing non-numeric placeholders.
 
-    Step not supported by stat_var_processor.py: blank value cells are skipped
-    by the processor instead of being defaulted to 0, which matches the legacy
-    production pipeline's fillna(0) behavior and prevents deleting 15,273
-    baseline observations.
+    Step not supported by stat_var_processor.py: blank Hospitalizations/Deaths
+    cells are skipped by the processor instead of being defaulted to 0; filling
+    blank cells in those two columns matches the legacy production pipeline's
+    fillna(0) behavior and prevents deleting 15,273 baseline observations.
+    Blank Illnesses cells, non-numeric placeholders (e.g. '-', 'Suppressed'),
+    and non-finite values ('NaN', 'inf') are left uncoerced so
+    stat_var_processor.py handles or flags them explicitly.
     """
-    cleaned = raw_value.strip().replace(',', '')
+    stripped = raw_value.strip()
+    cleaned = stripped.replace(',', '')
     if not cleaned:
-        return '0'
+        return '0' if fill_blank_with_zero else ''
     try:
         numeric = float(cleaned)
     except ValueError:
-        return '0'
+        return stripped
+    if not math.isfinite(numeric):
+        return stripped
     if numeric.is_integer():
         return str(int(numeric))
     return cleaned
@@ -198,7 +207,11 @@ def preprocess_nors_csv(
                                     '').strip(),
             }
             for count_col in _COUNT_COLUMNS:
-                row[count_col] = _normalize_count(raw_row.get(count_col) or '')
+                row[count_col] = _normalize_count(
+                    raw_row.get(count_col) or '',
+                    fill_blank_with_zero=(count_col
+                                          in _ZERO_FILL_COUNT_COLUMNS),
+                )
 
             # Level 1 (Transmission Mode): includes all rows, including rows
             # with blank etiology or semicolon-separated multiple etiologies.

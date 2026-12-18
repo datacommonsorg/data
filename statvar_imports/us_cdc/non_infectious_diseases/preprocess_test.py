@@ -109,6 +109,46 @@ class PreprocessTest(unittest.TestCase):
             self.assertEqual([r['Etiology'] for r in es_rows], ['Copper'])
             self.assertEqual(es_rows[0]['Etiology Status'], 'Confirmed')
 
+    def test_preprocess_preserves_blank_illnesses_and_non_numeric_placeholders(
+            self):
+        sample_rows = [
+            # Blank Illnesses must stay blank; blank Hospitalizations/Deaths fill to 0
+            [
+                '2024', '1', 'California', 'Food', 'Norovirus', '', 'Confirmed',
+                'Restaurant', '', '', '', '', '', '', '', '', '', '', ''
+            ],
+            # Non-numeric and non-finite placeholders must not be coerced to 0
+            [
+                '2024', '2', 'Texas', 'Water', 'Copper', '', 'Confirmed',
+                'School', '-', 'Suppressed', '', 'NaN', '', '', '', '', '', '',
+                ''
+            ],
+            [
+                '2024', '3', 'Florida', 'Food', 'Copper', '', 'Confirmed',
+                'Home', 'inf', '-inf', '', '1,250.0', '', '', '', '', '', '', ''
+            ],
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raw_csv = os.path.join(tmpdir, 'export.csv')
+            staged_dir = os.path.join(tmpdir, 'staged')
+            _write_csv(raw_csv, sample_rows)
+
+            preprocess.preprocess_nors_csv(raw_csv, staged_dir)
+            tm_rows = _read_csv(
+                os.path.join(staged_dir, 'nors_transmission_mode.csv'))
+
+            self.assertEqual(tm_rows[0]['Illnesses'], '')
+            self.assertEqual(tm_rows[0]['Hospitalizations'], '0')
+            self.assertEqual(tm_rows[0]['Deaths'], '0')
+
+            self.assertEqual(tm_rows[1]['Illnesses'], '-')
+            self.assertEqual(tm_rows[1]['Hospitalizations'], 'Suppressed')
+            self.assertEqual(tm_rows[1]['Deaths'], 'NaN')
+
+            self.assertEqual(tm_rows[2]['Illnesses'], 'inf')
+            self.assertEqual(tm_rows[2]['Hospitalizations'], '-inf')
+            self.assertEqual(tm_rows[2]['Deaths'], '1250')
+
     def test_preprocess_missing_file_raises(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(FileNotFoundError):
