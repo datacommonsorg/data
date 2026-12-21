@@ -21,7 +21,6 @@ import sys
 
 from absl import app
 from absl import flags
-import geojson
 import geopandas as gpd
 import pandas as pd
 from shapely import geometry
@@ -30,25 +29,22 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.append(_SCRIPT_DIR)
 
-from ibtracs_utils import DEFAULT_IBTRACS_SHAPEFILE_ZIP_URL
-from ibtracs_utils import download_file
+_FLAGS = flags.FLAGS
 
-_INPUT_URL = flags.DEFINE_string(
-    "cyclone_path_input_url",
-    DEFAULT_IBTRACS_SHAPEFILE_ZIP_URL,
-    "URL to download IBTrACS lines shapefile zip archive if not present.",
-)
-_INPUT_SHAPEFILE_PATH = flags.DEFINE_string(
-    "cyclone_path_input_shapefile",
-    ("gcs_output/source_files/ibtracs_all_v04r01_lines/"
-     "IBTrACS.ALL.list.v04r01.lines.shp"),
-    "Path to input shapefile.",
-)
-_OUTPUT_PATH = flags.DEFINE_string(
-    "cyclone_path_output_path",
-    "gcs_output/output/cyclone_path.csv",
-    "Output CSV path (or directory) to write cyclone paths.",
-)
+
+def _define_flags() -> None:
+    flags.DEFINE_string(
+        "cyclone_path_input_shapefile",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "source_files",
+                     "ibtracs_all_v04r01_lines",
+                     "IBTrACS.ALL.list.v04r01.lines.shp"),
+        "Path to input shapefile.",
+    )
+    flags.DEFINE_string(
+        "cyclone_path_output_path",
+        os.path.join(_SCRIPT_DIR, "gcs_output", "output", "cyclone_path.csv"),
+        "Output CSV path (or directory) to write cyclone paths.",
+    )
 
 
 def extract_geodf(input_shapefile: str) -> gpd.GeoDataFrame:
@@ -77,24 +73,19 @@ def extract_geojsons(geo_df: gpd.GeoDataFrame) -> pd.DataFrame:
       A pandas DataFrame with columns ['SID', 'geojson'] containing a
       MultiLineString representing the path for each cyclone.
     """
-    geojsons = geojson.loads(geo_df.to_json())
     geojson_map = collections.defaultdict(list)
-    for gj in geojsons["features"]:
-        if "geometry" in gj and gj["geometry"]:
-            line_geom = geometry.shape(gj["geometry"])
-            if "properties" in gj and "SID" in gj["properties"]:
-                geojson_map[gj["properties"]["SID"]].append(line_geom)
+    if "SID" in geo_df.columns:
+        for sid, geom in zip(geo_df["SID"], geo_df.geometry, strict=True):
+            if geom is not None and not geom.is_empty and pd.notna(sid):
+                geojson_map[sid].append(geom)
     geojson_data = []
     # Convert list of line strings to a multiline string.
-    for key, line_string in geojson_map.items():
-        # For each SID, combine list of line strings into multiline strings and
-        # convert output to GeoJSON format.
-        multiline = geometry.MultiLineString(line_string)
-        geo_series = gpd.GeoSeries(multiline)
-        geo_series_json = geo_series.to_json()
-        js = geojson.loads(geo_series_json)
-        formatted_geojson = json.dumps(json.dumps(
-            js["features"][0]["geometry"]))
+    for key, line_strings in geojson_map.items():
+        # Combine line strings into a MultiLineString and double-serialize so
+        # the CSV cell contains an escaped MCF string literal for Data Commons
+        # TMCF ingestion (see docs/formatting_tips.md).
+        multiline = geometry.MultiLineString(line_strings)
+        formatted_geojson = json.dumps(json.dumps(geometry.mapping(multiline)))
         geojson_data.append([key, formatted_geojson])
     result_df = pd.DataFrame(geojson_data, columns=["SID", "geojson"])
     return result_df
@@ -110,25 +101,29 @@ def process(input_file: str, output_file: str) -> None:
     gj_data = extract_geojsons(geo_df)
     gj_data["SID"] = gj_data["SID"].apply(lambda s: s if str(s).startswith(
         "cyclone/ibtracs_") else f"cyclone/ibtracs_{s}")
+    # Data Commons TMCF ingestion expects backslash-escaped quotes in CSV
+    # cells rather than RFC 4180 doubled quotes (see docs/formatting_tips.md).
     with open(output_file, "w", encoding="utf-8", newline="") as f:
         gj_data.to_csv(f, index=False, doublequote=False, escapechar="\\")
 
 
-def _resolve_input_shapefile() -> str:
-    input_shapefile = _INPUT_SHAPEFILE_PATH.value
-    if not os.path.exists(input_shapefile) and _INPUT_URL.value:
-        extract_dir = os.path.dirname(input_shapefile) or "."
-        zip_path = os.path.join(extract_dir,
-                                "IBTrACS.ALL.list.v04r01.lines.zip")
-        download_file(_INPUT_URL.value, zip_path, extract_dir=extract_dir)
+def _resolve_input_shapefile(input_shapefile: str) -> str:
+    if not os.path.exists(input_shapefile):
+        raise FileNotFoundError(
+            f"Input shapefile not found: {input_shapefile}. "
+            "Download it via util/download_util_script.py first.")
     return input_shapefile
 
 
 def main(argv: Sequence[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError("Too many command-line arguments.")
-    process(_resolve_input_shapefile(), _OUTPUT_PATH.value)
+    process(
+        _resolve_input_shapefile(_FLAGS.cyclone_path_input_shapefile),
+        _FLAGS.cyclone_path_output_path,
+    )
 
 
 if __name__ == "__main__":
+    _define_flags()
     app.run(main)
