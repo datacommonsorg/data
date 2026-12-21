@@ -96,16 +96,6 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'scripts/earthengine/common_flags.py',
-    'scripts/earthengine/earthengine_image.py',
-    'scripts/earthengine/events_pipeline.py',
-    'scripts/earthengine/process_events.py',
-    'scripts/earthengine/raster_to_csv.py',
-    'scripts/fires/firms/process.py',
-    'scripts/floods/generate_floods_events.py',
-    'scripts/us_census/api_utils/census_api_config_fetcher.py',
-    'scripts/us_census/api_utils/census_api_helpers.py',
-    'scripts/us_census/api_utils/url_list_compiler.py',
     'tools/statvar_importer/config_flags.py',
     'tools/statvar_importer/data_sampler.py',
     'tools/statvar_importer/filter_data_outliers.py',
