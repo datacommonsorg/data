@@ -96,11 +96,6 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'scripts/us_census/acs5yr/subject_tables/common/acs_spec_generator.py',
-    'scripts/us_census/acs5yr/subject_tables/common/acs_spec_validator.py',
-    'scripts/us_census/acs5yr/subject_tables/common/column_map_validator.py',
-    'scripts/us_census/acs5yr/subject_tables/common/common_util.py',
-    'scripts/us_census/acs5yr/subject_tables/common/helper_functions.py',
     'tools/statvar_importer/config_flags.py',
     'tools/statvar_importer/data_sampler.py',
     'tools/statvar_importer/filter_data_outliers.py',
@@ -123,8 +118,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/schema_resolver.py',
     'tools/statvar_importer/schema/schema_spell_checker.py',
     'tools/statvar_importer/semantic_matcher.py',
-    'util/counters.py',
-    'util/log_util.py',
 })
 
 _REPO_ROOT = os.path.dirname(
