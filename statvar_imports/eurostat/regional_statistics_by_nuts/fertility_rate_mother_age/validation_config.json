@@ -1,0 +1,21 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_goldens_summary_report",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        },
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Verify MaxDate for all Eurostat fertility StatVars is within 3 years of the current year (allowing annual regional publication lag and early-year rollover).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= YEAR(CURRENT_DATE) - 3"
+            }
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+Node: dcid:FertilityRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Fertility Rate"
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:MeanMothersAge_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Mean Mother's Age at Birth"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:mothersAge
+statType: dcid:meanValue
+
+Node: dcid:MedianMothersAge_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Median Mother's Age at Birth"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:mothersAge
+statType: dcid:medianValue
+
