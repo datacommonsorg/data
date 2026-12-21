@@ -1,0 +1,550 @@
+Node: dcid:Count_JobPosting_NAICSAccommodationFoodServices_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Accommodation And Food Services (NAICS/72)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/72
+
+Node: dcid:Count_JobPosting_NAICSConstruction_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Construction (NAICS/23)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/23
+
+Node: dcid:Count_JobPosting_NAICSHealthCareSocialAssistance_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Health Care And Social Assistance (NAICS/62)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/62
+
+Node: dcid:Count_JobPosting_NAICSRetailTrade_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Retail Trade (NAICS/44)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/44
+
+Node: dcid:Count_Worker_Hire_NAICSAccommodationFoodServices_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Accommodation And Food Services (NAICS/72)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/72
+
+Node: dcid:Count_Worker_Hire_NAICSConstruction_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Construction (NAICS/23)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/23
+
+Node: dcid:Count_Worker_Hire_NAICSHealthCareSocialAssistance_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Health Care And Social Assistance (NAICS/62)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/62
+
+Node: dcid:Count_Worker_Hire_NAICSRetailTrade_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Retail Trade (NAICS/44)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/44
+
+Node: dcid:Count_Worker_InvoluntarySeparation_NAICSArtsEntertainmentRecreation_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Arts, Entertainment, And Recreation (NAICS/71)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/71
+
+Node: dcid:Count_Worker_InvoluntarySeparation_NAICSEducationalServices_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Educational Services (NAICS/61)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/61
+
+Node: dcid:Count_Worker_InvoluntarySeparation_NAICSInformation_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Information (NAICS/51)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/51
+
+Node: dcid:Count_Worker_InvoluntarySeparation_NAICSRealEstateRentalLeasing_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Real Estate And Rental And Leasing (NAICS/53)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/53
+
+Node: dcid:Count_Worker_InvoluntarySeparation_NAICSWholesaleTrade_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Wholesale Trade (NAICS/42)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/42
+
+Node: dcid:Count_Worker_OtherSeparation_NAICSArtsEntertainmentRecreation_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Arts, Entertainment, And Recreation (NAICS/71)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/71
+
+Node: dcid:Count_Worker_OtherSeparation_NAICSEducationalServices_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Educational Services (NAICS/61)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/61
+
+Node: dcid:Count_Worker_OtherSeparation_NAICSInformation_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Information (NAICS/51)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/51
+
+Node: dcid:Count_Worker_OtherSeparation_NAICSRealEstateRentalLeasing_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Real Estate And Rental And Leasing (NAICS/53)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/53
+
+Node: dcid:Count_Worker_OtherSeparation_NAICSWholesaleTrade_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Wholesale Trade (NAICS/42)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/42
+
+Node: dcid:Count_Worker_Separation_NAICSFinanceInsurance_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Finance And Insurance (NAICS/52)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/52
+
+Node: dcid:Count_Worker_Separation_NAICSOtherServices_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Other Services, Except Public Administration (NAICS/81)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/81
+
+Node: dcid:Count_Worker_Separation_NAICSPublicAdministration_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Public Administration (NAICS/92)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/92
+
+Node: dcid:Count_Worker_Separation_NAICSTotalAllIndustries_Adjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Total, All Industries (NAICS/10)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_VoluntarySeparation_NAICSFinanceInsurance_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Finance And Insurance (NAICS/52)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/52
+
+Node: dcid:Count_Worker_VoluntarySeparation_NAICSOtherServices_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Other Services, Except Public Administration (NAICS/81)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/81
+
+Node: dcid:Count_Worker_VoluntarySeparation_NAICSPublicAdministration_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Public Administration (NAICS/92)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/92
+
+Node: dcid:Count_Worker_VoluntarySeparation_NAICSTotalAllIndustries_Unadjusted
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Total, All Industries (NAICS/10)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/10
+
+Node: dcid:dc/300weyjd58gnd
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Federal (NAICS/JOLTS_910000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/JOLTS_910000
+
+Node: dcid:dc/51t0gkfryfrx8
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Professional And Business Services (NAICS/JOLTS_540099)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/JOLTS_540099
+
+Node: dcid:dc/5n9h3rj4f5rw5
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Leisure And Hospitality (NAICS/JOLTS_700000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/JOLTS_700000
+
+Node: dcid:dc/6247s8558p4q4
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Transportation Warehousing (NAICS/JOLTS_480099)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/JOLTS_480099
+
+Node: dcid:dc/6jwj9vtd0qtqg
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, State And Local Government Education (NAICS/JOLTS_923000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/JOLTS_923000
+
+Node: dcid:dc/8hlwxsmtxsx08
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Manufacturing (NAICS/JOLTS_300000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/JOLTS_300000
+
+Node: dcid:dc/bfgd2kclqq2hb
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Total Nonfarm (NAICS/JOLTS_000000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/JOLTS_000000
+
+Node: dcid:dc/dcbege7vbmnlf
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Leisure And Hospitality (NAICS/JOLTS_700000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/JOLTS_700000
+
+Node: dcid:dc/dhwv6jqezlje3
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Government (NAICS/JOLTS_900000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/JOLTS_900000
+
+Node: dcid:dc/ek7gq6ylyjwn8
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Total Nonfarm (NAICS/JOLTS_000000)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/JOLTS_000000
+
+Node: dcid:dc/ez8mmnet718yh
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Government (NAICS/JOLTS_900000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/JOLTS_900000
+
+Node: dcid:dc/f9gbh1vbqbc32
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Education And Health Services (NAICS/JOLTS_600000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/JOLTS_600000
+
+Node: dcid:dc/g93g7qbm6vslh
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Trade, Transportation, And Utilities (NAICS/JOLTS_400000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/JOLTS_400000
+
+Node: dcid:dc/hntf9whsdhwk8
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Durable Goods Manufacturing (NAICS/JOLTS_320000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/JOLTS_320000
+
+Node: dcid:dc/hy3xj0zkhx0mb
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): State And Local Government Excluding Education (NAICS/JOLTS_929000)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/JOLTS_929000
+
+Node: dcid:dc/jqnypr99llkdh
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Professional And Business Services (NAICS/JOLTS_540099)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/JOLTS_540099
+
+Node: dcid:dc/k9vd8z28ybqqf
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Mining And Logging (NAICS/JOLTS_110099)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/JOLTS_110099
+
+Node: dcid:dc/kw4g4zwezz7h6
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Separation, Education And Health Services (NAICS/JOLTS_600000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Separation
+naics: dcid:NAICS/JOLTS_600000
+
+Node: dcid:dc/mxbc4zxxdp165
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Financial Activities (NAICS/JOLTS_510099)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/JOLTS_510099
+
+Node: dcid:dc/nss2f8esebgh1
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Nondurable Goods Manufacturing (NAICS/JOLTS_340000)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/JOLTS_340000
+
+Node: dcid:dc/qenc9x1pg7wyh
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, Durable Goods Manufacturing (NAICS/JOLTS_320000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/JOLTS_320000
+
+Node: dcid:dc/rqr5n4gthnej
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Financial Activities (NAICS/JOLTS_510099)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/JOLTS_510099
+
+Node: dcid:dc/t0q4x9ww70d7d
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, State And Local Government Excluding Education (NAICS/JOLTS_929000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/JOLTS_929000
+
+Node: dcid:dc/tnfcg1bpxcncd
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Trade, Transportation, And Utilities (NAICS/JOLTS_400000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/JOLTS_400000
+
+Node: dcid:dc/vl9vt8hr76eeb
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Adjusted): Involuntary Separation, Mining And Logging (NAICS/JOLTS_110099)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:InvoluntarySeparation
+naics: dcid:NAICS/JOLTS_110099
+
+Node: dcid:dc/ww1estl3syqyc
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Manufacturing (NAICS/JOLTS_300000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/JOLTS_300000
+
+Node: dcid:dc/x1sh09g13fkk3
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Hire, Nondurable Goods Manufacturing (NAICS/JOLTS_340000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:Hire
+naics: dcid:NAICS/JOLTS_340000
+
+Node: dcid:dc/x31bde1hvnrb8
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Voluntary Separation, Transportation Warehousing (NAICS/JOLTS_480099)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:VoluntarySeparation
+naics: dcid:NAICS/JOLTS_480099
+
+Node: dcid:dc/zfpwsc9xb57zc
+typeOf: dcid:StatisticalVariable
+name: "Count of Job Posting (Adjusted): Federal (NAICS/JOLTS_910000)"
+populationType: dcid:JobPosting
+measuredProperty: dcid:count
+measurementQualifier: dcid:Adjusted
+statType: dcid:measuredValue
+naics: dcid:NAICS/JOLTS_910000
+
+Node: dcid:dc/zxeg647ygtpn3
+typeOf: dcid:StatisticalVariable
+name: "Population of Person (Unadjusted): Other Separation, State And Local Government Education (NAICS/JOLTS_923000)"
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+measurementQualifier: dcid:Unadjusted
+statType: dcid:measuredValue
+jobChangeEvent: dcid:OtherSeparation
+naics: dcid:NAICS/JOLTS_923000
+
