@@ -23,7 +23,7 @@ import json
 import os
 import sys
 import tempfile
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from absl import app
 from absl import flags
@@ -92,6 +92,35 @@ def load_parent_map(
                         if p and p != dcid and p not in parents[dcid]:
                             parents[dcid].append(p)
     return dict(parents)
+
+
+def load_existing_place_dcids(existing_places_csv: str) -> Set[str]:
+    """Loads existing prod DC place DCIDs from baselines/existing_places.csv."""
+    dcids: Set[str] = set()
+    with open(existing_places_csv, 'r', encoding='utf-8') as f:
+        for row in csv.DictReader(f):
+            dcid = (row.get('dcid') or '').strip()
+            if dcid:
+                dcids.add(dcid)
+    return dcids
+
+
+def filter_undefined_places(
+    rows: List[Dict[str, Any]],
+    existing_place_dcids: Set[str],
+) -> Tuple[List[Dict[str, Any]], List[Tuple[str, int, str, str]]]:
+    """Post-processes final rows to drop places not yet defined in prod KG."""
+    kept: List[Dict[str, Any]] = []
+    skipped_stats: Dict[str, List[str]] = defaultdict(list)
+    for r in rows:
+        dcid = r['observationAbout']
+        if dcid in existing_place_dcids:
+            kept.append(r)
+        else:
+            skipped_stats[dcid].append(r['observationDate'])
+    skipped_audit = [(dcid, len(dates), min(dates), max(dates))
+                     for dcid, dates in sorted(skipped_stats.items())]
+    return kept, skipped_audit
 
 
 def load_non_wikidata_baseline(
@@ -468,6 +497,7 @@ def validate_anomalies(
     max_yearly_change_ratio: float = DEFAULT_MAX_YEARLY_CHANGE_RATIO,
     parent_tolerance: float = DEFAULT_PARENT_TOLERANCE,
     drop_parent_child_anomalies: bool = False,
+    skip_undefined_places: bool = False,
     gcs_base_path: Optional[str] = None,
     gcs_client=None,
 ) -> Dict[str, Any]:
@@ -501,6 +531,11 @@ def validate_anomalies(
                                                   'existing_places.csv')
                     if gcs_cache.path_exists(cand_ex, client=gcs_client):
                         existing_places_csv = cand_ex
+            if skip_undefined_places and not existing_places_csv:
+                cand_ex = gcs_cache.join_path(gcs_base_path, 'baselines',
+                                              'existing_places.csv')
+                if gcs_cache.path_exists(cand_ex, client=gcs_client):
+                    existing_places_csv = cand_ex
             if not baseline_pop_csv:
                 cand_base = gcs_cache.join_path(
                     gcs_base_path, 'baselines', 'non_wikidata_pop_baseline.csv')
@@ -549,9 +584,39 @@ def validate_anomalies(
         anomalies.extend(cs_anomalies)
         counters.set_counter('anomalies_cross_source', len(cs_anomalies))
 
+        skipped_places_csv: Optional[str] = None
+        skipped_rows_count = 0
+        skipped_places_count = 0
+        if skip_undefined_places:
+            if not existing_places_csv or not os.path.exists(
+                    existing_places_csv):
+                raise FileNotFoundError(
+                    'skip_undefined_places=True requires existing_places.csv '
+                    '(pass --existing_places_csv or stage baselines/existing_places.csv under --gcs_base_path).'
+                )
+            existing_dcids = load_existing_place_dcids(existing_places_csv)
+            pre_count = len(kept)
+            kept, skipped_audit = filter_undefined_places(kept, existing_dcids)
+            skipped_rows_count = pre_count - len(kept)
+            skipped_places_count = len(skipped_audit)
+            skipped_places_csv = os.path.join(output_dir,
+                                              'skipped_undefined_places.csv')
+            with open(skipped_places_csv, 'w', encoding='utf-8',
+                      newline='') as f:
+                writer = csv.writer(f)
+                writer.writerow([
+                    'dcid', 'observation_count', 'earliest_date', 'latest_date'
+                ])
+                writer.writerows(skipped_audit)
+            logging.info(
+                'skip_undefined_places: dropped %d rows across %d undefined places -> %s',
+                skipped_rows_count, skipped_places_count, skipped_places_csv)
+
     anomalies.sort()
     counters.set_counter('output_rows', len(kept))
     counters.set_counter('anomalies_total', len(anomalies))
+    counters.set_counter('skipped_undefined_places_rows', skipped_rows_count)
+    counters.set_counter('skipped_undefined_places_count', skipped_places_count)
 
     anomalies_csv = os.path.join(output_dir, 'anomalies_audit.csv')
     with open(anomalies_csv, 'w', encoding='utf-8', newline='') as f:
@@ -591,10 +656,13 @@ def validate_anomalies(
         'output_csv': final_csv,
         'provenance_dynamic_mcf': prov_mcf,
         'anomalies_audit_csv': anomalies_csv,
+        'skipped_undefined_places_csv': skipped_places_csv,
         'counters_csv': counters_csv,
         'input_rows': len(rows),
         'output_rows': len(kept),
         'anomalies_count': len(anomalies),
+        'skipped_undefined_places_rows': skipped_rows_count,
+        'skipped_undefined_places_count': skipped_places_count,
         'earliest_date': earliest_date,
         'latest_date': latest_date,
     }
@@ -623,6 +691,10 @@ def _define_flags():
         'Allowed child/parent population ratio before flagging.')
     flags.DEFINE_bool('drop_parent_child_anomalies', False,
                       'If True, drop parent-child violations instead of flag.')
+    flags.DEFINE_bool(
+        'skip_undefined_places', False,
+        'If True, post-process final output to drop places not present in existing_places.csv.'
+    )
     flags.DEFINE_string(
         'gcs_base_path', '',
         'Optional GCS/local base path for resolving Stage 1 / Stage 2A inputs.')
@@ -642,6 +714,7 @@ def main(_):
         max_yearly_change_ratio=FLAGS.max_yearly_change_ratio,
         parent_tolerance=FLAGS.parent_tolerance,
         drop_parent_child_anomalies=FLAGS.drop_parent_child_anomalies,
+        skip_undefined_places=FLAGS.skip_undefined_places,
         gcs_base_path=gcs_base,
     )
 

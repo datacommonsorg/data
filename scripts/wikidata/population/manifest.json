@@ -9,7 +9,7 @@
       "provenance_description": "Weekly Wikidata P1082 population refresh from cached Stage 1 snapshot.",
       "scripts": [
         "process_population.py --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=pop_work",
-        "validate_anomalies.py --raw_population_csv=pop_work/raw_population.csv --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=."
+        "validate_anomalies.py --raw_population_csv=pop_work/raw_population.csv --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=. --skip_undefined_places=true"
       ],
       "import_inputs": [
         {

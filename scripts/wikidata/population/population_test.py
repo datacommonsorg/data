@@ -424,6 +424,66 @@ class PopulationPipelineTest(unittest.TestCase):
                          '2020-06')
         self.assertEqual(process_population.maybe_round_to_year('2020'), '2020')
 
+    def test_validate_anomalies_skip_undefined_places(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_csv = os.path.join(tmp, 'raw_population.csv')
+            with open(raw_csv, 'w', encoding='utf-8', newline='') as f:
+                w = csv.writer(f)
+                w.writerow([
+                    'observationAbout', 'observationDate', 'value', 'qid',
+                    'statement_id', 'rank', 'is_census'
+                ])
+                w.writerow(
+                    ['country/TST', '2020', '100000', 'Q1', 's1', 'normal', 0])
+                w.writerow([
+                    'wikidataId/Q999999', '2021', '500', 'Q999999', 's2',
+                    'normal', 0
+                ])
+                w.writerow([
+                    'wikidataId/Q999999', '2022', '520', 'Q999999', 's3',
+                    'normal', 0
+                ])
+
+            existing_csv = os.path.join(tmp, 'existing_places.csv')
+            with open(existing_csv, 'w', encoding='utf-8', newline='') as f:
+                w = csv.writer(f)
+                w.writerow(['dcid', 'qid'])
+                w.writerow(['country/TST', 'Q1'])
+
+            # Missing existing_places_csv fails closed when skip_undefined_places=True
+            with self.assertRaises(FileNotFoundError):
+                validate_anomalies.validate_anomalies(
+                    raw_population_csv=raw_csv,
+                    output_dir=os.path.join(tmp, 'fail_out'),
+                    skip_undefined_places=True,
+                )
+
+            res = validate_anomalies.validate_anomalies(
+                raw_population_csv=raw_csv,
+                output_dir=os.path.join(tmp, 'filtered_out'),
+                existing_places_csv=existing_csv,
+                skip_undefined_places=True,
+            )
+            self.assertEqual(res['output_rows'], 1)
+            self.assertEqual(res['skipped_undefined_places_rows'], 2)
+            self.assertEqual(res['skipped_undefined_places_count'], 1)
+            self.assertEqual(res['latest_date'], '2020')
+
+            with open(res['output_csv'], 'r', encoding='utf-8') as f:
+                out_rows = list(csv.DictReader(f))
+            self.assertEqual([r['observationAbout'] for r in out_rows],
+                             ['country/TST'])
+
+            with open(res['skipped_undefined_places_csv'],
+                      'r',
+                      encoding='utf-8') as f:
+                skipped = list(csv.DictReader(f))
+            self.assertEqual(len(skipped), 1)
+            self.assertEqual(skipped[0]['dcid'], 'wikidataId/Q999999')
+            self.assertEqual(skipped[0]['observation_count'], '2')
+            self.assertEqual(skipped[0]['earliest_date'], '2021')
+            self.assertEqual(skipped[0]['latest_date'], '2022')
+
 
 if __name__ == '__main__':
     unittest.main()
