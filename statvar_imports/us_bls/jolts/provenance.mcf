@@ -10,8 +10,8 @@ description: "Job Openings and Labor Turnover Survey (JOLTS) datasets produced b
 citation: "U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey, https://www.bls.gov/jlt/"
 license: "https://www.bls.gov/bls/linksite.htm"
 licenseType: dcid:PublicDomain
-processingMethod: dcid:CustomScript
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bls/jolts"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/jolts"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdBasedKgResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh

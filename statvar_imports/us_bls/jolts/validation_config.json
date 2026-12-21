@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_goldens_summary_report",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_summary_report.csv"
+      }
+    },
+    {
+      "rule_id": "check_max_date_freshness",
+      "description": "Verify MaxDate for all JOLTS StatVars is within 6 months of current date",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MaxDate FROM stats",
+        "condition": "CAST(MaxDate || '-01' AS DATE) >= (CURRENT_DATE - INTERVAL 6 MONTH)"
+      }
+    }
+  ]
+}
