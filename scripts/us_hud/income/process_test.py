@@ -347,6 +347,18 @@ class ProcessTest(unittest.TestCase):
         self.assertEqual(resp.content, valid_xls)
 
     @mock.patch('retry.api.time.sleep')
+    def test_download_with_retry_does_not_retry_unexpected_error(
+            self, mock_sleep):
+        url = 'https://www.huduser.gov/portal/datasets/il/il22/Section8-FY22.xlsx'
+        with mock.patch.object(process.requests,
+                               'get',
+                               side_effect=TypeError('bug')) as mock_get:
+            with self.assertRaises(TypeError):
+                process.download_with_retry(url)
+        self.assertEqual(mock_get.call_count, 1)
+        mock_sleep.assert_not_called()
+
+    @mock.patch('retry.api.time.sleep')
     def test_download_file_atomic_and_raises_runtime_error(self, _mock_sleep):
         valid_xlsx = _make_xlsx_bytes([['fips'], ['01001']])
         url = 'https://www.huduser.gov/portal/datasets/il/il22/Section8-FY22.xlsx'

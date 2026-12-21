@@ -108,7 +108,10 @@ def _validate_excel_payload(url: str, response: requests.Response) -> None:
                          f'({_format_response_meta(response)})')
 
 
-@retry(tries=5, delay=5, backoff=2)
+@retry(exceptions=(requests.RequestException, ValueError),
+       tries=5,
+       delay=5,
+       backoff=2)
 def download_with_retry(url):
     '''Retries downloading a file up to 5 times with exponential backoff.'''
     logging.info(f"Downloading URL: {url}")
@@ -193,7 +196,7 @@ def iter_excel_openpyxl(file: IO[bytes]) -> Iterator[dict[str, object]]:
         sheet = workbook.worksheets[0]
         sheet.reset_dimensions()
         rows = (row for row in sheet.iter_rows(values_only=True)
-                if any(cell not in (None, '') for cell in row))
+                if not all(cell is None or cell == '' for cell in row))
         headers_row = next(rows, None)
         if headers_row is None:
             return
