@@ -150,6 +150,58 @@ class CDC500StateProcessTest(unittest.TestCase):
             "SAFE_CAST(p.percent AS FLOAT64))", query)
         self.assertNotIn("p.pop_statvar AS population_statvar", query)
 
+    def test_statvar_discovery_query_filtering(self):
+        """Executes STATVAR_DISCOVERY_QUERY in DuckDB against KeyValueStore rows."""
+        con = _new_duckdb_connection()
+        kvs_rows = [
+            # Eligible CDC500 rows (inserted out of order to verify ORDER BY).
+            {
+                'provenance': 'dc/base/CDC500',
+                'type': 'ProvenanceSummary',
+                'key': 'Percent_Person_Smoking',
+            },
+            {
+                'provenance': 'dc/base/CDC500',
+                'type': 'ProvenanceSummary',
+                'key': 'Percent_Person_Obesity',
+            },
+            # Wrong provenance must be excluded.
+            {
+                'provenance': 'dc/base/CensusACS5YearSurvey',
+                'type': 'ProvenanceSummary',
+                'key': 'Percent_Person_WithDiabetes',
+            },
+            # Wrong summary type must be excluded.
+            {
+                'provenance': 'dc/base/CDC500',
+                'type': 'OtherSummary',
+                'key': 'Percent_Person_WithAsthma',
+            },
+            # Non-Percent_* SDOH key must be excluded.
+            {
+                'provenance':
+                    'dc/base/CDC500',
+                'type':
+                    'ProvenanceSummary',
+                'key':
+                    'Count_Person_18OrMoreYears_FoodInsecurity_AsAFractionOf_Count_Person_18OrMoreYears',
+            },
+        ]
+        # Excluded cancer screening StatVars must be filtered out.
+        kvs_rows.extend([{
+            'provenance': 'dc/base/CDC500',
+            'type': 'ProvenanceSummary',
+            'key': excluded_sv,
+        } for excluded_sv in process.EXCLUDED_STATVARS])
+        con.register('KeyValueStore', pd.DataFrame(kvs_rows))
+
+        sql = _prepare_duckdb_query(process.STATVAR_DISCOVERY_QUERY)
+        result_df = con.execute(sql).df()
+        self.assertEqual(
+            result_df['cdc500'].tolist(),
+            ['Percent_Person_Obesity', 'Percent_Person_Smoking'],
+        )
+
     def test_demographic_cohort_regex_mapping(self):
         """Verifies cohort mapping and excluded StatVar filtering in cdc_sv."""
         test_cases = [
