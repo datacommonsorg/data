@@ -1,0 +1,10 @@
+parameter,value
+import_name,OECDRegionalDemography_PopulationDensity
+url,"https://data-explorer.oecd.org/vis?pg=0&snb=1&tm=pop%20density&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DENSITY&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb"
+description,"Population density statistics for OECD territorial regions (TL2, TL3, and country level)."
+release_frequency,annual
+start_date,1990
+process,"Download OECD SDMX CSV, skip UNIT_MEASURE=PS rows, filter to PS_KM2 and POP, map REF_AREA codes to DCIDs via oecd_places_pvmap.csv."
+header_rows,1
+mapped_columns,"9,13,19"
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod,#input"

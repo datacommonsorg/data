@@ -60,7 +60,7 @@ class DownloadScriptTest(unittest.TestCase):
 
     @mock.patch.object(download_script, 'fetch_dashboard_csv')
     @mock.patch.object(download_script, 'fetch_dbview_csv')
-    def test_download_all_downloads_all_17_datasets_and_cleans_stale(
+    def test_download_all_downloads_all_19_datasets_and_cleans_stale(
         self,
         mock_fetch_dbview,
         mock_fetch_dashboard,
@@ -75,7 +75,21 @@ class DownloadScriptTest(unittest.TestCase):
             self.assertFalse(os.path.exists(stale_file))
             self.assertEqual(set(os.listdir(tmp_dir)),
                              set(download_script.DBVIEW_CONFIGS.keys()))
-            self.assertEqual(len(os.listdir(tmp_dir)), 17)
+            self.assertEqual(len(os.listdir(tmp_dir)), 19)
+
+    def test_2025_census_configs_partition_places_and_filter_nationality(self):
+        aa1_cfg = download_script.DBVIEW_CONFIGS['jpn_aa1_age_gender_2025.csv']
+        aa2_cfg = download_script.DBVIEW_CONFIGS[
+            'jpn_aa1_aa2_age_gender_2025.csv']
+        self.assertEqual(aa1_cfg['sid'], '0004065916')
+        self.assertEqual(aa2_cfg['sid'], '0004065920')
+        self.assertEqual(aa1_cfg['select_filters']['3'], {'0'})
+        self.assertEqual(aa2_cfg['select_filters']['3'], {'0'})
+        self.assertEqual(len(aa1_cfg['select_filters']['1']), 48)
+        self.assertEqual(aa1_cfg['select_filters']['1'],
+                         aa2_cfg['exclude_filters']['1'])
+        self.assertEqual(aa1_cfg['pos_overrides']['4'], ('col', '3'))
+        self.assertEqual(aa2_cfg['pos_overrides']['4'], ('col', '3'))
 
     @mock.patch.object(download_script, '_create_retry_session')
     def test_fetch_dbview_csv_success_and_filters(self, mock_create_session):
@@ -230,7 +244,7 @@ class DownloadScriptTest(unittest.TestCase):
         mock_fetch_dashboard.return_value = '"col1","col2"\n"val1","val2"\n'
         with tempfile.TemporaryDirectory() as tmp_dir:
             download_script.download_all(output_dir=tmp_dir)
-            self.assertEqual(len(os.listdir(tmp_dir)), 17)
+            self.assertEqual(len(os.listdir(tmp_dir)), 19)
         mock_executor.assert_not_called()
 
     @mock.patch.object(download_script.flags, 'DEFINE_integer')
