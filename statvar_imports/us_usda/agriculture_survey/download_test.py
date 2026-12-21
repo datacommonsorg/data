@@ -14,6 +14,7 @@
 """Unit tests for download.py."""
 
 import json
+import logging
 import os
 import sys
 import tempfile
@@ -35,6 +36,7 @@ from statvar_imports.us_usda.agriculture_survey.download import download_year_da
 from statvar_imports.us_usda.agriculture_survey.download import fetch_state_responses
 from statvar_imports.us_usda.agriculture_survey.download import get_data
 from statvar_imports.us_usda.agriculture_survey.download import get_param_values
+from util import redaction
 
 _CSV_HEADER = (
     'source_desc,short_desc,domaincat_desc,state_fips_code,county_code,year,Value'
@@ -57,6 +59,8 @@ class DownloadTest(unittest.TestCase):
         download._HTTP_SESSION = None
         download._HTTP_SESSION_PID = None
         download.request_times.clear()
+        redaction.clear_registered_secrets()
+        self.addCleanup(redaction.clear_registered_secrets)
         self.mock_csv_two_rows = f'{_CSV_HEADER}\n{_ROW_CORN}\n{_ROW_WHEAT}\n'
         self.mock_csv_corn = f'{_CSV_HEADER}\n{_ROW_CORN}\n'
         self.mock_csv_wheat = f'{_CSV_HEADER}\n{_ROW_WHEAT}\n'
@@ -162,22 +166,95 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(mock_session.return_value.get.call_count, 1)
         mock_retry_sleep.assert_not_called()
 
-    def test_redact_secrets_preserves_plain_words(self):
-        """Tests that _redact_secrets masks key=value and cached keys without masking plain text."""
-        download._CACHED_API_KEY = 'MY-SECRET-USDA-KEY'
+    def test_redaction_registered_api_key_preserves_plain_words(self):
+        """Tests that get_usda_api_key registers secrets and redaction masks keys without masking prose."""
+        with mock.patch.dict(os.environ,
+                             {'USDA_API_KEY': 'MY-SECRET-USDA-KEY'}):
+            self.assertEqual(download.get_usda_api_key(), 'MY-SECRET-USDA-KEY')
         self.assertEqual(
-            download._redact_secrets('API key quota limit exceeded'),
+            redaction.redact_text('API key quota limit exceeded'),
             'API key quota limit exceeded',
         )
         self.assertEqual(
-            download._redact_secrets(
+            redaction.redact_text(
                 'https://quickstats.nass.usda.gov/api?key=OTHER_SECRET&year=2024'
             ),
             'https://quickstats.nass.usda.gov/api?key=[REDACTED]&year=2024',
         )
         self.assertEqual(
-            download._redact_secrets('invalid key MY-SECRET-USDA-KEY'),
+            redaction.redact_text('invalid key MY-SECRET-USDA-KEY'),
             'invalid key [REDACTED]',
+        )
+        raw_params = {'key': 'MY-SECRET-USDA-KEY', 'year': 2024}
+        self.assertEqual(
+            redaction.redact_http_params(raw_params),
+            {
+                'key': '[REDACTED]',
+                'year': 2024
+            },
+        )
+        self.assertEqual(raw_params['key'], 'MY-SECRET-USDA-KEY')
+
+        download._CACHED_API_KEY = None
+        redaction.clear_registered_secrets()
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('USDA_API_KEY', None)
+            with mock.patch.object(
+                    download.file_util,
+                    'file_load_py_dict',
+                    return_value={'api_key': 'MY-FILE-USDA-KEY'},
+            ):
+                self.assertEqual(download.get_usda_api_key(),
+                                 'MY-FILE-USDA-KEY')
+        self.assertEqual(
+            redaction.redact_text('leaked MY-FILE-USDA-KEY in body'),
+            'leaked [REDACTED] in body',
+        )
+
+    def test_init_worker_installs_redacting_filter_and_registers_secret(self):
+        """Tests that _init_worker installs SecretRedactingFilter and registers the worker key."""
+        root_logger = logging.getLogger()
+        orig_filters = list(root_logger.filters)
+        self.addCleanup(setattr, root_logger, 'filters', orig_filters)
+
+        download._init_worker('MY-WORKER-SECRET-KEY')
+
+        installed = [
+            f for f in root_logger.filters
+            if isinstance(f, redaction.SecretRedactingFilter)
+        ]
+        self.assertTrue(installed)
+        record = logging.getLogger('urllib3').makeRecord(
+            'urllib3',
+            logging.WARNING,
+            __file__,
+            0,
+            'Retrying url https://quickstats.nass.usda.gov/api?key=%s body=%s',
+            ('MY-WORKER-SECRET-KEY', 'MY-WORKER-SECRET-KEY'),
+            None,
+        )
+        self.assertTrue(installed[0].filter(record))
+        rendered = record.getMessage()
+        self.assertNotIn('MY-WORKER-SECRET-KEY', rendered)
+        self.assertIn('[REDACTED]', rendered)
+
+    @mock.patch.object(download, 'download_multiple_years')
+    @mock.patch.object(download, 'load_usda_api_key', return_value='k')
+    @mock.patch.object(download.log_util, 'configure_logging')
+    def test_main_configures_logging_and_registers_secrets(
+            self, mock_configure_logging, mock_load_key, mock_download_years):
+        """Tests that main() configures log_util redaction and registers env secrets."""
+        env_secret = 'ENV-MAIN-SECRET-12345'
+        with mock.patch.dict(os.environ, {'USDA_API_KEY': env_secret}):
+            download.main([])
+
+        mock_configure_logging.assert_called_once_with(
+            enable_cloud_logging=False)
+        mock_load_key.assert_called_once_with()
+        mock_download_years.assert_called_once_with()
+        self.assertEqual(
+            redaction.redact_text(f'leak {env_secret}'),
+            'leak [REDACTED]',
         )
 
     @mock.patch('retry.api.time.sleep')

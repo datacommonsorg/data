@@ -45,6 +45,8 @@ _UTIL_DIR = os.path.abspath(os.path.join(_SCRIPT_PATH, '../../../util'))
 if _UTIL_DIR not in sys.path:
     sys.path.append(_UTIL_DIR)
 import file_util
+import log_util
+import redaction
 
 API_BASE = 'https://quickstats.nass.usda.gov/api'
 DEFAULT_API_KEY_PATH = 'gs://unresolved_mcf/us_usda/ag_survey/api_key.json'
@@ -134,29 +136,6 @@ def _get_api_key_path() -> str:
 
 def _sanitize_filename(name: Any) -> str:
     return re.sub(r'[^a-zA-Z0-9_-]', '_', str(name)).strip('_') or 'part'
-
-
-def _redact_params(params: Any) -> Any:
-    if not isinstance(params, dict):
-        return params
-    return {
-        k: ('[REDACTED]' if str(k).lower() in ('key', 'api_key') else v)
-        for k, v in params.items()
-    }
-
-
-def _redact_secrets(text: Any) -> str:
-    if text is None:
-        return ''
-    redacted = str(text)
-    if _CACHED_API_KEY:
-        redacted = redacted.replace(_CACHED_API_KEY, '[REDACTED]')
-    redacted = re.sub(
-        r'(?i)(\b(?:api_?key|key)[\'\"]?\s*[:=]\s*[\'\"]?)[A-Za-z0-9_%-]{4,}',
-        r'\1[REDACTED]',
-        redacted,
-    )
-    return redacted
 
 
 def _get_http_session() -> requests.Session:
@@ -296,10 +275,14 @@ def get_response_file_path(output_dir: str, year: int, partition: str) -> str:
 
 
 def _init_worker(cached_api_key: str | None) -> None:
-    """Propagates parent's cached API key to spawned worker processes."""
+    """Configures log redaction and propagates the API key to worker processes."""
     global _CACHED_API_KEY
-    if cached_api_key and not _CACHED_API_KEY:
-        _CACHED_API_KEY = cached_api_key
+    log_util.install_redacting_filter()
+    redaction.register_secrets_from_mapping(os.environ)
+    if cached_api_key:
+        if not _CACHED_API_KEY:
+            _CACHED_API_KEY = cached_api_key
+        redaction.register_secrets(cached_api_key)
 
 
 def _run_partition_task(
@@ -316,13 +299,13 @@ def _run_partition_task(
                               reuse_existing=reuse_existing)
         return (partition_name, True, '', False)
     except (QuickStatsClientError, QueryLimitExceededError) as e:
-        err_msg = _redact_secrets(e)
+        err_msg = redaction.redact_text(str(e))
         logging.error(
             f'Partition {partition_name} failed with non-retryable error for '
             f'year {year}: {err_msg}')
         return (partition_name, False, err_msg, False)
     except Exception as e:
-        err_msg = _redact_secrets(e)
+        err_msg = redaction.redact_text(str(e))
         logging.error(
             f'Partition {partition_name} failed for year {year}: {err_msg}')
         return (partition_name, False, err_msg, True)
@@ -433,7 +416,7 @@ def download_year_data(
         end = datetime.datetime.now()
         logging.info(f'Finished year {year} in {end - start}')
     except Exception as e:
-        redacted_err = _redact_secrets(e)
+        redacted_err = redaction.redact_text(str(e))
         logging.error(f'Error downloading year {year}: {redacted_err}')
         raise RuntimeError(
             f'Failed to download data for year {year} due to: {redacted_err}'
@@ -495,7 +478,7 @@ def fetch_state_responses(
     except QuickStatsClientError:
         raise
     except Exception as e:
-        redacted = _redact_secrets(e)
+        redacted = redaction.redact_text(str(e))
         logging.error(
             f'Error while fetching data for state: {state_alpha} - {redacted}')
         raise RuntimeError(
@@ -574,11 +557,11 @@ def _fetch_state_by_counties(
             except (QuickStatsClientError, QueryLimitExceededError):
                 raise
             except Exception as e:
-                failed_counties.append((county, _redact_secrets(e)))
+                failed_counties.append((county, redaction.redact_text(str(e))))
         except QuickStatsClientError:
             raise
         except Exception as e:
-            failed_counties.append((county, _redact_secrets(e)))
+            failed_counties.append((county, redaction.redact_text(str(e))))
 
     if failed_counties:
         sample = ', '.join(f'{c} ({err})' for c, err in failed_counties[:3])
@@ -654,7 +637,8 @@ def _fetch_county_by_commodities(
         except (QuickStatsClientError, QueryLimitExceededError):
             raise
         except Exception as e:
-            failed_commodities.append((commodity, _redact_secrets(e)))
+            failed_commodities.append(
+                (commodity, redaction.redact_text(str(e))))
 
     if failed_commodities:
         sample = ', '.join(f'{c} ({err})' for c, err in failed_commodities[:3])
@@ -690,7 +674,9 @@ def get_data(params: dict[str, Any]) -> str:
 
     request_params = dict(params)
     request_params.setdefault('format', 'CSV')
-    safe_params = _redact_params(request_params)
+    if request_params.get('key'):
+        redaction.register_secrets(request_params['key'])
+    safe_params = redaction.redact_http_params(request_params)
     url = f'{API_BASE}/api_GET'
     logging.info(f'Outbound request: GET {url} params={safe_params}')
 
@@ -708,10 +694,12 @@ def get_data(params: dict[str, Any]) -> str:
             if _is_row_limit_error(err_text):
                 raise QueryLimitExceededError(
                     f'Query exceeded QuickStats limit for {safe_params}: '
-                    f"{_redact_secrets(getattr(response, 'text', ''))}")
+                    f"{redaction.redact_text(str(getattr(response, 'text', '') or ''))}"
+                )
 
             if _is_rate_limit_error(err_text):
-                redacted_body = _redact_secrets(getattr(response, 'text', ''))
+                redacted_body = redaction.redact_text(
+                    str(getattr(response, 'text', '') or ''))
                 logging.warning(
                     f'API returned 400 rate-limit error for {safe_params}: '
                     f'{redacted_body}. Retrying...')
@@ -727,7 +715,8 @@ def get_data(params: dict[str, Any]) -> str:
 
         if (400 <= response.status_code < 500 and
                 response.status_code not in RETRYABLE_4XX_STATUS_CODES):
-            redacted_body = _redact_secrets(getattr(response, 'text', ''))
+            redacted_body = redaction.redact_text(
+                str(getattr(response, 'text', '') or ''))
             logging.error(
                 f'API returned permanent {response.status_code} error for '
                 f'{safe_params}: {redacted_body}')
@@ -754,7 +743,7 @@ def get_data(params: dict[str, Any]) -> str:
     except (QueryLimitExceededError, QuickStatsClientError):
         raise
     except requests.exceptions.RequestException as e:
-        redacted_err = _redact_secrets(e)
+        redacted_err = redaction.redact_text(str(e))
         logging.error(f'Error fetching data for {safe_params}: {redacted_err}')
         raise requests.exceptions.RequestException(redacted_err) from None
 
@@ -774,7 +763,9 @@ def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
         logging.info(f'Rate limit hit. Waiting {time_until_reset:.1f} seconds.')
         time.sleep(time_until_reset)
 
-    safe_params = _redact_params(params)
+    if isinstance(params, dict) and params.get('key'):
+        redaction.register_secrets(params['key'])
+    safe_params = redaction.redact_http_params(params)
     url = f'{API_BASE}/get_param_values'
     logging.info(f'Outbound request: GET {url} params={safe_params}')
     try:
@@ -784,7 +775,8 @@ def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
         if resp.status_code == 400:
             err_text = _extract_error_text(resp)
             if _is_rate_limit_error(err_text):
-                redacted_body = _redact_secrets(getattr(resp, 'text', ''))
+                redacted_body = redaction.redact_text(
+                    str(getattr(resp, 'text', '') or ''))
                 logging.warning(
                     f'API returned 400 rate-limit error fetching param values '
                     f'for {safe_params}: {redacted_body}. Retrying...')
@@ -799,7 +791,8 @@ def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
 
         if (400 <= resp.status_code < 500 and
                 resp.status_code not in RETRYABLE_4XX_STATUS_CODES):
-            redacted_body = _redact_secrets(getattr(resp, 'text', ''))
+            redacted_body = redaction.redact_text(
+                str(getattr(resp, 'text', '') or ''))
             logging.error(
                 f'API returned permanent {resp.status_code} error fetching '
                 f'param values for {safe_params}: {redacted_body}')
@@ -823,7 +816,7 @@ def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
     except QuickStatsClientError:
         raise
     except requests.exceptions.RequestException as e:
-        redacted_err = _redact_secrets(e)
+        redacted_err = redaction.redact_text(str(e))
         logging.error(
             f'Error fetching param values for {safe_params}: {redacted_err}')
         raise requests.exceptions.RequestException(redacted_err) from None
@@ -843,16 +836,16 @@ def get_param_values(param: str, **extra_filters: Any) -> list[str]:
             return response[param]
         raise RuntimeError(
             f"Parameter '{param}' missing or empty in API response for "
-            f'{_redact_params(params)}')
+            f'{redaction.redact_http_params(params)}')
     except QuickStatsClientError as e:
-        redacted_err = _redact_secrets(e)
+        redacted_err = redaction.redact_text(str(e))
         logging.error(f'Permanent client error retrieving parameter values for '
                       f"'{param}': {redacted_err}")
         raise QuickStatsClientError(
             f"Failed to retrieve parameter values for '{param}': {redacted_err}"
         ) from None
     except Exception as e:
-        redacted_err = _redact_secrets(e)
+        redacted_err = redaction.redact_text(str(e))
         logging.error(
             f"Failed to retrieve parameter values for '{param}': {redacted_err}"
         )
@@ -902,22 +895,30 @@ def get_usda_api_key() -> str:
     """Reads the USDA API key from env/path and caches it in memory."""
     global _CACHED_API_KEY
     if _CACHED_API_KEY:
+        redaction.register_secrets(_CACHED_API_KEY)
         return _CACHED_API_KEY
 
     api_key_path = _get_api_key_path()
     env_key = os.environ.get('USDA_API_KEY', '').strip()
     if api_key_path == DEFAULT_API_KEY_PATH and env_key:
         _CACHED_API_KEY = env_key
+        redaction.register_secrets(_CACHED_API_KEY)
         return _CACHED_API_KEY
 
     file_config = file_util.file_load_py_dict(api_key_path)
+    if file_config:
+        redaction.register_secrets_from_mapping(file_config)
     api_key = (file_config or {}).get('api_key')
     if api_key:
         _CACHED_API_KEY = api_key
+        redaction.register_secrets(api_key)
     return api_key
 
 
 def main(_) -> None:
+    log_util.configure_logging(enable_cloud_logging=False)
+    redaction.register_secrets_from_mapping(os.environ)
+    redaction.register_secrets_from_cli_args(sys.argv)
     load_usda_api_key()
     logging.info('USDA API key successfully loaded.')
     download_multiple_years()
