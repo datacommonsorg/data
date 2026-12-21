@@ -1,0 +1,19 @@
+Node: dcid:dc/base/NCES_HBCU_Enrollment_Import
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
+isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsHbcuData
+url: "https://nces.ed.gov/programs/digest/d23/tables/dt23_313.30.asp"
+sourceDataUrl: "https://nces.ed.gov/programs/digest/d22/tables/xls/tabn313.30.xls","https://nces.ed.gov/programs/digest/d23/tables/xls/tabn313.30.xlsx"
+description: "Historically Black Colleges and Universities (HBCU) national fall enrollment statistics by institutional control, level, sex, and race from the National Center for Education Statistics (NCES) Digest of Education Statistics (Table 313.30)."
+descriptionUrl: "https://nces.ed.gov/programs/digest/d23/tables/dt23_313.30.asp"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/nces/nces_hbcu_enrollment/latest/input_files/"
+citation: "U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Digest of Education Statistics, Table 313.30."
+license: "https://nces.ed.gov/about/public-access-research"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_hbcu_data/nces_hbcu_enrollment_import"
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 5"
+sourceReleaseFrequency: "P1Y"
+provenanceCategory: dcid:StatisticsProvenance

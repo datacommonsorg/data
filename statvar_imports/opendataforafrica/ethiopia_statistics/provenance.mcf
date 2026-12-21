@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EthiopiaStatistics
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpenDataForAfrica
+isPartOf: dcid:dc/d/OpenDataForAfrica_EthiopiaStatistics
+name: "EthiopiaStatistics"
+url: "https://ethiopia.opendataforafrica.org/"
+sourceDataUrl: "https://ethiopia.opendataforafrica.org/udghlsf","https://ethiopia.opendataforafrica.org/xtqdbuc","https://ethiopia.opendataforafrica.org/teakvke","https://ethiopia.opendataforafrica.org/xpcyhcf","https://ethiopia.opendataforafrica.org/yusibcg"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/unresolved_mcf/opendataforafrica/ethiopia_statistics/input_files"
+description: "Ethiopia Demographics, Health, Education, and Population statistics from Central Statistical Agency of Ethiopia via Open Data for Africa."
+descriptionUrl: "https://ethiopia.opendataforafrica.org/"
+citation: "Central Statistical Agency (CSA) of Ethiopia, Open Data for Africa."
+license: "https://ethiopia.opendataforafrica.org/legal/termsofuse"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/ethiopia_statistics"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1Y"
