@@ -132,15 +132,6 @@ def invoke_import_automation_airflow(import_name: str,
         "graph_data_path": graph_path,
         "cron_schedule_override": cron_schedule
     }
-    if short_import_name in ('Schema',
-                             'Provenance') or target_dag_id in ('Schema',
-                                                                'Provenance'):
-        import_config.update({
-            "invoke_import_validation": True,
-            "invoke_import_tool": True,
-            "invoke_differ_tool": True,
-            "skip_input_upload": True
-        })
 
     if import_size == 'large':
         resources = {
