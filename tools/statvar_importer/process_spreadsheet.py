@@ -330,7 +330,15 @@ def _add_worksheet(
 
 def main(_):
     # Launch a web server if --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
+    if process_http_server.run_http_server(
+            server_config=server_config,
+            script=__file__,
+            form_fields=form_fields,
+    ):
         return
 
     # Process the spreadsheet specified
@@ -347,4 +355,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)
