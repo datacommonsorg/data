@@ -1,0 +1,35 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_statvar_count_and_date_freshness",
+            "description": "Verifies all 136 StatVars are present, all 132 active StatVars share a single MaxDate within the annual ITA release lag (>= current year - 2), and the 4 discontinued NAICS 511 Publishing StatVars retain coverage through 2011.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate, COUNT(*) OVER () AS total_svs, MIN(CASE WHEN StatVar NOT LIKE '%NAICSPublishingIndustriesExceptInternet%' THEN TRY_CAST(MaxDate AS INTEGER) END) OVER () AS active_min_max_date, MAX(CASE WHEN StatVar NOT LIKE '%NAICSPublishingIndustriesExceptInternet%' THEN TRY_CAST(MaxDate AS INTEGER) END) OVER () AS active_max_max_date FROM stats",
+                "condition": "total_svs >= 136 AND active_min_max_date = active_max_max_date AND CASE WHEN StatVar LIKE '%NAICSPublishingIndustriesExceptInternet%' THEN TRY_CAST(MaxDate AS INTEGER) >= 2011 ELSE TRY_CAST(MaxDate AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 2 END"
+            }
+        },
+        {
+            "rule_id": "check_unit_consistency",
+            "description": "Verifies that all US ITA StatVars share the same unit (USDollar).",
+            "validator": "UNIT_CONSISTENCY_CHECK",
+            "params": {}
+        },
+        {
+            "rule_id": "check_non_negative_trade_flows",
+            "description": "Verifies that Exports, Imports, and Two-Way Trade StatVars never have negative values (TradeBalance is excluded since trade deficits are negative).",
+            "validator": "MIN_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        "^Annual_(Exports|Imports|TwoWayTrade)_"
+                    ]
+                }
+            },
+            "params": {
+                "minimum": 0
+            }
+        }
+    ]
+}
