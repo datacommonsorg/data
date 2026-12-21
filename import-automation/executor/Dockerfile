@@ -69,6 +69,9 @@ RUN apt-get update && \
 
 ARG CACHE_BUSTER=1
 ADD https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar
+RUN chmod a+r /import-tool.jar && \
+    groupadd --gid 10001 appuser && \
+    useradd --uid 10001 --gid 10001 --create-home --home-dir /home/appuser --shell /bin/bash appuser
 
 # build_type: local (copy local data repo)
 FROM base AS local
@@ -84,5 +87,9 @@ RUN echo "Cache buster: $CACHE_BUSTER" && \
 
 # build the final image
 FROM ${build_type} AS final
+# import_executor writes downloaded source files and gcs_output/ under /data.
+RUN chown -R 10001:10001 /data
+ENV HOME=/home/appuser
 WORKDIR /data/import-automation/executor
+USER 10001:10001
 ENTRYPOINT ["python", "main.py"]
