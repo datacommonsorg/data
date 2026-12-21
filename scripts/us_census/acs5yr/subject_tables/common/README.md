@@ -309,5 +309,4 @@ To get a list of properties available in the union of all specs:
 python acs_spec_generator.py --get_combined_property_list
 ```
 Other available flags from common_utils:
-- is_metadata
 - delimiter
