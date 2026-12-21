@@ -16,7 +16,10 @@
                 {
                     "template_mcf": "output/india_state_population.tmcf",
                     "cleaned_csv": "output/india_state_population.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/india_state_urban_population.tmcf",

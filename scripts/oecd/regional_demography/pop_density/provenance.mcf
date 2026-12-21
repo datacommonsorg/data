@@ -1,0 +1,19 @@
+Node: dcid:dc/base/OECDRegionalDemography_PopulationDensity
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_OecdRegionalDemographyStatisticsPopulationDensity
+url: "https://data-explorer.oecd.org/vis?pg=0&snb=1&tm=pop%20density&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DENSITY&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_DENSITY,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DENSITY&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/oecd/sharded/20241015/"
+description: "Population density statistics for OECD large (TL2) and small (TL3) territorial regions measured by OECD (Organisation for Economic Co-operation and Development)."
+citation: "OECD (2026), Regional Demography: Population density, OECD Regional Statistics (database), https://data-explorer.oecd.org/"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/oecd/regional_demography/pop_density"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 2 * * 3"
+sourceReleaseFrequency: "P1Y"

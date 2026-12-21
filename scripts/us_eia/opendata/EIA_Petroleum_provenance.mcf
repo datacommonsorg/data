@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_Petroleum
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/petroleum"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/PET.zip"
+descriptionUrl: "https://www.eia.gov/petroleum/data.php"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/petroleum/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) Petroleum & Other Liquids dataset providing national, PADD (Petroleum Administration for Defense Districts), state, refinery, and terminal-level statistics on crude oil and petroleum products supply, production, imports, exports, refining operations, ending stocks, and spot/retail prices."
+citation: "U.S. Energy Information Administration (EIA), Open Data Bulk Data - Petroleum Series (PET), U.S. Department of Energy."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 5 * * 0"
+sourceReleaseFrequency: "P1M"

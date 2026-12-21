@@ -10,11 +10,11 @@
             "scripts": [
                 "process.py"
             ],
-            
             "import_inputs": [
                 {
                     "template_mcf": "hud.tmcf",
-                    "cleaned_csv": "output/output_all_years.csv"
+                    "cleaned_csv": "output/output_all_years.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -69,90 +69,45 @@ sys.path.append(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)))
 sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)), 'util'))
 
-import common_flags
 from config_map import ConfigMap
 from counters import CounterOptions
 from counters import Counters
 import file_util
 import utils
 
-flags.DEFINE_string('input_geotiff', '', 'GeoTIFF file to process')
-flags.DEFINE_string('ignore_geotiff', '',
-                    'GeoTIFF with points to be ignored set as data.')
-flags.DEFINE_string('allow_geotiff', '',
-                    'GeoTIFF with points to be used set as data.')
-flags.DEFINE_string('ignore_csv', '',
-                    'CSV with points to be ignored set as data.')
-flags.DEFINE_string('allow_csv', '', 'CSV with points to be used set as data.')
-flags.DEFINE_integer(
-    'limit_points',
-    sys.maxsize,
-    'Number of rows/points to process per input file.',
-)
-flags.DEFINE_string('output_csv', '', 'Output CSV file to generate')
-flags.DEFINE_string('output_mode', 'w',
-                    'Write(w) or append(a) to existing output file.')
-flags.DEFINE_string('output_date', None,
-                    'Date column to be added to output rows.')
-flags.DEFINE_list('output_columns', [], 'Output columns in the CSV')
-flags.DEFINE_integer(
-    'output_precision',
-    6,
-    'number of precision digits for float data in putput.',
-)
-flags.DEFINE_integer('s2_level', 13, 'S2 Level for S2 cell Id.')
-flags.DEFINE_integer('grid_degree', None, 'Grid degree for lat/lng place.')
-flags.DEFINE_string('grid_prefix', 'grid_', 'Grid dcid prefix for place id.')
-flags.DEFINE_string('output_s2_place', '',
-                    'Output prefix for S2 place csv and tmcf.')
-flags.DEFINE_list(
-    'output_contained_s2_level',
-    [10],
-    'Levels to be added as contained in place nodes into s2 place output.',
-)
-flags.DEFINE_string('aggregate', 'max',
-                    'Aggregate function for data values with same key.')
-flags.DEFINE_integer('log_every_n', 10000, 'Print logs every N records.')
-flags.DEFINE_float(
-    'default_cell_area',
-    0,
-    'Area of the cell if the raster input is not provided.',
-)
-
 _FLAGS = flags.FLAGS
-_FLAGS(sys.argv)  # Allow invocation without app.run()
 
 
 def get_default_config():
-    # Create config from command line flags.
+    """Returns default configuration values without reading CLI flags."""
     return {
         # Inputs
-        'input_geotiff': _FLAGS.input_geotiff,
-        'ignore_geotiff': _FLAGS.ignore_geotiff,
-        'allow_geotiff': _FLAGS.allow_geotiff,
-        'input_csv': _FLAGS.input_csv,
-        'ignore_csv': _FLAGS.ignore_csv,
-        'allow_csv': _FLAGS.allow_csv,
-        'limit_points': _FLAGS.limit_points,
+        'input_geotiff': '',
+        'ignore_geotiff': '',
+        'allow_geotiff': '',
+        'input_csv': '',
+        'ignore_csv': '',
+        'allow_csv': '',
+        'limit_points': sys.maxsize,
         # Output settings
-        'output_csv': _FLAGS.output_csv,
-        'output_mode': _FLAGS.output_mode,
-        'output_columns': _FLAGS.output_columns,
-        'output_date': _FLAGS.output_date,
-        'output_precision': _FLAGS.output_precision,
-        'output_s2_place': _FLAGS.output_s2_place,
-        'output_contained_s2_level': _FLAGS.output_contained_s2_level,
+        'output_csv': '',
+        'output_mode': 'w',
+        'output_columns': [],
+        'output_date': None,
+        'output_precision': 6,
+        'output_s2_place': '',
+        'output_contained_s2_level': [10],
         # Processing parameters
-        's2_level': _FLAGS.s2_level,
-        'grid_degree': _FLAGS.grid_degree,
-        'grid_prefix': _FLAGS.grid_prefix,
+        's2_level': 13,
+        'grid_degree': None,
+        'grid_prefix': 'grid_',
         # default aggregation for data values mapped to the same s2-cell+date
         # that can be one of: min, max, mean, sum.
         # For columns specific aggregation methods, use config:'input_data_filter'.
-        'aggregate': _FLAGS.aggregate,
+        'aggregate': 'max',
         # generate data for all s2 cells from --s2_level upto this level.
         # Default cell area if constant for the whole data set.
-        'default_cell_area': _FLAGS.default_cell_area,
+        'default_cell_area': 0.0,
         # Default point/cell width/height for ~1sqkm at equator, lower near poles.
         'default_cell_width': 0.009,
         'default_cell_height': 0.009,
@@ -189,11 +144,70 @@ def get_default_config():
             #   },
         },
         # Debug settings
-        'debug': _FLAGS.debug,  # Enable debug logs
-        'log_every_n':
-            (_FLAGS.log_every_n),  # Show counters when counter increments by N
+        'debug': False,  # Enable debug logs
+        'log_every_n': 10000,  # Show counters when counter increments by N
         'log_every': 'processed_points',  # Counter to check for log_every_n
     }
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    defaults = get_default_config()
+    flags.DEFINE_string('input_csv', defaults['input_csv'],
+                        'CSV file to process')
+    flags.DEFINE_string('config', '',
+                        'Config dictionary with parameter settings.')
+    flags.DEFINE_bool('debug', defaults['debug'], 'Enable debug messages.')
+    flags.DEFINE_string('input_geotiff', defaults['input_geotiff'],
+                        'GeoTIFF file to process')
+    flags.DEFINE_string('ignore_geotiff', defaults['ignore_geotiff'],
+                        'GeoTIFF with points to be ignored set as data.')
+    flags.DEFINE_string('allow_geotiff', defaults['allow_geotiff'],
+                        'GeoTIFF with points to be used set as data.')
+    flags.DEFINE_string('ignore_csv', defaults['ignore_csv'],
+                        'CSV with points to be ignored set as data.')
+    flags.DEFINE_string('allow_csv', defaults['allow_csv'],
+                        'CSV with points to be used set as data.')
+    flags.DEFINE_integer(
+        'limit_points',
+        defaults['limit_points'],
+        'Number of rows/points to process per input file.',
+    )
+    flags.DEFINE_string('output_csv', defaults['output_csv'],
+                        'Output CSV file to generate')
+    flags.DEFINE_string('output_mode', defaults['output_mode'],
+                        'Write(w) or append(a) to existing output file.')
+    flags.DEFINE_string('output_date', defaults['output_date'],
+                        'Date column to be added to output rows.')
+    flags.DEFINE_list('output_columns', defaults['output_columns'],
+                      'Output columns in the CSV')
+    flags.DEFINE_integer(
+        'output_precision',
+        defaults['output_precision'],
+        'number of precision digits for float data in output.',
+    )
+    flags.DEFINE_integer('s2_level', defaults['s2_level'],
+                         'S2 Level for S2 cell Id.')
+    flags.DEFINE_integer('grid_degree', defaults['grid_degree'],
+                         'Grid degree for lat/lng place.')
+    flags.DEFINE_string('grid_prefix', defaults['grid_prefix'],
+                        'Grid dcid prefix for place id.')
+    flags.DEFINE_string('output_s2_place', defaults['output_s2_place'],
+                        'Output prefix for S2 place csv and tmcf.')
+    flags.DEFINE_list(
+        'output_contained_s2_level',
+        defaults['output_contained_s2_level'],
+        'Levels to be added as contained in place nodes into s2 place output.',
+    )
+    flags.DEFINE_string('aggregate', defaults['aggregate'],
+                        'Aggregate function for data values with same key.')
+    flags.DEFINE_integer('log_every_n', defaults['log_every_n'],
+                         'Print logs every N records.')
+    flags.DEFINE_float(
+        'default_cell_area',
+        defaults['default_cell_area'],
+        'Area of the cell if the raster input is not provided.',
+    )
 
 
 _DEFAULT_COLUMNS = set({'latitude', 'longitude', 's2CellId', 'date'})
@@ -1125,11 +1139,36 @@ def _log_raster_info(raster: rasterio.io.DatasetReader):
 
 
 def main(_):
-    config = ConfigMap(filename=_FLAGS.config, config_dict=get_default_config())
+    default_config = get_default_config()
+    default_config.update({
+        'input_geotiff': _FLAGS.input_geotiff,
+        'ignore_geotiff': _FLAGS.ignore_geotiff,
+        'allow_geotiff': _FLAGS.allow_geotiff,
+        'input_csv': _FLAGS.input_csv,
+        'ignore_csv': _FLAGS.ignore_csv,
+        'allow_csv': _FLAGS.allow_csv,
+        'limit_points': _FLAGS.limit_points,
+        'output_csv': _FLAGS.output_csv,
+        'output_mode': _FLAGS.output_mode,
+        'output_columns': _FLAGS.output_columns,
+        'output_date': _FLAGS.output_date,
+        'output_precision': _FLAGS.output_precision,
+        'output_s2_place': _FLAGS.output_s2_place,
+        'output_contained_s2_level': _FLAGS.output_contained_s2_level,
+        's2_level': _FLAGS.s2_level,
+        'grid_degree': _FLAGS.grid_degree,
+        'grid_prefix': _FLAGS.grid_prefix,
+        'aggregate': _FLAGS.aggregate,
+        'default_cell_area': _FLAGS.default_cell_area,
+        'debug': _FLAGS.debug,
+        'log_every_n': _FLAGS.log_every_n,
+    })
+    config = ConfigMap(filename=_FLAGS.config, config_dict=default_config)
     if config.get('debug', False):
         logging.set_verbosity(2)
     process(_FLAGS.input_geotiff, _FLAGS.input_csv, _FLAGS.output_csv, config)
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

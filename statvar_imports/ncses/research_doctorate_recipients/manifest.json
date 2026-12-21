@@ -15,7 +15,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_path/research_doctorate_male.tmcf",
-                    "cleaned_csv": "output_path/research_doctorate_male.csv"
+                    "cleaned_csv": "output_path/research_doctorate_male.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "output_path/research_doctorate_female.tmcf",

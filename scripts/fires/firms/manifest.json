@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "",
-                    "cleaned_csv": ""
+                    "cleaned_csv": "",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 1 * * 3",
