@@ -33,6 +33,7 @@ import datetime
 import io
 import os
 from pathlib import Path
+import re
 import time
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urljoin
@@ -212,12 +213,22 @@ def parse_year_list(year_str: str) -> List[str]:
 
 def _response_snippet(text: str, max_len: int = 200) -> str:
     """Returns a single-line truncated snippet of a response body."""
-    return " ".join((text or "").strip()[:max_len].split())
+    if not text:
+        return ""
+    match = re.search(r"\S", text)
+    if not match:
+        return ""
+    start = match.start()
+    return " ".join(text[start:start + max_len].split())
 
 
 def _is_valid_tsv(text: str) -> bool:
     """Returns True if text starts with the expected CDC WONDER TSV header."""
-    return bool(text) and "County Code" in text.split("\n", 1)[0]
+    if not text:
+        return False
+    first_newline = text.find("\n")
+    first_line = text if first_newline == -1 else text[:first_newline]
+    return "County Code" in first_line
 
 
 def _is_row_limit_response(text: str) -> bool:

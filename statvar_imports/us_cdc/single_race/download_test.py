@@ -773,6 +773,20 @@ class DownloadTest(unittest.TestCase):
                     (fips, ["2018", "2019"]),
                 )
 
+    def test_response_snippet_and_valid_tsv_helpers(self):
+        """Tests helper edge cases without copying full large payloads."""
+        self.assertEqual(download._response_snippet(""), "")
+        self.assertEqual(download._response_snippet("   \n\t  "), "")
+        padded = (" \n" * 150) + "<html>  Error\nbody </html>"
+        self.assertEqual(
+            download._response_snippet(padded, max_len=200),
+            "<html> Error body </html>",
+        )
+        self.assertFalse(download._is_valid_tsv(""))
+        self.assertTrue(download._is_valid_tsv("Notes\tCounty Code"))
+        self.assertTrue(download._is_valid_tsv("Notes\tCounty Code\nrow\n"))
+        self.assertFalse(download._is_valid_tsv("Notes\nCounty Code\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
