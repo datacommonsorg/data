@@ -1,0 +1,17 @@
+Node: dcid:dc/base/USNationalPrisonerStatistics
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfJusticeStatisticsBjs
+isPartOf: dcid:dc/d/UsBureauOfJusticeStatisticsBjs_NationalPrisonerStatisticsNpsProgram
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
+licenseType: dcid:PublicDomain
+descriptionUrl: "https://bjs.ojp.gov/data/national-archive-criminal-justice-data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bjs/nps/latest/input_files/"
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bjs/nps"
+sourceDataUrl: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 3 * * 0"
+url: "https://www.bjs.gov/index.cfm?ty=dcdetail&iid=269"
+description: "Data on the number of prisoners in state and federal prison facilities across the United States."

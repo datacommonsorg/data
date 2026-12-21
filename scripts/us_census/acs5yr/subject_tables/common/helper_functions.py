@@ -32,16 +32,21 @@ from common_util import token_in_list_ignore_case
 
 FLAGS = flags.FLAGS
 
-flags.DEFINE_string(
-    'denominator_config', None,
-    'Path of json file SHORT config for generating denominator section')
-flags.DEFINE_string(
-    'denominator_long_config', None,
-    'Path of json file LONG config for generating denominator section')
-flags.DEFINE_string('column_list_path', None,
-                    'Path of json file containing list of all columns')
-flags.DEFINE_boolean('get_ignore_columns', False,
-                     'Path of json file containing list of all columns')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'denominator_config', None,
+        'Path of json file SHORT config for generating denominator section')
+    flags.DEFINE_string(
+        'denominator_long_config', None,
+        'Path of json file LONG config for generating denominator section')
+    flags.DEFINE_string('column_list_path', None,
+                        'Path of json file containing list of all columns')
+    flags.DEFINE_boolean('get_ignore_columns', False,
+                         'Print list of stat/MOE columns to ignore')
+    flags.DEFINE_string('delimiter', '!!',
+                        'The delimiter to extract tokens from column name')
 
 
 def find_columns_with_token(column_list: list,
@@ -777,4 +782,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

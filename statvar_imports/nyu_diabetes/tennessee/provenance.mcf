@@ -1,0 +1,19 @@
+Node: dcid:dc/base/NYU_Tennessee_Diabetes
+typeOf: dcid:Provenance
+source: dcid:dc/s/TennesseeDepartmentOfHealth
+isPartOf: dcid:dc/d/TennesseeDepartmentOfHealth_TennesseeDepartmentOfHealthDeathStatistics
+url: "https://healthdata.tn.gov/"
+sourceDataUrl: "https://www.tn.gov/content/dam/tn/health/documents/vital-statistics/death/2019/Diabetes_County_2019.xlsx","https://www.tn.gov/content/dam/tn/health/documents/vital-statistics/death/2020/Diabetes_County_2020.xlsx","https://www.tn.gov/content/dam/tn/health/documents/vital-statistics/death/2021/Diabetes_County_2021.xlsx","https://www.tn.gov/content/dam/tn/health/documents/vital-statistics/death/2022/Diabetes_County_2022.xlsx"
+descriptionUrl: "https://healthdata.tn.gov/browse?category=Population+Health"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/"
+description: "Tennessee Department of Health official vital statistics detailing county-level diabetes mortality counts, crude death rates per 100,000 population, and age-adjusted death rates across all Tennessee counties and statewide totals."
+citation: "Tennessee Department of Health, Division of Population Health Assessment, Vital Statistics Death Data."
+license: "https://www.tn.gov/web-policies.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/nyu_diabetes/tennessee"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 5"
+sourceReleaseFrequency: "P1Y"
