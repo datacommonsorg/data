@@ -2262,11 +2262,7 @@ class StatVarDataProcessor:
                     if (value is not None and
                             prop not in self._internal_reference_keys and
                             not self.get_reference_names(value)):
-                        existing_val = row_pvs.get(prop)
-                        has_unresolved_ref = (
-                            isinstance(existing_val, str) and
-                            bool(self.get_reference_names(existing_val)))
-                        if has_unresolved_ref:
+                        if self.get_reference_names(row_pvs.get(prop)):
                             # Replace an unresolved template in row_pvs with its
                             # resolved value instead of appending as multi-value.
                             row_pvs[prop] = value
@@ -2279,7 +2275,17 @@ class StatVarDataProcessor:
                                     'multi_value_properties', {}),
                                 normalize=False)
                 for prop, value in row_col_pvs.get(col_index, {}).items():
-                    if value is not None and prop not in self._internal_reference_keys:
+                    if (value is not None and
+                            prop not in self._internal_reference_keys):
+                        # Skip re-adding a raw template if this cell already
+                        # resolved the property (e.g., variable column appeared
+                        # before the template column).
+                        resolved_cell_val = cell_pvs.get(prop)
+                        if (self.get_reference_names(value) and
+                                resolved_cell_val is not None and
+                                not self.get_reference_names(resolved_cell_val)
+                           ):
+                            continue
                         pv_utils.add_key_value(
                             prop,
                             value,
