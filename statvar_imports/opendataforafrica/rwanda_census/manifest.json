@@ -26,7 +26,10 @@
                 {
                     "template_mcf": "gcs_output/output/edvtatd.tmcf",
                     "cleaned_csv": "gcs_output/output/edvtatd.csv",
-                    "node_mcf": "gcs_output/output/edvtatd*.mcf"
+                    "node_mcf": [
+                        "gcs_output/output/edvtatd*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "gcs_output/output/eoefmac.tmcf",

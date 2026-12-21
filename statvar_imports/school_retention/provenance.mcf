@@ -1,0 +1,16 @@
+Node: dcid:dc/base/US_UrbanSchool_Retention
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsOfficeForCivilRights
+isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsSchoolRetention
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
+licenseType: dcid:CreativeCommonsAttributionLicense
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/school_retention"
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_retention/latest/input_files/"
+sourceDataUrl: "https://ocrdata.ed.gov/data"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 9 * * 2"
+url: "https://ocrdata.ed.gov/data"
+description: "This data provides an overview of student retention rates, categorized by gender, race/ethnicity, disability status, and language fluency, specifically for School Grades 1 to 12"

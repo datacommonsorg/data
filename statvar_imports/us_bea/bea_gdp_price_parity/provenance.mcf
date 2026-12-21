@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BEAGDPPriceParity
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfEconomicAnalysisBea
+isPartOf: dcid:dc/d/UsBureauOfEconomicAnalysisBea_RegionalPriceParitiesByStateAndMetroArea
+url: "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area"
+sourceDataUrl: "https://apps.bea.gov/regional/zip/MARPP.zip","https://apps.bea.gov/regional/zip/SARPP.zip","https://apps.bea.gov/regional/zip/CAGDP1.zip","https://apps.bea.gov/regional/zip/CAGDP11.zip"
+descriptionUrl: "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bea/bea_gdp_price_parity/latest/input_files"
+description: "Regional price parities by state and metro area and county/metro GDP summary provided by the US Bureau of Economic Analysis."
+citation: "U.S. Bureau of Economic Analysis (BEA). Regional Price Parities by State and Metro Area and GDP by County and Metropolitan Area."
+license: "https://www.bea.gov/help/faq/147"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bea/bea_gdp_price_parity"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 1"
+sourceReleaseFrequency: "P1Y"

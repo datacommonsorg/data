@@ -51,7 +51,6 @@ for yr in $years; do
   --config=events_drought_gpcc_${config}.py \
   --input_csv=output_files/shard/gpcc_spi_pearson_09-year-${yr}-*.csv \
   --output_path=output_files/events_${config}/drought_${config}_${yr}_ \
-  --pprof_port=$((8180 + $yr )) \
   --place_cache_file=grid_1_contains.csv
 #   2>&1 | tee tmp/events-$config-$yr.log &
   # sleep_while_active 10

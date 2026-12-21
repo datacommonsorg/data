@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "Eurostats_NUTS3_Empers.tmcf",
-                    "cleaned_csv": "Eurostats_NUTS3_Empers.csv"
+                    "cleaned_csv": "Eurostats_NUTS3_Empers.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [
