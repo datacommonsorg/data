@@ -1,11 +1,11 @@
-key,prop,val,,,,,,
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4
 Grade:3,schoolGradeLevel,SchoolGrade3,,,,,,
 Grade:4,schoolGradeLevel,SchoolGrade4,,,,,,
 Grade:5,schoolGradeLevel,SchoolGrade5,,,,,,
 Grade:6,schoolGradeLevel,SchoolGrade6,,,,,,
 Grade:7,schoolGradeLevel,SchoolGrade7,,,,,,
 Grade:8,schoolGradeLevel,SchoolGrade8,,,,,,
-Grade:All Grades,#ignore,ignore,,,,,,
+Grade:All Grades,#ignore,all grades aggregate,,,,,,
 Number Tested,value,{Number},populationType,Student,assessmentType,AcademicAssessmentEvent,,
 Mean Scale Score,value,{Number},populationType,Student,statType,meanValue,measuredProperty,score
 Num Level 1,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel1,,
@@ -18,10 +18,20 @@ Num Level 4,value,{Number},populationType,Student,assessmentScoreLevel,Assessmen
 Pct Level 4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel4,measurementDenominator,-assessmentScoreLevel
 Num Level 3 and 4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel3AndLevel4,,
 Pct Level 3 and 4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel3AndLevel4,measurementDenominator,-assessmentScoreLevel
+# Level 1,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel1,,
+% Level 1,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel1,measurementDenominator,-assessmentScoreLevel
+# Level 2,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel2,,
+% Level 2,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel2,measurementDenominator,-assessmentScoreLevel
+# Level 3,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel3,,
+% Level 3,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel3,measurementDenominator,-assessmentScoreLevel
+# Level 4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel4,,
+% Level 4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel4,measurementDenominator,-assessmentScoreLevel
+# Level 3+4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel3AndLevel4,,
+% Level 3+4,value,{Number},populationType,Student,assessmentScoreLevel,AssessmentLevel3AndLevel4,measurementDenominator,-assessmentScoreLevel
 DBN,observationAbout,{Data},,,,,,
-Year,observationDate,{Number},populationType,Student,schoolSubject,EnglishLanguageArts,,
 Category:Female,gender,Female,,,,,,
 Category:Male,gender,Male,,,,,,
+Category:Neither Female nor Male,#ignore,gender category not mapped in import,,,,,,
 Category:SWD,disabilityStatus,AnyDisability,,,,,,
 Category:Not SWD,disabilityStatus,NoDisability,,,,,,
 Demographic:Female,gender,Female,,,,,,
@@ -32,6 +42,8 @@ Category:Asian,race,Asian,,,,,,
 Category:Black,race,Black,,,,,,
 Category:Hispanic,race,HispanicOrLatino,,,,,,
 Category:White,race,White,,,,,,
+Category:Multi-Racial,#ignore,race category not mapped in import,,,,,,
+Category:Native American,#ignore,race category not mapped in import,,,,,,
 Demographic:Asian,race,Asian,,,,,,
 Demographic:Black,race,Black,,,,,,
 Demographic:Hispanic,race,HispanicOrLatino,,,,,,
