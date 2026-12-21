@@ -25,10 +25,9 @@ import pandas as pd
 
 # Allows the following module imports to work when running as a script
 _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils
-sys.path.append(os.path.join(_SCRIPT_PATH, '../../../../util/'))  # file_util
+sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils, table_parser
 
-import file_util
+import table_parser
 import utils
 
 
@@ -36,7 +35,11 @@ def _define_flags() -> None:
     """Defines command-line flags for this script."""
     flags.DEFINE_string('config_file',
                         os.path.join(_SCRIPT_PATH, '../table_config.json'),
-                        'Input config file')
+                        'Deprecated legacy config file (unused).')
+    flags.DEFINE_string(
+        'input_dir', os.path.join(_SCRIPT_PATH,
+                                  '../hate_crime_publication_data'),
+        'Base directory containing per-year publication folders.')
     flags.DEFINE_string(
         'output_dir', _SCRIPT_PATH,
         'Directory path to write the cleaned CSV and '
@@ -134,22 +137,16 @@ def _clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main(argv):
+    del argv
     csv_files = []
     table_num = '1'
-    with file_util.FileIO(_FLAGS.config_file, 'r') as f:
-        _YEARWISE_CONFIG = json.load(f)
-    config = _YEARWISE_CONFIG['year_config']
-    if table_num not in config:
-        logging.fatal(
-            f"Error: Key 1 not found in the config. Please ensure the configuration for section {table_num} is present."
-        )
+    table_files = table_parser.discover_table_files(_FLAGS.input_dir, table_num)
     with tempfile.TemporaryDirectory() as tmp_dir:
-        for year, year_config in config['1'].items():
-            xls_file_path = year_config['path']
-            xls_file_path = os.path.join(_SCRIPT_PATH, '../', xls_file_path)
+        for year, xls_file_path in table_files:
             logging.info(f"Processing : {xls_file_path}")
             csv_file_path = os.path.join(tmp_dir, year + '.csv')
-            read_file = pd.read_excel(xls_file_path, **year_config['args'])
+            read_file = table_parser.read_publication_table(
+                xls_file_path, table_num)
             read_file = _clean_dataframe(read_file)
             read_file.insert(_YEAR_INDEX, 'Year', year)
             read_file.to_csv(csv_file_path, index=None, header=True)

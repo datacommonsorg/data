@@ -1,0 +1,16 @@
+Node: dcid:dc/base/Zurich_Population_Number_Of_Birth
+typeOf: dcid:Provenance
+source: dcid:dc/s/StadtZurichOpenData
+isPartOf: dcid:dc/d/StadtZurichOpenData_ZurichPopulation
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/rahmenbedingungen.html#nutzungsbedingungen"
+licenseType: dcid:CreativeCommons0
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/zurich"
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/zurich/latest/zurich_number_of_birth"
+sourceDataUrl: "https://data.stadt-zuerich.ch/"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 10 * * 1"
+url: "https://www.stadt-zuerich.ch/content/dam/web/de/politik-verwaltung/statistik-und-daten/linked-open-data/datacommons/bev_4031_wiki.csv"
+description: "Population of births in Zurich city contains structure and organization of the city administration"

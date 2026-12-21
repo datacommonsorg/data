@@ -1,0 +1,17 @@
+Node: dcid:dc/base/Rwanda_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpenDataForAfrica
+isPartOf: dcid:dc/d/OpenDataForAfrica_RwandaCensus
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://rwanda.opendataforafrica.org/legal/termsofuse"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/rwanda/Rwanda_processed-20250311T143546Z-001.zip"
+sourceDataUrl: "https://rwanda.opendataforafrica.org/data/"
+descriptionUrl: "https://rwanda.opendataforafrica.org/#"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/rwanda_census"
+url: "https://rwanda.opendataforafrica.org/"
+description: "Rwanda demographics, education and employment data from Rwanda data portal."
+sourceReleaseFrequency: "P1Y"

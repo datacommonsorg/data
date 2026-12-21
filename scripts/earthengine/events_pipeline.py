@@ -88,14 +88,19 @@ from absl import app
 from absl import flags
 from absl import logging
 
-flags.DEFINE_string('pipeline_config', '',
-                    'Config for the pipeline as a py dictionary of json')
-flags.DEFINE_string(
-    'pipeline_state', '',
-    'File with state for the pipeline processing as a python dictionary.'
-    'Used to resume processing for new incremental data.')
-flags.DEFINE_list('run_stages', [],
-                  'List of stages to run. If empty, all stages are run.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_bool('debug', False, 'Enable debug messages.')
+    flags.DEFINE_string('pipeline_config', '',
+                        'Config for the pipeline as a py dictionary or json')
+    flags.DEFINE_string(
+        'pipeline_state', '',
+        'File with state for the pipeline processing as a python dictionary. '
+        'Used to resume processing for new incremental data.')
+    flags.DEFINE_list('run_stages', [],
+                      'List of stages to run. If empty, all stages are run.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -106,13 +111,11 @@ sys.path.append(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)))
 sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)), 'util'))
 
-import common_flags
 from config_map import ConfigMap
 from counters import Counters
 import file_util
 
-# Importing the pipeline_stage_* modules registers their stage runners, and
-# process_events/raster_to_csv define flags used by the stages.
+# Importing the pipeline_stage_* modules registers their stage runners.
 import pipeline_stage_bigquery  # noqa: F401
 import pipeline_stage_download  # noqa: F401
 import pipeline_stage_earthengine  # noqa: F401
@@ -120,8 +123,6 @@ import pipeline_stage_events  # noqa: F401
 import pipeline_stage_raster_csv  # noqa: F401
 import pipeline_stage_runner
 from pipeline_stage_runner import StageRunner
-import process_events  # noqa: F401
-import raster_to_csv  # noqa: F401
 import utils
 
 # Processing state persisted to a file
@@ -241,4 +242,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
