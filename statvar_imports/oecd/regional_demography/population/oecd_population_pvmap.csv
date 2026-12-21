@@ -1,0 +1,39 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6
+STRUCTURE:DATAFLOW,#IgnoreRow,True
+TIME_PERIOD,observationDate,{Number}
+UNIT_MEASURE,UnitMeasure,{Data}
+UNIT_MEASURE:PT_POP,#IgnoreRow,True
+UNIT_MEASURE:PT_POP_Y20T64,#IgnoreRow,True
+UNIT_MEASURE:PT_POP_Y15T64,#IgnoreRow,True
+UNIT_MEASURE:PS_KM2,#IgnoreRow,True
+AGE,AgeMapped,No
+AGE:Y15T24,#IgnoreRow,True
+AGE:_T,AgeMapped,Yes
+AGE:Y_LT5,age,[- 4 Years],AgeMapped,Yes
+AGE:Y5T9,age,[5 9 Years],AgeMapped,Yes
+AGE:Y10T14,age,[10 14 Years],AgeMapped,Yes
+AGE:Y15T19,age,[15 19 Years],AgeMapped,Yes
+AGE:Y20T24,age,[20 24 Years],AgeMapped,Yes
+AGE:Y25T29,age,[25 29 Years],AgeMapped,Yes
+AGE:Y30T34,age,[30 34 Years],AgeMapped,Yes
+AGE:Y35T39,age,[35 39 Years],AgeMapped,Yes
+AGE:Y40T44,age,[40 44 Years],AgeMapped,Yes
+AGE:Y45T49,age,[45 49 Years],AgeMapped,Yes
+AGE:Y50T54,age,[50 54 Years],AgeMapped,Yes
+AGE:Y55T59,age,[55 59 Years],AgeMapped,Yes
+AGE:Y60T64,age,[60 64 Years],AgeMapped,Yes
+AGE:Y65T69,age,[65 69 Years],AgeMapped,Yes
+AGE:Y70T74,age,[70 74 Years],AgeMapped,Yes
+AGE:Y75T79,age,[75 79 Years],AgeMapped,Yes
+AGE:Y_GE80,age,[80 - Years],AgeMapped,Yes
+AGE:Y_LT15,age,[- 14 Years],AgeMapped,Yes
+AGE:Y15T64,age,[15 64 Years],AgeMapped,Yes
+AGE:Y_GE65,age,[65 - Years],AgeMapped,Yes
+AGE:Y20T64,age,[20 64 Years],AgeMapped,Yes
+AGE:Y25T54,age,[25 54 Years],AgeMapped,Yes
+AGE:Y55T64,age,[55 64 Years],AgeMapped,Yes
+SEX,SexMapped,No
+SEX:_T,SexMapped,Yes
+SEX:M,gender,Male,SexMapped,Yes
+SEX:F,gender,Female,SexMapped,Yes
+OBS_VALUE,value,{Number},populationType,Person,measuredProperty,count,measurementMethod,OECDRegionalStatistics,observationPeriod,P1Y,#Filter,"Allow=UnitMeasure == 'PS' and AgeMapped == 'Yes' and SexMapped == 'Yes'"

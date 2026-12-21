@@ -1,0 +1,14 @@
+parameter,value
+import_name,OECDRegionalDemography_Population
+url,"https://data-explorer.oecd.org/vis?fs[0]=Topic%2C0%7CRegional%252C%20rural%20and%20urban%20development%23GEO%23&pg=40&fc=Topic&bp=true&snb=117&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_POP_5Y&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&to[TIME_PERIOD]=false&vw=tb&pd=%2C"
+description,"Population statistics by age and sex for OECD territorial regions (TL2, TL3, and country level)."
+release_frequency,annual
+start_date,1990
+process,"Download OECD SDMX CSV, skip unmapped REF_AREA, non-PS UNIT_MEASURE, and AGE=Y15T24 rows, filter to UNIT_MEASURE=PS with mapped AGE and SEX codes, and map REF_AREA codes to DCIDs via oecd_places_pvmap.csv."
+header_rows,1
+input_columns,23
+mapped_columns,"1,9,15,17,19"
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input"
+output_precision_digits,15
+# Restrict schema reconciliation to DCID-valued properties so unique numeric observation values are not queried against the DC API supercededBy endpoint.
+recon_property,"variableMeasured,observationAbout,measurementMethod,populationType,measuredProperty,age,gender"
