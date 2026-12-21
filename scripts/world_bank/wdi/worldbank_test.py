@@ -133,7 +133,8 @@ class WDITest(unittest.TestCase):
             '2020': [26500000.0],
         })
 
-        with mock.patch.object(pd.DataFrame, 'to_csv'):
+        with mock.patch('worldbank.os.makedirs'), mock.patch.object(
+                pd.DataFrame, 'to_csv'):
             df = read_worldbank('CMR', 'download')
 
         self.assertEqual(mock_retry_call.call_count, 2)
