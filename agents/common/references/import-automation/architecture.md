@@ -207,7 +207,7 @@ run.
 
 ## Read details only when needed
 
-- For version directories, summaries, and pointer names, read
+- For version directories, summaries, pointer names, and historic data, read
   [artifact layout](artifact-layout.md).
 - For exact import-definition fields, read the
   [manifest reference](manifest.md).

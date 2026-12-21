@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/airpollution_emission_trends_tier1.tmcf",
-                    "cleaned_csv": "output/airpollution_emission_trends_tier1.csv"
+                    "cleaned_csv": "output/airpollution_emission_trends_tier1.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 3 * * 6",

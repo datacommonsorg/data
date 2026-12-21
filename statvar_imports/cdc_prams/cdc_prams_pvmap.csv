@@ -1,0 +1,70 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+# Row 1 sheet title year keys (avoids Excel file-name keys per b/594756884)
+indicators 2016,observationDate,2016
+indicators 2017,observationDate,2017
+indicators 2018,observationDate,2018
+indicators 2019,observationDate,2019
+indicators 2020,observationDate,2020
+indicators 2021,observationDate,2021
+indicators 2022,observationDate,2022
+indicators 2023,observationDate,2023
+indicators 2024,observationDate,2024
+indicators 2025,observationDate,2025
+indicators 2026,observationDate,2026
+indicators 2027,observationDate,2027
+indicators 2028,observationDate,2028
+indicators 2029,observationDate,2029
+indicators 2030,observationDate,2030
+indicators 2031,observationDate,2031
+indicators 2032,observationDate,2032
+indicators 2033,observationDate,2033
+indicators 2034,observationDate,2034
+indicators 2035,observationDate,2035
+# Row 3 health insurance topic headers (resolve {InsuranceVal} from Row 4)
+health insurance status one month before pregnancy,healthInsuranceStatusOneMonthBeforePregnancy,{InsuranceVal},timePeriodRelativeToPregnancy,1MonthBeforePregnancy
+health insurance status for prenatal care,healthInsuranceStatusForPrenatalCare,{InsuranceVal}
+health insurance status postpartum,healthInsuranceStatusPostpartum,{InsuranceVal},timePeriodRelativeToPregnancy,Postpartum
+# Row 4 health indicator headers
+multivitamin use 4 times a week during the month before pregnancy,mothersHealthPrevention,MultivitaminUse,healthPreventionActionFrequency,MoreThan4TimesAWeek
+underweight body mass index bmi 18 5 kg m2,mothersHealthBehavior,Underweight
+overweight bmi 25 29 9 kg m2,mothersHealthBehavior,Overweight
+obese bmi 30 kg m2,mothersHealthBehavior,Obesity
+any cigarette smoking during the 3 months before pregnancy,mothersHealthBehavior,Smoking,tobaccoUsageType,Cigarettes,timePeriodRelativeToPregnancy,3MonthsBeforePregnancy
+any cigarette smoking during the last 3 months of pregnancy,mothersHealthBehavior,Smoking,tobaccoUsageType,Cigarettes,timePeriodRelativeToPregnancy,Last3MonthsOfPregnancy
+any cigarette smoking postpartum,mothersHealthBehavior,Smoking,tobaccoUsageType,Cigarettes,timePeriodRelativeToPregnancy,Postpartum
+any e-cigarette use during the 3 months before pregnancy,mothersHealthBehavior,Smoking,tobaccoUsageType,ECigarettes,timePeriodRelativeToPregnancy,3MonthsBeforePregnancy
+any e-cigarette use during the last 3 months of pregnancy,mothersHealthBehavior,Smoking,tobaccoUsageType,ECigarettes,timePeriodRelativeToPregnancy,Last3MonthsOfPregnancy
+hookah use in the last 2 years,mothersHealthBehavior,HookahUsage,timePeriodRelativeToPregnancy,Last2YearsBeforePregnancy
+heavy drinking 8 drinks a week during the 3 months before pregnancy,mothersHealthBehavior,HeavyDrinking,timePeriodRelativeToPregnancy,3MonthsBeforePregnancy
+experienced ipv during the 12 months before pregnancy by a husband or partner and or by an ex-husband or ex-partner,intimatePartnerViolence,IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband,timePeriodRelativeToPregnancy,12MonthsBeforePregnancy
+experienced ipv during pregnancy by a husband or partner and or by an ex-husband or ex-partner,intimatePartnerViolence,IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband,timePeriodRelativeToPregnancy,DuringPregnancy
+self-reported depression in the 3 months before pregnancy,mothersHealthCondition,CDC_SelfReportedDepression,timePeriodRelativeToPregnancy,3MonthsBeforePregnancy
+self-reported depression during pregnancy,mothersHealthCondition,CDC_SelfReportedDepression,timePeriodRelativeToPregnancy,DuringPregnancy
+self-reported postpartum depressive symptoms,mothersHealthCondition,CDC_SelfReportedDepression,timePeriodRelativeToPregnancy,Postpartum
+health care visit in the 12 months before pregnancy,mothersHealthPrevention,HealthCareVisit,timePeriodRelativeToPregnancy,12MonthsBeforePregnancy
+began prenatal care in 1st trimester,mothersHealthPrevention,PrenatalCare,timePeriodRelativeToPregnancy,FirstTrimester
+had a flu shot in the 12 months before delivery,mothersHealthPrevention,FluShot,timePeriodRelativeToPregnancy,12MonthsBeforeBirth
+had maternal postpartum checkup,mothersHealthPrevention,MaternalCheckup,timePeriodRelativeToPregnancy,Postpartum
+mistimed,pregnancyIntention,MistimedPregnancy
+unwanted pregnancy,pregnancyIntention,UnwantedPregnancy
+unsure whether wanted pregnancy,pregnancyIntention,UnsureIfWantedPregnancy
+intended pregnancy,pregnancyIntention,IntendedPregnancy
+use of any postpartum contraception,postpartumFamilyPlanning,AnyPostpartumFamilyPlanning
+highly effective contraceptive method male or female sterilization,postpartumFamilyPlanning,MaleOrFemaleSterilization
+highly effective contraceptive method long-acting reversible contraceptive method,postpartumFamilyPlanning,LongActingReversibleContraceptiveMethods
+moderately effective contraceptive methods,postpartumFamilyPlanning,ModeratelyEffectiveContraceptiveMethods
+least effective contraceptive methods,postpartumFamilyPlanning,LeastEffectiveContraceptiveMethods
+teeth cleaned during pregnancy by a dentist or dental hygienist,mothersHealthPrevention,TeethCleanedByDentistOrHygienist,timePeriodRelativeToPregnancy,DuringPregnancy
+teeth cleaned during pregnancy by a dentist or dentalhygienist,mothersHealthPrevention,TeethCleanedByDentistOrHygienist,timePeriodRelativeToPregnancy,DuringPregnancy
+private insurance,InsuranceVal,WithPrivateHealthInsurance
+medicaid or chip schip,InsuranceVal,WithMedicaid
+no insurance,InsuranceVal,NoHealthInsurance
+baby most often laid on back to sleep,infantSleepPractice,BabyMostOftenLaidOnBackToSleep
+ever breastfed,breastFeedingPractice,EverBreastfed
+any breastfeeding at 8 weeks,breastFeedingPractice,AnyBreastfeedingAt8Weeks,timePeriodRelativeToPregnancy,8WeeksAfterPregnancy
+# Row 5 statistic subheaders (explicit value + #ignore on numerator prevents merged Row 4 header bleed into row_pvs)
+n denominator unweighted sample size,value,{Number},populationType,LiveBirthPregnancyEvent,statType,sampleSize
+n numerator unweighted frequency,value,{Number},#ignore,unweighted numerator not imported
+weighted %,value,{Number},populationType,LiveBirthPregnancyEvent,statType,measuredValue,measurementDenominator,Count_BirthEvent_LiveBirth,scalingFactor,100
+lower 95% confidence interval,value,{Number},populationType,LiveBirthPregnancyEvent,statType,confidenceIntervalLowerLimit,measurementDenominator,Count_BirthEvent_LiveBirth,scalingFactor,100
+upper 95% confidence interval,value,{Number},populationType,LiveBirthPregnancyEvent,statType,confidenceIntervalUpperLimit,measurementDenominator,Count_BirthEvent_LiveBirth,scalingFactor,100

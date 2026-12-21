@@ -1,0 +1,15 @@
+Notes,Year,Year Code,County,County Code,ICD Chapter,ICD Chapter Code,Ten-Year Age Groups,Ten-Year Age Groups Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,2023,2023,"Autauga County, AL",01001,"External causes of morbidity and mortality",V01-Y89,"< 1 year",1,11,640,Unreliable,857.7,3075.5
+,2023,2023,"Autauga County, AL",01001,"External causes of morbidity and mortality",V01-Y89,"1-4 years",1-4,12,2650,Unreliable,233.9,791.0
+,2023,2023,"Autauga County, AL",01001,"External causes of morbidity and mortality",V01-Y89,"5-14 years",5-14,13,7500,Unreliable,92.3,296.4
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"15-24 years",15-24,10,25100,Unreliable,19.1,73.3
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"25-34 years",25-34,11,26400,Unreliable,20.8,74.5
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"35-44 years",35-44,14,23900,Unreliable,32.0,98.3
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"45-54 years",45-54,28,21800,128.4,85.4,185.6
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"55-64 years",55-64,80,25200,317.5,251.7,395.1
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"65-74 years",65-74,104,20900,497.6,406.5,603.0
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"75-84 years",75-84,143,10800,1324.1,1107.1,1541.1
+,2023,2023,"Kent County, DE",10001,"Neoplasms",C00-D48,"85+ years",85+,74,3400,2176.5,1709.0,2732.4
+,2023,2023,"Kent County, DE",10001,"Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified",R00-R99,"Not Stated",NS,10,Not Applicable,Not Applicable,Not Applicable,Not Applicable
+,2023,2023,"Kent County, DE",10001,"Diseases of the eye and adnexa",H00-H57,"85+ years",85+,10,3400,Unreliable,141.0,540.9
+Total,2023,2023,,,,,,,520,189789,274.0,250.5,297.5

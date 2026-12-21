@@ -89,7 +89,11 @@ class ProcessTest(unittest.TestCase):
             'value': 5000,
             'unit': 'dcs:Acre'
         }]
-        api_data = get_survey_county_data(2025, 'ABBEVILLE', 'testdata')
+        api_data = get_survey_county_data(2025,
+                                          'ABBEVILLE',
+                                          'testdata',
+                                          mode='',
+                                          api_key_path='mock-api-key-path')
 
         self.assertEqual(len(api_data['data']), 2)
 
@@ -274,7 +278,11 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
     def test_get_survey_county_data_none_raises(self, mock_key, mock_get_data):
         """Tests that get_survey_county_data raises RuntimeError if get_data returns None."""
         with self.assertRaises(RuntimeError):
-            get_survey_county_data(2025, 'FAKECOUNTY', 'testdata')
+            get_survey_county_data(2025,
+                                   'FAKECOUNTY',
+                                   'testdata',
+                                   mode='',
+                                   api_key_path='mock-api-key-path')
 
     @mock.patch.object(process, 'get_data')
     @mock.patch.object(process,
@@ -295,9 +303,14 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = get_survey_state_data(2024, 'SC', tmpdir)
+            result = get_survey_state_data(2024,
+                                           'SC',
+                                           tmpdir,
+                                           mode='',
+                                           api_key_path='mock-api-key-path')
             self.assertEqual(len(result['data']), 2)
             mock_param_values.assert_called_once_with('county_name',
+                                                      'mock-api-key-path',
                                                       source_desc='SURVEY',
                                                       agg_level_desc='COUNTY',
                                                       year=2024,
@@ -325,7 +338,13 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         with tempfile.TemporaryDirectory() as tmpdir:
             in_dir = os.path.join(tmpdir, 'input')
             out_dir = os.path.join(tmpdir, 'output')
-            process_survey_data(2024, svs, in_dir, out_dir, states=['SC', 'NH'])
+            process_survey_data(2024,
+                                svs,
+                                in_dir,
+                                out_dir,
+                                mode='',
+                                api_key_path='mock-api-key-path',
+                                states=['SC', 'NH'])
 
             self.assertEqual(mock_exec_batch.call_count, 2)
             mock_sleep.assert_called_once_with(
@@ -364,7 +383,13 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                     'unit': '',
                 }])
 
-            process_survey_data(2024, svs, in_dir, out_dir, states=['SC'])
+            process_survey_data(2024,
+                                svs,
+                                in_dir,
+                                out_dir,
+                                mode='',
+                                api_key_path='mock-api-key-path',
+                                states=['SC'])
 
             with open(os.path.join(out_dir, 'ag-2024.csv'), newline='') as f:
                 rows = list(csv.DictReader(f))
@@ -392,7 +417,13 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                 json.dump(self.mock_api_data, f)
 
             with self.assertRaises(RuntimeError):
-                process_survey_data(2024, svs, in_dir, out_dir, states=['NH'])
+                process_survey_data(2024,
+                                    svs,
+                                    in_dir,
+                                    out_dir,
+                                    mode='',
+                                    api_key_path='mock-api-key-path',
+                                    states=['NH'])
 
             self.assertFalse(os.path.exists(os.path.join(resp_dir, 'NH.json')))
             self.assertFalse(
@@ -425,6 +456,8 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                                     svs,
                                     os.path.join(tmpdir, 'input'),
                                     os.path.join(tmpdir, 'output'),
+                                    mode='',
+                                    api_key_path='mock-api-key-path',
                                     states=['SC', 'NH'])
 
     @mock.patch('retry.api.time.sleep')
@@ -441,7 +474,7 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         mock_session.return_value.get.return_value = mock_resp
 
         with self.assertRaises(RuntimeError):
-            get_param_values('state_alpha')
+            get_param_values('state_alpha', 'mock-api-key-path')
 
     @mock.patch('retry.api.time.sleep')
     @mock.patch.object(process, '_get_http_session')
@@ -479,7 +512,7 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                 mock_session.return_value.get.return_value = mock_resp
 
                 with self.assertRaises(QuickStatsClientError) as ctx:
-                    get_param_values('state_alpha')
+                    get_param_values('state_alpha', 'mock-api-key-path')
                 self.assertNotIn(secret_key, str(ctx.exception))
                 self.assertEqual(mock_session.return_value.get.call_count, 1)
                 mock_retry_sleep.assert_not_called()
@@ -500,7 +533,7 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         mock_session.return_value.get.return_value = mock_resp
 
         with self.assertRaises(RuntimeError) as ctx:
-            get_param_values('state_alpha')
+            get_param_values('state_alpha', 'mock-api-key-path')
         self.assertNotIsInstance(ctx.exception, QuickStatsClientError)
         self.assertEqual(mock_session.return_value.get.call_count,
                          process.RETRY_TRIES)
@@ -528,6 +561,8 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                                     svs,
                                     os.path.join(tmpdir, 'input'),
                                     os.path.join(tmpdir, 'output'),
+                                    mode='',
+                                    api_key_path='mock-api-key-path',
                                     states=['SC'])
 
         self.assertEqual(mock_session.return_value.get.call_count, 1)
@@ -559,7 +594,12 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
             with mock.patch.object(process.multiprocessing,
                                    'Pool',
                                    side_effect=spawn_ctx.Pool):
-                process_survey_data(2024, svs, in_dir, out_dir, mode='process')
+                process_survey_data(2024,
+                                    svs,
+                                    in_dir,
+                                    out_dir,
+                                    mode='process',
+                                    api_key_path='mock-api-key-path')
 
             agg_csv = os.path.join(out_dir, 'ag-2024.csv')
             self.assertTrue(os.path.exists(agg_csv))
@@ -594,7 +634,11 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
 
                 with tempfile.TemporaryDirectory() as tmpdir:
                     with self.assertRaises(RuntimeError) as ctx:
-                        get_survey_state_data(2024, 'TX', tmpdir)
+                        get_survey_state_data(2024,
+                                              'TX',
+                                              tmpdir,
+                                              mode='',
+                                              api_key_path='mock-api-key-path')
                 self.assertNotIsInstance(ctx.exception, QuickStatsClientError)
                 self.assertEqual(mock_session.return_value.get.call_count,
                                  process.RETRY_TRIES)
@@ -629,7 +673,11 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
 
                 with tempfile.TemporaryDirectory() as tmpdir:
                     with self.assertRaises(QuickStatsClientError):
-                        get_survey_state_data(2024, 'TX', tmpdir)
+                        get_survey_state_data(2024,
+                                              'TX',
+                                              tmpdir,
+                                              mode='',
+                                              api_key_path='mock-api-key-path')
                 self.assertEqual(mock_session.return_value.get.call_count, 1)
                 mock_retry_sleep.assert_not_called()
                 mock_param_values.assert_not_called()
@@ -674,7 +722,8 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
             'value': '9000',
         }
 
-        def param_values_side_effect(param, **kwargs):
+        def param_values_side_effect(param, api_key_path, **kwargs):
+            self.assertEqual(api_key_path, 'mock-api-key-path')
             if param == 'county_name':
                 return ['ABBEVILLE', 'AIKEN']
             if param == 'commodity_desc':
@@ -708,7 +757,11 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         with tempfile.TemporaryDirectory() as tmpdir:
             in_dir = os.path.join(tmpdir, 'input')
             out_dir = os.path.join(tmpdir, 'output')
-            result = get_survey_state_data(2024, 'SC', in_dir)
+            result = get_survey_state_data(2024,
+                                           'SC',
+                                           in_dir,
+                                           mode='',
+                                           api_key_path='mock-api-key-path')
             self.assertEqual(len(result['data']), 3)
 
             resp_dir = process.get_response_dir(in_dir, 2024)
@@ -726,7 +779,12 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                 os.path.exists(os.path.join(resp_dir, 'SC_ABBEVILLE.json')))
 
             # Verify mode='process' aggregates all county + commodity response files.
-            process_survey_data(2024, svs, in_dir, out_dir, mode='process')
+            process_survey_data(2024,
+                                svs,
+                                in_dir,
+                                out_dir,
+                                mode='process',
+                                api_key_path='mock-api-key-path')
             with open(os.path.join(out_dir, 'ag-2024.csv'), newline='') as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 3)
@@ -757,7 +815,11 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = get_survey_state_data(2024, 'SC', tmpdir)
+            result = get_survey_state_data(2024,
+                                           'SC',
+                                           tmpdir,
+                                           mode='',
+                                           api_key_path='mock-api-key-path')
             self.assertEqual(len(result['data']), 2)
             self.assertEqual(mock_param_values.call_count, 2)
 
@@ -782,6 +844,8 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
                                     svs,
                                     os.path.join(tmpdir, 'input'),
                                     os.path.join(tmpdir, 'output'),
+                                    mode='',
+                                    api_key_path='mock-api-key-path',
                                     states=['SC'])
         mock_sleep.assert_not_called()
 
@@ -794,7 +858,11 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
         mock_get_data.return_value = {'status': 'unexpected'}
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = get_survey_state_data(2024, 'SC', tmpdir)
+            result = get_survey_state_data(2024,
+                                           'SC',
+                                           tmpdir,
+                                           mode='',
+                                           api_key_path='mock-api-key-path')
             self.assertEqual(result, {'data': []})
             self.assertTrue(
                 any("missing 'data'" in str(call.args[0])
@@ -804,10 +872,12 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
 
             # Re-reading the same file in process mode also logs a warning.
             mock_warning.reset_mock()
-            proc_result = get_survey_state_data(2024,
-                                                'SC',
-                                                tmpdir,
-                                                mode='process')
+            proc_result = get_survey_state_data(
+                2024,
+                'SC',
+                tmpdir,
+                mode='process',
+                api_key_path='mock-api-key-path')
             self.assertEqual(proc_result, {'data': []})
             self.assertTrue(
                 any("missing 'data'" in str(call.args[0])
@@ -816,7 +886,8 @@ dcs:Area_Farm_WheatForGrain,2024,dcid:geoId/45001,5000,dcs:Acre
             # Normal empty payload {'data': []} should NOT log a warning.
             mock_warning.reset_mock()
             mock_get_data.return_value = {'data': []}
-            empty_result = get_survey_state_data(2024, 'NC', tmpdir)
+            empty_result = get_survey_state_data(
+                2024, 'NC', tmpdir, mode='', api_key_path='mock-api-key-path')
             self.assertEqual(empty_result, {'data': []})
             mock_warning.assert_not_called()
 

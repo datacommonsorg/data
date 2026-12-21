@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Japan_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/PortalSiteOfOfficialStatisticsOfJapanE-stat
+isPartOf: dcid:dc/d/PortalSiteOfOfficialStatisticsOfJapanE-stat_JapanCensus
+url: "https://www.e-stat.go.jp/"
+sourceDataUrl: "https://www.e-stat.go.jp/dbview?sid=0003410380","https://www.e-stat.go.jp/dbview?sid=0003410381","https://www.e-stat.go.jp/dbview?sid=0003412413","https://www.e-stat.go.jp/dbview?sid=0003412414","https://www.e-stat.go.jp/dbview?sid=0003412415","https://www.e-stat.go.jp/dbview?sid=0003412416","https://www.e-stat.go.jp/dbview?sid=0003412417","https://www.e-stat.go.jp/dbview?sid=0003412418","https://www.e-stat.go.jp/dbview?sid=0003412419","https://www.e-stat.go.jp/dbview?sid=0003412420","https://www.e-stat.go.jp/dbview?sid=0003448299","https://www.e-stat.go.jp/dbview?sid=0000010101","https://www.e-stat.go.jp/dbview?sid=0000010105","https://www.e-stat.go.jp/dbview?sid=0000010109","https://dashboard.e-stat.go.jp/download/dataSearch?IndicatorCode=1201050300000010000,1201050400000010000,1201050500000010000,1201050800000010000&RegionCode=00000&Cycle=3,4&TimeFrom=&TimeTo=&IsSeasonalAdjustment=1","https://dashboard.e-stat.go.jp/download/dataSearch?IndicatorCode=0301010000010010010,0301010000020010010,0301010000030010010&RegionCode=00000&Cycle=3&TimeFrom=&TimeTo=&IsSeasonalAdjustment=1","https://dashboard.e-stat.go.jp/download/dataSearch?IndicatorCode=0301010000020020010&RegionCode=00000&Cycle=3&TimeFrom=&TimeTo=&IsSeasonalAdjustment=1"
+descriptionUrl: "https://www.e-stat.go.jp/stat-search/files?page=1&layout=normal&toukei=00200521&tstat=000001080615"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/japan/latest/input_files"
+description: "Japan Population Census, Employment, Education, Mortality, and Health Statistics from the Portal Site of Official Statistics of Japan (e-Stat) by country, prefecture, and municipality."
+citation: "Portal Site of Official Statistics of Japan (e-Stat), Ministry of Internal Affairs and Communications. Population Census, Labor Force Survey, School Basic Survey, and Vital Statistics."
+license: "https://www.e-stat.go.jp/en/terms-of-use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/japan_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 12 * * 1"
+sourceReleaseFrequency: "P1Y"
