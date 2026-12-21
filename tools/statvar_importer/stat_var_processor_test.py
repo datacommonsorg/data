@@ -364,6 +364,9 @@ class TestStatVarProcessor(unittest.TestCase):
         fake_flags = mock.MagicMock(
             enable_cloud_logging=False,
             http_port=0,
+            http_server_threads=10,
+            http_config='',
+            http_server_timeout=86400 * 365,
             input_data=[],
             output_path='',
             config_file='',

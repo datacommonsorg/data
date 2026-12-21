@@ -125,18 +125,14 @@ class ProcessHttpServerTest(unittest.TestCase):
         root_logger.filters.clear()
         absl_logger.filters.clear()
 
-        fake_flags = mock.MagicMock(
-            http_port=8080,
-            http_config='',
-            http_server_threads=1,
-            http_server_timeout=1,
-        )
-        fake_flags.get_flags_for_module.return_value = []
-        with mock.patch.object(process_http_server, '_FLAGS',
-                               fake_flags), mock.patch.object(
-                                   process_http_server,
-                                   'ThreadedHTTPServer',
-                               ):
+        with mock.patch.object(
+                type(process_http_server._FLAGS),
+                'get_flags_for_module',
+                return_value=[],
+        ), mock.patch.object(
+                process_http_server,
+                'ThreadedHTTPServer',
+        ):
             started = process_http_server.run_http_server(
                 http_port=8080,
                 script='worker.py',

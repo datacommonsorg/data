@@ -105,7 +105,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/mcf_filter.py',
     'tools/statvar_importer/place/place_resolver.py',
     'tools/statvar_importer/place/wiki_place_resolver.py',
-    'tools/statvar_importer/process_http_server.py',
     'tools/statvar_importer/process_spreadsheet.py',
     'tools/statvar_importer/schema/data_annotator.py',
     'tools/statvar_importer/schema/genai_helper.py',

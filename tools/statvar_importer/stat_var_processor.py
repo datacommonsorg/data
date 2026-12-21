@@ -3031,9 +3031,14 @@ def main(_):
 
     # Launch a web server with a form for commandline args
     # if the command line flag --http_port is set.
-    process_http_server.run_http_server(http_port=_FLAGS.http_port,
-                                        script=__file__,
-                                        module=config_flags)
+    process_http_server.run_http_server(
+        http_port=_FLAGS.http_port,
+        script=__file__,
+        module=config_flags,
+        http_server_threads=_FLAGS.http_server_threads,
+        http_config=_FLAGS.http_config,
+        http_server_timeout=_FLAGS.http_server_timeout,
+    )
     process(
         StatVarDataProcessor,
         input_data=_FLAGS.input_data,
@@ -3045,4 +3050,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)

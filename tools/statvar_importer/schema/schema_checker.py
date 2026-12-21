@@ -457,7 +457,14 @@ def _add_list_to_dict(items: list[dict], context: dict, output: dict) -> dict:
 def main(_):
     # Launch a web server with a form for commandline args
     # if the command line flag --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    if process_http_server.run_http_server(
+            http_port=_FLAGS.http_port,
+            script=__file__,
+            module=__name__,
+            http_server_threads=_FLAGS.http_server_threads,
+            http_config=_FLAGS.http_config,
+            http_server_timeout=_FLAGS.http_server_timeout,
+    ):
         return
 
     counters = Counters()
@@ -470,4 +477,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)

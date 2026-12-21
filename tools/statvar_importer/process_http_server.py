@@ -72,19 +72,29 @@ from absl import logging
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_integer('http_port', 0, 'HTTP port to listen for URLs.')
-flags.DEFINE_integer(
-    'http_server_threads',
-    10,
-    'Number of http listener threads for simultaneous requests.',
-)
-flags.DEFINE_string('http_config', '',
-                    'File with configurations for the HTTP server.')
-flags.DEFINE_integer(
-    'http_server_timeout',
-    86400 * 365,
-    'Maximum duration in seconds to run the web server.',
-)
+_DEFAULT_HTTP_PORT = 0
+_DEFAULT_HTTP_SERVER_THREADS = 10
+_DEFAULT_HTTP_CONFIG = ''
+_DEFAULT_HTTP_SERVER_TIMEOUT = 86400 * 365
+
+
+def define_http_server_flags():
+    """Defines command-line flags for the HTTP server."""
+    flags.DEFINE_integer('http_port', _DEFAULT_HTTP_PORT,
+                         'HTTP port to listen for URLs.')
+    flags.DEFINE_integer(
+        'http_server_threads',
+        _DEFAULT_HTTP_SERVER_THREADS,
+        'Number of http listener threads for simultaneous requests.',
+    )
+    flags.DEFINE_string('http_config', _DEFAULT_HTTP_CONFIG,
+                        'File with configurations for the HTTP server.')
+    flags.DEFINE_integer(
+        'http_server_timeout',
+        _DEFAULT_HTTP_SERVER_TIMEOUT,
+        'Maximum duration in seconds to run the web server.',
+    )
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -338,10 +348,13 @@ def _get_form_config(config: dict = None) -> dict:
 
 
 def run_http_server(
-    http_port: int = 0,
+    http_port: int = _DEFAULT_HTTP_PORT,
     script: str = '',
     module: str = '__main__',
     config: dict | None = None,
+    http_server_threads: int = _DEFAULT_HTTP_SERVER_THREADS,
+    http_config: str = _DEFAULT_HTTP_CONFIG,
+    http_server_timeout: int = _DEFAULT_HTTP_SERVER_TIMEOUT,
 ):
     """Runs a HTTP server that accepts a form for the given config.
 
@@ -350,13 +363,11 @@ def run_http_server(
     if config is None:
         config = {}
     if http_port <= 0:
-        http_port = _FLAGS.http_port
-        if http_port <= 0:
-            return False
+        return False
     log_util.install_redacting_filter()
     global _HTTP_CONFIG
     if not config:
-        config = ConfigMap(_FLAGS.http_config).get_configs()
+        config = ConfigMap(http_config).get_configs()
     if http_port:
         config['http_port'] = http_port
     if script:
@@ -383,18 +394,24 @@ def run_http_server(
     # TODO: find a way to pass config to handler.
     _HTTP_CONFIG = dict(config)
     httpd = ThreadedHTTPServer(
-        http_port=config.get('http_port', _FLAGS.http_port),
+        http_port=config.get('http_port', http_port),
         handler=ProcessHandler,
-        num_threads=config.get('http_threads', _FLAGS.http_server_threads),
+        num_threads=config.get('http_threads', http_server_threads),
     )
-    httpd.serve_forever(_FLAGS.http_server_timeout)
+    httpd.serve_forever(http_server_timeout)
     return True
 
 
 def main(_):
     log_util.install_redacting_filter()
-    run_http_server()
+    run_http_server(
+        http_port=_FLAGS.http_port,
+        http_server_threads=_FLAGS.http_server_threads,
+        http_config=_FLAGS.http_config,
+        http_server_timeout=_FLAGS.http_server_timeout,
+    )
 
 
 if __name__ == '__main__':
+    define_http_server_flags()
     app.run(main)
