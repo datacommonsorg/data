@@ -248,8 +248,11 @@ def read_worldbank(iso3166alpha3, mode):
             logging.fatal('Failed to retrieve %s', iso3166alpha3)
 
         myzipfile = zipfile.ZipFile(io.BytesIO(r.content))
-        file_to_open = next(
-            (f for f in myzipfile.namelist() if f.startswith("API")), None)
+        # Require _DS2_ (World Development Indicators); World Bank's CSV
+        # endpoint occasionally serves non-WDI archives (e.g., _DS6_ Debt
+        # Statistics), which must fall back to the Excel endpoint.
+        file_to_open = next((f for f in myzipfile.namelist()
+                             if f.startswith("API") and "_DS2_" in f), None)
 
         df = None
         # Check if CSV exists in the ZIP
@@ -265,10 +268,11 @@ def read_worldbank(iso3166alpha3, mode):
                             [df, pd.DataFrame([cols], columns=df.columns)],
                             ignore_index=True)
 
-        # 2. FALLBACK: Download Excel ZIP if CSV was missing or invalid
-        if df is None:
-            logging.info('API file not in CSV zip. Trying Excel zip for %s',
-                         iso3166alpha3)
+        # 2. FALLBACK: Download Excel if WDI (_DS2_) CSV was missing or empty
+        if df is None or df.empty:
+            logging.info(
+                'WDI (_DS2_) API file not in CSV zip (files=%s). Trying Excel for %s',
+                myzipfile.namelist(), iso3166alpha3)
             excel_url = f"http://api.worldbank.org/v2/en/country/{iso3166alpha3}?downloadformat=excel"
             r_ex = retry_call(requests.get,
                               fargs=[excel_url],

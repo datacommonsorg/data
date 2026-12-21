@@ -15,11 +15,14 @@
 import io
 import os
 import unittest
+from unittest import mock
+import zipfile
 
 import numpy as np
 import pandas as pd
 from worldbank import merge_historical_data
 from worldbank import process
+from worldbank import read_worldbank
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_PATH = "test_data/output"
@@ -108,6 +111,36 @@ class WDITest(unittest.TestCase):
         csv_out = merged.to_csv(float_format='%.10f', index=False)
         self.assertIn(',100\n', csv_out)
         self.assertNotIn('100.0000000000', csv_out)
+
+    @mock.patch('worldbank.pd.read_excel')
+    @mock.patch('worldbank.retry_call')
+    def test_read_worldbank_falls_back_to_excel_on_non_ds2_csv(
+            self, mock_retry_call, mock_read_excel):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS6_en_csv_v2_47728.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+                '"Cameroon","CMR","Debt","DT.DOD.DECT.CD","100"\n')
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(status_code=200, content=b'fake-xls')
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+        mock_read_excel.return_value = pd.DataFrame({
+            'Country Name': ['Cameroon'],
+            'Country Code': ['CMR'],
+            'Indicator Name': ['Population, total'],
+            'Indicator Code': ['SP.POP.TOTL'],
+            '2020': [26500000.0],
+        })
+
+        with mock.patch.object(pd.DataFrame, 'to_csv'):
+            df = read_worldbank('CMR', 'download')
+
+        self.assertEqual(mock_retry_call.call_count, 2)
+        self.assertIn('downloadformat=excel',
+                      mock_retry_call.call_args_list[1].kwargs['fargs'][0])
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df['IndicatorCode'].iloc[0], 'SP.POP.TOTL')
 
 
 if __name__ == '__main__':
