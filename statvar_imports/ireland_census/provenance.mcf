@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Ireland_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/CentralStatisticsOfficeCsoIreland
+isPartOf: dcid:dc/d/CentralStatisticsOfficeCsoIreland_IrelandCensus
+url: "https://data.cso.ie/"
+sourceDataUrl: "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSD30/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSD31/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA30/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA09/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSD24/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA03/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/FY003B/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/FY001/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/FY031/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/FY002/CSV/1.0/en","https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/CNA22/CSV/1.0/en"
+descriptionUrl: "https://www.cso.ie/en/methods/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ireland/latest/input_files/"
+description: "Ireland Demographics, Health, Vital Statistics, and Economy data from the Central Statistics Office (CSO) of Ireland broken down by country, county, and city."
+citation: "Central Statistics Office (CSO) Ireland, Census and Vital Statistics, https://data.cso.ie/"
+license: "https://www.cso.ie/en/aboutus/whoweare/copyrightpolicy/"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ireland_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 5"
+sourceReleaseFrequency: "P5Y"

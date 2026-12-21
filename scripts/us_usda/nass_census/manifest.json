@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "agriculture.tmcf",
-                    "cleaned_csv": "output/agriculture.csv"
+                    "cleaned_csv": "output/agriculture.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "30 0 * * 5",

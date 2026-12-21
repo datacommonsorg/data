@@ -33,15 +33,21 @@ from retry import retry
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_integer('aggregate_start_year', os.getenv('START_YEAR', '1980'),
-                     'Process data starting from this year.')
-flags.DEFINE_integer('aggregate_end_year',
-                     os.getenv('END_YEAR',
-                               datetime.now().year),
-                     'Process data upto this year.')
-flags.DEFINE_string('input_file_path', 'input_files', 'Input files path')
-flags.DEFINE_string('output_file_path', 'output', 'Output files path')
-flags.DEFINE_string('mode', '', 'Options: download or process')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_integer('aggregate_start_year',
+                         int(os.getenv('START_YEAR', '1980')),
+                         'Process data starting from this year.')
+    flags.DEFINE_integer('aggregate_end_year',
+                         int(os.getenv('END_YEAR',
+                                       datetime.now().year)),
+                         'Process data upto this year.')
+    flags.DEFINE_string('input_file_path', 'input_files', 'Input files path')
+    flags.DEFINE_string('output_file_path', 'output', 'Output files path')
+    flags.DEFINE_string('mode', '', 'Options: download or process')
+
+
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -63,7 +69,7 @@ CSV_COLUMNS = ['Date', 'Place', 'AQI', 'Pollutant', 'Site']
 
 
 def get_place(observation):
-    if 'State Code' and 'County Code' in observation:
+    if 'State Code' in observation and 'County Code' in observation:
         return 'dcid:geoId/' + observation['State Code'] + observation[
             'County Code']
     elif 'CBSA Code' in observation:
@@ -72,10 +78,9 @@ def get_place(observation):
         return None
 
 
-def create_csv(csv_file_path):
+def create_csv(csv_file_path, output_dir):
     logging.info(f'Inside create csv value of {csv_file_path}')
-    output_file_path = os.path.join(MODULE_DIR, _FLAGS.output_file_path)
-    file_path = os.path.join(output_file_path, csv_file_path)
+    file_path = os.path.join(output_dir, csv_file_path)
     logging.info(f'file_path {file_path}')
     with open(file_path, 'w', newline='') as f_out:
         writer = csv.DictWriter(f_out,
@@ -113,15 +118,16 @@ def download_url(_INPUT_FILE_PATH, start_year, end_year, CSV_URLS):
     Downloads daily Air Quality Index (AQI) data zip files from the EPA AirData
     website for a specified range of years and saves them locally.
 
-    It iterates through years from `start_year` (inclusive) to `end_year` (exclusive).
+    It iterates through years from `start_year` (inclusive) to `end_year` (inclusive).
     For each year, it constructs file names for both county-level and CBSA-level
     AQI data (e.g., 'daily_aqi_by_county_YYYY.zip', 'daily_aqi_by_cbsa_YYYY.zip').
     Args:
         _INPUT_FILE_PATH (str): The local directory path where the downloaded
                                  zip files will be saved.
         start_year (int): The starting year (inclusive) from which to download data.
-        end_year (int): The ending year (exclusive) up to which to download data.
-                        Data for `end_year - 1` will be the last year downloaded.
+        end_year (int): The ending year (inclusive) up to which to download data.
+                        If the archive for `end_year` is not yet published (HTTP 404),
+                        it is skipped with a warning.
         CSV_URLS (frozendict.frozendict): A frozendict where keys are series names
                                           (e.g., "daily_aqi") and values are the
                                           base URLs for the EPA AirData files.
@@ -129,7 +135,7 @@ def download_url(_INPUT_FILE_PATH, start_year, end_year, CSV_URLS):
                                           the root URL to which file names are appended.
     """
 
-    for year in range(start_year, int(end_year)):
+    for year in range(start_year, int(end_year) + 1):
         logging.info(f'year: {year}')
         file_names = [
             f'daily_aqi_by_county_{year}', f'daily_aqi_by_cbsa_{year}'
@@ -147,36 +153,33 @@ def download_url(_INPUT_FILE_PATH, start_year, end_year, CSV_URLS):
                     f'Downloading files from url {url} and save to path {_INPUT_FILE_PATH}'
                 )
                 logging.info(f'raise_for_status {response.status_code}')
+                if response.status_code == 404 and year == int(end_year):
+                    logging.warning(
+                        f'Data not yet available for end year {year} at URL: {url}. Skipping.'
+                    )
+                    continue
                 response.raise_for_status()
 
-                if response.status_code != 200:
-                    logging.fatal(
+                if not response.content:
+                    raise RuntimeError(
                         f"No data available for URL: {url}. Aborting download.")
-                elif (response.status_code == 404):
-                    logging.fatal(
-                        f"Not Found for url: {url}. Aborting download.")
-                elif response.status_code == 200:
-                    if not response.content:
-                        logging.fatal(
-                            f"No data available for URL: {url}. Aborting download."
-                        )
-                    input_file_name = f"{file_name}.zip"
-                    logging.info(
-                        f'filename: {input_file_name} _INPUT_FILE_PATH : {_INPUT_FILE_PATH}'
-                    )
-                    file_path = os.path.join(_INPUT_FILE_PATH, input_file_name)
-                    #download zip file locally
-                    with open(file_path, 'wb') as f:
-                        f.write(response.content)
+                input_file_name = f"{file_name}.zip"
+                logging.info(
+                    f'filename: {input_file_name} _INPUT_FILE_PATH : {_INPUT_FILE_PATH}'
+                )
+                file_path = os.path.join(_INPUT_FILE_PATH, input_file_name)
+                #download zip file locally
+                with open(file_path, 'wb') as f:
+                    f.write(response.content)
 
 
-def process(_INPUT_FILE_PATH, start_year, end_year):
+def process(_INPUT_FILE_PATH, start_year, end_year, output_dir):
     """
     Processes downloaded EPA AirData zip files, extracts, transforms, and
     consolidates the data into a single output CSV file.
 
     This method iterates through a specified range of years, from `start_year`
-    up to (but not including) `end_year`. For each year, it expects to find
+    through `end_year` (inclusive). For each year, it expects to find
     two zipped files in the `_INPUT_FILE_PATH` directory:
     'daily_aqi_by_county_{year}.zip' and 'daily_aqi_by_cbsa_{year}.zip'.
 
@@ -186,13 +189,15 @@ def process(_INPUT_FILE_PATH, start_year, end_year):
                                  are stored.
         start_year (int): The starting year (inclusive) from which to begin
                           processing data.
-        end_year (int): The ending year (exclusive) for which to process data.
-                        Processing will stop at `end_year - 1`.
+        end_year (int): The ending year (inclusive) for which to process data.
+                        If the zip file for `end_year` does not exist on disk,
+                        it is skipped with a warning.
+        output_dir (str): The directory where 'EPA_AQI.csv' is written.
     """
     output_file_name = 'EPA_AQI.csv'
     #Creating the output csv file beofre
-    create_csv(output_file_name)
-    for year in range(start_year, int(end_year)):
+    create_csv(output_file_name, output_dir)
+    for year in range(start_year, int(end_year) + 1):
         logging.info(f'year: {year}')
         file_names = [
             f'daily_aqi_by_county_{year}', f'daily_aqi_by_cbsa_{year}'
@@ -203,13 +208,17 @@ def process(_INPUT_FILE_PATH, start_year, end_year):
 
             try:
                 file_path = os.path.join(_INPUT_FILE_PATH, file_name)
-                output_file_path = os.path.join(MODULE_DIR,
-                                                _FLAGS.output_file_path,
-                                                output_file_name)
+                output_file_path = os.path.join(output_dir, output_file_name)
                 logging.info(
                     f'csv_file_path, output_file_path from request_and_write_csv  {output_file_name} {output_file_path}'
                 )
                 file_path_with_filename = f"{file_path}.zip"
+                if year == int(end_year
+                              ) and not os.path.exists(file_path_with_filename):
+                    logging.warning(
+                        f'Input zip file not found for end year {year}: {file_path_with_filename}. Skipping.'
+                    )
+                    continue
                 with open(file_path_with_filename, 'rb') as zip_file:
                     with zipfile.ZipFile(zip_file) as zf:
                         try:
@@ -223,9 +232,9 @@ def process(_INPUT_FILE_PATH, start_year, end_year):
                             ) from e
 
             except Exception as e:
-                logging.fatal(
-                    f"Error while processing input files {e} {output_file_name}{output_file_name}"
-                )
+                raise RuntimeError(
+                    f"Error while processing input file {file_path_with_filename}: {e}"
+                ) from e
 
 
 def main(_):
@@ -247,8 +256,9 @@ def main(_):
 
     if mode == "" or mode == "process":
         logging.info(f'inside mode {mode}')
-        process(input_file_path, start_year, end_year)
+        process(input_file_path, start_year, end_year, output_file_path)
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/bls_ces_state.tmcf",
-                    "cleaned_csv": "output/bls_ces_state.csv"
+                    "cleaned_csv": "output/bls_ces_state.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

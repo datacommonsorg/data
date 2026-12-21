@@ -36,17 +36,27 @@ from .common_util import token_in_list_ignore_case
 
 FLAGS = flags.FLAGS
 
-flags.DEFINE_string('validator_output', '../output/',
-                    'Path to store the output files')
-flags.DEFINE_multi_enum('tests', ['all'], [
-    'all', 'extra_tokens', 'missing_tokens', 'column_no_pv', 'ignore_conflicts',
-    'enum_specialisations', 'denominators', 'extra_inferred',
-    'multiple_measurement', 'multiple_population'
-], 'List of tests to run')
-flags.DEFINE_list('zip_list', None,
-                  'List of paths to zip files downloaded from US Census')
-flags.DEFINE_string('column_list_path', None,
-                    'Path of json file containing list of all columns')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('validator_output', '../output/',
+                        'Path to store the output files')
+    flags.DEFINE_multi_enum('tests', ['all'], [
+        'all', 'extra_tokens', 'missing_tokens', 'column_no_pv',
+        'ignore_conflicts', 'enum_specialisations', 'denominators',
+        'extra_inferred', 'multiple_measurement', 'multiple_population'
+    ], 'List of tests to run')
+    flags.DEFINE_list('zip_list', None,
+                      'List of paths to zip files downloaded from US Census')
+    flags.DEFINE_string('column_list_path', None,
+                        'Path of json file containing list of all columns')
+    flags.DEFINE_list('csv_list', None,
+                      'List of paths to csv files downloaded from US Census')
+    flags.DEFINE_string('spec', None, 'Path to config spec JSON file')
+    flags.DEFINE_boolean('is_metadata', False,
+                         'Parses the file assuming it is _metadata_ type file')
+    flags.DEFINE_string('delimiter', '!!',
+                        'The delimiter to extract tokens from column name')
 
 
 def find_extra_tokens(column_name_list: list,
@@ -848,7 +858,8 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    flags.mark_flags_as_required(['spec_path'])
+    _define_flags()
+    flags.mark_flags_as_required(['spec'])
     flags.mark_flags_as_mutual_exclusive(
         ['csv_list', 'zip_list', 'column_list_path'], required=True)
     app.run(main)

@@ -1,0 +1,9 @@
+Node: E:uylwxab_output->E0
+observationAbout: C:uylwxab_output->observationAbout
+observationDate: C:uylwxab_output->observationDate
+value: C:uylwxab_output->value
+variableMeasured: C:uylwxab_output->variableMeasured
+unit: C:uylwxab_output->unit
+scalingFactor: C:uylwxab_output->scalingFactor
+observationPeriod: C:uylwxab_output->observationPeriod
+typeOf: dcs:StatVarObservation

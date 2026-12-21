@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC_PalmerDroughtSeverityIndex
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_EnvironmentalHealthToxicology
+url: "https://data.cdc.gov/resource/en5r-5ds4"
+sourceDataUrl: "https://data.cdc.gov/resource/en5r-5ds4.csv"
+descriptionUrl: "https://www.cdc.gov/nceh/tracking/topics/Drought.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/environmental/PalmerDroughtSeverityIndex/latest/"
+description: "Monthly county-level Palmer Drought Severity Index (PDSI) tracking meteorological drought severity and moisture surplus across US counties."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Environmental Health - Palmer Drought Severity Index."
+license: "https://www.cdc.gov/nchs/data_access/ftp_data.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/cdc_standardized_precipitation/palmer_drought"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 3 * * 3"
+sourceReleaseFrequency: "P1M"

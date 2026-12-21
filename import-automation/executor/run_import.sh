@@ -128,7 +128,14 @@ function parse_options {
       -reg*) shift; REGION="$1";;
       -a) shift; ARTIFACT_REGISTRY="$1";;
       -b) shift; GCS_BUCKET="$1";;
-      -re*) shift; DATA_REPO="$0";;
+      -re*)
+        shift
+        if [[ -z "$1" || ! -d "$1" ]]; then
+          echo "Error: -repo requires a valid directory" >&2
+          exit 1
+        fi
+        DATA_REPO=$(realpath "$1")
+        ;;
       -cp*) shift; CPU="$1";;
       -me*) shift; MEMORY="$1";;
       -ma*) shift; MACHINE_TYPE="$1";;
@@ -191,7 +198,12 @@ function load_manifest {
     echo_fatal "Unable to find file '$manifest_file'"
   fi
   MANIFEST=$(cat "$manifest_file")
-  IMPORT_DIR=$(realpath $(dirname "$manifest_file") | sed -e 's,.*/data/,,')
+  local manifest_dir
+  manifest_dir=$(realpath "$(dirname "$manifest_file")")
+  if [[ -z "$DATA_REPO" || "$manifest_dir" != "$DATA_REPO/"* ]]; then
+    echo_fatal "Manifest '$manifest_file' is not under DATA_REPO '$DATA_REPO'"
+  fi
+  IMPORT_DIR="${manifest_dir#"$DATA_REPO"/}"
   if [[ -n "$IMPORT_NAME" ]]; then
     grep -q "$IMPORT_NAME" "$manifest_file" || echo_fatal "Import $IMPORT_NAME not present in $manifest_file"
   fi
@@ -523,8 +535,10 @@ function run_import_batch {
   echo_log "Running import $IMPORT_NAME as a cloud batch job..."
 
   sanitized_name=$(echo "${IMPORT_NAME,,}" | tr -s '_' '-')
-  JOB_NAME="${sanitized_name}-$USER-$(date +%Y%m%d-%H%M%S)"
-  JOB_NAME="${JOB_NAME:0:60}"
+  # Keep total <= 60 chars (Cloud Batch limit is 63) while keeping user and timestamp.
+  local suffix="-${USER}-$(date +%Y%m%d-%H%M%S)"
+  local prefix="${sanitized_name:0:$((60 - ${#suffix}))}"
+  JOB_NAME="${prefix%-}${suffix}"
   batch_config=$(get_cloud_batch_config)
   echo_log "Using cloud batch config $batch_config: $(cat $batch_config)"
   run_cmd gcloud batch jobs submit "${JOB_NAME}" \
