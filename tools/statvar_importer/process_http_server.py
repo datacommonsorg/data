@@ -26,7 +26,8 @@ To create a web form for any script with commandline args, use it as follows:
   _FLAGS = flags.FLAGS
 
   # FLAGs converted to HTML form inputs and passed to script invoked.
-  flags.DEFINE_string('input_file', '', 'File to process')
+  def _define_flags():
+      flags.DEFINE_string('input_file', '', 'File to process')
 
   ...
 
@@ -37,13 +38,24 @@ To create a web form for any script with commandline args, use it as follows:
       #   <Submit>
       # On Submit, this script is invoked without the http_port arg
       # with other args set from the form.
-      process_http_server.run_http_server(script=__file__)
+      server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+      form_fields = {
+          f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+      }
+      if process_http_server.run_http_server(
+              server_config=server_config,
+              script=__file__,
+              form_fields=form_fields,
+      ):
+          return
 
       # Run the process with command line parameters.
       MyProcess()
 
   if __name__ == '__main__':
-    app.run(main)
+      _define_flags()
+      process_http_server.define_http_server_flags()
+      app.run(main)
 
 
   Run it with commandline flags:
