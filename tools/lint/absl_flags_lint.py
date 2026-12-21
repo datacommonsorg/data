@@ -133,8 +133,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/schema_resolver.py',
     'tools/statvar_importer/schema/schema_spell_checker.py',
     'tools/statvar_importer/semantic_matcher.py',
-    'util/counters.py',
-    'util/log_util.py',
 })
 
 _REPO_ROOT = os.path.dirname(
