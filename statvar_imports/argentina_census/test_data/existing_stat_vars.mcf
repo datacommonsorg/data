@@ -269,6 +269,32 @@ statType: dcid:measuredValue
 age: [6 Years]
 gender: dcid:Male
 
+Node: dcid:Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+
+Node: dcid:Count_Person_85OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_85OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+gender: dcid:Male
+
 Node: dcid:Count_Person_Female
 typeOf: dcid:StatisticalVariable
 name: "Female population"
