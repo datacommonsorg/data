@@ -52,7 +52,8 @@ statistical areas, counties, and cities/towns.
 | `bls_laus_pvmap.csv` | StatVar Processor PV map mapping staged columns to the 4 existing numeric StatisticalVariables. |
 | `bls_laus_metadata.csv` | Minimal non-default StatVar Processor configuration (`header_rows`, `mapped_rows`, `recon_property`, `output_columns`). |
 | `bls_laus_places_override.csv` | Explicit BLS `area_code` -> canonical KG `geoId/*` overrides for 249 `CS*` county subdivisions (10-digit `CensusCountyDivision`), `CT0947500000000` (Milford consolidated city/town -> `geoId/0917047535`), and 7 skipped duplicate consolidated city-counties already covered by `la.data.64.County`. |
-| `manifest.json` | Import automation specification (`BLS_LAUS`, 3-script pipeline `download.py` -> `preprocess.py` -> `run_processor.sh`, weekly schedule `0 16 * * 1`, `node_mcf` wildcard, `source_files`, `resource_limits`). |
+| `provenance.mcf` | Provenance metadata defining `dcid:dc/base/BLS_LAUS`. |
+| `manifest.json` | Import automation specification (`BLS_LAUS`, 3-script pipeline `download.py` -> `preprocess.py` -> `run_processor.sh`, weekly schedule `0 16 * * 1`, `node_mcf` (`["output_files/*.mcf", "provenance.mcf"]`), `source_files`, `resource_limits`). |
 | `validation_config.json` | Import validation rules layered over the global defaults (`MAX_DATE_CONSISTENT`, freshness, coverage, numeric bounds). |
 | `download_test.py` | Unit tests for `download.py` (retry/backoff, soft-404 rejection, session reuse). |
 | `preprocess_test.py` | Unit tests for `preprocess.py`, place overrides, fixture staging, and manifest/config contracts. |
@@ -133,7 +134,8 @@ All 4 active numeric StatisticalVariables already exist in Data Commons
    aligned with `auto1w` and staggered BLS state/metro/county/city releases)
    executing `["download.py", "preprocess.py", "run_processor.sh"]` with
    `import_inputs` referencing `output_files/bls_laus.tmcf`,
-   `output_files/*.mcf`, and `output_files/bls_laus_shard_*.csv`.
+   `["output_files/*.mcf", "provenance.mcf"]`, and
+   `output_files/bls_laus_shard_*.csv`.
 
 ## Running Locally
 

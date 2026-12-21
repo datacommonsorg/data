@@ -18,7 +18,9 @@ import importlib.util
 import json
 import os
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _PREPROCESS_PATH = os.path.join(_SCRIPT_DIR, 'preprocess.py')
@@ -344,7 +346,18 @@ class PreprocessTest(unittest.TestCase):
                          ['download.py', 'preprocess.py', 'run_processor.sh'])
         self.assertEqual(spec['cron_schedule'], '0 16 * * 1')
         self.assertIn('node_mcf', spec['import_inputs'][0])
-        self.assertIn('*', spec['import_inputs'][0]['node_mcf'])
+        self.assertEqual(spec['import_inputs'][0]['node_mcf'],
+                         ['output_files/*.mcf', 'provenance.mcf'])
+        provenance_path = os.path.join(_SCRIPT_DIR, 'provenance.mcf')
+        self.assertTrue(os.path.exists(provenance_path))
+        with open(provenance_path, 'r', encoding='utf-8') as fh:
+            provenance_text = fh.read()
+        self.assertIn('Node: dcid:dc/base/BLS_LAUS', provenance_text)
+        self.assertIn('source: dcid:dc/s/UsBureauOfLaborStatisticsBls',
+                      provenance_text)
+        self.assertIn(
+            'isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_LocalAreaUnemploymentStatisticsLaus',
+            provenance_text)
         self.assertEqual(spec['validation_config_file'],
                          'validation_config.json')
         for script_name in spec['scripts']:
@@ -387,6 +400,61 @@ class PreprocessTest(unittest.TestCase):
                           'r',
                           encoding='utf-8') as expected_fh:
                 self.assertEqual(actual_fh.read(), expected_fh.read())
+
+    def test_main_configures_structured_logging_and_emits_events(self):
+        with mock.patch.object(
+                preprocess.log_util,
+                'configure_logging') as mock_cfg, mock.patch.object(
+                    preprocess,
+                    'stage_observations') as mock_stage, mock.patch.object(
+                        preprocess, '_FLAGS',
+                        SimpleNamespace(
+                            raw_dir='/tmp/raw',
+                            staged_dir='/tmp/staged',
+                            start_year=2021,
+                            end_year=0,
+                            num_shards=8,
+                        )):
+            preprocess.main(['preprocess.py'])
+            mock_cfg.assert_called_once_with(enable_cloud_logging=True)
+            mock_stage.assert_called_once_with(
+                raw_dir='/tmp/raw',
+                staged_dir='/tmp/staged',
+                start_year=2021,
+                end_year=0,
+                num_shards=8,
+            )
+
+        test_data_dir = os.path.join(_SCRIPT_DIR, 'test_data')
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raw_dir = os.path.join(tmpdir, 'raw')
+            staged_dir = os.path.join(tmpdir, 'staged')
+            os.makedirs(raw_dir)
+            with open(os.path.join(test_data_dir, 'sample_la.area'),
+                      'rb') as src, open(os.path.join(raw_dir, 'la.area'),
+                                         'wb') as dst:
+                dst.write(src.read())
+            with open(os.path.join(test_data_dir, 'sample_la.data.tsv'),
+                      'rb') as src, open(
+                          os.path.join(raw_dir, 'sample_la.data.tsv'),
+                          'wb') as dst:
+                dst.write(src.read())
+
+            with mock.patch.object(preprocess.log_util,
+                                   'log_struct') as mock_log_struct:
+                preprocess.stage_observations(
+                    raw_dir=raw_dir,
+                    staged_dir=staged_dir,
+                    start_year=2021,
+                    num_shards=1,
+                    obs_files=('sample_la.data.tsv',),
+                )
+                events = [
+                    c.args[2]['event'] for c in mock_log_struct.call_args_list
+                ]
+                self.assertEqual(
+                    events,
+                    ['area_map_loaded', 'file_staged', 'staging_complete'])
 
 
 if __name__ == '__main__':

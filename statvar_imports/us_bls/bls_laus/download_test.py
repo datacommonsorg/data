@@ -16,6 +16,7 @@
 import importlib.util
 import os
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -172,6 +173,69 @@ class DownloadTest(unittest.TestCase):
                              1 + len(download.OBS_FILES))
             mock_session_cls.assert_called_once_with(
                 impersonate=download.DOWNLOAD_IMPERSONATE)
+
+    def test_main_configures_structured_logging_and_emits_events(self):
+        with mock.patch.object(
+                download.log_util,
+                'configure_logging') as mock_cfg, mock.patch.object(
+                    download,
+                    'download_all_files') as mock_dl_all, mock.patch.object(
+                        download, '_FLAGS',
+                        SimpleNamespace(raw_dir='/tmp/raw_dir')):
+            download.main(['download.py'])
+            mock_cfg.assert_called_once_with(enable_cloud_logging=True)
+            mock_dl_all.assert_called_once_with('/tmp/raw_dir')
+
+    @mock.patch.object(download.time, 'sleep', return_value=None)
+    @mock.patch.object(download.curl_requests, 'Session')
+    def test_structured_logging_events_emitted(self, mock_session_cls,
+                                               mock_sleep):
+        del mock_sleep
+        session_instance = mock.MagicMock()
+        mock_session_cls.return_value.__enter__.return_value = session_instance
+        valid_area = b'area_type_code\tarea_code\tarea_text\nA\tST0600000000000\tCA\n'
+        valid_obs = b'series_id\tyear\tperiod\tvalue\nLAUST060000000000003\t2025\tM01\t4.0\n'
+
+        session_instance.get.side_effect = [
+            _FakeResponse(503, b'Service Unavailable'),
+            _FakeResponse(200, valid_area),
+            *[_FakeResponse(200, valid_obs) for _ in download.OBS_FILES],
+        ]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.object(download.log_util,
+                                   'log_struct') as mock_log_struct:
+                download.download_all_files(tmpdir)
+
+                events = [
+                    c.args[2]['event'] for c in mock_log_struct.call_args_list
+                ]
+                self.assertIn('download_retry', events)
+                self.assertIn('download_success', events)
+                self.assertEqual(events[-1], 'download_complete')
+
+                retry_call = next(c for c in mock_log_struct.call_args_list
+                                  if c.args[2]['event'] == 'download_retry')
+                self.assertEqual(retry_call.args[0], 'WARNING')
+                self.assertEqual(retry_call.args[2]['method'], 'GET')
+                self.assertEqual(retry_call.args[2]['status_code'], 503)
+                self.assertTrue(retry_call.args[2]['url'].endswith('/la.area'))
+
+                # Permanent 404 emits download_failed.
+                mock_log_struct.reset_mock()
+                with mock.patch.object(download.curl_requests,
+                                       'get',
+                                       return_value=_FakeResponse(
+                                           404, b'Not Found')):
+                    with self.assertRaises(IOError):
+                        download.download_bls_file('la.area', tmpdir)
+                failed_call = mock_log_struct.call_args_list[-1]
+                self.assertEqual(failed_call.args[0], 'ERROR')
+                self.assertEqual(failed_call.args[2]['event'],
+                                 'download_failed')
+                self.assertEqual(failed_call.args[2]['method'], 'GET')
+                self.assertEqual(failed_call.args[2]['status_code'], 404)
+                self.assertTrue(failed_call.args[2]['url'].endswith('/la.area'))
 
 
 if __name__ == '__main__':

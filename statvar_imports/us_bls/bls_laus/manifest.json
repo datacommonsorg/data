@@ -15,7 +15,10 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/bls_laus.tmcf",
-                    "node_mcf": "output_files/*.mcf",
+                    "node_mcf": [
+                        "output_files/*.mcf",
+                        "provenance.mcf"
+                    ],
                     "cleaned_csv": "output_files/bls_laus_shard_*.csv"
                 }
             ],

@@ -13,19 +13,26 @@
 # limitations under the License.
 """Download raw BLS Local Area Unemployment Statistics (LAUS) TSV files."""
 
+import logging
 import os
 from pathlib import Path
+import sys
 import time
 from typing import List, Optional, Sequence, Tuple
 
 from absl import app
 from absl import flags
-from absl import logging
 from curl_cffi import requests as curl_requests
 
 _FLAGS = flags.FLAGS
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+
 DEFAULT_RAW_DIR = os.path.join(SCRIPT_DIR, 'input_files', 'raw')
 
 BLS_BASE_URL = 'https://download.bls.gov/pub/time.series/la'
@@ -150,15 +157,39 @@ def download_bls_file(
                 msg = (f'HTTP {status_code} downloading GET {url} '
                        f'(attempt {attempt}/{max_attempts})')
                 if status_code not in RETRYABLE_STATUS_CODES:
-                    logging.error(
-                        'Download status=FAILED: GET %s (params=None, '
-                        'body=None, status=%d, attempt=%d/%d, retryable=False)',
-                        url, status_code, attempt, max_attempts)
+                    log_util.log_struct(
+                        'ERROR',
+                        f'Download failed for {url} with status {status_code}.',
+                        {
+                            'event': 'download_failed',
+                            'method': 'GET',
+                            'url': url,
+                            'filename': filename,
+                            'params': None,
+                            'body': None,
+                            'status_code': status_code,
+                            'attempt': attempt,
+                            'max_attempts': max_attempts,
+                            'retryable': False,
+                        },
+                    )
                     raise _PermanentDownloadError(msg)
-                logging.warning(
-                    'Download status=RETRY: GET %s (params=None, body=None, '
-                    'status=%d, attempt=%d/%d); will retry.', url, status_code,
-                    attempt, max_attempts)
+                log_util.log_struct(
+                    'WARNING',
+                    f'Retrying download for {url} after HTTP {status_code}.',
+                    {
+                        'event': 'download_retry',
+                        'method': 'GET',
+                        'url': url,
+                        'filename': filename,
+                        'params': None,
+                        'body': None,
+                        'status_code': status_code,
+                        'attempt': attempt,
+                        'max_attempts': max_attempts,
+                        'retryable': True,
+                    },
+                )
                 last_error = IOError(msg)
             else:
                 bytes_written = 0
@@ -172,10 +203,22 @@ def download_bls_file(
                     response.close()
                 _validate_raw_header(tmp_path, expected_first_col, url)
                 os.replace(tmp_path, dest_path)
-                logging.info(
-                    'Download status=SUCCESS: GET %s -> %s (params=None, '
-                    'body=None, status=%d, bytes=%d)', url, dest_path,
-                    status_code, bytes_written)
+                log_util.log_struct(
+                    'INFO',
+                    f'Downloaded {url} to {dest_path} ({bytes_written} bytes).',
+                    {
+                        'event': 'download_success',
+                        'method': 'GET',
+                        'url': url,
+                        'filename': filename,
+                        'params': None,
+                        'body': None,
+                        'status_code': status_code,
+                        'dest_path': dest_path,
+                        'bytes': bytes_written,
+                        'attempt': attempt,
+                    },
+                )
                 return dest_path
         except _PermanentDownloadError:
             if os.path.exists(tmp_path):
@@ -185,14 +228,22 @@ def download_bls_file(
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
             last_error = exc
-            logging.warning(
-                'Download status=RETRY: GET %s (params=None, body=None, '
-                'status=%s, attempt=%d/%d, error=%s)',
-                url,
-                last_status,
-                attempt,
-                max_attempts,
-                exc,
+            log_util.log_struct(
+                'WARNING',
+                f'Retrying download for {url} after error: {exc}',
+                {
+                    'event': 'download_retry',
+                    'method': 'GET',
+                    'url': url,
+                    'filename': filename,
+                    'params': None,
+                    'body': None,
+                    'status_code': last_status,
+                    'attempt': attempt,
+                    'max_attempts': max_attempts,
+                    'retryable': True,
+                    'error': str(exc),
+                },
             )
         except BaseException:
             if os.path.exists(tmp_path):
@@ -202,9 +253,21 @@ def download_bls_file(
             time.sleep(delay)
             delay *= 2
 
-    logging.error(
-        'Download status=FAILED: GET %s (params=None, body=None, status=%s, '
-        'attempts=%d, error=%s)', url, last_status, max_attempts, last_error)
+    log_util.log_struct(
+        'ERROR',
+        f'Download failed for {url} after {max_attempts} attempts: {last_error}',
+        {
+            'event': 'download_failed',
+            'method': 'GET',
+            'url': url,
+            'filename': filename,
+            'params': None,
+            'body': None,
+            'status_code': last_status,
+            'attempts': max_attempts,
+            'error': str(last_error),
+        },
+    )
     raise IOError(
         f'Failed to download {url} to {dest_path} after {max_attempts} '
         f'attempts: {last_error}') from last_error
@@ -218,11 +281,22 @@ def download_all_files(raw_dir: str, base_url: str = BLS_BASE_URL) -> List[str]:
         for filename in files:
             downloaded.append(
                 download_bls_file(filename, raw_dir, base_url, session=session))
+    log_util.log_struct(
+        'INFO',
+        f'Downloaded {len(downloaded)} BLS LAUS files to {raw_dir}.',
+        {
+            'event': 'download_complete',
+            'raw_dir': raw_dir,
+            'file_count': len(downloaded),
+            'files': files,
+        },
+    )
     return downloaded
 
 
 def main(argv: Sequence[str]) -> None:
     del argv
+    log_util.configure_logging(enable_cloud_logging=True)
     download_all_files(_FLAGS.raw_dir)
 
 

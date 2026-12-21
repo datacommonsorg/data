@@ -34,19 +34,26 @@ Why preprocessing is required before stat_var_processor.py
 
 import csv
 import glob
+import logging
 import math
 import os
 from pathlib import Path
+import sys
 from typing import Dict, List, Optional, Sequence, Tuple
 import zlib
 
 from absl import app
 from absl import flags
-from absl import logging
 
 _FLAGS = flags.FLAGS
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+
 DEFAULT_RAW_DIR = os.path.join(SCRIPT_DIR, 'input_files', 'raw')
 DEFAULT_STAGED_DIR = os.path.join(SCRIPT_DIR, 'input_files', 'staged')
 DEFAULT_PLACES_OVERRIDE_CSV = os.path.join(SCRIPT_DIR,
@@ -242,10 +249,19 @@ def load_area_map(
                     area_code, area_type)
     if not area_map:
         raise ValueError(f'No valid areas loaded from {area_file_path}')
-    logging.info(
-        'Loaded %d valid LAUS areas from %s (overrides_applied=%d, '
-        'overrides_skipped=%d).', len(area_map), area_file_path,
-        applied_overrides, skipped_overrides)
+    log_util.log_struct(
+        'INFO',
+        (f'Loaded {len(area_map)} valid LAUS areas from {area_file_path} '
+         f'(overrides_applied={applied_overrides}, '
+         f'overrides_skipped={skipped_overrides}).'),
+        {
+            'event': 'area_map_loaded',
+            'area_file': area_file_path,
+            'valid_areas': len(area_map),
+            'overrides_applied': applied_overrides,
+            'overrides_skipped': skipped_overrides,
+        },
+    )
     return area_map
 
 
@@ -417,11 +433,16 @@ def stage_observations(
                 ])
                 shard_row_counts[shard_idx] += 1
 
-            logging.info(
-                'Staged %s: %d observations -> %d wide rows.',
-                obs_filename,
-                file_obs,
-                len(file_rows),
+            log_util.log_struct(
+                'INFO',
+                (f'Staged {obs_filename}: {file_obs} observations -> '
+                 f'{len(file_rows)} wide rows.'),
+                {
+                    'event': 'file_staged',
+                    'filename': obs_filename,
+                    'observations_staged': file_obs,
+                    'wide_rows_staged': len(file_rows),
+                },
             )
             file_rows.clear()
     except BaseException:
@@ -472,12 +493,24 @@ def stage_observations(
         'skipped_area': total_skipped_area,
         'skipped_measure': total_skipped_measure,
     }
-    logging.info('BLS LAUS staging complete: %s', stats)
+    log_util.log_struct(
+        'INFO',
+        'BLS LAUS staging complete.',
+        {
+            'event': 'staging_complete',
+            'raw_dir': raw_dir,
+            'staged_dir': staged_dir,
+            'start_year': start_year,
+            'end_year': end_year,
+            **stats,
+        },
+    )
     return stats
 
 
 def main(argv: Sequence[str]) -> None:
     del argv
+    log_util.configure_logging(enable_cloud_logging=True)
     stage_observations(
         raw_dir=_FLAGS.raw_dir,
         staged_dir=_FLAGS.staged_dir,
