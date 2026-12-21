@@ -1383,13 +1383,14 @@ def process(
 
 def main(_):
     # Launch a web server if --http_port is set.
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
     if process_http_server.run_http_server(
-            http_port=_FLAGS.http_port,
+            server_config=server_config,
             script=__file__,
-            module=__name__,
-            http_server_threads=_FLAGS.http_server_threads,
-            http_config=_FLAGS.http_config,
-            http_server_timeout=_FLAGS.http_server_timeout,
+            form_fields=form_fields,
     ):
         return
 

@@ -373,6 +373,7 @@ class TestStatVarProcessor(unittest.TestCase):
             pv_map=[],
             parallelism=0,
         )
+        fake_flags.get_flags_for_module.return_value = []
 
         with mock.patch.object(
                 stat_var_processor,

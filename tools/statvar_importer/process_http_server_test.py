@@ -126,17 +126,15 @@ class ProcessHttpServerTest(unittest.TestCase):
         absl_logger.filters.clear()
 
         with mock.patch.object(
-                type(process_http_server._FLAGS),
-                'get_flags_for_module',
-                return_value=[],
-        ), mock.patch.object(
                 process_http_server,
                 'ThreadedHTTPServer',
         ):
             started = process_http_server.run_http_server(
-                http_port=8080,
+                server_config=process_http_server.HttpServerConfig(
+                    port=8080,
+                    config={'forms': [{}]},
+                ),
                 script='worker.py',
-                config={'forms': [{}]},
             )
 
         self.assertTrue(started)
