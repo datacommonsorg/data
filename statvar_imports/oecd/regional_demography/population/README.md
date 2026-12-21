@@ -104,9 +104,12 @@ custom pre-processing script):
   both generated MCFs (`output/*.mcf`) and `provenance.mcf` in `node_mcf`.
 - `provenance.mcf`: Provenance metadata node (`dc/base/OECDRegionalDemography_Population`).
 - `download_data.py` / `download_data_test.py`: Download entry script (uses
-  shared `util/download_util.py`) and unit tests.
-- `run_stat_var_processor.sh`: Sharded StatVar Processor runner (splits by
-  `REF_AREA`, runs 6 workers, merges CSV/TMCF/MCF).
+  shared `util/download_util.py` and `util/log_util.py` structured logging,
+  validates non-empty CSV output against HTML/XML soft-404s and expected SDMX
+  header column positions) and unit tests.
+- `run_stat_var_processor.sh`: Sharded StatVar Processor runner (verifies CSV
+  header column positions, splits by `REF_AREA`, runs 6 workers, and stages
+  merged CSV/TMCF/MCF outputs atomically before publishing).
 - `oecd_population_pvmap.csv`: Main PV map (StatVar properties, `#IgnoreRow`,
   `#Filter`, and observation properties).
 - `oecd_places_pvmap.csv`: Column-scoped `REF_AREA` code-to-DCID map (2,593
@@ -116,10 +119,11 @@ custom pre-processing script):
   `tools/import_validation/validation_config.json`.
 - `statvar_test_config.json`: Hermetic StatVar Processor regression test config
   (run by `statvar_imports/statvar_imports_test.py`).
-- `test_data/`: 72-row sample input (`OECD_population_cleaned_input.csv`,
+- `test_data/`: 75-row sample input (`OECD_population_cleaned_input.csv`,
   covering all 66 active StatVars, all 4 place namespaces, all 3 territorial
-  levels, high-precision decimals, and 6 negative/filter cases), local existing
-  StatVar definitions (`existing_stat_vars.mcf`), and expected outputs
+  levels, high-precision decimals, 6 `#IgnoreRow` negative cases, and 3 unknown
+  `UNIT_MEASURE`/`AGE`/`SEX` rows exercising `#Filter`), local existing StatVar
+  definitions (`existing_stat_vars.mcf`), and expected outputs
   (`OECD_population_cleaned_output.csv`, `OECD_population_cleaned_output.tmcf`).
 
 ## Testing

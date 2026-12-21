@@ -15,7 +15,7 @@
 #
 # Runs StatVar Processor in parallel shards (partitioned by REF_AREA) for
 # OECDRegionalDemography_Population and merges the shard CSV, TMCF, and MCF
-# outputs into artifacts/OECDRegionalDemography_Population/output/.
+# outputs atomically into artifacts/OECDRegionalDemography_Population/output/.
 
 set -euo pipefail
 shopt -s nullglob
@@ -30,16 +30,55 @@ EXISTING_STATVAR_MCF="${RUN_DIR}/existing_stat_vars.mcf"
 SHARDS_DIR="${RUN_DIR}/shards"
 SHARD_OUTPUT_DIR="${RUN_DIR}/shard_output"
 OUTPUT_DIR="${RUN_DIR}/output"
+OUTPUT_STAGING_DIR="${RUN_DIR}/output.staging.$$"
+OUTPUT_PREV_DIR="${RUN_DIR}/output.prev.$$"
 COUNTERS_DIR="${RUN_DIR}/counters"
 LOGS_DIR="${RUN_DIR}/logs"
 OUTPUT_STEM="OECD_population_cleaned"
 WORKERS="${SVP_WORKERS:-6}"
 RECORDS_PER_SHARD=1400000
 
+cleanup_staging() {
+  rm -rf "${OUTPUT_STAGING_DIR}" "${OUTPUT_PREV_DIR}"
+}
+trap cleanup_staging EXIT
+
 if [[ ! -s "${INPUT_CSV}" ]]; then
   echo "ERROR: Input CSV not found or empty: ${INPUT_CSV}" >&2
   exit 1
 fi
+
+# 0. Verify input CSV header positions match oecd_population_statvar_processor_config.csv
+# (`input_columns,23` and `mapped_columns,"1,9,15,17,19"`).
+python3 - "${INPUT_CSV}" <<'PY'
+import csv
+import sys
+
+expected = {
+    1: "STRUCTURE",
+    9: "REF_AREA",
+    15: "AGE",
+    17: "SEX",
+    19: "UNIT_MEASURE",
+    21: "TIME_PERIOD",
+    23: "OBS_VALUE",
+}
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8-sig", errors="replace") as fp:
+    first_line = fp.readline()
+header = next(csv.reader([first_line]), [])
+mismatches = [
+    f"col {idx}: expected {name!r}, got {(header[idx - 1].strip() if len(header) >= idx else '<missing>')!r}"
+    for idx, name in expected.items()
+    if len(header) < idx or header[idx - 1].strip() != name
+]
+if mismatches:
+    print(
+        f"ERROR: Input CSV header mismatch in {path}: {'; '.join(mismatches)}",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+PY
 
 mkdir -p "${RUN_DIR}"
 
@@ -99,9 +138,10 @@ printf '%s\0' "${shard_inputs[@]}" | xargs -0 -P "${WORKERS}" -I{} bash -ec '
   fi
 ' _ {} "${REPO_ROOT}" "${EXISTING_STATVAR_MCF}" "${SHARD_OUTPUT_DIR}" "${COUNTERS_DIR}" "${LOGS_DIR}"
 
-# 4. Merge shard CSV, TMCF, and any non-empty StatVar/schema MCF files.
-rm -rf "${OUTPUT_DIR}"
-mkdir -p "${OUTPUT_DIR}"
+# 4. Merge shard CSV, TMCF, and any non-empty StatVar/schema MCF files in a
+# staging directory before publishing OUTPUT_DIR atomically.
+rm -rf "${OUTPUT_STAGING_DIR}" "${OUTPUT_PREV_DIR}"
+mkdir -p "${OUTPUT_STAGING_DIR}"
 
 shard_csvs=("${SHARD_OUTPUT_DIR}"/part-*.csv)
 if [[ "${#shard_csvs[@]}" -eq 0 ]]; then
@@ -110,14 +150,14 @@ if [[ "${#shard_csvs[@]}" -eq 0 ]]; then
 fi
 
 first="${shard_csvs[0]}"
-head -n 1 "${first}" > "${OUTPUT_DIR}/${OUTPUT_STEM}.csv"
+head -n 1 "${first}" > "${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}.csv"
 for f in "${shard_csvs[@]}"; do
-  tail -n +2 "${f}" >> "${OUTPUT_DIR}/${OUTPUT_STEM}.csv"
+  tail -n +2 "${f}" >> "${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}.csv"
 done
 
 first_stem="$(basename "${first%.csv}")"
 sed "s|:${first_stem}->|:${OUTPUT_STEM}->|g" "${first%.csv}.tmcf" \
-  > "${OUTPUT_DIR}/${OUTPUT_STEM}.tmcf"
+  > "${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}.tmcf"
 
 sv_mcfs=()
 for f in "${SHARD_OUTPUT_DIR}"/*_stat_vars.mcf; do
@@ -128,7 +168,7 @@ done
 if [[ "${#sv_mcfs[@]}" -gt 0 ]]; then
   python3 "${REPO_ROOT}/tools/statvar_importer/mcf_file_util.py" \
     --input_mcf="$(IFS=,; echo "${sv_mcfs[*]}")" \
-    --output_mcf="${OUTPUT_DIR}/${OUTPUT_STEM}_stat_vars.mcf"
+    --output_mcf="${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}_stat_vars.mcf"
 fi
 
 schema_mcfs=()
@@ -140,7 +180,16 @@ done
 if [[ "${#schema_mcfs[@]}" -gt 0 ]]; then
   python3 "${REPO_ROOT}/tools/statvar_importer/mcf_file_util.py" \
     --input_mcf="$(IFS=,; echo "${schema_mcfs[*]}")" \
-    --output_mcf="${OUTPUT_DIR}/${OUTPUT_STEM}_stat_vars_schema.mcf"
+    --output_mcf="${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}_stat_vars_schema.mcf"
 fi
 
-rm -rf "${SHARDS_DIR}" "${SHARD_OUTPUT_DIR}"
+if [[ ! -s "${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}.csv" || ! -s "${OUTPUT_STAGING_DIR}/${OUTPUT_STEM}.tmcf" ]]; then
+  echo "ERROR: Merged CSV or TMCF is missing or empty in ${OUTPUT_STAGING_DIR}" >&2
+  exit 1
+fi
+
+if [[ -d "${OUTPUT_DIR}" ]]; then
+  mv "${OUTPUT_DIR}" "${OUTPUT_PREV_DIR}"
+fi
+mv "${OUTPUT_STAGING_DIR}" "${OUTPUT_DIR}"
+rm -rf "${OUTPUT_PREV_DIR}" "${SHARDS_DIR}" "${SHARD_OUTPUT_DIR}"
