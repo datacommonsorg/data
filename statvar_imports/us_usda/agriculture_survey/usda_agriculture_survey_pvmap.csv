@@ -4,3 +4,4 @@ state_fips_code,StateFips,{Data}
 county_code,CountyCode,{Data}
 year,observationDate,{Number}
 Value,ObsVal,{Number},observationAbout,dcid:geoId/{StateFips}{CountyCode}
+value,ObsVal,{Number},observationAbout,dcid:geoId/{StateFips}{CountyCode}

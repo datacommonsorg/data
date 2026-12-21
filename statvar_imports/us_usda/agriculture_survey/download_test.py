@@ -351,21 +351,73 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(mock_session.return_value.get.call_count,
                          download.RETRY_TRIES)
 
+    @mock.patch('retry.api.time.sleep')
     @mock.patch.object(download, '_get_http_session')
     @mock.patch.object(download, 'is_rate_limited', return_value=False)
     def test_get_data_malformed_csv_header_raises(self, mock_rate_limit,
-                                                  mock_session):
-        """Tests that an HTTP 200 payload missing required QuickStats columns raises RuntimeError."""
+                                                  mock_session,
+                                                  mock_retry_sleep):
+        """Tests that an HTTP 200 payload missing required QuickStats columns retries and raises."""
         mock_resp = mock.Mock(status_code=200,
                               text='<html><body>Unexpected</body></html>')
         mock_session.return_value.get.return_value = mock_resp
 
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(requests.exceptions.RequestException):
             get_data({
                 'source_desc': 'SURVEY',
                 'year': 2024,
                 'state_alpha': 'SC'
             })
+        self.assertEqual(mock_session.return_value.get.call_count,
+                         download.RETRY_TRIES)
+
+    @mock.patch('retry.api.time.sleep')
+    @mock.patch.object(download, '_get_http_session')
+    @mock.patch.object(download, 'is_rate_limited', return_value=False)
+    def test_get_data_empty_200_body_retries_and_raises(self, mock_rate_limit,
+                                                        mock_session,
+                                                        mock_retry_sleep):
+        """Tests that empty or whitespace HTTP 200 bodies retry and raise RequestException."""
+        for empty_body in ('', '   \n  \r\n ', '\ufeff  \n'):
+            mock_session.return_value.get.reset_mock()
+            mock_session.return_value.get.return_value = mock.Mock(
+                status_code=200,
+                text=empty_body,
+            )
+            with self.assertRaises(requests.exceptions.RequestException):
+                get_data({
+                    'source_desc': 'SURVEY',
+                    'year': 2024,
+                    'state_alpha': 'SC',
+                })
+            self.assertEqual(mock_session.return_value.get.call_count,
+                             download.RETRY_TRIES)
+
+    def test_validate_and_count_csv_rows_header_casing(self):
+        """Tests exact-case header validation and both Value and value aliases."""
+        valid_upper = ('source_desc,short_desc,domaincat_desc,state_fips_code,'
+                       'county_code,year,Value\n'
+                       'SURVEY,CORN,NOT SPECIFIED,19,001,2024,100\n')
+        valid_lower = ('source_desc,short_desc,domaincat_desc,state_fips_code,'
+                       'county_code,year,value\n'
+                       'SURVEY,CORN,NOT SPECIFIED,19,001,2024,100\n')
+        self.assertEqual(
+            download._validate_and_count_csv_rows(valid_upper, 'upper'), 1)
+        self.assertEqual(
+            download._validate_and_count_csv_rows(valid_lower, 'lower'), 1)
+
+        wrong_case_col = (
+            'source_desc,Short_Desc,domaincat_desc,state_fips_code,'
+            'county_code,year,Value\n'
+            'SURVEY,CORN,NOT SPECIFIED,19,001,2024,100\n')
+        wrong_case_val = (
+            'source_desc,short_desc,domaincat_desc,state_fips_code,'
+            'county_code,year,VALUE\n'
+            'SURVEY,CORN,NOT SPECIFIED,19,001,2024,100\n')
+        with self.assertRaises(RuntimeError):
+            download._validate_and_count_csv_rows(wrong_case_col, 'bad_col')
+        with self.assertRaises(RuntimeError):
+            download._validate_and_count_csv_rows(wrong_case_val, 'bad_val')
 
     @mock.patch.object(download, 'get_data', return_value=None)
     @mock.patch.object(download,

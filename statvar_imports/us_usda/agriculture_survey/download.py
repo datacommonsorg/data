@@ -236,21 +236,31 @@ REQUIRED_CSV_COLUMNS = frozenset({
     'state_fips_code',
     'county_code',
     'year',
-    'value',
 })
+REQUIRED_VALUE_COLUMNS = frozenset({'Value', 'value'})
 
 
-def _validate_and_count_csv_rows(csv_text: str, context: str) -> int:
+def _validate_and_count_csv_rows(csv_text: str,
+                                 context: str,
+                                 allow_empty: bool = True) -> int:
     """Validates QuickStats CSV headers and returns non-empty data row count."""
-    if not isinstance(csv_text, str) or not csv_text.strip():
+    if not isinstance(csv_text, str) or not csv_text.lstrip('\ufeff').strip():
+        if not allow_empty:
+            logging.error(f'Empty CSV response for {context}')
+            raise RuntimeError(f'Empty CSV response for {context}')
         return 0
     reader = csv.reader(io.StringIO(csv_text.lstrip('\ufeff')))
     header = next(reader, None)
     if not header:
+        if not allow_empty:
+            logging.error(f'Missing CSV header for {context}')
+            raise RuntimeError(f'Missing CSV header for {context}')
         return 0
-    cols = {col.strip().lower() for col in header}
-    if not REQUIRED_CSV_COLUMNS.issubset(cols):
-        missing = sorted(REQUIRED_CSV_COLUMNS - cols)
+    cols = {col.strip() for col in header}
+    missing = sorted(REQUIRED_CSV_COLUMNS - cols)
+    if not (cols & REQUIRED_VALUE_COLUMNS):
+        missing.append('Value/value')
+    if missing:
         logging.error(f'Unexpected CSV header for {context}: missing {missing}')
         raise RuntimeError(
             f'Unexpected CSV header for {context}: missing {missing}')
@@ -734,8 +744,14 @@ def get_data(params: dict[str, Any]) -> str:
 
         request_times.append(time.time())
         csv_text = getattr(response, 'text', '')
-        rows = _validate_and_count_csv_rows(csv_text,
-                                            f'GET {url} params={safe_params}')
+        try:
+            rows = _validate_and_count_csv_rows(
+                csv_text,
+                f'GET {url} params={safe_params}',
+                allow_empty=False,
+            )
+        except RuntimeError as e:
+            raise requests.exceptions.RequestException(str(e)) from None
         logging.info(f'Response: GET {url} params={safe_params} '
                      f'status={response.status_code} rows={rows}')
         return csv_text
