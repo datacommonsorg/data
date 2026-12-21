@@ -1,0 +1,43 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "BLS_QCEW",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.bls.gov/qcew/",
+            "provenance_description": "Quarterly Census of Employment and Wages (QCEW) containing comprehensive employment and wage data by industry.",
+            "scripts": [
+                "download.py --start_year=2026",
+                "preprocess.py",
+                "run.sh"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/bls_qcew.tmcf",
+                    "cleaned_csv": "output/*.csv",
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "raw_files/*",
+                "counters/*",
+                "qcew_common_metadata.csv",
+                "qcew_pvmap_annual.csv",
+                "qcew_pvmap_quarter.csv",
+                "validation_config.json"
+            ],
+            "resource_limits": {
+                "cpu": 64,
+                "memory": 512,
+                "disk": 1024
+            },
+            "cron_schedule": "0 4 * * 6",
+            "_comment": "Schedule: Weekly on Saturday at 04:00 UTC. Downloads 2026+ only; 1990-2025 are preserved in GCS historic/ (ingest_historic_data defaults to true).",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

@@ -1,0 +1,242 @@
+Node: dcid:Count_Establishment_FederalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:FederalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Establishment_GovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:GovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Establishment_LocalGovernmentOwnedEstablishment_NAICSOtherNonresidentialExteriorContractors
+typeOf: dcid:StatisticalVariable
+name: "Number of local government-owned other nonresidential exterior contractors establishments"
+description: "The total number of establishments classified under the NAICS code 238192 for other nonresidential exterior contractors, which are owned by local governments."
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/238192
+
+Node: dcid:Count_Establishment_LocalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Establishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Establishment_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PrivatelyOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Establishment_StateGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:StateGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_FederalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:FederalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_GovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:GovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_LocalGovernmentOwnedEstablishment_NAICSOtherNonresidentialExteriorContractors
+typeOf: dcid:StatisticalVariable
+name: "Number of workers in local government-owned other nonresidential exterior contractors establishments"
+description: "The total number of workers in establishments classified under the NAICS code 238192 for other nonresidential exterior contractors, which are owned by local governments."
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/238192
+
+Node: dcid:Count_Worker_LocalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PrivatelyOwned
+naics: dcid:NAICS/10
+
+Node: dcid:Count_Worker_StateGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:StateGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesTotal_Worker_FederalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+establishmentOwnership: dcid:FederalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesTotal_Worker_GovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+establishmentOwnership: dcid:GovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesTotal_Worker_LocalGovernmentOwnedEstablishment_NAICSOtherNonresidentialExteriorContractors
+typeOf: dcid:StatisticalVariable
+name: "Total wages of workers in local government-owned other nonresidential exterior contractor establishments"
+description: "The total wages paid to workers employed in establishments owned by the local government and classified under the NAICS industry 'Other Nonresidential Exterior Contractors' (238192)."
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/238192
+
+Node: dcid:WagesTotal_Worker_LocalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesTotal_Worker_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+naics: dcid:NAICS/10
+
+Node: dcid:WagesTotal_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PrivatelyOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesTotal_Worker_StateGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+establishmentOwnership: dcid:StateGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesWeekly_Worker_FederalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesWeekly
+statType: dcid:measuredValue
+establishmentOwnership: dcid:FederalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesWeekly_Worker_GovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesWeekly
+statType: dcid:measuredValue
+establishmentOwnership: dcid:GovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesWeekly_Worker_LocalGovernmentOwnedEstablishment_NAICSOtherNonresidentialExteriorContractors
+typeOf: dcid:StatisticalVariable
+name: "Weekly wages of workers in local government-owned other nonresidential exterior contractors establishments"
+description: "The weekly wages of all workers in establishments owned by the local government and classified under Other Nonresidential Exterior Contractors (NAICS 238192)."
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesWeekly
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/238192
+
+Node: dcid:WagesWeekly_Worker_LocalGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesWeekly
+statType: dcid:measuredValue
+establishmentOwnership: dcid:LocalGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesWeekly_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesWeekly
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PrivatelyOwned
+naics: dcid:NAICS/10
+
+Node: dcid:WagesWeekly_Worker_StateGovernmentOwnedEstablishment_NAICSTotalAllIndustries
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesWeekly
+statType: dcid:measuredValue
+establishmentOwnership: dcid:StateGovernmentOwned
+naics: dcid:NAICS/10
+
+Node: dcid:dc/21demjzgb5bf4
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/238192
+
+Node: dcid:dc/71kfmtmxfm9b2
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+naics: dcid:NAICS/238192
+
+Node: dcid:dc/qgl2qmp8bd58h
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BLSWorker
+measuredProperty: dcid:wagesTotal
+statType: dcid:measuredValue
+naics: dcid:NAICS/238192
+

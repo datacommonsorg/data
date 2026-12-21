@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_BLS_QCEW_quarter",
+    "statvar_processor_args": {
+      "pv_map": "qcew_pvmap_quarter.csv",
+      "config_file": "qcew_common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/qcew_quarter_input.csv",
+      "output_path": "output/qcew_quarter_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "qcew_quarter_output_csv",
+        "output_file": "output/qcew_quarter_output.csv",
+        "expected_output_file": "test_data/qcew_quarter_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "qcew_quarter_output_tmcf",
+        "output_file": "output/qcew_quarter_output.tmcf",
+        "expected_output_file": "test_data/qcew_quarter_output.tmcf"
+      },
+      {
+        "output_name": "qcew_quarter_output_stat_vars",
+        "output_file": "output/qcew_quarter_output_stat_vars.mcf",
+        "expected_output_file": "test_data/qcew_quarter_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_BLS_QCEW_annual",
+    "statvar_processor_args": {
+      "pv_map": "qcew_pvmap_annual.csv",
+      "config_file": "qcew_common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/qcew_annual_input.csv",
+      "output_path": "output/qcew_annual_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "qcew_annual_output_csv",
+        "output_file": "output/qcew_annual_output.csv",
+        "expected_output_file": "test_data/qcew_annual_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "qcew_annual_output_tmcf",
+        "output_file": "output/qcew_annual_output.tmcf",
+        "expected_output_file": "test_data/qcew_annual_output.tmcf"
+      },
+      {
+        "output_name": "qcew_annual_output_stat_vars",
+        "output_file": "output/qcew_annual_output_stat_vars.mcf",
+        "expected_output_file": "test_data/qcew_annual_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
