@@ -21,17 +21,16 @@ import tempfile
 from absl import app
 from absl import flags
 from absl import logging
-import numpy as np
 import pandas as pd
 
 # Allows the following module imports to work when running as a script
 _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(_SCRIPT_PATH, '../../../../util/'))  # state map
-sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils
+sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils, table_parser
 
 from alpha2_to_dcid import USSTATE_MAP
-import file_util
 from name_to_alpha2 import USSTATE_MAP_SPACE
+import table_parser
 import utils
 
 
@@ -39,7 +38,11 @@ def _define_flags() -> None:
     """Defines command-line flags for this script."""
     flags.DEFINE_string('config_file',
                         os.path.join(_SCRIPT_PATH, '../table_config.json'),
-                        'Input config file')
+                        'Deprecated legacy config file (unused).')
+    flags.DEFINE_string(
+        'input_dir', os.path.join(_SCRIPT_PATH,
+                                  '../hate_crime_publication_data'),
+        'Base directory containing per-year publication folders.')
     flags.DEFINE_string(
         'output_dir', _SCRIPT_PATH,
         'Directory path to write the cleaned CSV and '
@@ -52,6 +55,9 @@ def _define_flags() -> None:
 
 
 _FLAGS = flags.FLAGS
+
+USSTATE_MAP_SPACE['U.S. Virgin Islands'] = 'VI'
+USSTATE_MAP_SPACE['Virgin Islands'] = 'VI'
 
 _YEAR_INDEX = 0
 
@@ -112,7 +118,7 @@ def _write_output_csv(reader: csv.DictReader, writer: csv.DictWriter,
         utils.update_statvar_dcids(statvar_list, config)
 
         for idx, c in enumerate(columns):
-            if crime[c] != np.nan:
+            if crime[c] not in ('', ' ') and pd.notna(crime[c]):
                 _write_row(crime['Year'], geo_id, statvar_list[idx]['Node'],
                            crime[c], writer)
 
@@ -123,38 +129,38 @@ def _write_output_csv(reader: csv.DictReader, writer: csv.DictWriter,
 
 def _clean_dataframe(df: pd.DataFrame, year: str, table_num: str):
     """Clean the column names and offense type values in a dataframe."""
-    year_config = _YEARWISE_CONFIG['table_config'][table_num]
+    if 'state' not in df.columns and _YEARWISE_CONFIG:
+        year_config = _YEARWISE_CONFIG['table_config'][table_num]
 
-    if year_config:
-        if isinstance(year_config, list):
-            df.columns = year_config
-        else:
-            for year_range_str, columns in year_config.items():
-                year_range = year_range_str.split(",")
-                if year in year_range:
-                    df.columns = columns
-    df.state = df.state.str.replace(r'\d+', '', regex=True)
+        if year_config:
+            if isinstance(year_config, list):
+                df.columns = year_config
+            else:
+                for year_range_str, columns in year_config.items():
+                    year_range = year_range_str.split(",")
+                    if year in year_range:
+                        df.columns = columns
+    df = df.copy()
+    df['state'] = df['state'].fillna('').astype(str).str.replace(
+        r'\d+', '', regex=True).str.strip()
+    federal_rows = df.index[df['state'] == 'Federal']
+    if len(federal_rows) > 0:
+        df = df.loc[:federal_rows[0] - 1]
+    df = df[(df['state'] == 'Total') | df['state'].isin(USSTATE_MAP_SPACE)]
     return df
 
 
 def main(argv):
-    global _YEARWISE_CONFIG
+    del argv
     csv_files = []
     table_num = '11'
-    with file_util.FileIO(_FLAGS.config_file, 'r') as f:
-        _YEARWISE_CONFIG = json.load(f)
-    config = _YEARWISE_CONFIG['year_config']
-    if table_num not in config:
-        logging.fatal(
-            f"Error: Key {table_num} not found in the config. Please ensure the configuration for section {table_num} is present."
-        )
+    table_files = table_parser.discover_table_files(_FLAGS.input_dir, table_num)
     with tempfile.TemporaryDirectory() as tmp_dir:
-        for year, year_config in config[table_num].items():
-            xls_file_path = year_config['path']
-            xls_file_path = os.path.join(_SCRIPT_PATH, '../', xls_file_path)
+        for year, xls_file_path in table_files:
             csv_file_path = os.path.join(tmp_dir, year + '.csv')
             logging.info(f"Processing : {xls_file_path}")
-            read_file = pd.read_excel(xls_file_path, **year_config['args'])
+            read_file = table_parser.read_publication_table(
+                xls_file_path, table_num)
             read_file = _clean_dataframe(read_file, year, table_num)
             read_file.insert(_YEAR_INDEX, 'Year', year)
             read_file.to_csv(csv_file_path, header=True, index=False)

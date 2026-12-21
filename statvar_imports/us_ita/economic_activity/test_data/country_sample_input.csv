@@ -1,0 +1,53 @@
+Country,Flow,Unit,Product,Year,Value
+Afghanistan,Exports,Millions of USD,0--All Merchandise,2009,1508.592966
+Afghanistan,Exports,Millions of USD,0--All Merchandise,2025,11.384917
+Canada,Exports,Millions of USD,111--Agricultural Products,2009,5728.015351
+Canada,Exports,Millions of USD,111--Agricultural Products,2025,8789.324023
+Georgia,Exports,Millions of USD,115--Products Supporting Agriculture And Forestry,2022,0.029081
+Georgia,Exports,Millions of USD,115--Products Supporting Agriculture And Forestry,2025,0.147244
+Gaza Strip,Exports,Millions of USD,0--All Merchandise,2009,0.022823
+Gaza Strip,Exports,Millions of USD,0--All Merchandise,2025,0.002636
+West Bank,Exports,Millions of USD,0--All Merchandise,2009,0.620793
+West Bank,Exports,Millions of USD,0--All Merchandise,2025,3.931514
+Russia,Exports,Millions of USD,323--Printed Matter & Related Products,2009,4.101636
+Russia,Exports,Millions of USD,323--Printed Matter & Related Products,2025,0.330131
+Laos,Exports,Millions of USD,"333--Machinery, Except Electrical",2009,1.468215
+Laos,Exports,Millions of USD,"333--Machinery, Except Electrical",2025,1.282365
+Libya,Exports,Millions of USD,"335--Electrical Equipment, Appliances & Components",2009,47.735348
+Libya,Exports,Millions of USD,"335--Electrical Equipment, Appliances & Components",2025,56.17878
+Transshipments,Exports,Millions of USD,0--All Merchandise,2009,233.738869
+Transshipments,Exports,Millions of USD,0--All Merchandise,2016,1.771484
+Afghanistan,Imports,Millions of USD,980--Goods Returned (Exports for Canada Only),2009,103.277227
+Afghanistan,Imports,Millions of USD,980--Goods Returned (Exports for Canada Only),2025,2.428296
+Canada,Imports,Millions of USD,910--Waste And Scrap,2009,1479.938562
+Canada,Imports,Millions of USD,910--Waste And Scrap,2025,3598.381235
+Eswatini,Imports,Millions of USD,0--All Merchandise,2009,109.603423
+Eswatini,Imports,Millions of USD,0--All Merchandise,2025,25.235194
+Côte d'Ivoire,Imports,Millions of USD,920--Used Or Second-Hand Merchandise,2009,0.212645
+Côte d'Ivoire,Imports,Millions of USD,920--Used Or Second-Hand Merchandise,2011,0.90684
+Côte d'Ivoire,Imports,Millions of USD,930--Used Or Second-Hand Merchandise,2012,2.636331
+Côte d'Ivoire,Imports,Millions of USD,930--Used Or Second-Hand Merchandise,2025,0.967535
+"Macau, SAR of China",Imports,Millions of USD,990--Other Special Classification Provisions,2009,0.86737
+"Macau, SAR of China",Imports,Millions of USD,990--Other Special Classification Provisions,2025,2.620424
+Afghanistan,Trade Balance,Millions of USD,0--All Merchandise,2009,1392.499999
+Afghanistan,Trade Balance,Millions of USD,0--All Merchandise,2025,-23.242469
+Netherlands Antilles,Trade Balance,Millions of USD,910--Waste And Scrap,2009,-6.638315
+Netherlands Antilles,Trade Balance,Millions of USD,910--Waste And Scrap,2011,-3.267793
+Russia,Trade Balance,Millions of USD,920--Used Or Second-Hand Merchandise,2009,-19.757836
+Russia,Trade Balance,Millions of USD,920--Used Or Second-Hand Merchandise,2011,-88.277144
+Russia,Trade Balance,Millions of USD,930--Used Or Second-Hand Merchandise,2012,151.442011
+Russia,Trade Balance,Millions of USD,930--Used Or Second-Hand Merchandise,2025,-0.875177
+Georgia,Trade Balance,Millions of USD,990--Other Special Classification Provisions,2009,18.466762
+Georgia,Trade Balance,Millions of USD,990--Other Special Classification Provisions,2025,3.03468
+Canada,Two-Way Trade,Millions of USD,115--Products Supporting Agriculture And Forestry,2022,36.339722
+Canada,Two-Way Trade,Millions of USD,115--Products Supporting Agriculture And Forestry,2025,50.685543
+Canada,Two-Way Trade,Millions of USD,980--Goods Returned (Exports for Canada Only),2009,7672.023957
+Canada,Two-Way Trade,Millions of USD,980--Goods Returned (Exports for Canada Only),2025,17936.34243
+Eswatini,Two-Way Trade,Millions of USD,323--Printed Matter & Related Products,2009,0.084959
+Eswatini,Two-Way Trade,Millions of USD,323--Printed Matter & Related Products,2021,%null%
+Eswatini,Two-Way Trade,Millions of USD,323--Printed Matter & Related Products,2025,0.019063
+Laos,Two-Way Trade,Millions of USD,0--All Merchandise,2009,63.723248
+Laos,Two-Way Trade,Millions of USD,0--All Merchandise,2025,2126.249648
+Libya,Two-Way Trade,Millions of USD,"335--Electrical Equipment, Appliances & Components",2009,47.735348
+Libya,Two-Way Trade,Millions of USD,"335--Electrical Equipment, Appliances & Components",2021,%null%
+Libya,Two-Way Trade,Millions of USD,"335--Electrical Equipment, Appliances & Components",2025,56.183143
