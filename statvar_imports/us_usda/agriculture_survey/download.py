@@ -277,7 +277,7 @@ def get_response_file_path(output_dir: str, year: int, partition: str) -> str:
 def _init_worker(cached_api_key: str | None) -> None:
     """Configures log redaction and propagates the API key to worker processes."""
     global _CACHED_API_KEY
-    log_util.install_redacting_filter()
+    log_util.configure_logging(enable_cloud_logging=False)
     redaction.register_secrets_from_mapping(os.environ)
     if cached_api_key:
         if not _CACHED_API_KEY:

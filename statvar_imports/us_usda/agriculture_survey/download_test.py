@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for download.py."""
 
+import io
 import json
 import logging
 import os
@@ -21,6 +22,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from absl import logging as absl_logging
 from absl.testing import absltest
 import requests
 
@@ -212,31 +214,44 @@ class DownloadTest(unittest.TestCase):
         )
 
     def test_init_worker_installs_redacting_filter_and_registers_secret(self):
-        """Tests that _init_worker installs SecretRedactingFilter and registers the worker key."""
+        """Tests that _init_worker redacts child-logger output in a clean worker."""
         root_logger = logging.getLogger()
+        absl_logger = logging.getLogger('absl')
+        orig_handlers = list(root_logger.handlers)
         orig_filters = list(root_logger.filters)
+        orig_level = root_logger.level
+        orig_absl_filters = list(absl_logger.filters)
+        orig_last_resort_filters = (list(logging.lastResort.filters)
+                                    if logging.lastResort is not None else None)
+        self.addCleanup(setattr, root_logger, 'handlers', orig_handlers)
         self.addCleanup(setattr, root_logger, 'filters', orig_filters)
+        self.addCleanup(root_logger.setLevel, orig_level)
+        self.addCleanup(setattr, absl_logger, 'filters', orig_absl_filters)
+        if orig_last_resort_filters is not None:
+            self.addCleanup(setattr, logging.lastResort, 'filters',
+                            orig_last_resort_filters)
 
-        download._init_worker('MY-WORKER-SECRET-KEY')
+        root_logger.handlers = []
+        root_logger.filters = []
 
-        installed = [
-            f for f in root_logger.filters
-            if isinstance(f, redaction.SecretRedactingFilter)
-        ]
-        self.assertTrue(installed)
-        record = logging.getLogger('urllib3').makeRecord(
-            'urllib3',
-            logging.WARNING,
-            __file__,
-            0,
-            'Retrying url https://quickstats.nass.usda.gov/api?key=%s body=%s',
-            ('MY-WORKER-SECRET-KEY', 'MY-WORKER-SECRET-KEY'),
-            None,
+        buf = io.StringIO()
+        with mock.patch('sys.stderr', buf):
+            download._init_worker('MY-WORKER-SECRET-KEY')
+            absl_logging.info('Fetching state with key=%s',
+                              'MY-WORKER-SECRET-KEY')
+            logging.getLogger('urllib3.connectionpool').warning(
+                'Retrying url https://quickstats.nass.usda.gov/api?key=%s body=%s',
+                'MY-WORKER-SECRET-KEY',
+                'MY-WORKER-SECRET-KEY',
+            )
+
+        output = buf.getvalue()
+        self.assertTrue(root_logger.handlers)
+        self.assertIn(
+            'Retrying url https://quickstats.nass.usda.gov/api?key=[REDACTED] body=[REDACTED]',
+            output,
         )
-        self.assertTrue(installed[0].filter(record))
-        rendered = record.getMessage()
-        self.assertNotIn('MY-WORKER-SECRET-KEY', rendered)
-        self.assertIn('[REDACTED]', rendered)
+        self.assertNotIn('MY-WORKER-SECRET-KEY', output)
 
     @mock.patch.object(download, 'download_multiple_years')
     @mock.patch.object(download, 'load_usda_api_key', return_value='k')
