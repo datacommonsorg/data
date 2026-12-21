@@ -269,28 +269,44 @@ def read_worldbank(iso3166alpha3, mode):
                             ignore_index=True)
 
         # 2. FALLBACK: Download Excel if WDI (_DS2_) CSV was missing or empty
+        source_url = csv_url
+        source_status = r.status_code
         if df is None or df.empty:
-            logging.info(
-                'WDI (_DS2_) API file not in CSV zip (files=%s). Trying Excel for %s',
-                myzipfile.namelist(), iso3166alpha3)
+            if file_to_open is None:
+                logging.info(
+                    'WDI (_DS2_) API file not in CSV zip (files=%s). '
+                    'Trying Excel for %s', myzipfile.namelist(), iso3166alpha3)
+            else:
+                logging.info(
+                    'WDI (_DS2_) API CSV %s was empty. Trying Excel for %s',
+                    file_to_open, iso3166alpha3)
             excel_url = f"http://api.worldbank.org/v2/en/country/{iso3166alpha3}?downloadformat=excel"
             r_ex = retry_call(requests.get,
                               fargs=[excel_url],
                               tries=3,
                               delay=20,
                               backoff=1.5)
+            source_url = excel_url
+            source_status = r_ex.status_code
 
-            if r_ex.status_code == 200:
-                # The Excel "ZIP" usually contains an .xls file.
-                # World Bank sometimes sends the .xls directly or inside a zip.
-                # This logic handles the Excel stream directly:
-                df = pd.read_excel(io.BytesIO(r_ex.content),
-                                   sheet_name=0,
-                                   skiprows=3)
-            else:
-                logging.warning('Failed to find data in any format for %s',
-                                iso3166alpha3)
-                return None
+            if r_ex.status_code != 200:
+                raise RuntimeError(
+                    f'Failed to retrieve WDI data for {iso3166alpha3}: '
+                    f'Excel fallback {excel_url} returned HTTP '
+                    f'{r_ex.status_code} (row_count=0)')
+
+            # The Excel "ZIP" usually contains an .xls file.
+            # World Bank sometimes sends the .xls directly or inside a zip.
+            # This logic handles the Excel stream directly:
+            df = pd.read_excel(io.BytesIO(r_ex.content),
+                               sheet_name=0,
+                               skiprows=3)
+
+        if df.empty:
+            raise RuntimeError(
+                f'No WDI observations found for {iso3166alpha3} from '
+                f'{source_url} (HTTP {source_status}, row_count=0)')
+
         df = df.rename(columns=WORLDBANK_COL_REMAP)
         df = df.set_index(
             ['CountryName', 'CountryCode', 'IndicatorName', 'IndicatorCode'])
@@ -301,6 +317,11 @@ def read_worldbank(iso3166alpha3, mode):
 
         df['Value'] = pd.to_numeric(df['Value'], errors='coerce')
         df = df.dropna(subset=['Value'])
+
+        if df.empty:
+            raise RuntimeError(
+                f'No numeric WDI observations found for {iso3166alpha3} from '
+                f'{source_url} (HTTP {source_status}, row_count=0)')
 
         # Save preprocessed version
         out_path = os.path.join(_MODULE_DIR, 'preprocessed_source_csv',
