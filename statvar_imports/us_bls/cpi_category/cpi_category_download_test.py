@@ -52,10 +52,14 @@ class _FakeResponse:
         self.status_code = status_code
         self._content = content
         self.headers = {'Content-Type': content_type}
+        self.closed = False
 
     def iter_content(self, chunk_size: int = 8192):
         for i in range(0, len(self._content), chunk_size):
             yield self._content[i:i + chunk_size]
+
+    def close(self):
+        self.closed = True
 
 
 class CpiCategoryDownloadTest(unittest.TestCase):
@@ -84,10 +88,9 @@ class CpiCategoryDownloadTest(unittest.TestCase):
     def test_download_file_success_and_404_skip(self):
         session = mock.MagicMock()
         xlsx_bytes = _make_xlsx_bytes()
-        session.get.side_effect = [
-            _FakeResponse(200, xlsx_bytes, 'application/vnd.ms-excel'),
-            _FakeResponse(404, b'Not Found', 'text/html'),
-        ]
+        resp_ok = _FakeResponse(200, xlsx_bytes, 'application/vnd.ms-excel')
+        resp_404 = _FakeResponse(404, b'Not Found', 'text/html')
+        session.get.side_effect = [resp_ok, resp_404]
 
         dest_ok = os.path.join(self.tmpdir.name, 'cpi-u-202611.xlsx')
         dest_404 = os.path.join(self.tmpdir.name, 'cpi-u-202612.xlsx')
@@ -99,6 +102,7 @@ class CpiCategoryDownloadTest(unittest.TestCase):
                 session=session,
                 retry_delay=0,
             ))
+        self.assertTrue(resp_ok.closed)
         self.assertTrue(os.path.exists(dest_ok))
         with open(dest_ok, 'rb') as f:
             self.assertEqual(f.read(), xlsx_bytes)
@@ -110,6 +114,7 @@ class CpiCategoryDownloadTest(unittest.TestCase):
                 session=session,
                 retry_delay=0,
             ))
+        self.assertTrue(resp_404.closed)
         self.assertFalse(os.path.exists(dest_404))
 
     def test_download_file_rejects_soft_404_html_and_raises(self):
@@ -266,6 +271,30 @@ class CpiCategoryDownloadTest(unittest.TestCase):
              mock.patch.object(dl, '_START_YEAR_CCPIU', 2026), \
              mock.patch.object(dl, '_START_MONTH_CCPIU_FIRST_YEAR', 1):
             with self.assertRaises(dl.DownloadError):
+                dl.download_all_months(
+                    self.tmpdir.name,
+                    today=datetime.date(2026, 12, 18),
+                    timeout=10,
+                    session=session,
+                )
+
+    def test_download_all_months_raises_when_no_valid_year_month_files(self):
+        # Pre-populate each category directory with an unparseable filename so
+        # directory listing is non-empty while _existing_year_months() is empty.
+        for cat in ('cpi-u', 'cpi-w', 'c-cpi-u'):
+            cat_dir = os.path.join(self.tmpdir.name, cat)
+            os.makedirs(cat_dir, exist_ok=True)
+            with open(os.path.join(cat_dir, 'readme.xlsx'), 'wb') as f:
+                f.write(_make_xlsx_bytes())
+
+        session = mock.MagicMock()
+        session.get.return_value = _FakeResponse(404, b'Not Found', 'text/html')
+
+        with mock.patch.object(dl, '_START_YEAR_CPI_UW', 2026), \
+             mock.patch.object(dl, '_START_YEAR_CCPIU', 2026), \
+             mock.patch.object(dl, '_START_MONTH_CCPIU_FIRST_YEAR', 1):
+            with self.assertRaisesRegex(dl.DownloadError,
+                                        'No valid monthly files'):
                 dl.download_all_months(
                     self.tmpdir.name,
                     today=datetime.date(2026, 12, 18),

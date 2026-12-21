@@ -30,6 +30,7 @@ With --all_months (used by BLS_CPI_Category):
 """
 
 import argparse
+import contextlib
 import datetime
 import os
 import re
@@ -128,53 +129,55 @@ def download_file(url: str,
             if session is None:
                 kwargs['impersonate'] = 'chrome124'
 
-            response = client.get(url, **kwargs)
-            status = response.status_code
+            with contextlib.closing(client.get(url, **kwargs)) as response:
+                status = response.status_code
 
-            if status == 404:
-                logging.info('GET %s -> HTTP 404 (Not Found, skipping)', url)
-                return False
+                if status == 404:
+                    logging.info('GET %s -> HTTP 404 (Not Found, skipping)',
+                                 url)
+                    return False
 
-            if status != 200:
-                logging.warning('GET %s -> HTTP %d (attempt %d/%d)', url,
-                                status, attempt, max_retries)
-                last_error = DownloadError(
-                    f'GET {url} failed with HTTP {status} on attempt {attempt}')
-            else:
-                fd, tmp_path = tempfile.mkstemp(
-                    dir=os.path.dirname(os.path.abspath(save_path)),
-                    prefix='.download_',
-                    suffix='.tmp',
-                )
-                try:
-                    with os.fdopen(fd, 'wb') as tmp_file:
-                        for chunk in response.iter_content(chunk_size=8192):
-                            if chunk:
-                                tmp_file.write(chunk)
-                except Exception:
-                    if tmp_path and os.path.exists(tmp_path):
-                        os.remove(tmp_path)
-                    raise
-
-                content_type = (response.headers.get('Content-Type') or
-                                '').lower()
-                if 'text/html' in content_type or not _is_valid_binary_payload(
-                        tmp_path):
-                    if os.path.exists(tmp_path):
-                        os.remove(tmp_path)
-                    logging.warning(
-                        'GET %s -> HTTP 200 soft-404 / invalid binary payload '
-                        '(Content-Type=%s, attempt %d/%d)', url, content_type,
-                        attempt, max_retries)
+                if status != 200:
+                    logging.warning('GET %s -> HTTP %d (attempt %d/%d)', url,
+                                    status, attempt, max_retries)
                     last_error = DownloadError(
-                        f'GET {url} returned invalid/HTML payload '
-                        f'(Content-Type={content_type})')
+                        f'GET {url} failed with HTTP {status} on attempt {attempt}'
+                    )
                 else:
-                    os.replace(tmp_path, save_path)
-                    logging.info('GET %s -> HTTP 200 (saved %s, %d bytes)', url,
-                                 os.path.basename(save_path),
-                                 os.path.getsize(save_path))
-                    return True
+                    fd, tmp_path = tempfile.mkstemp(
+                        dir=os.path.dirname(os.path.abspath(save_path)),
+                        prefix='.download_',
+                        suffix='.tmp',
+                    )
+                    try:
+                        with os.fdopen(fd, 'wb') as tmp_file:
+                            for chunk in response.iter_content(chunk_size=8192):
+                                if chunk:
+                                    tmp_file.write(chunk)
+                    except Exception:
+                        if tmp_path and os.path.exists(tmp_path):
+                            os.remove(tmp_path)
+                        raise
+
+                    content_type = (response.headers.get('Content-Type') or
+                                    '').lower()
+                    if ('text/html' in content_type or
+                            not _is_valid_binary_payload(tmp_path)):
+                        if os.path.exists(tmp_path):
+                            os.remove(tmp_path)
+                        logging.warning(
+                            'GET %s -> HTTP 200 soft-404 / invalid binary '
+                            'payload (Content-Type=%s, attempt %d/%d)', url,
+                            content_type, attempt, max_retries)
+                        last_error = DownloadError(
+                            f'GET {url} returned invalid/HTML payload '
+                            f'(Content-Type={content_type})')
+                    else:
+                        os.replace(tmp_path, save_path)
+                        logging.info('GET %s -> HTTP 200 (saved %s, %d bytes)',
+                                     url, os.path.basename(save_path),
+                                     os.path.getsize(save_path))
+                        return True
         except DownloadError as e:
             last_error = e
         except Exception as e:
@@ -416,6 +419,9 @@ def download_all_months(output_base_folder: str,
         if not files:
             raise DownloadError(f'No files downloaded for category {cat}.')
         yms = _existing_year_months(category_dirs[cat])
+        if not yms:
+            raise DownloadError(
+                f'No valid monthly files identified for category {cat}.')
         max_ym = max(yms)
         if max_ym < min_recent_ym:
             raise DownloadError(

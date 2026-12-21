@@ -34,6 +34,7 @@ import argparse
 import csv
 from decimal import Decimal
 from decimal import InvalidOperation
+import math
 import os
 import re
 import tempfile
@@ -88,9 +89,29 @@ _TRAILING_FOOTNOTE_RE = re.compile(r'(?:\(\d+\))+$')
 
 
 def _normalize_whitespace(value) -> str:
-    if value is None or (isinstance(value, float) and pd.isna(value)):
+    if value is None or pd.isna(value):
         return ''
+    if hasattr(value, 'strftime'):
+        return value.strftime('%b %Y')
     return re.sub(r'\s+', ' ', str(value)).strip()
+
+
+def _is_valid_indent_level(value) -> bool:
+    """Returns True if an Excel Indent Level cell is a non-negative integer."""
+    if value is None or isinstance(value, bool) or pd.isna(value):
+        return False
+    if isinstance(value, int):
+        return value >= 0
+    if isinstance(value, float):
+        return math.isfinite(value) and value.is_integer() and value >= 0
+    text = _normalize_whitespace(value)
+    if not text:
+        return False
+    try:
+        parsed = float(text)
+    except ValueError:
+        return False
+    return math.isfinite(parsed) and parsed.is_integer() and parsed >= 0
 
 
 def parse_month_years(text: str) -> list[tuple[int, int]]:
@@ -290,10 +311,8 @@ def parse_excel_file(file_path: str,
 
     rows = []
     for row_idx in range(hdr_row + 2, len(df)):
-        if has_indent_col:
-            indent_text = _normalize_whitespace(df.iloc[row_idx, 0])
-            if not indent_text.isdigit():
-                continue
+        if has_indent_col and not _is_valid_indent_level(df.iloc[row_idx, 0]):
+            continue
         cat_label = _normalize_whitespace(df.iloc[row_idx, cat_col])
         if not cat_label:
             continue

@@ -14,6 +14,7 @@
 """Unit tests for preprocess.py."""
 
 import csv
+import datetime
 import os
 import tempfile
 import unittest
@@ -313,6 +314,42 @@ class PreprocessTest(unittest.TestCase):
             categories,
             ["Infants' furniture(4)(8)(6)", "Infants' equipment(4)(8)(6)"],
         )
+
+    def test_float_indent_level_and_datetime_headers(self):
+        path = os.path.join(self.tmpdir.name, 'cpi-u-202505.xlsx')
+        rows = [
+            ['Title'],
+            ['[1982-84=100]'],
+            [''],
+            [
+                'Indent Level', 'Expenditure category',
+                'Relative importance Apr. 2025', 'Unadjusted indexes', None
+            ],
+            [
+                None, None, None,
+                datetime.date(2025, 4, 1),
+                pd.Timestamp('2025-05-01')
+            ],
+            [''],
+            # Float indent levels (common when pandas reads numeric Excel cols).
+            [0.0, 'All items', 100, 320.795, 321.465],
+            [4.0, 'Televisions', 0.1, 1.027, 1.022],
+            # Invalid indent values (bool, negative float, NaN, footnote text).
+            [True, 'Ignored bool', 0.0, 1.0, 2.0],
+            [-1.0, 'Ignored negative', 0.0, 1.0, 2.0],
+            [None, 'Footnotes:', None, None, None],
+        ]
+        _write_synthetic_xlsx(path, rows)
+        parsed = preprocess.parse_excel_file(path, 'cpi-u')
+        lookup = {(cat, metric, d): val for cat, metric, d, val in parsed}
+        self.assertEqual(lookup[('All items', 'Unadjusted indexes', '2025-04')],
+                         '320.795')
+        self.assertEqual(lookup[('All items', 'Unadjusted indexes', '2025-05')],
+                         '321.465')
+        self.assertEqual(
+            lookup[('Televisions', 'Unadjusted indexes', '2025-05')], '1.022')
+        self.assertEqual(len(lookup), 4)
+        self.assertEqual(preprocess._normalize_whitespace(pd.NaT), '')
 
     def test_missing_header_raises_value_error(self):
         bad_path = os.path.join(self.tmpdir.name, 'bad.xlsx')
