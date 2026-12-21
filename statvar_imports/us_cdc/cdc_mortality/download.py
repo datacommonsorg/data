@@ -57,7 +57,7 @@ from urllib3.util import Retry
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", ".."))
 if _REPO_ROOT not in sys.path:
-    sys.path.append(_REPO_ROOT)
+    sys.path.insert(0, _REPO_ROOT)
 
 from util import log_util
 
@@ -1799,7 +1799,7 @@ def download_live_mortality_data(
 def main(argv: List[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError("Too many command-line arguments.")
-    log_util.configure_logging(enable_cloud_logging=True)
+    log_util.install_redacting_filter()
 
     if not FLAGS.refresh_live:
         sync_staged_inputs_from_gcs(
