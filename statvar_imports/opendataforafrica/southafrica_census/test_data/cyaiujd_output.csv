@@ -1,0 +1,16 @@
+observationAbout,observationDate,value,variableMeasured,unit,scalingFactor,observationPeriod
+country/ZAF,2018-09,1005000,dcid:Count_Person_15To64Years_IndianOrAsian,,,P3M
+country/ZAF,2018-09,9156000,dcid:Count_Person_Employed_Male,,,P3M
+country/ZAF,2018-09,7225000,dcid:Count_Person_Employed_Female,,,P3M
+country/ZAF,2018-09,16380000,dcid:Count_Person_Employed,,,P3M
+country/ZAF,2018-09,3194000,dcid:Count_Person_Unemployed_Male,,,P3M
+country/ZAF,2018-09,3016000,dcid:Count_Person_Unemployed_Female,,,P3M
+country/ZAF,2018-09,6209000,dcid:Count_Person_Unemployed,,,P3M
+country/ZAF,2018-09,25.9,dcid:UnemploymentRate_Person_Male,,,P3M
+country/ZAF,2018-09,29.4,dcid:UnemploymentRate_Person_Female,,,P3M
+country/ZAF,2018-09,27.5,dcid:UnemploymentRate_Person,,,P3M
+country/ZAF,2018-09,565000,dcid:Count_Person_Agriculture_Employed_Male,,,P3M
+country/ZAF,2018-09,277000,dcid:Count_Person_Agriculture_Employed_Female,,,P3M
+country/ZAF,2018-09,842000,dcid:Count_Person_Agriculture_Employed,,,P3M
+wikidataId/Q133083,2018-09,5077000,dcid:Count_Person_Employed,,,P3M
+wikidataId/Q133083,2018-09,2139000,dcid:Count_Person_Unemployed,,,P3M

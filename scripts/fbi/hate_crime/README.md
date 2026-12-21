@@ -1,27 +1,37 @@
 # Importing FBI Hate Crime Data
 
 This directory contains scripts to import FBI Hate Crime Data into Data Commons. It supports two main import processes:
-1.  **FBIHatecrimePublications**: Processes individual data tables from the FBI's annual Hate Crime Statistics publications. This is a semi-autorefresh import.
+1.  **FBIHateCrimePublications**: Processes individual data tables from the FBI's annual Hate Crime Statistics publications. This is a fully automated autorefresh import.
 2.  **FBIHateCrime**: Generates detailed aggregations from a master hate crime incident file.
 
 ---
 
-## 1. FBI Hate Crime Publications Import (`FBIHatecrimePublications` - Semi Autorefresh)
+## 1. FBI Hate Crime Publications Import (`FBIHateCrimePublications` - Autorefresh)
 
-This process imports data from specific tables published annually by the FBI.
+This process imports data from specific tables published annually by the FBI (Tables 1 through 14, from 2020 onward).
 
 ### Details
 
 #### Implementation
-Each publication table (e.g., Table 1, Table 14) has a corresponding directory (`table1/`, `table14/`) containing a `preprocess.py` script. These scripts read the source data from the local `hate_crime_publication_data` directory, process it, and generate cleaned CSV, TMCF, and MCF files within their respective directories.
+Each publication table (e.g., Table 1, Table 14) has a corresponding directory (`table1/`, `table14/`) containing a `preprocess.py` script. `download_fbi_publication_data.py` downloads each available year's publication ZIP from the FBI CDE signed-URL endpoint (`https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime_<YEAR>.zip`) and extracts the 14 national publication Excel files (supporting both 2020–2023 `Table_<N>_...` and 2024+ `Hate_Crime_Table_<N>_...` filenames while ignoring nested `State Cuts` subdirectories and unpublished years that return an empty JSON response).
 
-#### Configuration & Maintenance
-Given that the headers in the downloaded source files change annually, a `table_config.json` file is required. This configuration file contains the specific headers to be processed for each year. Annually, it is necessary to review the newly downloaded source files, confirm their headers, and update the `table_config.json` accordingly, making this a semi-autorefresh import.
-#### Semi Autorefresh Steps : 
-1) Go to the latest downloaded input file inside 'hate_crime_publication_data'
-2) Confirm if the headers in the latest file are same as configured in the 'table_config.json' file
-3) If the header is same as the latest available one in the json, just add the year into the same config dictionary
-4) If the headers are new, create a new key-valye pair for year:{headers} in the same dictionary and run the process scripts
+#### Dynamic Table Discovery & Parsing (`table_parser.py`)
+Rather than hardcoding per-year file paths, `header` row indices, `skipfooter` counts, or column layouts in `table_config.json`, all 14 preprocessing scripts use `table_parser.py` to:
+- Discover every downloaded `hate_crime_publication_<YYYY>_data` directory dynamically.
+- Detect header rows, data boundaries (stripping footnotes and trailing blank rows), and canonical column names directly from each Excel sheet's headers (raising an error if an unexpected column header appears in a future release).
+- Automatically handle multi-year FBI schema variations, including:
+  - Optional `Human trafficking` (2022–2024) and the 2025 split into `Human trafficking, Commercial sex acts` and `Human trafficking, Involuntary servitude` in Tables 2, 3, 4, 7, and 11.
+  - Variable Federal/Territory trailing rows in Tables 11 and 12 (retaining `Total`, US states, DC, and US territories such as Guam while skipping `Territories`/`Federal` headers and federal agency rows).
+  - Both `'Cities'` (2020–2023) and `'City'` (2024+) agency types and optional `Agency unit` (2020) / `Campus/Unit/Office` (2025+) columns in Tables 13 and 14. Note that starting in 2024, FBI removed per-state `Total` rows from Table 13; `table13/preprocess.py` emits source-present rows only (city rows for 2024+, plus state totals where present in 2020–2023).
+
+`table_config.json` is retained only for backward compatibility with legacy unit-test helpers.
+
+#### Running Unit Tests
+From the repository root:
+
+```bash
+./run_tests.sh -p scripts/fbi/hate_crime
+```
 
 #### Combining Tables 1-10
 A shell script, `run.sh`, is provided to combine the cleaned CSV outputs from `table1/` through `table10/` into a single file: `tables1-10/t1tot10_combined.csv`. It also copies the TMCF file from `table1/` to serve as the template for the combined data, as these tables represent a single logical dataset in the manifest.

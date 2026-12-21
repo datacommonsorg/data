@@ -2,16 +2,32 @@
     "schema_version": "1.0",
     "rules": [
         {
-            "rule_id": "check_health_max_date_consistency",
+            "rule_id": "check_health_complaint_max_date_consistency",
             "validator": "MAX_DATE_CONSISTENT",
             "scope": {
                 "data_source": "stats",
                 "variables": {
                     "dcids": [
-                        "Count_Person_15OrMoreYears_Smoking_AsFractionOf_Count_Person_15OrMoreYears",
-                        "Percent_Person_UnmetNeedForHealthServices",
                         "Count_Person_Male_ConditionDiseasedPerson_AsAFractionOf_Count_Person_Male",
-                        "Count_Person_Female_ConditionDiseasedPerson_AsAFractionOf_Count_Person_Female"
+                        "Count_Person_Male_ConditionDiseasedPerson_Rural_AsAFractionOf_Count_Person_Rural_Male",
+                        "Count_Person_Male_ConditionDiseasedPerson_Urban_AsAFractionOf_Count_Person_Urban_Male",
+                        "Count_Person_Female_ConditionDiseasedPerson_AsAFractionOf_Count_Person_Female",
+                        "Count_Person_Female_ConditionDiseasedPerson_Rural_AsAFractionOf_Count_Person_Rural_Female",
+                        "Count_Person_Female_ConditionDiseasedPerson_Urban_AsAFractionOf_Count_Person_Urban_Female"
+                    ]
+                }
+            },
+            "params": {}
+        },
+        {
+            "rule_id": "check_life_expectancy_max_date_consistency",
+            "validator": "MAX_DATE_CONSISTENT",
+            "scope": {
+                "data_source": "stats",
+                "variables": {
+                    "dcids": [
+                        "LifeExpectancy_Person_Male",
+                        "LifeExpectancy_Person_Female"
                     ]
                 }
             },

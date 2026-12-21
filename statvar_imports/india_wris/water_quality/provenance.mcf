@@ -1,0 +1,14 @@
+Node: dcid:dc/base/IndiaWRISWaterQuality
+typeOf: dcid:Provenance
+source: dcid:dc/s/IndiaWaterResourcesInformationSystem
+isPartOf: dcid:dc/d/IndiaWaterResourcesInformationSystem_IndiaWaterQuality
+description: "Ground Water Quality and Surface Water Quality monitoring station observations across India from the India Water Resources Information System (WRIS)."
+earliestObservationDate: "2000"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_wris/water_quality"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 4 * * 1"
+sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://indiawris.gov.in/wris/#/DataDownload"
+url: "https://indiawris.gov.in/wris"

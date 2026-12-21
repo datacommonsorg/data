@@ -18,7 +18,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_folder/output_place/us_nces_demographics_district_place.tmcf",
-                    "cleaned_csv": "gcs_folder/output_place/us_nces_demographics_district_place.csv"
+                    "cleaned_csv": "gcs_folder/output_place/us_nces_demographics_district_place.csv",
+                    "node_mcf": "NCES_SchoolDistrict_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 8 * * 1",
@@ -51,7 +52,10 @@
                 {
                     "template_mcf": "gcs_folder/output_files/us_nces_demographics_district_school.tmcf",
                     "cleaned_csv": "gcs_folder/output_files/us_nces_demographics_district_school.csv",
-                    "node_mcf": "gcs_folder/output_files/*.mcf"
+                    "node_mcf": [
+                        "gcs_folder/output_files/*.mcf",
+                        "NCES_SchoolDistrictStats_provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 8 * * 3",

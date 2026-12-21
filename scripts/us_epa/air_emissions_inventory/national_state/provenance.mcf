@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EPA_USAirPollutantEmissionTrends_NationalAndState
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_NationalEmissionsInventory
+url: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
+sourceDataUrl: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
+descriptionUrl: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_epa/air_emissions_inventory/national_state/20250129/input_files/"
+description: "US Environmental Protection Agency (EPA) Air Pollutant Emissions Trends Data providing criteria pollutant estimates at national and state geographic levels."
+citation: "U.S. Environmental Protection Agency (EPA), Air Pollutant Emissions Trends Data"
+license: "https://edg.epa.gov/EPA_Data_License.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_epa/air_emissions_inventory/national_state"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 3 * * 6"
+sourceReleaseFrequency: "P1Y"

@@ -1,0 +1,8 @@
+Node: dcid:dc/base/COVIDTracking_HistoricStateData
+typeOf: dcid:Provenance
+url: "https://www.covidtracking.com"
+description: "The COVID Tracking Project is a volunteer organization launched from The Atlantic and dedicated to collecting and publishing the data required to understand the COVID-19 outbreak in the United States."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/covid_tracking_project/historic_state_data"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "45 3 * * *"

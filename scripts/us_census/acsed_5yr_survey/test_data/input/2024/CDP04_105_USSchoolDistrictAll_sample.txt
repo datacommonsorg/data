@@ -1,0 +1,2 @@
+Iteration|GeoId|Geography|CDP04_46est|CDP04_46moe|CDP04_46pct|CDP04_46pctmoe|CDP04_47est|CDP04_47moe|CDP04_47pct|CDP04_47pctmoe
+105|9700000US0622710|Los Angeles Unified School District, California|118225|2724|35.3|0.7|216760|3237|64.7|0.7
