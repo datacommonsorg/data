@@ -35,16 +35,17 @@ ingested automatically by ImportExecutor._ingest_historic_data.
 import csv
 import datetime
 import io
+import logging
 import os
 from pathlib import Path
 import re
+import sys
 import time
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urljoin
 
 from absl import app
 from absl import flags
-from absl import logging
 from bs4 import BeautifulSoup
 from google.api_core import exceptions as google_exceptions
 from google.cloud import storage
@@ -54,6 +55,12 @@ from retry import retry
 from urllib3.util import Retry
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
+
+from util import log_util
+
 DEFAULT_RAW_DIR = os.path.join(_SCRIPT_DIR, "input_files")
 
 GCS_BUCKET_NAME = "unresolved_mcf"
@@ -1792,6 +1799,7 @@ def download_live_mortality_data(
 def main(argv: List[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError("Too many command-line arguments.")
+    log_util.configure_logging(enable_cloud_logging=True)
 
     if not FLAGS.refresh_live:
         sync_staged_inputs_from_gcs(

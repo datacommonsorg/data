@@ -1231,7 +1231,15 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
                          "validation_config.json")
         self.assertNotIn("disable_import_workflow",
                          spec.get("config_override", {}))
-        self.assertEqual(spec["import_inputs"][0]["node_mcf"], "output/*.mcf")
+        self.assertEqual(spec["import_inputs"][0]["node_mcf"],
+                         ["provenance.mcf", "output/*.mcf"])
+        provenance_path = _SCRIPT_DIR / "provenance.mcf"
+        self.assertTrue(provenance_path.is_file())
+        provenance_text = provenance_path.read_text(encoding="utf-8")
+        self.assertIn("Node: dcid:dc/base/CDCMortality", provenance_text)
+        self.assertIn("typeOf: dcid:Provenance", provenance_text)
+        self.assertNotIn("lastDataRefreshDate:", provenance_text)
+        self.assertNotIn("latestObservationDate:", provenance_text)
         self.assertEqual(spec["scripts"][0], "download.py")
         self.assertEqual(spec["scripts"][1], "preprocess.py")
         self.assertIn("input_files/*.tsv", spec["source_files"])
