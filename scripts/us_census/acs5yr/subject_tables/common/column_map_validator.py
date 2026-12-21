@@ -26,12 +26,19 @@ from .common_util import remove_columns_to_be_ignored
 
 FLAGS = flags.FLAGS
 
-flags.DEFINE_string('column_map', None,
-                    'Path of json file containing the column StatVar map')
-flags.DEFINE_string('yearwise_columns', None,
-                    'Path of json file containing list of all columns by year')
-flags.DEFINE_string('colmap_validation_output', '../output/',
-                    'Directory path to write output file')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('column_map', None,
+                        'Path of json file containing the column StatVar map')
+    flags.DEFINE_string(
+        'yearwise_columns', None,
+        'Path of json file containing list of all columns by year')
+    flags.DEFINE_string('colmap_validation_output', '../output/',
+                        'Directory path to write output file')
+    flags.DEFINE_string('spec', None, 'Path to config spec JSON file')
+    flags.DEFINE_string('delimiter', '!!',
+                        'The delimiter to extract tokens from column name')
 
 
 def check_column_map(column_map_path: str,
@@ -236,6 +243,6 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    flags.mark_flags_as_required(
-        ['spec_path', 'column_map', 'yearwise_columns'])
+    _define_flags()
+    flags.mark_flags_as_required(['spec', 'column_map', 'yearwise_columns'])
     app.run(main)

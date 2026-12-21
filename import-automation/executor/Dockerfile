@@ -22,7 +22,9 @@ ARG build_type=cloud
 # build base image with all the dependencies installed
 FROM python:3.12-slim-trixie AS base
 ARG DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && \
+ARG OS_PATCH_WEEK=1
+RUN echo "OS patch week: ${OS_PATCH_WEEK}" && \
+    apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
       jq \
@@ -34,6 +36,7 @@ RUN apt-get update && \
       chromium \
       chromium-driver \
       7zip \
+      unzip \
       mdbtools \
       libeccodes-dev \
       libeccodes-tools && \
