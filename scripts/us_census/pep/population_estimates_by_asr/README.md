@@ -71,3 +71,8 @@ Execute the 'process.py' script by using the following commands:
 - Downloading input files is now integrated into preprocess.py, eliminating the need to run the separate download.sh script. 
 - All source file URLs, including future URLs adhering to the same structure, are centrally managed in the input_url.json file.
 - All input files required for processing should be stored within the designated "input_files" folder.
+
+## Historic Data Split & Refresh Verification
+
+- **Frozen pre-2010 data (`--historic_before=2010`):** Automated runs pass `--historic_before=2010` in `manifest.json` so frozen pre-2010 Census decade buckets (`1900-2009`) are skipped during download/processing and served from the import's GCS `historic/` MCF folder (`<import_gcs_dir>/historic/*.mcf`). Years `2010+` are always fetched live with polite retries, WAF HTML detection, and retry-only `?_cb=` cache-busting (no raw CSV/TSV cache or silent fallback). Pass `--historic_before=0` to run a full historical download locally.
+- **Combined `ImportDiffer` verification:** When changing the historic cutoff or input split, run `tools/import_differ/import_differ.py` comparing combined current (`input*` + `historic/`) against the previous prod baseline (`input*` + any prior `historic/`) to confirm `deleted_obs_count == 0` and verify any modified observations before promoting.

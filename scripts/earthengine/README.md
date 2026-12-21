@@ -149,7 +149,7 @@ from a previous instance, incrementally processing new data.
 ```
 # Process data from source to generate events
 python3 events_pipeline.py \
-  --config=events_pipeline_config.py
+  --pipeline_config=events_pipeline_config.py
 ```
 
 
