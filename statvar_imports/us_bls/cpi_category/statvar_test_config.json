@@ -1,0 +1,77 @@
+[
+  {
+    "test_name": "Test_BLS_CPI_Category_CPI_U",
+    "expected_error_counters": [
+      "error-node-merge-conflict"
+    ],
+    "statvar_processor_args": {
+      "pv_map": "cpi_u_pvmap.csv",
+      "config_file": "cpi_u_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/cpi_u_svp_input.csv",
+      "output_path": "output/cpi_u_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "cpi_u_output_csv",
+        "output_file": "output/cpi_u_output.csv",
+        "expected_output_file": "test_data/cpi_u_output.csv"
+      },
+      {
+        "output_name": "cpi_u_output_tmcf",
+        "output_file": "output/cpi_u_output.tmcf",
+        "expected_output_file": "test_data/cpi_u_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_BLS_CPI_Category_CPI_W",
+    "expected_error_counters": [
+      "error-node-merge-conflict"
+    ],
+    "statvar_processor_args": {
+      "pv_map": "cpi_w_pvmap.csv",
+      "config_file": "cpi_w_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/cpi_w_svp_input.csv",
+      "output_path": "output/cpi_w_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "cpi_w_output_csv",
+        "output_file": "output/cpi_w_output.csv",
+        "expected_output_file": "test_data/cpi_w_output.csv"
+      },
+      {
+        "output_name": "cpi_w_output_tmcf",
+        "output_file": "output/cpi_w_output.tmcf",
+        "expected_output_file": "test_data/cpi_w_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_BLS_CPI_Category_C_CPI_U",
+    "expected_error_counters": [
+      "error-node-merge-conflict"
+    ],
+    "statvar_processor_args": {
+      "pv_map": "c_cpi_u_pvmap.csv",
+      "config_file": "c_cpi_u_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/c_cpi_u_svp_input.csv",
+      "output_path": "output/c_cpi_u_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "c_cpi_u_output_csv",
+        "output_file": "output/c_cpi_u_output.csv",
+        "expected_output_file": "test_data/c_cpi_u_output.csv"
+      },
+      {
+        "output_name": "c_cpi_u_output_tmcf",
+        "output_file": "output/c_cpi_u_output.tmcf",
+        "expected_output_file": "test_data/c_cpi_u_output.tmcf"
+      }
+    ]
+  }
+]

@@ -9,6 +9,15 @@
             }
         },
         {
+            "rule_id": "check_cpi_freshness_all_tables",
+            "description": "Verifies CPI-U, CPI-W, and C-CPI-U exclusive anchor StatVars across Index, MoM, and YoY (plus headline AllItems) are all present, share the same MaxDate, and are within 2 months of today with no future dates.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) AS matched_svs, MIN(NumPlaces) AS min_places, MIN(CAST(MaxDate AS VARCHAR)) AS earliest_max_date, MAX(CAST(MaxDate AS VARCHAR)) AS latest_max_date FROM stats WHERE StatVar IN ('SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_AllItems', 'SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_AllItems', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_ServicesLessEnergyServices', 'SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_AllItems', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_AllItems', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_AllItems', 'SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_AllItems', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_AllItems', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_AllItems', 'SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_AlcoholicBeveragesAndBeverageMaterials', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_AlcoholicBeveragesAndBeverageMaterials', 'SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_AlcoholicBeveragesAndBeverageMaterials')",
+                "condition": "matched_svs = 12 AND COALESCE(min_places, 0) >= 1 AND earliest_max_date IS NOT NULL AND latest_max_date IS NOT NULL AND earliest_max_date = latest_max_date AND earliest_max_date >= strftime(CURRENT_DATE - INTERVAL 2 MONTH, '%Y-%m') AND latest_max_date <= strftime(CURRENT_DATE, '%Y-%m')"
+            }
+        },
+        {
             "rule_id": "check_goldens_summary_report",
             "validator": "GOLDENS_CHECK",
             "params": {

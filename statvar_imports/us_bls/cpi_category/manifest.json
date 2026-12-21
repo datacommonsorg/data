@@ -8,23 +8,30 @@
             "provenance_url": "https://www.bls.gov/cpi/tables/supplemental-files/",
             "provenance_description": "Consumer Price Index by Category",
             "scripts": [
-                "cpi_category_download.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data='input_data/cpi-w/*' --pv_map='cpi_w_pvmap.csv' --config_file='cpi_w_metadata.csv' --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path='output/cpi_w/cpi_w'",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data='input_data/c-cpi-u/*' --pv_map='c_cpi_u_pvmap.csv' --config_file='c_cpi_u_metadata.csv' --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path='output/c_cpi_u/c_cpi_u'",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data='input_data/cpi-u/*' --pv_map='cpi_u_pvmap.csv' --config_file='cpi_u_metadata.csv' --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path='output/cpi_u/cpi_u'"
+                "cpi_category_download.py --all_months",
+                "preprocess.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data='preprocessed_data/cpi-w/*.csv' --pv_map='cpi_w_pvmap.csv' --config_file='cpi_w_metadata.csv' --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path='output/cpi_w/cpi_w' --output_counters='counters/cpi_w_counters.txt'",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data='preprocessed_data/c-cpi-u/*.csv' --pv_map='c_cpi_u_pvmap.csv' --config_file='c_cpi_u_metadata.csv' --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path='output/c_cpi_u/c_cpi_u' --output_counters='counters/c_cpi_u_counters.txt'",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data='preprocessed_data/cpi-u/*.csv' --pv_map='cpi_u_pvmap.csv' --config_file='cpi_u_metadata.csv' --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path='output/cpi_u/cpi_u' --output_counters='counters/cpi_u_counters.txt'"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output/cpi_u/cpi_u.tmcf",
                     "cleaned_csv": "output/*/*.csv",
-                    "node_mcf": "provenance.mcf"
+                    "node_mcf": [
+                        "output/*/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
-                "input_data/*/*"
+                "input_data/*/*",
+                "preprocessed_data/*/*",
+                "counters/*",
+                "golden_data/*.csv"
             ],
-            "cron_schedule": "30 9 * * 4",
-            "_comment": "Schedule: Weekly on Thursday at 09:30 UTC",
+            "cron_schedule": "0 18 * * 4",
+            "_comment": "Schedule: Weekly on Thursday at 18:00 UTC (after 13:30 UTC BLS releases)",
             "validation_config_file": "validation_config.json"
         }
     ]
