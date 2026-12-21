@@ -426,6 +426,353 @@ class DownloadTest(unittest.TestCase):
             mock_instance.download_state.assert_called_once_with(
                 "02", ["2018", "2024"])
 
+    @mock.patch.object(download.logging, "warning")
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "init_session")
+    def test_execute_query_400_renews_session(self, mock_init, mock_warning):
+        """Tests that HTTP 400 logs a snippet and renews session unconditionally."""
+        downloader = download.CdcWonderSingleRaceDownloader()
+        downloader.action_url = "https://wonder.cdc.gov/D158;jsessionid=OLD"
+        downloader.base_post_data = [("B_1", "test")]
+
+        mock_res_400 = mock.MagicMock()
+        mock_res_400.status_code = 400
+        mock_res_400.text = "  <html>\n  Bad Request body  </html>"
+        downloader.session.post = mock.MagicMock(return_value=mock_res_400)
+
+        result = downloader.execute_query("24", ["2018", "2019"])
+
+        self.assertIn("400", result)
+        self.assertNotIn("County Code", result)
+        mock_init.assert_called_once()
+        mock_warning.assert_called()
+        warning_msg = mock_warning.call_args[0][0] % mock_warning.call_args[0][
+            1:]
+        self.assertIn("Bad Request body", warning_msg)
+
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "init_session")
+    def test_execute_query_400_renewal_failure_clears_action_url(
+            self, mock_init):
+        """Tests that HTTP 400 clears action_url if session renewal fails."""
+        downloader = download.CdcWonderSingleRaceDownloader()
+        downloader.action_url = "https://wonder.cdc.gov/D158;jsessionid=OLD"
+        downloader.base_post_data = [("B_1", "test")]
+        mock_init.side_effect = download.requests.ConnectionError(
+            "renewal failed")
+
+        mock_res_400 = mock.MagicMock()
+        mock_res_400.status_code = 400
+        mock_res_400.text = "Bad Request"
+        downloader.session.post = mock.MagicMock(return_value=mock_res_400)
+
+        result = downloader.execute_query("24", ["2018"])
+
+        self.assertIn("400", result)
+        self.assertIsNone(downloader.action_url)
+        mock_init.assert_called_once()
+
+    @mock.patch.object(download.time, "sleep")
+    def test_execute_query_401_403_renews_session_and_retries(self, mock_sleep):
+        """Tests HTTP 401 and 403 renew session, rebuild payload, and retry."""
+        for status_code in (401, 403):
+            with self.subTest(status_code=status_code):
+                downloader = download.CdcWonderSingleRaceDownloader()
+                downloader.action_url = (
+                    "https://wonder.cdc.gov/D158;jsessionid=OLD")
+                downloader.base_post_data = [("B_1", "old"), ("tok", "v1")]
+
+                def fake_init(dl=downloader):
+                    dl.action_url = "https://wonder.cdc.gov/D158;jsessionid=NEW"
+                    dl.base_post_data = [("B_1", "new"), ("tok", "v2")]
+
+                mock_rejected = mock.MagicMock()
+                mock_rejected.status_code = status_code
+                mock_rejected.text = f"HTTP {status_code} Rejected"
+                mock_rejected.raise_for_status.side_effect = (
+                    download.requests.HTTPError(f"{status_code} Client Error"))
+
+                mock_ok = mock.MagicMock()
+                mock_ok.status_code = 200
+                mock_ok.text = "Notes\tCounty Code\n\t02020\n"
+                mock_ok.content = mock_ok.text.encode("utf-8")
+                mock_ok.raise_for_status.return_value = None
+
+                downloader.session.post = mock.MagicMock(
+                    side_effect=[mock_rejected, mock_ok])
+                with mock.patch.object(downloader,
+                                       "init_session",
+                                       side_effect=fake_init) as mock_init:
+                    result = downloader.execute_query("02", ["2018"],
+                                                      max_retries=2)
+
+                self.assertEqual(result, mock_ok.text)
+                mock_init.assert_called_once()
+                mock_sleep.assert_not_called()
+                second_call = downloader.session.post.call_args_list[1]
+                self.assertIn("jsessionid=NEW", second_call.args[0])
+                self.assertIn(("tok", "v2"), second_call.kwargs["data"])
+
+    @mock.patch.object(download.time, "sleep")
+    def test_execute_query_session_expired_html_renews_and_retries(
+            self, mock_sleep):
+        """Tests HTTP 200 session-expired and agreement HTML renew and retry."""
+        bodies = [
+            "<html><body>Your session has expired.</body></html>",
+            "<html><body>Error: Session Timeout occurred.</body></html>",
+            "<html><body>Your session timed out.</body></html>",
+            "<html><body>Your session has timed out.</body></html>",
+            ("<html><form><input type='submit' name='action-I Agree' "
+             "value='I Agree'/></form></html>"),
+        ]
+        for body in bodies:
+            with self.subTest(body=body[:40]):
+                downloader = download.CdcWonderSingleRaceDownloader()
+                downloader.action_url = (
+                    "https://wonder.cdc.gov/D158;jsessionid=OLD")
+                downloader.base_post_data = [("B_1", "test")]
+
+                mock_expired = mock.MagicMock()
+                mock_expired.status_code = 200
+                mock_expired.text = body
+                mock_expired.content = body.encode("utf-8")
+                mock_expired.raise_for_status.return_value = None
+
+                mock_ok = mock.MagicMock()
+                mock_ok.status_code = 200
+                mock_ok.text = "Notes\tCounty Code\n\t02020\n"
+                mock_ok.content = mock_ok.text.encode("utf-8")
+                mock_ok.raise_for_status.return_value = None
+
+                downloader.session.post = mock.MagicMock(
+                    side_effect=[mock_expired, mock_ok])
+                with mock.patch.object(downloader, "init_session") as mock_init:
+                    result = downloader.execute_query("02", ["2018"],
+                                                      max_retries=2)
+
+                self.assertEqual(result, mock_ok.text)
+                mock_init.assert_called_once()
+                self.assertEqual(downloader.session.post.call_count, 2)
+                mock_sleep.assert_not_called()
+
+    @mock.patch.object(download.time, "sleep")
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "init_session")
+    def test_execute_query_session_expired_exhausts_retries(
+            self, mock_init, mock_sleep):
+        """Tests that exhausted session-expired retries raise RuntimeError."""
+        for status_code, body in (
+            (200, "<html>Your session has expired.</html>"),
+            (403, "<html>Forbidden</html>"),
+        ):
+            with self.subTest(status_code=status_code):
+                mock_init.reset_mock()
+                mock_sleep.reset_mock()
+                downloader = download.CdcWonderSingleRaceDownloader()
+                downloader.action_url = "https://wonder.cdc.gov/test"
+                downloader.base_post_data = [("B_1", "test")]
+
+                mock_res = mock.MagicMock()
+                mock_res.status_code = status_code
+                mock_res.text = body
+                mock_res.content = body.encode("utf-8")
+                if status_code >= 400:
+                    mock_res.raise_for_status.side_effect = (
+                        download.requests.HTTPError(
+                            f"{status_code} Client Error"))
+                else:
+                    mock_res.raise_for_status.return_value = None
+                downloader.session.post = mock.MagicMock(return_value=mock_res)
+
+                with self.assertRaises(RuntimeError):
+                    downloader.execute_query("02", ["2018"], max_retries=2)
+
+                # Renews after attempt 1 only; skips renewal on final attempt.
+                mock_init.assert_called_once()
+                self.assertEqual(downloader.session.post.call_count, 2)
+                mock_sleep.assert_not_called()
+
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "init_session")
+    def test_execute_query_row_cap_html_returns_without_retry(self, mock_init):
+        """Tests that HTTP 200 row-cap HTML returns immediately for partitioning."""
+        bodies = [
+            "<html>This request produces 90,000 rows, but 75,000 is the maximum allowed.</html>",
+            "<html>Your request returned too much data.</html>",
+            "<html>75,000 maximum allowed. Note: session timeout is 30m.</html>",
+            "<html>Too much data. action-I Agree</html>",
+        ]
+        for body in bodies:
+            with self.subTest(body=body[:40]):
+                mock_init.reset_mock()
+                downloader = download.CdcWonderSingleRaceDownloader()
+                downloader.action_url = "https://wonder.cdc.gov/test"
+                downloader.base_post_data = [("B_1", "test")]
+
+                mock_res = mock.MagicMock()
+                mock_res.status_code = 200
+                mock_res.text = body
+                mock_res.content = body.encode("utf-8")
+                mock_res.raise_for_status.return_value = None
+                downloader.session.post = mock.MagicMock(return_value=mock_res)
+
+                result = downloader.execute_query("02", ["2018"], max_retries=3)
+
+                self.assertEqual(result, body)
+                mock_init.assert_not_called()
+                downloader.session.post.assert_called_once()
+
+    def test_download_state_400_recovers_with_fresh_session(self):
+        """Tests partitioning recovers after HTTP 400 invalidates the session."""
+        downloader = download.CdcWonderSingleRaceDownloader(delay=0.0)
+        downloader.action_url = "https://wonder.cdc.gov/D158;jsessionid=OLD"
+        downloader.base_post_data = [("B_1", "test")]
+
+        def fake_post(url, data, timeout):
+            del data, timeout
+            res = mock.MagicMock()
+            res.raise_for_status.return_value = None
+            if "jsessionid=OLD" in url:
+                if downloader.session.post.call_count == 1:
+                    res.status_code = 400
+                    res.text = "<html>Bad Request</html>"
+                else:
+                    res.status_code = 200
+                    res.text = "<html>Your session has expired.</html>"
+            else:
+                res.status_code = 200
+                res.text = "Notes\tYear\tCounty Code\n\t2018\t99001\n"
+            res.content = res.text.encode("utf-8")
+            return res
+
+        def fake_init():
+            downloader.action_url = "https://wonder.cdc.gov/D158;jsessionid=NEW"
+            downloader.base_post_data = [("B_1", "test")]
+
+        downloader.session.post = mock.MagicMock(side_effect=fake_post)
+        with mock.patch.object(downloader,
+                               "init_session",
+                               side_effect=fake_init) as mock_init:
+            results = downloader.download_state(
+                "99", ["2018", "2019", "2020", "2021"])
+
+        self.assertEqual([label for label, _ in results],
+                         ["2018_2019", "2020_2021"])
+        mock_init.assert_called_once()
+
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "execute_query")
+    def test_download_state_single_year_retries_and_includes_snippet(
+            self, mock_query, mock_init):
+        """Tests single-year fallback retries once on non-row-cap HTML and reports snippet."""
+        downloader = download.CdcWonderSingleRaceDownloader(delay=0.0)
+        tsv_2018 = "Notes\tYear\tCounty Code\n\t2018\t99001\n"
+        tsv_2019 = "Notes\tYear\tCounty Code\n\t2019\t99001\n"
+        tsv_2020_2021 = "Notes\tYear\tCounty Code\n\t2020\t99001\n"
+
+        # Recovers on single-year retry when response is unrecognized HTML.
+        mock_query.side_effect = [
+            "<html>row limit: 75,000</html>",
+            "<html>chunk failed</html>",
+            "<html>Unexpected\nHTML page</html>",
+            tsv_2018,
+            tsv_2019,
+            tsv_2020_2021,
+        ]
+        results = downloader.download_state("99",
+                                            ["2018", "2019", "2020", "2021"])
+        self.assertEqual([label for label, _ in results],
+                         ["2018", "2019", "2020_2021"])
+        mock_init.assert_called_once()
+
+        # Fails with sanitized snippet when retry also returns non-TSV.
+        mock_init.reset_mock()
+        mock_query.reset_mock()
+        mock_query.side_effect = [
+            "<html>row limit: 75,000</html>",
+            "<html>chunk failed</html>",
+            "<html>First\nfailure</html>",
+            "<html>\nSecond   failure\nbody</html>",
+        ]
+        with self.assertRaisesRegex(
+                ValueError,
+                r"Failed to query FIPS-99 even for single year 2018: "
+                r"<html> Second failure body</html>",
+        ):
+            downloader.download_state("99", ["2018", "2019", "2020", "2021"])
+        mock_init.assert_called_once()
+
+        # Does not retry when single-year response is a row-cap error.
+        mock_init.reset_mock()
+        mock_query.reset_mock()
+        mock_query.side_effect = [
+            "<html>75,000 maximum allowed</html>",
+            "<html>75,000 maximum allowed</html>",
+            "<html>Exceeds 75,000\nmaximum allowed</html>",
+        ]
+        with self.assertRaisesRegex(
+                ValueError,
+                r"Failed to query FIPS-99 even for single year 2018: "
+                r"<html>Exceeds 75,000 maximum allowed</html>",
+        ):
+            downloader.download_state("99", ["2018", "2019", "2020", "2021"])
+        mock_init.assert_not_called()
+
+        # Does not call init_session again after HTTP 400 (already renewed).
+        mock_init.reset_mock()
+        mock_query.reset_mock()
+        mock_query.side_effect = [
+            download._HTTP_400_MARKER,
+            download._HTTP_400_MARKER,
+            download._HTTP_400_MARKER,
+            tsv_2018,
+            tsv_2019,
+            tsv_2020_2021,
+        ]
+        results = downloader.download_state("99",
+                                            ["2018", "2019", "2020", "2021"])
+        self.assertEqual([label for label, _ in results],
+                         ["2018", "2019", "2020_2021"])
+        mock_init.assert_not_called()
+
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "init_session")
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "execute_query")
+    def test_download_state_single_year_chunk_retries_once(
+            self, mock_query, mock_init):
+        """Tests standalone 1-year chunks retry once on unexpected non-TSV."""
+        downloader = download.CdcWonderSingleRaceDownloader(delay=0.0)
+        tsv_2018 = "Notes\tYear\tCounty Code\n\t2018\t99001\n"
+        mock_query.side_effect = [
+            "<html>75,000 maximum allowed</html>",
+            "<html>Unexpected HTML</html>",
+            tsv_2018,
+            "<html>Still\nbroken</html>",
+            "<html>Still\nbroken</html>",
+        ]
+        with self.assertRaisesRegex(
+                ValueError,
+                r"Failed to query FIPS-99 for chunk 2019: "
+                r"<html>Still broken</html>",
+        ):
+            downloader.download_state("99", ["2018", "2019"])
+        self.assertEqual(mock_init.call_count, 2)
+
+    @mock.patch.object(download.CdcWonderSingleRaceDownloader, "execute_query")
+    def test_download_state_newly_added_large_states_preemptive(
+            self, mock_query):
+        """Tests Arkansas, Iowa, Kansas, and Maryland chunk preemptively."""
+        years = ["2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"]
+        tsv = "Notes\tYear\tCounty Code\n\t2018\t24001\n"
+        for fips in ("05", "19", "20", "24"):
+            with self.subTest(fips=fips):
+                self.assertIn(fips, download.LARGE_STATES)
+                mock_query.reset_mock()
+                mock_query.return_value = tsv
+                downloader = download.CdcWonderSingleRaceDownloader(delay=0.0)
+                results = downloader.download_state(fips, years)
+                self.assertEqual(len(results), 4)
+                self.assertEqual(mock_query.call_count, 4)
+                self.assertEqual(
+                    mock_query.call_args_list[0].args,
+                    (fips, ["2018", "2019"]),
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
