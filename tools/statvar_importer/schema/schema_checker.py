@@ -20,7 +20,7 @@ The errors are reported in counters as well as an output file.
 
 To check a list of MCF files, run the command:
   python schema_checker.py --schema_input_mcf=<input-mcf-file> \
-      --schema_error_output=<output-file-with-errors-per-node>
+      --schema_check_output=<output-file-with-errors-per-node>
 """
 
 import os
@@ -44,14 +44,25 @@ sys.path.append(
 _URL_PATTERN = r'(?P<url>\bhttps?://[^ "\',]*)'
 _URL_SEPERATORS = '/?&#,'
 
-flags.DEFINE_string('schema_input_mcf', '',
-                    'MCF file with nodes to generate schema for.')
-flags.DEFINE_string('url_allowlist',
-                    os.path.join(_SCRIPT_DIR, 'urls_allowlist.csv'),
-                    'File with list of URLs allowed')
-flags.DEFINE_string('schema_check_output', '', 'File with list of spell errors')
-flags.DEFINE_string('url_regex', _URL_PATTERN, 'File with list of spell errors')
-flags.DEFINE_string('schema_check_config', '', 'File with config parameters.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('schema_input_mcf', '', 'MCF file with nodes to check.')
+    flags.DEFINE_string('url_allowlist',
+                        os.path.join(_SCRIPT_DIR, 'urls_allowlist.csv'),
+                        'File with list of URLs allowed')
+    flags.DEFINE_string('schema_check_output', '',
+                        'File with list of schema check errors.')
+    flags.DEFINE_string('url_regex', _URL_PATTERN,
+                        'Regex pattern to match URLs.')
+    flags.DEFINE_string('schema_check_config', '',
+                        'File with config parameters.')
+    flags.DEFINE_string('spell_allowlist',
+                        os.path.join(_SCRIPT_DIR, 'words_allowlist.txt'),
+                        'File with words to be allowed')
+    flags.DEFINE_bool('spell_check_text_only', False,
+                      'if True, spell check quoted text values only.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -424,18 +435,6 @@ def sanity_check_mcf(input_mcf: str,
     return errors
 
 
-def get_default_schema_check_config() -> dict:
-    """Returns config parameters for schema checker."""
-    config = {}
-    config.update(get_default_spell_config())
-    config.update({
-        'url_allowlist': _FLAGS.url_allowlist,
-        'schema_check_output': _FLAGS.schema_check_output,
-        'url_regex': _FLAGS.url_regex,
-    })
-    return config
-
-
 def _add_list_to_dict(items: list[dict], context: dict, output: dict) -> dict:
     """Add a set of items into output dictionary with key as index."""
     if isinstance(items, dict):
@@ -473,10 +472,24 @@ def main(_):
     config.add_configs(
         config_flags.init_config_from_flags(
             _FLAGS.schema_check_config).get_configs())
-    config.add_configs(get_default_schema_check_config())
+    schema_check_config = get_default_spell_config()
+    if _FLAGS.spell_allowlist:
+        schema_check_config['spell_allowlist'] = _FLAGS.spell_allowlist
+    else:
+        schema_check_config.pop('spell_allowlist', None)
+    if _FLAGS.spell_check_text_only:
+        schema_check_config['spell_check_text_only'] = (
+            _FLAGS.spell_check_text_only)
+    schema_check_config.update({
+        'url_allowlist': _FLAGS.url_allowlist,
+        'schema_check_output': _FLAGS.schema_check_output,
+        'url_regex': _FLAGS.url_regex,
+    })
+    config.add_configs(schema_check_config)
     sanity_check_mcf(_FLAGS.schema_input_mcf, config, counters)
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
