@@ -225,15 +225,17 @@ class TestDownloadAndUrlProbing(unittest.TestCase):
     """Tests for download session, retries, HTML error detection, and URL probing."""
 
     def test_create_retry_session(self):
-        """Tests that retry session is properly configured with status codes and backoff."""
+        """Tests that retry session is configured for polite single-layer retries."""
         session = _create_retry_session()
-        self.assertIn('User-Agent', session.headers)
-        adapter = session.adapters.get('https://')
-        self.assertIsNotNone(adapter)
-        self.assertIsNotNone(adapter.max_retries)
-        self.assertIn(429, adapter.max_retries.status_forcelist)
-        self.assertIn(500, adapter.max_retries.status_forcelist)
-        self.assertIn(503, adapter.max_retries.status_forcelist)
+        try:
+            self.assertIn('DataCommonsImport', session.headers['User-Agent'])
+            self.assertNotIn('Mozilla', session.headers['User-Agent'])
+            adapter = session.adapters.get('https://')
+            self.assertIsNotNone(adapter)
+            self.assertEqual(adapter.max_retries.total, 0)
+            self.assertEqual(adapter._pool_maxsize, 1)
+        finally:
+            session.close()
 
     def test_download_with_retry_raises_on_html_error(self):
         """Tests that download_with_retry raises TransientDownloadError on HTML error page (soft-404)."""
@@ -247,9 +249,10 @@ class TestDownloadAndUrlProbing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             dest_file = os.path.join(tmp_dir, 'test.xlsx')
             with self.assertRaises(TransientDownloadError) as ctx:
-                download_with_retry.__wrapped__(session,
-                                                'https://census.gov/test.xlsx',
-                                                dest_file)
+                download_with_retry(session,
+                                    'https://census.gov/test.xlsx',
+                                    dest_file,
+                                    max_attempts=1)
             self.assertIn('HTML error page', str(ctx.exception))
             self.assertFalse(os.path.exists(dest_file))
 
@@ -268,9 +271,10 @@ class TestDownloadAndUrlProbing(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp_dir:
             dest_file = os.path.join(tmp_dir, 'test.xlsx')
-            download_with_retry.__wrapped__(session,
-                                            'https://census.gov/test.xlsx',
-                                            dest_file)
+            download_with_retry(session,
+                                'https://census.gov/test.xlsx',
+                                dest_file,
+                                max_attempts=1)
             self.assertTrue(os.path.exists(dest_file))
             with open(dest_file, 'rb') as f:
                 self.assertEqual(f.read(), b'chunk1chunk2')

@@ -379,8 +379,8 @@ def sanity_check_mcf(input_mcf: str,
     if counters is None:
         counters = Counters()
 
-    logging.info(
-        f'Schema sanity check: {input_mcf} with config: {config.get_configs()}')
+    logging.info(f'Schema sanity check: {input_mcf} with config:'
+                 f' {config.get_redacted_configs()}')
 
     mcf_spell_checker = get_spell_checker(config, counters)
     urls_allowed = load_url_allowlist(config.get('url_allowlist', ''))
@@ -457,7 +457,15 @@ def _add_list_to_dict(items: list[dict], context: dict, output: dict) -> dict:
 def main(_):
     # Launch a web server with a form for commandline args
     # if the command line flag --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
+    if process_http_server.run_http_server(
+            server_config=server_config,
+            script=__file__,
+            form_fields=form_fields,
+    ):
         return
 
     counters = Counters()
@@ -470,4 +478,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)

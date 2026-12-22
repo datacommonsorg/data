@@ -235,4 +235,4 @@ split-on-trailing-comma = false
 
 [lint.pyflakes]
 # Modules imported only for their side effect of defining absl flags.
-allowed-unused-imports = ["common_flags", "config_flags"]
+allowed-unused-imports = ["config_flags"]
