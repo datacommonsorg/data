@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_EurostatData_PopulationDensity",
+    "statvar_processor_args": {
+      "input_data": "test_data/population_density_input.tsv",
+      "pv_map": "eurostat_population_density_pvmap.csv,observationAbout:eurostat_places_pvmap.csv",
+      "config_file": "eurostat_population_density_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/PopulationDensity_Eurostat_NUTS3"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "PopulationDensity_Eurostat_NUTS3_csv",
+        "output_file": "output/PopulationDensity_Eurostat_NUTS3.csv",
+        "expected_output_file": "test_data/PopulationDensity_Eurostat_NUTS3.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "PopulationDensity_Eurostat_NUTS3_tmcf",
+        "output_file": "output/PopulationDensity_Eurostat_NUTS3.tmcf",
+        "expected_output_file": "test_data/PopulationDensity_Eurostat_NUTS3.tmcf"
+      },
+      {
+        "output_name": "PopulationDensity_Eurostat_NUTS3_stat_vars",
+        "output_file": "output/PopulationDensity_Eurostat_NUTS3_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  }
+]
