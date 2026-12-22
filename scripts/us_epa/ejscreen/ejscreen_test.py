@@ -146,18 +146,25 @@ class TestEjscreen(unittest.TestCase):
             self.assertCountEqual(df.columns.tolist(),
                                   ['ID', 'DSLPM', 'OZONE', 'PM25'])
 
-    def test_read_year_csv_latin1_fallback_with_bom(self):
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            csv_path = os.path.join(tmp_dir, 'legacy.csv')
-            # Includes both a UTF-8 BOM and a latin1-only byte (0xf1 = n-tilde).
-            content = (b'\xef\xbb\xbfID,CNTY_NAME,DSLPM,OZONE,PM25\n'
-                       b'720019563001,A\xf1asco,0.05,,\n')
-            with open(csv_path, 'wb') as f:
-                f.write(content)
+    def test_read_year_csv_latin1_fallback_with_and_without_bom(self):
+        # Includes a latin1-only byte (0xf1 = n-tilde), with and without BOM.
+        for label, prefix in (('with_bom', b'\xef\xbb\xbf'), ('no_bom', b'')):
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp_dir:
+                    csv_path = os.path.join(tmp_dir, f'{label}.csv')
+                    content = (prefix + b'ID,CNTY_NAME,DSLPM,OZONE,PM25\n'
+                               b'720019563001,A\xf1asco,0.05,,\n')
+                    with open(csv_path, 'wb') as f:
+                        f.write(content)
 
-            df = ejscreen.read_year_csv(csv_path,
-                                        ['ID', 'DSLPM', 'OZONE', 'PM25'])
-            self.assertEqual(df['ID'].tolist(), ['720019563001'])
+                    with mock.patch.object(
+                            ejscreen.file_util,
+                            'FileIO',
+                            wraps=ejscreen.file_util.FileIO) as mock_file_io:
+                        df = ejscreen.read_year_csv(
+                            csv_path, ['ID', 'DSLPM', 'OZONE', 'PM25'])
+                    mock_file_io.assert_called_once_with(csv_path, 'rb')
+                    self.assertEqual(df['ID'].tolist(), ['720019563001'])
 
     def test_validate_block_group_fips_rejects_11_digit_tracts(self):
         # 11-digit tract FIPS (both with and without leading zero) must fail.

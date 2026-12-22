@@ -97,25 +97,6 @@ def _format_response_diagnostics(response: requests.Response) -> str:
             f"body_preview={preview!r}")
 
 
-def _write_bytes_atomic(output_path: str, content: bytes) -> None:
-    """Writes bytes to output_path without exposing partial local files."""
-    if output_path.startswith("gs://"):
-        with file_util.FileIO(output_path, "wb") as target:
-            target.write(content)
-        return
-    parent = os.path.dirname(output_path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    tmp_path = f"{output_path}.tmp"
-    try:
-        with open(tmp_path, "wb") as target:
-            target.write(content)
-        os.replace(tmp_path, output_path)
-    except OSError:
-        Path(tmp_path).unlink(missing_ok=True)
-        raise
-
-
 def download_and_extract_ejdata(year,
                                 config,
                                 output_dir=OUTPUT_DIR,
@@ -227,7 +208,10 @@ def download_and_extract_ejdata(year,
                         f"Internal file '{internal_zip_name}' for year {year} "
                         "is not a .zip or .csv.")
 
-            _write_bytes_atomic(output_path, source_file_content)
+            # file_util.FileIO creates parent directories and writes via a temp
+            # file that is moved/uploaded to output_path only on clean exit.
+            with file_util.FileIO(output_path, "wb") as target:
+                target.write(source_file_content)
             logging.info("Extracted and saved year %s CSV to %s", year,
                          output_path)
             return
@@ -275,17 +259,21 @@ def read_year_csv(file_path: str, columns: list[str]) -> pd.DataFrame:
     preserve leading zeros and prevent float coercion.
     """
     id_col = columns[0]
-    try:
-        return pd.read_csv(file_path,
-                           sep=',',
-                           usecols=columns,
-                           dtype={id_col: str},
-                           encoding='utf-8-sig')
-    except UnicodeDecodeError:
-        logging.warning(
-            "Non-UTF-8 bytes in %s; retrying read with latin1 encoding.",
-            file_path)
-        with open(file_path, 'rb') as f:
+    # file_util.FileIO handles both local and gs:// paths and treats any mode
+    # starting with 'r' as read-only (using BlobReader + a local temp copy for
+    # GCS), so 'rb' gives a seekable byte stream for BOM stripping and fallback.
+    with file_util.FileIO(file_path, 'rb') as f:
+        try:
+            return pd.read_csv(f,
+                               sep=',',
+                               usecols=columns,
+                               dtype={id_col: str},
+                               encoding='utf-8-sig')
+        except UnicodeDecodeError:
+            logging.warning(
+                "Non-UTF-8 bytes in %s; retrying read with latin1 encoding.",
+                file_path)
+            f.seek(0)
             if f.read(len(_UTF8_BOM)) != _UTF8_BOM:
                 f.seek(0)
             return pd.read_csv(f,
@@ -429,7 +417,7 @@ def main(_):
                 target_cols = (norm_csv_columns1 if year in rename_columns_years
                                else norm_csv_columns)
                 df = df.rename(columns=dict(zip(columns, target_cols)))
-                validate_block_group_fips(df, year=year)
+                validate_block_group_fips(df, year=year, id_col=target_cols[0])
                 dfs[year] = df
             except Exception as e:
                 raise RuntimeError(
