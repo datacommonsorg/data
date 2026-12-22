@@ -11,352 +11,267 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit tests for statvar_imports.us_bls.bls_qcew.download."""
+"""Unit tests for BLS QCEW download.py."""
 
-import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
 import zipfile
 
+import requests
+
 from statvar_imports.us_bls.bls_qcew import download
 
-_SAMPLE_HTML = """<!DOCTYPE html>
-<html>
-<head><title>QCEW Data Files</title></head>
-<body>
-<table class="regular" id="cew_naics_data">
-  <caption><strong>QCEW NAICS-Based Data Files (1975 - most recent)</strong></caption>
-  <thead>
-    <tr>
-      <th colspan="1">Excel Files</th>
-      <th colspan="2">CSVs<br>By Area</th>
-      <th colspan="2">CSVs<br>By Industry</th>
-      <th colspan="2">CSVs<br>Single Files</th>
-      <th colspan="1">CSVs<br>By Size</th>
-      <th colspan="1">Legacy<br>Flat Files</th>
-    </tr>
-    <tr>
-      <th>County<br>High-Level</th>
-      <th>Quarterly</th><th>Annual<br>Averages</th>
-      <th>Quarterly</th><th>Annual<br>Averages</th>
-      <th>Quarterly</th><th>Annual<br>Averages</th>
-      <th>First<br>Quarter</th>
-      <th>All ENB/END</th>
-    </tr>
-    <tr>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-      <th><a href="layout.htm">File Layout</a></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="https://data.bls.gov/cew/data/files/2027/xls/2027_all_county_high_level.zip">2027</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2027/csv/2027_qtrly_by_area.zip">2027</a></td>
-      <td><a>NA</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2027/csv/2027_qtrly_by_industry.zip">2027</a></td>
-      <td><a>NA</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2027/csv/2027_qtrly_singlefile.zip">2027</a></td>
-      <td><a>NA</a></td>
-      <td><a>NA</a></td>
-      <td><a>NA</a></td>
-    </tr>
-    <tr>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/xls/2026_all_county_high_level.zip">2026</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/csv/2026_qtrly_by_area.zip">2026</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/csv/2026_annual_by_area.zip">2026</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/csv/2026_qtrly_by_industry.zip">2026</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/csv/2026_annual_by_industry.zip">2026</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/csv/2026_qtrly_singlefile.zip">2026</a></td>
-      <td><a href="/cew/data/files/2026/csv/2026_annual_singlefile.zip">2026</a></td>
-      <td><a>NA</a></td>
-      <td><a>NA</a></td>
-    </tr>
-    <tr>
-      <td><a>2025</a></td><td><a>2025</a></td><td><a>2025</a></td>
-      <td><a>2025</a></td><td><a>2025</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2025/csv/2025_qtrly_singlefile.zip">2025</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2025/csv/2025_annual_singlefile.zip">2025</a></td>
-      <td><a>2025</a></td><td><a>2025</a></td>
-    </tr>
-  </tbody>
-</table>
-<table id="cew_sic_data">
-  <caption>QCEW SIC-Based Data Files (1975-2000)</caption>
-  <thead>
-    <tr><th colspan="2">CSVs Single Files</th></tr>
-    <tr><th>Quarterly</th><th>Annual Averages</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="https://data.bls.gov/cew/data/files/2000/sic/csv/sic_2000_qtrly_singlefile.zip">2000</a></td>
-      <td><a href="https://data.bls.gov/cew/data/files/2000/sic/csv/sic_2000_annual_singlefile.zip">2000</a></td>
-    </tr>
-  </tbody>
-</table>
-</body>
-</html>
-"""
 
-_ONLY_2026_QTRLY_HTML = """
-<table id="cew_naics_data">
-  <thead>
-    <tr><th colspan="2">CSVs<br>Single Files</th></tr>
-    <tr><th>Quarterly</th><th>Annual<br>Averages</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="https://data.bls.gov/cew/data/files/2026/csv/2026_qtrly_singlefile.zip">2026</a></td>
-      <td><a>NA</a></td>
-    </tr>
-  </tbody>
-</table>
-"""
+def _make_response(status_code: int, url: str = '') -> requests.Response:
+    resp = requests.Response()
+    resp.status_code = status_code
+    resp.url = url
+    return resp
 
 
-def _write_zip(zip_path: Path, members: dict[str, bytes]) -> None:
-    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+def _write_zip(path: Path, members: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(path, 'w') as zf:
         for name, data in members.items():
             zf.writestr(name, data)
 
 
-class DownloadTest(unittest.TestCase):
+def _fake_download_factory(payloads: dict[str, dict[str, bytes] | bytes]):
+    """Returns a fake download_util_script.download_file writing ZIP/raw bytes."""
 
-    def test_parse_singlefile_links_filters_start_year_and_discovers_future(
-            self):
-        entries = download.parse_singlefile_links(
-            _SAMPLE_HTML,
-            page_url='https://www.bls.gov/cew/downloadable-data-files.htm',
-            start_year=2026,
-        )
-        self.assertEqual(
-            [(e.year, e.frequency, e.filename, e.url) for e in entries],
-            [
-                (
-                    2026,
-                    'annual',
-                    '2026_annual_singlefile.zip',
-                    'https://www.bls.gov/cew/data/files/2026/csv/'
-                    '2026_annual_singlefile.zip',
-                ),
-                (
-                    2026,
-                    'quarter',
-                    '2026_qtrly_singlefile.zip',
-                    'https://data.bls.gov/cew/data/files/2026/csv/'
-                    '2026_qtrly_singlefile.zip',
-                ),
-                (
-                    2027,
-                    'quarter',
-                    '2027_qtrly_singlefile.zip',
-                    'https://data.bls.gov/cew/data/files/2027/csv/'
-                    '2027_qtrly_singlefile.zip',
-                ),
-            ],
-        )
+    def _fake_download(url, output_folder, unzip, headers=None, **kwargs):
+        del unzip, headers, kwargs
+        filename = url.rsplit('/', 1)[-1]
+        if filename not in payloads:
+            return False
+        dest = Path(output_folder) / filename
+        payload = payloads[filename]
+        if isinstance(payload, bytes):
+            dest.write_bytes(payload)
+        else:
+            _write_zip(dest, payload)
+        return True
 
-    def test_parse_singlefile_links_respects_end_year(self):
-        entries = download.parse_singlefile_links(_SAMPLE_HTML,
+    return _fake_download
+
+
+class DownloadQcewTest(unittest.TestCase):
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        root = Path(self._tmp.name)
+        self.raw_dir = root / 'raw_files'
+        self.extract_dir = root / 'input_files' / 'extracted'
+
+    def _run_with_statuses(self, statuses, payloads, **kwargs):
+        """Runs download_qcew_files with mocked HEAD statuses and downloads."""
+
+        def _fake_head(url, **head_kwargs):
+            del head_kwargs
+            filename = url.rsplit('/', 1)[-1]
+            entry = statuses[filename]
+            if isinstance(entry, list):
+                entry = entry.pop(0)
+            if isinstance(entry, Exception):
+                raise entry
+            return _make_response(entry, url)
+
+        fake_session = mock.MagicMock()
+        fake_session.__enter__.return_value = fake_session
+        fake_session.head.side_effect = _fake_head
+
+        with (
+                mock.patch.object(download.requests,
+                                  'Session',
+                                  return_value=fake_session),
+                mock.patch.object(
+                    download.download_util_script,
+                    'download_file',
+                    side_effect=_fake_download_factory(payloads),
+                ) as mock_dl,
+                mock.patch.object(download.time, 'sleep'),
+        ):
+            result = download.download_qcew_files(
+                raw_dir=self.raw_dir,
+                extract_dir=self.extract_dir,
+                retry_secs=0,
+                **kwargs,
+            )
+            return result, fake_session, mock_dl
+
+    def test_downloads_available_and_skips_optional_404(self):
+        statuses = {
+            '2026_qtrly_singlefile.zip': 200,
+            '2026_annual_singlefile.zip': 404,
+            '2027_qtrly_singlefile.zip': 404,
+            '2027_annual_singlefile.zip': 404,
+        }
+        payloads = {
+            '2026_qtrly_singlefile.zip': {
+                '2026.q1-q4.singlefile.csv': b'area_fips,year\nUS000,2026\n',
+            },
+        }
+        extracted, _, mock_dl = self._run_with_statuses(statuses,
+                                                        payloads,
+                                                        start_year=2026,
+                                                        current_year=2027)
+
+        expected_csv = (self.extract_dir / 'quarter' / '2026' /
+                        '2026.q1-q4.singlefile.csv')
+        self.assertEqual(extracted, [expected_csv])
+        self.assertTrue(expected_csv.is_file())
+        self.assertTrue((self.raw_dir / '2026_qtrly_singlefile.zip').is_file())
+        self.assertFalse((self.extract_dir / 'annual').exists())
+        mock_dl.assert_called_once()
+        self.assertEqual(mock_dl.call_args.kwargs['headers'],
+                         {'User-Agent': 'support@datacommons.org'})
+        self.assertFalse(mock_dl.call_args.kwargs['unzip'])
+
+    def test_downloads_both_quarterly_and_annual(self):
+        statuses = {
+            '2026_qtrly_singlefile.zip': 200,
+            '2026_annual_singlefile.zip': 200,
+        }
+        payloads = {
+            '2026_qtrly_singlefile.zip': {
+                '2026.q1-q4.singlefile.csv': b'area_fips\nUS000\n',
+            },
+            '2026_annual_singlefile.zip': {
+                '2026.annual.singlefile.csv': b'area_fips\nUS000\n',
+            },
+        }
+        extracted, _, _ = self._run_with_statuses(statuses,
+                                                  payloads,
                                                   start_year=2026,
-                                                  end_year=2026)
-        self.assertEqual({(e.year, e.frequency) for e in entries},
-                         {(2026, 'quarter'), (2026, 'annual')})
+                                                  end_year=2026,
+                                                  current_year=2027)
+        self.assertEqual(len(extracted), 2)
+        self.assertTrue((self.extract_dir / 'annual' / '2026' /
+                         '2026.annual.singlefile.csv').is_file())
 
-    def test_parse_singlefile_links_skips_na_annual(self):
-        entries = download.parse_singlefile_links(_ONLY_2026_QTRLY_HTML,
-                                                  start_year=2026)
-        self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0].frequency, 'quarter')
-        self.assertEqual(entries[0].year, 2026)
+    def test_required_quarterly_404_fails(self):
+        statuses = {'2026_qtrly_singlefile.zip': 404}
+        with self.assertRaisesRegex(RuntimeError, 'Required quarter 2026'):
+            self._run_with_statuses(statuses, {},
+                                    start_year=2026,
+                                    end_year=2026,
+                                    current_year=2027)
 
-    def test_parse_singlefile_links_fallback_caption_and_ignores_sic(self):
-        html = _SAMPLE_HTML.replace('id="cew_naics_data"', '')
-        entries = download.parse_singlefile_links(html, start_year=1990)
-        self.assertTrue(all(e.year >= 2025 for e in entries))
+    def test_required_annual_404_fails(self):
+        statuses = {
+            '2026_qtrly_singlefile.zip': 200,
+            '2026_annual_singlefile.zip': 404,
+        }
+        payloads = {
+            '2026_qtrly_singlefile.zip': {
+                '2026.q1-q4.singlefile.csv': b'area_fips\nUS000\n',
+            },
+        }
+        with self.assertRaisesRegex(RuntimeError, 'Required annual 2026'):
+            self._run_with_statuses(statuses,
+                                    payloads,
+                                    start_year=2026,
+                                    end_year=2026,
+                                    current_year=2028)
+        self.assertFalse(self.raw_dir.exists())
+        self.assertFalse(self.extract_dir.exists())
 
-    def test_parse_singlefile_links_rejects_access_denied_page(self):
-        denied_html = '<html><head><title>Access Denied</title></head><body>Blocked</body></html>'
-        with self.assertRaisesRegex(ValueError, 'access denied'):
-            download.parse_singlefile_links(denied_html)
+    def test_head_403_fails_without_retry(self):
+        statuses = {'2026_qtrly_singlefile.zip': [403, 200]}
+        with self.assertRaises(requests.exceptions.HTTPError):
+            self._run_with_statuses(statuses, {},
+                                    start_year=2026,
+                                    current_year=2026,
+                                    retries=3)
 
-    def test_parse_singlefile_links_rejects_missing_single_files_header(self):
-        html = ('<table id="cew_naics_data"><thead>'
-                '<tr><th>CSVs By Area</th></tr><tr><th>Quarterly</th></tr>'
-                '</thead><tbody></tbody></table>')
-        with self.assertRaisesRegex(ValueError, 'CSVs Single Files'):
-            download.parse_singlefile_links(html)
+    def test_head_retries_transient_503_and_timeout(self):
+        statuses = {
+            '2026_qtrly_singlefile.zip': [
+                requests.exceptions.Timeout('timed out'), 503, 200
+            ],
+            '2026_annual_singlefile.zip': 404,
+        }
+        payloads = {
+            '2026_qtrly_singlefile.zip': {
+                '2026.q1-q2.singlefile.csv': b'area_fips\nUS000\n',
+            },
+        }
+        extracted, _, _ = self._run_with_statuses(statuses,
+                                                  payloads,
+                                                  start_year=2026,
+                                                  current_year=2026,
+                                                  retries=3)
+        self.assertEqual(len(extracted), 1)
 
-    def test_parse_singlefile_links_rejects_invalid_year_range(self):
-        with self.assertRaisesRegex(ValueError, 'end_year'):
-            download.parse_singlefile_links(_SAMPLE_HTML,
-                                            start_year=2027,
-                                            end_year=2026)
+    def test_soft_404_html_rejected_and_existing_output_preserved(self):
+        self.raw_dir.mkdir(parents=True)
+        sentinel = self.raw_dir / 'keep.txt'
+        sentinel.write_text('previous', encoding='utf-8')
 
-    def test_parse_singlefile_links_rejects_empty_matches(self):
-        with self.assertRaisesRegex(ValueError, 'No published QCEW'):
-            download.parse_singlefile_links(_SAMPLE_HTML, start_year=2030)
+        statuses = {'2026_qtrly_singlefile.zip': 200}
+        payloads = {'2026_qtrly_singlefile.zip': b'<html>Not Found</html>'}
+        with self.assertRaisesRegex(ValueError, 'Invalid Zip File'):
+            self._run_with_statuses(statuses,
+                                    payloads,
+                                    start_year=2026,
+                                    current_year=2026)
+        self.assertEqual(sentinel.read_text(encoding='utf-8'), 'previous')
 
-    def test_parse_singlefile_links_rejects_mismatched_column_frequency(self):
-        html = _ONLY_2026_QTRLY_HTML.replace('2026_qtrly_singlefile.zip',
-                                             '2026_annual_singlefile.zip')
-        with self.assertRaisesRegex(ValueError, 'does not match column'):
-            download.parse_singlefile_links(html, start_year=2026)
+    def test_download_file_failure_raises(self):
+        statuses = {'2026_qtrly_singlefile.zip': 200}
+        with self.assertRaisesRegex(RuntimeError, 'Failed to download'):
+            self._run_with_statuses(statuses, {},
+                                    start_year=2026,
+                                    current_year=2026)
+        self.assertFalse(self.raw_dir.exists())
 
-    def test_extract_singlefile_csv_rejects_zip_slip(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            zip_path = tmp_path / 'bad.zip'
-            _write_zip(zip_path, {'../escape.csv': b'area_fips\n01000\n'})
-            with self.assertRaisesRegex(ValueError, 'Unsafe archive member'):
-                download.extract_singlefile_csv(zip_path, tmp_path / 'out')
-
-    def test_extract_singlefile_csv_rejects_no_csv_and_empty_csv(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            no_csv = tmp_path / 'nocsv.zip'
-            _write_zip(no_csv, {'readme.txt': b'hello'})
-            with self.assertRaisesRegex(ValueError, 'No CSV member'):
-                download.extract_singlefile_csv(no_csv, tmp_path / 'out1')
-
-            empty_csv = tmp_path / 'empty.zip'
-            _write_zip(empty_csv, {'2026.q1.singlefile.csv': b''})
-            with self.assertRaisesRegex(ValueError, 'is empty'):
-                download.extract_singlefile_csv(empty_csv, tmp_path / 'out2')
-
-    def test_extract_singlefile_csv_prefers_singlefile_member(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            zip_path = tmp_path / 'multi.zip'
-            _write_zip(
-                zip_path, {
-                    'notes.csv':
-                        b'a,b\n',
-                    '2026.q1-q2.singlefile.csv':
-                        b'area_fips,year\n01000,2026\n',
-                })
-            extracted = download.extract_singlefile_csv(zip_path,
-                                                        tmp_path / 'out')
-            self.assertEqual(extracted.name, '2026.q1-q2.singlefile.csv')
-            self.assertIn('01000,2026', extracted.read_text(encoding='utf-8'))
-
-    def test_download_qcew_files_success_and_replaces_stale_files(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            raw_dir = tmp_path / 'raw_files'
-            extract_dir = tmp_path / 'input_files' / 'extracted'
-            raw_dir.mkdir(parents=True)
-            (raw_dir / 'stale.zip').write_bytes(b'old')
-            (extract_dir / 'quarter' / '2026').mkdir(parents=True)
-            (extract_dir / 'quarter' / '2026' / 'stale.csv').write_text('old')
-
-            def fake_download(url, output_folder, **kwargs):
-                self.assertEqual(kwargs['headers'],
-                                 {'User-Agent': 'support@datacommons.org'})
-                self.assertFalse(kwargs['unzip'])
-                self.assertIsNotNone(kwargs['session'])
-                name = os.path.basename(url)
-                _write_zip(
-                    Path(output_folder) / name,
-                    {
-                        '2026.q1-q2.singlefile.csv':
-                            b'area_fips,year\nUS000,2026\n'
-                    },
-                )
-                return True
-
-            with (
-                    mock.patch.object(download.download_util,
-                                      'request_url',
-                                      return_value=_ONLY_2026_QTRLY_HTML),
-                    mock.patch.object(download.download_util_script,
-                                      'download_file',
-                                      side_effect=fake_download),
-            ):
-                outputs = download.download_qcew_files(
-                    start_year=2026,
-                    raw_dir=raw_dir,
-                    extract_dir=extract_dir,
-                )
-
-            expected_csv = (extract_dir / 'quarter' / '2026' /
-                            '2026.q1-q2.singlefile.csv')
-            self.assertEqual(outputs, [expected_csv])
-            self.assertTrue(expected_csv.is_file())
-            self.assertTrue((raw_dir / '2026_qtrly_singlefile.zip').is_file())
-            self.assertTrue((raw_dir / 'downloadable-data-files.htm').is_file())
-            self.assertFalse((raw_dir / 'stale.zip').exists())
-            self.assertFalse(
-                (extract_dir / 'quarter' / '2026' / 'stale.csv').exists())
-
-    def test_download_qcew_files_rejects_soft_200_html_and_preserves_prior(
-            self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            raw_dir = tmp_path / 'raw_files'
-            extract_dir = tmp_path / 'extracted'
-            raw_dir.mkdir()
-            (raw_dir / 'keep.zip').write_bytes(b'good')
-
-            def fake_html_download(url, output_folder, **kwargs):
-                del kwargs
-                (Path(output_folder) / os.path.basename(url)
-                ).write_bytes(b'<html><body>404 Not Found</body></html>')
-                return True
-
-            with (
-                    mock.patch.object(download.download_util,
-                                      'request_url',
-                                      return_value=_ONLY_2026_QTRLY_HTML),
-                    mock.patch.object(download.download_util_script,
-                                      'download_file',
-                                      side_effect=fake_html_download),
-            ):
-                with self.assertRaisesRegex(RuntimeError, 'not a ZIP archive'):
-                    download.download_qcew_files(raw_dir=raw_dir,
-                                                 extract_dir=extract_dir)
-
-            self.assertEqual((raw_dir / 'keep.zip').read_bytes(), b'good')
-            self.assertFalse(extract_dir.exists())
-
-    def test_download_qcew_files_propagates_download_failure(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            raw_dir = tmp_path / 'raw_files'
-            extract_dir = tmp_path / 'extracted'
-            with (
-                    mock.patch.object(download.download_util,
-                                      'request_url',
-                                      return_value=_ONLY_2026_QTRLY_HTML),
-                    mock.patch.object(download.download_util_script,
-                                      'download_file',
-                                      return_value=False),
-            ):
-                with self.assertRaisesRegex(RuntimeError, 'Failed to download'):
-                    download.download_qcew_files(raw_dir=raw_dir,
-                                                 extract_dir=extract_dir)
-            self.assertFalse(raw_dir.exists())
-            self.assertFalse(extract_dir.exists())
-
-    def test_download_qcew_files_propagates_landing_page_failure(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            with mock.patch.object(download.download_util,
-                                   'request_url',
-                                   return_value=None):
-                with self.assertRaisesRegex(RuntimeError, 'landing page'):
-                    download.download_qcew_files(
-                        raw_dir=tmp_path / 'raw',
-                        extract_dir=tmp_path / 'extracted',
+    def test_zip_without_single_nonempty_csv_fails(self):
+        statuses = {'2026_qtrly_singlefile.zip': 200}
+        bad_archives = (
+            {
+                'readme.txt': b'hi'
+            },
+            {
+                'empty.csv': b''
+            },
+            {
+                'a.csv': b'1',
+                'b.csv': b'2'
+            },
+        )
+        for members in bad_archives:
+            with self.subTest(members=list(members)):
+                with self.assertRaisesRegex(ValueError,
+                                            'Expected 1 non-empty CSV'):
+                    self._run_with_statuses(
+                        statuses,
+                        {'2026_qtrly_singlefile.zip': members},
+                        start_year=2026,
+                        current_year=2026,
                     )
+
+    def test_zero_archives_and_invalid_args_fail(self):
+        statuses = {
+            '2026_qtrly_singlefile.zip': 404,
+            '2026_annual_singlefile.zip': 404,
+        }
+        with self.assertRaisesRegex(RuntimeError, 'No QCEW singlefile'):
+            self._run_with_statuses(statuses, {},
+                                    start_year=2026,
+                                    current_year=2026)
+        with self.assertRaisesRegex(ValueError, 'end_year'):
+            download.download_qcew_files(start_year=2027,
+                                         end_year=2026,
+                                         raw_dir=self.raw_dir,
+                                         extract_dir=self.extract_dir)
+        with self.assertRaisesRegex(ValueError, 'retries'):
+            download.download_qcew_files(start_year=2026,
+                                         end_year=2026,
+                                         retries=0,
+                                         raw_dir=self.raw_dir,
+                                         extract_dir=self.extract_dir)
 
 
 if __name__ == '__main__':

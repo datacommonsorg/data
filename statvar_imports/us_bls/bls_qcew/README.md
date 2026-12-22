@@ -17,10 +17,10 @@ Statistics (BLS) NAICS-based Quarterly Census of Employment and Wages data from
   `P3M`, typically published ~5–6 months after quarter end; annual averages
   publish after Q4, typically ~May–July of the following year).
 - **License:** Public domain (https://www.bls.gov/bls/linksite.htm).
-- **Automated coverage:** `2026` through the latest published year (no
-  hardcoded upper-year cutoff; future years such as `2027` are discovered
-  automatically from the landing page). Unpublished annual cells marked `NA`
-  are skipped until BLS links the archive.
+- **Automated coverage:** `2026` through the current calendar year (no
+  hardcoded upper-year cutoff; future years such as `2027` are checked
+  automatically via the `{year}` archive URL pattern). Not-yet-published recent
+  archives returning HTTP `404` are skipped until BLS publishes them.
 - **Geographies:** U.S. (`country/USA`), states/territories (`geoId/<2-digit>`),
   counties (`geoId/<5-digit>`), and MSAs/CBSAs (`geoId/C<4-digit>0`, when
   non-zero `own_code` rows are published).
@@ -58,9 +58,9 @@ is preserved as frozen resolved MCF in storage:
 
 - Repository Python environment (from the repo root: `./run_tests.sh -r`, then
   `source .env/bin/activate`).
-- Outbound HTTPS access to `www.bls.gov` and `data.bls.gov`. BLS requires a
-  contact `User-Agent` header (`support@datacommons.org` by default); generic
-  browser/bot user agents may receive HTTP 403.
+- Outbound HTTPS access to `data.bls.gov`. Requests send a contact
+  `User-Agent` header (`support@datacommons.org`) to follow BLS's automated
+  retrieval policy.
 - Read access to the two existing StatVar MCF files on GCS (or override
   `EXISTING_STATVAR_MCF` with local paths):
   - `gs://unresolved_mcf/bls/qcew/statvars/merged_statvar.mcf` (byte-identical
@@ -78,7 +78,7 @@ is preserved as frozen resolved MCF in storage:
 | File | Purpose |
 |---|---|
 | `manifest.json` | Auto-refresh specification, schedule, inputs, `source_files`, and `resource_limits`. |
-| `download.py` | Discovers, downloads, verifies, and extracts 2026+ NAICS CSV Single Files. |
+| `download.py` | Thin wrapper around `util/download_util_script.py` that downloads and extracts 2026+ NAICS CSV Single Files using the `{year}` URL pattern. |
 | `preprocess.py` | Shards extracted singlefile CSVs verbatim by 2-character `area_fips` prefix. |
 | `run.sh` | Copies existing StatVar MCFs once, runs `stat_var_processor.py` in parallel across shards, normalizes `bls_qcew.tmcf`, and merges new StatVar/schema MCFs. |
 | `qcew_common_metadata.csv` | StatVar Processor config (copied verbatim from the 2026-08-07 refresh). |
@@ -104,18 +104,27 @@ bash run.sh
 ### Processing Steps and Additional Logic Beyond Schema Mapping
 
 1. **Download (`download.py`):**
-   - Fetches `downloadable-data-files.htm` via `util/download_util.py` and saves
-     it unchanged to `raw_files/downloadable-data-files.htm`.
-   - Parses the `CSVs Single Files` columns (using `colspan` and subheaders) of
-     the NAICS table only (ignoring the SIC table) and selects all published
-     `YYYY_{qtrly,annual}_singlefile.zip` links with `year >= --start_year`
-     (and `<= --end_year` if specified). Fails on soft-404 / Access Denied
-     pages, missing headers, or zero matching archives.
-   - Streams each ZIP via `util/download_util_script.py` into a staging folder
-     (with retries, backoff, and a shared `requests.Session`), checks ZIP magic
-     bytes and structure, guards against Zip Slip, extracts the singlefile CSV
-     into `input_files/extracted/{quarter,annual}/<YYYY>/`, and atomically
-     swaps `raw_files/` and `input_files/extracted/` once all downloads succeed.
+   - Loops from `--start_year` (default `2026`) through `--end_year` (default:
+     current calendar year) over the two `data.bls.gov` `{year}` singlefile URL
+     templates (`qtrly` and `annual`). A thin wrapper is used instead of
+     invoking `util/download_util_script.py` directly in `manifest.json`
+     because `download_util_script.py` takes a single static `--download_url`,
+     exits non-zero on HTTP `404`, and unzips into the same directory as the
+     ZIP.
+   - Sends a `HEAD` request over a shared `requests.Session` (retrying only
+     transient `429`/`5xx` and connection/timeout errors). Skips HTTP `404`
+     only for archives that may not be published yet (`quarter` when
+     `year >= current_year`, `annual` when `year >= current_year - 1`); fails
+     on `404` for older required years, on other HTTP errors (e.g., `403`), or
+     when zero archives are downloaded.
+   - Downloads each ZIP into a fresh staging folder via
+     `util/download_util_script.py:download_file(..., unzip=False)` and
+     extracts it into `input_files/extracted/{quarter,annual}/<YYYY>/` via
+     `download_util_script.unzip_file()` (which rejects invalid ZIPs / HTML
+     soft-404s with `ValueError`), keeping `raw_files/` limited to compressed
+     ZIPs for `source_files`. Verifies each archive yields exactly one
+     non-empty CSV, then replaces `raw_files/` and `input_files/extracted/`
+     once all downloads succeed.
 2. **Sharding (`preprocess.py`):**
    - Splits each extracted CSV into
      `input_files/shards/{quarter,annual}/<prefix>_{quarter,annual}_<YYYY>.csv`
