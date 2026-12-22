@@ -158,6 +158,7 @@ def _atomic_write_files(file_payloads: list[tuple[str, bytes]]) -> None:
             staged.append((tmp_path, target_path))
             with os.fdopen(fd, 'wb') as fp:
                 fp.write(payload)
+            os.chmod(tmp_path, 0o644)
         for tmp_path, target_path in staged:
             os.replace(tmp_path, target_path)
     finally:

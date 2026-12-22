@@ -15,6 +15,7 @@
 
 import gzip
 import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -70,6 +71,8 @@ class DownloadPopulationDensityTest(unittest.TestCase):
                 self.assertEqual(fp.read(), gz_bytes)
             with open(tsv_path, 'rb') as fp:
                 self.assertEqual(fp.read(), tsv_bytes)
+            self.assertEqual(stat.S_IMODE(os.stat(gz_path).st_mode), 0o644)
+            self.assertEqual(stat.S_IMODE(os.stat(tsv_path).st_mode), 0o644)
             self.assertEqual(
                 sorted(os.listdir(out_dir)),
                 sorted([
