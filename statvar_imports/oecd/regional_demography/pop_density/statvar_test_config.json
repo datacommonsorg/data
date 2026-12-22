@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_OECDRegionalDemography_PopulationDensity",
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_args": {
+      "pv_map": "oecd_pop_density_pvmap.csv,REF_AREA:oecd_places_pvmap.csv",
+      "config_file": "oecd_pop_density_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/OECD_pop_density_cleaned_input.csv",
+      "output_path": "output/OECD_pop_density_cleaned_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "OECDRegionalDemography_PopulationDensity_output_csv",
+        "output_file": "output/OECD_pop_density_cleaned_output.csv",
+        "expected_output_file": "test_data/OECD_pop_density_cleaned_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "OECDRegionalDemography_PopulationDensity_output_tmcf",
+        "output_file": "output/OECD_pop_density_cleaned_output.tmcf",
+        "expected_output_file": "test_data/OECD_pop_density_cleaned_output.tmcf"
+      },
+      {
+        "output_name": "OECDRegionalDemography_PopulationDensity_output_stat_vars",
+        "output_file": "output/OECD_pop_density_cleaned_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  }
+]
