@@ -34,15 +34,22 @@ import argparse
 import csv
 from decimal import Decimal
 from decimal import InvalidOperation
+import logging
 import math
 import os
 import re
+import sys
 import tempfile
 
-from absl import logging
 import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+
 _CATEGORIES = ('cpi-u', 'cpi-w', 'c-cpi-u')
 
 _MONTH_MAP = {
@@ -141,6 +148,8 @@ def format_numeric_value(val) -> str | None:
     if isinstance(val, int):
         return str(val)
     if isinstance(val, float):
+        if not math.isfinite(val):
+            return None
         # Round to 6 decimals to eliminate IEEE-754 Excel representation noise
         # (e.g. 336.04000000000002 -> 336.04).
         dec = Decimal(f'{val:.6f}').normalize()
@@ -152,9 +161,12 @@ def format_numeric_value(val) -> str | None:
     if text.lower() in _PLACEHOLDER_VALUES:
         return None
     try:
-        dec = Decimal(text).normalize()
+        dec = Decimal(text)
     except InvalidOperation:
         return None
+    if not dec.is_finite():
+        return None
+    dec = dec.normalize()
     if dec == 0:
         return '0'
     return format(dec, 'f')
@@ -403,7 +415,8 @@ def preprocess_category(input_category_dir: str, output_csv_path: str,
 
 def main(argv=None):
     """CLI entry point for preprocessing BLS CPI Excel files into tidy CSVs."""
-    logging.set_verbosity(logging.INFO)
+    log_util.configure_logging(enable_cloud_logging=True)
+    logging.getLogger().setLevel(logging.INFO)
     parser = argparse.ArgumentParser(
         description='Preprocess raw BLS CPI Excel files into tidy CSVs.')
     parser.add_argument(

@@ -32,17 +32,24 @@ With --all_months (used by BLS_CPI_Category):
 import argparse
 import contextlib
 import datetime
+import logging
 import os
 import re
 import shutil
+import sys
 import tempfile
 import time
 import zipfile
 
-from absl import logging
 from curl_cffi import requests
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+
 _BASE_URL = 'https://www.bls.gov/cpi/tables/supplemental-files'
 _START_YEAR_CPI_UW = 2012
 _START_YEAR_CCPIU = 2021
@@ -526,7 +533,8 @@ def _subtract_months(year: int, month: int, delta: int) -> tuple[int, int]:
 
 def main(argv=None):
     """CLI entry point for downloading BLS CPI supplemental files."""
-    logging.set_verbosity(logging.INFO)
+    log_util.configure_logging(enable_cloud_logging=True)
+    logging.getLogger().setLevel(logging.INFO)
     parser = argparse.ArgumentParser(description='Download BLS CPI data.')
     parser.add_argument(
         '--timeout',

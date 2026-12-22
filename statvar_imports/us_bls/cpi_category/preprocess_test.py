@@ -52,6 +52,12 @@ class PreprocessTest(unittest.TestCase):
         self.assertIsNone(preprocess.format_numeric_value('-'))
         self.assertIsNone(preprocess.format_numeric_value(''))
         self.assertIsNone(preprocess.format_numeric_value(float('nan')))
+        self.assertIsNone(preprocess.format_numeric_value(float('inf')))
+        self.assertIsNone(preprocess.format_numeric_value(float('-inf')))
+        for bad_str in ('Infinity', '-Infinity', 'inf', '-inf', 'NaN', '-NaN',
+                        'sNaN'):
+            self.assertIsNone(preprocess.format_numeric_value(bad_str),
+                              f'Expected None for {bad_str!r}')
 
     def test_parse_real_cpi_u_fixture_fixes_yoy_date(self):
         src = os.path.join(_TEST_DATA_DIR, 'cpi_u_input.xlsx')
