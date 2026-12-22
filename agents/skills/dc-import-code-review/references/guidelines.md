@@ -8,6 +8,10 @@ repository contracts and instructions take precedence.
 - Validate the selected manifest specification against the current shared
   manifest contract, and verify that every referenced script and input exists.
 - Write place, StatVar, and schema nodes to separate MCF files.
+- [rule-provenance-node-mcf] Include a provenance MCF file (`provenance.mcf`,
+  or `<ImportName>_provenance.mcf` when a directory defines multiple imports)
+  for every auto-refresh import and list it under `import_inputs.node_mcf` in
+  `manifest.json` as a string or list entry in one `import_inputs` item.
 - Ensure `import_name` in `manifest.json` is visible and readable to external
   users: match the source dataset or page title closely and avoid internal
   terms.
@@ -119,7 +123,10 @@ repository contracts and instructions take precedence.
 ### Manifest and schema declaration
 
 - `node_mcf` (under `import_inputs` in `manifest.json`) is mandatory and must
-  use a wildcard pattern (e.g., `*.mcf`).
+  use a wildcard pattern scoped to generated MCFs (e.g., `output/*.mcf`, or
+  `output/<ImportName>_*.mcf` when multiple imports share a directory) so it
+  does not match provenance MCFs or sibling imports, alongside the provenance
+  MCF required by [rule-provenance-node-mcf].
 - A separate manual schema change is only required if the import introduces
   new StatVars; declare them in that schema change for the initial import so
   future runs reuse ingested StatVars and only output new ones via `node_mcf`.
@@ -173,11 +180,13 @@ repository contracts and instructions take precedence.
 - Unlike `StatVarProcessor` (which dynamically checks if StatVars already
   exist before generating them), non-StatVar processor imports do not perform
   dynamic checks. For non-StatVar processor imports, never include StatVars or
-  entities in `import_inputs.node_mcf` in `manifest.json` if they already exist
-  in (or are being added to) the Data Commons schema, as this causes
-  double-ingestion as instance nodes. Entity imports that add no observations
-  are the exception and may list their entity nodes in `node_mcf`, since that
-  import is the source of those entities.
+  entities (such as places) in `import_inputs.node_mcf` in `manifest.json` if
+  they already exist in (or are being added to) the Data Commons schema, as
+  this causes double-ingestion as instance nodes. Provenance MCFs (see
+  [rule-provenance-node-mcf]) are allowed and are not treated as entities here;
+  entity imports that add no observations are also an exception and may list
+  their entity nodes in `node_mcf`, since each import is the source of those
+  entities.
 
 ## Import validation
 

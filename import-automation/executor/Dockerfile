@@ -36,6 +36,7 @@ RUN echo "OS patch week: ${OS_PATCH_WEEK}" && \
       chromium \
       chromium-driver \
       7zip \
+      unzip \
       mdbtools \
       libeccodes-dev \
       libeccodes-tools && \
