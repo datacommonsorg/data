@@ -34,14 +34,35 @@ from absl import logging
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string(
-    'ignore_mcf',
-    '',
-    'Comma separated list of MCF files with nodes to be dropped from output',
-)
-flags.DEFINE_list('ignore_dcids', [], 'List of dcids to be ignored')
-flags.DEFINE_bool('ignore_existing_nodes', True,
-                  'Drop nodes that are defined in DC API.')
+
+def _define_flags():
+    flags.DEFINE_string('input_mcf', '', 'List of MCF files to load.')
+    flags.DEFINE_string('output_mcf', '', 'output MCF nodes loaded into file.')
+    flags.DEFINE_string(
+        'ignore_mcf',
+        '',
+        'Comma separated list of MCF files with nodes to be dropped from'
+        ' output',
+    )
+    flags.DEFINE_bool('ignore_existing_nodes', True,
+                      'Drop nodes that are defined in DC API.')
+    flags.DEFINE_list(
+        'ignore_property',
+        [
+            'description',
+            'provenance',
+            'memberOf',
+            'member',
+            'name',
+            'constraintProperties',
+            'keyString',
+            'relevantVariable',
+        ],
+        'List of properties to be ignored in diffs.',
+    )
+    flags.DEFINE_list('compare_property', [],
+                      'List of properties to be compared in diffs.')
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -52,7 +73,6 @@ sys.path.append(
 from counters import Counters
 from dc_api_wrapper import dc_api_get_node_property_values
 from mcf_diff import diff_mcf_node_pvs
-from mcf_diff import get_diff_config
 from mcf_file_util import add_namespace
 from mcf_file_util import check_nodes_can_merge
 from mcf_file_util import load_mcf_nodes
@@ -192,11 +212,15 @@ def filter_mcf_file(
 
 
 def main(_):
-    config = get_diff_config()
-    config['ignore_existing_nodes'] = _FLAGS.ignore_existing_nodes
+    config = {
+        'ignore_property': _FLAGS.ignore_property,
+        'compare_property': _FLAGS.compare_property,
+        'ignore_existing_nodes': _FLAGS.ignore_existing_nodes,
+    }
     filter_mcf_file(_FLAGS.input_mcf, _FLAGS.ignore_mcf, config,
                     _FLAGS.output_mcf)
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

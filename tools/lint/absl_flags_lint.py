@@ -97,9 +97,6 @@ EXCLUDED_DIRS = frozenset({
 # the module docstring).
 EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/config_flags.py',
-    'tools/statvar_importer/mcf_diff.py',
-    'tools/statvar_importer/mcf_file_util.py',
-    'tools/statvar_importer/mcf_filter.py',
     'tools/statvar_importer/place/place_resolver.py',
     'tools/statvar_importer/place/wiki_place_resolver.py',
     'tools/statvar_importer/process_spreadsheet.py',

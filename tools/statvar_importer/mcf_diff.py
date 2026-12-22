@@ -79,66 +79,73 @@ from mcf_file_util import normalize_mcf_node
 
 _DIFF_SAMPLE_CHARS = 1000
 
-flags.DEFINE_string('mcf1', '', 'MCF file with nodes')
-flags.DEFINE_string('mcf2', '', 'MCF file with nodes')
-flags.DEFINE_list(
-    'ignore_property',
-    [
-        'description',
-        'provenance',
-        'memberOf',
-        'member',
-        'name',
-        'constraintProperties',
-        'keyString',  # 'Node'
-        'relevantVariable',
-    ],
-    'List of properties to be ignored in diffs.',
-)
-flags.DEFINE_list('compare_property', [],
-                  'List of properties to be compared in diffs.')
-flags.DEFINE_bool(
-    'fingerprint_dcid',
-    False,
-    'If set, ignores the dcid for nodes and instead uses fingerprint.',
-)
-flags.DEFINE_list(
-    'ignore_nodes_with_pv',
-    [],
-    'Ignore nodes containing any of the property:values in the comma separated'
-    ' list.',
-)
-flags.DEFINE_list('compare_dcids', [],
-                  'Compare nodes with dcids in the comma seperated list.')
-flags.DEFINE_list(
-    'compare_nodes_with_pv',
-    [],
-    'Compare nodes containing any of the property:values in the comma separated'
-    ' list.',
-)
-flags.DEFINE_bool('show_diff_nodes_only', True, 'Output nodes with diff only.')
-
 _FLAGS = flags.FLAGS
 # _FLAGS(sys.argv)  # Allow invocation without app.run()
 
 
-def _get_flag_value(name: str):
-    """Returns the flag value for `name` without mutating global parsed state."""
-    flag = _FLAGS[name]
-    return flag.value if _FLAGS.is_parsed() else flag._value
-
-
 def get_diff_config() -> dict:
-    """Returns a dictionary of config parameters for MCF diff from flags."""
+    """Returns a dictionary of default config parameters for MCF diff."""
     return {
-        'ignore_property': _get_flag_value('ignore_property'),
-        'compare_property': _get_flag_value('compare_property'),
-        'fingerprint_dcid': _get_flag_value('fingerprint_dcid'),
-        'ignore_nodes_with_pv': _get_flag_value('ignore_nodes_with_pv'),
-        'compare_dcids': _get_flag_value('compare_dcids'),
-        'compare_nodes_with_pv': _get_flag_value('compare_nodes_with_pv'),
-        'show_diff_nodes_only': _get_flag_value('show_diff_nodes_only'),
+        'ignore_property': [
+            'description',
+            'provenance',
+            'memberOf',
+            'member',
+            'name',
+            'constraintProperties',
+            'keyString',  # 'Node'
+            'relevantVariable',
+        ],
+        'compare_property': [],
+        'fingerprint_dcid': False,
+        'ignore_nodes_with_pv': [],
+        'compare_dcids': [],
+        'compare_nodes_with_pv': [],
+        'show_diff_nodes_only': True,
     }
+
+
+def _define_flags():
+    defaults = get_diff_config()
+    flags.DEFINE_string('mcf1', '', 'MCF file with nodes')
+    flags.DEFINE_string('mcf2', '', 'MCF file with nodes')
+    flags.DEFINE_list(
+        'ignore_property',
+        defaults['ignore_property'],
+        'List of properties to be ignored in diffs.',
+    )
+    flags.DEFINE_list(
+        'compare_property',
+        defaults['compare_property'],
+        'List of properties to be compared in diffs.',
+    )
+    flags.DEFINE_bool(
+        'fingerprint_dcid',
+        defaults['fingerprint_dcid'],
+        'If set, ignores the dcid for nodes and instead uses fingerprint.',
+    )
+    flags.DEFINE_list(
+        'ignore_nodes_with_pv',
+        defaults['ignore_nodes_with_pv'],
+        'Ignore nodes containing any of the property:values in the comma'
+        ' separated list.',
+    )
+    flags.DEFINE_list(
+        'compare_dcids',
+        defaults['compare_dcids'],
+        'Compare nodes with dcids in the comma separated list.',
+    )
+    flags.DEFINE_list(
+        'compare_nodes_with_pv',
+        defaults['compare_nodes_with_pv'],
+        'Compare nodes containing any of the property:values in the comma'
+        ' separated list.',
+    )
+    flags.DEFINE_bool(
+        'show_diff_nodes_only',
+        defaults['show_diff_nodes_only'],
+        'Output nodes with diff only.',
+    )
 
 
 def _normalize_prop_list(props) -> list[str]:
@@ -488,8 +495,18 @@ def main(_):
         print('Please provide two MCF files to compare with --mcf1=<file1>'
               ' --mcf2=<file2>')
     else:
-        print(diff_mcf_files(_FLAGS.mcf1, _FLAGS.mcf2, get_diff_config()))
+        config = {
+            'ignore_property': _FLAGS.ignore_property,
+            'compare_property': _FLAGS.compare_property,
+            'fingerprint_dcid': _FLAGS.fingerprint_dcid,
+            'ignore_nodes_with_pv': _FLAGS.ignore_nodes_with_pv,
+            'compare_dcids': _FLAGS.compare_dcids,
+            'compare_nodes_with_pv': _FLAGS.compare_nodes_with_pv,
+            'show_diff_nodes_only': _FLAGS.show_diff_nodes_only,
+        }
+        print(diff_mcf_files(_FLAGS.mcf1, _FLAGS.mcf2, config))
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
