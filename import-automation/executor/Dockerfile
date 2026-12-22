@@ -70,9 +70,10 @@ RUN apt-get update && \
 ARG CACHE_BUSTER=1
 ADD --chmod=644 https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar
 RUN groupadd --gid 10001 appuser && \
-    useradd --uid 10001 --gid 10001 --create-home --home-dir /home/appuser --shell /bin/bash appuser
+    useradd --uid 10001 --gid 10001 --no-log-init -M -d /tmp -s /usr/sbin/nologin appuser
 
-# build_type: local (copy local data repo)
+# build_type: local (copy local data repo; intentionally broader chown than
+# cloud builds to avoid duplicating /data into a second layer during local dev)
 FROM base AS local
 COPY --from=data --chown=10001:10001 . /data
 
@@ -88,7 +89,7 @@ RUN echo "Cache buster: $CACHE_BUSTER" && \
 
 # build the final image
 FROM ${build_type} AS final
-ENV HOME=/home/appuser
+ENV HOME=/tmp
 WORKDIR /data/import-automation/executor
 USER 10001:10001
 ENTRYPOINT ["python", "main.py"]

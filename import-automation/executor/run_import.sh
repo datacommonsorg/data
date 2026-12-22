@@ -486,7 +486,9 @@ function get_cloud_batch_config {
     --arg gcs_mount_path "${GCS_MOUNT_PATH}" \
     --arg machine_type "${MACHINE_TYPE}" \
     --argjson disk_gib "${disk_gib}" \
-    '{
+    '
+    # Volume mountOptions UID/GID must match non-root USER in import-automation/executor/Dockerfile.
+    {
       "taskGroups": [
         {
           "taskSpec": {

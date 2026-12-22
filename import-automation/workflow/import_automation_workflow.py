@@ -209,6 +209,7 @@ def _build_batch_job_spec(
                     "remotePath": gcs_mount_bucket
                 },
                 "mountPath": gcs_mount_path,
+                # UID/GID must match non-root USER in import-automation/executor/Dockerfile.
                 "mountOptions": [
                     "-o",
                     "allow_other",
