@@ -28,6 +28,7 @@ To generate PVMap for a CSV data file, run the command:
 """
 
 from collections import OrderedDict
+import copy
 import csv
 import os
 import pprint
@@ -48,22 +49,47 @@ sys.path.append(
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('data_annotator_input', '',
-                    'CSV file with columns to be annotated.')
-flags.DEFINE_string('annotator_output_pv_map', '',
-                    'Output file with annotations for data strings.')
-flags.DEFINE_string('data_annotator_config', '',
-                    'Configuration dictionary for annotator.')
-flags.DEFINE_boolean('llm_data_annotation', True,
-                     'Enable data annotations with LLM.')
 
-import config_flags
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    defaults = _get_default_config()
+    flags.DEFINE_string('data_annotator_input', '',
+                        'CSV file with columns to be annotated.')
+    flags.DEFINE_string('annotator_output_pv_map', '',
+                        'Output file with annotations for data strings.')
+    flags.DEFINE_string('data_annotator_config', '',
+                        'Configuration dictionary for annotator.')
+    flags.DEFINE_boolean('llm_data_annotation', defaults['llm_data_annotation'],
+                         'Enable data annotations with LLM.')
+    flags.DEFINE_string('google_api_key', defaults['google_api_key'],
+                        'Google API key for generative AI')
+    flags.DEFINE_string('llm_sample_pvmap', defaults['sample_pvmap'],
+                        'File with example property:value mappings.')
+    flags.DEFINE_string(
+        'llm_sample_data', defaults['sample_data'],
+        'File with sample CSV data with columns headers and strings '
+        'to be mapped to PVs.')
+    flags.DEFINE_string('llm_sample_statvars', defaults['sample_statvars'],
+                        'MCF file with example statvars.')
+    flags.DEFINE_string('llm_data_context', defaults['context'],
+                        'Text file with description of the data strings.')
+    flags.DEFINE_string('llm_pvmap_prompt', defaults['llm_pvmap_prompt'],
+                        'Text file with the LLM prompt to generate PVMap.')
+    flags.DEFINE_string('llm_request', defaults['llm_request'],
+                        'Output text file with copy prompt sent to LLM.')
+    flags.DEFINE_string('llm_response', defaults['llm_response'],
+                        'Output text file with LLM response.')
+    flags.DEFINE_string('genai_model', defaults['llm_model'],
+                        'Model to use with LLM.')
+    flags.DEFINE_boolean('genai_dry_run', defaults['llm_dry_run'],
+                         'Do not query the LLM, but only log the input query.')
+
+
 from config_map import ConfigMap
 from counters import Counters
 import data_sampler
 import file_util
 from llm_pvmap_generator import LLM_PVMapGenerator
-from llm_pvmap_generator import get_llm_config_from_flags
 from ngram_matcher import NgramMatcher
 from ngram_matcher import normalized_string
 import process_http_server
@@ -111,13 +137,22 @@ _DEFAULT_ANNOTATION_CONFIG = [
 # Data Annotator config
 # dictionary of annotation types
 # For each annotation, a regx or list of words to match followed by pvs.
-def get_data_annotator_config() -> dict:
-    config = {
-        'data_annotation_config': _DEFAULT_ANNOTATION_CONFIG,
-        'llm_data_annotation': _FLAGS.llm_data_annotation,
+def _get_default_config() -> dict:
+    """Returns default config for data annotator."""
+    return {
+        'data_annotation_config': copy.deepcopy(_DEFAULT_ANNOTATION_CONFIG),
+        'llm_data_annotation': True,
+        'llm_model': 'gemini-2.0-flash',
+        'llm_dry_run': False,
+        'google_api_key': '',
+        'sample_pvmap': 'sample_pvmap.csv',
+        'sample_statvars': 'sample_statvars.mcf',
+        'sample_data': '',
+        'context': '',
+        'llm_pvmap_prompt': os.path.join(_SCRIPT_DIR, 'llm_pvmap_prompt.txt'),
+        'llm_request': '',
+        'llm_response': '',
     }
-    config.update(get_llm_config_from_flags())
-    return config
 
 
 # Base class to annotate possible types for a data string.
@@ -635,7 +670,7 @@ def generate_pvmap(data_file: str,
                    counters: Counters = None) -> dict:
     """Generate a PV map for a data file."""
     if config is None:
-        config = ConfigMap(config_dict=get_data_annotator_config())
+        config = ConfigMap(config_dict=_get_default_config())
     if counters is None:
         counters = Counters()
     logging.info(f'Generating pvmap for {data_file} with config:'
@@ -677,12 +712,29 @@ def main(_):
         return
 
     logging.set_verbosity(1)
-    config = ConfigMap(config_dict=get_data_annotator_config(),
-                       filename=_FLAGS.data_annotator_config)
+    config_dict = {
+        'data_annotation_config': copy.deepcopy(_DEFAULT_ANNOTATION_CONFIG),
+        'llm_data_annotation': _FLAGS.llm_data_annotation,
+        'llm_model': _FLAGS.genai_model,
+        'llm_dry_run': _FLAGS.genai_dry_run,
+        'google_api_key': _FLAGS.google_api_key,
+        'sample_pvmap': _FLAGS.llm_sample_pvmap,
+        'sample_statvars': _FLAGS.llm_sample_statvars,
+        'sample_data': _FLAGS.llm_sample_data,
+        'context': _FLAGS.llm_data_context,
+        'llm_pvmap_prompt': _FLAGS.llm_pvmap_prompt,
+        'llm_request': _FLAGS.llm_request,
+        'llm_response': _FLAGS.llm_response,
+    }
+    config = ConfigMap(
+        config_dict=config_dict,
+        filename=_FLAGS.data_annotator_config,
+    )
     generate_pvmap(_FLAGS.data_annotator_input, _FLAGS.annotator_output_pv_map,
                    config)
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
