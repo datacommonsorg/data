@@ -75,11 +75,14 @@ python3 process.py \
   --option=all \
   --table_prefix=S0804 \
   --has_percent=True \
+  --clean_numeric_values=True \
   --debug=False \
   --spec_path=S0804/S0804_spec.json \
   --input_path=S0804/S0804.zip \
   --output_dir=S0804/output
 ```
+
+> **Note on `--clean_numeric_values=True`:** In `common/data_loader.py`, this flag strips commas and trailing `+` or `-` characters from comma-formatted and Census top-/bottom-coded strings in value columns, coercing censored bounds such as `"250,000+"`, `"2,500-"`, and `"100+"` into exact numeric endpoints (`250000`, `2500`, and `100`) and converting whitespace-only results to `NaN`.
 
 ## Output Artifacts and Important Files
 
@@ -93,23 +96,32 @@ Running the command above generates the following files in `S0804/output`:
 
 Checked-in files in `S0804/`:
 
+- `__init__.py`: Package marker enabling `unittest` discovery under `S0804/`.
+- `provenance.mcf`: Provenance metadata (`dcid:dc/base/CensusACS5YearSurvey_SubjectTables_S0804`) including source links, licensing, and refresh configuration.
 - `S0804_spec.json`: JSON specification mapping S0804 column tokens, units, percentage-to-count denominators, DCID overrides, and ignored columns to Data Commons schema properties.
 - `S0804_summary.json`: Year-by-year summary of column counts, row counts, StatVar counts, and observation counts.
+- `s0804_test.py`: Dedicated S0804 unit test verifying `--clean_numeric_values=True` normalization of comma-formatted and top-/bottom-coded earnings values (`"41,486"`, `"250,000+"`, `"2,500-"`, and `"-"`).
 - `testdata/`: Hermetic test fixtures (`ACSST5Y2024.S0804_data_with_overlays_1111-11-11T111111.csv`, `column_map.json`, `S0804_cleaned.csv`, `S0804_output.mcf`, `S0804_output.tmcf`, and `S0804_summary.json`) verified by `subject_table_test.py`.
 
 ## Running Tests
 
-From the repository root, run the directory-scoped test runner:
+From the repository root, run the S0804 unit tests, the `subject_tables` suite, or the full `acs5yr` suite:
 
 ```shell
+# S0804-specific tests (s0804_test.py)
+./run_tests.sh -p scripts/us_census/acs5yr/subject_tables/S0804
+
+# All subject table tests (subject_table_test.py + s0804_test.py)
 ./run_tests.sh -p scripts/us_census/acs5yr/subject_tables
+
+# Full ACS 5-Year test suite
+./run_tests.sh -p scripts/us_census/acs5yr
 ```
 
 ## Refresh Procedure
 
 1. Download the new ACS 5-Year `S0804` release CSV (`ACSST5Y<YEAR>.S0804_data_with_overlays_*.csv`) and add it to `S0804/S0804.zip`.
 2. Update `S0804/S0804_spec.json`:
-   - Add `"EARNINGS IN THE PAST 12 MONTHS (IN <YEAR> INFLATION-ADJUSTED DOLLARS) FOR WORKERS": "Annual"` under `pvs.measurementQualifier`.
    - Add the `<YEAR>` inflation-adjusted earnings denominator blocks under `denominators` (for `Total`, `Car, truck, or van -- drove alone`, `Car, truck, or van -- carpooled`, `Public transportation`, and `Worked from home`).
    - Verify whether any new Census header labels or non-applicable cross-tabulations (such as `Worked from home!!Workers 16 years and over who did not work from home`) require entries in `pvs` or `ignoreColumns`.
 3. Create the output directory (`mkdir -p ./S0804/output`), run `process.py` as shown above, and copy `S0804/output/S0804_summary.json` to `S0804/S0804_summary.json`.
