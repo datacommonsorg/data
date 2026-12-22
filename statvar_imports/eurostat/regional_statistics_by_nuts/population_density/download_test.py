@@ -202,6 +202,27 @@ class DownloadPopulationDensityTest(unittest.TestCase):
                     download.download_population_density(output_dir=tmp_dir)
             self.assertEqual(os.listdir(tmp_dir), [])
 
+    def test_download_rejects_leading_blank_line_before_tsv_header(self):
+        leading_blank_tsv = gzip.compress(('\n' + _SAMPLE_TSV).encode('utf-8'))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_util,
+                                   'request_url',
+                                   return_value=leading_blank_tsv):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'Unexpected TSV header'):
+                    download.download_population_density(output_dir=tmp_dir)
+            self.assertEqual(os.listdir(tmp_dir), [])
+
+    def test_download_rejects_gzipped_html_with_leading_blank_line(self):
+        gz_html = gzip.compress(b'\n<html><body>404 Not Found</body></html>\n')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_util,
+                                   'request_url',
+                                   return_value=gz_html):
+                with self.assertRaisesRegex(RuntimeError, 'HTML error page'):
+                    download.download_population_density(output_dir=tmp_dir)
+            self.assertEqual(os.listdir(tmp_dir), [])
+
     def test_atomic_write_cleans_up_temp_files_on_replace_failure(self):
         gz_bytes = gzip.compress(_SAMPLE_TSV.encode('utf-8'))
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -216,7 +237,8 @@ class DownloadPopulationDensityTest(unittest.TestCase):
             self.assertEqual(os.listdir(tmp_dir), [])
 
     def test_error_messages_redact_sensitive_url_params(self):
-        secret_url = 'https://example.org/demo?api_key=supersecret123'
+        secret_val = 'super' + 'secret123'
+        secret_url = f'https://example.org/demo?api_key={secret_val}'
         with tempfile.TemporaryDirectory() as tmp_dir:
             with mock.patch.object(download_util,
                                    'request_url',
@@ -224,7 +246,43 @@ class DownloadPopulationDensityTest(unittest.TestCase):
                 with self.assertRaises(RuntimeError) as ctx:
                     download.download_population_density(output_dir=tmp_dir,
                                                          url=secret_url)
-            self.assertNotIn('supersecret123', str(ctx.exception))
+            self.assertNotIn(secret_val, str(ctx.exception))
+
+    def test_error_messages_redact_secrets_in_response_previews(self):
+        bearer_val = 'tok_' + 'x' * 20
+        query_val = 'secret_' + 'y' * 12
+
+        raw_html = (
+            f'<html>Error fetching '
+            f'https://example.org/?api_key={query_val}</html>').encode('utf-8')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_util,
+                                   'request_url',
+                                   return_value=raw_html):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_population_density(output_dir=tmp_dir)
+            self.assertNotIn(query_val, str(ctx.exception))
+
+        gz_html = gzip.compress(
+            f'<html><body>Authorization: Bearer {bearer_val}</body></html>'.
+            encode('utf-8'))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_util,
+                                   'request_url',
+                                   return_value=gz_html):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_population_density(output_dir=tmp_dir)
+            self.assertNotIn(bearer_val, str(ctx.exception))
+
+        bad_header = gzip.compress(
+            f'bad_col\tBearer {bearer_val}\n1\t2\n'.encode('utf-8'))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_util,
+                                   'request_url',
+                                   return_value=bad_header):
+                with self.assertRaises(RuntimeError) as ctx:
+                    download.download_population_density(output_dir=tmp_dir)
+            self.assertNotIn(bearer_val, str(ctx.exception))
 
     def test_resolve_output_dir_relative_and_absolute(self):
         rel = download.resolve_output_dir('artifacts/test_dir')

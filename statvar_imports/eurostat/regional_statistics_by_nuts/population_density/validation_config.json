@@ -6,7 +6,7 @@
             "description": "Verify Count_Person_PerArea is present and meets the Eurostat regional publication lag freshness boundary (MaxDate within 3 years of current year), failing closed on empty stats or NULL/malformed MaxDate values.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT COUNT(*) FILTER (WHERE StatVar = 'Count_Person_PerArea') AS sv_count, MAX(TRY_CAST(MaxDate AS INTEGER)) FILTER (WHERE StatVar = 'Count_Person_PerArea') AS max_year FROM stats",
+                "query": "SELECT COUNT(*) AS sv_count, MAX(TRY_CAST(MaxDate AS INTEGER)) AS max_year FROM stats WHERE StatVar = 'Count_Person_PerArea'",
                 "condition": "sv_count = 1 AND COALESCE(max_year >= year(current_date) - 3, FALSE)"
             }
         }

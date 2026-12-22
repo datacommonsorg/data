@@ -10,4 +10,5 @@ mapped_columns,1
 input_delimiter,tab
 word_delimiter,","
 number_separator,", bep"
+place_resolver_local_only,True
 output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input"

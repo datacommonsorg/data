@@ -103,7 +103,8 @@ def validate_and_extract_gzip_tsv(content: bytes,
 
     raw_bytes = bytes(content)
     if not raw_bytes.startswith(_GZIP_MAGIC):
-        preview = raw_bytes[:200].decode('utf-8', errors='replace')
+        preview = redaction.redact_text(raw_bytes[:200].decode(
+            'utf-8', errors='replace'))
         raise RuntimeError(
             f'Expected gzip payload from {safe_url}, got non-gzip response '
             f'(possible HTTP 200 soft-404/error page): {preview!r}')
@@ -126,25 +127,37 @@ def validate_and_extract_gzip_tsv(content: bytes,
             f'Failed to decode decompressed TSV payload from {safe_url} as '
             f'UTF-8: {exc}') from exc
 
-    lines = [line for line in text.splitlines() if line.strip()]
-    if len(lines) < 2:
+    raw_lines = text.splitlines()
+    non_empty_lines = [line for line in raw_lines if line.strip()]
+    if non_empty_lines:
+        first_non_empty = non_empty_lines[0]
+        first_non_empty_lower = first_non_empty.lower()
+        if ('<html' in first_non_empty_lower or
+                '<!doctype' in first_non_empty_lower):
+            safe_preview = redaction.redact_text(first_non_empty[:200])
+            raise RuntimeError(
+                f'Received HTML error page inside gzip response from '
+                f'{safe_url}: {safe_preview!r}')
+
+    if len(non_empty_lines) < 2:
         raise RuntimeError(
             f'Decompressed TSV from {safe_url} has fewer than 2 non-empty '
-            f'lines (got {len(lines)}).')
+            f'lines (got {len(non_empty_lines)}).')
 
-    header = lines[0]
-    header_lower = header.lower()
-    if '<html' in header_lower or '<!doctype' in header_lower:
-        raise RuntimeError(
-            f'Received HTML error page inside gzip response from {safe_url}: '
-            f'{header[:200]!r}')
-
+    header = raw_lines[0]
     columns = header.split('\t')
     if len(columns) < 2 or _EXPECTED_HEADER_PREFIX not in columns[0].lower():
+        safe_header = redaction.redact_text(header[:200])
         raise RuntimeError(
-            f'Unexpected TSV header from {safe_url}: {header[:200]!r}')
+            f'Unexpected TSV header from {safe_url}: {safe_header!r}')
 
-    return decompressed, len(lines) - 1
+    data_lines = [line for line in raw_lines[1:] if line.strip()]
+    if not data_lines:
+        raise RuntimeError(
+            f'Decompressed TSV from {safe_url} has fewer than 2 non-empty '
+            f'lines (got 1).')
+
+    return decompressed, len(data_lines)
 
 
 def _atomic_write_files(file_payloads: list[tuple[str, bytes]]) -> None:
