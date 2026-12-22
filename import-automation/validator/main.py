@@ -158,7 +158,8 @@ def _stage_goldens_pattern(pattern: str,
                         pattern)
         return 0
 
-    if not any(ch in target_pattern for ch in _WILDCARD_CHARS) and glob.glob(target_pattern, recursive=True):
+    if not any(ch in target_pattern for ch in _WILDCARD_CHARS) and glob.glob(
+            target_pattern, recursive=True):
         return 0
 
     rel_pattern = os.path.relpath(target_pattern,
