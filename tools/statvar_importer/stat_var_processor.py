@@ -70,8 +70,7 @@ import eval_functions
 import file_util
 from filter_data_outliers import filter_data_svobs
 from json_to_csv import file_json_to_csv
-from log_util import configure_cloud_logging
-from log_util import running_on_cloud
+import log_util
 from mcf_diff import diff_mcf_node_pvs
 from mcf_diff import fingerprint_mcf_nodes
 from mcf_file_util import add_namespace
@@ -85,6 +84,7 @@ from property_value_mapper import PropertyValueMapper
 
 # import llm_statvar_name_generator
 import property_value_utils as pv_utils
+import redaction
 from schema_checker import sanity_check_nodes
 from schema_generator import generate_schema_nodes
 from schema_generator import generate_statvar_name
@@ -1089,7 +1089,7 @@ class StatVarsMap:
                                                dcid)
                     generate_statvar_name(pvs, self._config.get_configs())
 
-        commandline = ' '.join(sys.argv)
+        commandline = ' '.join(redaction.redact_cli_args(sys.argv))
         if not header:
             header = (f'# Auto generated using command: "{commandline}" on'
                       f' {datetime.datetime.now()}\n')
@@ -1406,7 +1406,7 @@ class StatVarDataProcessor:
             logging.level_debug() and logging.log_every_n(
                 logging.DEBUG,
                 f'Creating PropertyValueMapper with {pv_map_files}, config:'
-                f' {config_dict}', self._log_every_n)
+                f' {redaction.redact_dict(config_dict)}', self._log_every_n)
             self._pv_mapper = PropertyValueMapper(
                 pv_map_files,
                 config_dict=config_dict,
@@ -1550,7 +1550,8 @@ class StatVarDataProcessor:
                 self._log_every_n)
             self._config.set_config('resolve_places', True)
         logging.level_debug() and logging.log_every_n(
-            logging.DEBUG, f'Updated configs: {self._config.get_configs()}',
+            logging.DEBUG,
+            f'Updated configs: {self._config.get_redacted_configs()}',
             self._log_every_n)
 
     def init_file_state(self, filename: str):
@@ -2915,7 +2916,7 @@ def parallel_process(
     mcf_files = f'{output_path}-*-of-*.mcf'
     statvar_nodes = load_mcf_nodes(mcf_files)
     output_mcf_file = f'{output_path}.mcf'
-    commandline = ' '.join(sys.argv)
+    commandline = ' '.join(redaction.redact_cli_args(sys.argv))
     header = (f'# Auto generated using command: "{commandline}" on'
               f' {datetime.datetime.now()}\n')
     write_mcf_nodes(
@@ -2953,19 +2954,16 @@ def process(
 
   Emit the StatVars and StataVarObs into output mcf and csv files.
   """
+    log_util.install_redacting_filter()
     config = config_flags.init_config_from_flags(config)
     config_dict = config.get_configs()
     if input_data:
         config_dict['input_data'] = input_data
     if output_path:
         config_dict['output_path'] = output_path
-    log_config = {
-        k: ('***' if 'api_key' in k and v else v)
-        for k, v in config_dict.items()
-    }
     logging.info(
         f'Processing data {input_data} into {output_path} using config:'
-        f' {log_config}...')
+        f' {config.get_redacted_configs()}...')
     intermediate_dir = config_dict.get('intermediate_dir', '')
     if intermediate_dir and file_util.file_is_local(intermediate_dir):
         # Direct optional HTTP request caches to intermediate_dir instead of
@@ -3015,10 +3013,10 @@ def process(
 
 def main(_):
     # Configure cloud logging if running on Cloud
-    if running_on_cloud():
+    if log_util.running_on_cloud():
         logging.info("Running under Cloud detected.")
         if _FLAGS.enable_cloud_logging:
-            configure_cloud_logging()
+            log_util.configure_cloud_logging()
             logging.info("Google Cloud Logging configured.")
         else:
             logging.info(
@@ -3026,15 +3024,22 @@ def main(_):
             )
     else:
         logging.info("Not running under Cloud")
+    log_util.install_redacting_filter()
 
     # uncomment to run pprof
     # start_pprof_server(port=8123)
 
     # Launch a web server with a form for commandline args
     # if the command line flag --http_port is set.
-    process_http_server.run_http_server(http_port=_FLAGS.http_port,
-                                        script=__file__,
-                                        module=config_flags)
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(config_flags)
+    }
+    process_http_server.run_http_server(
+        server_config=server_config,
+        script=__file__,
+        form_fields=form_fields,
+    )
     process(
         StatVarDataProcessor,
         input_data=_FLAGS.input_data,
@@ -3046,4 +3051,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)
