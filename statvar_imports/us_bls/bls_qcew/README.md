@@ -79,14 +79,13 @@ is preserved as frozen resolved MCF in storage:
 |---|---|
 | `manifest.json` | Auto-refresh specification, schedule, inputs, `source_files`, and `resource_limits`. |
 | `download.py` | Thin wrapper around `util/download_util_script.py` that downloads and extracts 2026+ NAICS CSV Single Files using the `{year}` URL pattern. |
-| `preprocess.py` | Shards extracted singlefile CSVs verbatim by 2-character `area_fips` prefix. |
-| `run.sh` | Copies existing StatVar MCFs once, runs `stat_var_processor.py` in parallel across shards, normalizes `bls_qcew.tmcf`, and merges new StatVar/schema MCFs. |
+| `run.sh` | Shards extracted CSVs by 2-character `area_fips` prefix via `util/file_sharder.py`, copies existing StatVar MCFs once, runs `stat_var_processor.py` in parallel across shards, normalizes `bls_qcew.tmcf`, and merges new StatVar/schema MCFs. |
 | `qcew_common_metadata.csv` | StatVar Processor config (copied verbatim from the 2026-08-07 refresh). |
 | `qcew_pvmap_quarter.csv` | Quarterly PV map (copied verbatim from the 2026-08-07 refresh). |
 | `qcew_pvmap_annual.csv` | Annual PV map (copied verbatim from the 2026-08-07 refresh). |
 | `provenance.mcf` | Curated `dc/base/BLS_QCEW` provenance node included in `node_mcf`. |
 | `validation_config.json` | Import-specific validation rules (merged with global defaults). |
-| `download_test.py`, `preprocess_test.py` | Hermetic unit tests for download/extraction and sharding. |
+| `download_test.py` | Hermetic unit tests for download and extraction. |
 | `statvar_test_config.json`, `test_data/` | Hermetic StatVar Processor regression tests and fixtures for quarterly and annual PV maps. |
 
 ## Running the Pipeline
@@ -97,7 +96,6 @@ repository `.env` activated:
 ```bash
 cd statvar_imports/us_bls/bls_qcew
 python3 download.py --start_year=2026
-python3 preprocess.py
 bash run.sh
 ```
 
@@ -125,12 +123,18 @@ bash run.sh
      ZIPs for `source_files`. Verifies each archive yields exactly one
      non-empty CSV, then replaces `raw_files/` and `input_files/extracted/`
      once all downloads succeed.
-2. **Sharding (`preprocess.py`):**
-   - Splits each extracted CSV into
+2. **Sharding (`run.sh` via `util/file_sharder.py`):**
+   - Splits each extracted CSV under
+     `input_files/extracted/{quarter,annual}/<YYYY>/*.csv` into
      `input_files/shards/{quarter,annual}/<prefix>_{quarter,annual}_<YYYY>.csv`
-     using the first 2 characters of `area_fips` (left-padding 4-digit numeric
-     FIPS codes with `0` solely to compute the shard key; rows and headers are
-     preserved verbatim). Writes row counts to `counters/shard_summary.json`.
+     using `util/file_sharder.py` (`--shard_key=area_fips`,
+     `--shard_key_prefix_length=2`, `--shard_encoding=utf-8-sig`,
+     `--shard_threads=1` to avoid Python GIL/lock contention under hash
+     routing). Rows and headers are preserved without filtering or mapping, and
+     per-shard counts are logged by `file_sharder.py`.
+   - Guards against `file_sharder.py` exiting `0` on bad inputs by verifying a
+     4-digit year directory, an `area_fips` header column, and at least one
+     produced shard CSV per input file.
    - This step exists outside `stat_var_processor.py` because singlefile CSVs
      are ~0.4–2+ GB and `stat_var_processor.py`'s `parallel_process()` runs
      shards sequentially (`task.get()` inside the submission loop). Sharding by
@@ -198,7 +202,7 @@ The PV maps and `qcew_common_metadata.csv` are kept verbatim from the
 From the repository root with `.env` activated:
 
 ```bash
-# Unit tests for download.py and preprocess.py
+# Unit tests for download.py
 ./run_tests.sh -p statvar_imports/us_bls/bls_qcew
 
 # StatVar Processor regression tests (quarterly and annual PV maps)

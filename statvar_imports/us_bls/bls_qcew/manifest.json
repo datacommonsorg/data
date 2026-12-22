@@ -9,7 +9,6 @@
             "provenance_description": "Quarterly Census of Employment and Wages (QCEW) containing comprehensive employment and wage data by industry.",
             "scripts": [
                 "download.py --start_year=2026",
-                "preprocess.py",
                 "run.sh"
             ],
             "import_inputs": [

@@ -13,8 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Runs stat_var_processor.py in parallel across sharded BLS QCEW CSVs
-# (input_files/shards/{quarter,annual}/*.csv) with bounded concurrency.
+# Shards extracted BLS QCEW CSVs (input_files/extracted/{quarter,annual}/*/*.csv)
+# by 2-character area_fips prefix via util/file_sharder.py, then runs
+# stat_var_processor.py in parallel across the shards with bounded concurrency.
 #
 # Why a wrapper script is used instead of stat_var_processor.py --parallelism:
 #   stat_var_processor.py's parallel_process() calls task.get() inside the loop
@@ -36,7 +37,9 @@ cd "${SCRIPT_DIR}"
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
+FILE_SHARDER="${FILE_SHARDER:-${REPO_ROOT}/util/file_sharder.py}"
 SV_PROCESSOR="${SV_PROCESSOR:-${REPO_ROOT}/tools/statvar_importer/stat_var_processor.py}"
+EXTRACTED_DIR="${EXTRACTED_DIR:-input_files/extracted}"
 SHARDS_DIR="${SHARDS_DIR:-input_files/shards}"
 TMP_OUTPUT_DIR="${TMP_OUTPUT_DIR:-tmp_output}"
 COUNTERS_DIR="${COUNTERS_DIR:-counters}"
@@ -94,11 +97,47 @@ trap cleanup EXIT
 
 rm -rf "${TMP_OUTPUT_DIR}"
 mkdir -p "${TMP_OUTPUT_DIR}/shards" "${TMP_OUTPUT_DIR}/existing_statvars" "${COUNTERS_DIR}"
-# Preserve counters/shard_summary.json written by preprocess.py; clear only
-# stale per-shard processor counter CSVs.
+# Clear stale per-shard processor counter CSVs.
 rm -f "${COUNTERS_DIR}"/*_counters.csv
 
+# Shard extracted singlefile CSVs by 2-char area_fips prefix so all own_code
+# rows for a place stay in one shard for #Aggregate,sum. --shard_threads=1
+# avoids Python GIL/lock contention under hash routing.
 shopt -s nullglob
+extracted_csvs=("${EXTRACTED_DIR}"/quarter/*/*.csv "${EXTRACTED_DIR}"/annual/*/*.csv)
+if (( ${#extracted_csvs[@]} == 0 )); then
+  echo "ERROR: No extracted CSV files found under '${EXTRACTED_DIR}/{quarter,annual}/*/*.csv'." >&2
+  exit 1
+fi
+rm -rf "${SHARDS_DIR}"
+for src_csv in "${extracted_csvs[@]}"; do
+  year="$(basename "$(dirname "${src_csv}")")"
+  freq="$(basename "$(dirname "$(dirname "${src_csv}")")")"
+  if ! [[ "${year}" =~ ^[0-9]{4}$ ]]; then
+    echo "ERROR: Unexpected non-year directory '${year}' for ${src_csv}." >&2
+    exit 1
+  fi
+  header="$(head -n 1 "${src_csv}" | sed $'1s/^\xef\xbb\xbf//' | tr -d '\r"')"
+  if ! [[ ",${header}," == *",area_fips,"* ]]; then
+    echo "ERROR: Missing 'area_fips' column in ${src_csv}." >&2
+    exit 1
+  fi
+  mkdir -p "${SHARDS_DIR}/${freq}"
+  echo "Sharding ${src_csv} -> ${SHARDS_DIR}/${freq}/{prefix}_${freq}_${year}.csv"
+  "${PYTHON_BIN}" "${FILE_SHARDER}" \
+    --shard_input="${src_csv}" \
+    --shard_output="${SHARDS_DIR}/${freq}/{prefix}_${freq}_${year}.csv" \
+    --shard_key=area_fips \
+    --shard_key_prefix_length=2 \
+    --shard_encoding=utf-8-sig \
+    --shard_threads=1
+  produced=("${SHARDS_DIR}/${freq}"/*_"${freq}_${year}.csv")
+  if (( ${#produced[@]} == 0 )); then
+    echo "ERROR: Sharding ${src_csv} produced no output shards (empty/header-only CSV)." >&2
+    exit 1
+  fi
+done
+
 quarter_csvs=("${SHARDS_DIR}"/quarter/*.csv)
 annual_csvs=("${SHARDS_DIR}"/annual/*.csv)
 all_csvs=("${quarter_csvs[@]}" "${annual_csvs[@]}")
