@@ -68,27 +68,26 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 ARG CACHE_BUSTER=1
-ADD https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar
-RUN chmod a+r /import-tool.jar && \
-    groupadd --gid 10001 appuser && \
+ADD --chmod=644 https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar
+RUN groupadd --gid 10001 appuser && \
     useradd --uid 10001 --gid 10001 --create-home --home-dir /home/appuser --shell /bin/bash appuser
 
 # build_type: local (copy local data repo)
 FROM base AS local
-COPY --from=data . /data
+COPY --from=data --chown=10001:10001 . /data
 
 # build_type: cloud (clone github data repo) 
 FROM base AS cloud
 ARG CACHE_BUSTER=1
 # Nothing in the image uses git history, so it is not shipped.
+# Only import directories need runtime write access; executor code stays root-owned.
 RUN echo "Cache buster: $CACHE_BUSTER" && \
     git clone --depth 1 --single-branch https://github.com/datacommonsorg/data.git /data && \
-    rm -rf /data/.git
+    rm -rf /data/.git && \
+    chown -R 10001:10001 /data/scripts /data/statvar_imports /data/simple_imports
 
 # build the final image
 FROM ${build_type} AS final
-# import_executor writes downloaded source files and gcs_output/ under /data.
-RUN chown -R 10001:10001 /data
 ENV HOME=/home/appuser
 WORKDIR /data/import-automation/executor
 USER 10001:10001

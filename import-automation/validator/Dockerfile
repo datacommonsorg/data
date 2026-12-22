@@ -43,8 +43,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV HOME=/home/appuser
 
 RUN groupadd --gid 10001 appuser && \
-    useradd --uid 10001 --gid 10001 --create-home --home-dir /home/appuser --shell /usr/sbin/nologin appuser && \
-    chmod -R go-w,a+rX /app
+    useradd --uid 10001 --gid 10001 --create-home --home-dir /home/appuser --shell /usr/sbin/nologin appuser
 
 USER 10001:10001
 ENTRYPOINT ["python", "/app/main.py"]
