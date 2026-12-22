@@ -83,10 +83,12 @@ _FLAGS = flags.FLAGS
 # _FLAGS(sys.argv)  # Allow invocation without app.run()
 
 
-def get_diff_config() -> dict:
-    """Returns a dictionary of default config parameters for MCF diff."""
-    return {
-        'ignore_property': [
+def _define_flags():
+    flags.DEFINE_string('mcf1', '', 'MCF file with nodes')
+    flags.DEFINE_string('mcf2', '', 'MCF file with nodes')
+    flags.DEFINE_list(
+        'ignore_property',
+        [
             'description',
             'provenance',
             'memberOf',
@@ -96,56 +98,31 @@ def get_diff_config() -> dict:
             'keyString',  # 'Node'
             'relevantVariable',
         ],
-        'compare_property': [],
-        'fingerprint_dcid': False,
-        'ignore_nodes_with_pv': [],
-        'compare_dcids': [],
-        'compare_nodes_with_pv': [],
-        'show_diff_nodes_only': True,
-    }
-
-
-def _define_flags():
-    defaults = get_diff_config()
-    flags.DEFINE_string('mcf1', '', 'MCF file with nodes')
-    flags.DEFINE_string('mcf2', '', 'MCF file with nodes')
-    flags.DEFINE_list(
-        'ignore_property',
-        defaults['ignore_property'],
         'List of properties to be ignored in diffs.',
     )
-    flags.DEFINE_list(
-        'compare_property',
-        defaults['compare_property'],
-        'List of properties to be compared in diffs.',
-    )
+    flags.DEFINE_list('compare_property', [],
+                      'List of properties to be compared in diffs.')
     flags.DEFINE_bool(
         'fingerprint_dcid',
-        defaults['fingerprint_dcid'],
+        False,
         'If set, ignores the dcid for nodes and instead uses fingerprint.',
     )
     flags.DEFINE_list(
         'ignore_nodes_with_pv',
-        defaults['ignore_nodes_with_pv'],
+        [],
         'Ignore nodes containing any of the property:values in the comma'
         ' separated list.',
     )
-    flags.DEFINE_list(
-        'compare_dcids',
-        defaults['compare_dcids'],
-        'Compare nodes with dcids in the comma separated list.',
-    )
+    flags.DEFINE_list('compare_dcids', [],
+                      'Compare nodes with dcids in the comma separated list.')
     flags.DEFINE_list(
         'compare_nodes_with_pv',
-        defaults['compare_nodes_with_pv'],
+        [],
         'Compare nodes containing any of the property:values in the comma'
         ' separated list.',
     )
-    flags.DEFINE_bool(
-        'show_diff_nodes_only',
-        defaults['show_diff_nodes_only'],
-        'Output nodes with diff only.',
-    )
+    flags.DEFINE_bool('show_diff_nodes_only', True,
+                      'Output nodes with diff only.')
 
 
 def _normalize_prop_list(props) -> list[str]:
