@@ -1,0 +1,9 @@
+Node: E:eurostat_gdp_output->E0
+observationAbout: C:eurostat_gdp_output->observationAbout
+observationDate: C:eurostat_gdp_output->observationDate
+variableMeasured: C:eurostat_gdp_output->variableMeasured
+value: C:eurostat_gdp_output->value
+unit: C:eurostat_gdp_output->unit
+measurementMethod: C:eurostat_gdp_output->measurementMethod
+observationPeriod: C:eurostat_gdp_output->observationPeriod
+typeOf: dcs:StatVarObservation

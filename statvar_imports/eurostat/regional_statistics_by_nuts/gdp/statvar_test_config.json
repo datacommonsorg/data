@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_EurostatData_GDP",
+    "statvar_processor_args": {
+      "input_data": "test_data/eurostat_gdp_input.tsv",
+      "pv_map": "eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv",
+      "config_file": "eurostat_gdp_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/eurostat_gdp_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "eurostat_gdp_output_csv",
+        "output_file": "output/eurostat_gdp_output.csv",
+        "expected_output_file": "test_data/eurostat_gdp_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "eurostat_gdp_output_tmcf",
+        "output_file": "output/eurostat_gdp_output.tmcf",
+        "expected_output_file": "test_data/eurostat_gdp_output.tmcf"
+      },
+      {
+        "output_name": "eurostat_gdp_output_stat_vars",
+        "output_file": "output/eurostat_gdp_output_stat_vars.mcf",
+        "expected_output_file": "test_data/eurostat_gdp_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_EurostatData_GDP_Historical",
+    "statvar_processor_args": {
+      "input_data": "test_data/eurostat_gdp_historical_input.csv",
+      "pv_map": "eurostat_gdp_historical_pvmap.csv",
+      "config_file": "eurostat_gdp_historical_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/eurostat_gdp_historical_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "eurostat_gdp_historical_output_csv",
+        "output_file": "output/eurostat_gdp_historical_output.csv",
+        "expected_output_file": "test_data/eurostat_gdp_historical_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "eurostat_gdp_historical_output_tmcf",
+        "output_file": "output/eurostat_gdp_historical_output.tmcf",
+        "expected_output_file": "test_data/eurostat_gdp_historical_output.tmcf"
+      },
+      {
+        "output_name": "eurostat_gdp_historical_output_stat_vars",
+        "output_file": "output/eurostat_gdp_historical_output_stat_vars.mcf",
+        "expected_output_file": "test_data/eurostat_gdp_historical_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

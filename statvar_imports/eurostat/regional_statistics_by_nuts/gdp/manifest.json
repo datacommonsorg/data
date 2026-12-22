@@ -1,0 +1,36 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "EurostatData_GDP",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp/?format=TSV&compressed=true",
+            "provenance_description": "Regional Statistics by NUTS Classification.",
+            "scripts": [
+                "download.py --output_folder=artifacts/EurostatData_GDP/input_files",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/EurostatData_GDP/input_files/nama_10r_3gdp.tsv --pv_map=eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv --config_file=eurostat_gdp_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/EurostatData_GDP/output/eurostat_gdp --output_counters=artifacts/EurostatData_GDP/counters/eurostat_gdp_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=historical_deleted.csv --pv_map=eurostat_gdp_historical_pvmap.csv --config_file=eurostat_gdp_historical_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/EurostatData_GDP/output/eurostat_gdp_historical --output_counters=artifacts/EurostatData_GDP/counters/eurostat_gdp_historical_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/EurostatData_GDP/output/eurostat_gdp.tmcf",
+                    "cleaned_csv": "artifacts/EurostatData_GDP/output/eurostat_gdp*.csv",
+                    "node_mcf": [
+                        "artifacts/EurostatData_GDP/output/eurostat_gdp*_stat_vars*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/EurostatData_GDP/input_files/*",
+                "artifacts/EurostatData_GDP/counters/*",
+                "*_pvmap.csv",
+                "*_statvar_processor_config.csv",
+                "historical_deleted.csv"
+            ],
+            "cron_schedule": "30 04 * * 2",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}
