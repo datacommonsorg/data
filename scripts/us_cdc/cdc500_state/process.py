@@ -42,6 +42,7 @@ _EXCLUDED_STATVARS_SET = frozenset(EXCLUDED_STATVARS)
 _STATVAR_DCID_RE = re.compile(r'^[A-Za-z0-9_]+$')
 _FEMALE_65_RE = re.compile(r'65OrMoreYears.*Female')
 _MALE_65_RE = re.compile(r'65OrMoreYears.*Male')
+_SEX_TOKEN_RE = re.compile(r'(?:^|_)(?:Female|Male)(?:_|$)')
 
 
 def _validate_statvar_dcid(dcid: str) -> str:
@@ -57,28 +58,52 @@ def _format_sql_string_list(values: Sequence[str]) -> str:
 
 
 def get_population_statvar(cdc_statvar: str) -> str:
-    """Maps a CDC 500 percentage StatVar to its ACS denominator StatVar."""
+    """Maps a CDC 500 percentage StatVar to its ACS denominator StatVar.
+
+    This checks explicit DCID tokens only (not implicit cohorts omitted from a
+    DCID, such as adult indicators without an age token).
+
+    Args:
+        cdc_statvar: A CDC 500 percentage StatVar DCID.
+
+    Returns:
+        The matching Census ACS 5-Year population denominator StatVar DCID.
+
+    Raises:
+        ValueError: If the StatVar contains an unhandled sex or age token.
+    """
     if _FEMALE_65_RE.search(cdc_statvar):
         return 'Count_Person_65OrMoreYears_Female'
     if _MALE_65_RE.search(cdc_statvar):
         return 'Count_Person_65OrMoreYears_Male'
+    if _SEX_TOKEN_RE.search(cdc_statvar):
+        raise ValueError(
+            f"Unhandled sex cohort in CDC 500 StatVar: {cdc_statvar!r}. "
+            "Map it explicitly in get_population_statvar() or exclude it in "
+            "EXCLUDED_STATVARS.")
     if '65OrMoreYears' in cdc_statvar:
         return 'Count_Person_65OrMoreYears'
     if '18To64Years' in cdc_statvar:
         return 'Count_Person_18To64Years'
     if '18OrMoreYears' in cdc_statvar:
         return 'Count_Person_18OrMoreYears'
+    if 'Years' in cdc_statvar:
+        raise ValueError(
+            f"Unhandled age cohort in CDC 500 StatVar: {cdc_statvar!r}. "
+            "Map it explicitly in get_population_statvar() or exclude it in "
+            "EXCLUDED_STATVARS.")
     return 'Count_Person'
 
 
 STATVAR_DISCOVERY_QUERY = f"""
-SELECT key AS cdc500
-FROM `{DATASET}.KeyValueStore`
-WHERE provenance = 'dc/base/CDC500'
-  AND type = 'ProvenanceSummary'
-  AND key LIKE 'Percent_%'
-  AND key NOT IN ({_format_sql_string_list(EXCLUDED_STATVARS)})
-ORDER BY key
+SELECT DISTINCT variable_measured AS cdc500
+FROM `{DATASET}.TimeSeries`
+WHERE JSON_VALUE(facet.provenance) = 'dc/base/CDC500'
+  -- Keep LIKE 'Percent_%': TimeSeries is clustered on variable_measured, so
+  -- removing this prefix filter inflates the scan from ~5.5 GiB to ~456 GiB.
+  AND variable_measured LIKE 'Percent_%'
+  AND variable_measured NOT IN ({_format_sql_string_list(EXCLUDED_STATVARS)})
+ORDER BY cdc500
 """
 
 QUERY_TEMPLATE = f"""
@@ -199,9 +224,9 @@ def _define_flags() -> None:
 
 def fetch_cdc_statvars(client: bigquery.Client,
                        timeout: int = DEFAULT_BQ_TIMEOUT_SECONDS) -> list[str]:
-    """Fetches eligible CDC 500 percentage StatVars from KeyValueStore."""
+    """Fetches eligible CDC 500 percentage StatVars from TimeSeries."""
     logging.info(
-        "Discovering CDC 500 StatVars from KeyValueStore on project %s...",
+        "Discovering CDC 500 StatVars from TimeSeries on project %s...",
         client.project)
     discovery_job = client.query(STATVAR_DISCOVERY_QUERY, timeout=timeout)
     logging.info("BigQuery StatVar discovery job started with ID: %s",
@@ -214,9 +239,8 @@ def fetch_cdc_statvars(client: bigquery.Client,
         "Discovered %d CDC 500 StatVars (discovery job %s billed %s bytes).",
         len(statvars), discovery_job.job_id, discovery_job.total_bytes_billed)
     if not statvars:
-        logging.error("No CDC 500 Percent_* StatVars found in KeyValueStore.")
-        raise ValueError(
-            "No CDC 500 Percent_* StatVars found in KeyValueStore.")
+        logging.error("No CDC 500 Percent_* StatVars found in TimeSeries.")
+        raise ValueError("No CDC 500 Percent_* StatVars found in TimeSeries.")
     return statvars
 
 

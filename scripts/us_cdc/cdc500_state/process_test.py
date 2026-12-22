@@ -32,9 +32,6 @@ def _prepare_duckdb_query(sql: str) -> str:
     adapted = adapted.replace(
         '`datcom-store.spanner_dc_graph_prod_DEFAULT.Observation`',
         'Observation')
-    adapted = adapted.replace(
-        '`datcom-store.spanner_dc_graph_prod_DEFAULT.KeyValueStore`',
-        'KeyValueStore')
     adapted = adapted.replace('SAFE_CAST(', 'TRY_CAST(')
     adapted = adapted.replace('AS FLOAT64)', 'AS DOUBLE)')
     adapted = adapted.replace("r'", "'")
@@ -68,7 +65,7 @@ def _make_mock_client(
     mock_client = mock.MagicMock()
     discovery_job = mock.MagicMock()
     discovery_job.job_id = 'discovery-job-1'
-    discovery_job.total_bytes_billed = 10485760
+    discovery_job.total_bytes_billed = 5905580032
     discovery_job.result.return_value = [{
         'cdc500': sv
     } for sv in discovered_statvars]
@@ -91,10 +88,12 @@ class CDC500StateProcessTest(unittest.TestCase):
     def test_query_constants(self):
         """Verifies discovery and aggregation SQL clauses and exclusions."""
         discovery = process.STATVAR_DISCOVERY_QUERY
-        self.assertIn("spanner_dc_graph_prod_DEFAULT.KeyValueStore", discovery)
-        self.assertIn("provenance = 'dc/base/CDC500'", discovery)
-        self.assertIn("type = 'ProvenanceSummary'", discovery)
-        self.assertIn("key LIKE 'Percent_%'", discovery)
+        self.assertIn("spanner_dc_graph_prod_DEFAULT.TimeSeries", discovery)
+        self.assertIn("SELECT DISTINCT variable_measured AS cdc500", discovery)
+        self.assertIn("JSON_VALUE(facet.provenance) = 'dc/base/CDC500'",
+                      discovery)
+        self.assertIn("variable_measured LIKE 'Percent_%'", discovery)
+        self.assertIn("ORDER BY cdc500", discovery)
         for excluded_sv in process.EXCLUDED_STATVARS:
             self.assertIn(excluded_sv, discovery)
 
@@ -151,49 +150,67 @@ class CDC500StateProcessTest(unittest.TestCase):
         self.assertNotIn("p.pop_statvar AS population_statvar", query)
 
     def test_statvar_discovery_query_filtering(self):
-        """Executes STATVAR_DISCOVERY_QUERY in DuckDB against KeyValueStore rows."""
+        """Executes STATVAR_DISCOVERY_QUERY in DuckDB against TimeSeries rows."""
         con = _new_duckdb_connection()
-        kvs_rows = [
-            # Eligible CDC500 rows (inserted out of order to verify ORDER BY).
+        ts_rows = [
+            # Eligible CDC500 rows (duplicated and out of order to verify
+            # DISTINCT and ORDER BY cdc500).
             {
-                'provenance': 'dc/base/CDC500',
-                'type': 'ProvenanceSummary',
-                'key': 'Percent_Person_Smoking',
+                'variable_measured': 'Percent_Person_Smoking',
+                'entity1': 'geoId/0644000',
+                'facet_id': 'f1',
+                'facet': {
+                    'provenance': 'dc/base/CDC500',
+                },
             },
             {
-                'provenance': 'dc/base/CDC500',
-                'type': 'ProvenanceSummary',
-                'key': 'Percent_Person_Obesity',
+                'variable_measured': 'Percent_Person_Smoking',
+                'entity1': 'geoId/0666000',
+                'facet_id': 'f2',
+                'facet': {
+                    'provenance': 'dc/base/CDC500',
+                },
+            },
+            {
+                'variable_measured': 'Percent_Person_Obesity',
+                'entity1': 'geoId/0644000',
+                'facet_id': 'f1',
+                'facet': {
+                    'provenance': 'dc/base/CDC500',
+                },
             },
             # Wrong provenance must be excluded.
             {
-                'provenance': 'dc/base/CensusACS5YearSurvey',
-                'type': 'ProvenanceSummary',
-                'key': 'Percent_Person_WithDiabetes',
+                'variable_measured': 'Percent_Person_WithDiabetes',
+                'entity1': 'geoId/0644000',
+                'facet_id': 'f3',
+                'facet': {
+                    'provenance': 'dc/base/CensusACS5YearSurvey',
+                },
             },
-            # Wrong summary type must be excluded.
+            # Non-Percent_* SDOH StatVar must be excluded.
             {
-                'provenance': 'dc/base/CDC500',
-                'type': 'OtherSummary',
-                'key': 'Percent_Person_WithAsthma',
-            },
-            # Non-Percent_* SDOH key must be excluded.
-            {
-                'provenance':
-                    'dc/base/CDC500',
-                'type':
-                    'ProvenanceSummary',
-                'key':
+                'variable_measured':
                     'Count_Person_18OrMoreYears_FoodInsecurity_AsAFractionOf_Count_Person_18OrMoreYears',
+                'entity1':
+                    'geoId/0644000',
+                'facet_id':
+                    'f4',
+                'facet': {
+                    'provenance': 'dc/base/CDC500',
+                },
             },
         ]
         # Excluded cancer screening StatVars must be filtered out.
-        kvs_rows.extend([{
-            'provenance': 'dc/base/CDC500',
-            'type': 'ProvenanceSummary',
-            'key': excluded_sv,
+        ts_rows.extend([{
+            'variable_measured': excluded_sv,
+            'entity1': 'geoId/0644000',
+            'facet_id': 'f1',
+            'facet': {
+                'provenance': 'dc/base/CDC500',
+            },
         } for excluded_sv in process.EXCLUDED_STATVARS])
-        con.register('KeyValueStore', pd.DataFrame(kvs_rows))
+        con.register('TimeSeries', _with_default_extra_entities(ts_rows))
 
         sql = _prepare_duckdb_query(process.STATVAR_DISCOVERY_QUERY)
         result_df = con.execute(sql).df()
@@ -201,6 +218,43 @@ class CDC500StateProcessTest(unittest.TestCase):
             result_df['cdc500'].tolist(),
             ['Percent_Person_Obesity', 'Percent_Person_Smoking'],
         )
+
+    def test_get_population_statvar_unhandled_cohort_raises(self):
+        """Raises ValueError on unhandled explicit sex or age DCID tokens."""
+        unhandled_sex_cases = [
+            'Percent_Person_18OrMoreYears_Female_Depression',
+            'Percent_Person_18To64Years_Male_HealthInsurance',
+            'Percent_Person_Female_Smoking',
+            'Percent_Person_Male',
+            'Percent_Person_Female_65OrMoreYears_CorePreventiveServices',
+            'Percent_Person_50To74Years_Female_ReceivedMammography',
+        ]
+        for sv in unhandled_sex_cases:
+            with self.subTest(unhandled_sex=sv):
+                with self.assertRaisesRegex(ValueError, "Unhandled sex cohort"):
+                    process.get_population_statvar(sv)
+
+        unhandled_age_cases = [
+            'Percent_Person_50To75Years_ReceivedColorectalCancerScreening',
+            'Percent_Person_18To44Years_Obesity',
+            'Percent_Person_21To65Years_Screening',
+        ]
+        for sv in unhandled_age_cases:
+            with self.subTest(unhandled_age=sv):
+                with self.assertRaisesRegex(ValueError, "Unhandled age cohort"):
+                    process.get_population_statvar(sv)
+
+        # Unhandled non-excluded Percent_* StatVar must fail in build_query too.
+        with self.assertRaisesRegex(ValueError, "Unhandled sex cohort"):
+            process.build_query(
+                ['Percent_Person_18OrMoreYears_Female_Depression'])
+        with self.assertRaisesRegex(ValueError, "Unhandled age cohort"):
+            process.build_query(['Percent_Person_18To44Years_Obesity'])
+
+        # Non-token substrings containing Male/Female do not falsely trigger.
+        self.assertEqual(
+            process.get_population_statvar('Percent_Person_WithMalePattern'),
+            'Count_Person')
 
     def test_demographic_cohort_regex_mapping(self):
         """Verifies cohort mapping and excluded StatVar filtering in cdc_sv."""
@@ -272,7 +326,7 @@ class CDC500StateProcessTest(unittest.TestCase):
         self.assertEqual(q1, q2)
 
     def test_fetch_cdc_statvars_errors(self):
-        """Tests empty and malformed results from KeyValueStore discovery."""
+        """Tests empty and malformed results from TimeSeries discovery."""
         mock_client, _, _ = _make_mock_client([])
         with self.assertRaisesRegex(ValueError,
                                     "No CDC 500 Percent_\\* StatVars found"):

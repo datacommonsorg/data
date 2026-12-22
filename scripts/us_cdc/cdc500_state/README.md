@@ -24,14 +24,12 @@ CDC PLACES (Population Level Analysis and Community Estimates) is the official s
 
 The aggregation script reads Google Cloud BigQuery tables in dataset `datcom-store.spanner_dc_graph_prod_DEFAULT` in two steps:
 
-1. **`KeyValueStore`** (StatVar discovery):
-   - Fetches eligible `Percent_*` Statistical Variables for `provenance = 'dc/base/CDC500'` and `type = 'ProvenanceSummary'` (excluding the four custom-age cancer screening StatVars) before scanning the larger graph tables. Each validated StatVar is mapped in Python to its denominator cohort StatVar (e.g., `Count_Person_18OrMoreYears`, `Count_Person_18To64Years`, `Count_Person_65OrMoreYears`, `Count_Person`) and injected as literal `variable_measured IN (...)` predicates so BigQuery prunes clustered `TimeSeries` and `Observation` blocks.
-
-2. **`TimeSeries`**:
+1. **`TimeSeries`** (Step 1 — StatVar discovery, and Step 2 — metadata join):
+   - **StatVar Discovery**: Queries `SELECT DISTINCT variable_measured` filtered by `JSON_VALUE(facet.provenance) = 'dc/base/CDC500'` and `variable_measured LIKE 'Percent_%'` (keeping the `Percent_%` prefix filter so BigQuery prunes the `variable_measured`-clustered table, and excluding the four custom-age cancer screening StatVars). Each validated StatVar is mapped in Python to its denominator cohort StatVar (e.g., `Count_Person_18OrMoreYears`, `Count_Person_18To64Years`, `Count_Person_65OrMoreYears`, `Count_Person`) and injected as literal `variable_measured IN (...)` predicates so BigQuery prunes clustered `TimeSeries` and `Observation` blocks in Step 2.
    - **CDC 500 Series**: Joins on `(variable_measured, entity1, extra_entities_id, facet_id)` with `JSON_VALUE(facet.provenance) = 'dc/base/CDC500'` and extracts measurement methods (`JSON_VALUE(facet.measurementMethod)`).
    - **Census ACS 5-Year Series**: Joins on `(variable_measured, entity1, extra_entities_id, facet_id)` with `JSON_VALUE(facet.provenance) = 'dc/base/CensusACS5YearSurvey'`.
 
-3. **`Observation`**:
+2. **`Observation`** (Step 2 — observation fetch):
    - **Health Indicator Percentages**: Fetches city-level percentage values (`value AS percent`), observation dates (`date`), and city geoIds (`entity1 LIKE 'geoId/%'`) for CDC 500 StatVars. To prevent double-counting Oahu/Honolulu County population in years where 13-character Census Designated Places (`geoId/15XXXXX`) are published (2017–2022), `geoId/15003` is explicitly filtered in the `WHERE` clause to include only years `<= '2016'` and `'2017'` county-only indicators (excluding the four 2017 blood pressure and cholesterol indicators that also have 13-character CDP data).
    - **City Cohort Populations**: Fetches city-level population counts (`value AS population`) for the corresponding demographic cohort StatVars.
 
@@ -46,7 +44,7 @@ $$\text{State Percent} = \frac{\sum (\text{City Population} \times \text{City Pe
 
 The output measurement method is prefixed with `dcAggregate/` (e.g., `dcAggregate/CrudePrevalence`).
 
-*Note on Demographic Cohorts:* Several adult health indicators (such as `Percent_Person_Smoking`, `Percent_Person_Obesity`, `Percent_Person_WithDiabetes`) lack explicit age tokens in their DCID and intentionally fall back to `Count_Person` weighting to preserve bitwise parity with existing Data Commons baseline observations.
+*Note on Demographic Cohorts:* Several adult health indicators (such as `Percent_Person_Smoking`, `Percent_Person_Obesity`, `Percent_Person_WithDiabetes`) lack explicit age tokens in their DCID and intentionally fall back to `Count_Person` weighting to preserve bitwise parity with existing Data Commons baseline observations. StatVars with unhandled explicit sex (`Female`/`Male`) or age (`*Years*`) tokens raise a `ValueError` in `get_population_statvar()` so new CDC cohorts are explicitly mapped or excluded rather than silently falling back to `Count_Person`.
 
 #### Excluded Indicators
 
