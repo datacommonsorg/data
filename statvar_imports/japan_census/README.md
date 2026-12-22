@@ -10,32 +10,32 @@ This project downloads, processes, and imports demographic, employment, educatio
     *   `https://dashboard.e-stat.go.jp/download/dataSearch` (e-Stat Statistics Dashboard raw CSV Batch Download)
 *   **Import Type**: Automated
 *   **Source Data Availability**:
-    *   **Population Census (National & Prefecture)**: 5-year census waves (`1920`–`2020`, `sid=0003410380` and `sid=0003410381`).
-    *   **Population Census (Municipality)**: 5-year census waves (`1980`–`2020`, `sid=0003412413`..`0003412420` and `sid=0003448299`).
+    *   **Population Census (National & Prefecture)**: 5-year census waves (`1920`–`2025`, `sid=0003410380` and `sid=0003410381` for `1920`–`2020`, plus `sid=0004065916` for `2025` Basic Complete Tabulation Table 2-3-1).
+    *   **Population Census (Municipality)**: 5-year census waves (`1980`–`2025`, `sid=0003412413`..`0003412420`, `sid=0003448299`, and `sid=0004065920` for `2025` Basic Complete Tabulation Table 2-7-1).
     *   **Employment & Unemployment Rate (National)**: Annual (`1953`–`2025`, Dashboard `dataSearch`).
     *   **Student Enrollment (National)**: Annual (`1948`–`2026`, Dashboard `dataSearch`).
     *   **Teachers (National & Prefecture)**: Annual (`1975`–`2024`, `sid=0000010105`).
     *   **Deaths (National & Prefecture)**: Annual (`1975`–`2023`, `sid=0000010101`).
     *   **Causes of Death (National & Prefecture)**: Annual (`1975`–`2023`, `sid=0000010109`).
 *   **Release Frequency**: Annual (vital, labor, and education statistics) and quinquennial (5-year Population Census).
-*   **Notes**: This dataset covers 101 StatisticalVariables across 1,965 places (`country/JPN`, 47 Prefectures, and 1,917 Municipalities).
+*   **Notes**: This dataset covers 101 StatisticalVariables across 1,967 unique places (`country/JPN`, 47 Prefectures, and 1,919 Municipalities/Wards, mapped from 1,968 e-Stat region codes).
 
 ---
 
 ## 2. Preprocessing Steps
 
-The import pipeline downloads all 17 raw CSV tables directly from e-Stat (`https://www.e-stat.go.jp/dbview?sid=...` and `https://dashboard.e-stat.go.jp/download/dataSearch`) into `input_files/` and processes them directly with `tools/statvar_importer/stat_var_processor.py` without custom preprocessing scripts.
+The import pipeline downloads all 19 raw CSV tables directly from e-Stat (`https://www.e-stat.go.jp/dbview?sid=...` and `https://dashboard.e-stat.go.jp/download/dataSearch`) into `input_files/` and processes them directly with `tools/statvar_importer/stat_var_processor.py` without custom preprocessing scripts.
 
 *   **Files**:
-    *   `download_script.py`: Downloads all 17 raw CSV tables directly from e-Stat `dbview` and Dashboard `dataSearch` into `input_files/`.
+    *   `download_script.py`: Downloads all 19 raw CSV tables directly from e-Stat `dbview` and Dashboard `dataSearch` into `input_files/`.
     *   `japan_census_metadata.csv`: Configuration file for `stat_var_processor.py` specifying `output_columns`, `mapped_rows,12`, `mapped_columns,5`, and offline place resolution settings.
     *   `japan_census_pv_map.csv`: Property-value mapping file mapping e-Stat Japanese age/gender/metric headers, time codes, and region-code column headers to Data Commons StatisticalVariables and `observationAbout`.
-    *   `japan_census_places_resolved.csv`: Resolved place mapping CSV (`place_name,dcid`) mapping all 1,965 e-Stat 5-digit region codes (`00000`–`47382`) to Data Commons place DCIDs (`country/JPN` and `wikidataId/Q...`).
+    *   `japan_census_places_resolved.csv`: Resolved place mapping CSV (`place_name,dcid`) mapping all 1,968 e-Stat 5-digit region codes (`00000`–`47382`, including Hamamatsu's 2024 reorganized wards `22138`–`22140`) to 1,967 unique Data Commons place DCIDs (`country/JPN` and `wikidataId/Q...`).
     *   `validation_config.json`: Configuration defining value bounds and date freshness validation rules across all 101 StatisticalVariables.
-    *   `test_data/`: Sample input data (`sample_input.csv`) and expected outputs (`sample_expected_output.csv`, `sample_expected_output.tmcf`) for testing.
+    *   `test_data/`: Sample input data (`sample_input.csv`, `sample_2025_aa1_input.csv`, `sample_2025_aa2_input.csv`) and expected outputs (`*_expected_output.csv`, `*_expected_output.tmcf`) for testing.
 
 *   **Transformation pipeline**:
-    1.  `download_script.py` fetches all 17 raw CSV files into `input_files/`.
+    1.  `download_script.py` fetches all 19 raw CSV files into `input_files/`.
     2.  `tools/statvar_importer/stat_var_processor.py` processes `input_files/*.csv` directly using `japan_census_pv_map.csv`, `japan_census_places_resolved.csv`, and `japan_census_metadata.csv`, referencing canonical schema `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`.
     3.  The processor produces `output_files/japan_census_output.csv`, `output_files/japan_census_output.tmcf`, and `counters/japan_census_counters.csv`.
 
@@ -83,16 +83,12 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --log_every_n=1000
 ```
 
-### Run Sample Integration Test
+### Run StatVar Processor Import Tests
+
+From the repository root:
 
 ```bash
-python3 ../../tools/statvar_importer/stat_var_processor.py \
-  --input_data=test_data/sample_input.csv \
-  --pv_map=japan_census_pv_map.csv \
-  --config_file=japan_census_metadata.csv \
-  --places_resolved_csv=japan_census_places_resolved.csv \
-  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-  --output_path=test_data/sample_expected_output
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/japan_census
 ```
 
 ### Run Unit Tests
