@@ -61,6 +61,9 @@ for example rows marked as provisional, use `#IgnoreRow,True`:
 provisional,#IgnoreRow,True
 ```
 
+Use it only for specific values that the import leaves out, not for every row by
+default.
+
 The counter `input-rows-ignored` counts skipped rows. To skip rows by line
 number, set `ignore_rows` in the config, for example `ignore_rows,"[1,5]"`.
 
