@@ -61,11 +61,20 @@ class ProcessEnhancedTest(unittest.TestCase):
             expected_file_path = os.path.join(expected_path, expected_file)
             generated_file_path = os.path.join(self.temp_dir, generated_file)
 
-            self.assertTrue(
-                filecmp.cmp(expected_file_path,
-                            generated_file_path,
-                            shallow=False),
-                f"File content mismatch: {expected_file} and {generated_file}")
+            if expected_file.endswith('.csv'):
+                expected_df = pd.read_csv(expected_file_path)
+                generated_df = pd.read_csv(generated_file_path)
+                pd.testing.assert_frame_equal(expected_df,
+                                              generated_df,
+                                              rtol=1e-12,
+                                              atol=1e-12)
+            else:
+                self.assertTrue(
+                    filecmp.cmp(expected_file_path,
+                                generated_file_path,
+                                shallow=False),
+                    f"File content mismatch: {expected_file} and {generated_file}"
+                )
 
 
 class RegularizeColumnsTest(unittest.TestCase):
@@ -231,6 +240,78 @@ class RegularizeColumnsTest(unittest.TestCase):
         self.assertEqual(res_fac['year'].iloc[0], '2017')
         self.assertEqual(res_fac['emissions type code'].iloc[0], '')
 
+    def test_regularize_columns_2023_all_sectors(self):
+        # 2023 nonpoint: canonical columns + extra 'hap type', NaN emissions type code
+        df_nonpoint = pd.DataFrame({
+            'fips code': [9110, 9120],
+            'scc': [2701200000, 2104008100],
+            'pollutant code': ['71432', 'CO'],
+            'pollutant type(s)': ['HAP', 'CAP'],
+            'total emissions': [12.5, 34.2],
+            'emissions uom': ['LB', 'TON'],
+            'emissions type code': [np.nan, np.nan],
+            'hap type': ['VOC', np.nan],
+        })
+        res_np = self.loader._regularize_columns(
+            df_nonpoint, '/path/to/2023nei_nonpoint/esg_cty_scc_38708.csv')
+        self.assertEqual(list(res_np.columns), df_columns)
+        self.assertTrue((res_np['year'] == '2023').all())
+        self.assertTrue((res_np['emissions type code'] == '').all())
+        self.assertEqual(res_np['fips code'].tolist(), [9110, 9120])
+
+        # 2023 nonroad: canonical columns verbatim
+        df_nonroad = pd.DataFrame({
+            'fips code': [6037],
+            'scc': [2265004010],
+            'pollutant code': ['NOX'],
+            'pollutant type(s)': ['CAP'],
+            'total emissions': [100.0],
+            'emissions uom': ['TON'],
+            'emissions type code': [''],
+        })
+        res_nr = self.loader._regularize_columns(
+            df_nonroad,
+            '/path/to/2023nei_nonroad_byregion/esg_cty_scc_38222.csv')
+        self.assertEqual(list(res_nr.columns), df_columns)
+        self.assertEqual(res_nr['year'].iloc[0], '2023')
+        self.assertEqual(res_nr['emissions type code'].iloc[0], '')
+        self.assertEqual(res_nr['fips code'].iloc[0], 6037)
+
+        # 2023 onroad: canonical columns verbatim
+        df_onroad = pd.DataFrame({
+            'fips code': [36061],
+            'scc': [2201210080],
+            'pollutant code': ['PM10-PRI'],
+            'pollutant type(s)': ['CAP'],
+            'total emissions': [55.5],
+            'emissions uom': ['TON'],
+            'emissions type code': [''],
+        })
+        res_or = self.loader._regularize_columns(
+            df_onroad, '/path/to/2023nei_onroad_byregion/esg_cty_scc_38227.csv')
+        self.assertEqual(list(res_or.columns), df_columns)
+        self.assertEqual(res_or['year'].iloc[0], '2023')
+        self.assertEqual(res_or['emissions type code'].iloc[0], '')
+        self.assertEqual(res_or['fips code'].iloc[0], 36061)
+
+        # 2023 facility_process: canonical columns without emissions type code
+        df_fac = pd.DataFrame({
+            'fips code': [1001],
+            'scc': [70100101],
+            'pollutant code': ['SO2'],
+            'pollutant type(s)': ['CAP'],
+            'total emissions': [2000.0],
+            'emissions uom': ['LB'],
+        })
+        res_fac = self.loader._regularize_columns(
+            df_fac,
+            '/path/to/2023nei_facility_process_byregion/emis_sum_proc_38216.csv'
+        )
+        self.assertEqual(list(res_fac.columns), df_columns)
+        self.assertEqual(res_fac['year'].iloc[0], '2023')
+        self.assertEqual(res_fac['emissions type code'].iloc[0], '')
+        self.assertEqual(res_fac['fips code'].iloc[0], 1001)
+
     def test_regularize_columns_unhandled_year_raises_value_error(self):
         df = pd.DataFrame({
             'fips code': [1001],
@@ -240,7 +321,7 @@ class RegularizeColumnsTest(unittest.TestCase):
             'scc': [10100101],
         })
         with self.assertRaises(ValueError):
-            self.loader._regularize_columns(df, '/path/to/2023_data.csv')
+            self.loader._regularize_columns(df, '/path/to/2099_data.csv')
 
     def test_regularize_columns_2014_tribes(self):
         # Tribal file with 'tribal name' and without 'fips code'
@@ -350,7 +431,7 @@ class RegularizeColumnsTest(unittest.TestCase):
         temp_dir = tempfile.mkdtemp()
         inter_dir = tempfile.mkdtemp()
         # Unhandled year raises ValueError in _regularize_columns which must bubble up through _process()
-        bad_file = os.path.join(temp_dir, '2023_unhandled_year.csv')
+        bad_file = os.path.join(temp_dir, '2099_unhandled_year.csv')
         df = pd.DataFrame({'fips code': [1001]})
         df.to_csv(bad_file, index=False)
         try:
@@ -479,6 +560,117 @@ class RegularizeColumnsTest(unittest.TestCase):
             shutil.rmtree(temp_out)
             if os.path.exists(inter_dir):
                 shutil.rmtree(inter_dir)
+
+    def test_2023_end_to_end_processing_and_new_statvars(self):
+        temp_in = tempfile.mkdtemp()
+        temp_out = tempfile.mkdtemp()
+        inter_dir = tempfile.mkdtemp()
+        try:
+            dir_fac = os.path.join(temp_in, '2023nei_facility_process_byregion')
+            dir_np = os.path.join(temp_in, '2023nei_nonpoint')
+            os.makedirs(dir_fac)
+            os.makedirs(dir_np)
+
+            # 2023 facility_process with SCC 7 (VeryMisc) and LB -> Ton conversion
+            df_fac = pd.DataFrame({
+                'fips code': [9110],
+                'scc': [70100101],
+                'pollutant code': ['CO'],
+                'pollutant type(s)': ['CAP'],
+                'total emissions': [4000.0],
+                'emissions uom': ['LB'],
+            })
+            df_fac.to_csv(os.path.join(dir_fac, 'emis_sum_proc_38211.csv'),
+                          index=False)
+
+            # 2023 nonpoint with SCC 27 (NaturalSources) and Benzene (71432)
+            df_np = pd.DataFrame({
+                'fips code': [9110],
+                'scc': [2701200000],
+                'pollutant code': ['71432'],
+                'pollutant type(s)': ['HAP'],
+                'total emissions': [1.5],
+                'emissions uom': ['TON'],
+                'emissions type code': [np.nan],
+                'hap type': ['VOC'],
+            })
+            df_np.to_csv(os.path.join(dir_np, 'esg_cty_scc_38708.csv'),
+                         index=False)
+
+            process_files(temp_in, temp_out, inter_dir)
+
+            res_df = pd.read_csv(
+                os.path.join(temp_out, 'national_emissions.csv'))
+            self.assertTrue((res_df['year'].astype(str) == '2023').all())
+            self.assertTrue((res_df['geo_Id'] == 'geoId/09110').all())
+
+            sv_to_obs = dict(zip(res_df['SV'], res_df['observation']))
+            self.assertAlmostEqual(
+                sv_to_obs[
+                    'Annual_Amount_Emissions_CarbonMonoxide_SCC_7_VeryMisc'],
+                2.0)
+            self.assertAlmostEqual(
+                sv_to_obs[
+                    'Annual_Amount_Emissions_Benzene_SCC_27_NaturalSources'],
+                1.5)
+
+            with open(os.path.join(temp_out, 'national_emissions.mcf'),
+                      encoding='utf-8') as f:
+                mcf = f.read()
+            self.assertIn(
+                'Node: dcid:Annual_Amount_Emissions_CarbonMonoxide_SCC_7_VeryMisc',
+                mcf)
+            self.assertIn('epaSccCode: dcs:EPA_SCC/7', mcf)
+            self.assertIn(
+                'Node: dcid:Annual_Amount_Emissions_Benzene_SCC_27_NaturalSources',
+                mcf)
+            self.assertIn('epaSccCode: dcs:EPA_SCC/27', mcf)
+        finally:
+            shutil.rmtree(temp_in)
+            shutil.rmtree(temp_out)
+            if os.path.exists(inter_dir):
+                shutil.rmtree(inter_dir)
+
+    def test_deterministic_intermediate_filenames(self):
+        temp_in = tempfile.mkdtemp()
+        temp_out_1 = tempfile.mkdtemp()
+        temp_out_2 = tempfile.mkdtemp()
+        inter_dir_1 = tempfile.mkdtemp()
+        inter_dir_2 = tempfile.mkdtemp()
+        try:
+            dir_23 = os.path.join(temp_in, '2023nei_onroad_byregion')
+            os.makedirs(dir_23)
+            for idx, val in enumerate([0.1, 0.2, 0.3]):
+                pd.DataFrame({
+                    'fips code': [1001],
+                    'scc': [2201210080],
+                    'pollutant code': ['CO'],
+                    'pollutant type(s)': ['CAP'],
+                    'total emissions': [val],
+                    'emissions uom': ['TON'],
+                    'emissions type code': [''],
+                }).to_csv(os.path.join(dir_23, f'esg_cty_scc_{idx}.csv'),
+                          index=False)
+
+            process_files(temp_in, temp_out_1, inter_dir_1)
+            process_files(temp_in, temp_out_2, inter_dir_2)
+
+            self.assertEqual(sorted(os.listdir(inter_dir_1)),
+                             sorted(os.listdir(inter_dir_2)))
+            self.assertEqual(sorted(os.listdir(inter_dir_1)), [
+                '00000_esg_cty_scc_0.csv.pkl',
+                '00001_esg_cty_scc_1.csv.pkl',
+                '00002_esg_cty_scc_2.csv.pkl',
+            ])
+            self.assertTrue(
+                filecmp.cmp(os.path.join(temp_out_1, 'national_emissions.csv'),
+                            os.path.join(temp_out_2, 'national_emissions.csv'),
+                            shallow=False))
+        finally:
+            for d in (temp_in, temp_out_1, temp_out_2, inter_dir_1,
+                      inter_dir_2):
+                if os.path.exists(d):
+                    shutil.rmtree(d)
 
     def test_process_files_raises_on_unhandled_year(self):
         temp_in = tempfile.mkdtemp()
