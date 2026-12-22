@@ -23,7 +23,8 @@ frozen `1999–2017` historical `StatVarObservation` shards in GCS `historic/`.
 | `cdc_mortality_pvmap.csv` | Column-scoped PV map mapping `County Code` (`{Number:0>5}`), `Year Code` (`P1Y`), `Deaths`, 18 ICD-10 chapters, 12 Ten-Year Age Groups (`85+ years` → `Years85`, `Not Stated` → `USC_AgeNotStated`), and `Sex` (`Female`/`Male`), while ignoring `H00-H57`, `H60-H93`, `Population`, `Crude Rate` / CIs, and `Notes:Total`. |
 | `cdc_mortality_metadata.csv` | StatVar Processor config (`output_columns`, `header_rows=1`, `spell_check=False`). |
 | `statvar_dcid_remap.csv` | Remaps the 17 newly observed `Count_MortalityEvent_*` DCIDs from auto-generated `ICD10<code>` suffixes to full ICD-10 chapter names. |
-| `manifest.json` | Semi-automated Cloud Batch refresh specification (`cron_schedule: "0 6 * * 6"`, `node_mcf: "output/*.mcf"`, `resource_limits: 8 vCPU / 64 GiB RAM / 100 GB disk`). |
+| `provenance.mcf` | Static `Provenance` MCF node (`dc/base/CDCMortality`) listed in `manifest.json` `import_inputs.node_mcf` alongside generated StatVar MCFs (`output/*.mcf`). |
+| `manifest.json` | Semi-automated Cloud Batch refresh specification (`cron_schedule: "0 6 * * 6"`, `node_mcf: ["provenance.mcf", "output/*.mcf"]`, `resource_limits: 8 vCPU / 64 GiB RAM / 100 GB disk`). |
 | `validation_config.json` | Fail-closed aggregate `SQL_VALIDATOR` rules scoped to active `2018+` non-race `input0` (active SV count `>= 450`, zero `Count_Person*`/race leaks, `2018` start boundary, 3-year rolling freshness on all 11 headline/landing-page StatVars, and `>= 2500` counties coverage). |
 | `test_data/` | Representative `D158` slice inputs (`*_input.csv`), local `existing_stat_vars.mcf`, and expected `stat_var_processor` outputs (`*_output.csv`, `*_output.tmcf`). |
 | `statvar_test_config.json` | Hermetic StatVar Processor regression test config run by `statvar_imports/statvar_imports_test.py` across all 4 slice fixtures (including `statvar_dcid_remap.csv` coverage). |
@@ -34,7 +35,7 @@ frozen `1999–2017` historical `StatVarObservation` shards in GCS `historic/`.
 
 - `preprocess.py` converts raw CDC WONDER TSV exports (`input_files/*.tsv`) into cleaned CSVs (`staged_input_files/*.csv`), stripping `"---"` query-parameter/caveat footers and `"Notes == Total"` summary rows before writing files atomically (`.tmp` + `os.replace()`). `Notes:Total` is also defensively `#ignore`d in `cdc_mortality_pvmap.csv`.
 - **Age-bucket fallback omission of `NS` (`Not Stated`):** When a large state (e.g., Texas) triggers the 4-bucket `V_D158.V5` fallback (`a1..a4` covering `< 1 year` through `85+ years`), `NS` (`Not Stated`) is intentionally omitted because CDC WONDER returns HTTP 500 when `NS` is combined with other age codes and times out (`>120s`) on single-value `NS` queries for large states. Any unsuppressed `Not Stated` county mortality rows in states hitting fallback are therefore omitted; verify during annual live scrapes whether non-suppressed `NS` rows exist in large states. Legitimately empty `a1..a4` buckets record a local `.empty` marker file (never a 0-row `.tsv`) so `--skip_existing=True` resumes cleanly.
-- `stat_var_processor.py` runs with `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` to reuse existing `Count_Death*` StatVars and emits only any new StatVar nodes to `output/cdc_mortality_stat_vars.mcf` (matched by `node_mcf: "output/*.mcf"`).
+- `stat_var_processor.py` runs with `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` to reuse existing `Count_Death*` StatVars and emits only any new StatVar nodes to `output/cdc_mortality_stat_vars.mcf` (matched by `"output/*.mcf"` in `node_mcf`, alongside static `provenance.mcf`).
 
 ## Prerequisites & Working Directory
 
