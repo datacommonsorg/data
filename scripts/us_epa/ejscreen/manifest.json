@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/ejscreen.tmcf",
-                    "cleaned_csv": "output_files/ejscreen_airpollutants.csv"
+                    "cleaned_csv": "output_files/ejscreen_airpollutants.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 6 * * 0",

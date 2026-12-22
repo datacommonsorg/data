@@ -96,31 +96,12 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'scripts/earthengine/common_flags.py',
-    'scripts/earthengine/earthengine_image.py',
-    'scripts/earthengine/events_pipeline.py',
-    'scripts/earthengine/process_events.py',
-    'scripts/earthengine/raster_to_csv.py',
-    'scripts/fires/firms/process.py',
-    'scripts/floods/generate_floods_events.py',
-    'scripts/us_census/acs5yr/subject_tables/common/acs_spec_generator.py',
-    'scripts/us_census/acs5yr/subject_tables/common/acs_spec_validator.py',
-    'scripts/us_census/acs5yr/subject_tables/common/column_map_validator.py',
-    'scripts/us_census/acs5yr/subject_tables/common/common_util.py',
-    'scripts/us_census/acs5yr/subject_tables/common/helper_functions.py',
-    'scripts/us_census/api_utils/census_api_config_fetcher.py',
-    'scripts/us_census/api_utils/census_api_helpers.py',
-    'scripts/us_census/api_utils/url_list_compiler.py',
     'tools/statvar_importer/config_flags.py',
-    'tools/statvar_importer/data_sampler.py',
-    'tools/statvar_importer/filter_data_outliers.py',
-    'tools/statvar_importer/json_to_csv.py',
     'tools/statvar_importer/mcf_diff.py',
     'tools/statvar_importer/mcf_file_util.py',
     'tools/statvar_importer/mcf_filter.py',
     'tools/statvar_importer/place/place_resolver.py',
     'tools/statvar_importer/place/wiki_place_resolver.py',
-    'tools/statvar_importer/process_http_server.py',
     'tools/statvar_importer/process_spreadsheet.py',
     'tools/statvar_importer/schema/data_annotator.py',
     'tools/statvar_importer/schema/genai_helper.py',
@@ -133,8 +114,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/schema_resolver.py',
     'tools/statvar_importer/schema/schema_spell_checker.py',
     'tools/statvar_importer/semantic_matcher.py',
-    'util/counters.py',
-    'util/log_util.py',
 })
 
 _REPO_ROOT = os.path.dirname(

@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "demo_r_mlifexp.tmcf",
-                    "cleaned_csv": "demo_r_mlifexp_cleaned.csv"
+                    "cleaned_csv": "demo_r_mlifexp_cleaned.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -1,0 +1,64 @@
+[
+  {
+    "test_name": "NewYork_Education_English",
+    "statvar_processor_args": {
+      "pv_map": "NY_common_pvmap.csv,NY_english_pvmap.csv",
+      "config_file": "NY_common_metadata.csv",
+      "places_resolved_csv": "place_resolver.csv",
+      "existing_statvar_mcf": "",
+      "input_data": "test_data/english_school_input.csv,test_data/english_borough_input.csv",
+      "output_path": "output/english"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "english_csv",
+        "output_file": "output/english.csv",
+        "expected_output_file": "test_data/english.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "english_tmcf",
+        "output_file": "output/english.tmcf",
+        "expected_output_file": "test_data/english.tmcf"
+      },
+      {
+        "output_name": "english_stat_vars",
+        "output_file": "output/english_stat_vars.mcf",
+        "expected_output_file": "test_data/english_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "NewYork_Education_Math",
+    "statvar_processor_args": {
+      "pv_map": "NY_common_pvmap.csv,NY_math_pvmap.csv",
+      "config_file": "NY_common_metadata.csv",
+      "places_resolved_csv": "place_resolver.csv",
+      "existing_statvar_mcf": "",
+      "input_data": "test_data/math_school_input.csv,test_data/math_borough_input.csv",
+      "output_path": "output/math"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "math_csv",
+        "output_file": "output/math.csv",
+        "expected_output_file": "test_data/math.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "math_tmcf",
+        "output_file": "output/math.tmcf",
+        "expected_output_file": "test_data/math.tmcf"
+      },
+      {
+        "output_name": "math_stat_vars",
+        "output_file": "output/math_stat_vars.mcf",
+        "expected_output_file": "test_data/math_stat_vars.mcf"
+      }
+    ]
+  }
+]
