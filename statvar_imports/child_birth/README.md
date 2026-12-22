@@ -9,7 +9,7 @@ Data download URL : https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv
 
 To Download, run:
 
-python3 util/download_util_script.py --download_url=https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv --output_folder=input_files/
+python3 ../../util/download_util_script.py --download_url=https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv --output_folder=input_files/
 
 Note : The downloaded file will be saved as "input_files/export.csv"
 
