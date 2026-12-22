@@ -3,15 +3,15 @@
 The data set contains USA birth data
 
 Download:
-Data download URL : https://data.cdc.gov/api/views/hmz2-vwda/rows.csv?accessType=DOWNLOAD
+Data download URL : https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv
 
 ###Execution steps :
 
 To Download, run:
 
-python3 util/download_util_script.py --download_url=https://data.cdc.gov/api/views/hmz2-vwda/rows.csv?accessType=DOWNLOAD --output_folder=input_files/
+python3 util/download_util_script.py --download_url=https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv --output_folder=input_files/
 
-Note : The downloaded file will be saved as "input_files/rows.csv"
+Note : The downloaded file will be saved as "input_files/export.csv"
 
 ###How to run:
 
