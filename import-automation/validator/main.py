@@ -13,6 +13,7 @@
 # limitations under the License.
 """Standalone Cloud Run Job entrypoint for Differ + Validation."""
 
+import glob
 import json
 import os
 import sys
@@ -108,11 +109,198 @@ def _discover_input_prefixes(client: storage.Client, bucket_name: str,
     return sorted(prefixes)
 
 
-def _resolve_validation_config(client: storage.Client, bucket_name: str,
-                               output_dir: str, relative_import_dir: str,
-                               import_name: str, version: str,
-                               default_val_config: str, tmpdir: str) -> str:
+_WILDCARD_CHARS = ('*', '?', '[')
+
+
+def _iter_pattern_strings(value) -> List[str]:
+    """Expands a string (possibly comma-separated) or list into path patterns."""
+    if not value:
+        return []
+    raw_items = [value] if isinstance(value, str) else list(value)
+    patterns: List[str] = []
+    for item in raw_items:
+        if not isinstance(item, str):
+            continue
+        for part in item.split(','):
+            part = part.strip()
+            if part:
+                patterns.append(part)
+    return patterns
+
+
+def _is_within_dir(root_dir: str, path: str) -> bool:
+    """Returns True if normalized path is inside root_dir."""
+    root_abs = os.path.abspath(root_dir)
+    path_abs = os.path.abspath(path)
+    try:
+        return os.path.commonpath([root_abs, path_abs]) == root_abs
+    except ValueError:
+        return False
+
+
+def _stage_goldens_pattern(pattern: str,
+                           config_dir: str,
+                           import_root: str,
+                           bucket_name: str,
+                           output_dir: str,
+                           version: str,
+                           relative_import_dir: str,
+                           allow_version_root_fallback: bool = False,
+                           allow_repo_fallback: bool = False) -> int:
+    """Stages local files matching a GOLDENS_CHECK relative path pattern."""
+    if not pattern or os.path.isabs(
+            pattern) or not file_util.file_is_local(pattern):
+        return 0
+
+    target_pattern = os.path.normpath(os.path.join(config_dir, pattern))
+    if not _is_within_dir(import_root, target_pattern):
+        logging.warning('Skipping GOLDENS_CHECK path outside staging root: %s',
+                        pattern)
+        return 0
+
+    if glob.glob(target_pattern, recursive=True):
+        return 0
+
+    rel_pattern = os.path.relpath(target_pattern,
+                                  import_root).replace(os.sep, '/')
+
+    # 1. Check GCS <version>/source_files/<rel_pattern> (preserves relative dirs).
+    source_prefix = f'gs://{bucket_name}/{output_dir}/{version}/source_files/'
+    gcs_source_pattern = f'{source_prefix}{rel_pattern}'
+    staged = 0
+    for uri in file_util.file_get_matching(gcs_source_pattern):
+        if not uri.startswith(source_prefix):
+            continue
+        rel_file = uri[len(source_prefix):]
+        if '**' not in rel_pattern and rel_file.count('/') != rel_pattern.count(
+                '/'):
+            continue
+        dest_path = os.path.normpath(os.path.join(import_root, rel_file))
+        if not _is_within_dir(import_root, dest_path):
+            continue
+        if not os.path.exists(dest_path):
+            file_util.file_copy(uri, dest_path)
+        staged += 1
+    if staged:
+        logging.info('Staged %d GOLDENS_CHECK file(s) from %s', staged,
+                     gcs_source_pattern)
+        return staged
+
+    # 2. For input_files, check GCS <version>/<basename> where import_executor
+    # uploads import_inputs (cleaned_csv, template_mcf, node_mcf) flat by basename.
+    target_dir = os.path.dirname(target_pattern)
+    if allow_version_root_fallback and not any(ch in target_dir
+                                               for ch in _WILDCARD_CHARS):
+        basename_pattern = os.path.basename(rel_pattern)
+        version_prefix = f'gs://{bucket_name}/{output_dir}/{version}/'
+        gcs_root_pattern = f'{version_prefix}{basename_pattern}'
+        for uri in file_util.file_get_matching(gcs_root_pattern):
+            if not uri.startswith(version_prefix):
+                continue
+            rel_name = uri[len(version_prefix):]
+            if not rel_name or '/' in rel_name:
+                continue
+            dest_path = os.path.normpath(os.path.join(target_dir, rel_name))
+            if not _is_within_dir(import_root, dest_path):
+                continue
+            if not os.path.exists(dest_path):
+                file_util.file_copy(uri, dest_path)
+            staged += 1
+        if staged:
+            logging.info('Staged %d GOLDENS_CHECK file(s) from %s into %s',
+                         staged, gcs_root_pattern, target_dir)
+            return staged
+
+    # 3. For golden_files, fall back to the local repo directory when running
+    # inside a full-repo container image if golden files were not uploaded under
+    # source_files/.
+    if allow_repo_fallback:
+        repo_import_root = os.path.abspath(
+            os.path.join(_ROOT_DIR, relative_import_dir))
+        repo_pattern = os.path.normpath(
+            os.path.join(repo_import_root, rel_pattern))
+        if _is_within_dir(repo_import_root, repo_pattern):
+            for src_path in sorted(glob.glob(repo_pattern, recursive=True)):
+                if not os.path.isfile(src_path):
+                    continue
+                rel_file = os.path.relpath(src_path, repo_import_root)
+                dest_path = os.path.normpath(os.path.join(
+                    import_root, rel_file))
+                if not _is_within_dir(import_root, dest_path):
+                    continue
+                if not os.path.exists(dest_path):
+                    file_util.file_copy(src_path, dest_path)
+                staged += 1
+            if staged:
+                logging.info(
+                    'Staged %d GOLDENS_CHECK file(s) from local repo fallback %s',
+                    staged, repo_pattern)
+                return staged
+
+    logging.warning(
+        'Could not stage GOLDENS_CHECK file(s) for pattern %s '
+        '(resolved to %s).', pattern, rel_pattern)
+    return 0
+
+
+def _stage_goldens_files(val_config_path: str, import_root: str,
+                         bucket_name: str, output_dir: str, version: str,
+                         relative_import_dir: str) -> None:
+    """Stages golden_files and input_files needed by enabled GOLDENS_CHECK rules."""
+    if not val_config_path or not os.path.exists(val_config_path):
+        return
+    try:
+        with open(val_config_path, encoding='utf-8') as f:
+            config = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        logging.warning('Failed to read validation config %s for staging: %s',
+                        val_config_path, exc)
+        return
+
+    config_dir = os.path.dirname(os.path.abspath(val_config_path))
+    for rule in config.get('rules', []):
+        if not rule.get('enabled', True):
+            continue
+        if rule.get('validator') != 'GOLDENS_CHECK':
+            continue
+        params = rule.get('params', {})
+        for pattern in _iter_pattern_strings(params.get('golden_files')):
+            _stage_goldens_pattern(
+                pattern=pattern,
+                config_dir=config_dir,
+                import_root=import_root,
+                bucket_name=bucket_name,
+                output_dir=output_dir,
+                version=version,
+                relative_import_dir=relative_import_dir,
+                allow_version_root_fallback=False,
+                allow_repo_fallback=True,
+            )
+        for pattern in _iter_pattern_strings(params.get('input_files')):
+            _stage_goldens_pattern(
+                pattern=pattern,
+                config_dir=config_dir,
+                import_root=import_root,
+                bucket_name=bucket_name,
+                output_dir=output_dir,
+                version=version,
+                relative_import_dir=relative_import_dir,
+                allow_version_root_fallback=True,
+                allow_repo_fallback=False,
+            )
+
+
+def _resolve_validation_config(client: storage.Client,
+                               bucket_name: str,
+                               output_dir: str,
+                               relative_import_dir: str,
+                               import_name: str,
+                               version: str,
+                               default_val_config: str,
+                               tmpdir: str,
+                               output_config_dir: str = '') -> str:
     """Resolves validation_config.json by merging GCS/local override with default config."""
+    save_dir = output_config_dir or tmpdir
     manifest_text = _read_gcs_text(client, bucket_name,
                                    f'{output_dir}/{version}/manifest.json')
     if not manifest_text:
@@ -138,13 +326,13 @@ def _resolve_validation_config(client: storage.Client, bucket_name: str,
             logging.info('Downloaded override validation config from GCS: %s',
                          gcs_override_cfg)
             return merge_and_save_config(default_val_config, local_override_cfg,
-                                         tmpdir)
+                                         save_dir)
 
         local_repo_cfg = os.path.join(_ROOT_DIR, relative_import_dir,
                                       custom_cfg_rel)
         if os.path.exists(local_repo_cfg):
             return merge_and_save_config(default_val_config, local_repo_cfg,
-                                         tmpdir)
+                                         save_dir)
         logging.warning(
             'Custom validation config %s not found in GCS or local repo; using default.',
             custom_cfg_rel)
@@ -244,11 +432,43 @@ def run_validation_job(absolute_import_name: str,
                                       'validation_config.json')
 
     with tempfile.TemporaryDirectory() as tmpdir:
+        # Mirror the import executor's local directory layout so relative paths
+        # in validation_config.json (e.g., ../../../../golden_data/...,
+        # ../../input<N>/genmcf/summary_report.csv) resolve identically:
+        #   <tmpdir>/                                   <- import directory root
+        #   <tmpdir>/<import_name>/<version>/<inputN>/genmcf/
+        #   <tmpdir>/<import_name>/<version>/<inputN>/validation/merged_validation_config.json
+        version_local_dir = os.path.join(tmpdir, import_name, version)
+
+        # Pre-download summary_report.csv and report.json for all input prefixes
+        # before running validations so cross-input GOLDENS_CHECK paths resolve.
         for input_prefix in input_prefixes:
-            genmcf_local_dir = os.path.join(tmpdir, input_prefix, 'genmcf')
-            val_local_dir = os.path.join(tmpdir, input_prefix, 'validation')
+            genmcf_local_dir = os.path.join(version_local_dir, input_prefix,
+                                            'genmcf')
+            val_local_dir = os.path.join(version_local_dir, input_prefix,
+                                         'validation')
             os.makedirs(genmcf_local_dir, exist_ok=True)
             os.makedirs(val_local_dir, exist_ok=True)
+
+            summary_stats_local = os.path.join(genmcf_local_dir,
+                                               'summary_report.csv')
+            report_json_local = os.path.join(genmcf_local_dir, 'report.json')
+            gcs_summary_stats = (
+                f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/summary_report.csv'
+            )
+            gcs_report_json = (
+                f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/report.json'
+            )
+            if file_util.file_get_matching(gcs_summary_stats):
+                file_util.file_copy(gcs_summary_stats, summary_stats_local)
+            if file_util.file_get_matching(gcs_report_json):
+                file_util.file_copy(gcs_report_json, report_json_local)
+
+        for input_prefix in input_prefixes:
+            genmcf_local_dir = os.path.join(version_local_dir, input_prefix,
+                                            'genmcf')
+            val_local_dir = os.path.join(version_local_dir, input_prefix,
+                                         'validation')
 
             current_mcf_pattern = (
                 f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/*.mcf'
@@ -304,24 +524,30 @@ def run_validation_job(absolute_import_name: str,
             if not differ_status:
                 differ_status = diff_found
 
-            # 2. Download summary_report.csv and report.json for ValidationRunner
+            # 2. Resolve validation config and stage any GOLDENS_CHECK files
             summary_stats_local = os.path.join(genmcf_local_dir,
                                                'summary_report.csv')
             report_json_local = os.path.join(genmcf_local_dir, 'report.json')
-            gcs_summary_stats = (
-                f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/summary_report.csv'
-            )
-            gcs_report_json = (
-                f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/report.json'
-            )
-            if file_util.file_get_matching(gcs_summary_stats):
-                file_util.file_copy(gcs_summary_stats, summary_stats_local)
-            if file_util.file_get_matching(gcs_report_json):
-                file_util.file_copy(gcs_report_json, report_json_local)
 
             val_config_path = _resolve_validation_config(
-                gcs_client, bucket_name, output_dir, relative_import_dir,
-                import_name, version, default_val_config, tmpdir)
+                gcs_client,
+                bucket_name,
+                output_dir,
+                relative_import_dir,
+                import_name,
+                version,
+                default_val_config,
+                tmpdir,
+                output_config_dir=val_local_dir,
+            )
+            _stage_goldens_files(
+                val_config_path=val_config_path,
+                import_root=tmpdir,
+                bucket_name=bucket_name,
+                output_dir=output_dir,
+                version=version,
+                relative_import_dir=relative_import_dir,
+            )
 
             val_output_file = os.path.join(val_local_dir,
                                            'validation_output.csv')
