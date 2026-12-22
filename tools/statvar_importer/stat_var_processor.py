@@ -3051,5 +3051,6 @@ def main(_):
 
 
 if __name__ == '__main__':
+    config_flags.define_config_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

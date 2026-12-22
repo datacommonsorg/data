@@ -96,13 +96,11 @@ EXCLUDED_DIRS = frozenset({
 # Don't add files to this list. Define the flags in a function instead (see
 # the module docstring).
 EXCLUDED_FILES = frozenset({
-    'tools/statvar_importer/config_flags.py',
     'tools/statvar_importer/mcf_diff.py',
     'tools/statvar_importer/mcf_file_util.py',
     'tools/statvar_importer/mcf_filter.py',
     'tools/statvar_importer/place/place_resolver.py',
     'tools/statvar_importer/place/wiki_place_resolver.py',
-    'tools/statvar_importer/process_spreadsheet.py',
     'tools/statvar_importer/schema/data_annotator.py',
     'tools/statvar_importer/schema/genai_helper.py',
     'tools/statvar_importer/schema/llm_pvmap_generator.py',
@@ -110,7 +108,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/schema_checker.py',
     'tools/statvar_importer/schema/schema_generator.py',
     'tools/statvar_importer/schema/schema_matcher.py',
-    'tools/statvar_importer/schema/schema_reconciler.py',
     'tools/statvar_importer/schema/schema_resolver.py',
     'tools/statvar_importer/schema/schema_spell_checker.py',
     'tools/statvar_importer/semantic_matcher.py',

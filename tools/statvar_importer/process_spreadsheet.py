@@ -31,10 +31,13 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 import gspread
 
-flags.DEFINE_string('input_sheet', '', 'URL of spreadsheet to process')
-flags.DEFINE_string('output_prefix', '',
-                    'Path prefix for output csv and mcf files.')
-flags.DEFINE_string('credentials', '', 'File with credentials.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_sheet', '', 'URL of spreadsheet to process')
+    flags.DEFINE_string('output_prefix', '',
+                        'Path prefix for output csv and mcf files.')
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -355,5 +358,7 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
+    config_flags.define_config_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

@@ -513,4 +513,7 @@ def main(_):
 
 if __name__ == '__main__':
     _load_processor_runtime()
+    import config_flags  # pylint:disable=import-outside-toplevel,import-error
+
+    config_flags.define_config_flags()
     app.run(main)

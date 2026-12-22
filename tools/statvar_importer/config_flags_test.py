@@ -20,7 +20,6 @@ import tempfile
 import unittest
 
 from absl import flags
-from absl.testing import flagsaver
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(os.path.dirname(_SCRIPT_DIR))
@@ -118,6 +117,17 @@ class InitConfigTest(unittest.TestCase):
         self.assertIs(config.get('use_place_names'), False)
         self.assertIs(config.get('output_nodes_with_additions'), True)
 
+    def test_csv_config_recon_property_list(self):
+        config_file = os.path.join(self._tmp_dir, 'config.csv')
+        with open(config_file, 'w') as f:
+            f.write('parameter,value\n'
+                    'recon_property,"variableMeasured,unit"\n'
+                    'recon_keep_legacy_svobs,False\n')
+        config = config_flags.init_config_from_flags(config_file)
+        self.assertEqual(config.get('recon_property'),
+                         ['variableMeasured', 'unit'])
+        self.assertIs(config.get('recon_keep_legacy_svobs'), False)
+
 
 class LookupFlagsTest(unittest.TestCase):
     """Tests for settings for lookups that are also command line flags."""
@@ -133,34 +143,42 @@ class LookupFlagsTest(unittest.TestCase):
 
     def setUp(self):
         self._tmp_dir = tempfile.mkdtemp()
-        self._saved_flags = flagsaver.save_flag_values()
         self.addCleanup(redaction.clear_registered_secrets)
 
     def tearDown(self):
-        flagsaver.restore_flag_values(self._saved_flags)
         shutil.rmtree(self._tmp_dir)
 
+    def _make_flags(self, argv=None) -> flags.FlagValues:
+        fv = flags.FlagValues()
+        config_flags.define_config_flags(fv)
+        fv(['test'] + (argv or []))
+        return fv
+
     def test_flag_defaults(self):
-        config = config_flags.init_config_from_flags({})
+        fv = self._make_flags()
+        config = config_flags.init_config_from_flags({}, flag_values=fv)
         for param, default in self._LOOKUP_FLAG_DEFAULTS.items():
             self.assertIs(config.get(param), default, param)
 
     def test_flags_set_config(self):
-        for param, default in self._LOOKUP_FLAG_DEFAULTS.items():
-            setattr(flags.FLAGS, param, not default)
-        config = config_flags.init_config_from_flags({})
+        argv = [
+            f'--{"no" if default else ""}{param}'
+            for param, default in self._LOOKUP_FLAG_DEFAULTS.items()
+        ]
+        fv = self._make_flags(argv)
+        config = config_flags.init_config_from_flags({}, flag_values=fv)
         for param, default in self._LOOKUP_FLAG_DEFAULTS.items():
             self.assertIs(config.get(param), not default, param)
 
     def test_config_file_overrides_flags(self):
-        flags.FLAGS.reconcile_nodes = False
-        flags.FLAGS.resolve_places = True
+        fv = self._make_flags(['--noreconcile_nodes', '--resolve_places'])
         config_file = os.path.join(self._tmp_dir, 'config.csv')
         with open(config_file, 'w') as f:
             f.write('parameter,value\n'
                     'reconcile_nodes,1\n'
                     'resolve_places,False\n')
-        config = config_flags.init_config_from_flags(config_file)
+        config = config_flags.init_config_from_flags(config_file,
+                                                     flag_values=fv)
         self.assertIs(config.get('reconcile_nodes'), True)
         self.assertIs(config.get('resolve_places'), False)
 
