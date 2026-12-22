@@ -13,10 +13,14 @@
 # limitations under the License.
 """Offline unit tests for CDC WONDER preprocessing (preprocess.py)."""
 
+import logging
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
+
+from absl import app
 
 from statvar_imports.us_cdc.cdc_mortality import preprocess
 
@@ -86,6 +90,41 @@ class PreprocessTest(unittest.TestCase):
             self.assertEqual(outputs, [str(expected_csv)])
             self.assertTrue(expected_csv.exists())
             self.assertFalse(stale_csv.exists())
+
+    def test_main_installs_redacting_filter_and_calls_preprocess(self):
+        root_logger = logging.getLogger()
+        original_filters = list(root_logger.filters)
+        root_logger.filters = [
+            f for f in original_filters if f.__class__.__name__ !=
+            preprocess.log_util.redaction.SecretRedactingFilter.__name__
+        ]
+        fake_flags = mock.Mock(raw_dir="/tmp/raw", output_dir="/tmp/out")
+        try:
+            with (
+                    mock.patch.object(preprocess, "FLAGS", fake_flags),
+                    mock.patch.object(
+                        preprocess.log_util,
+                        "install_redacting_filter",
+                        wraps=preprocess.log_util.install_redacting_filter,
+                    ) as mock_install,
+                    mock.patch.object(preprocess, "preprocess_raw_tsvs") as
+                    mock_preprocess,
+            ):
+                preprocess.main(["preprocess.py"])
+            mock_install.assert_called_once_with()
+            self.assertTrue(
+                any(
+                    isinstance(
+                        f, preprocess.log_util.redaction.SecretRedactingFilter)
+                    for f in root_logger.filters))
+            mock_preprocess.assert_called_once_with(
+                raw_dir="/tmp/raw",
+                output_dir="/tmp/out",
+            )
+            with self.assertRaises(app.UsageError):
+                preprocess.main(["preprocess.py", "unexpected_arg"])
+        finally:
+            root_logger.filters = original_filters
 
 
 if __name__ == "__main__":
