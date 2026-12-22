@@ -25,7 +25,7 @@
                 "artifacts/OECDRegionalDemography_Population/input_files/REGION_DEMOGR_population.csv",
                 "artifacts/OECDRegionalDemography_Population/counters/*.csv",
                 "oecd_population_pvmap.csv",
-                "oecd_places_pvmap.csv",
+                "../oecd_places_pvmap.csv",
                 "oecd_population_statvar_processor_config.csv"
             ],
             "validation_config_file": "validation_config.json",

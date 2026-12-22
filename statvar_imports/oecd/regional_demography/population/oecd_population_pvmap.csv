@@ -1,5 +1,5 @@
 #Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6
-STRUCTURE:DATAFLOW,#IgnoreRow,True
+REF_AREA,observationAbout,dcid:UNMAPPED
 TIME_PERIOD,observationDate,{Number}
 UNIT_MEASURE,UnitMeasure,{Data}
 UNIT_MEASURE:PT_POP,#IgnoreRow,True
@@ -36,4 +36,4 @@ SEX,SexMapped,No
 SEX:_T,SexMapped,Yes
 SEX:M,gender,Male,SexMapped,Yes
 SEX:F,gender,Female,SexMapped,Yes
-OBS_VALUE,value,{Number},populationType,Person,measuredProperty,count,measurementMethod,OECDRegionalStatistics,observationPeriod,P1Y,#Filter,"Allow=UnitMeasure == 'PS' and AgeMapped == 'Yes' and SexMapped == 'Yes'"
+OBS_VALUE,value,{Number},populationType,Person,measuredProperty,count,measurementMethod,OECDRegionalStatistics,observationPeriod,P1Y,#Filter,"Allow=observationAbout != 'dcid:UNMAPPED' and UnitMeasure == 'PS' and AgeMapped == 'Yes' and SexMapped == 'Yes'"

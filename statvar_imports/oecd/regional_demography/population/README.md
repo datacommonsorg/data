@@ -21,7 +21,7 @@ Data Commons using the StatVar Processor.
 - **Observation properties:** `measurementMethod: OECDRegionalStatistics`,
   `observationPeriod: P1Y`.
 - **Geographic coverage:** OECD countries (`CTRY`), large regions (`TL2`), and
-  small regions (`TL3`) mapped in `oecd_places_pvmap.csv` (`nuts/`,
+  small regions (`TL3`) mapped in `../oecd_places_pvmap.csv` (`nuts/`,
   `wikidataId/`, `country/`, `geoId/` DCIDs; 2,593 mapped codes, 2,497 active in
   current data).
 - **Temporal coverage:** Annual series starting in `1990` (`1990`–`2023` for
@@ -80,17 +80,20 @@ Runtime artifacts are written under
 All filtering and schema mapping is handled inside `stat_var_processor.py` (no
 custom pre-processing script):
 
-- `STRUCTURE:DATAFLOW,#IgnoreRow,True` in `oecd_population_pvmap.csv` paired
-  with `#IgnoreRow,False` on every mapped row in `oecd_places_pvmap.csv` skips
-  unmapped OECD `REF_AREA` rows cleanly without place-resolver API calls.
+- `REF_AREA,observationAbout,dcid:UNMAPPED` in `oecd_population_pvmap.csv`
+  provides a default sentinel for unmapped OECD `REF_AREA` rows (overridden by
+  the shared column-scoped `REF_AREA:../oecd_places_pvmap.csv` for mapped
+  places), so unmapped regions are dropped cleanly by `#Filter` without
+  place-resolver warnings or API calls.
 - Non-count `UNIT_MEASURE` rows (`PT_POP`, `PT_POP_Y20T64`, `PT_POP_Y15T64`,
   `PS_KM2`) and unmapped `AGE=Y15T24` rows are skipped via `#IgnoreRow,True`.
-- `#Filter` on `OBS_VALUE` allows only rows with `UnitMeasure == 'PS'`,
-  `AgeMapped == 'Yes'`, and `SexMapped == 'Yes'`, preventing future unknown OECD
-  `AGE`/`SEX` codes from colliding with `Count_Person`.
+- `#Filter` on `OBS_VALUE` allows only rows with `observationAbout != 'dcid:UNMAPPED'`,
+  `UnitMeasure == 'PS'`, `AgeMapped == 'Yes'`, and `SexMapped == 'Yes'`,
+  preventing unmapped regions or future unknown OECD `AGE`/`SEX` codes from
+  emitting invalid observations or colliding with `Count_Person`.
 - `oecd_population_statvar_processor_config.csv` sets `header_rows,1`,
   `input_columns,23` (ignores trailing unused columns 24–32),
-  `mapped_columns,"1,9,15,17,19"`, deterministic `output_columns`,
+  `mapped_columns,"9,15,17,19"`, deterministic `output_columns`,
   `output_precision_digits,15` (preserves up to 12-decimal population
   estimates), and `recon_property` restricted to DCID-valued properties so
   numeric observation values are not queried against the Data Commons API.
@@ -112,8 +115,8 @@ custom pre-processing script):
   merged CSV/TMCF/MCF outputs atomically before publishing).
 - `oecd_population_pvmap.csv`: Main PV map (StatVar properties, `#IgnoreRow`,
   `#Filter`, and observation properties).
-- `oecd_places_pvmap.csv`: Column-scoped `REF_AREA` code-to-DCID map (2,593
-  places).
+- `../oecd_places_pvmap.csv`: Shared column-scoped `REF_AREA` code-to-DCID map
+  (2,593 places, shared across `oecd/regional_demography/` imports).
 - `oecd_population_statvar_processor_config.csv`: StatVar Processor config.
 - `validation_config.json`: Import-specific validation rules merged with
   `tools/import_validation/validation_config.json`.
@@ -121,8 +124,9 @@ custom pre-processing script):
   (run by `statvar_imports/statvar_imports_test.py`).
 - `test_data/`: 75-row sample input (`OECD_population_cleaned_input.csv`,
   covering all 66 active StatVars, all 4 place namespaces, all 3 territorial
-  levels, high-precision decimals, 6 `#IgnoreRow` negative cases, and 3 unknown
-  `UNIT_MEASURE`/`AGE`/`SEX` rows exercising `#Filter`), local existing StatVar
+  levels, high-precision decimals, 5 `#IgnoreRow` negative cases, and 4
+  unmapped `REF_AREA` / unknown `UNIT_MEASURE`/`AGE`/`SEX` rows exercising
+  `#Filter`), local existing StatVar
   definitions (`existing_stat_vars.mcf`), and expected outputs
   (`OECD_population_cleaned_output.csv`, `OECD_population_cleaned_output.tmcf`).
 

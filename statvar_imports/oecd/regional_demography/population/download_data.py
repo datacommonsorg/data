@@ -45,7 +45,7 @@ _DOWNLOAD_RETRIES = 5
 _DOWNLOAD_RETRY_SECS = 10
 
 # Expected 1-based column indices matching oecd_population_statvar_processor_config.csv
-# (`input_columns,23` and `mapped_columns,"1,9,15,17,19"`).
+# (`input_columns,23` and `mapped_columns,"9,15,17,19"`).
 _EXPECTED_HEADER_COLUMNS = {
     1: 'STRUCTURE',
     9: 'REF_AREA',

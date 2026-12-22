@@ -49,7 +49,7 @@ if [[ ! -s "${INPUT_CSV}" ]]; then
 fi
 
 # 0. Verify input CSV header positions match oecd_population_statvar_processor_config.csv
-# (`input_columns,23` and `mapped_columns,"1,9,15,17,19"`).
+# (`input_columns,23` and `mapped_columns,"9,15,17,19"`).
 python3 - "${INPUT_CSV}" <<'PY'
 import csv
 import sys
@@ -126,7 +126,7 @@ printf '%s\0' "${shard_inputs[@]}" | xargs -0 -P "${WORKERS}" -I{} bash -ec '
   name="$(basename "${shard_path}" .csv)"
   if ! python3 "${repo_root}/tools/statvar_importer/stat_var_processor.py" \
     --input_data="${shard_path}" \
-    --pv_map=oecd_population_pvmap.csv,REF_AREA:oecd_places_pvmap.csv \
+    --pv_map=oecd_population_pvmap.csv,REF_AREA:../oecd_places_pvmap.csv \
     --config_file=oecd_population_statvar_processor_config.csv \
     --existing_statvar_mcf="${existing_mcf}" \
     --output_path="${shard_out_dir}/${name}" \
