@@ -1,0 +1,10 @@
+Node: E:akruxeb_output->E0
+observationAbout: C:akruxeb_output->observationAbout
+observationDate: C:akruxeb_output->observationDate
+variableMeasured: C:akruxeb_output->variableMeasured
+value: C:akruxeb_output->value
+unit: C:akruxeb_output->unit
+scalingFactor: C:akruxeb_output->scalingFactor
+observationPeriod: C:akruxeb_output->observationPeriod
+measurementMethod: C:akruxeb_output->measurementMethod
+typeOf: dcs:StatVarObservation

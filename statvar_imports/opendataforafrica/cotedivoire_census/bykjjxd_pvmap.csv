@@ -1,0 +1,15 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7
+ID_INDICATOR,IndicatorCode,{Data},#Filter1,"AllowInd=IndicatorCode in ('I2','I3','I5','I6','I21','I22','I23','I42','I43','I68')",,
+ID_INDICATOR:I2,measuredProperty,count,populationType,Person,#Filter2,"AllowYear=int(observationDate[:4]) > 2023",,,,,,,,
+ID_INDICATOR:I5,measuredProperty,count,populationType,Person,gender,Male,#Filter2,"AllowYear=int(observationDate[:4]) > 2023",,,,,,
+ID_INDICATOR:I6,measuredProperty,count,populationType,Person,gender,Female,#Filter2,"AllowYear=int(observationDate[:4]) > 2023",,,,,,
+ID_INDICATOR:I3,measuredProperty,count,populationType,Person,statType,growthRate,unit,Percent,#Filter2,"AllowYear=int(observationDate[:4]) > 2020",,,,
+ID_INDICATOR:I21,measuredProperty,lifeExpectancy,populationType,Person,unit,Years,#Filter2,"AllowYear=int(observationDate[:4]) > 2020",,,,,,
+ID_INDICATOR:I22,measuredProperty,lifeExpectancy,populationType,Person,gender,Male,unit,Years,#Filter2,"AllowYear=int(observationDate[:4]) > 2020",,,,
+ID_INDICATOR:I23,measuredProperty,lifeExpectancy,populationType,Person,gender,Female,unit,Years,#Filter2,"AllowYear=int(observationDate[:4]) > 2020",,,,
+ID_INDICATOR:I42,measuredProperty,count,populationType,MortalityEvent,ageGroupClassification,Infant,measurementDenominator,Count_BirthEvent_LiveBirth,unit,Per1000LiveBirths,#Filter2,"AllowYear=int(observationDate[:4]) > 2020",,
+ID_INDICATOR:I43,measuredProperty,count,populationType,MortalityEvent,age,YearsUpto5,measurementDenominator,Count_BirthEvent_LiveBirth,unit,Per1000LiveBirths,,,,
+ID_INDICATOR:I68,measuredProperty,amount,populationType,EconomicActivity,activitySource,GrossDomesticProduction,measurementQualifier,Nominal,measurementDenominator,PerCapita,unit,XOF,#Multiply,1000
+FREQ:A,observationPeriod,P1Y,,,,,,,,,,,,
+TIME_PERIOD,observationDate,{Number},,,,,,,,,,,,
+OBS_VALUE,value,{Number},observationAbout,country/CIV,,,,,,,,,,

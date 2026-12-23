@@ -1,0 +1,8 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2024,dcid:Count_Person_0To4Years,4434355,,,P1Y,
+country/CIV,2021,dcid:Count_Death_AsAFractionOfCount_Person,9.4,Per1000Persons,,P1Y,
+country/CIV,2023,dcid:Count_Death_AsAFractionOfCount_Person,8,Per1000Persons,,P1Y,
+country/CIV,2024,dcid:Count_Death_AsAFractionOfCount_Person,7.9,Per1000Persons,,P1Y,
+country/CIV,2021,dcid:MeanMothersAge_BirthEvent,29,,,P1Y,
+country/CIV,2023,dcid:MeanMothersAge_BirthEvent,29.1,,,P1Y,
+country/CIV,2024,dcid:MeanMothersAge_BirthEvent,29.1,,,P1Y,

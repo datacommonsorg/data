@@ -1,0 +1,784 @@
+[
+  {
+    "test_name": "Test_Cotedivoire_Census_CIEI2010R",
+    "statvar_processor_args": {
+      "pv_map": "CIEI2010R_pvmap.csv",
+      "config_file": "CIEI2010R_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/CIEI2010R_input.csv",
+      "output_path": "output/CIEI2010R_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CIEI2010R_output_csv",
+        "output_file": "output/CIEI2010R_output.csv",
+        "expected_output_file": "test_data/CIEI2010R_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CIEI2010R_output_tmcf",
+        "output_file": "output/CIEI2010R_output.tmcf",
+        "expected_output_file": "test_data/CIEI2010R_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_akfhutb",
+    "statvar_processor_args": {
+      "pv_map": "akfhutb_pvmap.csv",
+      "config_file": "akfhutb_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/akfhutb_input.csv",
+      "output_path": "output/akfhutb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "akfhutb_output_csv",
+        "output_file": "output/akfhutb_output.csv",
+        "expected_output_file": "test_data/akfhutb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "akfhutb_output_tmcf",
+        "output_file": "output/akfhutb_output.tmcf",
+        "expected_output_file": "test_data/akfhutb_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_akruxeb",
+    "statvar_processor_args": {
+      "pv_map": "akruxeb_pvmap.csv",
+      "config_file": "akruxeb_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/akruxeb_input.csv",
+      "output_path": "output/akruxeb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "akruxeb_output_csv",
+        "output_file": "output/akruxeb_output.csv",
+        "expected_output_file": "test_data/akruxeb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "akruxeb_output_tmcf",
+        "output_file": "output/akruxeb_output.tmcf",
+        "expected_output_file": "test_data/akruxeb_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_bdwcmfd",
+    "statvar_processor_args": {
+      "pv_map": "bdwcmfd_pvmap.csv",
+      "config_file": "bdwcmfd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/bdwcmfd_input.csv",
+      "output_path": "output/bdwcmfd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bdwcmfd_output_csv",
+        "output_file": "output/bdwcmfd_output.csv",
+        "expected_output_file": "test_data/bdwcmfd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bdwcmfd_output_tmcf",
+        "output_file": "output/bdwcmfd_output.tmcf",
+        "expected_output_file": "test_data/bdwcmfd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_bykjjxd",
+    "statvar_processor_args": {
+      "pv_map": "bykjjxd_pvmap.csv",
+      "config_file": "bykjjxd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/bykjjxd_input.csv",
+      "output_path": "output/bykjjxd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bykjjxd_output_csv",
+        "output_file": "output/bykjjxd_output.csv",
+        "expected_output_file": "test_data/bykjjxd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bykjjxd_output_tmcf",
+        "output_file": "output/bykjjxd_output.tmcf",
+        "expected_output_file": "test_data/bykjjxd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_esjzblg",
+    "statvar_processor_args": {
+      "pv_map": "esjzblg_pvmap.csv",
+      "config_file": "esjzblg_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/esjzblg_input.csv",
+      "output_path": "output/esjzblg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "esjzblg_output_csv",
+        "output_file": "output/esjzblg_output.csv",
+        "expected_output_file": "test_data/esjzblg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "esjzblg_output_tmcf",
+        "output_file": "output/esjzblg_output.tmcf",
+        "expected_output_file": "test_data/esjzblg_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_fmxufuc",
+    "statvar_processor_args": {
+      "pv_map": "fmxufuc_pvmap.csv",
+      "config_file": "fmxufuc_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/fmxufuc_input.csv",
+      "output_path": "output/fmxufuc_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "fmxufuc_output_csv",
+        "output_file": "output/fmxufuc_output.csv",
+        "expected_output_file": "test_data/fmxufuc_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "fmxufuc_output_tmcf",
+        "output_file": "output/fmxufuc_output.tmcf",
+        "expected_output_file": "test_data/fmxufuc_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_gndwthf",
+    "statvar_processor_args": {
+      "pv_map": "gndwthf_pvmap.csv",
+      "config_file": "gndwthf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/gndwthf_input.csv",
+      "output_path": "output/gndwthf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "gndwthf_output_csv",
+        "output_file": "output/gndwthf_output.csv",
+        "expected_output_file": "test_data/gndwthf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "gndwthf_output_tmcf",
+        "output_file": "output/gndwthf_output.tmcf",
+        "expected_output_file": "test_data/gndwthf_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_hxghsjf",
+    "statvar_processor_args": {
+      "pv_map": "hxghsjf_pvmap.csv,rgph_ignored_places_pvmap.csv",
+      "config_file": "hxghsjf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/hxghsjf_input.csv",
+      "output_path": "output/hxghsjf_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "hxghsjf_output_csv",
+        "output_file": "output/hxghsjf_output.csv",
+        "expected_output_file": "test_data/hxghsjf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "hxghsjf_output_tmcf",
+        "output_file": "output/hxghsjf_output.tmcf",
+        "expected_output_file": "test_data/hxghsjf_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_hznvdtd",
+    "statvar_processor_args": {
+      "pv_map": "hznvdtd_pvmap.csv,rgph_ignored_places_pvmap.csv",
+      "config_file": "hznvdtd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/hznvdtd_input.csv",
+      "output_path": "output/hznvdtd_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "hznvdtd_output_csv",
+        "output_file": "output/hznvdtd_output.csv",
+        "expected_output_file": "test_data/hznvdtd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "hznvdtd_output_tmcf",
+        "output_file": "output/hznvdtd_output.tmcf",
+        "expected_output_file": "test_data/hznvdtd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_iktftmg",
+    "statvar_processor_args": {
+      "pv_map": "iktftmg_pvmap.csv",
+      "config_file": "iktftmg_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/iktftmg_input.csv",
+      "output_path": "output/iktftmg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "iktftmg_output_csv",
+        "output_file": "output/iktftmg_output.csv",
+        "expected_output_file": "test_data/iktftmg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "iktftmg_output_tmcf",
+        "output_file": "output/iktftmg_output.tmcf",
+        "expected_output_file": "test_data/iktftmg_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_jgwlmgg",
+    "statvar_processor_args": {
+      "pv_map": "jgwlmgg_pvmap.csv",
+      "config_file": "jgwlmgg_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/jgwlmgg_input.csv",
+      "output_path": "output/jgwlmgg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "jgwlmgg_output_csv",
+        "output_file": "output/jgwlmgg_output.csv",
+        "expected_output_file": "test_data/jgwlmgg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "jgwlmgg_output_tmcf",
+        "output_file": "output/jgwlmgg_output.tmcf",
+        "expected_output_file": "test_data/jgwlmgg_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_jnisizd",
+    "statvar_processor_args": {
+      "pv_map": "jnisizd_pvmap.csv",
+      "config_file": "jnisizd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/jnisizd_input.csv",
+      "output_path": "output/jnisizd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "jnisizd_output_csv",
+        "output_file": "output/jnisizd_output.csv",
+        "expected_output_file": "test_data/jnisizd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "jnisizd_output_tmcf",
+        "output_file": "output/jnisizd_output.tmcf",
+        "expected_output_file": "test_data/jnisizd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_jynwpug",
+    "statvar_processor_args": {
+      "pv_map": "jynwpug_pvmap.csv",
+      "config_file": "jynwpug_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/jynwpug_input.csv",
+      "output_path": "output/jynwpug_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "jynwpug_output_csv",
+        "output_file": "output/jynwpug_output.csv",
+        "expected_output_file": "test_data/jynwpug_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "jynwpug_output_tmcf",
+        "output_file": "output/jynwpug_output.tmcf",
+        "expected_output_file": "test_data/jynwpug_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_kcnetge",
+    "statvar_processor_args": {
+      "pv_map": "kcnetge_pvmap.csv",
+      "config_file": "kcnetge_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/kcnetge_input.csv",
+      "output_path": "output/kcnetge_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kcnetge_output_csv",
+        "output_file": "output/kcnetge_output.csv",
+        "expected_output_file": "test_data/kcnetge_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kcnetge_output_tmcf",
+        "output_file": "output/kcnetge_output.tmcf",
+        "expected_output_file": "test_data/kcnetge_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_kltuzfe",
+    "statvar_processor_args": {
+      "pv_map": "kltuzfe_pvmap.csv",
+      "config_file": "kltuzfe_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/kltuzfe_input.csv",
+      "output_path": "output/kltuzfe_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kltuzfe_output_csv",
+        "output_file": "output/kltuzfe_output.csv",
+        "expected_output_file": "test_data/kltuzfe_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kltuzfe_output_tmcf",
+        "output_file": "output/kltuzfe_output.tmcf",
+        "expected_output_file": "test_data/kltuzfe_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_maanzcd",
+    "statvar_processor_args": {
+      "pv_map": "maanzcd_pvmap.csv",
+      "config_file": "maanzcd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/maanzcd_input.csv",
+      "output_path": "output/maanzcd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "maanzcd_output_csv",
+        "output_file": "output/maanzcd_output.csv",
+        "expected_output_file": "test_data/maanzcd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "maanzcd_output_tmcf",
+        "output_file": "output/maanzcd_output.tmcf",
+        "expected_output_file": "test_data/maanzcd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_meyojzc",
+    "statvar_processor_args": {
+      "pv_map": "meyojzc_pvmap.csv",
+      "config_file": "meyojzc_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/meyojzc_input.csv",
+      "output_path": "output/meyojzc_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "meyojzc_output_csv",
+        "output_file": "output/meyojzc_output.csv",
+        "expected_output_file": "test_data/meyojzc_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "meyojzc_output_tmcf",
+        "output_file": "output/meyojzc_output.tmcf",
+        "expected_output_file": "test_data/meyojzc_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_nixyxhe",
+    "statvar_processor_args": {
+      "pv_map": "nixyxhe_pvmap.csv",
+      "config_file": "nixyxhe_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/nixyxhe_input.csv",
+      "output_path": "output/nixyxhe_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "nixyxhe_output_csv",
+        "output_file": "output/nixyxhe_output.csv",
+        "expected_output_file": "test_data/nixyxhe_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "nixyxhe_output_tmcf",
+        "output_file": "output/nixyxhe_output.tmcf",
+        "expected_output_file": "test_data/nixyxhe_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_ojtbus",
+    "statvar_processor_args": {
+      "pv_map": "ojtbus_pvmap.csv",
+      "config_file": "ojtbus_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/ojtbus_input.csv",
+      "output_path": "output/ojtbus_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ojtbus_output_csv",
+        "output_file": "output/ojtbus_output.csv",
+        "expected_output_file": "test_data/ojtbus_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ojtbus_output_tmcf",
+        "output_file": "output/ojtbus_output.tmcf",
+        "expected_output_file": "test_data/ojtbus_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_peadbvc",
+    "statvar_processor_args": {
+      "pv_map": "peadbvc_pvmap.csv",
+      "config_file": "peadbvc_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/peadbvc_input.csv",
+      "output_path": "output/peadbvc_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "peadbvc_output_csv",
+        "output_file": "output/peadbvc_output.csv",
+        "expected_output_file": "test_data/peadbvc_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "peadbvc_output_tmcf",
+        "output_file": "output/peadbvc_output.tmcf",
+        "expected_output_file": "test_data/peadbvc_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_pqrbsrb",
+    "statvar_processor_args": {
+      "pv_map": "pqrbsrb_pvmap.csv",
+      "config_file": "pqrbsrb_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/pqrbsrb_input.csv",
+      "output_path": "output/pqrbsrb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "pqrbsrb_output_csv",
+        "output_file": "output/pqrbsrb_output.csv",
+        "expected_output_file": "test_data/pqrbsrb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "pqrbsrb_output_tmcf",
+        "output_file": "output/pqrbsrb_output.tmcf",
+        "expected_output_file": "test_data/pqrbsrb_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_qdanpdb",
+    "statvar_processor_args": {
+      "pv_map": "qdanpdb_pvmap.csv",
+      "config_file": "qdanpdb_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/qdanpdb_input.csv",
+      "output_path": "output/qdanpdb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "qdanpdb_output_csv",
+        "output_file": "output/qdanpdb_output.csv",
+        "expected_output_file": "test_data/qdanpdb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "qdanpdb_output_tmcf",
+        "output_file": "output/qdanpdb_output.tmcf",
+        "expected_output_file": "test_data/qdanpdb_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_rimffwf",
+    "statvar_processor_args": {
+      "pv_map": "rimffwf_pvmap.csv",
+      "config_file": "rimffwf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/rimffwf_input.csv",
+      "output_path": "output/rimffwf_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "rimffwf_output_csv",
+        "output_file": "output/rimffwf_output.csv",
+        "expected_output_file": "test_data/rimffwf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "rimffwf_output_tmcf",
+        "output_file": "output/rimffwf_output.tmcf",
+        "expected_output_file": "test_data/rimffwf_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_ryfzzgf",
+    "statvar_processor_args": {
+      "pv_map": "ryfzzgf_pvmap.csv",
+      "config_file": "ryfzzgf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/ryfzzgf_input.csv",
+      "output_path": "output/ryfzzgf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ryfzzgf_output_csv",
+        "output_file": "output/ryfzzgf_output.csv",
+        "expected_output_file": "test_data/ryfzzgf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ryfzzgf_output_tmcf",
+        "output_file": "output/ryfzzgf_output.tmcf",
+        "expected_output_file": "test_data/ryfzzgf_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_saxmnv",
+    "statvar_processor_args": {
+      "pv_map": "saxmnv_pvmap.csv",
+      "config_file": "saxmnv_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/saxmnv_input.csv",
+      "output_path": "output/saxmnv_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "saxmnv_output_csv",
+        "output_file": "output/saxmnv_output.csv",
+        "expected_output_file": "test_data/saxmnv_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "saxmnv_output_tmcf",
+        "output_file": "output/saxmnv_output.tmcf",
+        "expected_output_file": "test_data/saxmnv_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_wayfqyd",
+    "statvar_processor_args": {
+      "pv_map": "wayfqyd_pvmap.csv",
+      "config_file": "wayfqyd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/wayfqyd_input.csv",
+      "output_path": "output/wayfqyd_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wayfqyd_output_csv",
+        "output_file": "output/wayfqyd_output.csv",
+        "expected_output_file": "test_data/wayfqyd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wayfqyd_output_tmcf",
+        "output_file": "output/wayfqyd_output.tmcf",
+        "expected_output_file": "test_data/wayfqyd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_wwamxhe",
+    "statvar_processor_args": {
+      "pv_map": "wwamxhe_pvmap.csv",
+      "config_file": "wwamxhe_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/wwamxhe_input.csv",
+      "output_path": "output/wwamxhe_output",
+      "places_resolved_csv": "places_resolved.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wwamxhe_output_csv",
+        "output_file": "output/wwamxhe_output.csv",
+        "expected_output_file": "test_data/wwamxhe_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wwamxhe_output_tmcf",
+        "output_file": "output/wwamxhe_output.tmcf",
+        "expected_output_file": "test_data/wwamxhe_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_xuykfrc",
+    "statvar_processor_args": {
+      "pv_map": "xuykfrc_pvmap.csv",
+      "config_file": "xuykfrc_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/xuykfrc_input.csv",
+      "output_path": "output/xuykfrc_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "xuykfrc_output_csv",
+        "output_file": "output/xuykfrc_output.csv",
+        "expected_output_file": "test_data/xuykfrc_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "xuykfrc_output_tmcf",
+        "output_file": "output/xuykfrc_output.tmcf",
+        "expected_output_file": "test_data/xuykfrc_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_yukugyf",
+    "statvar_processor_args": {
+      "pv_map": "yukugyf_pvmap.csv",
+      "config_file": "yukugyf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/yukugyf_input.csv",
+      "output_path": "output/yukugyf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "yukugyf_output_csv",
+        "output_file": "output/yukugyf_output.csv",
+        "expected_output_file": "test_data/yukugyf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "yukugyf_output_tmcf",
+        "output_file": "output/yukugyf_output.tmcf",
+        "expected_output_file": "test_data/yukugyf_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Cotedivoire_Census_yxrzxug",
+    "statvar_processor_args": {
+      "pv_map": "yxrzxug_pvmap.csv",
+      "config_file": "yxrzxug_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/yxrzxug_input.csv",
+      "output_path": "output/yxrzxug_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "yxrzxug_output_csv",
+        "output_file": "output/yxrzxug_output.csv",
+        "expected_output_file": "test_data/yxrzxug_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "yxrzxug_output_tmcf",
+        "output_file": "output/yxrzxug_output.tmcf",
+        "expected_output_file": "test_data/yxrzxug_output.tmcf"
+      }
+    ]
+  }
+]

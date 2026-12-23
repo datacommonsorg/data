@@ -1,0 +1,8 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7
+ID_REGION_S,RegionCode,{Data},#Filter1,"AllowRegion=RegionCode == 'R34'",,,,,,,,,,
+ID_REGION_S:R34,observationAbout,country/CIV,,,,,,,,,,,,
+ID_VACCINS,VaccinCode,{Data},#Filter2,"AllowVac=VaccinCode == 'E1'",,,,,,,,,,
+ID_VACCINS:E1,measuredProperty,count,populationType,Person,vaccineStatus,VaccineAdministered,vaccineType,BCG,measurementDenominator,Count_Person,unit,Percent,scalingFactor,100
+FREQ:A,observationPeriod,P1Y,,,,,,,,,,,,
+TIME_PERIOD,observationDate,{Number},#Filter3,"AllowYear=int(observationDate[:4]) > 2021",,,,,,,,,,
+OBS_VALUE,value,{Number},,,,,,,,,,,,

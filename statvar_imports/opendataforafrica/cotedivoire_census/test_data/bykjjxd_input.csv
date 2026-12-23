@@ -1,0 +1,30 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,FREQ,TIME_PERIOD,OBS_VALUE
+I2,I2,Population de la Côte d'Ivoire,A,2023,31046969
+I2,I2,Population de la Côte d'Ivoire,A,2024,31897435
+I2,I2,Population de la Côte d'Ivoire,A,2025,32757857
+I3,I3,Taux de croissance démographique,A,2020,2.91521739130435
+I3,I3,Taux de croissance démographique,A,2021,2.9
+I3,I3,Taux de croissance démographique,A,2025,2.73
+I5,I5,Population homme,A,2023,16210594
+I5,I5,Population homme,A,2024,16654642
+I5,I5,Population homme,A,2025,17103895
+I6,I6,Population femme,A,2023,14836375
+I6,I6,Population femme,A,2024,15242793
+I6,I6,Population femme,A,2025,15653962
+I10,I10,Population de  0-14 ans,A,2025,12548912
+I21,I21,Espérance de vie à la naissance (Total),A,2020,61.0121212121212
+I21,I21,Espérance de vie à la naissance (Total),A,2021,61.2
+I21,I21,Espérance de vie à la naissance (Total),A,2025,62.6
+I22,I22,Espérance de vie à la naissance (hommes),A,2020,59.0003030303031
+I22,I22,Espérance de vie à la naissance (hommes),A,2021,59.1700000000001
+I22,I22,Espérance de vie à la naissance (hommes),A,2025,60.4
+I23,I23,Espérance de vie à la naissance (femmes),A,2020,63.6819696969697
+I23,I23,Espérance de vie à la naissance (femmes),A,2021,63.885
+I23,I23,Espérance de vie à la naissance (femmes),A,2025,65.1
+I42,I42,Taux de mortalité infantile,A,2020,62.8098571428573
+I42,I42,Taux de mortalité infantile,A,2021,58.4670000000002
+I42,I42,Taux de mortalité infantile,A,2025,57.9070000000002
+I43,I43,Taux de mortalité infanto-juvénile,A,2015,135.390142857143
+I43,I43,Taux de mortalité infanto-juvénile,A,2025,77.2130000000001
+I68,I68,PIB/habitants,A,2015,1063
+I68,I68,PIB/habitants,A,2023,1556

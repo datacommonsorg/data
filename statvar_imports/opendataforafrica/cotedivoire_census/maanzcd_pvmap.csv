@@ -1,0 +1,10 @@
+#Key,Property1,Value1,Property2,Value2
+ID_SEXE:S1,#IgnoreRow,True,,
+ID_SEXE:S2,#IgnoreRow,True,,
+ID_SEXE:S3,populationType,Person,measuredProperty,count
+ID_AGE:A137,#IgnoreRow,True,,
+NOM_AGE,#Eval,"age='[80 - Years]' if int(Data) >= 80 else f'[{(int(Data)//5)*5} {(int(Data)//5)*5 + 4} Years]'",,
+ID_REGION:CI,observationAbout,country/CIV,,
+FREQ:A,observationPeriod,P1Y,,
+TIME_PERIOD,observationDate,{Number},#Filter,"AllowYear=int(observationDate[:4]) > 2021"
+OBS_VALUE,value,{Number},#Aggregate,sum

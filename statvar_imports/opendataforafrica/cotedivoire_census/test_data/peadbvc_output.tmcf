@@ -1,0 +1,10 @@
+Node: E:peadbvc_output->E0
+observationAbout: C:peadbvc_output->observationAbout
+observationDate: C:peadbvc_output->observationDate
+variableMeasured: C:peadbvc_output->variableMeasured
+value: C:peadbvc_output->value
+unit: C:peadbvc_output->unit
+scalingFactor: C:peadbvc_output->scalingFactor
+observationPeriod: C:peadbvc_output->observationPeriod
+measurementMethod: C:peadbvc_output->measurementMethod
+typeOf: dcs:StatVarObservation
