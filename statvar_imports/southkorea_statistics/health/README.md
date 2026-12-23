@@ -28,9 +28,11 @@ The workflow for this data import involves two main steps: Manually downloading 
 - **Description:** The website provides a wide range of statistical data about South Korea, including population, economy, and social indicators. It serves as a comprehensive resource for information about the country's health statistics.
 
 To get the necessary data files, you'll need to manually download source files related to health from the KOSA website.
-**disease report**: <https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DF_24%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_117N_A00406%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D177%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26>
+**disease report (2010–2019 archive, KDCA `DT_117N_A00406`)**: <https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DF_24%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_117N_A00406%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D177%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26>
 
-**Health report**: <https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DA2_6%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1B8000K%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26>
+**disease report (2020–present successor, KDCA `DT_117052_A003`, Korean portal)**: <https://kosis.kr/statHtml/statHtml.do?orgId=177&tblId=DT_117052_A003&vw_cd=MT_ZTITLE&list_id=F_24&conn_path=MT_ZTITLE>
+
+**Health report (Vital Statistics, `DT_1B8000K`)**: <https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DA2_6%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1B8000K%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26>
 
 All downloaded files will be located into the gcs path `unresolved_mcf/country/southkorea/health/source_files` and can be directly read from it while processing.
 
@@ -39,20 +41,15 @@ All downloaded files will be located into the gcs path `unresolved_mcf/country/s
 This import will be refreshed in a semi-automated manner.
 
 -----
-### Step 1: Download the files
-
-```bash
-../run.sh gs://unresolved_mcf/country/southkorea/health/source_files/
-```
-
 #### Step 2: Process the Files
 
-After downloading the files, you can process them to generate the final output.
+To copy the files from GCS:
 
-To download:
 ```bash
 ../run.sh gs://unresolved_mcf/country/southkorea/health/source_files/
 ```
+
+After copying the files, process them to generate the final output.
 
 **Manually Execute the Processing Script**
 
