@@ -15,6 +15,7 @@
 
 import datetime
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -22,6 +23,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from absl import app
 from google.api_core import exceptions as google_exceptions
 import pandas as pd
 import requests
@@ -1231,7 +1233,15 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
                          "validation_config.json")
         self.assertNotIn("disable_import_workflow",
                          spec.get("config_override", {}))
-        self.assertEqual(spec["import_inputs"][0]["node_mcf"], "output/*.mcf")
+        self.assertEqual(spec["import_inputs"][0]["node_mcf"],
+                         ["provenance.mcf", "output/*.mcf"])
+        provenance_path = _SCRIPT_DIR / "provenance.mcf"
+        self.assertTrue(provenance_path.is_file())
+        provenance_text = provenance_path.read_text(encoding="utf-8")
+        self.assertIn("Node: dcid:dc/base/CDCMortality", provenance_text)
+        self.assertIn("typeOf: dcid:Provenance", provenance_text)
+        self.assertNotIn("lastDataRefreshDate:", provenance_text)
+        self.assertNotIn("latestObservationDate:", provenance_text)
         self.assertEqual(spec["scripts"][0], "download.py")
         self.assertEqual(spec["scripts"][1], "preprocess.py")
         self.assertIn("input_files/*.tsv", spec["source_files"])
@@ -1371,6 +1381,52 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
             validator.validate_sql(low_places, empty_differ, rule3).status,
             ValidationStatus.FAILED,
         )
+
+
+class MainEntrypointTest(unittest.TestCase):
+
+    def test_main_installs_redacting_filter_and_dispatches_gcs_sync(self):
+        root_logger = logging.getLogger()
+        original_filters = list(root_logger.filters)
+        root_logger.filters = [
+            f for f in original_filters if f.__class__.__name__ !=
+            download.log_util.redaction.SecretRedactingFilter.__name__
+        ]
+        fake_flags = mock.Mock(
+            refresh_live=False,
+            output_dir="/tmp/raw_dir",
+            gcs_bucket="unresolved_mcf",
+            gcs_prefix="cdc/wonder/cdc_mortality/input_files",
+            timeout=60,
+        )
+        try:
+            with (
+                    mock.patch.object(download, "FLAGS", fake_flags),
+                    mock.patch.object(
+                        download.log_util,
+                        "install_redacting_filter",
+                        wraps=download.log_util.install_redacting_filter,
+                    ) as mock_install,
+                    mock.patch.object(download, "sync_staged_inputs_from_gcs")
+                    as mock_sync,
+            ):
+                download.main(["download.py"])
+            mock_install.assert_called_once_with()
+            self.assertTrue(
+                any(
+                    isinstance(
+                        f, download.log_util.redaction.SecretRedactingFilter)
+                    for f in root_logger.filters))
+            mock_sync.assert_called_once_with(
+                output_dir="/tmp/raw_dir",
+                gcs_bucket="unresolved_mcf",
+                gcs_prefix="cdc/wonder/cdc_mortality/input_files",
+                timeout=60,
+            )
+            with self.assertRaises(app.UsageError):
+                download.main(["download.py", "unexpected_arg"])
+        finally:
+            root_logger.filters = original_filters
 
 
 if __name__ == "__main__":

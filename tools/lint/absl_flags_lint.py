@@ -97,11 +97,6 @@ EXCLUDED_DIRS = frozenset({
 # the module docstring).
 EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/config_flags.py',
-    'tools/statvar_importer/mcf_diff.py',
-    'tools/statvar_importer/mcf_file_util.py',
-    'tools/statvar_importer/mcf_filter.py',
-    'tools/statvar_importer/place/place_resolver.py',
-    'tools/statvar_importer/place/wiki_place_resolver.py',
     'tools/statvar_importer/process_spreadsheet.py',
     'tools/statvar_importer/schema/data_annotator.py',
     'tools/statvar_importer/schema/genai_helper.py',
@@ -111,7 +106,6 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/schema_generator.py',
     'tools/statvar_importer/schema/schema_reconciler.py',
     'tools/statvar_importer/schema/schema_spell_checker.py',
-    'tools/statvar_importer/semantic_matcher.py',
 })
 
 _REPO_ROOT = os.path.dirname(

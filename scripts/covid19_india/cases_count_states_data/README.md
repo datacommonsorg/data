@@ -1,5 +1,6 @@
 # COVID-19 Cases Counts as reported by Ministry of Health and Family Welfare (MoHFW)
 
+> **[Archived]**: This import (`Covid19IndiaData`) is no longer refreshed because the upstream repository (`datameet/covid19`) stopped publishing MoHFW updates after 2022-10-21. Historical data (`2020-01-30` through `2022-10-21`) remains live in Data Commons. Archived raw source files and metadata snapshots are available in the [public GCS archive](https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/scripts/covid19_india/cases_count_states_data/Covid19IndiaData/2026_12_01/source_files).
 
 ## About the Dataset
 
