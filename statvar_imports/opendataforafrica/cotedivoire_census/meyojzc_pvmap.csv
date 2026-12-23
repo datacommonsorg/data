@@ -1,0 +1,8 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+ID_INDICATOR,IndicatorCode,{Data},#Filter1,"AllowInd=IndicatorCode in ('I7','I16','I20')",,,,,,
+ID_INDICATOR:I7,measuredProperty,count,populationType,Person,age,[0 4 Years],#Filter2,"AllowYear=int(observationDate[:4]) > 2023",,
+ID_INDICATOR:I16,measuredProperty,count,populationType,MortalityEvent,measurementDenominator,Count_Person,unit,Per1000Persons,#Filter2,"AllowYear=int(observationDate[:4]) > 2020"
+ID_INDICATOR:I20,measuredProperty,mothersAge,populationType,BirthEvent,statType,meanValue,#Filter2,"AllowYear=int(observationDate[:4]) > 2020",,
+FREQ:A,observationPeriod,P1Y,,,,,,,,
+TIME_PERIOD,observationDate,{Number},,,,,,,,
+OBS_VALUE,value,{Number},observationAbout,country/CIV,,,,,,

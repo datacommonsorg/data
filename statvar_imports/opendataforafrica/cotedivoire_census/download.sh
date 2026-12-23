@@ -16,15 +16,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-rm -rf "${SCRIPT_DIR}/raw_inputs" "${SCRIPT_DIR}/input_files" "${SCRIPT_DIR}/output" "${SCRIPT_DIR}/counters"
-mkdir -p "${SCRIPT_DIR}/raw_inputs" "${SCRIPT_DIR}/input_files" "${SCRIPT_DIR}/output" "${SCRIPT_DIR}/counters"
+rm -rf "${SCRIPT_DIR}/input_files" "${SCRIPT_DIR}/output" "${SCRIPT_DIR}/counters"
+mkdir -p "${SCRIPT_DIR}/input_files" "${SCRIPT_DIR}/output" "${SCRIPT_DIR}/counters"
 
 gcloud storage cp --verbosity=error \
-  "gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*" \
-  "${SCRIPT_DIR}/raw_inputs/"
-
-shopt -s nullglob
-csv_files=("${SCRIPT_DIR}/raw_inputs/"*.csv)
-if (( ${#csv_files[@]} > 0 )); then
-  cp "${csv_files[@]}" "${SCRIPT_DIR}/input_files/"
-fi
+  "gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*.csv" \
+  "${SCRIPT_DIR}/input_files/"

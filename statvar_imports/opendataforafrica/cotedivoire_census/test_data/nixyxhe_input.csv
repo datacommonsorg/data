@@ -1,0 +1,8 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,SDMX-CODE_INDICATOR,FREQ,TIME_PERIOD,OBS_VALUE
+I1,I1,Encours dette par residence,,Q,2019-Q1,11750
+I1,I1,Encours dette par residence,,Q,2022-Q4,24774.4
+I1,I1,Encours dette par residence,,Q,2023-Q1,24884.5
+I1,I1,Encours dette par residence,,Q,2023-Q2,26014.6
+I2,I2,% du PIB,,Q,2023-Q2,0.542951315699861
+I7,I7,Encours dette par échéance,,Q,2023-Q2,26014.6
+I10,I10,Encours dette par instrument,,Q,2023-Q2,26014.6

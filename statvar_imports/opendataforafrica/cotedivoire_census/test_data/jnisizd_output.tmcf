@@ -1,0 +1,10 @@
+Node: E:jnisizd_output->E0
+observationAbout: C:jnisizd_output->observationAbout
+observationDate: C:jnisizd_output->observationDate
+variableMeasured: C:jnisizd_output->variableMeasured
+value: C:jnisizd_output->value
+unit: C:jnisizd_output->unit
+scalingFactor: C:jnisizd_output->scalingFactor
+observationPeriod: C:jnisizd_output->observationPeriod
+measurementMethod: C:jnisizd_output->measurementMethod
+typeOf: dcs:StatVarObservation
