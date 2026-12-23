@@ -363,6 +363,93 @@ class PreprocessTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             preprocess.parse_excel_file(bad_path, 'cpi-u')
 
+    def test_warns_on_unparseable_index_and_unexpected_pct_change_columns(self):
+        path = os.path.join(self.tmpdir.name, 'cpi-u-202611.xlsx')
+        rows = [
+            ['Title'],
+            ['[1982-84=100]'],
+            [''],
+            [
+                'Indent Level',
+                'Expenditure category',
+                'Relative importance Oct. 2026',
+                'Unadjusted indexes',
+                None,
+                'Seasonally adjusted indexes',
+                'Unadjusted percent change',
+                'Seasonally adjusted percent change',
+            ],
+            [
+                None,
+                None,
+                None,
+                'Nov.\n2026',
+                'TBD',
+                'Oct. 2026 - Nov. 2026',
+                'Sep. 2026 - Nov. 2026',
+                'Nov. 2025 - Nov. 2026',
+            ],
+            [''],
+            [0, 'All items', 100, 325.0, 999, 999, 0.5, 2.7],
+        ]
+        _write_synthetic_xlsx(path, rows)
+
+        with self.assertLogs(level='WARNING') as logs:
+            parsed = preprocess.parse_excel_file(path, 'cpi-u')
+
+        self.assertEqual(
+            parsed, [('All items', 'Unadjusted indexes', '2026-11', '325')])
+        joined = '\n'.join(logs.output)
+        self.assertIn('expected 1 month-year, got 0', joined)
+        self.assertIn('expected 1 month-year, got 2', joined)
+        self.assertIn('month_diff=2', joined)
+        self.assertIn('month_diff=12', joined)
+
+    def test_preprocess_category_warns_on_unmapped_and_footnote_drift(self):
+        cat_dir = os.path.join(self.tmpdir.name, 'cpi-u')
+        os.makedirs(cat_dir)
+        _write_synthetic_xlsx(
+            os.path.join(cat_dir, 'cpi-u-202611.xlsx'),
+            [
+                ['Title'],
+                ['[1982-84=100]'],
+                [''],
+                [
+                    'Indent Level',
+                    'Expenditure category',
+                    'Relative importance Oct. 2026',
+                    'Unadjusted indexes',
+                ],
+                [None, None, None, 'Nov.\n2026'],
+                [''],
+                [0, 'All items', 100, 325.0],
+                [4, 'Smartphones(4)(6)(17)', 0.2, 50.0],
+                [4, 'Brand new item(5)', 0.1, 100.0],
+            ],
+        )
+        pv_path = os.path.join(self.tmpdir.name, 'cpi_u_pvmap.csv')
+        with open(pv_path, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            writer.writerow(['#Key', 'Property1', 'Value1'])
+            writer.writerow(['All items', 'consumerGoodsCategory', 'AllItems'])
+            writer.writerow([
+                'Smartphones(4)(6)(16)', 'consumerGoodsCategory', 'Smartphones'
+            ])
+
+        out_csv = os.path.join(self.tmpdir.name, 'out', 'cpi_u.csv')
+        with self.assertLogs(level='WARNING') as logs:
+            count = preprocess.preprocess_category(cat_dir,
+                                                   out_csv,
+                                                   'cpi-u',
+                                                   pv_map_path=pv_path)
+
+        self.assertEqual(count, 3)
+        joined = '\n'.join(logs.output)
+        self.assertIn('possible BLS footnote renumbering', joined)
+        self.assertIn('Smartphones(4)(6)(17)', joined)
+        self.assertIn('not mapped in cpi_u_pvmap.csv', joined)
+        self.assertIn('Brand new item(5)', joined)
+
 
 if __name__ == '__main__':
     unittest.main()

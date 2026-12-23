@@ -380,9 +380,11 @@ def download_all_months(output_base_folder: str,
                     f'Archive {zip_url} extracted zero matching CPI Excel files.'
                 )
         else:
-            logging.info(
-                'No archive ZIP for %d; downloading individual monthly Excel files.',
-                year)
+            logging.warning(
+                'Archive ZIP %s returned 404; falling back to individual '
+                'monthly .xlsx files (BLS only serves 2018+ standalone; '
+                '2012-2017 require yearly archive ZIPs).', zip_url)
+            fallback_downloaded = 0
             for month in range(1, 13):
                 for cat in _CATEGORIES:
                     if cat == 'c-cpi-u' and (
@@ -393,7 +395,15 @@ def download_all_months(output_base_folder: str,
                     url = generate_monthly_url(cat, year, month)
                     dest = os.path.join(category_dirs[cat],
                                         f'{cat}-{year}{month:02d}.xlsx')
-                    download_file(url, dest, timeout=timeout, session=session)
+                    if download_file(url,
+                                     dest,
+                                     timeout=timeout,
+                                     session=session):
+                        fallback_downloaded += 1
+            if fallback_downloaded == 0:
+                raise DownloadError(
+                    f'Archive {zip_url} returned 404 and no monthly fallback '
+                    f'files were found for historical year {year}.')
 
     # 2. Backfill any c-cpi-u months >= 2021-12 missing from historical ZIPs.
     present_ccpiu = _existing_year_months(category_dirs['c-cpi-u'])
@@ -417,7 +427,9 @@ def download_all_months(output_base_folder: str,
                                 f'{cat}-{current_year}{month:02d}.xlsx')
             download_file(url, dest, timeout=timeout, session=session)
 
-    # 4. Verify completeness: every category must have files, and at least one
+    # 4. Verify completeness: every category must have files, every expected
+    #    historical year must have at least one file (warn on partial years
+    #    such as the Oct 2025 BLS lapse in appropriations), and at least one
     #    recent file (within the last 2 months) must exist per category.
     results = {}
     min_recent_ym = _subtract_months(current_year, current_month, 2)
@@ -429,6 +441,24 @@ def download_all_months(output_base_folder: str,
         if not yms:
             raise DownloadError(
                 f'No valid monthly files identified for category {cat}.')
+        start_year = (_START_YEAR_CCPIU
+                      if cat == 'c-cpi-u' else _START_YEAR_CPI_UW)
+        for year in range(start_year, current_year):
+            months_in_year = {m for y, m in yms if y == year}
+            if not months_in_year:
+                raise DownloadError(
+                    f'Missing all files for category {cat} in historical year '
+                    f'{year}.')
+            expected_start = (_START_MONTH_CCPIU_FIRST_YEAR if
+                              (cat == 'c-cpi-u' and
+                               year == _START_YEAR_CCPIU) else 1)
+            expected_months = set(range(expected_start, 13))
+            if months_in_year < expected_months:
+                missing = sorted(expected_months - months_in_year)
+                logging.warning(
+                    'Category %s has %d/%d monthly files for %d (missing '
+                    'months: %s).', cat, len(months_in_year),
+                    len(expected_months), year, missing)
         max_ym = max(yms)
         if max_ym < min_recent_ym:
             raise DownloadError(

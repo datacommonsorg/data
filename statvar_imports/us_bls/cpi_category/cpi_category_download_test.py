@@ -302,6 +302,104 @@ class CpiCategoryDownloadTest(unittest.TestCase):
                     session=session,
                 )
 
+    def test_download_all_months_fails_when_historical_zip_404_and_no_fallback(
+            self):
+        zip_2025 = _make_archive_zip_bytes([
+            'cpi-u-202501.xlsx',
+            'cpi-w-202501.xlsx',
+            'c-cpi-u-202501.xlsx',
+        ])
+
+        def fake_get(url, **kwargs):
+            del kwargs
+            if url.endswith('archive-2025.zip'):
+                return _FakeResponse(200, zip_2025, 'application/zip')
+            return _FakeResponse(404, b'Not Found', 'text/html')
+
+        session = mock.MagicMock()
+        session.get.side_effect = fake_get
+
+        with mock.patch.object(dl, '_START_YEAR_CPI_UW', 2024), \
+             mock.patch.object(dl, '_START_YEAR_CCPIU', 2024), \
+             mock.patch.object(dl, '_START_MONTH_CCPIU_FIRST_YEAR', 1):
+            with self.assertRaisesRegex(dl.DownloadError,
+                                        'historical year 2024'):
+                dl.download_all_months(
+                    self.tmpdir.name,
+                    today=datetime.date(2026, 2, 5),
+                    timeout=10,
+                    session=session,
+                )
+
+    def test_download_all_months_fails_when_historical_year_missing_category(
+            self):
+        xlsx_bytes = _make_xlsx_bytes()
+        # Archive 2025 contains cpi-u and c-cpi-u, but is missing cpi-w entirely.
+        zip_2025 = _make_archive_zip_bytes([
+            'cpi-u-202501.xlsx',
+            'c-cpi-u-202501.xlsx',
+        ])
+
+        def fake_get(url, **kwargs):
+            del kwargs
+            if url.endswith('archive-2025.zip'):
+                return _FakeResponse(200, zip_2025, 'application/zip')
+            if '202601' in url:
+                return _FakeResponse(200, xlsx_bytes,
+                                     'application/octet-stream')
+            return _FakeResponse(404, b'Not Found', 'text/html')
+
+        session = mock.MagicMock()
+        session.get.side_effect = fake_get
+
+        with mock.patch.object(dl, '_START_YEAR_CPI_UW', 2025), \
+             mock.patch.object(dl, '_START_YEAR_CCPIU', 2025), \
+             mock.patch.object(dl, '_START_MONTH_CCPIU_FIRST_YEAR', 1):
+            with self.assertRaisesRegex(dl.DownloadError,
+                                        'cpi-w.*historical year 2025'):
+                dl.download_all_months(
+                    self.tmpdir.name,
+                    today=datetime.date(2026, 2, 5),
+                    timeout=10,
+                    session=session,
+                )
+
+    def test_download_all_months_warns_on_partial_historical_year(self):
+        xlsx_bytes = _make_xlsx_bytes()
+        members = [
+            f'{cat}-2025{m:02d}.xlsx' for cat in ('cpi-u', 'cpi-w', 'c-cpi-u')
+            for m in range(1, 13) if m != 10
+        ]
+        zip_2025 = _make_archive_zip_bytes(members)
+
+        def fake_get(url, **kwargs):
+            del kwargs
+            if url.endswith('archive-2025.zip'):
+                return _FakeResponse(200, zip_2025, 'application/zip')
+            if '202601' in url:
+                return _FakeResponse(200, xlsx_bytes,
+                                     'application/octet-stream')
+            return _FakeResponse(404, b'Not Found', 'text/html')
+
+        session = mock.MagicMock()
+        session.get.side_effect = fake_get
+
+        with mock.patch.object(dl, '_START_YEAR_CPI_UW', 2025), \
+             mock.patch.object(dl, '_START_YEAR_CCPIU', 2025), \
+             mock.patch.object(dl, '_START_MONTH_CCPIU_FIRST_YEAR', 1), \
+             self.assertLogs(level='WARNING') as logs:
+            results = dl.download_all_months(
+                self.tmpdir.name,
+                today=datetime.date(2026, 2, 5),
+                timeout=10,
+                session=session,
+            )
+
+        self.assertEqual(len(results['cpi-u']), 12)
+        self.assertTrue(
+            any('11/12 monthly files for 2025' in msg and '[10]' in msg
+                for msg in logs.output), logs.output)
+
 
 if __name__ == '__main__':
     unittest.main()

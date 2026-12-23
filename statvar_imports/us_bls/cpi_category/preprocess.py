@@ -251,11 +251,23 @@ def _resolve_column_specs(
                 if category == 'c-cpi-u':
                     ym = _fix_ccpiu_january_december_typo(ym, file_ym)
                 specs.append((col_idx, 'Unadjusted indexes', _format_ym(ym)))
+            else:
+                logging.warning(
+                    'Skipping unparseable index column in %s col %d: '
+                    'group=%r, sub=%r (expected 1 month-year, got %d)',
+                    os.path.basename(file_path), col_idx, group, date_text,
+                    len(yms))
         elif group_lower == 'seasonally adjusted indexes':
             yms = parse_month_years(date_text)
             if len(yms) == 1:
                 specs.append((col_idx, 'Seasonally adjusted indexes',
                               _format_ym(yms[0])))
+            else:
+                logging.warning(
+                    'Skipping unparseable index column in %s col %d: '
+                    'group=%r, sub=%r (expected 1 month-year, got %d)',
+                    os.path.basename(file_path), col_idx, group, date_text,
+                    len(yms))
         elif _CCPIU_PCT_GROUP_RE.search(group):
             # C-CPI-U: target period is in group header; baseline is in Row 5.
             match = _CCPIU_PCT_GROUP_RE.search(group)
@@ -297,6 +309,12 @@ def _resolve_column_specs(
             elif diff == 1 and group_lower == 'seasonally adjusted percent change':
                 specs.append((col_idx, 'Seasonally adjusted percent change MoM',
                               _format_ym(end_ym)))
+            else:
+                logging.warning(
+                    'Skipping unmapped percent-change column in %s col %d: '
+                    'group=%r, sub=%r (month_diff=%d)',
+                    os.path.basename(file_path), col_idx, group, date_text,
+                    diff)
 
     if not specs:
         raise ValueError(f'No CPI observation columns detected in {file_path}.')
@@ -342,8 +360,51 @@ def parse_excel_file(file_path: str,
     return rows
 
 
-def preprocess_category(input_category_dir: str, output_csv_path: str,
-                        category: str) -> int:
+def _warn_unmapped_categories(category: str, observed_categories: set[str],
+                              pv_map_path: str) -> None:
+    """Logs warnings for category labels missing from pv_map_path."""
+    if not pv_map_path or not os.path.isfile(pv_map_path):
+        return
+    pv_keys = set()
+    with open(pv_map_path, encoding='utf-8') as f:
+        for row in csv.reader(f):
+            if not row:
+                continue
+            key = row[0].strip()
+            if key and not key.startswith('#'):
+                pv_keys.add(key)
+
+    unmapped = sorted(observed_categories - pv_keys)
+    if not unmapped:
+        return
+
+    pv_stripped = {
+        _TRAILING_FOOTNOTE_RE.sub('', key).strip() for key in pv_keys
+    }
+    footnote_drift = []
+    other_unmapped = []
+    for label in unmapped:
+        if _TRAILING_FOOTNOTE_RE.sub('', label).strip() in pv_stripped:
+            footnote_drift.append(label)
+        else:
+            other_unmapped.append(label)
+
+    pv_name = os.path.basename(pv_map_path)
+    if footnote_drift:
+        logging.warning(
+            '%d %s category label(s) match %s only after stripping trailing '
+            'footnote markers (possible BLS footnote renumbering; verify '
+            'base-period unit before updating PVMap): %s', len(footnote_drift),
+            category, pv_name, footnote_drift)
+    if other_unmapped:
+        logging.warning('%d %s category label(s) are not mapped in %s: %s',
+                        len(other_unmapped), category, pv_name, other_unmapped)
+
+
+def preprocess_category(input_category_dir: str,
+                        output_csv_path: str,
+                        category: str,
+                        pv_map_path: str | None = None) -> int:
     """Processes all Excel workbooks for one category chronologically into 1 CSV.
 
   Later workbooks overwrite earlier ones for the same (Category, Metric, Date)
@@ -382,6 +443,11 @@ def preprocess_category(input_category_dir: str, output_csv_path: str,
         raise RuntimeError(
             f'Zero observations extracted for {category} from {len(excel_files)} '
             f'files in {input_category_dir}.')
+
+    if pv_map_path:
+        _warn_unmapped_categories(category,
+                                  {cat_label for (cat_label, _, _) in records},
+                                  pv_map_path)
 
     os.makedirs(os.path.dirname(os.path.abspath(output_csv_path)),
                 exist_ok=True)
@@ -437,6 +503,13 @@ def main(argv=None):
         default=','.join(_CATEGORIES),
         help='Comma-separated list of categories to preprocess.',
     )
+    parser.add_argument(
+        '--pv_map_dir',
+        type=str,
+        default=_SCRIPT_DIR,
+        help=('Directory containing <category>_pvmap.csv files used to warn '
+              'on unmapped or footnote-drifted category labels.'),
+    )
     args = parser.parse_args(argv)
 
     categories = [c.strip() for c in args.categories.split(',') if c.strip()]
@@ -444,7 +517,9 @@ def main(argv=None):
         in_dir = os.path.join(args.input_dir, category)
         cat_slug = category.replace('-', '_')
         out_csv = os.path.join(args.output_dir, category, f'{cat_slug}.csv')
-        preprocess_category(in_dir, out_csv, category)
+        pv_map_path = (os.path.join(args.pv_map_dir, f'{cat_slug}_pvmap.csv')
+                       if args.pv_map_dir else None)
+        preprocess_category(in_dir, out_csv, category, pv_map_path=pv_map_path)
 
 
 if __name__ == '__main__':

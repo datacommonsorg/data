@@ -25,7 +25,7 @@ Python dependencies (`curl_cffi`, `pandas`, `openpyxl`, `xlrd`, `absl-py`) are i
 
 ### 1. Download Raw Source Files
 
-Fetches yearly archive ZIPs (2012–prior year, with per-month fallback when an archive ZIP is not yet published) and individual monthly `.xlsx` workbooks for the current year across all three categories (`cpi-u`, `cpi-w`, `c-cpi-u`):
+Fetches yearly archive ZIPs (2012–prior year, with per-month `.xlsx` fallback when an archive ZIP is not yet published; fails loudly if any expected historical year has zero files for a category and warns on partial historical years) and individual monthly `.xlsx` workbooks for the current year across all three categories (`cpi-u`, `cpi-w`, `c-cpi-u`):
 
 ```bash
 python3 cpi_category_download.py --all_months
@@ -46,8 +46,8 @@ python3 preprocess.py
 **Why preprocessing is required beyond `stat_var_processor`:**
 1. **C-CPI-U baseline vs. target headers**: BLS places the target period in Row 4 (`Unadjusted percent change to Nov. 2026 from--`) and the baseline period in Row 5 (`Nov. 2025` / `Oct. 2026`). `preprocess.py` derives `observationDate` from the target month and classifies YoY (12-month span) vs. MoM (1-month span) explicitly.
 2. **CPI-U / CPI-W range headers**: Percent-change columns use ranges (`Nov. 2025- Nov. 2026`, dotless `May 2024- May 2025`) alongside `Relative importance <prev_month> <year>` in Column C. Extracting range-end `YYYY-MM` dates eliminates prior-month inheritance bugs and removes hardcoded year tables from all three PVMaps.
-3. **Sheet and column filtering**: Reads Sheet 0 only (excluding CPI-U's `Regional` sheet) and ignores non-imported `Relative importance` / `One Month` / `Twelve Month` statistical columns and non-numeric placeholders (`–`, `-`).
-4. **Chronological deduplication**: Processes workbooks chronologically so later BLS revisions overwrite earlier estimates (`last` semantics), while placeholders never overwrite valid prior values. For `c-cpi-u` (uniform `December 1999=100` unit), dynamic quarterly revision footnote markers such as `(1)` are stripped; for `cpi-u` and `cpi-w`, footnote markers are preserved because they select base-period units in the PVMap.
+3. **Sheet and column filtering**: Reads Sheet 0 only (excluding CPI-U's `Regional` sheet), ignores non-imported `Relative importance` / `One Month` / `Twelve Month` statistical columns and non-numeric placeholders (`–`, `-`), and logs a warning if a recognized index or percent-change group header yields an unparseable or unexpected column.
+4. **Chronological deduplication**: Processes workbooks chronologically so later BLS revisions overwrite earlier estimates (`last` semantics), while placeholders never overwrite valid prior values. For `c-cpi-u` (uniform `December 1999=100` unit), dynamic quarterly revision footnote markers such as `(1)` are stripped; for `cpi-u` and `cpi-w`, footnote markers are preserved because they select base-period units in the PVMap (and `preprocess.py` logs a warning for any category label absent from its PVMap, highlighting footnote-only mismatches).
 
 ### 3. Run `stat_var_processor.py`
 
