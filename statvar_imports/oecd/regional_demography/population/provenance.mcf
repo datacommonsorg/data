@@ -10,8 +10,8 @@ description: "Population statistics by age and sex for OECD large (TL2) and smal
 citation: "OECD (2026), Regional Demography: Population by age and sex, OECD Regional Statistics (database), https://data-explorer.oecd.org/"
 license: "https://www.oecd.org/en/about/terms-conditions.html"
 licenseType: dcid:CreativeCommonsAttributionLicense
-processingMethod: dcid:CustomScript
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/oecd/regional_demography/population"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/oecd/regional_demography/population"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
