@@ -2,8 +2,14 @@
 ID_SEXE:S1,#IgnoreRow,True,,,,
 ID_SEXE:S2,#IgnoreRow,True,,,,
 ID_SEXE:S3,populationType,Person,measuredProperty,count,,
+# Ages 0-4 are sourced directly from meyojzc (I7 2022-2024) on the unaggregated facet.,,,,,,
+ID_AGE:A1,#IgnoreRow,True,,,,
+ID_AGE:A2,#IgnoreRow,True,,,,
+ID_AGE:A3,#IgnoreRow,True,,,,
+ID_AGE:A4,#IgnoreRow,True,,,,
+ID_AGE:A5,#IgnoreRow,True,,,,
 ID_AGE:A137,#IgnoreRow,True,,,,
-NOM_AGE,AgeRaw,{Data},#Filter2,"AllowAge=bool(re.match(r'^[0-9]+$', AgeRaw))",#Eval,"age='[80 - Years]' if int(Data) >= 80 else f'[{(int(Data)//5)*5} {(int(Data)//5)*5 + 4} Years]'"
+NOM_AGE,AgeRaw,{Data},#Filter2,"AllowAge=bool(re.match(r'^[0-9]+$', AgeRaw)) and int(AgeRaw) >= 5",#Eval,"age='[80 - Years]' if int(Data) >= 80 else f'[{(int(Data)//5)*5} {(int(Data)//5)*5 + 4} Years]'"
 ID_REGION:CI,observationAbout,country/CIV,,,,
 FREQ:A,observationPeriod,P1Y,,,,
 TIME_PERIOD,observationDate,{Number},#Filter1,"AllowYear=int(observationDate[:4]) > 2021",,
