@@ -170,13 +170,20 @@ def parse_non_negative_int(raw_value: object) -> int:
     if raw_value is None:
         return 0
     text = str(raw_value).strip()
-    if not text:
+    if not text or not text.isascii():
         return 0
-    try:
-        numeric = int(float(text))
-    except ValueError:
+    if text.isdigit():
+        return int(text)
+    # Exclude negative CRDC sentinels and non-numeric strings; also accept
+    # whole-number decimal strings like "15.0" while rejecting non-ASCII digits.
+    if text.startswith('-'):
         return 0
-    return numeric if numeric >= 0 else 0
+    if text.count('.') == 1:
+        whole, frac = text.split('.', 1)
+        if whole.isdigit() and (not frac or
+                                (frac.isdigit() and int(frac) == 0)):
+            return int(whole)
+    return 0
 
 
 def format_percentage(numerator: int, denominator: int) -> str:
@@ -244,21 +251,27 @@ def aggregate_crdc_school_csv(
     if not os.path.isfile(input_csv_path):
         raise RuntimeError(f'Raw CRDC CSV not found: {input_csv_path}')
 
-    # CRDC files occasionally contain Latin-1 characters in school names; read
-    # as UTF-8 with BOM support first and fall back to latin1 if needed.
-    try:
-        with open(input_csv_path, 'r', encoding='utf-8-sig') as fp:
-            fp.read()
-        encoding = 'utf-8-sig'
-    except UnicodeDecodeError:
-        encoding = 'latin1'
-
-    with open(input_csv_path, 'r', encoding=encoding, newline='') as fp:
+    # CRDC files occasionally contain Latin-1 characters in school/district
+    # names. Since we only read ASCII state abbreviations and numeric counts,
+    # stream with UTF-8 BOM support and replace any invalid bytes to avoid
+    # loading the entire file into memory.
+    with open(
+            input_csv_path,
+            'r',
+            encoding='utf-8-sig',
+            errors='replace',
+            newline='',
+    ) as fp:
         reader = csv.DictReader(fp)
         if not reader.fieldnames:
             raise RuntimeError(f'CRDC CSV has empty header: {input_csv_path}')
+        # Strip leading/trailing whitespace from headers while preserving
+        # positional alignment when blank column headers are present.
+        reader.fieldnames = [
+            name.strip() if name else '' for name in reader.fieldnames
+        ]
         resolved_subgroups = resolve_crdc_columns(reader.fieldnames)
-        col_set = {c.strip() for c in reader.fieldnames if c}
+        col_set = {c for c in reader.fieldnames if c}
         has_tot_x = 'TOT_SATACT_X' in col_set
         subgroups_with_x = [(label, pref, f'{pref}_X' in col_set)
                             for label, pref in resolved_subgroups]

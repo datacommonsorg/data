@@ -38,11 +38,13 @@ def _write_crdc_csv(path: str, headers: list, rows: list) -> None:
 class PreprocessStateLevelTest(unittest.TestCase):
 
     def test_parse_non_negative_int_excludes_negative_sentinels(self):
-        for sentinel in ('-3', '-5', '-6', '-9', '-10', '-11', '', 'NA', None):
+        for sentinel in ('-3', '-5', '-6', '-9', '-10', '-11', '', 'NA', 'nan',
+                         'inf', '²', '٣', '١٢', '15.5', None):
             self.assertEqual(
                 preprocess_statelevel.parse_non_negative_int(sentinel), 0)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int('0'), 0)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int('42'), 42)
+        self.assertEqual(preprocess_statelevel.parse_non_negative_int(42), 42)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int('15.0'),
                          15)
 
@@ -213,6 +215,66 @@ class PreprocessStateLevelTest(unittest.TestCase):
             # EL is 9th subgroup -> last two columns (-2=Number, -1=Percent)
             self.assertEqual(ca_total[-2], '10')
             self.assertEqual(ca_total[-1], '20')
+
+    def test_aggregate_strips_header_whitespace_and_handles_latin1_bytes(self):
+        headers = [
+            ' LEA_STATE ',
+            'SCH_NAME',
+            '',
+            ' TOT_SATACT_M ',
+            ' TOT_SATACT_F ',
+            'SCH_SATACT_AM_M',
+            'SCH_SATACT_AM_F',
+            'SCH_SATACT_AS_M',
+            'SCH_SATACT_AS_F',
+            'SCH_SATACT_HI_M',
+            'SCH_SATACT_HI_F',
+            'SCH_SATACT_BL_M',
+            'SCH_SATACT_BL_F',
+            ' SCH_SATACT_WH_M ',
+            ' SCH_SATACT_WH_F ',
+            'SCH_SATACT_HP_M',
+            'SCH_SATACT_HP_F',
+            'SCH_SATACT_TR_M',
+            'SCH_SATACT_TR_F',
+            'SCH_SATACT_IDEA_M',
+            'SCH_SATACT_IDEA_F',
+            'SCH_SATACT_EL_M',
+            'SCH_SATACT_EL_F',
+        ]
+        # Write raw Latin-1 bytes in SCH_NAME plus an empty intermediate column
+        # to confirm streaming UTF-8 replacement and header stripping do not
+        # shift columns.
+        header_line = ','.join(headers).encode('ascii') + b'\n'
+        row_line = (b'PR,"Escuel\xe1 P\xfablica",unused,12,8,'
+                    b'0,0,0,0,12,8,0,0,0,0,0,0,0,0,0,0,0,0\n')
+        row_line_ny = (b'NY,Midtown High,unused,30,20,'
+                       b'0,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,0,0\n')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_csv = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
+            out_csv = os.path.join(tmp_dir, '2024_sat_act_participation.csv')
+            with open(raw_csv, 'wb') as fp:
+                fp.write(header_line + row_line + row_line_ny)
+
+            with mock.patch.object(preprocess_statelevel.log_util,
+                                   'log_struct'):
+                summary = preprocess_statelevel.aggregate_crdc_school_csv(
+                    raw_csv, '2024', out_csv)
+
+            self.assertEqual(summary['school_rows'], 2)
+            # PR (20) + NY (50) = 70
+            self.assertEqual(summary['national_total'], 70)
+            with open(out_csv, 'r', encoding='utf-8') as fp:
+                out_rows = list(csv.reader(fp))
+            by_key = {(r[2], r[3]): r for r in out_rows[2:]}
+            ny_total = by_key[(
+                'New York',
+                'Number and percentage of public school students',
+            )]
+            self.assertEqual(ny_total[4], '50')
+            # White is 5th subgroup -> indices 13 (Number), 14 (Percent)
+            self.assertEqual(ny_total[13], '25')
+            self.assertEqual(ny_total[14], '50')
 
     def test_aggregate_raises_on_missing_required_columns(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
