@@ -21,6 +21,7 @@ from unittest import mock
 import zipfile
 
 import pandas as pd
+import requests
 
 from statvar_imports.us_urban_school.covid_directional_indicators import download
 
@@ -105,6 +106,33 @@ class DownloadTest(unittest.TestCase):
             download.download_and_extract('2025-26', {'final_year': 2026},
                                           'covid', out_dir)
             self.assertEqual(list(out_dir.iterdir()), [])
+
+    @mock.patch.object(download.requests, 'head')
+    @mock.patch.object(download.requests, 'get')
+    def test_download_url_with_retry_skips_head_request(self, mock_get,
+                                                        mock_head):
+        mock_resp = mock.Mock()
+        mock_resp.raise_for_status.return_value = None
+        mock_get.return_value = mock_resp
+
+        resp = download.download_url_with_retry('https://example.com/test.zip')
+        self.assertIs(resp, mock_resp)
+        mock_head.assert_not_called()
+        mock_get.assert_called_once_with('https://example.com/test.zip',
+                                         stream=True,
+                                         timeout=300)
+
+    @mock.patch.object(download.requests, 'get')
+    def test_download_url_with_retry_maps_404_to_file_not_found(self, mock_get):
+        http_err = requests.exceptions.HTTPError('404 Not Found')
+        http_err.response = mock.Mock(status_code=404)
+        mock_resp = mock.Mock()
+        mock_resp.raise_for_status.side_effect = http_err
+        mock_get.return_value = mock_resp
+
+        with self.assertRaises(FileNotFoundError):
+            download.download_url_with_retry.__wrapped__(
+                'https://example.com/missing.zip')
 
 
 if __name__ == '__main__':

@@ -133,8 +133,6 @@ def add_year_column(file_path, year):
 def download_url_with_retry(zip_url):
     """Handles downloading the ZIP content with retries and status checks."""
     try:
-        head_response = requests.head(zip_url, allow_redirects=True, timeout=10)
-        head_response.raise_for_status()
         response = requests.get(zip_url, stream=True, timeout=300)
         response.raise_for_status()
         return response
