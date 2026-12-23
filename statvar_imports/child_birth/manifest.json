@@ -5,7 +5,7 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.html",
+            "provenance_url": "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm",
             "provenance_description": "The data set contains USA birth data",
             "scripts": [
                 "../../util/download_util_script.py --download_url=https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv --output_folder=input_files/",
