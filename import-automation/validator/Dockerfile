@@ -34,8 +34,7 @@ COPY util/ /app/util/
 COPY tools/statvar_importer/ /app/tools/statvar_importer/
 COPY tools/import_differ/ /app/tools/import_differ/
 COPY tools/import_validation/ /app/tools/import_validation/
-COPY import-automation/validator/main.py /app/main.py
-COPY import-automation/validator/validator_test.py /app/validator_test.py
+COPY import-automation/validator/ /app/
 
 ENV PYTHONPATH="/app:/app/util:/app/tools/import_differ:/app/tools/import_validation:/app/tools/statvar_importer"
 ENV PYTHONUNBUFFERED=1
