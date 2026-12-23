@@ -11,7 +11,7 @@
 - **Coverage**: Demographics, Census (RGPH 2014 & RGPH 2021), Economy, External Trade, Public Debt, Industrial Production, Commercial Turnover, Labor Force, Education, Health, and Vital Statistics at country, autonomous district, region, department, and sub-prefecture levels (1988–2026)
 - **Entity Resolution**:
   - National level: `country/CIV`
-  - Sub-national levels: Autonomous districts, regions, departments, and sub-prefectures pre-resolved to Wikidata DCIDs (`wikidataId/Q*`) via `places_resolved.csv` (for `{Data}` tables) and explicit `dcid:wikidataId/Q*` mappings in `jgwlmgg_pvmap.csv`, `ojtbus_pvmap.csv`, and `pqrbsrb_pvmap.csv` (`IdBasedKgResolution`).
+  - Sub-national levels: Autonomous districts, regions, departments, and sub-prefectures pre-resolved to Wikidata DCIDs (`wikidataId/Q*`) via `places_resolved.csv` (for `{Data}` tables) and explicit place mappings in `jgwlmgg_pvmap.csv`, `ojtbus_pvmap.csv`, and `pqrbsrb_places_pvmap.csv` (`IdBasedKgResolution`).
 
 ## 2. Directory Layout & Artifacts
 
@@ -21,6 +21,8 @@
 | `validation_config.json` | Scoped SQL non-empty and per-table `MaxDate` freshness validation rules complementing base pipeline checks |
 | `download.sh` | Download-only shell script fetching staged `*.csv` files from `gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*.csv` into `input_files/` |
 | `*_pvmap.csv` | Per-table Property-Value schema mappings for `stat_var_processor.py` (31 tables) |
+| `pqrbsrb_places_pvmap.csv` | Separate place PVMap mapping `pqrbsrb` `ID_REGION` codes (`CI` + 26 KG-resolved `CI-D-*` regions + 7 `#IgnoreRow` regions) |
+| `turnover_sectors_pvmap.csv` | Shared commercial turnover sector PVMap (`ICA1`–`ICA15`) reused by `qdanpdb` and `ryfzzgf` |
 | `rgph_ignored_places_pvmap.csv` | Shared PVMap (`#IgnoreRow,True`) filtering unmapped and duplicate-Wikidata `KN.A*` locality codes in `hxghsjf` and `hznvdtd` before place resolution |
 | `*_metadata.csv` | Per-table processor configuration files (unified 8-column `output_columns`; `generate_statvar_mcf` and `generate_schema_mcf` use `config_flags.py` defaults) |
 | `places_resolved.csv` | Unified place resolver mapping `291` disjoint place keys (`252` RGPH `KN.A*` codes + `26` French region names + `13` `R1..D12` education region/department codes) to `wikidataId/Q*` |
@@ -116,4 +118,4 @@ To preserve 1:1 StatVar parity (`0%` deletions against the existing Knowledge Gr
 1. **`CIEI2010R_pvmap.csv`**: Legacy 2003–2013 monetary indicators (`KN.B1`, `KN.B8`, `KN.B9`, `KN.B25`, `KN.B26`) use `#Multiply,1000000` (`10^6`) instead of `1000000000` (`10^9`), and `KN.B1`, `KN.B2`, `KN.B8`, `KN.B9`, `KN.B25`, `KN.B26` use `unit,XAF` instead of `unit,XOF`. All new successor monetary tables (`akruxeb`, `bykjjxd`, `jnisizd`, `nixyxhe`) emit `unit,XOF` with true scaling.
 2. **`bdwcmfd_pvmap.csv`**: Legacy 2015–2020 under-5 mortality (`Taux de Mortalité des populations de moins de 5 ans`) maps to `age,Years5Onwards` (`Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth`); `bykjjxd_pvmap.csv` emits the canonical `age,YearsUpto5` series (`Count_MortalityEvent_5OrLessYears_AsAFractionOf_Count_BirthEvent_LiveBirth`, 2015–2025).
 3. **`kcnetge_pvmap.csv`**: Lower-secondary teachers (`CEN6`, *Professeur de Collège (1er Cycle)*) map to `facultyType,UniversityAndCollegeTeacher`.
-4. **`wwamxhe_pvmap.csv` & `pqrbsrb_pvmap.csv` (optional coverage follow-up)**: 7 regions (`PORO`, `SAN-PEDRO`, `GOH`, `BERE`, `LA ME`, `NAWA`, `MORONOU`) remain `#IgnoreRow`-ed pending KG Wikidata resolution under `b/592107924`.
+4. **`wwamxhe_pvmap.csv` & `pqrbsrb_places_pvmap.csv` (optional coverage follow-up)**: 7 regions (`PORO`, `SAN-PEDRO`, `GOH`, `BERE`, `LA ME`, `NAWA`, `MORONOU`) remain `#IgnoreRow`-ed pending KG Wikidata resolution under `b/592107924`.

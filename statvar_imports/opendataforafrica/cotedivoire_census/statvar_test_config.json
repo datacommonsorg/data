@@ -530,7 +530,7 @@
   {
     "test_name": "Test_Cotedivoire_Census_pqrbsrb",
     "statvar_processor_args": {
-      "pv_map": "pqrbsrb_pvmap.csv",
+      "pv_map": "pqrbsrb_pvmap.csv,pqrbsrb_places_pvmap.csv",
       "config_file": "pqrbsrb_metadata.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/pqrbsrb_input.csv",
@@ -555,7 +555,7 @@
   {
     "test_name": "Test_Cotedivoire_Census_qdanpdb",
     "statvar_processor_args": {
-      "pv_map": "qdanpdb_pvmap.csv",
+      "pv_map": "qdanpdb_pvmap.csv,turnover_sectors_pvmap.csv",
       "config_file": "qdanpdb_metadata.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/qdanpdb_input.csv",
@@ -606,7 +606,7 @@
   {
     "test_name": "Test_Cotedivoire_Census_ryfzzgf",
     "statvar_processor_args": {
-      "pv_map": "ryfzzgf_pvmap.csv",
+      "pv_map": "ryfzzgf_pvmap.csv,turnover_sectors_pvmap.csv",
       "config_file": "ryfzzgf_metadata.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/ryfzzgf_input.csv",
