@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from datetime import date
 import io
 import os
 from pathlib import Path
@@ -53,6 +52,9 @@ DATA_CONFIGS = {
 }
 
 HARDCODED_CONFIGS = {
+    "2023-24": {
+        "final_year": 2024
+    },
     "2021-22": {
         "final_year": 2022
     },
@@ -127,38 +129,18 @@ def add_year_column(file_path, year):
             f"Failed to add year column to {file_path.name}: {e}") from e
 
 
-def generate_future_configs(start_year):
-    """
-    Generates configuration dictionaries for future biennial CRDC years.
-    """
-    current_calendar_year = date.today().year
-    generated_configs = {}
-
-    for year in range(start_year, current_calendar_year + 1):
-        end_year = year + 1
-        year_range_key = f"{year}-{end_year % 100:02d}"
-
-        if year_range_key in HARDCODED_CONFIGS:
-            continue
-
-        generated_configs[year_range_key] = {"final_year": end_year}
-
-    return generated_configs
-
-
 @retry(tries=3, delay=5, backoff=2)
 def download_url_with_retry(zip_url):
     """Handles downloading the ZIP content with retries and status checks."""
     try:
         head_response = requests.head(zip_url, allow_redirects=True, timeout=10)
         head_response.raise_for_status()
-        response = requests.get(zip_url, stream=True, timeout=180)
+        response = requests.get(zip_url, stream=True, timeout=300)
         response.raise_for_status()
         return response
     except requests.exceptions.HTTPError as e:
         if e.response.status_code == 404:
-            raise requests.exceptions.FileExistsError(
-                f"URL returned 404: {zip_url}") from e
+            raise FileNotFoundError(f"URL returned 404: {zip_url}") from e
         raise
 
 
@@ -197,7 +179,7 @@ def download_and_extract(config_key, config_data, data_type, output_dir):
         logging.info(f"Source URL: {zip_url}")
         logging.info("Attempting to download ZIP archive...")
         response = download_url_with_retry(zip_url)
-    except requests.exceptions.FileExistsError:
+    except FileNotFoundError:
         logging.info(
             f"File not found (404) for {config_key}. Assuming release is not yet available and skipping."
         )
@@ -211,6 +193,11 @@ def download_and_extract(config_key, config_data, data_type, output_dir):
 
     try:
         zip_content = io.BytesIO(response.content)
+        if not zipfile.is_zipfile(zip_content):
+            raise RuntimeError(
+                f"Downloaded payload for {config_key} from {zip_url} is not a valid ZIP archive "
+                f"(Content-Type: {response.headers.get('Content-Type')}).")
+        zip_content.seek(0)
         with zipfile.ZipFile(zip_content) as zip_ref:
             target_member = None
 
