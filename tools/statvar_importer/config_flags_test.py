@@ -13,13 +13,13 @@
 # limitations under the License.
 """Tests for config_flags.py"""
 
+import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
-
-from absl import flags
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(os.path.dirname(_SCRIPT_DIR))
@@ -86,14 +86,14 @@ class InitConfigTest(unittest.TestCase):
                     'reconcile_nodes,0\n'
                     'drop_statvars_with_dup_svobs,false\n'
                     'resume,1\n')
-        config = config_flags.init_config_from_flags(config_file)
+        config = config_flags.init_config(config_file)
         self.assertIs(config.get('match_substring_word_boundary'), False)
         self.assertIs(config.get('reconcile_nodes'), False)
         self.assertIs(config.get('drop_statvars_with_dup_svobs'), False)
         self.assertIs(config.get('resume'), True)
 
     def test_bool_defaults(self):
-        config = config_flags.init_config_from_flags({})
+        config = config_flags.init_config({})
         for param in [
                 'match_substring_word_boundary', 'reconcile_nodes',
                 'drop_statvars_with_dup_svobs', 'check_url',
@@ -112,7 +112,7 @@ class InitConfigTest(unittest.TestCase):
                     'check_url,0\n'
                     'use_place_names,False\n'
                     'output_nodes_with_additions,yes\n')
-        config = config_flags.init_config_from_flags(config_file)
+        config = config_flags.init_config(config_file)
         self.assertIs(config.get('check_url'), False)
         self.assertIs(config.get('use_place_names'), False)
         self.assertIs(config.get('output_nodes_with_additions'), True)
@@ -123,23 +123,34 @@ class InitConfigTest(unittest.TestCase):
             f.write('parameter,value\n'
                     'recon_property,"variableMeasured,unit"\n'
                     'recon_keep_legacy_svobs,False\n')
-        config = config_flags.init_config_from_flags(config_file)
+        config = config_flags.init_config(config_file)
         self.assertEqual(config.get('recon_property'),
                          ['variableMeasured', 'unit'])
         self.assertIs(config.get('recon_keep_legacy_svobs'), False)
 
 
+_SUBPROCESS_INIT_CONFIG = """
+import json
+import sys
+from absl import flags
+import config_flags
+
+config_flags.define_config_flags()
+flags.FLAGS(sys.argv)
+config = config_flags.init_config_from_flags(flags.FLAGS.config_file)
+print(json.dumps({
+    'reconcile_nodes': config.get('reconcile_nodes'),
+    'recon_lookup_api': config.get('recon_lookup_api'),
+    'resolve_places': config.get('resolve_places'),
+    'check_url': config.get('check_url'),
+    'output_only_new_statvars': config.get('output_only_new_statvars'),
+    'generate_schema_mcf': config.get('generate_schema_mcf'),
+}))
+"""
+
+
 class LookupFlagsTest(unittest.TestCase):
     """Tests for settings for lookups that are also command line flags."""
-
-    _LOOKUP_FLAG_DEFAULTS = {
-        'reconcile_nodes': True,
-        'recon_lookup_api': True,
-        'resolve_places': False,
-        'check_url': True,
-        'output_only_new_statvars': True,
-        'generate_schema_mcf': True,
-    }
 
     def setUp(self):
         self._tmp_dir = tempfile.mkdtemp()
@@ -148,39 +159,65 @@ class LookupFlagsTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self._tmp_dir)
 
-    def _make_flags(self, argv=None) -> flags.FlagValues:
-        fv = flags.FlagValues()
-        config_flags.define_config_flags(fv)
-        fv(['test'] + (argv or []))
-        return fv
+    def _run_with_cli_flags(self, cli_args: list[str]) -> dict:
+        env = os.environ.copy()
+        env['PYTHONDONTWRITEBYTECODE'] = '1'
+        pythonpath = env.get('PYTHONPATH', '')
+        env['PYTHONPATH'] = (f'{_SCRIPT_DIR}{os.pathsep}{pythonpath}'
+                             if pythonpath else _SCRIPT_DIR)
+        result = subprocess.run(
+            [sys.executable, '-c', _SUBPROCESS_INIT_CONFIG, *cli_args],
+            cwd=_SCRIPT_DIR,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            result.returncode,
+            0,
+            msg=f'stdout={result.stdout}\nstderr={result.stderr}',
+        )
+        return json.loads(result.stdout)
 
     def test_flag_defaults(self):
-        fv = self._make_flags()
-        config = config_flags.init_config_from_flags({}, flag_values=fv)
-        for param, default in self._LOOKUP_FLAG_DEFAULTS.items():
-            self.assertIs(config.get(param), default, param)
+        config = config_flags.init_config({})
+        self.assertIs(config.get('reconcile_nodes'), True)
+        self.assertIs(config.get('recon_lookup_api'), True)
+        self.assertIs(config.get('resolve_places'), False)
+        self.assertIs(config.get('check_url'), True)
+        self.assertIs(config.get('output_only_new_statvars'), True)
+        self.assertIs(config.get('generate_schema_mcf'), True)
 
     def test_flags_set_config(self):
-        argv = [
-            f'--{"no" if default else ""}{param}'
-            for param, default in self._LOOKUP_FLAG_DEFAULTS.items()
-        ]
-        fv = self._make_flags(argv)
-        config = config_flags.init_config_from_flags({}, flag_values=fv)
-        for param, default in self._LOOKUP_FLAG_DEFAULTS.items():
-            self.assertIs(config.get(param), not default, param)
+        config = self._run_with_cli_flags([
+            '--noreconcile_nodes',
+            '--norecon_lookup_api',
+            '--resolve_places',
+            '--nocheck_url',
+            '--nooutput_only_new_statvars',
+            '--nogenerate_schema_mcf',
+        ])
+        self.assertIs(config['reconcile_nodes'], False)
+        self.assertIs(config['recon_lookup_api'], False)
+        self.assertIs(config['resolve_places'], True)
+        self.assertIs(config['check_url'], False)
+        self.assertIs(config['output_only_new_statvars'], False)
+        self.assertIs(config['generate_schema_mcf'], False)
 
     def test_config_file_overrides_flags(self):
-        fv = self._make_flags(['--noreconcile_nodes', '--resolve_places'])
         config_file = os.path.join(self._tmp_dir, 'config.csv')
         with open(config_file, 'w') as f:
             f.write('parameter,value\n'
                     'reconcile_nodes,1\n'
                     'resolve_places,False\n')
-        config = config_flags.init_config_from_flags(config_file,
-                                                     flag_values=fv)
-        self.assertIs(config.get('reconcile_nodes'), True)
-        self.assertIs(config.get('resolve_places'), False)
+        config = self._run_with_cli_flags([
+            '--noreconcile_nodes',
+            '--resolve_places',
+            f'--config_file={config_file}',
+        ])
+        self.assertIs(config['reconcile_nodes'], True)
+        self.assertIs(config['resolve_places'], False)
 
 
 class SecretRedactionTest(unittest.TestCase):
@@ -243,8 +280,8 @@ class SecretRedactionTest(unittest.TestCase):
         self.assertNotIn('test-kv-secret', logs.output[0])
         self.assertNotIn('test-url-secret', logs.output[0])
 
-    def test_init_config_from_flags_registers_all_sensitive_keys(self):
-        config = config_flags.init_config_from_flags({
+    def test_init_config_registers_all_sensitive_keys(self):
+        config = config_flags.init_config({
             'dc_api_key': 'test-dc-secret-1234',
             'maps_api_key': 'test-maps-secret-5678',
             'google_api_key': 'test-google-secret-9012',

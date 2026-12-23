@@ -390,7 +390,7 @@ def main(_):
 
     config = ConfigMap()
     config.add_configs(
-        config_flags.init_config_from_flags(_FLAGS.spell_config).get_configs())
+        config_flags.init_config(_FLAGS.spell_config).get_configs())
     config.add_configs(get_default_spell_config())
     spell_check_mcf(_FLAGS.spell_input_mcf, config)
 

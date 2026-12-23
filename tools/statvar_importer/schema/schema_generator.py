@@ -656,7 +656,7 @@ def main(_):
     ):
         return
 
-    config = config_flags.init_config_from_flags(_FLAGS.config)
+    config = config_flags.init_config(_FLAGS.config)
     generate_new_schema_mcf(
         _FLAGS.input_nodes,
         _FLAGS.schema_mcf,

@@ -190,7 +190,7 @@ def process_spreadsheets(
     unprocessed_files = []
     # Set up the default config.
     # It is updated with config per data sheet.
-    config = config_flags.init_config_from_flags(config_file)
+    config = config_flags.init_config(config_file)
     config_dict = config.get_configs()
     if pv_map_files:
         config_dict['pv_map'].extend(pv_map_files)
@@ -348,11 +348,12 @@ def main(_):
     output_path = _FLAGS.output_prefix
     if not output_path:
         output_path = _FLAGS.output_path
+    config = config_flags.init_config_from_flags(_FLAGS.config_file)
     process_spreadsheets(
         stat_var_processor.StatVarDataProcessor,
         input_file=_FLAGS.input_sheet,
         output_path=output_path,
-        config_file=_FLAGS.config_file,
+        config_file=config,
         pv_map_files=_FLAGS.pv_map,
     )
 
