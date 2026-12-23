@@ -444,6 +444,21 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
                              ValidationStatus.PASSED,
                              msg=res.message)
 
+        # 1b. Valid 2022 partition (135 StatVars, MinDate=MaxDate=2022)
+        hist_2022_df = pd.DataFrame({
+            "StatVar": [f"Count_Student_{i}" for i in range(135)],
+            "NumPlaces": [94650] * 135,
+            "MinDate": ["2022"] * 135,
+            "MaxDate": ["2022"] * 135,
+        })
+        for rule_id in ("check_historical_single_year_date_consistency",
+                        "check_latest_date_freshness"):
+            res = validator.validate_sql(hist_2022_df, empty_differ,
+                                         rules[rule_id]["params"])
+            self.assertEqual(res.status,
+                             ValidationStatus.PASSED,
+                             msg=res.message)
+
         # 2. Future 2024Onwards partition where 12 legacy 2024 StatVars were
         #    retired while 123 StatVars advanced to the new release year.
         future_release_year = max(2024, current_year - 2)
@@ -507,6 +522,19 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
             rules["check_latest_date_freshness"]["params"],
         )
         self.assertEqual(res_missing_el.status, ValidationStatus.FAILED)
+
+        missing_el_2022_df = pd.DataFrame({
+            "StatVar": [f"Count_Student_{i}" for i in range(123)],
+            "NumPlaces": [94650] * 123,
+            "MinDate": ["2022"] * 123,
+            "MaxDate": ["2022"] * 123,
+        })
+        res_missing_el_2022 = validator.validate_sql(
+            missing_el_2022_df,
+            empty_differ,
+            rules["check_latest_date_freshness"]["params"],
+        )
+        self.assertEqual(res_missing_el_2022.status, ValidationStatus.FAILED)
 
         stale_df = pd.DataFrame({
             "StatVar": [f"Count_Student_{i}" for i in range(135)],
