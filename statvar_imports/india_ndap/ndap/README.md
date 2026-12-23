@@ -1,8 +1,10 @@
 # NDAP - India Life Expectancy
 
+> **[Archived]**: This import is no longer refreshed because NDAP (Dataset 7375) has no data after 2020. Historical data (1997–2020) remains live in Data Commons. Archived source files and metadata snapshots are available in the [public archive](https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/statvar_imports/india_ndap/ndap/India_LifeExpectancy/2026_12_23/source_files).
+
 - **Import Name:** `India_LifeExpectancy`
 - **Source:** [NDAP Dataset 7375](https://ndap.niti.gov.in/dataset/7375) (Life expectancy of a person in India by gender at state level)
-- **Import Type:** Automated (weekly cron in `manifest.json`: `0 1 * * 2`)
+- **Import Type:** Archived (auto-refresh disabled in `manifest.json` via `"disable_import_workflow": true`; no scheduled refreshes)
 - **Place Type:** State (`AdministrativeArea1`, resolved by name)
 - **StatVars:** Health (`LifeExpectancy_Person`, `LifeExpectancy_Person_Male`, `LifeExpectancy_Person_Female`)
 - **Coverage:** 1997 to 2020 (5-year rolling periods `1993-97` through `2016-20`)
@@ -63,7 +65,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 
 ## Key Rotation
 
-Follow these steps in order so the weekly cron job is not interrupted (NDAP supports multiple concurrent keys per dataset):
+This import is archived and no longer runs on a weekly cron schedule. If key rotation is ever needed for manual runs, follow these steps in order (NDAP supports multiple concurrent keys per dataset):
 
 1. Generate a new API key for dataset 7375 from the [NDAP portal](https://ndap.niti.gov.in/) using the shared `support@datacommons.org` account (signup and login require email verification plus CAPTCHA; no phone number or SMS OTP is required):
    - Sign in at https://ndap.niti.gov.in and open dataset 7375 (`https://ndap.niti.gov.in/dataset/7375`).
