@@ -144,7 +144,12 @@ bash run.sh
    - Copies `EXISTING_STATVAR_MCF` entries from GCS once into a temporary folder.
    - Runs `stat_var_processor.py` on quarterly and annual shards in parallel
      (largest-first, capped by `MAX_PARALLEL`, default `min(nproc, 32)`),
-     writing per-shard counters to `counters/<stem>_counters.csv`.
+     writing per-shard counters to `counters/<stem>_counters.csv`. Passes
+     offline flags (`--reconcile_nodes=False`, `--recon_lookup_api=False`,
+     `--output_only_new_statvars=False`, `--generate_schema_mcf=False`,
+     `--check_url=False`, `--resolve_places=False`, empty `--dc_api_key` /
+     `--maps_api_key`) so parallel workers do not rate-limit the Data Commons
+     API while keeping `qcew_common_metadata.csv` verbatim.
    - **All-ignored shards:** If a shard emits 0 observation rows, `run.sh`
      verifies that every input row matches the PV map's `#ignore` rules
      (`own_code` in `{0, 9}` or `area_fips` in `{USCMS, USMSA, USNMS}`) and

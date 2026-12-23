@@ -264,7 +264,21 @@ process_shard() {
   mkdir -p "${work_dir}"
   local start_sec=$SECONDS
 
-  local sv_args=()
+  # Keep parallel shard workers offline so concurrent shards do not trigger
+  # HTTP 429 rate-limiting on autopush.api.datacommons.org. Existing StatVar
+  # DCIDs are resolved locally via --existing_statvar_mcf and filtered once in
+  # merge_mcf_files(); places are already dcid: values in the PV maps; and
+  # qcew_common_metadata.csv stays verbatim from the 2026-08-07 refresh.
+  local sv_args=(
+    "--reconcile_nodes=False"
+    "--recon_lookup_api=False"
+    "--output_only_new_statvars=False"
+    "--generate_schema_mcf=False"
+    "--check_url=False"
+    "--resolve_places=False"
+    "--dc_api_key="
+    "--maps_api_key="
+  )
   if [[ -n "${LOCAL_STATVAR_MCF}" ]]; then
     sv_args+=("--existing_statvar_mcf=${LOCAL_STATVAR_MCF}")
   fi
