@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for CRDC Harassment or Bullying download, preprocess, and config."""
 
+import csv
 import json
 import os
 import subprocess
@@ -523,13 +524,11 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
     def test_pvmap_el_aliases_match_lep(self):
         pvmap_path = os.path.join(_THIS_DIR, "harassment_or_bullying_pvmap.csv")
         rows = {}
-        with open(pvmap_path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.rstrip("\r\n")
-                if not line or "," not in line:
+        with open(pvmap_path, "r", encoding="utf-8-sig", newline="") as f:
+            for row in csv.reader(f):
+                if not row:
                     continue
-                key, rest = line.split(",", 1)
-                rows[key] = rest
+                rows[row[0]] = row[1:]
 
         expected_bases = [
             "SCH_HBREPORTED_SEX",
