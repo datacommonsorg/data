@@ -199,7 +199,7 @@ file_copy(sys.argv[2], sys.argv[3])
     if LC_ALL=C grep -qE '^[[:space:]]*#' "${candidate}"; then
       cleaned="${staged}.clean"
       LC_ALL=C grep -vE '^[[:space:]]*#' "${candidate}" > "${cleaned}" || true
-      if ! LC_ALL=C grep -q '^Node:' "${cleaned}"; then
+      if ! LC_ALL=C grep -qE '^[[:space:]]*Node:' "${cleaned}"; then
         echo "ERROR: StatVar MCF '${src}' contains no 'Node:' entries after stripping comments." >&2
         exit 1
       fi
@@ -444,12 +444,9 @@ if exclude_arg:
         path = path.strip()
         if not path:
             continue
-        with open(path, "r", encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                if line.startswith("Node:"):
-                    dcid = line.split(":", 1)[1].strip()
-                    if dcid:
-                        existing_dcids.add(mcf_file_util.strip_namespace(dcid))
+        for dcid in mcf_file_util.load_mcf_nodes(path).keys():
+            if dcid:
+                existing_dcids.add(mcf_file_util.strip_namespace(dcid))
 
 merged = {}
 for path in input_files:
