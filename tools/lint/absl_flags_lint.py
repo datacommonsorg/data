@@ -104,9 +104,7 @@ EXCLUDED_FILES = frozenset({
     'tools/statvar_importer/schema/llm_statvar_name_generator.py',
     'tools/statvar_importer/schema/schema_checker.py',
     'tools/statvar_importer/schema/schema_generator.py',
-    'tools/statvar_importer/schema/schema_matcher.py',
     'tools/statvar_importer/schema/schema_reconciler.py',
-    'tools/statvar_importer/schema/schema_resolver.py',
     'tools/statvar_importer/schema/schema_spell_checker.py',
 })
 
