@@ -32,11 +32,13 @@ from util import log_util
 _FLAGS = flags.FLAGS
 
 _IMPORT_NAME = 'OECDRegionalDemography_Population'
-# TODO: Switch to tools/sdmx_import/sdmx_cli.py once it supports dataflow
-# versioning (2.0) and saving raw SDMX-CSV (`csvfilewithlabels`) without
-# `sdmx.to_pandas()` reshaping, which alters the columns expected by the PV map.
+# TODO: Switch to tools/sdmx_import/sdmx_cli.py once it supports saving raw
+# SDMX-CSV (`csvfilewithlabels`) without `sdmx.to_pandas()` reshaping, which
+# alters the columns expected by the PV map.
+# Omit the dataflow version so the OECD SDMX endpoint always resolves to the
+# latest final release (e.g., 2.4+) instead of pinning an older version.
 _DATA_URL = ('https://sdmx.oecd.org/public/rest/data/'
-             'OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y,2.0/all'
+             'OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y/all'
              '?dimensionAtObservation=AllDimensions&format=csvfilewithlabels')
 _OUTPUT_FILENAME = 'REGION_DEMOGR_population.csv'
 _DEFAULT_OUTPUT_DIR = os.path.join('artifacts', _IMPORT_NAME, 'input_files')

@@ -8,9 +8,9 @@ Data Commons using the StatVar Processor.
 ## Source and coverage
 
 - **Source:** OECD Data Explorer — Regional Demography: Population by 5-year age
-  groups (`OECD.CFE.EDS`, `DSD_REG_DEMO@DF_POP_5Y`, version `2.0`).
+  groups (`OECD.CFE.EDS`, `DSD_REG_DEMO@DF_POP_5Y`, unversioned latest release).
 - **SDMX API endpoint:**
-  `https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels`
+  `https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels`
 - **Import name:** `OECDRegionalDemography_Population`
 - **StatVars:** `Count_Person` and 71 age/sex disaggregations
   (`populationType: Person`, `measuredProperty: count`,
@@ -24,9 +24,8 @@ Data Commons using the StatVar Processor.
   small regions (`TL3`) mapped in `../oecd_places_pvmap.csv` (`nuts/`,
   `wikidataId/`, `country/`, `geoId/` DCIDs; 2,593 mapped codes, 2,497 active in
   current data).
-- **Temporal coverage:** Annual series starting in `1990` (`1990`–`2023` for
-  standard demographic cohorts; `1990`–`2025` for broad working-age cohorts
-  `20To64`, `25To54`, and `55To64`).
+- **Temporal coverage:** Annual series starting in `1990` (latest available year
+  tracks the latest OECD `DSD_REG_DEMO@DF_POP_5Y` release, e.g. `1990`–`2025`).
 
 ## Prerequisites
 
