@@ -44,28 +44,32 @@ sys.path.append(
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('input_file', '', 'Input file with queries to lookup.')
-flags.DEFINE_list('input_query', [], 'Input queries to lookup.')
-flags.DEFINE_string('schema_output_csv', '',
-                    'Output CSV with matching property, values.')
-flags.DEFINE_string(
-    'schema_matcher_mcf',
-    'sample_schema.mcf',
-    'Comma separated list of MCF files.',
-)
-flags.DEFINE_list('mcf_include_pv', [],
-                  'List of property:values to include in the MCF.')
-flags.DEFINE_string('schema_matcher_config', '', 'Config dictionary.')
-flags.DEFINE_float(
-    'min_match_fraction',
-    0.7,
-    'Minimum fraction of input string to match in results.',
-)
-flags.DEFINE_bool('schema_embeddings_lookup', False,
-                  'Enable schema lookup using embeddings.')
-flags.DEFINE_string('schema_macher_embeddings', '',
-                    'File with embeddings for schema matcher.')
-flags.DEFINE_bool('schema_matcher_debug', False, 'Enable debug messages.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    defaults = _get_default_config()
+    flags.DEFINE_string('input_file', '', 'Input file with queries to lookup.')
+    flags.DEFINE_list('input_query', [], 'Input queries to lookup.')
+    flags.DEFINE_string('schema_output_csv', '',
+                        'Output CSV with matching property, values.')
+    flags.DEFINE_string(
+        'schema_matcher_mcf',
+        defaults['schema_matcher_mcf'],
+        'Comma separated list of MCF files.',
+    )
+    flags.DEFINE_string('schema_matcher_config', '', 'Config dictionary.')
+    flags.DEFINE_float(
+        'min_match_fraction',
+        defaults['min_match_fraction'],
+        'Minimum fraction of input string to match in results.',
+    )
+    flags.DEFINE_bool(
+        'schema_embeddings_lookup',
+        defaults['use_semantic_matcher'],
+        'Enable schema lookup using embeddings.',
+    )
+    flags.DEFINE_bool('schema_matcher_debug', False, 'Enable debug messages.')
+
 
 from config_map import ConfigMap
 from counters import Counters
@@ -78,14 +82,14 @@ import process_http_server
 from semantic_matcher import SemanticMatcher
 
 
-def get_schema_matcher_config() -> dict:
-    """Returns the schema matcher config from command line flags."""
+def _get_default_config() -> dict:
+    """Returns the default schema matcher config."""
     return {
         'match_props': ['dcid', 'name', 'description'],
         'max_results': 10,
         'min_match_fraction': 0.7,
-        'use_semantic_matcher': _FLAGS.schema_embeddings_lookup,
-        'schema_matcher_mcf': _FLAGS.schema_matcher_mcf,
+        'use_semantic_matcher': False,
+        'schema_matcher_mcf': 'sample_schema.mcf',
     }
 
 
@@ -109,7 +113,7 @@ class SchemaMatcher:
         self._counters = counters
         if self._counters is None:
             self._counters = Counters()
-        self._config = ConfigMap(config_dict=get_schema_matcher_config())
+        self._config = ConfigMap(config_dict=_get_default_config())
         if config:
             self._config.add_configs(config)
         self._log_every_n = self._config.get('log_every_n', 10)
@@ -443,7 +447,13 @@ def main(_):
 
     if _FLAGS.schema_matcher_debug:
         logging.set_verbosity(2)
-    config = ConfigMap(filename=_FLAGS.schema_matcher_config)
+    config = ConfigMap(
+        config_dict={
+            'use_semantic_matcher': _FLAGS.schema_embeddings_lookup,
+            'schema_matcher_mcf': _FLAGS.schema_matcher_mcf,
+        },
+        filename=_FLAGS.schema_matcher_config,
+    )
     config.set_config('min_match_fraction', _FLAGS.min_match_fraction)
     search_pvs(
         _FLAGS.schema_matcher_mcf,
@@ -455,5 +465,6 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
