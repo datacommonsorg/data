@@ -87,7 +87,7 @@ python3 preprocess.py
 - `provenance.mcf`: Provenance metadata node (`dc/base/BLS_CPI_Category`).
 - `validation_config.json`: Deleted-records guard, golden checks, and SQL freshness checks across CPI-U, CPI-W, and C-CPI-U (Index, MoM, YoY).
 - `golden_data/`: Golden summary report and observation place fixtures.
-- `statvar_test_config.json` & `test_data/`: Hermetic `stat_var_processor` regression fixtures and raw Excel samples.
+- `test_data/`: Raw BLS Excel test fixtures used by unit tests.
 
 ## Testing
 
@@ -96,10 +96,6 @@ From the repository root (`data/`):
 ```bash
 # Unit tests for downloader and preprocessor
 PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -p statvar_imports/us_bls/cpi_category
-
-# StatVar processor regression tests (run twice to verify determinism)
-.env/bin/python statvar_imports/statvar_imports_test.py \
-  --test_root=statvar_imports/us_bls/cpi_category
 ```
 
 ## Refresh & Validation Notes
