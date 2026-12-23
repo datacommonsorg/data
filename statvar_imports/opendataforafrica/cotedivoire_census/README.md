@@ -5,8 +5,8 @@
 - **Source**: [Côte d'Ivoire Open Data for Africa](https://cotedivoire.opendataforafrica.org/)
 - **Publisher**: National Institute of Statistics / National Agency of Statistics (ANStat), Côte d'Ivoire
 - **License**: Creative Commons Attribution 4.0 ([Terms of Use](https://cotedivoire.opendataforafrica.org/legal/termsofuse), `dcid:CreativeCommonsAttributionLicense`)
-- **Import Type**: `Semi-Automated` (`GCPCloudRunSemiAutomaticRefresh` — Cloudflare anti-bot challenges on `cotedivoire.opendataforafrica.org` return `HTTP 403` to headless GCP VMs, requiring manual browser export and CSV staging to GCS followed by automated Cloud Batch `stat_var_processor.py` execution, validation, and `country` import-group CNS promotion)
-- **Processing Architecture**: Zero-preprocessing pipeline — `download.sh` copies staged `*.csv` files from GCS directly into `input_files/`, and `tools/statvar_importer/stat_var_processor.py` performs all schema mapping, overlap filtering (`#Filter`), quarterly/monthly date parsing (`#Regex`/`#Eval`), and 5-year age aggregation (`#Aggregate,sum` with `DataCommonsAggregate`) natively via per-table PVMaps.
+- **Import Type**: `Semi-Automated` (`GCPCloudRunSemiAutomaticRefresh` — Cloudflare anti-bot challenges on `cotedivoire.opendataforafrica.org` return `HTTP 403` to headless GCP VMs, requiring manual browser export and CSV staging to GCS followed by automated Cloud Batch `stat_var_processor.py` execution, validation, and `autogit` import-group CNS promotion)
+- **Processing Architecture**: Zero-preprocessing pipeline — `download.sh` copies staged `*.csv` files from GCS directly into `input_files/` and caches `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` once in `cache/stat_vars.mcf`, and `tools/statvar_importer/stat_var_processor.py` performs all schema mapping, overlap filtering (`#Filter`), quarterly/monthly date parsing (`#Regex`/`#Eval`), and 5-year age aggregation (`#Aggregate,sum` with `DataCommonsAggregate`) natively via per-table PVMaps.
 - **Schedule**: Weekly (Every Monday at 05:30 UTC — `30 05 * * 1`)
 - **Coverage**: Demographics, Census (RGPH 2014 & RGPH 2021), Economy, External Trade, Public Debt, Industrial Production, Commercial Turnover, Labor Force, Education, Health, and Vital Statistics at country, autonomous district, region, department, and sub-prefecture levels (1988–2026)
 - **Entity Resolution**:
@@ -19,9 +19,9 @@
 | :--- | :--- |
 | `manifest.json` | Import manifest declaring `download.sh`, 31 `stat_var_processor.py` runs (16 baseline + 15 successor tables), inputs, source artifacts, and validation |
 | `validation_config.json` | Scoped SQL non-empty and per-table `MaxDate` freshness validation rules complementing base pipeline checks |
-| `download.sh` | Download-only shell script fetching staged `*.csv` files from `gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*.csv` into `input_files/` |
+| `download.sh` | Download-only shell script fetching staged `*.csv` files from `gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*.csv` into `input_files/` and caching `stat_vars.mcf` in `cache/stat_vars.mcf` |
 | `*_pvmap.csv` | Per-table Property-Value schema mappings for `stat_var_processor.py` (31 tables) |
-| `pqrbsrb_places_pvmap.csv` | Separate place PVMap mapping `pqrbsrb` `ID_REGION` codes (`CI` + 26 KG-resolved `CI-D-*` regions + 7 `#IgnoreRow` regions) |
+| `pqrbsrb_places_pvmap.csv` | Separate place PVMap mapping `pqrbsrb` `ID_REGION` codes (`CI` + 27 KG-resolved `CI-D-*` regions + 6 `#IgnoreRow` regions) |
 | `turnover_sectors_pvmap.csv` | Shared commercial turnover sector PVMap (`ICA1`–`ICA15`) reused by `qdanpdb` and `ryfzzgf` |
 | `rgph_ignored_places_pvmap.csv` | Shared PVMap (`#IgnoreRow,True`) filtering unmapped and duplicate-Wikidata `KN.A*` locality codes in `hxghsjf` and `hznvdtd` before place resolution |
 | `*_metadata.csv` | Per-table processor configuration files (unified 8-column `output_columns`; `generate_statvar_mcf` and `generate_schema_mcf` use `config_flags.py` defaults) |
@@ -61,11 +61,11 @@
 22. `iktftmg`: Health Sector Indicators — Total Hospital Beds (`I27`; `country/CIV`, `P1Y`, `> 2020` -> `2021`).
 23. `jnisizd`: Quarterly National Accounts — Nominal GDP (`COUR25`, `TYPE1`; `country/CIV`, `P3M`, `unit: XOF`, `#Multiply: 10^6`, `2015-03–2026-03`).
 24. `kltuzfe`: Secondary Education Teachers Total (`EDUC6`; `country/CIV`, `P1Y`, `2011–2025`).
-25. `maanzcd`: National Population by Single-Year Age Aggregated to 5-Year Age Groups (`0-4` through `80+`; `country/CIV`, `P1Y`, `#Aggregate,sum` -> `measurementMethod: DataCommonsAggregate`, `> 2021` -> `2022–2023`).
-26. `meyojzc`: National Demographic Indicators — Crude Mortality Rate (`I16`, `> 2020` -> `2021–2024`), Mean Mother's Age at Childbearing (`I20`, `> 2020` -> `2021–2024`), and Population Ages 0–4 (`I7`, `> 2023` -> `2024`).
+25. `maanzcd`: National Population by Single-Year Age Aggregated to 5-Year Age Groups (`5-9` through `80+`; `country/CIV`, `P1Y`, `#Aggregate,sum` -> `measurementMethod: DataCommonsAggregate`, `> 2021` -> `2022–2023`; ages `0-4` excluded because `meyojzc` emits official unaggregated `0-4` counts for `2022–2024`).
+26. `meyojzc`: National Demographic Indicators — Crude Mortality Rate (`I16`, `> 2020` -> `2021–2024`), Mean Mother's Age at Childbearing (`I20`, `> 2020` -> `2021–2024`), and Population Ages 0–4 (`I7`, `> 2021` -> `2022–2024` on the unaggregated facet).
 27. `nixyxhe`: Quarterly Public Debt Outstanding (`I1`; `country/CIV`, `P3M`, `unit: XOF`, `#Multiply: 10^9`, `2019-03–2023-06`).
 28. `peadbvc`: Secondary Education Teachers by Gender (`EDU7` Male, `EDU8` Female; `country/CIV`, `P1Y`, `2011–2025`).
-29. `pqrbsrb`: Secondary Schools, Classrooms, and Students by Gender across National (`CI`) and 26 KG-resolved Regions (`I1–I5`, `ID_SEXE:T`; `P1Y`, `> 2021` -> `2022–2025`; 7 remaining regions `#IgnoreRow`-ed under `TODO(b/592107924)`).
+29. `pqrbsrb`: Secondary Schools, Classrooms, and Students by Gender across National (`CI`) and 27 KG-resolved Regions including Poro (`wikidataId/Q22080932`) (`I1–I5`, `ID_SEXE:T`; `P1Y`, `> 2021` -> `2022–2025`; 6 remaining regions `#IgnoreRow`-ed under `TODO(b/592107924)`).
 30. `ryfzzgf`: Monthly Turnover Index in Commerce and Services (Base 2015) across all 15 commercial sectors (`ICA1–ICA15`; `country/CIV`, `P1M`, `measurementMethod: BaseYear2015`, `2022-01–2026-09`).
 31. `xuykfrc`: Health Infrastructure by Health Region — National Total (`R34`) health establishments, general hospitals, regional hospitals, and university hospitals (`E1, E3, E4, E5`; `country/CIV`, `P1Y`, `> 2021` -> `2024`).
 
@@ -85,7 +85,7 @@ Because `cotedivoire.opendataforafrica.org` blocks automated server requests via
 
 ### 4.2 Automated Pipeline Execution
 On each scheduled run (`30 05 * * 1`), `manifest.json` executes:
-1. **`download.sh`**: Copies all staged `*.csv` files from `gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*.csv` directly into `input_files/`.
+1. **`download.sh`**: Copies all staged `*.csv` files from `gs://unresolved_mcf/opendataforafrica/cotedivoire_census/input_files/*.csv` directly into `input_files/` and fetches `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` once into `cache/stat_vars.mcf`.
 2. **`stat_var_processor.py`**: Processes each of the 31 tables into `output/<table>.csv`, `output/<table>.tmcf`, and any new schema nodes `output/<table>*.mcf`, writing counters to `counters/<table>_counters.csv`.
 3. **Validation**: Runs global validation rules (`DELETED_RECORDS_PERCENT <= 0.1`, `EMPTY_IMPORT_CHECK`, `MISSING_REFS_COUNT`, `LINT_ERROR_COUNT`) merged with `validation_config.json`.
 
@@ -108,7 +108,7 @@ All commands below assume working directory is the repository root (`data/`):
   --config_file=statvar_imports/opendataforafrica/cotedivoire_census/maanzcd_metadata.csv \
   --output_path=statvar_imports/opendataforafrica/cotedivoire_census/output/maanzcd \
   --output_counters=statvar_imports/opendataforafrica/cotedivoire_census/counters/maanzcd_counters.csv \
-  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
+  --existing_statvar_mcf=statvar_imports/opendataforafrica/cotedivoire_census/cache/stat_vars.mcf
 ```
 
 ## 6. Known Pre-Existing KG Issues (Deferred for Phase 2)
@@ -118,4 +118,4 @@ To preserve 1:1 StatVar parity (`0%` deletions against the existing Knowledge Gr
 1. **`CIEI2010R_pvmap.csv`**: Legacy 2003–2013 monetary indicators (`KN.B1`, `KN.B8`, `KN.B9`, `KN.B25`, `KN.B26`) use `#Multiply,1000000` (`10^6`) instead of `1000000000` (`10^9`), and `KN.B1`, `KN.B2`, `KN.B8`, `KN.B9`, `KN.B25`, `KN.B26` use `unit,XAF` instead of `unit,XOF`. All new successor monetary tables (`akruxeb`, `bykjjxd`, `jnisizd`, `nixyxhe`) emit `unit,XOF` with true scaling.
 2. **`bdwcmfd_pvmap.csv`**: Legacy 2015–2020 under-5 mortality (`Taux de Mortalité des populations de moins de 5 ans`) maps to `age,Years5Onwards` (`Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth`); `bykjjxd_pvmap.csv` emits the canonical `age,YearsUpto5` series (`Count_MortalityEvent_5OrLessYears_AsAFractionOf_Count_BirthEvent_LiveBirth`, 2015–2025).
 3. **`kcnetge_pvmap.csv`**: Lower-secondary teachers (`CEN6`, *Professeur de Collège (1er Cycle)*) map to `facultyType,UniversityAndCollegeTeacher`.
-4. **`wwamxhe_pvmap.csv` & `pqrbsrb_places_pvmap.csv` (optional coverage follow-up)**: 7 regions (`PORO`, `SAN-PEDRO`, `GOH`, `BERE`, `LA ME`, `NAWA`, `MORONOU`) remain `#IgnoreRow`-ed pending KG Wikidata resolution under `b/592107924`.
+4. **`wwamxhe_pvmap.csv` & `pqrbsrb_places_pvmap.csv` (optional coverage follow-up)**: 6 regions (`SAN-PEDRO`, `GOH`, `BERE`, `LA ME`, `NAWA`, `MORONOU`) remain `#IgnoreRow`-ed in `pqrbsrb_places_pvmap.csv` (and 7 including `PORO` in `wwamxhe_pvmap.csv` for Phase 1 parity) pending KG Wikidata resolution under `b/592107924`.

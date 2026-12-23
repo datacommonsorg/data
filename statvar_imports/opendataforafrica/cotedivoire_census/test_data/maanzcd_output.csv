@@ -1,6 +1,4 @@
 observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
-country/CIV,2022,dcid:Count_Person_0To4Years,3813303,,,P1Y,dcs:DataCommonsAggregate
-country/CIV,2023,dcid:Count_Person_0To4Years,3918695,,,P1Y,dcs:DataCommonsAggregate
 country/CIV,2022,dcid:Count_Person_5To9Years,4080361,,,P1Y,dcs:DataCommonsAggregate
 country/CIV,2023,dcid:Count_Person_5To9Years,4193133,,,P1Y,dcs:DataCommonsAggregate
 country/CIV,2022,dcid:Count_Person_75To79Years,117943,,,P1Y,dcs:DataCommonsAggregate
