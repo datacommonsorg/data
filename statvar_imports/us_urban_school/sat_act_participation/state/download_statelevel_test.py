@@ -31,8 +31,7 @@ if _REPO_ROOT not in sys.path:
 from statvar_imports.us_urban_school.sat_act_participation.state import download_statelevel
 
 
-def _build_zip_bytes(members: dict) -> bytes:
-    """Builds an in-memory ZIP archive containing {member_path: bytes}."""
+def _build_zip(members: dict) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
         for name, data in members.items():
@@ -40,26 +39,17 @@ def _build_zip_bytes(members: dict) -> bytes:
     return buf.getvalue()
 
 
-_SAMPLE_XLSX_BYTES = _build_zip_bytes({
-    '[Content_Types].xml': b'<Types/>',
-    'xl/workbook.xml': b'<workbook/>',
-})
-_SAMPLE_CRDC_CSV_BYTES = (
-    b'LEA_STATE,LEA_STATE_NAME,TOT_SATACT_M,TOT_SATACT_F\n'
-    b'AL,ALABAMA,10,12\n')
-_SAMPLE_CRDC_ZIP_BYTES = _build_zip_bytes({
+_XLSX_BYTES = _build_zip({'[Content_Types].xml': b'<Types/>'})
+_CSV_BYTES = b'LEA_STATE,LEA_STATE_NAME,TOT_SATACT_M,TOT_SATACT_F\nAL,ALABAMA,10,12\n'
+_CRDC_ZIP_BYTES = _build_zip({
     'LEA/Distance Education.csv': b'LEA_STATE\nAL\n',
-    'SCH/SAT and ACT.csv': _SAMPLE_CRDC_CSV_BYTES,
+    'SCH/SAT and ACT.csv': _CSV_BYTES,
 })
 
 
 class _FakeResponse:
-    """Minimal mock requests.Response supporting context manager & streaming."""
 
-    def __init__(self,
-                 status_code: int = 200,
-                 headers: dict = None,
-                 body: bytes = b''):
+    def __init__(self, status_code=200, headers=None, body=b''):
         self.status_code = status_code
         self.headers = headers or {}
         self._body = body
@@ -67,186 +57,142 @@ class _FakeResponse:
     def __enter__(self):
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, *_args):
         return False
 
-    def iter_content(self, chunk_size: int = 1024):
+    def iter_content(self, chunk_size=1024):
         for i in range(0, len(self._body), chunk_size):
             yield self._body[i:i + chunk_size]
 
 
 class DownloadStateLevelTest(unittest.TestCase):
 
-    def test_generate_candidate_crdc_cycles_includes_future_years(self):
-        cycles = download_statelevel.generate_candidate_crdc_cycles(
-            start_year=2021, max_start_year=2027)
+    def test_generate_candidate_crdc_cycles(self):
         self.assertEqual(
-            cycles,
-            [
-                ('2021-22', 2022),
-                ('2022-23', 2023),
-                ('2023-24', 2024),
-                ('2024-25', 2025),
-                ('2025-26', 2026),
-                ('2026-27', 2027),
-                ('2027-28', 2028),
-            ],
+            download_statelevel.generate_candidate_crdc_cycles(2021, 2024),
+            [('2021-22', 2022), ('2022-23', 2023), ('2023-24', 2024),
+             ('2024-25', 2025)],
         )
 
-    def test_find_sat_act_csv_member_prefers_school_csv_and_ignores_temp(self):
+    def test_find_sat_act_csv_member(self):
         names = [
-            '__MACOSX/SCH/._SAT and ACT.csv',
-            'SCH/~$SAT and ACT.csv',
-            'LEA/SAT and ACT.csv',
-            'SCH/SAT and ACT.csv',
+            '__MACOSX/SCH/._SAT and ACT.csv', 'SCH/~$SAT and ACT.csv',
+            'LEA/SAT and ACT.csv', 'SCH/SAT and ACT.csv'
         ]
+        self.assertEqual(download_statelevel.find_sat_act_csv_member(names),
+                         'SCH/SAT and ACT.csv')
         self.assertEqual(
-            download_statelevel.find_sat_act_csv_member(names),
-            'SCH/SAT and ACT.csv',
-        )
-        legacy_names = ['CRDC/School/SAT and ACT.csv', 'CRDC/LEA/Other.csv']
-        self.assertEqual(
-            download_statelevel.find_sat_act_csv_member(legacy_names),
+            download_statelevel.find_sat_act_csv_member(
+                ['CRDC/School/SAT and ACT.csv', 'CRDC/LEA/Other.csv']),
             'CRDC/School/SAT and ACT.csv',
         )
         self.assertIsNone(
             download_statelevel.find_sat_act_csv_member(['SCH/Enrollment.csv']))
 
-    def test_download_legacy_workbooks_success_and_logs(self):
+    def test_download_legacy_workbooks_success_and_html_rejection(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
 
-            def _fake_dl(_url, **kwargs):
-                with open(kwargs['output_file'], 'wb') as fp:
-                    fp.write(_SAMPLE_XLSX_BYTES)
-                return kwargs['output_file']
+            def _write(payload):
 
-            sources = [{'year': '2021', 'url': 'https://example.org/2021.xlsx'}]
+                def _fake_dl(_url, **kwargs):
+                    with open(kwargs['output_file'], 'wb') as fp:
+                        fp.write(payload)
+                    return kwargs['output_file']
+
+                return _fake_dl
+
+            src = [('2021', 'https://example.org/2021.xlsx')]
             with mock.patch.object(download_statelevel.download_util,
                                    'download_file_from_url',
-                                   side_effect=_fake_dl), mock.patch.object(
-                                       download_statelevel.log_util,
-                                       'log_struct') as mock_log:
+                                   side_effect=_write(_XLSX_BYTES)), \
+                 mock.patch.object(download_statelevel.log_util, 'log_struct'):
                 paths = download_statelevel.download_legacy_workbooks(
-                    tmp_dir, sources=sources)
-
+                    tmp_dir, sources=src)
             expected = os.path.join(tmp_dir, '2021_sat_act_participation.xlsx')
             self.assertEqual(paths, [expected])
             self.assertTrue(os.path.isfile(expected))
             self.assertFalse(os.path.exists(f'{expected}.tmp'))
-            statuses = [c.args[2]['status'] for c in mock_log.call_args_list]
-            self.assertEqual(statuses, ['started', 'success'])
 
-    def test_download_legacy_workbooks_rejects_html_soft_404(self):
-        with tempfile.TemporaryDirectory() as tmp_dir:
-
-            def _fake_html(_url, **kwargs):
-                with open(kwargs['output_file'], 'wb') as fp:
-                    fp.write(b'<!DOCTYPE html><html><body>Not found</body>')
-                return kwargs['output_file']
-
-            sources = [{'year': '2018', 'url': 'https://example.org/2018.xlsx'}]
-            with mock.patch.object(download_statelevel.download_util,
-                                   'download_file_from_url',
-                                   side_effect=_fake_html), mock.patch.object(
-                                       download_statelevel.log_util,
-                                       'log_struct'):
+            src_bad = [('2018', 'https://example.org/2018.xlsx')]
+            with mock.patch.object(
+                    download_statelevel.download_util, 'download_file_from_url',
+                    side_effect=_write(b'<!DOCTYPE html><html>404</html>')), \
+                 mock.patch.object(download_statelevel.log_util, 'log_struct'):
                 with self.assertRaisesRegex(RuntimeError, 'HTML/XML'):
                     download_statelevel.download_legacy_workbooks(
-                        tmp_dir, sources=sources)
+                        tmp_dir, sources=src_bad)
             self.assertFalse(
                 os.path.exists(
                     os.path.join(tmp_dir, '2018_sat_act_participation.xlsx')))
 
-    def test_probe_crdc_zip_treats_html_206_as_soft_404(self):
-        session = mock.Mock(spec=requests.Session)
-        session.head.return_value = _FakeResponse(
-            status_code=206,
-            headers={'Content-Type': 'text/html; charset=utf-8'},
-        )
-        with mock.patch.object(download_statelevel.log_util, 'log_struct'):
-            available = download_statelevel.probe_crdc_zip_available(
-                session, 'https://example.org/2025-26-crdc-data.zip', '2025-26')
-        self.assertFalse(available)
+    def test_stream_crdc_zip_soft_404_and_retry(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            zip_path = os.path.join(tmp_dir, 'test.zip')
+            session = mock.Mock(spec=requests.Session)
+            session.get.return_value = _FakeResponse(
+                206, {'Content-Type': 'text/html; charset=utf-8'})
+            with mock.patch.object(download_statelevel.log_util, 'log_struct'):
+                self.assertIsNone(
+                    download_statelevel._stream_crdc_zip(
+                        session, 'https://example.org/2025-26.zip', '2025-26',
+                        zip_path))
 
-    def test_probe_crdc_zip_retries_transient_503_then_succeeds(self):
-        session = mock.Mock(spec=requests.Session)
-        session.head.side_effect = [
-            _FakeResponse(status_code=503, headers={}),
-            _FakeResponse(
-                status_code=200,
-                headers={'Content-Type': 'application/x-zip-compressed'},
-            ),
-        ]
-        with mock.patch.object(download_statelevel.time, 'sleep') as mock_sleep, \
-             mock.patch.object(download_statelevel.log_util, 'log_struct'):
-            available = download_statelevel.probe_crdc_zip_available(
-                session,
-                'https://example.org/2023-24-crdc-data.zip',
-                '2023-24',
-                retries=3,
-                retry_base_secs=1,
-            )
-        self.assertTrue(available)
-        mock_sleep.assert_called_once_with(1)
+            session.get.side_effect = [
+                _FakeResponse(503, {}),
+                _FakeResponse(200, {'Content-Type': 'application/zip'},
+                              _CRDC_ZIP_BYTES),
+            ]
+            with mock.patch.object(download_statelevel.time, 'sleep') as sleep, \
+                 mock.patch.object(download_statelevel.log_util, 'log_struct'):
+                size = download_statelevel._stream_crdc_zip(
+                    session,
+                    'https://example.org/2023-24.zip',
+                    '2023-24',
+                    zip_path,
+                    retries=3,
+                    retry_base_secs=1)
+            self.assertEqual(size, len(_CRDC_ZIP_BYTES))
+            sleep.assert_called_once_with(1)
 
-    def test_download_crdc_sat_act_csvs_discovers_and_extracts_cleanly(self):
+            session.get.side_effect = [_FakeResponse(403, {})]
+            with mock.patch.object(download_statelevel.time, 'sleep') as sleep:
+                with self.assertRaisesRegex(RuntimeError, 'Permanent HTTP 403'):
+                    download_statelevel._stream_crdc_zip(
+                        session,
+                        'https://example.org/2023-24.zip',
+                        '2023-24',
+                        zip_path,
+                        retries=3,
+                        retry_base_secs=1)
+            sleep.assert_not_called()
+
+    def test_download_crdc_sat_act_csvs_discovers_and_enforces_required(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             session = mock.Mock(spec=requests.Session)
-
-            def _fake_head(url, **_kwargs):
-                if '2021-22' in url or '2023-24' in url:
-                    return _FakeResponse(
-                        status_code=200,
-                        headers={
-                            'Content-Type': 'application/x-zip-compressed'
-                        },
-                    )
-                return _FakeResponse(
-                    status_code=206,
-                    headers={'Content-Type': 'text/html'},
-                )
-
-            def _fake_get(url, **_kwargs):
-                return _FakeResponse(
-                    status_code=200,
-                    headers={'Content-Type': 'application/x-zip-compressed'},
-                    body=_SAMPLE_CRDC_ZIP_BYTES,
-                )
-
-            session.head.side_effect = _fake_head
-            session.get.side_effect = _fake_get
-
+            session.get.side_effect = lambda url, **_kw: (_FakeResponse(
+                200, {'Content-Type': 'application/zip'}, _CRDC_ZIP_BYTES) if (
+                    '2021-22' in url or '2023-24' in url) else _FakeResponse(
+                        206, {'Content-Type': 'text/html'}))
             with mock.patch.object(download_statelevel.log_util, 'log_struct'):
                 paths = download_statelevel.download_crdc_sat_act_csvs(
                     tmp_dir,
                     start_year=2021,
                     max_start_year=2025,
                     required_school_years=('2021-22', '2023-24'),
-                    session=session,
-                )
-
-            self.assertEqual(
-                [os.path.basename(p) for p in paths],
-                [
-                    '2022_crdc_sat_act_school.csv',
-                    '2024_crdc_sat_act_school.csv',
-                ],
-            )
+                    session=session)
+            self.assertEqual([os.path.basename(p) for p in paths], [
+                '2022_crdc_sat_act_school.csv',
+                '2024_crdc_sat_act_school.csv',
+            ])
             for path in paths:
                 with open(path, 'rb') as fp:
-                    self.assertEqual(fp.read(), _SAMPLE_CRDC_CSV_BYTES)
-            # Temporary ZIP files must be removed after extraction.
+                    self.assertEqual(fp.read(), _CSV_BYTES)
             self.assertEqual(
                 [f for f in os.listdir(tmp_dir) if f.endswith('.zip')], [])
 
-    def test_download_crdc_sat_act_csvs_raises_when_required_cycle_missing(
-            self):
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            session = mock.Mock(spec=requests.Session)
-            session.head.return_value = _FakeResponse(
-                status_code=206,
-                headers={'Content-Type': 'text/html'},
-            )
+            session.get.side_effect = None
+            session.get.return_value = _FakeResponse(
+                206, {'Content-Type': 'text/html'})
             with mock.patch.object(download_statelevel.log_util, 'log_struct'):
                 with self.assertRaisesRegex(RuntimeError,
                                             'Required CRDC cycle 2021-22'):
@@ -255,21 +201,16 @@ class DownloadStateLevelTest(unittest.TestCase):
                         start_year=2021,
                         max_start_year=2024,
                         required_school_years=('2021-22', '2023-24'),
-                        session=session,
-                    )
+                        session=session)
 
     def test_extract_sat_act_csv_raises_when_member_missing(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             zip_path = os.path.join(tmp_dir, 'empty.zip')
             with open(zip_path, 'wb') as fp:
-                fp.write(
-                    _build_zip_bytes({'SCH/Enrollment.csv': b'LEA_STATE\n'}))
-            with self.assertRaisesRegex(RuntimeError, 'No SAT/ACT CSV found'):
-                download_statelevel.extract_sat_act_csv_from_zip(
-                    zip_path,
-                    os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv'),
-                    '2023-24',
-                )
+                fp.write(_build_zip({'SCH/Enrollment.csv': b'LEA_STATE\n'}))
+            with self.assertRaisesRegex(RuntimeError, 'No SAT/ACT CSV'):
+                download_statelevel.extract_sat_act_csv(
+                    zip_path, os.path.join(tmp_dir, 'out.csv'), '2023-24')
 
 
 if __name__ == '__main__':

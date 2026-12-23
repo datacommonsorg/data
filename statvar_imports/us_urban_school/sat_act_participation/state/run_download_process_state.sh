@@ -13,9 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Downloads legacy state SAT/ACT workbooks (2012-2021) and biennial CRDC
-# public-use SAT/ACT school CSVs (2022+), aggregates CRDC school CSVs into
-# state/national staged CSVs, and runs StatVar Processor into output_files_state/.
+# Downloads legacy state SAT/ACT workbooks (2012-2021) and CRDC school CSVs
+# (2022+), aggregates CRDC CSVs to state/national staged CSVs, and runs
+# StatVar Processor into output_files_state/.
 
 set -euo pipefail
 shopt -s nullglob
@@ -25,83 +25,43 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
 cd "${SCRIPT_DIR}"
 
 OUTPUT_DIR="output_files_state"
-OUTPUT_STAGING_DIR="${OUTPUT_DIR}.staging.$$"
-OUTPUT_PREV_DIR="${OUTPUT_DIR}.prev.$$"
+STAGING_DIR="${OUTPUT_DIR}.staging.$$"
+PREV_DIR="${OUTPUT_DIR}.prev.$$"
 COUNTERS_DIR="counters"
-TMP_EXISTING_MCF="$(mktemp "${TMPDIR:-/tmp}/sat_act_existing_svs.XXXXXX.mcf")"
-TMP_INTERMEDIATE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sat_act_svp_tmp.XXXXXX")"
+TMP_MCF="$(mktemp "${TMPDIR:-/tmp}/sat_act_existing_svs.XXXXXX.mcf")"
+TMP_WORK="$(mktemp -d "${TMPDIR:-/tmp}/sat_act_svp.XXXXXX")"
+trap 'rm -rf "${STAGING_DIR}" "${PREV_DIR}" "${TMP_MCF}" "${TMP_WORK}"' EXIT
 
-cleanup() {
-  rm -rf "${OUTPUT_STAGING_DIR}" "${OUTPUT_PREV_DIR}" "${TMP_EXISTING_MCF}" "${TMP_INTERMEDIATE_DIR}"
-}
-trap cleanup EXIT
-
-# 1. Download raw legacy Excel workbooks and raw CRDC school CSVs.
 python3 download_statelevel.py
-echo "--- Download complete ---"
-
-# 2. Aggregate raw CRDC school CSVs (2022+) to state & national staged CSVs.
 python3 preprocess_statelevel.py
-echo "--- Preprocessing complete ---"
 
-# 3. Copy existing StatVars MCF once to avoid repeated ~90 MB GCS downloads.
-python3 - "${REPO_ROOT}" "${TMP_EXISTING_MCF}" <<'PY'
-import sys
+# Cache existing StatVars MCF once to avoid repeated ~90 MB GCS downloads.
+python3 -c 'import sys; sys.path.insert(0, sys.argv[1] + "/util"); from file_util import file_copy; file_copy("gs://unresolved_mcf/scripts/statvar/stat_vars.mcf", sys.argv[2])' \
+  "${REPO_ROOT}" "${TMP_MCF}"
+[[ -s "${TMP_MCF}" ]] || { echo "ERROR: Failed to fetch stat_vars.mcf" >&2; exit 1; }
 
-repo_root, dst = sys.argv[1], sys.argv[2]
-sys.path.insert(0, f"{repo_root}/util")
-from file_util import file_copy
+rm -rf "${STAGING_DIR}" "${PREV_DIR}" "${COUNTERS_DIR}"
+mkdir -p "${STAGING_DIR}" "${COUNTERS_DIR}"
 
-file_copy("gs://unresolved_mcf/scripts/statvar/stat_vars.mcf", dst)
-PY
+inputs=(input_files_state/*_sat_act_participation.xlsx staged_inputs/*_sat_act_participation.csv)
+[[ "${#inputs[@]}" -gt 0 ]] || { echo "ERROR: No input files found." >&2; exit 1; }
 
-if [[ ! -s "${TMP_EXISTING_MCF}" ]]; then
-  echo "ERROR: Failed to copy existing StatVars MCF to ${TMP_EXISTING_MCF}" >&2
-  exit 1
-fi
-
-# 4. Run StatVar Processor on legacy Excel workbooks and staged CRDC CSVs into
-# a staging directory before publishing output_files_state/ atomically.
-rm -rf "${OUTPUT_STAGING_DIR}" "${OUTPUT_PREV_DIR}" "${COUNTERS_DIR}"
-mkdir -p "${OUTPUT_STAGING_DIR}" "${COUNTERS_DIR}"
-
-inputs=(
-  input_files_state/*_sat_act_participation.xlsx
-  staged_inputs/*_sat_act_participation.csv
-)
-if [[ "${#inputs[@]}" -eq 0 ]]; then
-  echo "ERROR: No input files found to process." >&2
-  exit 1
-fi
-
-processed_count=0
 for input_file in "${inputs[@]}"; do
-  filename="$(basename "${input_file}")"
-  year="${filename%%_*}"
-  output_path="${OUTPUT_STAGING_DIR}/output_${year}"
-  counters_path="${COUNTERS_DIR}/output_${year}_counters.csv"
-
-  echo "Processing file: ${input_file} (year=${year})"
+  year="$(basename "${input_file}")"
+  year="${year%%_*}"
+  output_path="${STAGING_DIR}/output_${year}"
+  echo "Processing ${input_file} (year=${year})"
   python3 "${REPO_ROOT}/tools/statvar_importer/stat_var_processor.py" \
     --input_data="${input_file}" \
     --pv_map=config/SATorACT_Participation_pvmap.csv \
     --config_file=config/SATorACT_Participation_metadata.csv \
     --output_path="${output_path}" \
-    --output_counters="${counters_path}" \
-    --intermediate_dir="${TMP_INTERMEDIATE_DIR}/${year}" \
-    --existing_statvar_mcf="${TMP_EXISTING_MCF}"
-
-  if [[ ! -s "${output_path}.csv" ]]; then
-    echo "ERROR: Expected non-empty output CSV at ${output_path}.csv" >&2
-    exit 1
-  fi
-  processed_count=$((processed_count + 1))
+    --output_counters="${COUNTERS_DIR}/output_${year}_counters.csv" \
+    --intermediate_dir="${TMP_WORK}/${year}" \
+    --existing_statvar_mcf="${TMP_MCF}"
+  [[ -s "${output_path}.csv" ]] || { echo "ERROR: Empty ${output_path}.csv" >&2; exit 1; }
 done
 
-echo "--- All ${processed_count} files processed ---"
-
-if [[ -d "${OUTPUT_DIR}" ]]; then
-  mv "${OUTPUT_DIR}" "${OUTPUT_PREV_DIR}"
-fi
-mv "${OUTPUT_STAGING_DIR}" "${OUTPUT_DIR}"
-rm -rf "${OUTPUT_PREV_DIR}"
+[[ -d "${OUTPUT_DIR}" ]] && mv "${OUTPUT_DIR}" "${PREV_DIR}"
+mv "${STAGING_DIR}" "${OUTPUT_DIR}"
+rm -rf "${PREV_DIR}"

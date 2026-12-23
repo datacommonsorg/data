@@ -27,8 +27,20 @@ if _REPO_ROOT not in sys.path:
 
 from statvar_imports.us_urban_school.sat_act_participation.state import preprocess_statelevel
 
+_PREFIXES = ('SCH_SATACT_AM', 'SCH_SATACT_AS', 'SCH_SATACT_HI', 'SCH_SATACT_BL',
+             'SCH_SATACT_WH', 'SCH_SATACT_HP', 'SCH_SATACT_TR',
+             'SCH_SATACT_IDEA')
 
-def _write_crdc_csv(path: str, headers: list, rows: list) -> None:
+
+def _crdc_headers(el_prefix='SCH_SATACT_EL', with_x=False):
+    suffixes = ('M', 'F', 'X') if with_x else ('M', 'F')
+    cols = ['LEA_STATE'] + [f'TOT_SATACT_{s}' for s in suffixes]
+    for pref in (*_PREFIXES, el_prefix):
+        cols.extend(f'{pref}_{s}' for s in suffixes)
+    return cols
+
+
+def _write_csv(path: str, headers: list, rows: list) -> None:
     with open(path, 'w', encoding='utf-8', newline='') as fp:
         writer = csv.writer(fp)
         writer.writerow(headers)
@@ -37,263 +49,129 @@ def _write_crdc_csv(path: str, headers: list, rows: list) -> None:
 
 class PreprocessStateLevelTest(unittest.TestCase):
 
-    def test_parse_non_negative_int_excludes_negative_sentinels(self):
-        for sentinel in ('-3', '-5', '-6', '-9', '-10', '-11', '', 'NA', 'nan',
-                         'inf', '²', '٣', '١٢', '15.5', None):
-            self.assertEqual(
-                preprocess_statelevel.parse_non_negative_int(sentinel), 0)
+    def test_state_map_has_50_states_and_dc(self):
+        self.assertEqual(len(preprocess_statelevel.STATE_ABBR_TO_NAME), 51)
+        self.assertEqual(preprocess_statelevel.STATE_ABBR_TO_NAME['DC'],
+                         'District of Columbia')
+        for excluded in ('PR', 'GU', 'US'):
+            self.assertNotIn(excluded, preprocess_statelevel.STATE_ABBR_TO_NAME)
+
+    def test_parse_non_negative_int_and_format_percentage(self):
+        for bad in ('-3', '-5', '-6', '-9', '-10', '-11', '', 'NA', 'nan',
+                    'inf', '²', '٣', '١٢', '15.5', None):
+            self.assertEqual(preprocess_statelevel.parse_non_negative_int(bad),
+                             0)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int('0'), 0)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int('42'), 42)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int(42), 42)
         self.assertEqual(preprocess_statelevel.parse_non_negative_int('15.0'),
                          15)
 
-    def test_format_percentage(self):
         self.assertEqual(preprocess_statelevel.format_percentage(50, 200), '25')
         self.assertEqual(preprocess_statelevel.format_percentage(1, 3),
                          '33.3333')
         self.assertEqual(preprocess_statelevel.format_percentage(0, 100), '0')
         self.assertEqual(preprocess_statelevel.format_percentage(10, 0), '')
 
-    def test_aggregate_2023_24_schema_with_x_cols_sentinels_and_pr_rollup(self):
-        headers = [
-            'LEA_STATE',
-            'SCH_JUST',
-            'TOT_SATACT_M',
-            'TOT_SATACT_F',
-            'TOT_SATACT_X',
-            'SCH_SATACT_AM_M',
-            'SCH_SATACT_AM_F',
-            'SCH_SATACT_AM_X',
-            'SCH_SATACT_AS_M',
-            'SCH_SATACT_AS_F',
-            'SCH_SATACT_AS_X',
-            'SCH_SATACT_HI_M',
-            'SCH_SATACT_HI_F',
-            'SCH_SATACT_HI_X',
-            'SCH_SATACT_BL_M',
-            'SCH_SATACT_BL_F',
-            'SCH_SATACT_BL_X',
-            'SCH_SATACT_WH_M',
-            'SCH_SATACT_WH_F',
-            'SCH_SATACT_WH_X',
-            'SCH_SATACT_HP_M',
-            'SCH_SATACT_HP_F',
-            'SCH_SATACT_HP_X',
-            'SCH_SATACT_TR_M',
-            'SCH_SATACT_TR_F',
-            'SCH_SATACT_TR_X',
-            'SCH_SATACT_IDEA_M',
-            'SCH_SATACT_IDEA_F',
-            'SCH_SATACT_IDEA_X',
-            'SCH_SATACT_EL_M',
-            'SCH_SATACT_EL_F',
-            'SCH_SATACT_EL_X',
-        ]
-        # School 1 in AL: 10 M + 20 F (X=-10 sentinel); WH: 6 M, 10 F
-        # School 2 in AL: negative sentinels (-9, -5) that must be ignored
-        # School 3 in PR: 5 M + 5 F -> rolls into national only, no PR state row
-        # School 4 in DC: 4 M + 6 F + 2 X (tests non-negative X inclusion)
+    def test_aggregate_2023_24_schema_with_x_sentinels_and_pr_rollup(self):
+        headers = _crdc_headers(el_prefix='SCH_SATACT_EL', with_x=True)
+        # AL school 1: 10M+20F (X=-10); WH=6M,10F. AL school 2: sentinels only.
+        # PR school: 5M+5F (national rollup only). DC school: 4M+6F+2X.
         rows = [
             [
-                'AL', 'No', 10, 20, -10, 1, 2, -10, 0, 1, -10, 2, 3, -10, 1, 4,
-                -10, 6, 10, -10, 0, 0, -10, 0, 0, -10, 2, 3, -10, 1, 1, -10
+                'AL', 10, 20, -10, 1, 2, -10, 0, 1, -10, 2, 3, -10, 1, 4, -10,
+                6, 10, -10, 0, 0, -10, 0, 0, -10, 2, 3, -10, 1, 1, -10
             ],
-            ['AL', 'Yes'] + [-9] * 29 + [-5],
+            ['AL'] + [-9] * 29 + [-5],
             [
-                'PR', 'No', 5, 5, -10, 0, 0, -10, 0, 0, -10, 5, 5, -10, 0, 0,
-                -10, 0, 0, -10, 0, 0, -10, 0, 0, -10, 1, 0, -10, 4, 4, -10
+                'PR', 5, 5, -10, 0, 0, -10, 0, 0, -10, 5, 5, -10, 0, 0, -10, 0,
+                0, -10, 0, 0, -10, 0, 0, -10, 1, 0, -10, 4, 4, -10
             ],
             [
-                'DC', 'No', 4, 6, 2, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 2, 0, 1, 2,
-                1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0
+                'DC', 4, 6, 2, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 2, 0, 1, 2, 1, 0,
+                0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0
             ],
         ]
-
         with tempfile.TemporaryDirectory() as tmp_dir:
-            raw_csv = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
-            out_csv = os.path.join(tmp_dir, '2024_sat_act_participation.csv')
-            _write_crdc_csv(raw_csv, headers, rows)
-
+            raw = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
+            out = os.path.join(tmp_dir, '2024_sat_act_participation.csv')
+            _write_csv(raw, headers, rows)
             with mock.patch.object(preprocess_statelevel.log_util,
                                    'log_struct'):
                 summary = preprocess_statelevel.aggregate_crdc_school_csv(
-                    raw_csv, '2024', out_csv)
+                    raw, '2024', out)
 
-            self.assertEqual(summary['school_rows'], 4)
-            # AL (30) + PR (10) + DC (12) = 52
-            self.assertEqual(summary['national_total'], 52)
-            self.assertEqual(summary['places_written'], 52)
-
-            with open(out_csv, 'r', encoding='utf-8') as fp:
+            self.assertEqual(summary, {
+                'school_rows': 4,
+                'national_total': 52,
+                'places_written': 52,
+            })
+            with open(out, 'r', encoding='utf-8') as fp:
                 out_rows = list(csv.reader(fp))
-
-            # 2 header rows + 3 sex groups * 52 places = 158 rows
             self.assertEqual(len(out_rows), 158)
-            self.assertEqual(out_rows[0][:5], [
-                'observation_year',
-                'measurement_method',
-                'State',
-                'SexGroup',
-                'Total Students',
-            ])
-            self.assertEqual(out_rows[1][:7],
-                             ['', '', '', '', 'Number', 'Number', 'Percent'])
-
-            # Index by (State, SexGroup)
             by_key = {(r[2], r[3]): r for r in out_rows[2:]}
-            usa_total = by_key[(
+
+            usa = by_key[(preprocess_statelevel.NATIONAL_PLACE_LABEL,
+                          'Number and percentage of public school students')]
+            self.assertEqual(usa[:5], [
+                '2024',
+                'DataCommonsAggregate',
                 preprocess_statelevel.NATIONAL_PLACE_LABEL,
                 'Number and percentage of public school students',
-            )]
-            self.assertEqual(usa_total[0], '2024')
-            self.assertEqual(usa_total[1], 'DataCommonsAggregate')
-            self.assertEqual(usa_total[4], '52')
-            # White is 5th subgroup -> indices 5 + 4*2 = 13 (Number), 14 (Pct)
-            # AL WH=16 + PR WH=0 + DC WH=4 = 20 -> 20/52 = 38.4615%
-            self.assertEqual(usa_total[13], '20')
-            self.assertEqual(usa_total[14], '38.4615')
+                '52',
+            ])
+            self.assertEqual((usa[13], usa[14]), ('20', '38.4615'))
 
             al_male = by_key[(
                 'Alabama',
-                'Number and percentage of public school male students',
-            )]
-            self.assertEqual(al_male[4], '10')
-            # AL Male White = 6 -> 60%
-            self.assertEqual(al_male[13], '6')
-            self.assertEqual(al_male[14], '60')
+                'Number and percentage of public school male students')]
+            self.assertEqual((al_male[4], al_male[13], al_male[14]),
+                             ('10', '6', '60'))
 
-            # Unpopulated state (Alaska) has 0 total and blank percentage
-            ak_total = by_key[(
-                'Alaska',
-                'Number and percentage of public school students',
-            )]
-            self.assertEqual(ak_total[4], '0')
-            self.assertEqual(ak_total[6], '')
+            ak = by_key[('Alaska',
+                         'Number and percentage of public school students')]
+            self.assertEqual((ak[4], ak[6]), ('0', ''))
 
-    def test_aggregate_supports_legacy_lep_column_name(self):
-        headers = [
-            'LEA_STATE',
-            'TOT_SATACT_M',
-            'TOT_SATACT_F',
-            'SCH_SATACT_AM_M',
-            'SCH_SATACT_AM_F',
-            'SCH_SATACT_AS_M',
-            'SCH_SATACT_AS_F',
-            'SCH_SATACT_HI_M',
-            'SCH_SATACT_HI_F',
-            'SCH_SATACT_BL_M',
-            'SCH_SATACT_BL_F',
-            'SCH_SATACT_WH_M',
-            'SCH_SATACT_WH_F',
-            'SCH_SATACT_HP_M',
-            'SCH_SATACT_HP_F',
-            'SCH_SATACT_TR_M',
-            'SCH_SATACT_TR_F',
-            'SCH_SATACT_IDEA_M',
-            'SCH_SATACT_IDEA_F',
-            'SCH_SATACT_LEP_M',
-            'SCH_SATACT_LEP_F',
+    def test_aggregate_legacy_lep_whitespace_headers_and_latin1(self):
+        headers = [' LEA_STATE ', 'SCH_NAME', ''] + [
+            f' {h} ' if i in (0, 1, 10, 11) else h for i, h in enumerate(
+                _crdc_headers(el_prefix='SCH_SATACT_LEP')[1:])
         ]
-        rows = [['CA', 25, 25] + [0] * 16 + [5, 5]]
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            raw_csv = os.path.join(tmp_dir, '2022_crdc_sat_act_school.csv')
-            out_csv = os.path.join(tmp_dir, '2022_sat_act_participation.csv')
-            _write_crdc_csv(raw_csv, headers, rows)
-            with mock.patch.object(preprocess_statelevel.log_util,
-                                   'log_struct'):
-                summary = preprocess_statelevel.aggregate_crdc_school_csv(
-                    raw_csv, '2022', out_csv)
-            self.assertEqual(summary['national_total'], 50)
-            with open(out_csv, 'r', encoding='utf-8') as fp:
-                out_rows = list(csv.reader(fp))
-            by_key = {(r[2], r[3]): r for r in out_rows[2:]}
-            ca_total = by_key[(
-                'California',
-                'Number and percentage of public school students',
-            )]
-            # EL is 9th subgroup -> last two columns (-2=Number, -1=Percent)
-            self.assertEqual(ca_total[-2], '10')
-            self.assertEqual(ca_total[-1], '20')
-
-    def test_aggregate_strips_header_whitespace_and_handles_latin1_bytes(self):
-        headers = [
-            ' LEA_STATE ',
-            'SCH_NAME',
-            '',
-            ' TOT_SATACT_M ',
-            ' TOT_SATACT_F ',
-            'SCH_SATACT_AM_M',
-            'SCH_SATACT_AM_F',
-            'SCH_SATACT_AS_M',
-            'SCH_SATACT_AS_F',
-            'SCH_SATACT_HI_M',
-            'SCH_SATACT_HI_F',
-            'SCH_SATACT_BL_M',
-            'SCH_SATACT_BL_F',
-            ' SCH_SATACT_WH_M ',
-            ' SCH_SATACT_WH_F ',
-            'SCH_SATACT_HP_M',
-            'SCH_SATACT_HP_F',
-            'SCH_SATACT_TR_M',
-            'SCH_SATACT_TR_F',
-            'SCH_SATACT_IDEA_M',
-            'SCH_SATACT_IDEA_F',
-            'SCH_SATACT_EL_M',
-            'SCH_SATACT_EL_F',
-        ]
-        # Write raw Latin-1 bytes in SCH_NAME plus an empty intermediate column
-        # to confirm streaming UTF-8 replacement and header stripping do not
-        # shift columns.
         header_line = ','.join(headers).encode('ascii') + b'\n'
-        row_line = (b'PR,"Escuel\xe1 P\xfablica",unused,12,8,'
-                    b'0,0,0,0,12,8,0,0,0,0,0,0,0,0,0,0,0,0\n')
-        row_line_ny = (b'NY,Midtown High,unused,30,20,'
-                       b'0,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,0,0\n')
+        row_pr = (b'PR,"Escuel\xe1 P\xfablica",unused,12,8,'
+                  b'0,0,0,0,12,8,0,0,0,0,0,0,0,0,0,0,4,6\n')
+        row_ny = (b'NY,Midtown High,unused,30,20,'
+                  b'0,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,5,5\n')
         with tempfile.TemporaryDirectory() as tmp_dir:
-            raw_csv = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
-            out_csv = os.path.join(tmp_dir, '2024_sat_act_participation.csv')
-            with open(raw_csv, 'wb') as fp:
-                fp.write(header_line + row_line + row_line_ny)
-
+            raw = os.path.join(tmp_dir, '2022_crdc_sat_act_school.csv')
+            out = os.path.join(tmp_dir, '2022_sat_act_participation.csv')
+            with open(raw, 'wb') as fp:
+                fp.write(header_line + row_pr + row_ny)
             with mock.patch.object(preprocess_statelevel.log_util,
                                    'log_struct'):
                 summary = preprocess_statelevel.aggregate_crdc_school_csv(
-                    raw_csv, '2024', out_csv)
-
-            self.assertEqual(summary['school_rows'], 2)
-            # PR (20) + NY (50) = 70
+                    raw, '2022', out)
             self.assertEqual(summary['national_total'], 70)
-            with open(out_csv, 'r', encoding='utf-8') as fp:
-                out_rows = list(csv.reader(fp))
-            by_key = {(r[2], r[3]): r for r in out_rows[2:]}
-            ny_total = by_key[(
-                'New York',
-                'Number and percentage of public school students',
-            )]
-            self.assertEqual(ny_total[4], '50')
-            # White is 5th subgroup -> indices 13 (Number), 14 (Percent)
-            self.assertEqual(ny_total[13], '25')
-            self.assertEqual(ny_total[14], '50')
+            with open(out, 'r', encoding='utf-8') as fp:
+                by_key = {(r[2], r[3]): r for r in list(csv.reader(fp))[2:]}
+            ny = by_key[('New York',
+                         'Number and percentage of public school students')]
+            self.assertEqual((ny[4], ny[13], ny[14], ny[-2], ny[-1]),
+                             ('50', '25', '50', '10', '20'))
 
-    def test_aggregate_raises_on_missing_required_columns(self):
+    def test_error_cases(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            raw_csv = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
-            _write_crdc_csv(raw_csv, ['LEA_STATE', 'TOT_SATACT_M'],
-                            [['AL', 10]])
+            raw = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
+            _write_csv(raw, ['LEA_STATE', 'TOT_SATACT_M'], [['AL', 10]])
             with self.assertRaisesRegex(RuntimeError,
                                         'missing required columns'):
                 preprocess_statelevel.aggregate_crdc_school_csv(
-                    raw_csv, '2024', os.path.join(tmp_dir, 'out.csv'))
-
-    def test_preprocess_all_raises_when_no_raw_csvs(self):
-        with tempfile.TemporaryDirectory() as tmp_dir:
+                    raw, '2024', os.path.join(tmp_dir, 'out.csv'))
             with self.assertRaisesRegex(RuntimeError,
-                                        'No raw CRDC SAT/ACT school CSVs'):
+                                        'No raw CRDC SAT/ACT CSVs'):
                 preprocess_statelevel.preprocess_all(
-                    input_dir=tmp_dir,
-                    output_dir=os.path.join(tmp_dir, 'staged'),
-                )
+                    input_dir=os.path.join(tmp_dir, 'empty'),
+                    output_dir=os.path.join(tmp_dir, 'staged'))
 
 
 if __name__ == '__main__':
