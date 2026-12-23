@@ -5,7 +5,7 @@
       "dropped-svobs-unresolved-place"
     ],
     "statvar_processor_args": {
-      "pv_map": "oecd_pop_density_pvmap.csv,REF_AREA:oecd_places_pvmap.csv",
+      "pv_map": "oecd_pop_density_pvmap.csv,REF_AREA:../oecd_places_pvmap.csv",
       "config_file": "oecd_pop_density_statvar_processor_config.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/OECD_pop_density_cleaned_input.csv",
