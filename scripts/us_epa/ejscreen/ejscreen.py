@@ -190,12 +190,15 @@ def download_and_extract_ejdata(year,
                                          'r') as internal_zip:
                         csv_files = [
                             name for name in internal_zip.namelist()
-                            if name.lower().endswith(".csv")
+                            if name.lower().endswith(".csv") and
+                            not name.startswith("__MACOSX/") and
+                            not os.path.basename(name).startswith("._")
                         ]
-                        if not csv_files:
+                        if len(csv_files) != 1:
                             raise ValueError(
-                                f"No CSV files found inside inner ZIP "
-                                f"'{internal_zip_name}' for year {year}. "
+                                f"Expected exactly 1 CSV file inside inner ZIP "
+                                f"'{internal_zip_name}' for year {year}, found "
+                                f"{len(csv_files)}: {csv_files}. "
                                 f"Entries: {internal_zip.namelist()}")
                         source_file_content = internal_zip.read(csv_files[0])
                 elif internal_zip_name.lower().endswith(".csv"):
@@ -300,11 +303,10 @@ def validate_block_group_fips(df: pd.DataFrame,
                               id_col: str = 'ID') -> None:
     """Raises ValueError if any non-empty pollutant row lacks a 12-digit BG FIPS.
 
-    Enforced here rather than in validation_config.json because write_csv
-    zero-pads FIPS codes to 12 digits, which makes an 11-digit Census Tract FIPS
-    (e.g. '12001000100' -> '012001000100') indistinguishable by length in the
-    output CSV, and because existing ProvisionalNode stubs in dc/base/Schema
-    prevent check_missing_refs_count from flagging malformed geoIds.
+    Enforced here rather than in validation_config.json so 11-digit Census
+    Tract or otherwise malformed FIPS codes fail fast during processing, and
+    because existing ProvisionalNode stubs in dc/base/Schema prevent
+    check_missing_refs_count from flagging malformed geoIds.
     """
     has_value = _has_pollutant_value(df, id_col)
     if not has_value.any():
@@ -318,7 +320,7 @@ def validate_block_group_fips(df: pd.DataFrame,
             f"with '00'). Samples: {invalid.head(5).tolist()}")
 
 
-def write_csv(data, outfilename):
+def write_csv(data, outfilename, id_col: str = 'ID'):
     """Concatenates yearly dataframes and writes the final CSV."""
     if not data:
         raise ValueError("No yearly dataframes provided to write_csv.")
@@ -329,9 +331,21 @@ def write_csv(data, outfilename):
         frames.append(frame)
     full_df = pd.concat(frames, ignore_index=True)
 
-    full_df = full_df.rename(columns={'ID': 'FIPS'})
-    full_df['FIPS'] = (
-        full_df['FIPS'].fillna('').astype(str).str.strip().str.zfill(12))
+    if id_col not in full_df.columns:
+        raise KeyError(f"Expected ID column {id_col!r} not found in columns "
+                       f"{list(full_df.columns)}.")
+    if id_col != 'FIPS':
+        full_df = full_df.rename(columns={id_col: 'FIPS'})
+
+    has_value = _has_pollutant_value(full_df, 'FIPS')
+    dropped_rows = int((~has_value).sum())
+    if dropped_rows:
+        logging.info(
+            "Dropping %d rows with no pollutant values before writing CSV.",
+            dropped_rows)
+    full_df = full_df.loc[has_value].copy()
+
+    full_df['FIPS'] = full_df['FIPS'].fillna('').astype(str).str.strip()
     validate_block_group_fips(full_df, year='combined', id_col='FIPS')
     full_df = full_df.sort_values(by=['FIPS'], ignore_index=True)
     full_df['FIPS'] = 'dcid:geoId/' + full_df['FIPS']
@@ -399,6 +413,7 @@ def main(_):
 
     if _FLAGS.mode in ("", "process"):
         dfs = {}
+        output_id_col = None
         for year in years:
             logging.info("Processing data for year %s", year)
             columns = csv_columns_by_year.get(year)
@@ -416,8 +431,18 @@ def main(_):
                 df = read_year_csv(file_path, columns)
                 target_cols = (norm_csv_columns1 if year in rename_columns_years
                                else norm_csv_columns)
-                df = df.rename(columns=dict(zip(columns, target_cols)))
-                validate_block_group_fips(df, year=year, id_col=target_cols[0])
+                if not target_cols:
+                    raise ValueError(
+                        f"Empty target column list for year {year}.")
+                if output_id_col is None:
+                    output_id_col = target_cols[0]
+                elif target_cols[0] != output_id_col:
+                    raise ValueError(
+                        f"Inconsistent ID column across years: year {year} "
+                        f"uses {target_cols[0]!r}, expected {output_id_col!r}.")
+                df = df.rename(
+                    columns=dict(zip(columns, target_cols, strict=True)))
+                validate_block_group_fips(df, year=year, id_col=output_id_col)
                 dfs[year] = df
             except Exception as e:
                 raise RuntimeError(
@@ -427,7 +452,9 @@ def main(_):
                          len(dfs[year]), year)
 
         logging.info("Writing data to CSV")
-        write_csv(dfs, f"{OUTPUT_DIR_FINAL}/ejscreen_airpollutants.csv")
+        write_csv(dfs,
+                  f"{OUTPUT_DIR_FINAL}/ejscreen_airpollutants.csv",
+                  id_col=output_id_col or 'ID')
 
         logging.info("Writing template to TMCF")
         write_tmcf(f"{OUTPUT_DIR_FINAL}/ejscreen.tmcf", template_mcf)

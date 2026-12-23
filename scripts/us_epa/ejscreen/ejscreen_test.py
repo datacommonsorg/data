@@ -17,10 +17,12 @@ Usage: python3 -m unittest discover -v -s scripts/us_epa/ejscreen -p "*_test.py"
 """
 
 import io
+import json
 import os
 from pathlib import Path
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 import zipfile
@@ -88,26 +90,29 @@ class TestEjscreen(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             dfs = {
                 '2020':
-                    pd.read_csv(
-                        os.path.join(module_dir_, 'test_data/test_data.csv'))
+                    ejscreen.read_year_csv(
+                        os.path.join(module_dir_, 'test_data/test_data.csv'),
+                        ['ID', 'DSLPM', 'CANCER', 'RESP', 'OZONE', 'PM25'])
             }
             test_csv = os.path.join(tmp_dir, 'test_csv.csv')
             ejscreen.write_csv(dfs, test_csv)
             expected_csv = os.path.join(module_dir_,
                                         'test_data/test_data_expected.csv')
-            with open(test_csv, 'r', encoding='utf-8') as test:
-                test_str = test.read()
-            with open(expected_csv, 'r', encoding='utf-8') as expected:
-                expected_str = expected.read()
-            self.assertEqual(test_str, expected_str)
+            actual_df = pd.read_csv(test_csv, dtype={'FIPS': str, 'year': str})
+            expected_df = pd.read_csv(expected_csv,
+                                      dtype={
+                                          'FIPS': str,
+                                          'year': str
+                                      })
+            pd.testing.assert_frame_equal(actual_df, expected_df)
 
-    def test_write_csv_sorts_string_fips_and_rejects_padded_tract(self):
+    def test_write_csv_drops_empty_rows_and_rejects_11_digit_tracts(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             valid_df = pd.DataFrame({
                 'ID': ['120530409082', '010010201001', '6699999'],
                 'DSLPM': [0.3, 0.1, None],
-                'OZONE': [33.7, 50.6, None],
-                'PM25': [8.3, 8.9, None],
+                'OZONE': [33.7, 'None', None],
+                'PM25': [8.3, 8.9, 'None'],
             })
             out_csv = os.path.join(tmp_dir, 'out.csv')
             ejscreen.write_csv({'2024': valid_df}, out_csv)
@@ -115,20 +120,98 @@ class TestEjscreen(unittest.TestCase):
             self.assertEqual(
                 result['FIPS'].tolist(),
                 [
-                    'dcid:geoId/000006699999',
                     'dcid:geoId/010010201001',
                     'dcid:geoId/120530409082',
                 ],
             )
+            self.assertEqual(result['OZONE'].tolist(), ['', '33.7'])
 
-            tract_df = pd.DataFrame({
-                'ID': ['01001020100'],
+            # Both 0x-state and 10-78-state 11-digit tracts must be rejected
+            # without zero-padding into a wrong state.
+            for bad_tract in ('01001020100', '12001000100'):
+                with self.subTest(bad_tract=bad_tract):
+                    tract_df = pd.DataFrame({
+                        'ID': [bad_tract],
+                        'DSLPM': [0.1],
+                        'OZONE': [50.6],
+                        'PM25': [8.9],
+                    })
+                    with self.assertRaisesRegex(ValueError, bad_tract):
+                        ejscreen.write_csv({'2024': tract_df}, out_csv)
+
+    def test_write_csv_custom_id_col(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            df = pd.DataFrame({
+                'GEOID': ['010010201001'],
                 'DSLPM': [0.1],
-                'OZONE': [50.6],
-                'PM25': [8.9],
             })
-            with self.assertRaisesRegex(ValueError, '001001020100'):
-                ejscreen.write_csv({'2024': tract_df}, out_csv)
+            out_csv = os.path.join(tmp_dir, 'out.csv')
+            ejscreen.write_csv({'2024': df}, out_csv, id_col='GEOID')
+            result = pd.read_csv(out_csv, dtype=str, keep_default_na=False)
+            self.assertEqual(result['FIPS'].tolist(),
+                             ['dcid:geoId/010010201001'])
+
+            with self.assertRaises(KeyError):
+                ejscreen.write_csv({'2024': df}, out_csv, id_col='MISSING')
+
+    def test_main_strict_column_mapping_and_custom_id_col(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            in_dir = os.path.join(tmp_dir, 'input_files')
+            out_dir = os.path.join(tmp_dir, 'output_files')
+            os.makedirs(in_dir)
+            os.makedirs(out_dir)
+            with open(os.path.join(in_dir, '2024.csv'), 'w',
+                      encoding='utf-8') as f:
+                f.write('SRC_ID,PM25\n010010201001,8.9\n')
+
+            config_path = os.path.join(tmp_dir, 'config.json')
+            base_config = {
+                'BASE_ZENODO_URL': 'https://example.org/',
+                'FILES_TO_PROCESS': {
+                    '2024': {
+                        'url_suffix': '2024.zip',
+                        'internal_zip_name': '2024.csv',
+                    }
+                },
+                'YEARS': ['2024'],
+                'CSV_COLUMNS_BY_YEAR': {
+                    '2024': ['SRC_ID', 'PM25']
+                },
+                'NORM_CSV_COLUMNS': ['GEOID', 'PM25'],
+                'NORM_CSV_COLUMNS1': [],
+                'RENAME_COLUMNS_YEARS': [],
+                'TEMPLATE_MCF': [],
+            }
+            with open(config_path, 'w', encoding='utf-8') as f:
+                json.dump(base_config, f)
+
+            fake_flags = types.SimpleNamespace(config_path=config_path,
+                                               mode='process')
+            with (
+                    mock.patch.object(ejscreen, '_FLAGS', fake_flags),
+                    mock.patch.object(ejscreen, 'OUTPUT_DIR', in_dir),
+                    mock.patch.object(ejscreen, 'OUTPUT_DIR_FINAL', out_dir),
+            ):
+                ejscreen.main([])
+
+            result = pd.read_csv(os.path.join(out_dir,
+                                              'ejscreen_airpollutants.csv'),
+                                 dtype=str,
+                                 keep_default_na=False)
+            self.assertEqual(result['FIPS'].tolist(),
+                             ['dcid:geoId/010010201001'])
+
+            # Mismatched column lengths must fail instead of silently truncating.
+            bad_config = dict(base_config, NORM_CSV_COLUMNS=['GEOID'])
+            with open(config_path, 'w', encoding='utf-8') as f:
+                json.dump(bad_config, f)
+            with (
+                    mock.patch.object(ejscreen, '_FLAGS', fake_flags),
+                    mock.patch.object(ejscreen, 'OUTPUT_DIR', in_dir),
+                    mock.patch.object(ejscreen, 'OUTPUT_DIR_FINAL', out_dir),
+            ):
+                with self.assertRaisesRegex(RuntimeError, 'shorter'):
+                    ejscreen.main([])
 
     def test_read_year_csv_strips_utf8_bom_and_preserves_leading_zero(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -233,6 +316,58 @@ class TestEjscreen(unittest.TestCase):
                 os.path.exists(os.path.join(tmp_dir, 'main_zip_2024.zip')))
             self.assertFalse(
                 os.path.exists(os.path.join(tmp_dir, 'internal_zip_2024.zip')))
+
+    def test_download_ignores_macosx_and_rejects_ambiguous_inner_csvs(self):
+        good_csv = b'ID,PM25\n010010201001,8.9\n'
+        macos_outer = _build_nested_zip({
+            '2024/data.csv.zip':
+                _build_nested_zip({
+                    '__MACOSX/._data.csv': b'resource fork',
+                    '._data.csv': b'appledouble',
+                    'data.csv': good_csv,
+                }),
+        })
+        config = {
+            'BASE_ZENODO_URL': 'https://example.org/files/',
+            'FILES_TO_PROCESS': {
+                '2024': {
+                    'url_suffix': '2024.zip?download=1',
+                    'internal_zip_name': '2024/data.csv.zip',
+                }
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_dir = os.path.join(tmp_dir, 'ok')
+            with mock.patch.object(ejscreen.requests,
+                                   'get',
+                                   return_value=_FakeResponse(200,
+                                                              macos_outer)):
+                ejscreen.download_and_extract_ejdata('2024',
+                                                     config,
+                                                     output_dir=out_dir,
+                                                     temp_dir=tmp_dir)
+            with open(os.path.join(out_dir, '2024.csv'), 'rb') as f:
+                self.assertEqual(f.read(), good_csv)
+
+            ambiguous_outer = _build_nested_zip({
+                '2024/data.csv.zip':
+                    _build_nested_zip({
+                        'metadata.csv': b'col\nval\n',
+                        'data.csv': good_csv,
+                    }),
+            })
+            with mock.patch.object(ejscreen.requests,
+                                   'get',
+                                   return_value=_FakeResponse(
+                                       200, ambiguous_outer)) as mock_get:
+                with self.assertRaisesRegex(ValueError,
+                                            'Expected exactly 1 CSV'):
+                    ejscreen.download_and_extract_ejdata(
+                        '2024',
+                        config,
+                        output_dir=os.path.join(tmp_dir, 'ambig'),
+                        temp_dir=tmp_dir)
+            self.assertEqual(mock_get.call_count, 1)
 
     def test_download_rejects_unpinned_zip_path_without_retry(self):
         outer_bytes = _build_nested_zip({
