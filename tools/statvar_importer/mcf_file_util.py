@@ -55,15 +55,18 @@ from absl import logging
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('input_mcf', '', 'List of MCF files to load.')
-flags.DEFINE_string('output_mcf', '', 'output MCF nodes loaded into file.')
-flags.DEFINE_bool(
-    'append_values',
-    True,
-    'Append new values to existing properties. If False, new values overwrite'
-    ' existing value.',
-)
-flags.DEFINE_bool('normalize', True, 'If True, values are normalized.')
+
+def _define_flags():
+    flags.DEFINE_string('input_mcf', '', 'List of MCF files to load.')
+    flags.DEFINE_string('output_mcf', '', 'output MCF nodes loaded into file.')
+    flags.DEFINE_bool(
+        'append_values',
+        True,
+        'Append new values to existing properties. If False, new values'
+        ' overwrite existing value.',
+    )
+    flags.DEFINE_bool('normalize', True, 'If True, values are normalized.')
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -1230,4 +1233,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
