@@ -1,0 +1,32 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Ensures all 57 SAT/ACT state participation StatVars include observations through at least SY 2023-24 (2024).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT * FROM stats",
+                "condition": "CAST(MaxDate AS INTEGER) >= 2024"
+            }
+        },
+        {
+            "rule_id": "check_min_date_coverage",
+            "description": "Ensures historical coverage back to SY 2011-12 (2012) is preserved across all StatVars.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT * FROM stats",
+                "condition": "CAST(MinDate AS INTEGER) <= 2012"
+            }
+        },
+        {
+            "rule_id": "check_place_coverage",
+            "description": "Ensures all 52 places (50 states, DC, and country/USA) are covered for every StatVar.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT * FROM stats",
+                "condition": "CAST(NumPlaces AS INTEGER) >= 52"
+            }
+        }
+    ]
+}

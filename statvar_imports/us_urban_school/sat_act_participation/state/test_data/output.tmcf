@@ -5,4 +5,5 @@ value: C:output->value
 variableMeasured: C:output->variableMeasured
 unit: C:output->unit
 scalingFactor: C:output->scalingFactor
+measurementMethod: C:output->measurementMethod
 typeOf: dcs:StatVarObservation

@@ -1,4 +1,6 @@
-key,prop,val,,,,,,,,
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+observation_year,observationDate,{Number},,,,,,,,
+DataCommonsAggregate,measurementMethod,dcs:DataCommonsAggregate,,,,,,,,
 2011-12,observationDate,2012,,,,,,,,
 2013-14,observationDate,2014,,,,,,,,
 2015-16,observationDate,2016,,,,,,,,
