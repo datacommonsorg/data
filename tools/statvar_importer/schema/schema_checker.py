@@ -471,8 +471,7 @@ def main(_):
     counters = Counters()
     config = ConfigMap()
     config.add_configs(
-        config_flags.init_config_from_flags(
-            _FLAGS.schema_check_config).get_configs())
+        config_flags.init_config(_FLAGS.schema_check_config).get_configs())
     config.add_configs(get_default_schema_check_config())
     sanity_check_mcf(_FLAGS.schema_input_mcf, config, counters)
 

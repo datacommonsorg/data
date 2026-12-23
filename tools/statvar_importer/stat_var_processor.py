@@ -2955,7 +2955,7 @@ def process(
   Emit the StatVars and StataVarObs into output mcf and csv files.
   """
     log_util.install_redacting_filter()
-    config = config_flags.init_config_from_flags(config)
+    config = config_flags.init_config(config)
     config_dict = config.get_configs()
     if input_data:
         config_dict['input_data'] = input_data
@@ -3040,16 +3040,18 @@ def main(_):
         script=__file__,
         form_fields=form_fields,
     )
+    config = config_flags.init_config_from_flags(_FLAGS.config_file)
     process(
         StatVarDataProcessor,
         input_data=_FLAGS.input_data,
         output_path=_FLAGS.output_path,
-        config=_FLAGS.config_file,
+        config=config,
         pv_map_files=_FLAGS.pv_map,
         parallelism=_FLAGS.parallelism,
     )
 
 
 if __name__ == '__main__':
+    config_flags.define_config_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

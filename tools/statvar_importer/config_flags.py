@@ -35,173 +35,373 @@ import redaction
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('config_file', '', 'File with configuration parameters.')
-flags.DEFINE_list('data_url', '', 'URLs to download the data from.')
-flags.DEFINE_string('shard_input_by_column', '',
-                    'Shard input data by unique values in column.')
-flags.DEFINE_integer(
-    'shard_prefix_length',
-    sys.maxsize,
-    'Shard input data by value prefix of given length.',
-)
-flags.DEFINE_list(
-    'pv_map', [],
-    'Comma separated list of namespace:file with property values.')
-flags.DEFINE_list('input_data', [],
-                  'Comma separated list of data files to be processed.')
-flags.DEFINE_string('input_encoding', 'utf-8', 'Encoding for input_data files.')
-flags.DEFINE_list(
-    'input_xls_sheets',
-    [],
-    'Comma separated list of sheet names within input_data xls files to be processed.',
-)
-flags.DEFINE_string(
-    'intermediate_dir',
-    '',
-    'Folder for intermediate files such as csv files converted from xls input'
-    ' and the http request cache. Uses the current folder if not set.',
-)
-flags.DEFINE_integer('input_rows', sys.maxsize,
-                     'Number of rows per input file to process.')
-flags.DEFINE_integer('input_columns', sys.maxsize,
-                     'Number of columns in input file to process.')
-flags.DEFINE_integer(
-    'skip_rows', 0, 'Number of rows to skip at the begining of the input file.')
-flags.DEFINE_integer(
-    'header_rows',
-    -1,
-    'Number of header rows with property-value mappings for columns. If -1,'
-    ' will lookup PVs for all rows.',
-)
-flags.DEFINE_integer(
-    'header_columns',
-    -1,
-    'Number of header columns with property-value mappings for rows. If -1,'
-    ' will lookup PVs for all columns.',
-)
-flags.DEFINE_string(
-    'aggregate_duplicate_svobs',
-    None,
-    'Aggregate SVObs with same place, date by one of the following: sum, min or'
-    ' max.',
-)
-flags.DEFINE_bool('schemaless', False, 'Allow schemaless StatVars.')
-flags.DEFINE_string('output_path', '',
-                    'File prefix for output mcf, csv and tmcf.')
-flags.DEFINE_list(
-    'output_columns',
-    [],
-    'Comma separated list of columns to emit in the SVObs CSV output.',
-)
-flags.DEFINE_string(
-    'existing_statvar_mcf',
-    os.environ.get('EXISTING_STATVAR_MCF', ''),
-    'StatVar MCF files for any existing stat var nodes to be resused.',
-)
-flags.DEFINE_string(
-    'existing_schema_mcf',
-    '',
-    'StatVar MCF files for any existing schema nodes to be resused.',
-)
-flags.DEFINE_integer('parallelism', 0, 'Number of parallel processes to use.')
-flags.DEFINE_integer('pprof_port', 0, 'HTTP port for pprof server.')
-flags.DEFINE_bool('debug', False, 'Enable debug messages.')
-flags.DEFINE_integer('log_level', logging.INFO,
-                     'Log level messages to be shown.')
-flags.DEFINE_integer('log_every_n', 1, 'Log one in N messages.')
-
-# Flags for place name resolution
-flags.DEFINE_string('dc_api_key', os.environ.get('DC_API_KEY', ''),
-                    'DataCommons v2 API key used for APIs such as v2/resolve')
-flags.DEFINE_string('maps_api_key', os.environ.get('MAPS_API_KEY', ''),
-                    'Maps API key for place lookup by name.')
-flags.DEFINE_list('places_csv', [],
-                  'CSV file with place names and dcids to match.')
-flags.DEFINE_string(
-    'places_resolved_csv',
-    '',
-    'CSV file with resolved place names and dcids to match.',
-)
-flags.DEFINE_list('place_type', [], 'List of places types for name reoslution.')
-flags.DEFINE_list('places_within', [],
-                  'List of places types for name reoslution.')
-flags.DEFINE_bool(
-    'place_resolver_local_only',
-    False,
-    'Block external API calls in PlaceResolver and only use local files.',
-)
-flags.DEFINE_string(
-    'statvar_dcid_remap_csv',
-    '',
-    'CSV file with existing DCIDs for generated statvars.',
-)
-flags.DEFINE_string('output_counters', '', 'CSV file with counters.')
-
-flags.DEFINE_bool(
-    'resume',
-    False,
-    'Resume processing to create output files not yet generated.',
-)
-flags.DEFINE_bool(
-    'skip_constant_csv_columns',
-    True,
-    'Whether to drop CSV columns whose values remain constant.',
-)
-
-# Flags for spell checks
 _DEFAULT_SPELL_ALLOWLIST = os.path.join(_SCRIPT_DIR, 'schema',
                                         'words_allowlist.txt')
-flags.DEFINE_bool('spell_check', True, 'Run schema spell checker')
-flags.DEFINE_string('sanity_check_output', '', 'File with list of spell errors')
-flags.DEFINE_string('spell_check_allow_list', _DEFAULT_SPELL_ALLOWLIST,
-                    'File with words to be allowed')
-flags.DEFINE_string('spell_check_config', '', 'File with words to be allowed')
-flags.DEFINE_bool('spell_check_text', False,
-                  'if True, spell check quoted text values only.')
-flags.DEFINE_list('spell_check_ignore_props', None,
-                  'List of properties to ignore for spell check.')
 
-# Flags for pvmap generation
-flags.DEFINE_bool('generate_pvmap', True, 'Generate PVmap')
-flags.DEFINE_string('google_genai_key', os.environ.get('GOOGLE_GENAI_KEY', ''),
-                    'Google API key for GenAI prompt.')
-flags.DEFINE_string('sample_pvmap', os.path.join(_SCRIPT_DIR,
-                                                 'sample_pvmap.csv'),
-                    'Sample PVmap for gen AI.')
-flags.DEFINE_string('sample_statvars',
-                    os.path.join(_SCRIPT_DIR, 'sample_statvars.mcf'),
-                    'Sample statvars MCF for GenAI prompt.')
-flags.DEFINE_string('data_context', '',
-                    'Text file with metadata descriptions for data.')
-flags.DEFINE_bool('generate_statvar_name', False,
-                  'Generate names for Statvars.')
-flags.DEFINE_bool('llm_generate_statvar_name', False,
-                  'Generate names for Statvars.')
-flags.DEFINE_bool('enable_cloud_logging', False,
-                  'Enable cloud logging when running on cloud.')
+# Config keys populated from identically named flags in define_config_flags().
+_IDENTICAL_FLAG_CONFIG_KEYS = (
+    'reconcile_nodes',
+    'resume',
+    'shard_input_by_column',
+    'shard_prefix_length',
+    'check_url',
+    'recon_lookup_api',
+    'recon_property',
+    'input_data',
+    'data_url',
+    'input_encoding',
+    'intermediate_dir',
+    'aggregate_duplicate_svobs',
+    'schemaless',
+    'existing_statvar_mcf',
+    'existing_schema_mcf',
+    'statvar_dcid_remap_csv',
+    'dc_api_key',
+    'maps_api_key',
+    'resolve_places',
+    'places_csv',
+    'places_resolved_csv',
+    'place_type',
+    'places_within',
+    'place_resolver_local_only',
+    'output_path',
+    'output_columns',
+    'skip_constant_csv_columns',
+    'output_only_new_statvars',
+    'generate_schema_mcf',
+    'pv_map',
+    'input_rows',
+    'input_columns',
+    'skip_rows',
+    'header_rows',
+    'header_columns',
+    'parallelism',
+    'output_counters',
+    'spell_check',
+    'spell_check_ignore_props',
+    'debug',
+    'log_level',
+    'log_every_n',
+    'generate_pvmap',
+    'sample_pvmap',
+    'sample_statvars',
+    'data_context',
+    'generate_statvar_name',
+    'llm_generate_statvar_name',
+)
 
-# Flags for lookups in external services such as the Data Commons API.
-# A config file can also set these with the flag name as the parameter.
-flags.DEFINE_bool('reconcile_nodes', True,
-                  'Reconcile generated nodes with the Data Commons schema.')
-flags.DEFINE_bool('recon_lookup_api', True,
-                  'Look up schema in the DC API for reconciliation.')
-flags.DEFINE_bool(
-    'resolve_places', False,
-    'Resolve place names into dcids. Enabled if an API key or a places csv'
-    ' is set.')
-flags.DEFINE_bool('check_url', True, 'Check URLs in generated nodes.')
-flags.DEFINE_bool(
-    'output_only_new_statvars', True,
-    'Drop statvars that exist in the DC API from the statvar MCF output.')
-flags.DEFINE_bool('generate_schema_mcf', True,
-                  'Generate MCF file with schema for new statvars.')
+# (flag_name, config_key) pairs mapping flags in define_config_flags() to
+# config keys in get_default_config(), including renamed and duplicated keys.
+_FLAG_TO_CONFIG_KEYS = tuple(
+    (name, name) for name in _IDENTICAL_FLAG_CONFIG_KEYS) + (
+        ('input_xls_sheets', 'input_xls'),
+        ('spell_check_allow_list', 'spell_allowlist'),
+        ('sanity_check_output', 'output_sanity_check'),
+        ('spell_check_text', 'spell_check_text_only'),
+        ('google_genai_key', 'google_api_key'),
+        ('generate_pvmap', 'llm_data_annotation'),
+    )
+
+
+def define_config_flags() -> None:
+    """Defines shared configuration command-line flags."""
+    defaults = get_default_config()
+    flags.DEFINE_string(
+        'config_file',
+        '',
+        'File with configuration parameters.',
+    )
+    flags.DEFINE_list(
+        'data_url',
+        defaults['data_url'],
+        'URLs to download the data from.',
+    )
+    flags.DEFINE_string(
+        'shard_input_by_column',
+        defaults['shard_input_by_column'],
+        'Shard input data by unique values in column.',
+    )
+    flags.DEFINE_integer(
+        'shard_prefix_length',
+        defaults['shard_prefix_length'],
+        'Shard input data by value prefix of given length.',
+    )
+    flags.DEFINE_list(
+        'pv_map',
+        defaults['pv_map'],
+        'Comma separated list of namespace:file with property values.',
+    )
+    flags.DEFINE_list(
+        'input_data',
+        defaults['input_data'],
+        'Comma separated list of data files to be processed.',
+    )
+    flags.DEFINE_string(
+        'input_encoding',
+        defaults['input_encoding'],
+        'Encoding for input_data files.',
+    )
+    flags.DEFINE_list(
+        'input_xls_sheets',
+        defaults['input_xls'],
+        'Comma separated list of sheet names within input_data xls files to be'
+        ' processed.',
+    )
+    flags.DEFINE_string(
+        'intermediate_dir',
+        defaults['intermediate_dir'],
+        'Folder for intermediate files such as csv files converted from xls'
+        ' input and the http request cache. Uses the current folder if not'
+        ' set.',
+    )
+    flags.DEFINE_integer(
+        'input_rows',
+        defaults['input_rows'],
+        'Number of rows per input file to process.',
+    )
+    flags.DEFINE_integer(
+        'input_columns',
+        defaults['input_columns'],
+        'Number of columns in input file to process.',
+    )
+    flags.DEFINE_integer(
+        'skip_rows',
+        defaults['skip_rows'],
+        'Number of rows to skip at the beginning of the input file.',
+    )
+    flags.DEFINE_integer(
+        'header_rows',
+        defaults['header_rows'],
+        'Number of header rows with property-value mappings for columns. If -1,'
+        ' will lookup PVs for all rows.',
+    )
+    flags.DEFINE_integer(
+        'header_columns',
+        defaults['header_columns'],
+        'Number of header columns with property-value mappings for rows. If -1,'
+        ' will lookup PVs for all columns.',
+    )
+    flags.DEFINE_string(
+        'aggregate_duplicate_svobs',
+        defaults['aggregate_duplicate_svobs'],
+        'Aggregate SVObs with same place, date by one of the following: sum,'
+        ' min or max.',
+    )
+    flags.DEFINE_bool(
+        'schemaless',
+        defaults['schemaless'],
+        'Allow schemaless StatVars.',
+    )
+    flags.DEFINE_string(
+        'output_path',
+        defaults['output_path'],
+        'File prefix for output mcf, csv and tmcf.',
+    )
+    flags.DEFINE_list(
+        'output_columns',
+        defaults['output_columns'],
+        'Comma separated list of columns to emit in the SVObs CSV output.',
+    )
+    flags.DEFINE_string(
+        'existing_statvar_mcf',
+        defaults['existing_statvar_mcf'],
+        'StatVar MCF files for any existing stat var nodes to be reused.',
+    )
+    flags.DEFINE_string(
+        'existing_schema_mcf',
+        defaults['existing_schema_mcf'],
+        'StatVar MCF files for any existing schema nodes to be reused.',
+    )
+    flags.DEFINE_integer(
+        'parallelism',
+        defaults['parallelism'],
+        'Number of parallel processes to use.',
+    )
+    flags.DEFINE_bool(
+        'debug',
+        defaults['debug'],
+        'Enable debug messages.',
+    )
+    flags.DEFINE_integer(
+        'log_level',
+        defaults['log_level'],
+        'Log level messages to be shown.',
+    )
+    flags.DEFINE_integer(
+        'log_every_n',
+        defaults['log_every_n'],
+        'Log one in N messages.',
+    )
+
+    # Flags for place name resolution
+    flags.DEFINE_string(
+        'dc_api_key',
+        defaults['dc_api_key'],
+        'DataCommons v2 API key used for APIs such as v2/resolve',
+    )
+    flags.DEFINE_string(
+        'maps_api_key',
+        defaults['maps_api_key'],
+        'Maps API key for place lookup by name.',
+    )
+    flags.DEFINE_list(
+        'places_csv',
+        defaults['places_csv'],
+        'CSV file with place names and dcids to match.',
+    )
+    flags.DEFINE_string(
+        'places_resolved_csv',
+        defaults['places_resolved_csv'],
+        'CSV file with resolved place names and dcids to match.',
+    )
+    flags.DEFINE_list(
+        'place_type',
+        defaults['place_type'],
+        'List of place types for name resolution.',
+    )
+    flags.DEFINE_list(
+        'places_within',
+        defaults['places_within'],
+        'List of parent places for name resolution.',
+    )
+    flags.DEFINE_bool(
+        'place_resolver_local_only',
+        defaults['place_resolver_local_only'],
+        'Block external API calls in PlaceResolver and only use local files.',
+    )
+    flags.DEFINE_string(
+        'statvar_dcid_remap_csv',
+        defaults['statvar_dcid_remap_csv'],
+        'CSV file with existing DCIDs for generated statvars.',
+    )
+    flags.DEFINE_string(
+        'output_counters',
+        defaults['output_counters'],
+        'CSV file with counters.',
+    )
+
+    flags.DEFINE_bool(
+        'resume',
+        defaults['resume'],
+        'Resume processing to create output files not yet generated.',
+    )
+    flags.DEFINE_bool(
+        'skip_constant_csv_columns',
+        defaults['skip_constant_csv_columns'],
+        'Whether to drop CSV columns whose values remain constant.',
+    )
+
+    # Flags for spell checks
+    flags.DEFINE_bool(
+        'spell_check',
+        defaults['spell_check'],
+        'Run schema spell checker',
+    )
+    flags.DEFINE_string(
+        'sanity_check_output',
+        defaults['output_sanity_check'],
+        'File with list of spell errors',
+    )
+    flags.DEFINE_string(
+        'spell_check_allow_list',
+        defaults['spell_allowlist'],
+        'File with words to be allowed',
+    )
+    flags.DEFINE_bool(
+        'spell_check_text',
+        defaults['spell_check_text_only'],
+        'if True, spell check quoted text values only.',
+    )
+    flags.DEFINE_list(
+        'spell_check_ignore_props',
+        defaults['spell_check_ignore_props'],
+        'List of properties to ignore for spell check.',
+    )
+
+    # Flags for pvmap generation
+    flags.DEFINE_bool(
+        'generate_pvmap',
+        defaults['generate_pvmap'],
+        'Generate PVmap',
+    )
+    flags.DEFINE_string(
+        'google_genai_key',
+        defaults['google_api_key'],
+        'Google API key for GenAI prompt.',
+    )
+    flags.DEFINE_string(
+        'sample_pvmap',
+        defaults['sample_pvmap'],
+        'Sample PVmap for gen AI.',
+    )
+    flags.DEFINE_string(
+        'sample_statvars',
+        defaults['sample_statvars'],
+        'Sample statvars MCF for GenAI prompt.',
+    )
+    flags.DEFINE_string(
+        'data_context',
+        defaults['data_context'],
+        'Text file with metadata descriptions for data.',
+    )
+    flags.DEFINE_bool(
+        'generate_statvar_name',
+        defaults['generate_statvar_name'],
+        'Generate names for Statvars.',
+    )
+    flags.DEFINE_bool(
+        'llm_generate_statvar_name',
+        defaults['llm_generate_statvar_name'],
+        'Generate names for Statvars.',
+    )
+    flags.DEFINE_bool(
+        'enable_cloud_logging',
+        False,
+        'Enable cloud logging when running on cloud.',
+    )
+
+    # Flags for lookups in external services such as the Data Commons API.
+    # A config file can also set these with the flag name as the parameter.
+    flags.DEFINE_bool(
+        'reconcile_nodes',
+        defaults['reconcile_nodes'],
+        'Reconcile generated nodes with the Data Commons schema.',
+    )
+    flags.DEFINE_bool(
+        'recon_lookup_api',
+        defaults['recon_lookup_api'],
+        'Look up schema in the DC API for reconciliation.',
+    )
+    flags.DEFINE_list(
+        'recon_property',
+        defaults['recon_property'],
+        'List of properties to be looked up for reconciliation.',
+    )
+    flags.DEFINE_bool(
+        'resolve_places',
+        defaults['resolve_places'],
+        'Resolve place names into dcids. Enabled if an API key or a places csv'
+        ' is set.',
+    )
+    flags.DEFINE_bool(
+        'check_url',
+        defaults['check_url'],
+        'Check URLs in generated nodes.',
+    )
+    flags.DEFINE_bool(
+        'output_only_new_statvars',
+        defaults['output_only_new_statvars'],
+        'Drop statvars that exist in the DC API from the statvar MCF output.',
+    )
+    flags.DEFINE_bool(
+        'generate_schema_mcf',
+        defaults['generate_schema_mcf'],
+        'Generate MCF file with schema for new statvars.',
+    )
 
 
 def get_default_config() -> dict:
-    """Returns the default config as dictionary of config parameters and values."""
-    if not _FLAGS.is_parsed():
-        _FLAGS.mark_as_parsed()
+    """Returns the default config as a dict of config parameters and values."""
     return {
         # 'config parameter in snake_case': value
         'ignore_numeric_commas':
@@ -211,20 +411,19 @@ def get_default_config() -> dict:
         'match_substring_word_boundary':
             True,  # Partial key matches must be whole words.
         'reconcile_nodes':
-            _FLAGS.
-            reconcile_nodes,  # Reconcile generated nodes with the DC schema.
+            True,  # Reconcile generated nodes with the DC schema.
         'drop_statvars_with_dup_svobs':
             True,  # Drop StatVars that have duplicate observations.
         'resume':
-            _FLAGS.resume,  # Only create output files that don't exist.
+            False,  # Only create output files that don't exist.
         'shard_input_by_column':
-            _FLAGS.shard_input_by_column,
+            '',
         'shard_prefix_length':
-            _FLAGS.shard_prefix_length,
+            sys.maxsize,
         # Boolean settings read by modules the processor calls, with the
         # defaults used in their code.
         'check_url':
-            _FLAGS.check_url,  # Check URLs in generated nodes.
+            True,  # Check URLs in generated nodes.
         'ignore_non_alphanum':
             True,  # Ignore non-alphanumeric characters in n-gram matches.
         'maps_api_text_search':
@@ -234,7 +433,10 @@ def get_default_config() -> dict:
         'use_place_names':
             True,  # Also match the place name without its parent names.
         'recon_lookup_api':
-            _FLAGS.recon_lookup_api,  # Look up schema in the DC API for recon.
+            True,  # Look up schema in the DC API for recon.
+        'recon_property': [],
+        'recon_keep_legacy_svobs':
+            True,
         'llm_response_drop_extra_output':
             True,  # Drop LLM output outside the expected format.
         'output_nodes_with_additions':
@@ -243,16 +445,13 @@ def get_default_config() -> dict:
             '#input',
         'input_min_columns_per_row':
             2,
-        'input_data':
-            _FLAGS.input_data,
-        'data_url':
-            _FLAGS.data_url,
+        'input_data': [],
+        'data_url': [],
         'input_encoding':
-            _FLAGS.input_encoding,
-        'input_xls':
-            _FLAGS.input_xls_sheets,
+            'utf-8',
+        'input_xls': [],
         'intermediate_dir':
-            _FLAGS.intermediate_dir,
+            '',
         'pv_map_drop_undefined_nodes':
             (False),  # Don't drop undefined PVs in the column PV Map.
         'duplicate_svobs_key':
@@ -271,7 +470,7 @@ def get_default_config() -> dict:
             '#Aggregate',
         # Aggregation type duplicate SVObs for all statvars.
         'aggregate_duplicate_svobs':
-            _FLAGS.aggregate_duplicate_svobs,
+            None,
         'merged_pvs_property':
             '#MergedSVObs',
         'multi_value_properties': [
@@ -282,7 +481,7 @@ def get_default_config() -> dict:
         # Those properties are commented out when generating MCF but used for
         # statvar dcid.
         'schemaless':
-            _FLAGS.schemaless,
+            False,
         # Whether to lookup DC API and drop undefined PVs in statvars.
         'schemaless_statvar_comment_undefined_pvs':
             False,
@@ -331,9 +530,9 @@ def get_default_config() -> dict:
         ],
         # Settings to compare StatVars with existing statvars to reuse dcids.
         'existing_statvar_mcf':
-            _FLAGS.existing_statvar_mcf,
+            os.environ.get('EXISTING_STATVAR_MCF', ''),
         'existing_schema_mcf':
-            _FLAGS.existing_schema_mcf,
+            '',
         'statvar_fingerprint_ignore_props': [
             'Node',
             'dcid',
@@ -352,7 +551,7 @@ def get_default_config() -> dict:
         # This is used for schemaless statvars that can't be matched with
         # existing statvars using property:value
         'statvar_dcid_remap_csv':
-            _FLAGS.statvar_dcid_remap_csv,
+            '',
         # Use numeric data in any column as a value.
         # It may still be dropped if no SVObs can be constructed out of it.
         # If False, SVObs is only emitted for PVs that have a map for 'value',
@@ -383,21 +582,18 @@ def get_default_config() -> dict:
             30,
         # Settings for place name resolution
         'dc_api_key':
-            _FLAGS.dc_api_key,
+            os.environ.get('DC_API_KEY', ''),
         'maps_api_key':
-            _FLAGS.maps_api_key,
+            os.environ.get('MAPS_API_KEY', ''),
         'resolve_places':
-            _FLAGS.resolve_places,
-        'places_csv':
-            _FLAGS.places_csv,
+            False,
+        'places_csv': [],
         'places_resolved_csv':
-            _FLAGS.places_resolved_csv,
-        'place_type':
-            _FLAGS.place_type,
-        'places_within':
-            _FLAGS.places_within,
+            '',
+        'place_type': [],
+        'places_within': [],
         'place_resolver_local_only':
-            _FLAGS.place_resolver_local_only,
+            False,
 
         # Filter settings
         'filter_data_min_value':
@@ -411,25 +607,24 @@ def get_default_config() -> dict:
 
         # Output options
         'output_path':
-            _FLAGS.output_path,
+            '',
         'generate_statvar_mcf':
             True,  # Generate MCF file with all statvars
         'generate_csv':
             True,  # Generate CSV with SVObs
         'output_csv_mode':
             'w',  # Overwrite output CSV file.
-        'output_columns':
-            _FLAGS.output_columns,
+        'output_columns': [],
         'generate_tmcf':
             True,  # Generate tMCF for CSV columns
         'skip_constant_csv_columns':
-            _FLAGS.skip_constant_csv_columns,
+            True,
         'output_only_new_statvars':
-            _FLAGS.output_only_new_statvars,  # Drop existing statvars.
+            True,  # Drop existing statvars.
         'output_precision_digits':
             5,  # Round floating values to 5 decimal digits.
         'generate_schema_mcf':
-            _FLAGS.generate_schema_mcf,
+            True,
         'generate_provisional_schema':
             True,
         # Settings for DC API.
@@ -440,81 +635,84 @@ def get_default_config() -> dict:
         'dc_api_batch_size':
             100,
         # Settings from flags
-        'pv_map':
-            _FLAGS.pv_map,
+        'pv_map': [],
         'input_rows':
-            _FLAGS.input_rows,
+            sys.maxsize,
         'input_columns':
-            _FLAGS.input_columns,
+            sys.maxsize,
         'skip_rows':
-            _FLAGS.skip_rows,
+            0,
         'ignore_rows': [0],
         'header_rows':
-            _FLAGS.header_rows,
+            -1,
         'header_columns':
-            _FLAGS.header_columns,
+            -1,
         'process_rows': [0],
         'parallelism':
-            _FLAGS.parallelism,
+            0,
         'output_counters':
-            _FLAGS.output_counters,
+            '',
 
         # Settings for spell checks
         'spell_check':
-            _FLAGS.spell_check,
+            True,
         'spell_allowlist':
-            _FLAGS.spell_check_allow_list,
+            _DEFAULT_SPELL_ALLOWLIST,
         'spell_allow_words': [],
         'output_sanity_check':
-            _FLAGS.sanity_check_output,
+            '',
         'spell_check_text_only':
-            _FLAGS.spell_check_text,
+            False,
         'spell_check_ignore_props':
-            _FLAGS.spell_check_ignore_props,
+            None,
         'debug':
-            _FLAGS.debug,
+            False,
         'log_level':
-            _FLAGS.log_level,
+            logging.INFO,
         'log_every_n':
-            _FLAGS.log_every_n,
+            1,
 
         # Settings for PV Map generator
         'generate_pvmap':
-            _FLAGS.generate_pvmap,
+            True,
         'google_api_key':
-            _FLAGS.google_genai_key,
+            os.environ.get('GOOGLE_GENAI_KEY', ''),
         'sample_pvmap':
-            _FLAGS.sample_pvmap,
+            os.path.join(_SCRIPT_DIR, 'sample_pvmap.csv'),
         'sample_statvars':
-            _FLAGS.sample_statvars,
+            os.path.join(_SCRIPT_DIR, 'sample_statvars.mcf'),
         'data_context':
-            _FLAGS.data_context,
+            '',
         'llm_data_annotation':
-            _FLAGS.generate_pvmap,
+            True,
 
         # Settings for statvar name generator
         'generate_statvar_name':
-            _FLAGS.generate_statvar_name,  # Generate names for StatVars
+            False,  # Generate names for StatVars
         'llm_generate_statvar_name':
-            _FLAGS.llm_generate_statvar_name,
+            False,
     }
 
 
-def init_config_from_flags(filename: str = None) -> ConfigMap:
-    """Returns a Config object with parameters loaded from a file.
+def init_config(filename: str = None, base_config: dict = None) -> ConfigMap:
+    """Returns a Config object with default parameters and optional overrides.
 
   Args:
-    filename: name of the file to load.
+    filename: Config file path, colon-delimited config string, dict, or
+      ConfigMap of overrides.
+    base_config: Optional base config dict to start from instead of
+      get_default_config().
 
   Returns:
-    Config object with all the parameters loaded into the config_dict.
+    ConfigMap object with all the parameters loaded into config_dict.
   """
-    config_dict = dict(get_default_config())
+    config_dict = (dict(base_config)
+                   if base_config is not None else get_default_config())
+    if isinstance(filename, ConfigMap):
+        filename = filename.get_configs()
     if isinstance(filename, dict):
-        config_dict.update(filename)
-        filename = None
-    elif isinstance(filename, ConfigMap):
-        config_dict.update(filename.get_configs())
+        for key, value in filename.items():
+            config_dict[key] = list(value) if isinstance(value, list) else value
     elif isinstance(filename, str):
         file_config = {}
         # Check if filename is a file.
@@ -527,12 +725,29 @@ def init_config_from_flags(filename: str = None) -> ConfigMap:
             file_config = _parse_dict(filename)
         if file_config:
             update_config(file_config, config_dict)
-    else:
+    elif filename is not None:
         logging.error(f'Unknown config {filename}, ignored')
     redaction.register_secrets_from_mapping(config_dict)
     _set_verbosity(config_dict)
-    config = ConfigMap(config_dict=config_dict)
-    return config
+    return ConfigMap(config_dict=config_dict)
+
+
+def init_config_from_flags(filename: str = None) -> ConfigMap:
+    """Returns a Config object with parameters loaded from flags and a file.
+
+  Args:
+    filename: name of the file to load.
+
+  Returns:
+    Config object with all the parameters loaded into the config_dict.
+  """
+    config_dict = get_default_config()
+    for flag_name, config_key in _FLAG_TO_CONFIG_KEYS:
+        value = getattr(_FLAGS, flag_name)
+        if isinstance(value, list):
+            value = list(value)
+        config_dict[config_key] = value
+    return init_config(filename, base_config=config_dict)
 
 
 def _set_verbosity(config: dict):
@@ -562,9 +777,19 @@ def set_config_value(param: str, value: str, config: dict):
 
 def _get_flag_default(param: str):
     """Returns the default value of the flag named param, or None."""
-    if param in _FLAGS:
-        return _FLAGS[param].default
-    return None
+    defaults = get_default_config()
+    if param in defaults:
+        return defaults[param]
+    extra_flag_defaults = {
+        'config_file': '',
+        'enable_cloud_logging': False,
+        'input_xls_sheets': defaults['input_xls'],
+        'spell_check_allow_list': defaults['spell_allowlist'],
+        'sanity_check_output': defaults['output_sanity_check'],
+        'spell_check_text': defaults['spell_check_text_only'],
+        'google_genai_key': defaults['google_api_key'],
+    }
+    return extra_flag_defaults.get(param)
 
 
 def update_config(new_config: dict, config: dict) -> dict:

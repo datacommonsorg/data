@@ -265,6 +265,7 @@ def _load_processor_runtime() -> tuple:
 
     _ensure_processor_paths()
     # pylint:disable=import-outside-toplevel,import-error,too-few-public-methods,protected-access
+    import config_flags
     from mcf_file_util import get_numeric_value
     from stat_var_processor import StatVarDataProcessor
     from stat_var_processor import process
@@ -471,18 +472,18 @@ def _load_processor_runtime() -> tuple:
                                            self._config.get_configs())
 
     # pylint:enable=import-outside-toplevel,import-error,too-few-public-methods,protected-access
-    _PROCESSOR_RUNTIME = (NaepEduPerformance, process)
+    _PROCESSOR_RUNTIME = (NaepEduPerformance, process, config_flags)
     return _PROCESSOR_RUNTIME
 
 
 def get_naep_processor_class():
     """Returns the lazily loaded NaepEduPerformance processor subclass."""
-    naep_cls, _ = _load_processor_runtime()
+    naep_cls, _, _ = _load_processor_runtime()
     return naep_cls
 
 
 def main(_):
-    naep_cls, process_fn = _load_processor_runtime()
+    naep_cls, process_fn, config_flags_mod = _load_processor_runtime()
     default_input_files = [os.path.join(MODULE_DIR, 'input_files', '*.csv')]
     default_output_path = os.path.join(MODULE_DIR, 'output', 'naep_performance')
     default_conf_path = os.path.join(MODULE_DIR, 'config')
@@ -496,12 +497,13 @@ def main(_):
     output_path = _FLAGS.output_path or default_output_path
     config_file = _FLAGS.config_file or default_config_file
     pv_map = _FLAGS.pv_map or default_pv_map
+    config = config_flags_mod.init_config_from_flags(config_file)
 
     success = process_fn(
         data_processor_class=naep_cls,
         input_data=input_data,
         output_path=output_path,
-        config=config_file,
+        config=config,
         pv_map_files=pv_map,
         parallelism=_FLAGS.parallelism,
     )
@@ -512,5 +514,6 @@ def main(_):
 
 
 if __name__ == '__main__':
-    _load_processor_runtime()
+    _, _, config_flags_mod = _load_processor_runtime()
+    config_flags_mod.define_config_flags()
     app.run(main)

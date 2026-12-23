@@ -31,10 +31,13 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 import gspread
 
-flags.DEFINE_string('input_sheet', '', 'URL of spreadsheet to process')
-flags.DEFINE_string('output_prefix', '',
-                    'Path prefix for output csv and mcf files.')
-flags.DEFINE_string('credentials', '', 'File with credentials.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_sheet', '', 'URL of spreadsheet to process')
+    flags.DEFINE_string('output_prefix', '',
+                        'Path prefix for output csv and mcf files.')
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -187,7 +190,7 @@ def process_spreadsheets(
     unprocessed_files = []
     # Set up the default config.
     # It is updated with config per data sheet.
-    config = config_flags.init_config_from_flags(config_file)
+    config = config_flags.init_config(config_file)
     config_dict = config.get_configs()
     if pv_map_files:
         config_dict['pv_map'].extend(pv_map_files)
@@ -345,15 +348,18 @@ def main(_):
     output_path = _FLAGS.output_prefix
     if not output_path:
         output_path = _FLAGS.output_path
+    config = config_flags.init_config_from_flags(_FLAGS.config_file)
     process_spreadsheets(
         stat_var_processor.StatVarDataProcessor,
         input_file=_FLAGS.input_sheet,
         output_path=output_path,
-        config_file=_FLAGS.config_file,
+        config_file=config,
         pv_map_files=_FLAGS.pv_map,
     )
 
 
 if __name__ == '__main__':
+    _define_flags()
+    config_flags.define_config_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
