@@ -1,5 +1,7 @@
 # NDAP - India Life Expectancy
 
+> **[Archived]**: This import is no longer refreshed because NDAP (Dataset 7375) has no data after 2020. Historical data (1997–2020) remains live in Data Commons. Archived source files and metadata snapshots are available in the [public archive](https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/statvar_imports/india_ndap/ndap/India_LifeExpectancy/2026_12_23/source_files).
+
 - source: `https://ndap.niti.gov.in/dataset/7375`, 
 
 - how to download data: The files can be downloaded using `python3 scripts/world_bank/worldbank_ids/download.py`.

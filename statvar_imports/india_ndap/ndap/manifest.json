@@ -5,8 +5,8 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://ndap.niti.gov.in/dataset/7375",
-            "provenance_description": "Life expectancy of a person in India based on gender at state level.",
+            "provenance_url": "https://ndap.niti.gov.in/",
+            "provenance_description": "[Archived] NDAP has no data after 2020. Life expectancy of a person in India based on gender at the state level, sourced from the National Data and Analytics Platform (NDAP) by NITI Aayog (based on Sample Registration System, SRS).",
             "scripts": [
                 "download_script.py",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/India_LifeExpectancy_input.csv --pv_map='India_LifeExpectancy_pvmap.csv' --config_file=India_LifeExpectancy_metadata.csv  --output_path=output/India_LifeExpectancy --output_counters=counters/India_LifeExpectancy_data_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
@@ -26,8 +26,9 @@
                 "golden_data/*.csv",
                 "counters/*.csv"
             ],
-            "cron_schedule": "0 1 * * 2",
-            "_comment": "Schedule: Weekly on Tuesday at 01:00 UTC",
+            "config_override": {
+                "disable_import_workflow": true
+            },
             "validation_config_file": "validation_config.json"
         }
     ]
