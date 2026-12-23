@@ -17,7 +17,7 @@ the StatVar Processor.
 - **Observation properties:** `measurementMethod: OECDRegionalStatistics`,
   `observationPeriod: P1Y`, `unit: PersonPerSquareKilometer`
 - **Geographic coverage:** OECD countries (`CTRY`), large regions (`TL2`), and
-  small regions (`TL3`) mapped in `oecd_places_pvmap.csv` (`nuts/`,
+  small regions (`TL3`) mapped in `../oecd_places_pvmap.csv` (`nuts/`,
   `wikidataId/`, `country/`, `geoId/` DCIDs).
 - **Temporal coverage:** Annual series starting in `1990` (latest available year
   depends on OECD releases; typically a 3-year publication lag).
@@ -56,7 +56,7 @@ Runtime artifacts are written under
    ```bash
    ../../../../.env/bin/python ../../../../tools/statvar_importer/stat_var_processor.py \
      --input_data=artifacts/OECDRegionalDemography_PopulationDensity/input_files/REGION_DEMOGR_pop_density.csv \
-     --pv_map=oecd_pop_density_pvmap.csv,REF_AREA:oecd_places_pvmap.csv \
+     --pv_map=oecd_pop_density_pvmap.csv,REF_AREA:../oecd_places_pvmap.csv \
      --config_file=oecd_pop_density_statvar_processor_config.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=artifacts/OECDRegionalDemography_PopulationDensity/output/OECD_pop_density_cleaned \
@@ -72,9 +72,10 @@ pre-processing script):
   skipped via `UNIT_MEASURE:PS,#IgnoreRow,True` in `oecd_pop_density_pvmap.csv`.
 - `#Filter` on `OBS_VALUE` keeps only rows where `UNIT_MEASURE == 'PS_KM2'` and
   `MEASURE == 'POP'`.
-- `REF_AREA` is mapped through the column-scoped `REF_AREA:oecd_places_pvmap.csv`
-  with no fallback mapping, so unmapped OECD region codes lack
-  `observationAbout` and are dropped automatically (`dropped-svobs-unresolved-place`).
+- `REF_AREA` is mapped through the shared column-scoped
+  `REF_AREA:../oecd_places_pvmap.csv` with no fallback mapping, so unmapped OECD
+  region codes lack `observationAbout` and are dropped automatically
+  (`dropped-svobs-unresolved-place`).
 - `validation_config.json` adds `check_max_date_freshness` (`SQL_VALIDATOR`
   checking `TRY_CAST(MaxDate AS INTEGER) >= year(current_date) - 3`) on top of
   the repository default validation rules.
@@ -86,7 +87,8 @@ pre-processing script):
   shared `util/download_util.py`) and unit tests.
 - `oecd_pop_density_pvmap.csv`: Main PV map (StatVar properties, `#IgnoreRow`,
   `#Filter`, and observation defaults).
-- `oecd_places_pvmap.csv`: Column-scoped `REF_AREA` code-to-DCID map.
+- `../oecd_places_pvmap.csv`: Shared column-scoped `REF_AREA` code-to-DCID map
+  (shared across `oecd/regional_demography/` imports).
 - `oecd_pop_density_statvar_processor_config.csv`: StatVar Processor config
   (`header_rows`, `mapped_columns`, `output_columns`).
 - `validation_config.json`: Import-specific validation rules merged with

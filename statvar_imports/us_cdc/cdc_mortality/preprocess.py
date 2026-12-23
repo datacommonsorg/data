@@ -20,15 +20,22 @@ writes cleaned CSVs into staged_input_files/*.csv.
 """
 
 import csv
+import logging
 import os
 from pathlib import Path
+import sys
 from typing import List, Optional
 
 from absl import app
 from absl import flags
-from absl import logging
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+
 DEFAULT_RAW_DIR = os.path.join(_SCRIPT_DIR, "input_files")
 DEFAULT_OUTPUT_DIR = os.path.join(_SCRIPT_DIR, "staged_input_files")
 
@@ -191,6 +198,7 @@ def preprocess_raw_tsvs(raw_dir: str, output_dir: str) -> List[str]:
 def main(argv: List[str]) -> None:
     if len(argv) > 1:
         raise app.UsageError("Too many command-line arguments.")
+    log_util.install_redacting_filter()
     preprocess_raw_tsvs(raw_dir=FLAGS.raw_dir, output_dir=FLAGS.output_dir)
 
 
