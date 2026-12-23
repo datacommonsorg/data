@@ -79,6 +79,17 @@ from mcf_file_util import normalize_mcf_node
 
 _DIFF_SAMPLE_CHARS = 1000
 
+DEFAULT_IGNORE_PROPERTIES = (
+    'description',
+    'provenance',
+    'memberOf',
+    'member',
+    'name',
+    'constraintProperties',
+    'keyString',
+    'relevantVariable',
+)
+
 _FLAGS = flags.FLAGS
 # _FLAGS(sys.argv)  # Allow invocation without app.run()
 
@@ -88,16 +99,7 @@ def _define_flags():
     flags.DEFINE_string('mcf2', '', 'MCF file with nodes')
     flags.DEFINE_list(
         'ignore_property',
-        [
-            'description',
-            'provenance',
-            'memberOf',
-            'member',
-            'name',
-            'constraintProperties',
-            'keyString',  # 'Node'
-            'relevantVariable',
-        ],
+        list(DEFAULT_IGNORE_PROPERTIES),
         'List of properties to be ignored in diffs.',
     )
     flags.DEFINE_list('compare_property', [],

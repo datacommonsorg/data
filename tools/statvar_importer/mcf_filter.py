@@ -32,6 +32,22 @@ from absl import app
 from absl import flags
 from absl import logging
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(_SCRIPT_DIR)
+sys.path.append(os.path.dirname(_SCRIPT_DIR))
+sys.path.append(
+    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
+
+from counters import Counters
+from dc_api_wrapper import dc_api_get_node_property_values
+from mcf_diff import DEFAULT_IGNORE_PROPERTIES
+from mcf_diff import diff_mcf_node_pvs
+from mcf_file_util import add_namespace
+from mcf_file_util import check_nodes_can_merge
+from mcf_file_util import load_mcf_nodes
+from mcf_file_util import strip_namespace
+from mcf_file_util import write_mcf_nodes
+
 _FLAGS = flags.FLAGS
 
 
@@ -48,36 +64,16 @@ def _define_flags():
                       'Drop nodes that are defined in DC API.')
     flags.DEFINE_list(
         'ignore_property',
-        [
-            'description',
-            'provenance',
-            'memberOf',
-            'member',
-            'name',
-            'constraintProperties',
-            'keyString',
-            'relevantVariable',
-        ],
-        'List of properties to be ignored in diffs.',
+        list(DEFAULT_IGNORE_PROPERTIES),
+        'Properties ignored when comparing against --ignore_mcf or existing DC'
+        ' API nodes.',
     )
-    flags.DEFINE_list('compare_property', [],
-                      'List of properties to be compared in diffs.')
-
-
-_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(_SCRIPT_DIR)
-sys.path.append(os.path.dirname(_SCRIPT_DIR))
-sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
-
-from counters import Counters
-from dc_api_wrapper import dc_api_get_node_property_values
-from mcf_diff import diff_mcf_node_pvs
-from mcf_file_util import add_namespace
-from mcf_file_util import check_nodes_can_merge
-from mcf_file_util import load_mcf_nodes
-from mcf_file_util import strip_namespace
-from mcf_file_util import write_mcf_nodes
+    flags.DEFINE_list(
+        'compare_property',
+        [],
+        'Properties compared when matching against --ignore_mcf or existing DC'
+        ' API nodes.',
+    )
 
 
 def drop_mcf_nodes(
