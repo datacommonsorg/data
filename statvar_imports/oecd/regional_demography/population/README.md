@@ -22,7 +22,7 @@ Data Commons using the StatVar Processor.
   `observationPeriod: P1Y`.
 - **Geographic coverage:** OECD countries (`CTRY`), large regions (`TL2`), and
   small regions (`TL3`) mapped in `../oecd_places_pvmap.csv` (`nuts/`,
-  `wikidataId/`, `country/`, `geoId/` DCIDs; 2,593 mapped codes, 2,497 active in
+  `wikidataId/`, `country/`, `geoId/` DCIDs; 2,675 mapped codes, 2,473 active in
   current data).
 - **Temporal coverage:** Annual series starting in `1990` (latest available year
   tracks the latest OECD `DSD_REG_DEMO@DF_POP_5Y` release, e.g. `1990`–`2025`).
@@ -115,7 +115,7 @@ custom pre-processing script):
 - `oecd_population_pvmap.csv`: Main PV map (StatVar properties, `#IgnoreRow`,
   `#Filter`, and observation properties).
 - `../oecd_places_pvmap.csv`: Shared column-scoped `REF_AREA` code-to-DCID map
-  (2,593 places, shared across `oecd/regional_demography/` imports).
+  (2,675 places, shared across `oecd/regional_demography/` imports).
 - `oecd_population_statvar_processor_config.csv`: StatVar Processor config.
 - `validation_config.json`: Import-specific validation rules merged with
   `tools/import_validation/validation_config.json`.
