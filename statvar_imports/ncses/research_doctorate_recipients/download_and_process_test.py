@@ -266,6 +266,13 @@ class DownloadAndProcessTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '2022'):
                 download_and_process.merge_workbooks([p_base, p_gap], out_path)
 
+    def test_load_workbook_table_rejects_legacy_xls(self) -> None:
+        for path in ('legacy.xls', 'LEGACY.XLS'):
+            with self.assertRaisesRegex(
+                    ValueError,
+                    'Legacy .xls format is not supported by openpyxl'):
+                download_and_process.load_workbook_table(path)
+
 
 if __name__ == '__main__':
     unittest.main()

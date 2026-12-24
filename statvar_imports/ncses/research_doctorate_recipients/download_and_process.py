@@ -261,6 +261,9 @@ def load_workbook_table(
 ) -> tuple[str, list[object], object, list[str], list[object], dict[
         int, list[object]]]:
     """Loads header metadata, row 5-41 labels, and year columns from an XLSX."""
+    if file_path.lower().endswith('.xls'):
+        raise ValueError(
+            f'Legacy .xls format is not supported by openpyxl: {file_path}')
     wb = openpyxl.load_workbook(file_path, data_only=True)
     try:
         ws = wb.active
