@@ -14,5 +14,6 @@ processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/acs5yr/subject_tables/S0804"
 entityResolutionType: dcid:IdBasedKgResolution
 automaticRefreshType: dcid:NoAutomaticRefresh
+lastDataRefreshDate: "2026-12-11"
 sourceReleaseFrequency: "P1Y"
 earliestObservationDate: "2010"
