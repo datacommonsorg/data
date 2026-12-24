@@ -49,6 +49,7 @@ _PROVENANCE_MCF_FIELDS = (
     'lastDataRefreshDate',
 )
 _MCF_PROP_RE = re.compile(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+?)\s*$')
+_MCF_QUOTED_RE = re.compile(r'"([^"]*)"')
 _MAX_FILE_BYTES = 500_000
 
 
@@ -79,9 +80,13 @@ def parse_provenance_mcf(import_dir: Path,
             continue
         prop, raw_val = match.group(1), match.group(2)
         if prop in wanted:
-            val = raw_val.strip().strip('"').strip("'")
-            if val:
-                extracted.setdefault(prop, []).append(val)
+            # One property can list several values: "url1","url2"
+            values = _MCF_QUOTED_RE.findall(raw_val) or [
+                raw_val.strip().strip("'")
+            ]
+            for val in values:
+                if val:
+                    extracted.setdefault(prop, []).append(val)
     return {
         k: (vals[0] if len(vals) == 1 else vals)
         for k, vals in sorted(extracted.items())
@@ -117,6 +122,8 @@ def scan_import_dir(import_dir: Path) -> dict[str, object]:
                 metadata_end_dates.add(match)
 
     return {
+        # The lists below are cut short, so also report how many were found.
+        'code_http_urls_total': len(http_urls),
         'code_http_urls': sorted(http_urls)[:25],
         'code_gcs_urls': sorted(gcs_urls)[:25],
         'hardcoded_year_urls': sorted(hardcoded_year_urls)[:15],

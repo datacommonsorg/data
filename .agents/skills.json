@@ -8,6 +8,12 @@
     },
     {
       "path": "agents/skills/dc-import-postmortem-doc"      
+    },
+    {
+      "path": "agents/skills/dc-import-freshness"
+    },
+    {
+      "path": "agents/skills/dc-import-license"
     }
   ]
 }

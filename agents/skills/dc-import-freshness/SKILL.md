@@ -23,8 +23,8 @@ place.
 ## Guardrails
 
 - Follow the CLI and GCP authentication setup in
-  [dependency-setup.md](../../dependency-setup.md), using the caller's existing
-  GCP authentication.
+  [dependency-setup.md](../../dependency-setup.md). Run everything with your own
+  login. Do not use or impersonate a service account.
 - Treat every resource (repository, BigQuery, GCS, external sites) as read-only.
 - Read GCS key/secret objects (e.g., `api_key.json`) with
   `gcloud storage ls -l` metadata only. Probe external URLs credential-free with
@@ -77,7 +77,7 @@ disagree with the verified dates:
 | Cause | Signal |
 |---|---|
 | `PIPELINE_BLOCKED` | ET `State` is `VALIDATION` or `FAILURE`. |
-| `PROMOTION_LAG` | ET `STAGING`/`SKIP`, Artifact Date newer than Graph Date, or Spanner `ImportVersionHistory.Version` behind `ImportSummary.LatestVersion` (including `skip_prod_ingestion`). |
+| `PROMOTION_LAG` | ET `State` is `STAGING` or `SKIP`, and Artifact Date is newer than Graph Date (Spanner `ImportVersionHistory.Version` is behind `ImportSummary.LatestVersion`, e.g., when `skip_prod_ingestion` is on). |
 | `SCRIPT_OR_URL_ISSUE` | Frozen/hardcoded URL, year-loop bug, PVMap/config/metadata year cap, date-parsing bug, or lagging configured mirror. |
 | `NOT_YET_PULLED` | Pipeline healthy and URL dynamic, but the newer release has not been picked up yet (e.g., cron timing). |
 | `OTHER` | None of the above; explain in `Why`. |
@@ -120,10 +120,21 @@ runtime URLs, and `URL Status` are recorded.
 
 ### 2. Read the live graph
 
-Run Queries 1–5 in [bq_queries.md](references/bq_queries.md) for `{prov_id}` /
-`{import_name}` (Query 6 when it applies). Compare Query 2 metadata against
-local `provenance.mcf` and flag outdated or wrong KG URLs as
-`STALE_KG_METADATA`.
+Run the queries in [bq_queries.md](references/bq_queries.md), starting with
+"Latest dates in the graph", which returns the `{prov_id}` that others need. Its
+table says when each one applies. Compare the URLs stored in the graph against
+local `provenance.mcf` and flag outdated or wrong ones as `STALE_KG_METADATA`.
+
+If "Latest dates in the graph" returns no rows, the graph has no dated data for
+this import. Check the name in `manifest.json`, then use the pipeline status to
+decide:
+
+- Inactive, a static import without dates, or an import that writes to its own
+  BigQuery table instead of the graph: `NOT_APPLICABLE`.
+- "Last load into the graph" also returns no rows: `STALE`. Set the cause from
+  `State`, and write "not in the graph" as the Data Commons side of the
+  evidence.
+- Anything else: `UNKNOWN`, with what you found.
 
 **Done when** Graph Date, ET `State`, Spanner `Version`, KG metadata, and top 2
 StatVars are recorded.
@@ -156,10 +167,17 @@ StatVars are recorded.
 3. Gather **evidence** for one StatVar and place. For `STALE`, pick a StatVar
    that lags:
    - **Upstream:** `(indicator, date, place, value)` read from the live data
-     file, API response, or official table, with its URL.
+     file, API response, or official table, with its URL. Download the file with
+     the existing script, then search the downloaded copy for the latest rows:
+
+     ```bash
+     ./agents/common/run_python.sh util/download_util_script.py \
+       --download_url='{url}' --output_folder='/tmp/{import_name}'
+     ```
+
    - **Data Commons:** the latest date and value for the same StatVar and place
-     from Query 7. If the verdict came from somewhere else (e.g., a GCS
-     artifact, KG metadata, or config file), cite that source too.
+     from "Latest values for one place". If the verdict came from somewhere else
+     (e.g., a GCS artifact, KG metadata, or config file), cite that source too.
 4. Before setting the verdict, check every pattern in
    [corner_cases.md §3–5](references/corner_cases.md).
 
@@ -168,13 +186,14 @@ exact blocker).
 
 ### 4. Find the cause (STALE only)
 
-Read ET state from Queries 3–4, then the staged artifacts for the latest
-version:
+Read the pipeline status, then inspect the staged artifacts for the latest
+version with `gcloud storage cat '{gcs_file}'`:
 
 - `gs://{output_bucket}/{gcs_prefix}/{version}/input*/genmcf/summary_report.csv`
   for Artifact Date.
-- `input*/validation/validation_output.csv` and 45-day `ImportHistory` for the
-  exact failed rule or error.
+- `input*/validation/validation_output.csv` for the exact failed rule. For a
+  `FAILURE`, use the `JobId` from the pipeline status with
+  `dc-import-diagnostics` to find the error.
 - When a newer upstream file or changed URL exists, diff headers against the
   prior GCS dump (or use `tools/import_differ/` across output versions) to spot
   added, dropped, or renamed columns, and note the result in the details table:
@@ -211,14 +230,14 @@ Lead with the answer:
 | **Why** | One sentence; cite `file:line` for code causes. |
 | **Latest data** | Data Commons (Graph Date): 2020 · Staged in GCS (Artifact Date): 2020 · Source (Source Date): 2025 |
 | **Last pipeline run** | `SKIP` (no new data found) on 2026-12-20 |
-| **URL mismatch** | Used by import: https://... · Expected: https://... |
+| **URL mismatch** | Live graph: https://... · Import script: https://... |
 | **License** | `COMPATIBLE` ([terms](https://...)) |
 | **Fix** | One line. |
 ```
 
 Include **URL mismatch** whenever two URLs that should agree do not (script,
 `provenance.mcf`, live graph, or the source's current URL). Give both URLs in
-full and say where each came from. Omit the row otherwise.
+full and label each with where it came from. Omit the row otherwise.
 
 Follow with a details table: `Prov ID`, `Manifest Path`, `Automation Type`,
 `URL Status`, runtime and KG `sourceDataUrl`, StatVars checked, and corner cases

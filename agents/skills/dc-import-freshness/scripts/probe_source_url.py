@@ -101,6 +101,17 @@ def _expects_data_payload(url: str) -> bool:
     return path.endswith(DATA_EXTENSIONS)
 
 
+def _open(opener, req: urllib.request.Request, timeout: float):
+    """Opens req, retrying without Range for sites that reject it (HTTP 416)."""
+    try:
+        return opener.open(req, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 416:
+            raise
+        req.remove_header('Range')
+        return opener.open(req, timeout=timeout)
+
+
 def probe(url: str, timeout: float) -> dict[str, object]:
     """Probes one public HTTP/HTTPS URL and classifies reachability/soft 404."""
     result: dict[str, object] = {
@@ -127,7 +138,7 @@ def probe(url: str, timeout: float) -> dict[str, object]:
                 'Accept': '*/*',
             },
         )
-        with opener.open(req, timeout=timeout) as resp:
+        with _open(opener, req, timeout) as resp:
             status = resp.getcode()
             headers = resp.headers
             body = resp.read(MAX_SAMPLE_BYTES)
