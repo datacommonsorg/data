@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsOfficeForCivilRights
 isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsDepartmentOfEducationUrbanEducationDataCensus
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
+url: "https://civilrightsdata.ed.gov/data"
+sourceDataUrl: "https://docs.google.com/spreadsheets/d/1ovFJ2T0ZIpIcOZCUutE-aXiqGnXNgF1a/export?format=xlsx", "https://civilrightsdata.ed.gov/assets/downloads/2017-2018/College-Prepatory-Exams/SAT-ACT/SAT-or-ACT-Participation-by-state.xlsx", "https://civilrightsdata.ed.gov/assets/downloads/2015-2016/SAT-or-ACT-Participation-by-State.xlsx", "https://civilrightsdata.ed.gov/assets/downloads/2013-2014/SAT-or-ACT-Participation-by-state.xlsx", "https://civilrightsdata.ed.gov/assets/downloads/2011-2012/SAT%20or%20ACT/SAT-or-ACT-Participation-by-state.xlsx"
+descriptionUrl: "https://civilrightsdata.ed.gov/about/crdc", "https://civilrightsdata.ed.gov/assets/downloads/2020-21%20User's%20Manual.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_sat_and_act_participation/sat_act_state/latest/"
+description: "U.S. Department of Education Civil Rights Data Collection (CRDC) state-level student participation in Scholastic Assessment Test (SAT) or American College Testing (ACT) by race, sex, Limited English Proficiency status, and disability status."
+citation: "U.S. Department of Education, Office for Civil Rights (OCR), Civil Rights Data Collection (CRDC) - State-level SAT/ACT Test Participation, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_sat_and_act_participation/sat_act_state/latest/input_files_state/"
-sourceDataUrl: "https://civilrightsdata.ed.gov/data"
-descriptionUrl: "https://civilrightsdata.ed.gov/assets/downloads/2021-22%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/downloads/2020-21%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/Appendix-C-LEAs-Identified-with-Post-Submission-Data-Quality-Checks.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/2015-16-data-notes-addendum.pdf"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_urban_school/sat_act_participation/state"
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 2 * * 1"
-url: "https://ocrdata.ed.gov/"
-description: "This dataset contains participation in Scholastic Assessment Test or American College Testing for each school by students' race and sex,  Limited English Proficiency status and sex, and disability status and sex at state level."
 sourceReleaseFrequency: "P1Y"

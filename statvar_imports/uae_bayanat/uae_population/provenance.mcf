@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UnitedArabEmiratesUaeBayanatOpenDataPortal
 isPartOf: dcid:dc/d/UnitedArabEmiratesUaeBayanatOpenDataPortal_UaePopulation
 provenanceCategory: dcid:StatisticsProvenance
+url: "https://bayanat.ae/en/Data?query=population"
+sourceDataUrl: "https://bayanat.ae/api/DatasetResources/DownloadSingle?resourceID=FT1CGOdcLYt6KdUJnFHWwOdTWpeao-LX539QkMLeAKA&fileName=UAE%20Population%20By%20Emirates%20Nationality%20and%20gender"
+descriptionUrl: "https://bayanat.ae/en/About"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/uae_bayanat/population/latest/input_data/"
+description: "United Arab Emirates official open data portal (Bayanat) population dataset containing census population statistics by emirate (Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah, Fujairah), nationality (citizen / non-citizen), and gender."
+citation: "United Arab Emirates Federal Competitiveness and Statistics Centre (FCSC), Bayanat UAE National Open Data Portal, https://bayanat.ae/en/Data?query=population"
 license: "https://drive.google.com/file/d/1NSRfcL_rDkMQOgwOXor2m9cPqXzRLCxj/view"
 licenseType: dcid:UAE_FederalOpenDataLicense
 processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/uae_bayanat/population/latest/input_data/UAE-bayanet-population.xlsx"
-sourceDataUrl: "https://admin.bayanat.ae/Dataset/DownloadDatasetResource?fileId=26585eaf-9a9c-486d-b773-fc51ef0204c9&resourceID=11243"
-sourceReleaseFrequency: "P5Y"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/uae_bayanat/uae_population"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 05 * * 1"
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/uae_bayanat/uae_population"
-url: "https://bayanat.ae/en/Data?query=population"
-description: "Demographic statistics and population estimates for the United Arab Emirates."
+sourceReleaseFrequency: "P5Y"

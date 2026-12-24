@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
 isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsPrivateSchoolData
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://ies.ed.gov/about/privacy-security"
+url: "https://nces.ed.gov/surveys/pss/"
+sourceDataUrl: "https://nces.ed.gov/surveys/pss/pssdata.asp"
+descriptionUrl: "https://nces.ed.gov/programs/coe/indicator/cgc/private-school-enrollment"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/private_school/latest/input_files"
+description: "Demographic, enrollment, and teacher statistics for private elementary and secondary schools in the United States, disaggregated by grade and race/ethnicity, from the NCES Private School Universe Survey (PSS)."
+citation: "National Center for Education Statistics (NCES), Private School Universe Survey (PSS), Institute of Education Sciences, U.S. Department of Education, https://nces.ed.gov/surveys/pss/"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_nces/demographics/private_school"
-sourceDataUrl: "https://nces.ed.gov/surveys/pss/pssdata.asp"
-sourceReleaseFrequency: "P2Y"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/private_school/latest/input_files"
-descriptionUrl: "https://nces.ed.gov/programs/coe/indicator/cgc/private-school-enrollment"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 11 * * 2"
-url: "https://nces.ed.gov/surveys/pss"
-description: "Private School Demographics in US consisting of count of teacher and count of student across different grade and race."
+sourceReleaseFrequency: "P2Y"

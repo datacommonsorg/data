@@ -3,15 +3,14 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/Google
 isPartOf: dcid:dc/d/Google_Covid-19CommunityMobilityReports
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://www.google.com/covid19/mobility"
-license: "https://policies.google.com/terms?hl=en"
-licenseType: dcid:PublicDomain
+url: "https://www.google.com/covid19/mobility/"
+sourceDataUrl: "https://www.gstatic.com/covid19/mobility/Global_Mobility_Report.csv"
+descriptionUrl: "https://www.google.com/covid19/mobility/data_documentation.html?hl=en"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/google_covid/mobility/latest/input_files/"
+description: "Google COVID-19 Community Mobility Reports charting daily movement trends across retail and recreation, groceries and pharmacies, parks, transit stations, workplaces, and residential categories globally and at US state and county levels. The publisher has permanently discontinued this dataset."
+citation: "Google LLC, COVID-19 Community Mobility Reports, https://www.google.com/covid19/mobility/"
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/google_covid/mobility"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/google_covid/mobility/latest/input_files/"
-sourceDataUrl: "https://www.google.com/covid19/mobility"
-sourceReleaseFrequency: "P1D"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 2 * * 0"
-url: "https://www.google.com/covid19/mobility/"
-description: "Aggregated and anonymized data showing movement trends across different categories of places during the COVID-19 pandemic."

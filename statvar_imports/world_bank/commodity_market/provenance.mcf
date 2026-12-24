@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/WorldBank
 isPartOf: dcid:dc/d/WorldBank_WorldBankCommodityMarkets
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.worldbank.org/en/about/legal/terms-and-conditions"
-licenseType: dcid:PublicDomain
-processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/commodity_market/input_file"
-sourceDataUrl: "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx","https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Annual.xlsx"
-sourceReleaseFrequency: "P1Y"
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/world_bank/commodity_market"
 url: "https://www.worldbank.org/en/research/commodity-markets"
-descriptionUrl: "https://bit.ly/CMO-April-2025-Summary"
+sourceDataUrl: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx", "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Annual.xlsx"
+descriptionUrl: "https://www.worldbank.org/en/research/commodity-markets/report-archive"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/commodity_market/input_file/"
+description: "World Bank Commodity Markets (Pink Sheet) dataset containing monthly and annual commodity prices (nominal and real) and price indices across energy, agriculture, beverages, food, grains, fertilizers, base metals, precious metals, and raw materials."
+citation: "World Bank, Commodity Markets Outlook (Pink Sheet Data), https://www.worldbank.org/en/research/commodity-markets"
+license: "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/world_bank/commodity_market"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 5 * * 5"
-description: "World Bank Commodity Markets Annual And Monthly Data"
+sourceReleaseFrequency: "P1M"

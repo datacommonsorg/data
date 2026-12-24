@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/OpenDataForAfrica
 isPartOf: dcid:dc/d/OpenDataForAfrica_RwandaCensus
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://rwanda.opendataforafrica.org/legal/termsofuse"
-licenseType: dcid:PublicDomain
-processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/rwanda/Rwanda_processed-20250311T143546Z-001.zip"
-sourceDataUrl: "https://rwanda.opendataforafrica.org/data/"
-descriptionUrl: "https://rwanda.opendataforafrica.org/#"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "30 05 * * 1"
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/rwanda_census"
 url: "https://rwanda.opendataforafrica.org/"
-description: "Rwanda demographics, education and employment data from Rwanda data portal."
+sourceDataUrl: "https://rwanda.opendataforafrica.org/edvtatd", "https://rwanda.opendataforafrica.org/eoefmac", "https://rwanda.opendataforafrica.org/hivlaeg", "https://rwanda.opendataforafrica.org/kbadgkf", "https://rwanda.opendataforafrica.org/kwekfdd", "https://rwanda.opendataforafrica.org/mnoirpd", "https://rwanda.opendataforafrica.org/qavhudd", "https://rwanda.opendataforafrica.org/shdirje", "https://rwanda.opendataforafrica.org/uymcezb", "https://rwanda.opendataforafrica.org/vafqyfg", "https://rwanda.opendataforafrica.org/ztaoyl"
+descriptionUrl: "https://statistics.gov.rw/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/rwanda/"
+description: "Demographics, education, employment, occupation, economic sector, labor income, and consumer price index (CPI) data for Rwanda at national, provincial, and district levels from the Rwanda Open Data for Africa portal."
+citation: "National Institute of Statistics of Rwanda (NISR), Open Data for Africa, https://rwanda.opendataforafrica.org/"
+license: "https://rwanda.opendataforafrica.org/legal/termsofuse"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/rwanda_census"
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
 sourceReleaseFrequency: "P1Y"

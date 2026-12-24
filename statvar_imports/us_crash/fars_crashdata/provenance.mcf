@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalHighwayTrafficSafetyAdministrationNhtsa
 isPartOf: dcid:dc/d/UsNationalHighwayTrafficSafetyAdministrationNhtsa_FatalityAnalysisReportingSystemFarsCrashData
 provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.nhtsa.gov/file-downloads?p=nhtsa/downloads/FARS/"
+sourceDataUrl: "https://static.nhtsa.gov/nhtsa/downloads/FARS/2021/National/FARS2021NationalCSV.zip", "https://static.nhtsa.gov/nhtsa/downloads/FARS/2022/National/FARS2022NationalCSV.zip", "https://static.nhtsa.gov/nhtsa/downloads/FARS/2023/National/FARS2023NationalCSV.zip", "https://static.nhtsa.gov/nhtsa/downloads/FARS/2024/National/FARS2024NationalCSV.zip"
+descriptionUrl: "https://www.nhtsa.gov/crash-data-systems/fatality-analysis-reporting-system"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_crash/fars_crashdata/latest/input_files/"
+description: "Data on fatal motor vehicle traffic crashes throughout the United States from the Fatality Analysis Reporting System (FARS) of the National Highway Traffic Safety Administration."
+citation: "National Highway Traffic Safety Administration (NHTSA), Fatality Analysis Reporting System (FARS), https://www.nhtsa.gov/file-downloads?p=nhtsa/downloads/FARS/"
 license: "https://www.nhtsa.gov/about-nhtsa/terms-use"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_crash/fars_crashdata"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_crash/fars_crashdata/latest/input_files"
-sourceDataUrl: "https://www.nhtsa.gov/file-downloads?p=nhtsa/downloads/FARS/"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 05 * * 2"
-url: "https://www.nhtsa.gov/file-downloads?p=nhtsa/downloads/FARS/"
-description: "Data on fatal motor vehicle crashes in the US."
+sourceReleaseFrequency: "P1Y"

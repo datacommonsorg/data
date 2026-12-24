@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UnitedStatesBureauOfTransportationStatistics
 isPartOf: dcid:dc/d/UnitedStatesBureauOfTransportationStatistics_UsTractTransportationCharacteristicsForHouseholds
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.transportation.gov/foia"
+url: "https://www.bts.gov/latch"
+sourceDataUrl: "https://data.bts.gov/resource/va72-z8hz.csv?$limit=50000&$offset=0", "https://data.bts.gov/resource/va72-z8hz.csv?$limit=50000&$offset=50000", "https://data.bts.gov/resource/frme-pssc.csv?$limit=50000&$offset=0", "https://data.bts.gov/resource/frme-pssc.csv?$limit=50000&$offset=50000"
+descriptionUrl: "https://www.bts.gov/latch/latch-methodology"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bts/latch/latest/gcs_output/input_files/"
+description: "Bureau of Transportation Statistics (BTS) Local Area Transportation Characteristics for Households (LATCH) dataset providing estimated daily household transportation characteristics, vehicle ownership, person trips, person miles traveled (PMT), vehicle trips, and vehicle miles traveled (VMT) at US census tract level based on the National Household Travel Survey (NHTS)."
+citation: "Bureau of Transportation Statistics (BTS), Local Area Transportation Characteristics for Households (LATCH), U.S. Department of Transportation, https://www.bts.gov/latch"
+license: "https://www.transportation.gov/web-policies"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bts/latch"
-sourceDataUrl: "https://www.bts.dot.gov/latch/latch-data"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bts/latch/"
-descriptionUrl: "https://www.bts.dot.gov/latch/latch-data"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 3 * * 4"
-url: "https://www.bts.dot.gov/latch/latch-data"
-description: "The import brings the data for tract transport characteristics for household in US."
 sourceReleaseFrequency: "P1Y"

@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/BrazilianInstituteOfGeographyAndStatisticsIbge
 isPartOf: dcid:dc/d/BrazilianInstituteOfGeographyAndStatisticsIbge_BrazilBankOfStatisticalTables
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://dados.gov.br/"
+url: "https://sidra.ibge.gov.br/home/pnadct/brasil"
+sourceDataUrl: "https://apisidra.ibge.gov.br/values/t/6461/n1/all/n2/all/n3/all/v/4096/p/all", "https://apisidra.ibge.gov.br/values/t/6466/n1/all/n2/all/n3/all/v/4097/p/all", "https://apisidra.ibge.gov.br/values/t/6467/n1/all/n2/all/n3/all/v/4098/p/all", "https://apisidra.ibge.gov.br/values/t/6468/n1/all/n2/all/n3/all/v/4099/p/all", "https://apisidra.ibge.gov.br/values/t/6462/n1/all/n2/all/n3/all/v/606/p/all", "https://apisidra.ibge.gov.br/values/t/6463/n1/all/n2/all/n3/all/v/1641/p/all/c629/all", "https://apisidra.ibge.gov.br/values/t/6464/n1/all/n2/all/n3/all/v/4090/p/all/c11913/all", "https://apisidra.ibge.gov.br/values/t/6465/n1/all/n2/all/n3/all/v/4090/p/all/c888/all", "https://apisidra.ibge.gov.br/values/t/6472/n1/all/n2/all/n3/all/v/5933/p/all", "https://apisidra.ibge.gov.br/values/t/6469/n1/all/n2/all/n3/all/v/5935/p/all", "https://apisidra.ibge.gov.br/values/t/6471/n1/all/n2/all/n3/all/v/5932/p/all/c11913/all", "https://apisidra.ibge.gov.br/values/t/6470/n1/all/n2/all/n3/all/v/5934/p/all", "https://apisidra.ibge.gov.br/values/t/6473/n1/all/n2/all/n3/all/v/5932/p/all/c888/all", "https://apisidra.ibge.gov.br/values/t/6474/n1/all/n2/all/n3/all/v/6293/p/all", "https://apisidra.ibge.gov.br/values/t/6475/n1/all/n2/all/n3/all/v/6295/p/all"
+descriptionUrl: "https://sidra.ibge.gov.br/pesquisa/pnadct"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/brazil/Brazil_SDG/sidra_ibge/latest/"
+description: "Quarterly labor market, workforce participation, unemployment, economic sector employment, and average real and aggregate (mass) labor income statistics for Brazil from the Continuous National Household Sample Survey (PNAD Continua), published by the Brazilian Institute of Geography and Statistics (IBGE)."
+citation: "Brazilian Institute of Geography and Statistics (IBGE), Continuous National Household Sample Survey (PNAD Continua), https://sidra.ibge.gov.br/home/pnadct/brasil"
+license: "https://www.ibge.gov.br/acesso-informacao/dados-abertos.html"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
-sourceDataUrl: "https://sidra.ibge.gov.br/home/pnadct/brasil"
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/brazil_sidra_ibge"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/brazil/Brazil_SDG/sidra_ibge/latest"
-sourceReleaseFrequency: "P3M"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 0 * * 2"
-url: "https://sidra.ibge.gov.br/home/pnadct"
-description: "Population Census on Economy Statistics for Brazil at country and state level."
+sourceReleaseFrequency: "P3M"

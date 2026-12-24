@@ -2,12 +2,19 @@ Node: dcid:dc/base/USFed_ConstantMaturityRates
 typeOf: dcid:Provenance
 source: dcid:dc/s/UsFederalReserve
 isPartOf: dcid:dc/d/UsFederalReserve_TreasuryNominalAndInflation-indexedConstantMaturitySeries
-description: "U.S. Federal Reserve Constant Maturity Rates"
-earliestObservationDate: "1962-01-02"
 provenanceCategory: dcid:StatisticsProvenance
-sourceDataUrl: "https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H15"
-sourceReleaseFrequency: "P1D"
 url: "https://www.federalreserve.gov/releases/h15/"
+sourceDataUrl: "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78&lastobs=&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package"
+descriptionUrl: "https://www.federalreserve.gov/releases/h15/about.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_fed/treasury_constant_maturity_rates/treasury_constant_maturity_rates_20230906/"
+description: "U.S. Federal Reserve Treasury Nominal Constant Maturity Series interest rates (1-month through 30-year maturities), quoted on an investment basis."
+citation: "Board of Governors of the Federal Reserve System (US), H.15 Selected Interest Rates, https://www.federalreserve.gov/releases/h15/"
+license: "https://www.federalreserve.gov/disclaimer.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_fed/treasury_constant_maturity_rates"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "15 3 * * *"
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_fed/treasury_constant_maturity_rates"
+sourceReleaseFrequency: "P1D"
+earliestObservationDate: "1962-01-02"

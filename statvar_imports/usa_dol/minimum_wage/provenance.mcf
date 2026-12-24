@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsDepartmentOfLaborDol
 isPartOf: dcid:dc/d/UsDepartmentOfLaborDol_UsaMinimumWages
 provenanceCategory: dcid:StatisticsProvenance
-license: "hhttps://www.dol.gov/general/privacynotice"
+url: "https://www.dol.gov/agencies/whd/minimum-wage"
+sourceDataUrl: "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+descriptionUrl: "https://www.dol.gov/general/topic/wages"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_wages/latest/"
+description: "Historical statutory minimum wage rates for US states under state law and the federal minimum wage under the Fair Labor Standards Act (FLSA), published by the U.S. Department of Labor Wage and Hour Division."
+citation: "U.S. Department of Labor, Wage and Hour Division (WHD). Changes in Basic Minimum Wages in Non-Farm Employment Under State Law, https://www.dol.gov/agencies/whd/minimum-wage"
+license: "https://www.dol.gov/general/aboutdol/copyright"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/usa_dol/minimum_wage"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/source_csv/us_dol/wages/US_DOL_Wages.csv"
-sourceDataUrl: "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 09 * * 5"
-url: "https://www.dol.gov/general/topic/wages"
-description: "USA minimum wages presents the minimum wages for every year at country and state level. The data comes from the US Department of Labor."
+sourceReleaseFrequency: "P1Y"

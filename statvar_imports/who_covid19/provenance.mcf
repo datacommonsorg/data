@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/WorldHealthOrganizationWho
 isPartOf: dcid:dc/d/WorldHealthOrganizationWho_CoronavirusDiseaseCovid-19Dashboard
 provenanceCategory: dcid:StatisticsProvenance
+url: "https://data.who.int/dashboards/covid19/cases?n=c"
+sourceDataUrl: "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-daily-data.csv", "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/COV_VAC_UPTAKE_2021_2023.csv", "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/COV_VAC_UPTAKE_2024.csv", "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-hosp-icu-data.csv", "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-monthly-death-by-age-data.csv"
+descriptionUrl: "https://data.who.int/dashboards/covid19/data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/who_covid19/latest/input_files/"
+description: "World Health Organization global COVID-19 epidemiological surveillance dataset covering cases, deaths, hospitalizations, and vaccination coverage."
+citation: "World Health Organization (WHO), COVID-19 Epidemiological Updates and Global Surveillance Data, https://data.who.int/dashboards/covid19/cases?n=c"
 license: "https://data.who.int/about/data/terms-and-conditions"
 licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/who_covid19"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/who_covid19/latest/input_files"
-sourceDataUrl: "https://data.who.int/dashboards/covid19/cases?n=c"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 10 * * 3"
-url: "https://data.who.int/dashboards/covid19/data?n=c"
-description: "World Health Organization's (WHO) raw data and statistical releases covering global COVID-19 cases, deaths, hospitalizations, and vaccination coverage"
+sourceReleaseFrequency: "P1Y"

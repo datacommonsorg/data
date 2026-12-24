@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsBureauOfJusticeStatisticsBjs
 isPartOf: dcid:dc/d/UsBureauOfJusticeStatisticsBjs_NationalPrisonerStatisticsNpsProgram
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
-licenseType: dcid:PublicDomain
+url: "https://bjs.ojp.gov/data-collection/national-prisoner-statistics-nps"
+sourceDataUrl: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
 descriptionUrl: "https://bjs.ojp.gov/data/national-archive-criminal-justice-data"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bjs/nps/latest/input_files/"
+description: "Annual national and state-level data on prisoner populations in the United States from the Bureau of Justice Statistics (BJS) National Prisoner Statistics (NPS) program. Covers jurisdiction and custody counts by gender, race, sentence length, admission type, and correctional facility type."
+citation: "United States Department of Justice. Office of Justice Programs. Bureau of Justice Statistics. National Prisoner Statistics, United States, 1978-2022. Inter-university Consortium for Political and Social Research (distributor), https://doi.org/10.3886/ICPSR38871.v1, https://bjs.ojp.gov/data-collection/national-prisoner-statistics-nps"
+license: "https://www.justice.gov/legalpolicies"
+licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bjs/nps"
-sourceDataUrl: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
-sourceReleaseFrequency: "P1Y"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 3 * * 0"
-url: "https://www.bjs.gov/index.cfm?ty=dcdetail&iid=269"
-description: "Data on the number of prisoners in state and federal prison facilities across the United States."
+sourceReleaseFrequency: "P1Y"

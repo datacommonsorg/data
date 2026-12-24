@@ -3,12 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/BankForInternationalSettlementsBis
 isPartOf: dcid:dc/d/BankForInternationalSettlementsBis_CentralBankPolicyRate
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.bis.org/terms_statistics.htm"
+url: "https://data.bis.org/topics/CBPOL/data"
+sourceDataUrl: "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
+descriptionUrl: "https://data.bis.org/topics/CBPOL"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/bis/central_bank_policy_rate/input_file/"
+description: "Bank for International Settlements (BIS) central bank policy rates dataset (WS_CBPOL 1.0) providing daily and monthly policy rates for 48 countries and economies worldwide, documenting target, money market, and policy rates used for monetary policy."
+citation: "Bank for International Settlements, Central bank policy rates, BIS WS_CBPOL 1.0 (data set), https://data.bis.org/topics/CBPOL/data"
+license: "https://data.bis.org/help/legal"
 licenseType: dcid:BankForInternationalSettlementsLicense
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/bis/bis_central_bank_policy_rate"
-sourceDataUrl: "https://data.bis.org/topics/CBPOL/data"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 05 * * 6"
-url: "https://data.bis.org/topics/CBPOL/data"
-description: "Bank for International Settlements (2025), Central bank policy rates, BIS WS_CBPOL 1.0 (data set)"
+sourceReleaseFrequency: "P1W"
