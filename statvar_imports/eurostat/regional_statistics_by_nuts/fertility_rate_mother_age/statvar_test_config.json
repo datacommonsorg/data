@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_EurostatData_Fertility",
+    "statvar_processor_args": {
+      "input_data": "test_data/eurostat_fertility_input.tsv",
+      "pv_map": "eurostat_fertility_pvmap.csv,eurostat_places_pvmap.csv",
+      "config_file": "eurostat_fertility_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Eurostats_NUTS3_FRate_Age_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Eurostats_NUTS3_FRate_Age_output_csv",
+        "output_file": "output/Eurostats_NUTS3_FRate_Age_output.csv",
+        "expected_output_file": "test_data/Eurostats_NUTS3_FRate_Age_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Eurostats_NUTS3_FRate_Age_output_tmcf",
+        "output_file": "output/Eurostats_NUTS3_FRate_Age_output.tmcf",
+        "expected_output_file": "test_data/Eurostats_NUTS3_FRate_Age_output.tmcf"
+      },
+      {
+        "output_name": "Eurostats_NUTS3_FRate_Age_output_stat_vars",
+        "output_file": "output/Eurostats_NUTS3_FRate_Age_output_stat_vars.mcf",
+        "expected_output_file": "test_data/Eurostats_NUTS3_FRate_Age_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
