@@ -30,6 +30,7 @@ from absl import app
 from absl import flags
 from absl import logging
 import requests
+import tenacity
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
@@ -38,15 +39,19 @@ if _REPO_ROOT not in sys.path:
 
 from scripts.wikidata.common import gcs_cache
 
-DEFAULT_DUMP_URL = (
-    'https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.json.bz2')
-DEFAULT_MIRROR_URLS = (
-    'https://dumps.wikimedia.your.org/wikidatawiki/entities/latest-all.json.bz2',
-    'https://ftpmirror.your.org/pub/wikimedia/dumps/wikidatawiki/entities/latest-all.json.bz2',
+DEFAULT_ENTITIES_DIR_URL = 'https://dumps.wikimedia.org/wikidatawiki/entities/'
+DEFAULT_DUMP_URL = DEFAULT_ENTITIES_DIR_URL
+DEFAULT_MIRROR_BASES = (
+    'https://dumps.wikimedia.your.org/wikidatawiki/entities/',
+    'https://ftpmirror.your.org/pub/wikimedia/dumps/wikidatawiki/entities/',
 )
+DEFAULT_MIRROR_URLS = DEFAULT_MIRROR_BASES
 USER_AGENT = ('DataCommonsWikidataDumpDownloader/1.0 '
               '(https://datacommons.org; support@datacommons.org)')
 _DATED_DUMP_RE = re.compile(r'wikidata-(\d{8})-all\.json\.bz2')
+_DATED_DIR_HREF_RE = re.compile(r'href="(\d{8})/"')
+_SHA1_HEX_RE = re.compile(r'^[0-9a-fA-F]{40}$')
+_MAX_DATED_DIRS_TO_PROBE = 10
 _CHUNK_BYTES = 16 * 1024 * 1024  # 16 MiB streaming buffer
 _DEFAULT_PART_BYTES = 256 * 1024 * 1024  # 256 MiB per range part
 _MAX_RETRIES = 8
@@ -80,55 +85,139 @@ def _resolve_default_parts_parent(gcs_base_path: str) -> str:
     return fallback
 
 
+def _entities_base_dir(dump_url: str) -> str:
+    """Normalizes an entities directory or latest-all URL to a trailing-slash dir URL."""
+    parsed = urllib.parse.urlparse(dump_url)
+    path = parsed.path
+    if path.endswith('.bz2'):
+        path = os.path.dirname(path)
+    if not path.endswith('/'):
+        path += '/'
+    return urllib.parse.urlunparse(parsed._replace(path=path))
+
+
+def list_dated_dump_versions(
+    session: requests.Session,
+    entities_dir_url: str = DEFAULT_ENTITIES_DIR_URL,
+) -> List[str]:
+    """Lists YYYYMMDD dump directories from Wikimedia entities index, newest first."""
+    base_url = _entities_base_dir(entities_dir_url)
+    resp = session.get(base_url, timeout=60, headers={'User-Agent': USER_AGENT})
+    resp.raise_for_status()
+    versions = sorted(set(_DATED_DIR_HREF_RE.findall(resp.text)), reverse=True)
+    return versions
+
+
+def parse_sha1sums_text(text: str, target_filename: str) -> Optional[str]:
+    """Parses a Wikimedia sha1sums.txt file and returns the 40-char SHA1 for target_filename."""
+    for line in text.splitlines():
+        parts = line.strip().split()
+        if len(parts) < 2:
+            continue
+        digest, fname = parts[0], os.path.basename(parts[-1].lstrip('*'))
+        if fname == target_filename and _SHA1_HEX_RE.match(digest):
+            return digest.lower()
+    return None
+
+
+def fetch_expected_sha1(
+    session: requests.Session,
+    dated_dump_url: str,
+    dump_version: Optional[str] = None,
+) -> Optional[str]:
+    """Fetches SHA1 for dated_dump_url from Wikimedia's wikidata-<date>-sha1sums.txt."""
+    filename = os.path.basename(urllib.parse.urlparse(dated_dump_url).path)
+    if not dump_version:
+        match = _DATED_DUMP_RE.search(filename)
+        if not match:
+            return None
+        dump_version = match.group(1)
+    dated_dir = _entities_base_dir(dated_dump_url)
+    sha1sums_url = f'{dated_dir}wikidata-{dump_version}-sha1sums.txt'
+    try:
+        resp = session.get(sha1sums_url,
+                           timeout=30,
+                           headers={'User-Agent': USER_AGENT})
+        if resp.status_code == 200:
+            return parse_sha1sums_text(resp.text, filename)
+    except requests.RequestException as exc:
+        logging.warning('Could not fetch SHA1 manifest %s: %s', sha1sums_url,
+                        exc)
+    return None
+
+
 def resolve_immutable_dump_info(
     session: requests.Session,
     dump_url: str = DEFAULT_DUMP_URL,
 ) -> Dict[str, Any]:
-    """Resolves latest-all.json.bz2 to its immutable dated URL, ETag, size, and SHA1."""
-    resp = session.head(dump_url,
-                        allow_redirects=True,
-                        timeout=60,
-                        headers={'User-Agent': USER_AGENT})
-    resp.raise_for_status()
-    final_url = resp.url
-    etag = resp.headers.get('ETag', '')
-    last_modified = resp.headers.get('Last-Modified', '')
-    content_length = int(resp.headers.get('Content-Length', '0'))
+    """Resolves the newest dated Wikidata dump URL, ETag, byte size, and required SHA1."""
+    direct_match = _DATED_DUMP_RE.search(dump_url)
+    if direct_match:
+        dump_version = direct_match.group(1)
+        resp = session.head(dump_url,
+                            allow_redirects=True,
+                            timeout=60,
+                            headers={'User-Agent': USER_AGENT})
+        resp.raise_for_status()
+        final_url = resp.url
+        expected_sha1 = fetch_expected_sha1(session, final_url, dump_version)
+        if not expected_sha1:
+            raise RuntimeError(
+                f'Missing published SHA1 checksum for {final_url} in '
+                f'wikidata-{dump_version}-sha1sums.txt.')
+        filename = os.path.basename(urllib.parse.urlparse(final_url).path)
+        return {
+            'url': final_url,
+            'filename': filename,
+            'dump_version': dump_version,
+            'etag': resp.headers.get('ETag', ''),
+            'last_modified': resp.headers.get('Last-Modified', ''),
+            'byte_size': int(resp.headers.get('Content-Length', '0')),
+            'expected_sha1': expected_sha1,
+        }
 
-    match = _DATED_DUMP_RE.search(final_url)
-    if match:
-        dump_version = match.group(1)
-    else:
-        dump_version = datetime.now(timezone.utc).strftime('%Y%m%d')
+    entities_dir = _entities_base_dir(dump_url)
+    versions = list_dated_dump_versions(session, entities_dir)
+    if not versions:
+        raise RuntimeError(
+            f'No dated dump directories found at {entities_dir}.')
 
-    expected_sha1 = fetch_expected_sha1(session, final_url)
-    filename = os.path.basename(urllib.parse.urlparse(final_url).path)
-    return {
-        'url': final_url,
-        'filename': filename,
-        'dump_version': dump_version,
-        'etag': etag,
-        'last_modified': last_modified,
-        'byte_size': content_length,
-        'expected_sha1': expected_sha1,
-    }
+    for version in versions[:_MAX_DATED_DIRS_TO_PROBE]:
+        filename = f'wikidata-{version}-all.json.bz2'
+        dated_url = f'{entities_dir}{version}/{filename}'
+        expected_sha1 = fetch_expected_sha1(session, dated_url, version)
+        if not expected_sha1:
+            logging.info(
+                'Skipping dated dir %s (no %s entry in wikidata-%s-sha1sums.txt).',
+                version, filename, version)
+            continue
+        resp = session.head(dated_url,
+                            allow_redirects=True,
+                            timeout=60,
+                            headers={'User-Agent': USER_AGENT})
+        if resp.status_code != 200:
+            logging.warning('Skipping dated dir %s: HEAD %s returned %d.',
+                            version, dated_url, resp.status_code)
+            continue
+        content_length = int(resp.headers.get('Content-Length', '0'))
+        if content_length <= 0:
+            logging.warning('Skipping dated dir %s: empty Content-Length.',
+                            version)
+            continue
+        return {
+            'url': resp.url,
+            'filename': filename,
+            'dump_version': version,
+            'etag': resp.headers.get('ETag', ''),
+            'last_modified': resp.headers.get('Last-Modified', ''),
+            'byte_size': content_length,
+            'expected_sha1': expected_sha1,
+        }
 
-
-def fetch_expected_sha1(session: requests.Session,
-                        dump_url: str) -> Optional[str]:
-    """Fetches Wikimedia's published .sha1 sidecar checksum if available."""
-    sha1_url = f'{dump_url}.sha1'
-    try:
-        resp = session.get(sha1_url,
-                           timeout=30,
-                           headers={'User-Agent': USER_AGENT})
-        if resp.status_code == 200:
-            tokens = resp.text.strip().split()
-            if tokens and len(tokens[0]) == 40:
-                return tokens[0].lower()
-    except requests.RequestException as exc:
-        logging.warning('Could not fetch SHA1 sidecar %s: %s', sha1_url, exc)
-    return None
+    raise RuntimeError(
+        f'Could not locate a dated wikidata-YYYYMMDD-all.json.bz2 with a valid '
+        f'SHA1 checksum in the latest {_MAX_DATED_DIRS_TO_PROBE} directories at {entities_dir}.'
+    )
 
 
 def verify_matching_mirrors_with_etags(
@@ -212,35 +301,71 @@ def _download_single_part(
     primary_url = candidate_urls[0]
     no_if_match_urls: Set[str] = set()
 
+    def _part_wait(retry_state: tenacity.RetryCallState) -> float:
+        exc = retry_state.outcome.exception() if retry_state.outcome else None
+        if isinstance(exc, requests.HTTPError) and exc.response is not None:
+            if exc.response.status_code == 412:
+                return 0.0
+            retry_after = _parse_retry_after(
+                exc.response.headers.get('Retry-After'))
+            return float(
+                max(retry_after, min(60, 2**retry_state.attempt_number)))
+        return float(min(60, 2**retry_state.attempt_number))
+
+    def _log_part_retry(retry_state: tenacity.RetryCallState) -> None:
+        exc = retry_state.outcome.exception() if retry_state.outcome else None
+        idx_attempt = retry_state.attempt_number
+        failed_url = candidate_urls[(part_idx + idx_attempt - 1) %
+                                    len(candidate_urls)]
+        if (isinstance(exc, requests.HTTPError) and exc.response is not None and
+                exc.response.status_code == 412):
+            logging.warning(
+                'Part %d mirror 412 on %s (attempt %d/%d); failing over.',
+                part_idx, failed_url, idx_attempt, max_retries)
+            return
+        sleep_s = retry_state.next_action.sleep if retry_state.next_action else 0
+        logging.warning(
+            'Part %d transient error on %s (attempt %d/%d): %s. Sleeping %.0fs.',
+            part_idx, failed_url, idx_attempt, max_retries, exc, sleep_s)
+
     try:
-        while True:
-            url = candidate_urls[(part_idx + attempt) % len(candidate_urls)]
-            written = 0
-            if os.path.exists(tmp_path):
-                written = os.path.getsize(tmp_path)
-                if written == expected_len:
-                    os.replace(tmp_path, part_path)
-                    return part_idx, part_path, expected_len
-                if written > expected_len:
-                    logging.warning(
-                        'Discarding corrupt oversized temp file %s (%d > %d bytes).',
-                        tmp_path, written, expected_len)
-                    os.remove(tmp_path)
-                    written = 0
+        retrying = tenacity.Retrying(
+            stop=tenacity.stop_after_attempt(max_retries + 1),
+            retry=tenacity.retry_if_exception_type(
+                (requests.RequestException, _TransientPartError)),
+            wait=_part_wait,
+            before_sleep=_log_part_retry,
+            reraise=True,
+        )
+        for attempt_state in retrying:
+            with attempt_state:
+                attempt = attempt_state.retry_state.attempt_number - 1
+                url = candidate_urls[(part_idx + attempt) % len(candidate_urls)]
+                written = 0
+                if os.path.exists(tmp_path):
+                    written = os.path.getsize(tmp_path)
+                    if written == expected_len:
+                        os.replace(tmp_path, part_path)
+                        return part_idx, part_path, expected_len
+                    if written > expected_len:
+                        logging.warning(
+                            'Discarding corrupt oversized temp file %s (%d > %d bytes).',
+                            tmp_path, written, expected_len)
+                        os.remove(tmp_path)
+                        written = 0
 
-            req_start = start_byte + written
-            headers = {
-                'User-Agent': USER_AGENT,
-                'Range': f'bytes={req_start}-{end_byte}',
-            }
-            if url_etags is not None:
-                req_etag = url_etags.get(url, '')
-            else:
-                req_etag = '' if url in no_if_match_urls else etag
-            if req_etag:
-                headers['If-Match'] = req_etag
+                req_start = start_byte + written
+                headers = {
+                    'User-Agent': USER_AGENT,
+                    'Range': f'bytes={req_start}-{end_byte}',
+                }
+                if url_etags is not None:
+                    req_etag = url_etags.get(url, '')
+                else:
+                    req_etag = '' if url in no_if_match_urls else etag
+                if req_etag:
+                    headers['If-Match'] = req_etag
 
-            try:
                 with session.get(url,
                                  headers=headers,
                                  stream=True,
@@ -286,28 +411,10 @@ def _download_single_part(
                         )
                     os.replace(tmp_path, part_path)
                     return part_idx, part_path, written
-            except (requests.RequestException, _TransientPartError) as exc:
-                attempt += 1
-                if attempt > max_retries:
-                    raise RuntimeError(
-                        f'Failed part {part_idx} [{start_byte}-{end_byte}] after '
-                        f'{max_retries} retries: {exc}') from exc
-                retry_after = 0
-                if isinstance(exc,
-                              requests.HTTPError) and exc.response is not None:
-                    if exc.response.status_code == 412:
-                        # Immediate mirror failover without sleeping.
-                        logging.warning(
-                            'Part %d mirror 412 on %s (attempt %d/%d); failing over.',
-                            part_idx, url, attempt, max_retries)
-                        continue
-                    retry_after = _parse_retry_after(
-                        exc.response.headers.get('Retry-After'))
-                sleep_s = max(retry_after, min(60, 2**attempt))
-                logging.warning(
-                    'Part %d transient error on %s (attempt %d/%d): %s. Sleeping %ds.',
-                    part_idx, url, attempt, max_retries, exc, sleep_s)
-                time.sleep(sleep_s)
+    except (requests.RequestException, _TransientPartError) as exc:
+        raise RuntimeError(
+            f'Failed part {part_idx} [{start_byte}-{end_byte}] after '
+            f'{max_retries} retries: {exc}') from exc
     finally:
         if owns_session:
             session.close()
@@ -546,9 +653,14 @@ def run_download(
         candidate_urls = [info['url']]
         url_etags: Dict[str, str] = {info['url']: info['etag']}
         if use_parallel and mirror_urls:
+            resolved_mirrors = [
+                m if _DATED_DUMP_RE.search(m) else
+                f"{_entities_base_dir(m)}{version}/{info['filename']}"
+                for m in mirror_urls
+            ]
             candidate_urls, url_etags = verify_matching_mirrors_with_etags(
                 info['url'],
-                mirror_urls,
+                resolved_mirrors,
                 expected_bytes=info['byte_size'],
                 expected_etag=info['etag'],
                 session=sess,
@@ -605,8 +717,11 @@ def run_download(
             blob.chunk_size = _CHUNK_BYTES
             with blob.open('wb') as out_f:
                 stats = _run_into_stream(out_f)
-            if max_bytes == 0 and info['expected_sha1'] and stats[
-                    'sha1'] != info['expected_sha1']:
+            if max_bytes == 0 and not info.get('expected_sha1'):
+                raise RuntimeError(
+                    f"Refusing to commit {target_uri} without a published SHA1 checksum."
+                )
+            if max_bytes == 0 and stats['sha1'] != info['expected_sha1']:
                 try:
                     blob.delete()
                 except Exception as del_exc:  # pylint: disable=broad-except

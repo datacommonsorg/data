@@ -15,28 +15,32 @@
 
 import hashlib
 import json
-from typing import Any, Dict, Set, Tuple
+from typing import Any, Dict, Sequence, Set, Tuple
+
+
+def _load_json_config(path: str,
+                      required_keys: Sequence[str]) -> Dict[str, Any]:
+    """Loads a JSON config file and validates that required dict sections exist."""
+    with open(path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    for required in required_keys:
+        if required not in data or not isinstance(data[required], dict):
+            raise ValueError(f'Missing or invalid "{required}" in {path}')
+    return data
 
 
 def load_place_types(path: str) -> Dict[str, Any]:
     """Loads and validates place_types.json."""
-    with open(path, 'r', encoding='utf-8') as f:
-        data = json.load(f)
-    for required in ('base_types', 'excluded_types'):
-        if required not in data or not isinstance(data[required], dict):
-            raise ValueError(f'Missing or invalid "{required}" in {path}')
-    return data
+    return _load_json_config(path, ('base_types', 'excluded_types'))
 
 
 def load_extract_properties(path: str) -> Dict[str, Any]:
     """Loads and validates extract_properties.json."""
-    with open(path, 'r', encoding='utf-8') as f:
-        data = json.load(f)
-    for required in ('core_properties', 'external_id_properties',
-                     'stat_properties', 'rejected_properties'):
-        if required not in data or not isinstance(data[required], dict):
-            raise ValueError(f'Missing or invalid "{required}" in {path}')
-    return data
+    return _load_json_config(
+        path,
+        ('core_properties', 'external_id_properties', 'stat_properties',
+         'rejected_properties'),
+    )
 
 
 def get_allowed_and_rejected_props(

@@ -107,6 +107,28 @@ class DownloadDumpTest(unittest.TestCase):
 
         fake_session = mock.MagicMock()
         dated_url = 'https://dumps.wikimedia.org/wikidatawiki/entities/20261207/wikidata-20261207-all.json.bz2'
+        index_html = (b'<html><body>'
+                      b'<a href="20261207/">20261207/</a>'
+                      b'<a href="20261209/">20261209/</a>'
+                      b'</body></html>')
+        sha1sums_20261209 = b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  wikidata-20261209-lexemes.json.bz2\n'
+        sha1sums_20261207 = (
+            f'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  wikidata-20261207-lexemes.json.bz2\n'
+            f'{sha1_hex}  wikidata-20261207-all.json.bz2\n').encode()
+        payload_gets = []
+
+        def _fake_get(url, **kwargs):
+            if url.endswith('/entities/'):
+                return FakeResp(200, url=url, content=index_html)
+            if url.endswith('wikidata-20261209-sha1sums.txt'):
+                return FakeResp(200, url=url, content=sha1sums_20261209)
+            if url.endswith('wikidata-20261207-sha1sums.txt'):
+                return FakeResp(200, url=url, content=sha1sums_20261207)
+            if url == dated_url:
+                payload_gets.append(url)
+                return FakeResp(200, url=url, content=payload)
+            return FakeResp(404, url=url)
+
         fake_session.head.return_value = FakeResp(
             200,
             url=dated_url,
@@ -116,29 +138,43 @@ class DownloadDumpTest(unittest.TestCase):
                 'Content-Length': str(len(payload)),
             },
         )
-        fake_session.get.side_effect = [
-            FakeResp(200,
-                     content=f'{sha1_hex}  wikidata-20261207-all.json.bz2\n'.
-                     encode()),
-            FakeResp(200, content=payload),
-            # Second run only checks SHA1 via head/get before hitting cache.
-            FakeResp(200,
-                     content=f'{sha1_hex}  wikidata-20261207-all.json.bz2\n'.
-                     encode()),
-        ]
+        fake_session.get.side_effect = _fake_get
 
         with tempfile.TemporaryDirectory() as tmp:
             meta1 = download_dump.run_download(gcs_base_path=tmp,
                                                session=fake_session)
             self.assertEqual(meta1['dump_version'], '20261207')
             self.assertEqual(meta1['sha1'], sha1_hex)
+            self.assertEqual(meta1['source_url'], dated_url)
             self.assertTrue(os.path.exists(meta1['gcs_uri']))
+            self.assertEqual(len(payload_gets), 1)
 
             # Second call hits cache and does not download payload again.
             meta2 = download_dump.run_download(gcs_base_path=tmp,
                                                session=fake_session)
             self.assertEqual(meta2['sha1'], sha1_hex)
-            self.assertEqual(fake_session.get.call_count, 3)
+            self.assertEqual(len(payload_gets), 1)
+
+    def test_download_fails_when_sha1_checksum_missing(self):
+
+        class FakeResp:
+
+            def __init__(self, status=200, url='', headers=None, content=b''):
+                self.status_code = status
+                self.url = url
+                self.headers = headers or {}
+                self.text = content.decode('utf-8', errors='ignore')
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise RuntimeError(f'HTTP {self.status_code}')
+
+        fake_session = mock.MagicMock()
+        fake_session.get.side_effect = lambda url, **kw: (
+            FakeResp(200, url, content=b'<a href="20261207/">20261207/</a>')
+            if url.endswith('/entities/') else FakeResp(404, url))
+        with self.assertRaisesRegex(RuntimeError, 'SHA1'):
+            download_dump.resolve_immutable_dump_info(fake_session)
 
 
 class ExtractPlacesTest(unittest.TestCase):
@@ -455,7 +491,7 @@ class ParallelDownloadTest(unittest.TestCase):
                 self.url = url
                 self.headers = headers or {}
                 self._content = content
-                self.text = ''
+                self.text = content.decode('utf-8', errors='ignore')
 
             def raise_for_status(self):
                 if self.status_code >= 400:
@@ -470,6 +506,8 @@ class ParallelDownloadTest(unittest.TestCase):
             def __exit__(self, *args):
                 return False
 
+        sha1_hex = hashlib.sha1(payload).hexdigest()
+
         class _FakeSession:
 
             def head(self, url, **kwargs):
@@ -482,8 +520,15 @@ class ParallelDownloadTest(unittest.TestCase):
                 })
 
             def get(self, url, headers=None, **kwargs):
-                if url.endswith('.sha1'):
-                    return _FakeResp(404, url)
+                if url.endswith('/entities/'):
+                    return _FakeResp(
+                        200, url, content=b'<a href="20261207/">20261207/</a>')
+                if url.endswith('wikidata-20261207-sha1sums.txt'):
+                    return _FakeResp(
+                        200,
+                        url,
+                        content=f'{sha1_hex}  wikidata-20261207-all.json.bz2\n'.
+                        encode())
                 if url == mirror and (headers or {}).get('If-Match') == '"e1"':
                     return _FakeResp(412, url)
                 rng = (headers or {}).get('Range', '').replace('bytes=', '')

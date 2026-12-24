@@ -23,13 +23,13 @@ import json
 import os
 import re
 import sys
-import time
 from typing import Any, Dict, List, Optional, Tuple
 import urllib.error
 import urllib.parse
 import urllib.request
 
 from absl import logging
+import tenacity
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
@@ -82,6 +82,21 @@ def parse_retry_after(header_val: Optional[str]) -> int:
         return 0
 
 
+def _is_retryable_sparql_error(exc: BaseException) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (429, 500, 502, 503, 504)
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, OSError))
+
+
+def _sparql_retry_wait(retry_state: tenacity.RetryCallState) -> float:
+    exc = retry_state.outcome.exception() if retry_state.outcome else None
+    retry_after = 0
+    if isinstance(exc, urllib.error.HTTPError) and exc.headers:
+        retry_after = parse_retry_after(exc.headers.get('Retry-After'))
+    backoff = min(60, 2**retry_state.attempt_number)
+    return float(max(retry_after, backoff))
+
+
 def query_sparql_json(
     query: str,
     endpoint: str,
@@ -100,29 +115,25 @@ def query_sparql_json(
             'Accept': 'application/sparql-results+json',
             'User-Agent': user_agent,
         })
-    for attempt in range(max_retries):
-        try:
+
+    def _log_retry(retry_state: tenacity.RetryCallState) -> None:
+        exc = retry_state.outcome.exception() if retry_state.outcome else None
+        sleep_s = retry_state.next_action.sleep if retry_state.next_action else 0
+        logging.warning(
+            'SPARQL transient error from %s (attempt %d/%d): %s; sleeping %.0fs.',
+            endpoint, retry_state.attempt_number, max_retries, exc, sleep_s)
+
+    retrying = tenacity.Retrying(
+        stop=tenacity.stop_after_attempt(max_retries),
+        retry=tenacity.retry_if_exception(_is_retryable_sparql_error),
+        wait=_sparql_retry_wait,
+        before_sleep=_log_retry,
+        reraise=True,
+    )
+    for attempt in retrying:
+        with attempt:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode('utf-8'))
-        except urllib.error.HTTPError as exc:
-            retryable = exc.code in (429, 500, 502, 503, 504)
-            if not retryable or attempt + 1 >= max_retries:
-                raise
-            retry_after = parse_retry_after(
-                exc.headers.get('Retry-After') if exc.headers else None)
-            sleep_s = max(retry_after, min(60, 2**(attempt + 1)))
-            logging.warning(
-                'SPARQL HTTP %d from %s (attempt %d/%d); sleeping %ds.',
-                exc.code, endpoint, attempt + 1, max_retries, sleep_s)
-            time.sleep(sleep_s)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            if attempt + 1 >= max_retries:
-                raise
-            sleep_s = min(60, 2**(attempt + 1))
-            logging.warning(
-                'SPARQL transient error from %s (attempt %d/%d): %s; sleeping %ds.',
-                endpoint, attempt + 1, max_retries, exc, sleep_s)
-            time.sleep(sleep_s)
     raise RuntimeError(f'SPARQL query failed after {max_retries} retries.')
 
 
@@ -152,15 +163,25 @@ def get_domain_counters(counters: Counters) -> Dict[str, Any]:
                        if k not in _INTERNAL_COUNTER_KEYS)
 
 
+def _blob_from_uri(uri: str, client=None):
+    from google.cloud import storage  # pylint: disable=import-outside-toplevel
+    factory = getattr(storage.Blob, 'from_uri', storage.Blob.from_string)
+    return factory(uri, client=client)
+
+
 def parse_gcs_uri(uri: str) -> Tuple[str, str]:
     """Splits gs://bucket/path/to/obj into (bucket, blob_name)."""
     if not is_gcs_path(uri):
         raise ValueError(f'Not a GCS URI: {uri}')
-    without_scheme = uri[len('gs://'):]
-    parts = without_scheme.split('/', 1)
-    bucket = parts[0]
-    blob = parts[1].strip('/') if len(parts) > 1 else ''
-    return bucket, blob
+    try:
+        blob = _blob_from_uri(uri)
+        return blob.bucket.name, blob.name.strip('/')
+    except (ImportError, ValueError):
+        without_scheme = uri[len('gs://'):]
+        parts = without_scheme.split('/', 1)
+        bucket = parts[0]
+        blob_name = parts[1].strip('/') if len(parts) > 1 else ''
+        return bucket, blob_name
 
 
 def join_path(base: str, *parts: str) -> str:
@@ -180,9 +201,10 @@ def _get_gcs_client():
 def path_exists(path: str, client=None) -> bool:
     """Checks whether a GCS object or local file exists."""
     if is_gcs_path(path):
-        client = client or _get_gcs_client()
-        bucket_name, blob_name = parse_gcs_uri(path)
-        return client.bucket(bucket_name).blob(blob_name).exists()
+        if client is not None:
+            bucket_name, blob_name = parse_gcs_uri(path)
+            return client.bucket(bucket_name).blob(blob_name).exists()
+        return _blob_from_uri(path, client=_get_gcs_client()).exists()
     return os.path.exists(path)
 
 
@@ -305,11 +327,33 @@ def upload_dir_files(
     client=None,
 ) -> List[str]:
     """Uploads or copies listed files from local_dir to dst_dir; returns dst paths."""
+    existing_names = [
+        name for name in filenames
+        if os.path.isfile(os.path.join(local_dir, name))
+    ]
+    if not existing_names:
+        return []
+    if is_gcs_path(dst_dir) and client is None:
+        from google.cloud.storage import transfer_manager  # pylint: disable=import-outside-toplevel
+        gcs_client = _get_gcs_client()
+        bucket_name, prefix = parse_gcs_uri(dst_dir)
+        bucket = gcs_client.bucket(bucket_name)
+        blob_prefix = f'{prefix}/' if prefix else ''
+        results = transfer_manager.upload_many_from_filename(
+            bucket,
+            existing_names,
+            source_directory=local_dir,
+            blob_name_prefix=blob_prefix,
+            raise_exception=True,
+        )
+        for res in results:
+            if isinstance(res, Exception):
+                raise res
+        return [join_path(dst_dir, name) for name in existing_names]
+
     uploaded: List[str] = []
-    for name in filenames:
+    for name in existing_names:
         src = os.path.join(local_dir, name)
-        if not os.path.isfile(src):
-            continue
         dst = join_path(dst_dir, name)
         copy_file(src, dst, client=client)
         uploaded.append(dst)
