@@ -129,7 +129,10 @@ def add_year_column(file_path, year):
             f"Failed to add year column to {file_path.name}: {e}") from e
 
 
-@retry(tries=3, delay=5, backoff=2)
+@retry(exceptions=requests.exceptions.RequestException,
+       tries=3,
+       delay=5,
+       backoff=2)
 def download_url_with_retry(zip_url):
     """Handles downloading the ZIP content with retries and status checks."""
     try:

@@ -131,8 +131,10 @@ class DownloadTest(unittest.TestCase):
         mock_get.return_value = mock_resp
 
         with self.assertRaises(FileNotFoundError):
-            download.download_url_with_retry.__wrapped__(
-                'https://example.com/missing.zip')
+            download.download_url_with_retry('https://example.com/missing.zip')
+        mock_get.assert_called_once_with('https://example.com/missing.zip',
+                                         stream=True,
+                                         timeout=300)
 
 
 if __name__ == '__main__':
