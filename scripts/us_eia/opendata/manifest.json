@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/COAL/COAL.tmcf",
-                    "cleaned_csv": "gcs_output/COAL/COAL.csv"
+                    "cleaned_csv": "gcs_output/COAL/COAL.csv",
+                    "node_mcf": "EIA_Coal_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 5 * * 0",
@@ -30,7 +31,7 @@
                 "support@datacommons.org"
             ],
             "provenance_url": "https://www.eia.gov/opendata/v1/qb.php?category=0",
-            "provenance_description": "Electricity dataset has country, state-level and plant-level information on electricity generation, consumption, sales etc by energy source and “sectors” (like residential, commercial, etc.).",
+            "provenance_description": "Electricity dataset has country, state-level and plant-level information on electricity generation, consumption, sales etc by energy source and \u201csectors\u201d (like residential, commercial, etc.).",
             "scripts": [
                 "process.py --dataset=ELEC"
             ],
@@ -41,7 +42,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/ELEC/ELEC.tmcf",
-                    "cleaned_csv": "gcs_output/ELEC/ELEC.csv"
+                    "cleaned_csv": "gcs_output/ELEC/ELEC.csv",
+                    "node_mcf": "EIA_Electricity_provenance.mcf"
                 }
             ],
             "resource_limits": {
@@ -70,7 +72,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/NG/NG.tmcf",
-                    "cleaned_csv": "gcs_output/NG/NG.csv"
+                    "cleaned_csv": "gcs_output/NG/NG.csv",
+                    "node_mcf": "EIA_NaturalGas_provenance.mcf"
                 }
             ],
             "cron_schedule": "30 5 * * 4",
@@ -94,7 +97,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/NUC_STATUS/NUC_STATUS.tmcf",
-                    "cleaned_csv": "gcs_output/NUC_STATUS/NUC_STATUS.csv"
+                    "cleaned_csv": "gcs_output/NUC_STATUS/NUC_STATUS.csv",
+                    "node_mcf": "EIA_NuclearOutages_provenance.mcf"
                 }
             ],
             "cron_schedule": "30 2 * * 6",
@@ -118,7 +122,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/PET/PET.tmcf",
-                    "cleaned_csv": "gcs_output/PET/PET.csv"
+                    "cleaned_csv": "gcs_output/PET/PET.csv",
+                    "node_mcf": "EIA_Petroleum_provenance.mcf"
                 }
             ],
             "cron_schedule": "30 5 * * 0",
@@ -142,7 +147,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/INTL/INTL.tmcf",
-                    "cleaned_csv": "gcs_output/INTL/INTL.csv"
+                    "cleaned_csv": "gcs_output/INTL/INTL.csv",
+                    "node_mcf": "EIA_International_provenance.mcf"
                 }
             ],
             "cron_schedule": "30 4 * * 3",
@@ -166,7 +172,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/SEDS/SEDS.tmcf",
-                    "cleaned_csv": "gcs_output/SEDS/SEDS.csv"
+                    "cleaned_csv": "gcs_output/SEDS/SEDS.csv",
+                    "node_mcf": "EIA_SEDS_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 6 * * 4",
@@ -190,7 +197,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_output/TOTAL/TOTAL.tmcf",
-                    "cleaned_csv": "gcs_output/TOTAL/TOTAL.csv"
+                    "cleaned_csv": "gcs_output/TOTAL/TOTAL.csv",
+                    "node_mcf": "EIA_TotalEnergy_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 0 * * 5",

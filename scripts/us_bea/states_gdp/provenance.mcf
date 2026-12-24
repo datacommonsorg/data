@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BEA_USStatesQuarterlyGDP
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfEconomicAnalysisBea
+isPartOf: dcid:dc/d/UsBureauOfEconomicAnalysisBea_GrossDomesticProduct
+url: "https://www.bea.gov/data/gdp/gdp-state"
+sourceDataUrl: "https://apps.bea.gov/regional/zip/SQGDP.zip"
+descriptionUrl: "https://www.bea.gov/news/2025/gross-domestic-product-state-and-personal-income-state-4th-quarter-2024-and-preliminary"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bea/states_industries_gdp/20250509/"
+description: "Quarterly Gross Domestic Product (GDP) by state and industry across all 50 US states, the District of Columbia, and BEA economic regions. Measures include chained 2017 dollars (real GDP), current nominal dollars, quantity indexes (2017=100), and NAICS-classified industry value-added output from the US Bureau of Economic Analysis (BEA) Regional Economic Accounts."
+citation: "U.S. Bureau of Economic Analysis (BEA), Gross Domestic Product by State (Quarterly), Regional Economic Accounts, https://www.bea.gov/data/gdp/gdp-state"
+license: "https://www.bea.gov/privacy"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bea/states_gdp"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 8 * * 1"
+sourceReleaseFrequency: "P3M"

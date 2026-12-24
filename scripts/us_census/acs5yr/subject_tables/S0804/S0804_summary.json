@@ -92,7 +92,7 @@
         "number of observations": 17223440,
         "number of unique StatVars with observations": 878,
         "number of unique geos": 23386,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     },
     "2011": {
         "filename": "ACSST5Y2011.S0804_data_with_overlays_1111-11-11T111111.csv",
@@ -102,7 +102,7 @@
         "number of observations": 14411418,
         "number of unique StatVars with observations": 736,
         "number of unique geos": 12743,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     },
     "2023": {
         "filename": "ACSST5Y2023.S0804_data_with_overlays_1111-11-11T111111.csv",
@@ -112,7 +112,7 @@
         "number of observations": 17230010,
         "number of unique StatVars with observations": 878,
         "number of unique geos": 23221,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     },
     "2015": {
         "filename": "ACSST5Y2015.S0804_data_with_overlays_1111-11-11T111111.csv",
@@ -122,7 +122,7 @@
         "number of observations": 15096578,
         "number of unique StatVars with observations": 736,
         "number of unique geos": 13375,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     },
     "2021": {
         "filename": "ACSST5Y2021.S0804_data_with_overlays_1111-11-11T111111.csv",
@@ -132,7 +132,7 @@
         "number of observations": 14194328,
         "number of unique StatVars with observations": 736,
         "number of unique geos": 11583,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     },
     "2020": {
         "filename": "ACSST5Y2020.S0804_data_with_overlays_1111-11-11T111111.csv",
@@ -142,7 +142,7 @@
         "number of observations": 14317544,
         "number of unique StatVars with observations": 736,
         "number of unique geos": 11996,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     },
     "2022": {
         "filename": "ACSST5Y2022.S0804_data_with_overlays_1111-11-11T111111.csv",
@@ -152,6 +152,6 @@
         "number of observations": 14184231,
         "number of unique StatVars with observations": 736,
         "number of unique geos": 11417,
-        "number of StatVars in mcf_dict": 1062
+        "number of StatVars in mcf_dict": 878
     }
 }

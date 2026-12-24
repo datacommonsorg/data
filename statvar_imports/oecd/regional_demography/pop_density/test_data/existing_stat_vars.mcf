@@ -1,0 +1,7 @@
+Node: dcid:Count_Person_PerArea
+typeOf: dcid:StatisticalVariable
+name: "Population Density"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:area

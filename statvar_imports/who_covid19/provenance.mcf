@@ -1,0 +1,16 @@
+Node: dcid:dc/base/WHO_COVID19
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldHealthOrganizationWho
+isPartOf: dcid:dc/d/WorldHealthOrganizationWho_CoronavirusDiseaseCovid-19Dashboard
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://data.who.int/about/data/terms-and-conditions"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/who_covid19"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/who_covid19/latest/input_files"
+sourceDataUrl: "https://data.who.int/dashboards/covid19/cases?n=c"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 10 * * 3"
+url: "https://data.who.int/dashboards/covid19/data?n=c"
+description: "World Health Organization's (WHO) raw data and statistical releases covering global COVID-19 cases, deaths, hospitalizations, and vaccination coverage"

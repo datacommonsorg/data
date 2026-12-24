@@ -1,0 +1,61 @@
+Node: dcid:Count_MortalityEvent_Infant
+typeOf: dcid:StatisticalVariable
+name: "Number of infant deaths (less than one year old)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ageGroupClassification: dcid:Infant
+alternateName: "عدد وفيات الاطفال الرضع (أقل من سنة)@ar"
+
+Node: dcid:Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Infant mortality rate (under one year)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+ageGroupClassification: dcid:Infant
+alternateName: "معدلات وفيات الأطفال الرضع (أقل من عام)@ar"
+
+Node: dcid:Count_MortalityEvent_Infant_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of infant deaths (less than one year old), rural"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ageGroupClassification: dcid:Infant
+alternateName: "عدد وفيات الاطفال الرضع (أقل من سنة),ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MortalityEvent_Infant_Rural_AsAFractionOf_Count_BirthEvent_LiveBirth_Rural
+typeOf: dcid:StatisticalVariable
+name: "Infant mortality rate (under one year), rural"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth_Rural
+ageGroupClassification: dcid:Infant
+alternateName: "معدلات وفيات الأطفال الرضع (أقل من عام),ريف@ar"
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MortalityEvent_Infant_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of infant deaths (less than one year old), urban"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ageGroupClassification: dcid:Infant
+alternateName: "عدد وفيات الاطفال الرضع (أقل من سنة),حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_MortalityEvent_Infant_Urban_AsAFractionOf_Count_BirthEvent_LiveBirth_Urban
+typeOf: dcid:StatisticalVariable
+name: "Infant mortality rate (under one year), urban"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth_Urban
+ageGroupClassification: dcid:Infant
+alternateName: "معدلات وفيات الأطفال الرضع (أقل من عام),حضر@ar"
+placeOfResidenceClassification: dcid:Urban
+

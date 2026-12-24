@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_UnitedKingdomMHCLG_IMD2019",
+    "expected_error_counters": [
+      "error-spell-words"
+    ],
+    "statvar_processor_args": {
+      "pv_map": "uk_imd_pvmap.csv",
+      "config_file": "uk_imd_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/iod2019_file7.csv",
+      "output_path": "output/uk_imd_2019_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "UnitedKingdomMHCLG_IMD2019_output_csv",
+        "output_file": "output/uk_imd_2019_output.csv",
+        "expected_output_file": "test_data/uk_imd_2019_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "UnitedKingdomMHCLG_IMD2019_output_tmcf",
+        "output_file": "output/uk_imd_2019_output.tmcf",
+        "expected_output_file": "test_data/uk_imd_2019_output.tmcf"
+      },
+      {
+        "output_name": "UnitedKingdomMHCLG_IMD2019_output_stat_vars",
+        "output_file": "output/uk_imd_2019_output_stat_vars.mcf",
+        "expected_output_file": "test_data/uk_imd_2019_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

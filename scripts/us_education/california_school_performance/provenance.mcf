@@ -1,0 +1,14 @@
+Node: dcid:dc/base/CaliforniaSchoolPerformance
+typeOf: dcid:Provenance
+source: dcid:dc/s/CaliforniaAssessmentOfStudentPerformanceAndProgress
+isPartOf: dcid:dc/d/CaliforniaAssessmentOfStudentPerformanceAndProgress_CaliforniaSchoolPerformance
+description: "California Assessment of Student Performance and Progress (CAASPP) Smarter Balanced Summative Assessments for English Language Arts/Literacy (ELA) and Mathematics across grades and demographic subgroups."
+earliestObservationDate: "2015"
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://caaspp-elpac.ets.org/caaspp/ResearchFileListSB"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/us_education/california_school_performance/CaliforniaSchoolPerformance"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 0 1 12 *"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_education/california_school_performance"
+sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://caaspp-elpac.ets.org/caaspp/ResearchFileListSB"

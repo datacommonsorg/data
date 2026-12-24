@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_folder/output_place/us_nces_demographics_private_place.tmcf",
-                    "cleaned_csv": "gcs_folder/output_place/us_nces_demographics_private_place.csv"
+                    "cleaned_csv": "gcs_folder/output_place/us_nces_demographics_private_place.csv",
+                    "node_mcf": "NCES_PrivateSchool_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 11 * * 3",
@@ -45,7 +46,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gcs_folder/output_files/us_nces_demographics_private_school.tmcf",
-                    "cleaned_csv": "gcs_folder/output_files/us_nces_demographics_private_school.csv"
+                    "cleaned_csv": "gcs_folder/output_files/us_nces_demographics_private_school.csv",
+                    "node_mcf": "NCES_PrivateSchoolStats_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 11 * * 2",

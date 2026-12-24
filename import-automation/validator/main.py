@@ -31,6 +31,7 @@ _ROOT_DIR = (_SCRIPT_DIR if os.path.exists(os.path.join(_SCRIPT_DIR, 'tools'))
              else os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 
 for _p in [
+        _SCRIPT_DIR,
         _ROOT_DIR,
         os.path.join(_ROOT_DIR, 'util'),
         os.path.join(_ROOT_DIR, 'tools', 'import_differ'),
@@ -41,6 +42,7 @@ for _p in [
         sys.path.insert(0, _p)
 
 import file_util
+import staging
 
 from tools.import_differ import bigquery_differ
 from tools.import_differ.import_differ import ImportDiffer
@@ -48,22 +50,23 @@ from tools.import_validation.runner import ValidationRunner
 from tools.import_validation.validation_config import merge_and_save_config
 
 FLAGS = flags.FLAGS
-flags.DEFINE_string(
-    'import_name', '',
-    'Import name in format <relative_import_dir>:<import_name> (required).')
-flags.DEFINE_string('import_config', '{}',
-                    'JSON string of import executor config overrides.')
-flags.DEFINE_string('version', '',
-                    'Explicit candidate version override (optional).')
-flags.DEFINE_string('gcs_bucket', '',
-                    'GCS bucket name (defaults to env GCS_BUCKET_ID).')
-if 'bq_dataset' not in FLAGS:
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'import_name', '',
+        'Import name in format <relative_import_dir>:<import_name> (required).')
+    flags.DEFINE_string('import_config', '{}',
+                        'JSON string of import executor config overrides.')
+    flags.DEFINE_string('version', '',
+                        'Explicit candidate version override (optional).')
+    flags.DEFINE_string('gcs_bucket', '',
+                        'GCS bucket name (defaults to env GCS_BUCKET_ID).')
     flags.DEFINE_string('bq_dataset', 'datcom_import_differ',
                         'BigQuery dataset ID for temporary differ tables.')
-if 'bq_table_ttl_hours' not in FLAGS:
     flags.DEFINE_integer('bq_table_ttl_hours', 12,
                          'TTL in hours for temporary BigQuery differ tables.')
-if 'run_bq_differ' not in FLAGS:
     flags.DEFINE_bool(
         'run_bq_differ', True,
         'If True, run BigQuery differ instead of native Python differ.')
@@ -107,16 +110,22 @@ def _discover_input_prefixes(client: storage.Client, bucket_name: str,
     return sorted(prefixes)
 
 
-def _resolve_validation_config(client: storage.Client, bucket_name: str,
-                               output_dir: str, relative_import_dir: str,
-                               import_name: str, version: str,
-                               default_val_config: str, tmpdir: str) -> str:
+def _resolve_validation_config(client: storage.Client,
+                               bucket_name: str,
+                               output_dir: str,
+                               relative_import_dir: str,
+                               import_name: str,
+                               version: str,
+                               default_val_config: str,
+                               tmpdir: str,
+                               merge_output_dir: str = '') -> str:
     """Resolves validation_config.json by merging GCS/local override with default config."""
     manifest_text = _read_gcs_text(client, bucket_name,
                                    f'{output_dir}/{version}/manifest.json')
     if not manifest_text:
         return default_val_config
 
+    merge_dir = merge_output_dir or tmpdir
     try:
         manifest = json.loads(manifest_text)
         custom_cfg_rel = manifest.get('validation_config_file')
@@ -137,13 +146,13 @@ def _resolve_validation_config(client: storage.Client, bucket_name: str,
             logging.info('Downloaded override validation config from GCS: %s',
                          gcs_override_cfg)
             return merge_and_save_config(default_val_config, local_override_cfg,
-                                         tmpdir)
+                                         merge_dir)
 
         local_repo_cfg = os.path.join(_ROOT_DIR, relative_import_dir,
                                       custom_cfg_rel)
         if os.path.exists(local_repo_cfg):
             return merge_and_save_config(default_val_config, local_repo_cfg,
-                                         tmpdir)
+                                         merge_dir)
         logging.warning(
             'Custom validation config %s not found in GCS or local repo; using default.',
             custom_cfg_rel)
@@ -243,11 +252,16 @@ def run_validation_job(absolute_import_name: str,
                                       'validation_config.json')
 
     with tempfile.TemporaryDirectory() as tmpdir:
+        repo_import_dir = os.path.join(_ROOT_DIR, relative_import_dir)
+        staged_import_dir, version_local_dir = staging.prepare_workspace(
+            tmpdir, relative_import_dir, import_name, version, input_prefixes,
+            bucket_name, output_dir)
+
         for input_prefix in input_prefixes:
-            genmcf_local_dir = os.path.join(tmpdir, input_prefix, 'genmcf')
-            val_local_dir = os.path.join(tmpdir, input_prefix, 'validation')
-            os.makedirs(genmcf_local_dir, exist_ok=True)
-            os.makedirs(val_local_dir, exist_ok=True)
+            genmcf_local_dir = os.path.join(version_local_dir, input_prefix,
+                                            'genmcf')
+            val_local_dir = os.path.join(version_local_dir, input_prefix,
+                                         'validation')
 
             current_mcf_pattern = (
                 f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/*.mcf'
@@ -303,24 +317,26 @@ def run_validation_job(absolute_import_name: str,
             if not differ_status:
                 differ_status = diff_found
 
-            # 2. Download summary_report.csv and report.json for ValidationRunner
+            # 2. Resolve validation config into val_local_dir and run ValidationRunner
             summary_stats_local = os.path.join(genmcf_local_dir,
                                                'summary_report.csv')
             report_json_local = os.path.join(genmcf_local_dir, 'report.json')
-            gcs_summary_stats = (
-                f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/summary_report.csv'
-            )
-            gcs_report_json = (
-                f'gs://{bucket_name}/{output_dir}/{version}/{input_prefix}/genmcf/report.json'
-            )
-            if file_util.file_get_matching(gcs_summary_stats):
-                file_util.file_copy(gcs_summary_stats, summary_stats_local)
-            if file_util.file_get_matching(gcs_report_json):
-                file_util.file_copy(gcs_report_json, report_json_local)
 
             val_config_path = _resolve_validation_config(
-                gcs_client, bucket_name, output_dir, relative_import_dir,
-                import_name, version, default_val_config, tmpdir)
+                gcs_client,
+                bucket_name,
+                output_dir,
+                relative_import_dir,
+                import_name,
+                version,
+                default_val_config,
+                tmpdir,
+                merge_output_dir=val_local_dir,
+            )
+            staging.stage_goldens_files(val_config_path, val_local_dir,
+                                        staged_import_dir, version_local_dir,
+                                        repo_import_dir, gcs_client,
+                                        bucket_name, output_dir, version)
 
             val_output_file = os.path.join(val_local_dir,
                                            'validation_output.csv')
@@ -383,4 +399,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

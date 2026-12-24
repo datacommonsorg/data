@@ -46,6 +46,7 @@ sys.path.append(
 import config_flags
 import file_util
 import process_http_server
+import redaction
 import stat_var_processor
 
 _FLAGS = flags.FLAGS
@@ -248,7 +249,7 @@ def process_spreadsheets(
                     if metadata_config:
                         logging.info(
                             f'Using config from metadata {metadata_sheet}:'
-                            f' {metadata_config}')
+                            f' {redaction.redact_dict(metadata_config)}')
                         config_flags.update_config(metadata_config, data_config)
 
                 # Set input, output configs.
@@ -281,7 +282,8 @@ def process_spreadsheets(
                             data_config[sheet_name] = ws.url
 
                 # Process the sheet
-                logging.info(f'Processing sheet: {data_config}')
+                logging.info(f'Processing sheet:'
+                             f' {redaction.redact_dict(data_config)}')
                 process_args = {
                     'data_processor_class': data_processor_class,
                     'input_data': data_config.get('input_data', []),
@@ -328,7 +330,15 @@ def _add_worksheet(
 
 def main(_):
     # Launch a web server if --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
+    if process_http_server.run_http_server(
+            server_config=server_config,
+            script=__file__,
+            form_fields=form_fields,
+    ):
         return
 
     # Process the spreadsheet specified
@@ -345,4 +355,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)
