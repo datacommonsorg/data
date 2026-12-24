@@ -1,0 +1,122 @@
+[
+  {
+    "test_name": "southkorea_education_elementary_school",
+    "statvar_processor_args": {
+      "pv_map": "elementary_school_pvmap.csv,places_resolved.csv",
+      "config_file": "elementary_school_metadata.csv",
+      "input_data": "test_data/elementary_school_input.csv",
+      "output_path": "output/elementary_school_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "elementary_school_output_csv",
+        "output_file": "output/elementary_school_output.csv",
+        "expected_output_file": "test_data/elementary_school_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "elementary_school_output_tmcf",
+        "output_file": "output/elementary_school_output.tmcf",
+        "expected_output_file": "test_data/elementary_school_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "southkorea_education_high_school",
+    "statvar_processor_args": {
+      "pv_map": "high_school_pvmap.csv,places_resolved.csv",
+      "config_file": "high_school_metadata.csv",
+      "input_data": "test_data/high_school_input.csv",
+      "output_path": "output/high_school_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "high_school_output_csv",
+        "output_file": "output/high_school_output.csv",
+        "expected_output_file": "test_data/high_school_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "high_school_output_tmcf",
+        "output_file": "output/high_school_output.tmcf",
+        "expected_output_file": "test_data/high_school_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "southkorea_education_junior_college",
+    "statvar_processor_args": {
+      "pv_map": "junior_college_pvmap.csv,places_resolved.csv",
+      "config_file": "junior_college_metadata.csv",
+      "input_data": "test_data/junior_college_input.csv",
+      "output_path": "output/junior_college_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "junior_college_output_csv",
+        "output_file": "output/junior_college_output.csv",
+        "expected_output_file": "test_data/junior_college_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "junior_college_output_tmcf",
+        "output_file": "output/junior_college_output.tmcf",
+        "expected_output_file": "test_data/junior_college_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "southkorea_education_kindergarten",
+    "statvar_processor_args": {
+      "pv_map": "kindergarten_pvmap.csv,places_resolved.csv",
+      "config_file": "kindergarten_metadata.csv",
+      "input_data": "test_data/kindergarten_input.csv",
+      "output_path": "output/kindergarten_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kindergarten_output_csv",
+        "output_file": "output/kindergarten_output.csv",
+        "expected_output_file": "test_data/kindergarten_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kindergarten_output_tmcf",
+        "output_file": "output/kindergarten_output.tmcf",
+        "expected_output_file": "test_data/kindergarten_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "southkorea_education_middle_school",
+    "statvar_processor_args": {
+      "pv_map": "middle_school_pvmap.csv,places_resolved.csv",
+      "config_file": "middle_school_metadata.csv",
+      "input_data": "test_data/middle_school_input.csv",
+      "output_path": "output/middle_school_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "middle_school_output_csv",
+        "output_file": "output/middle_school_output.csv",
+        "expected_output_file": "test_data/middle_school_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "middle_school_output_tmcf",
+        "output_file": "output/middle_school_output.tmcf",
+        "expected_output_file": "test_data/middle_school_output.tmcf"
+      }
+    ]
+  }
+]

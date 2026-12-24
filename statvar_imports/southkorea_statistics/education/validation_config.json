@@ -1,0 +1,22 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_active_statvars_freshness",
+            "description": "Verifies active KEDI education StatVars are within the 1-year annual publication lag (>= current year - 1; KEDI publishes each October), while discontinued/inactive series retain their last published year (2013 for all-male junior colleges; 2019 for kindergarten re-enrollments, middle/high school total faculty, and national all-female high schools).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "CASE WHEN regexp_matches(StatVar, '^Count_School_AllMale_JuniorCollege(_PrivateSchool)?$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2013 WHEN regexp_matches(StatVar, '^(Count_Faculty_(HighSchool|MiddleSchool)(_(National|Private|Public)School)?|Count_School_AllFemale_HighSchool_NationalSchool|Count_Student_(Female_)?ReEnrolledInSchool_Kindergarten(_(National|Private|Public)School)?)$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2019 ELSE TRY_CAST(MaxDate AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 1 END"
+            }
+        },
+        {
+            "rule_id": "check_non_negative_counts",
+            "description": "Verifies all education count StatVars have non-negative values.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        }
+    ]
+}
