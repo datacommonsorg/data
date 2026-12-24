@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_WHO_TuberculosisAndHIVTreatmentOutcome",
+    "statvar_processor_args": {
+      "input_data": "test_data/tuberculosis_hiv_input.csv",
+      "pv_map": "tuberculosis_outcome_pvmap.csv",
+      "config_file": "metadata.csv",
+      "output_path": "output/tuberculosis_hiv_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "WHO_TuberculosisAndHIVTreatmentOutcome_output_csv",
+        "output_file": "output/tuberculosis_hiv_output.csv",
+        "expected_output_file": "test_data/tuberculosis_hiv_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "WHO_TuberculosisAndHIVTreatmentOutcome_output_tmcf",
+        "output_file": "output/tuberculosis_hiv_output.tmcf",
+        "expected_output_file": "test_data/tuberculosis_hiv_output.tmcf"
+      },
+      {
+        "output_name": "WHO_TuberculosisAndHIVTreatmentOutcome_output_stat_vars",
+        "output_file": "output/tuberculosis_hiv_output_stat_vars.mcf",
+        "expected_output_file": "test_data/tuberculosis_hiv_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
