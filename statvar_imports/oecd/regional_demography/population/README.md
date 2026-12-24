@@ -8,9 +8,9 @@ Data Commons using the StatVar Processor.
 ## Source and coverage
 
 - **Source:** OECD Data Explorer — Regional Demography: Population by 5-year age
-  groups (`OECD.CFE.EDS`, `DSD_REG_DEMO@DF_POP_5Y`, version `2.0`).
+  groups (`OECD.CFE.EDS`, `DSD_REG_DEMO@DF_POP_5Y`, unversioned latest release).
 - **SDMX API endpoint:**
-  `https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels`
+  `https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels`
 - **Import name:** `OECDRegionalDemography_Population`
 - **StatVars:** `Count_Person` and 71 age/sex disaggregations
   (`populationType: Person`, `measuredProperty: count`,
@@ -22,11 +22,11 @@ Data Commons using the StatVar Processor.
   `observationPeriod: P1Y`.
 - **Geographic coverage:** OECD countries (`CTRY`), large regions (`TL2`), and
   small regions (`TL3`) mapped in `../oecd_places_pvmap.csv` (`nuts/`,
-  `wikidataId/`, `country/`, `geoId/` DCIDs; 2,593 mapped codes, 2,497 active in
-  current data).
-- **Temporal coverage:** Annual series starting in `1990` (`1990`–`2023` for
-  standard demographic cohorts; `1990`–`2025` for broad working-age cohorts
-  `20To64`, `25To54`, and `55To64`).
+  `wikidataId/`, `country/`, `geoId/` DCIDs; 2,639 mapped codes).
+- **Temporal coverage:** Annual series starting in `1990` (latest available year
+  tracks the latest OECD `DSD_REG_DEMO@DF_POP_5Y` release, e.g. `1990`–`2025`
+  for standard cohorts and up to `2026` for the three broad working-age
+  cohorts).
 
 ## Prerequisites
 
@@ -98,7 +98,7 @@ custom pre-processing script):
   estimates), and `recon_property` restricted to DCID-valued properties so
   numeric observation values are not queried against the Data Commons API.
 - `validation_config.json` enforces two `SQL_VALIDATOR` freshness rules
-  (`MaxDate >= 2025` for broad working-age cohorts and `MaxDate >= 2023` for
+  (`MaxDate >= 2025` for broad working-age cohorts and `MaxDate >= 2025` for
   standard demographic cohorts) on top of repository default validation rules.
 
 ## Important files
@@ -116,7 +116,7 @@ custom pre-processing script):
 - `oecd_population_pvmap.csv`: Main PV map (StatVar properties, `#IgnoreRow`,
   `#Filter`, and observation properties).
 - `../oecd_places_pvmap.csv`: Shared column-scoped `REF_AREA` code-to-DCID map
-  (2,593 places, shared across `oecd/regional_demography/` imports).
+  (2,639 places, shared across `oecd/regional_demography/` imports).
 - `oecd_population_statvar_processor_config.csv`: StatVar Processor config.
 - `validation_config.json`: Import-specific validation rules merged with
   `tools/import_validation/validation_config.json`.
