@@ -13,7 +13,9 @@
 # limitations under the License.
 """Processes CDC 500 cities data into aggregated state-level health indicators."""
 
+from collections.abc import Sequence
 import os
+import re
 
 from absl import app
 from absl import flags
@@ -25,49 +27,88 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _DEFAULT_OUTPUT_DIR = os.path.join(_MODULE_DIR, 'CDC500State_Output')
 OUTPUT_FILENAME = 'CDC500State_Output.csv'
 DEFAULT_BQ_TIMEOUT_SECONDS = 600
+DATASET = 'datcom-store.spanner_dc_graph_prod_DEFAULT'
+
+# Exclude 4 cancer screening StatVars with custom age brackets (50To74Years,
+# 21To65Years, 50-75Years) that lack matching single-variable population
+# denominators in CensusACS5YearSurvey (see b/530863116).
+EXCLUDED_STATVARS = (
+    'Percent_Person_50To74Years_Female_ReceivedMammography',
+    'Percent_Person_21To65Years_Female_ReceivedCervicalCancerScreening',
+    'Percent_Person_21To65Years_Female_ReceivedPapSmearTest',
+    'Percent_Person_50To75Years_ReceivedColorectalCancerScreening',
+)
+_EXCLUDED_STATVARS_SET = frozenset(EXCLUDED_STATVARS)
+_STATVAR_DCID_RE = re.compile(r'^[A-Za-z0-9_]+$')
+_FEMALE_65_RE = re.compile(r'65OrMoreYears.*Female')
+_MALE_65_RE = re.compile(r'65OrMoreYears.*Male')
+_SEX_TOKEN_RE = re.compile(r'(?:^|_)(?:Female|Male)(?:_|$)')
 
 
-def _define_flags() -> None:
-    """Defines command-line flags for this script."""
-    flags.DEFINE_string('output_dir', _DEFAULT_OUTPUT_DIR,
-                        'Directory to write output CSV.')
-    flags.DEFINE_string(
-        'project', None,
-        'GCP project ID for BigQuery. Defaults to ambient environment if omitted.'
-    )
-    flags.DEFINE_integer('timeout', DEFAULT_BQ_TIMEOUT_SECONDS,
-                         'Timeout in seconds for BigQuery query and download.')
+def _validate_statvar_dcid(dcid: str) -> str:
+    """Validates a StatVar DCID before interpolating it as a SQL literal."""
+    if not isinstance(dcid, str) or not _STATVAR_DCID_RE.fullmatch(dcid):
+        raise ValueError(f"Invalid StatVar DCID: {dcid!r}")
+    return dcid
 
 
-QUERY = """
+def _format_sql_string_list(values: Sequence[str]) -> str:
+    """Formats validated StatVar DCIDs as a comma-separated SQL literal list."""
+    return ', '.join(f"'{_validate_statvar_dcid(value)}'" for value in values)
+
+
+def get_population_statvar(cdc_statvar: str) -> str:
+    """Maps a CDC 500 percentage StatVar to its ACS denominator StatVar.
+
+    This checks explicit DCID tokens only (not implicit cohorts omitted from a
+    DCID, such as adult indicators without an age token).
+
+    Args:
+        cdc_statvar: A CDC 500 percentage StatVar DCID.
+
+    Returns:
+        The matching Census ACS 5-Year population denominator StatVar DCID.
+
+    Raises:
+        ValueError: If the StatVar contains an unhandled sex or age token.
+    """
+    if _FEMALE_65_RE.search(cdc_statvar):
+        return 'Count_Person_65OrMoreYears_Female'
+    if _MALE_65_RE.search(cdc_statvar):
+        return 'Count_Person_65OrMoreYears_Male'
+    if _SEX_TOKEN_RE.search(cdc_statvar):
+        raise ValueError(
+            f"Unhandled sex cohort in CDC 500 StatVar: {cdc_statvar!r}. "
+            "Map it explicitly in get_population_statvar() or exclude it in "
+            "EXCLUDED_STATVARS.")
+    if '65OrMoreYears' in cdc_statvar:
+        return 'Count_Person_65OrMoreYears'
+    if '18To64Years' in cdc_statvar:
+        return 'Count_Person_18To64Years'
+    if '18OrMoreYears' in cdc_statvar:
+        return 'Count_Person_18OrMoreYears'
+    if 'Years' in cdc_statvar:
+        raise ValueError(
+            f"Unhandled age cohort in CDC 500 StatVar: {cdc_statvar!r}. "
+            "Map it explicitly in get_population_statvar() or exclude it in "
+            "EXCLUDED_STATVARS.")
+    return 'Count_Person'
+
+
+STATVAR_DISCOVERY_QUERY = f"""
+SELECT DISTINCT variable_measured AS cdc500
+FROM `{DATASET}.TimeSeries`
+WHERE JSON_VALUE(facet.provenance) = 'dc/base/CDC500'
+  -- Keep LIKE 'Percent_%': TimeSeries is clustered on variable_measured, so
+  -- removing this prefix filter inflates the scan from ~5.5 GiB to ~456 GiB.
+  AND variable_measured LIKE 'Percent_%'
+  AND variable_measured NOT IN ({_format_sql_string_list(EXCLUDED_STATVARS)})
+ORDER BY cdc500
+"""
+
+QUERY_TEMPLATE = f"""
 WITH cdc_sv AS (
-  SELECT
-    variable_measured AS cdc500,
-    CASE
-      WHEN REGEXP_CONTAINS(
-        variable_measured, r'65OrMoreYears.*Female'
-      ) THEN 'Count_Person_65OrMoreYears_Female'
-      WHEN REGEXP_CONTAINS(
-        variable_measured, r'65OrMoreYears.*Male'
-      ) THEN 'Count_Person_65OrMoreYears_Male'
-      WHEN variable_measured LIKE '%65OrMoreYears%' THEN 'Count_Person_65OrMoreYears'
-      WHEN variable_measured LIKE '%18To64Years%' THEN 'Count_Person_18To64Years'
-      WHEN variable_measured LIKE '%18OrMoreYears%' THEN 'Count_Person_18OrMoreYears'
-      ELSE 'Count_Person'
-    END AS pop_statvar
-  FROM `datcom-store.spanner_dc_graph_prod_snap_latest.TimeSeries`
-  WHERE JSON_VALUE(facet.provenance) = 'dc/base/CDC500'
-    AND variable_measured LIKE 'Percent_%'
-      -- Exclude 4 cancer screening StatVars with custom age brackets (50To74Years,
-      -- 21To65Years, 50-75Years) that lack matching single-variable population
-      -- denominators in CensusACS5YearSurvey (see b/530863116).
-    AND variable_measured NOT IN (
-      'Percent_Person_50To74Years_Female_ReceivedMammography',
-      'Percent_Person_21To65Years_Female_ReceivedCervicalCancerScreening',
-      'Percent_Person_21To65Years_Female_ReceivedPapSmearTest',
-      'Percent_Person_50To75Years_ReceivedColorectalCancerScreening'
-    )
-  GROUP BY cdc500, pop_statvar
+  {{cdc_sv_cte}}
 ),
 
 svo_percent AS (
@@ -78,15 +119,18 @@ svo_percent AS (
     O.value AS percent,
     JSON_VALUE(T.facet.measurementMethod) AS measurement_method,
     cdc_sv.pop_statvar
-  FROM `datcom-store.spanner_dc_graph_prod_snap_latest.Observation` AS O
-  INNER JOIN `datcom-store.spanner_dc_graph_prod_snap_latest.TimeSeries` AS T
+  FROM `{DATASET}.Observation` AS O
+  INNER JOIN `{DATASET}.TimeSeries` AS T
     ON O.variable_measured = T.variable_measured
     AND O.entity1 = T.entity1
+    AND O.extra_entities_id = T.extra_entities_id
     AND O.facet_id = T.facet_id
     AND JSON_VALUE(T.facet.provenance) = 'dc/base/CDC500'
   INNER JOIN cdc_sv
     ON O.variable_measured = cdc_sv.cdc500
-  WHERE O.entity1 LIKE 'geoId/%'
+  WHERE O.variable_measured IN ({{cdc_statvars_sql}})
+    AND T.variable_measured IN ({{cdc_statvars_sql}})
+    AND O.entity1 LIKE 'geoId/%'
     AND (
       -- Filter input entities to 13-char city/CDP DCIDs (geoId/XXXXXXX) before
       -- rolling up to 8-char state DCIDs (geoId/NN) via SUBSTR(..., 1, 8),
@@ -126,18 +170,16 @@ svo_count AS (
     O.entity1 AS observation_about,
     O.date AS observation_date,
     O.value AS population
-  FROM `datcom-store.spanner_dc_graph_prod_snap_latest.Observation` AS O
-  INNER JOIN `datcom-store.spanner_dc_graph_prod_snap_latest.TimeSeries` AS T
+  FROM `{DATASET}.Observation` AS O
+  INNER JOIN `{DATASET}.TimeSeries` AS T
     ON O.variable_measured = T.variable_measured
     AND O.entity1 = T.entity1
+    AND O.extra_entities_id = T.extra_entities_id
     AND O.facet_id = T.facet_id
     AND JSON_VALUE(T.facet.provenance) = 'dc/base/CensusACS5YearSurvey'
-  INNER JOIN (
-    SELECT DISTINCT pop_statvar
-    FROM cdc_sv
-  ) AS pop
-    ON O.variable_measured = pop.pop_statvar
-  WHERE O.entity1 LIKE 'geoId/%'
+  WHERE O.variable_measured IN ({{pop_statvars_sql}})
+    AND T.variable_measured IN ({{pop_statvars_sql}})
+    AND O.entity1 LIKE 'geoId/%'
     AND (LENGTH(O.entity1) = 13 OR O.entity1 = 'geoId/15003')
     AND SAFE_CAST(O.value AS FLOAT64) IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
@@ -168,17 +210,89 @@ HAVING percent IS NOT NULL
 """
 
 
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('output_dir', _DEFAULT_OUTPUT_DIR,
+                        'Directory to write output CSV.')
+    flags.DEFINE_string(
+        'project', None,
+        'GCP project ID for BigQuery. Defaults to ambient environment if omitted.'
+    )
+    flags.DEFINE_integer('timeout', DEFAULT_BQ_TIMEOUT_SECONDS,
+                         'Timeout in seconds for BigQuery query and download.')
+
+
+def fetch_cdc_statvars(client: bigquery.Client,
+                       timeout: int = DEFAULT_BQ_TIMEOUT_SECONDS) -> list[str]:
+    """Fetches eligible CDC 500 percentage StatVars from TimeSeries."""
+    logging.info(
+        "Discovering CDC 500 StatVars from TimeSeries on project %s...",
+        client.project)
+    discovery_job = client.query(STATVAR_DISCOVERY_QUERY, timeout=timeout)
+    logging.info("BigQuery StatVar discovery job started with ID: %s",
+                 discovery_job.job_id)
+    statvars = sorted({
+        _validate_statvar_dcid(row['cdc500'])
+        for row in discovery_job.result(timeout=timeout)
+    })
+    logging.info(
+        "Discovered %d CDC 500 StatVars (discovery job %s billed %s bytes).",
+        len(statvars), discovery_job.job_id, discovery_job.total_bytes_billed)
+    if not statvars:
+        logging.error("No CDC 500 Percent_* StatVars found in TimeSeries.")
+        raise ValueError("No CDC 500 Percent_* StatVars found in TimeSeries.")
+    return statvars
+
+
+def build_query(cdc_statvars: Sequence[str]) -> str:
+    """Builds the aggregation query with literal variable_measured IN filters.
+
+    BigQuery requires literal predicates on variable_measured to prune
+    clustered Observation and TimeSeries blocks effectively.
+
+    Args:
+        cdc_statvars: Eligible CDC 500 percentage StatVar DCIDs.
+
+    Returns:
+        SQL query string ready for execution against BigQuery.
+
+    Raises:
+        ValueError: If any DCID is invalid or no eligible StatVars remain.
+    """
+    validated = sorted({_validate_statvar_dcid(sv) for sv in cdc_statvars})
+    eligible = [
+        sv for sv in validated
+        if sv.startswith('Percent_') and sv not in _EXCLUDED_STATVARS_SET
+    ]
+    if not eligible:
+        raise ValueError("No eligible CDC 500 Percent_* StatVars provided.")
+    pairs = [(sv, get_population_statvar(sv)) for sv in eligible]
+    pop_statvars = sorted({pop for _, pop in pairs})
+    cdc_sv_cte = '\n  UNION ALL\n  '.join(
+        f"SELECT '{sv}' AS cdc500, '{pop}' AS pop_statvar" for sv, pop in pairs)
+    return QUERY_TEMPLATE.format(
+        cdc_sv_cte=cdc_sv_cte,
+        cdc_statvars_sql=_format_sql_string_list(eligible),
+        pop_statvars_sql=_format_sql_string_list(pop_statvars),
+    )
+
+
 def run_process(client: bigquery.Client,
                 output_file: str,
                 timeout: int = DEFAULT_BQ_TIMEOUT_SECONDS) -> bool:
     """Executes the BigQuery query and writes the resulting DataFrame to output_file."""
+    cdc_statvars = fetch_cdc_statvars(client, timeout=timeout)
+    query = build_query(cdc_statvars)
+
     logging.info("Running BigQuery aggregation query on project %s...",
                  client.project)
-    query_job = client.query(QUERY, timeout=timeout)
+    query_job = client.query(query, timeout=timeout)
     logging.info("BigQuery job started with ID: %s", query_job.job_id)
 
     logging.info("Fetching query results into dataframe...")
     df = query_job.to_dataframe(timeout=timeout)
+    logging.info("BigQuery job %s billed %s bytes.", query_job.job_id,
+                 query_job.total_bytes_billed)
 
     if df.empty:
         logging.error("BigQuery query returned 0 rows.")

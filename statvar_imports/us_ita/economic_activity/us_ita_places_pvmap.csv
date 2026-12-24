@@ -1,0 +1,258 @@
+#key,property-1,value-1
+# World and geographic regions
+africa,observationAbout,dcid:africa
+asia,observationAbout,dcid:asia
+caribbean,observationAbout,dcid:Caribbean
+central america,observationAbout,dcid:CentralAmerica
+europe,observationAbout,dcid:europe
+middle east,observationAbout,dcid:undata-geo/G00151000
+north africa,observationAbout,dcid:NorthernAfrica
+north america,observationAbout,dcid:northamerica
+oceania and australia,observationAbout,dcid:oceania
+south america,observationAbout,dcid:southamerica
+sub-saharan africa,observationAbout,dcid:SubSaharanAfrica
+world,observationAbout,dcid:Earth
+# Non-geographic rows
+transshipments,#ignore,not a geographic place
+# Partner countries and territories
+afghanistan,observationAbout,dcid:country/AFG
+albania,observationAbout,dcid:country/ALB
+algeria,observationAbout,dcid:country/DZA
+andorra,observationAbout,dcid:country/AND
+angola,observationAbout,dcid:country/AGO
+anguilla,observationAbout,dcid:country/AIA
+antigua and barbuda,observationAbout,dcid:country/ATG
+argentina,observationAbout,dcid:country/ARG
+armenia,observationAbout,dcid:country/ARM
+aruba,observationAbout,dcid:country/ABW
+australia,observationAbout,dcid:country/AUS
+austria,observationAbout,dcid:country/AUT
+azerbaijan,observationAbout,dcid:country/AZE
+bahamas,observationAbout,dcid:country/BHS
+bahrain,observationAbout,dcid:country/BHR
+bangladesh,observationAbout,dcid:country/BGD
+barbados,observationAbout,dcid:country/BRB
+belarus,observationAbout,dcid:country/BLR
+belgium,observationAbout,dcid:country/BEL
+belize,observationAbout,dcid:country/BLZ
+benin,observationAbout,dcid:country/BEN
+bermuda,observationAbout,dcid:country/BMU
+bhutan,observationAbout,dcid:country/BTN
+bolivia,observationAbout,dcid:country/BOL
+bosnia and herzegovina,observationAbout,dcid:country/BIH
+botswana,observationAbout,dcid:country/BWA
+brazil,observationAbout,dcid:country/BRA
+british indian ocean territory,observationAbout,dcid:country/IOT
+british virgin islands,observationAbout,dcid:country/VGB
+brunei,observationAbout,dcid:country/BRN
+bulgaria,observationAbout,dcid:country/BGR
+burkina faso,observationAbout,dcid:country/BFA
+burma (myanmar),observationAbout,dcid:country/MMR
+burundi,observationAbout,dcid:country/BDI
+cambodia,observationAbout,dcid:country/KHM
+cameroon,observationAbout,dcid:country/CMR
+canada,observationAbout,dcid:country/CAN
+cape verde,observationAbout,dcid:country/CPV
+cayman islands,observationAbout,dcid:country/CYM
+central african republic,observationAbout,dcid:country/CAF
+chad,observationAbout,dcid:country/TCD
+chile,observationAbout,dcid:country/CHL
+china,observationAbout,dcid:country/CHN
+christmas island,observationAbout,dcid:country/CXR
+cocos (keeling) islands,observationAbout,dcid:country/CCK
+colombia,observationAbout,dcid:country/COL
+comoros,observationAbout,dcid:country/COM
+congo,observationAbout,dcid:country/COG
+cook islands,observationAbout,dcid:country/COK
+costa rica,observationAbout,dcid:country/CRI
+croatia,observationAbout,dcid:country/HRV
+cuba,observationAbout,dcid:country/CUB
+curacao,observationAbout,dcid:country/CUW
+cyprus,observationAbout,dcid:country/CYP
+czech republic,observationAbout,dcid:country/CZE
+côte d'ivoire,observationAbout,dcid:country/CIV
+democratic republic of congo,observationAbout,dcid:country/COD
+denmark,observationAbout,dcid:country/DNK
+djibouti,observationAbout,dcid:country/DJI
+dominica,observationAbout,dcid:country/DMA
+dominican republic,observationAbout,dcid:country/DOM
+east timor,observationAbout,dcid:country/TLS
+ecuador,observationAbout,dcid:country/ECU
+egypt,observationAbout,dcid:country/EGY
+el salvador,observationAbout,dcid:country/SLV
+equatorial guinea,observationAbout,dcid:country/GNQ
+eritrea,observationAbout,dcid:country/ERI
+estonia,observationAbout,dcid:country/EST
+eswatini,observationAbout,dcid:country/SWZ
+ethiopia,observationAbout,dcid:country/ETH
+falkland islands (malvinas),observationAbout,dcid:country/FLK
+faroe islands,observationAbout,dcid:country/FRO
+fiji,observationAbout,dcid:country/FJI
+finland,observationAbout,dcid:country/FIN
+france,observationAbout,dcid:country/FRA
+french guiana,observationAbout,dcid:country/GUF
+french polynesia,observationAbout,dcid:country/PYF
+french southern territories,observationAbout,dcid:country/ATF
+gabon,observationAbout,dcid:country/GAB
+gambia,observationAbout,dcid:country/GMB
+gaza strip,observationAbout,dcid:wikidataId/Q39760
+# georgia: US ITA lists sovereign trade partners
+georgia,observationAbout,dcid:country/GEO
+#georgia,observationAbout,dcid:geoId/13
+germany,observationAbout,dcid:country/DEU
+ghana,observationAbout,dcid:country/GHA
+gibraltar,observationAbout,dcid:country/GIB
+greece,observationAbout,dcid:country/GRC
+greenland,observationAbout,dcid:country/GRL
+grenada,observationAbout,dcid:country/GRD
+guadeloupe,observationAbout,dcid:country/GLP
+guatemala,observationAbout,dcid:country/GTM
+guinea,observationAbout,dcid:country/GIN
+guinea bissau,observationAbout,dcid:country/GNB
+guyana,observationAbout,dcid:country/GUY
+haiti,observationAbout,dcid:country/HTI
+heard island and mcdonald islands,observationAbout,dcid:country/HMD
+honduras,observationAbout,dcid:country/HND
+hong kong,observationAbout,dcid:country/HKG
+hungary,observationAbout,dcid:country/HUN
+iceland,observationAbout,dcid:country/ISL
+india,observationAbout,dcid:country/IND
+indonesia,observationAbout,dcid:country/IDN
+iran,observationAbout,dcid:country/IRN
+iraq,observationAbout,dcid:country/IRQ
+ireland,observationAbout,dcid:country/IRL
+israel,observationAbout,dcid:country/ISR
+italy,observationAbout,dcid:country/ITA
+jamaica,observationAbout,dcid:country/JAM
+japan,observationAbout,dcid:country/JPN
+jordan,observationAbout,dcid:country/JOR
+kazakhstan,observationAbout,dcid:country/KAZ
+kenya,observationAbout,dcid:country/KEN
+kiribati,observationAbout,dcid:country/KIR
+kosovo,observationAbout,dcid:country/XKS
+kuwait,observationAbout,dcid:country/KWT
+kyrgyzstan,observationAbout,dcid:country/KGZ
+lao people's democratic republic,observationAbout,dcid:country/LAO
+laos,observationAbout,dcid:country/LAO
+latvia,observationAbout,dcid:country/LVA
+lebanon,observationAbout,dcid:country/LBN
+lesotho,observationAbout,dcid:country/LSO
+liberia,observationAbout,dcid:country/LBR
+libya,observationAbout,dcid:country/LBY
+libyan arab jamahiriya,observationAbout,dcid:country/LBY
+liechtenstein,observationAbout,dcid:country/LIE
+lithuania,observationAbout,dcid:country/LTU
+luxembourg,observationAbout,dcid:country/LUX
+"macau, sar of china",observationAbout,dcid:country/MAC
+macedonia,observationAbout,dcid:country/MKD
+madagascar,observationAbout,dcid:country/MDG
+malawi,observationAbout,dcid:country/MWI
+malaysia,observationAbout,dcid:country/MYS
+maldives,observationAbout,dcid:country/MDV
+mali,observationAbout,dcid:country/MLI
+malta,observationAbout,dcid:country/MLT
+marshall islands,observationAbout,dcid:country/MHL
+martinique,observationAbout,dcid:country/MTQ
+mauritania,observationAbout,dcid:country/MRT
+mauritius,observationAbout,dcid:country/MUS
+mayotte,observationAbout,dcid:country/MYT
+mexico,observationAbout,dcid:country/MEX
+micronesia (federated states of),observationAbout,dcid:country/FSM
+"moldova, republic of",observationAbout,dcid:country/MDA
+monaco,observationAbout,dcid:country/MCO
+mongolia,observationAbout,dcid:country/MNG
+montenegro,observationAbout,dcid:country/MNE
+montserrat,observationAbout,dcid:country/MSR
+morocco,observationAbout,dcid:country/MAR
+mozambique,observationAbout,dcid:country/MOZ
+namibia,observationAbout,dcid:country/NAM
+nauru,observationAbout,dcid:country/NRU
+nepal,observationAbout,dcid:country/NPL
+netherlands,observationAbout,dcid:country/NLD
+netherlands antilles,observationAbout,dcid:country/ANT
+new caledonia,observationAbout,dcid:country/NCL
+new zealand,observationAbout,dcid:country/NZL
+nicaragua,observationAbout,dcid:country/NIC
+niger,observationAbout,dcid:country/NER
+nigeria,observationAbout,dcid:country/NGA
+niue,observationAbout,dcid:country/NIU
+norfolk island,observationAbout,dcid:country/NFK
+north korea,observationAbout,dcid:country/PRK
+norway,observationAbout,dcid:country/NOR
+oman,observationAbout,dcid:country/OMN
+pakistan,observationAbout,dcid:country/PAK
+palau,observationAbout,dcid:country/PLW
+panama,observationAbout,dcid:country/PAN
+papua new guinea,observationAbout,dcid:country/PNG
+paraguay,observationAbout,dcid:country/PRY
+peru,observationAbout,dcid:country/PER
+philippines,observationAbout,dcid:country/PHL
+pitcairn islands,observationAbout,dcid:country/PCN
+poland,observationAbout,dcid:country/POL
+portugal,observationAbout,dcid:country/PRT
+qatar,observationAbout,dcid:country/QAT
+reunion,observationAbout,dcid:country/REU
+romania,observationAbout,dcid:country/ROU
+russia,observationAbout,dcid:country/RUS
+russian federation,observationAbout,dcid:country/RUS
+rwanda,observationAbout,dcid:country/RWA
+saint helena,observationAbout,dcid:country/SHN
+saint kitts and nevis,observationAbout,dcid:country/KNA
+saint lucia,observationAbout,dcid:country/LCA
+saint pierre and miquelon,observationAbout,dcid:country/SPM
+saint vincent and the grenadines,observationAbout,dcid:country/VCT
+samoa,observationAbout,dcid:country/WSM
+san marino,observationAbout,dcid:country/SMR
+sao tome and principe,observationAbout,dcid:country/STP
+saudi arabia,observationAbout,dcid:country/SAU
+senegal,observationAbout,dcid:country/SEN
+serbia,observationAbout,dcid:country/SRB
+seychelles,observationAbout,dcid:country/SYC
+sierra leone,observationAbout,dcid:country/SLE
+singapore,observationAbout,dcid:country/SGP
+sint maarten,observationAbout,dcid:country/SXM
+slovakia,observationAbout,dcid:country/SVK
+slovenia,observationAbout,dcid:country/SVN
+solomon islands,observationAbout,dcid:country/SLB
+somalia,observationAbout,dcid:country/SOM
+south africa,observationAbout,dcid:country/ZAF
+south korea,observationAbout,dcid:country/KOR
+south sudan,observationAbout,dcid:country/SSD
+spain,observationAbout,dcid:country/ESP
+sri lanka,observationAbout,dcid:country/LKA
+sudan,observationAbout,dcid:country/SDN
+suriname,observationAbout,dcid:country/SUR
+svalbard and jan mayen island,observationAbout,dcid:country/SJM
+swaziland,observationAbout,dcid:country/SWZ
+sweden,observationAbout,dcid:country/SWE
+switzerland,observationAbout,dcid:country/CHE
+syrian arab republic,observationAbout,dcid:country/SYR
+taiwan,observationAbout,dcid:country/TWN
+tajikistan,observationAbout,dcid:country/TJK
+"tanzania, united republic of",observationAbout,dcid:country/TZA
+thailand,observationAbout,dcid:country/THA
+togo,observationAbout,dcid:country/TGO
+tokelau islands,observationAbout,dcid:country/TKL
+tonga,observationAbout,dcid:country/TON
+trinidad and tobago,observationAbout,dcid:country/TTO
+tunisia,observationAbout,dcid:country/TUN
+turkey,observationAbout,dcid:country/TUR
+turkmenistan,observationAbout,dcid:country/TKM
+turks and caicos islands,observationAbout,dcid:country/TCA
+tuvalu,observationAbout,dcid:country/TUV
+uganda,observationAbout,dcid:country/UGA
+ukraine,observationAbout,dcid:country/UKR
+united arab emirates,observationAbout,dcid:country/ARE
+united kingdom,observationAbout,dcid:country/GBR
+uruguay,observationAbout,dcid:country/URY
+uzbekistan,observationAbout,dcid:country/UZB
+vanuatu,observationAbout,dcid:country/VUT
+vatican city,observationAbout,dcid:country/VAT
+venezuela,observationAbout,dcid:country/VEN
+vietnam,observationAbout,dcid:country/VNM
+wallis and futuna,observationAbout,dcid:country/WLF
+west bank,observationAbout,dcid:wikidataId/Q36678
+western sahara,observationAbout,dcid:country/ESH
+yemen,observationAbout,dcid:country/YEM
+zambia,observationAbout,dcid:country/ZMB
+zimbabwe,observationAbout,dcid:country/ZWE

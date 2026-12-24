@@ -54,59 +54,68 @@ sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
 
-flags.DEFINE_string('sampler_input', '',
-                    'The path to the input CSV file to be sampled.')
-flags.DEFINE_string('sampler_output', '',
-                    'The path to the output file for the sampled CSV data.')
-flags.DEFINE_integer(
-    'sampler_output_rows', 100,
-    'The maximum number of rows to include in the sampled output.')
-flags.DEFINE_integer(
-    'sampler_header_rows', 1,
-    'The number of header rows to be copied directly to the output file.')
-flags.DEFINE_integer(
-    'sampler_rows_per_key', 5,
-    'The maximum number of rows to select for each unique value found.')
-flags.DEFINE_integer(
-    'sampler_uniques_per_column', 10,
-    'The maximum number of unique values to track per column. '
-    'If 0 or -1, all unique values are tracked.')
-flags.DEFINE_float(
-    'sampler_rate', -1,
-    'The sampling rate for random row selection (e.g., 0.1 for 10%).')
-# TODO: Rename to sampler_cell_value_regex to better reflect its purpose.
-# See: https://github.com/datacommonsorg/data/pull/1445#discussion_r2180147075
-flags.DEFINE_string(
-    'sampler_column_regex', r'^[0-9]{4}$|[a-zA-Z-]',
-    'A regular expression used to identify and select unique column values.')
-flags.DEFINE_string(
-    'sampler_unique_columns', '',
-    'A comma-separated list of column names to use for selecting unique rows.')
-flags.DEFINE_list(
-    'sampler_row_keys', [],
-    'A comma-separated list of row keys. Each row key is a list of column '
-    'names separated by "|", such as "Indicator|Sex|Age Group". A row is '
-    'selected if the combination of its values in the key columns is new, '
-    'subject to sampler_rows_per_key and sampler_uniques_per_column. '
-    'sampler_column_regex does not apply to row keys. When set without '
-    'sampler_unique_columns, only the row keys are tracked. Every key column '
-    'must be in the header rows (see sampler_header_rows); otherwise the '
-    'sampler raises an error before reading the data.')
-flags.DEFINE_list(
-    'sampler_column_keys', [],
-    'A list of "column:file" pairs containing values that MUST be included '
-    'in the sample if they appear in the input data. '
-    'If empty (default), sampling is based on sampler_uniques_per_column.'
-    'Example: "variableMeasured:prominent_svs.txt"')
-flags.DEFINE_string(
-    'sampler_input_delimiter', '',
-    'The delimiter used in the input CSV file, such as ";" or "|". Use "tab" '
-    'or "\\t" for tabs. If empty (default), the delimiter is detected from '
-    'the file.')
-flags.DEFINE_string('sampler_input_encoding', 'UTF8',
-                    'The encoding of the input CSV file.')
-flags.DEFINE_string('sampler_output_delimiter', None,
-                    'The delimiter to use in the output CSV file.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    defaults = get_default_config()
+    flags.DEFINE_string('sampler_input', defaults['sampler_input'],
+                        'The path to the input CSV file to be sampled.')
+    flags.DEFINE_string(
+        'sampler_output', defaults['sampler_output'],
+        'The path to the output file for the sampled CSV data.')
+    flags.DEFINE_integer(
+        'sampler_output_rows', defaults['sampler_output_rows'],
+        'The maximum number of rows to include in the sampled output.')
+    flags.DEFINE_integer(
+        'sampler_header_rows', defaults['header_rows'],
+        'The number of header rows to be copied directly to the output file.')
+    flags.DEFINE_integer(
+        'sampler_rows_per_key', defaults['sampler_rows_per_key'],
+        'The maximum number of rows to select for each unique value found.')
+    flags.DEFINE_integer(
+        'sampler_uniques_per_column', defaults['sampler_uniques_per_column'],
+        'The maximum number of unique values to track per column. '
+        'If 0 or -1, all unique values are tracked.')
+    flags.DEFINE_float(
+        'sampler_rate', defaults['sampler_rate'],
+        'The sampling rate for random row selection (e.g., 0.1 for 10%).')
+    # TODO: Rename to sampler_cell_value_regex to better reflect its purpose.
+    # See: https://github.com/datacommonsorg/data/pull/1445#discussion_r2180147075
+    flags.DEFINE_string(
+        'sampler_column_regex', defaults['sampler_column_regex'],
+        'A regular expression used to identify and select unique column values.'
+    )
+    flags.DEFINE_string(
+        'sampler_unique_columns', defaults['sampler_unique_columns'],
+        'A comma-separated list of column names to use for selecting unique rows.'
+    )
+    flags.DEFINE_list(
+        'sampler_row_keys', defaults['sampler_row_keys'],
+        'A comma-separated list of row keys. Each row key is a list of column '
+        'names separated by "|", such as "Indicator|Sex|Age Group". A row is '
+        'selected if the combination of its values in the key columns is new, '
+        'subject to sampler_rows_per_key and sampler_uniques_per_column. '
+        'sampler_column_regex does not apply to row keys. When set without '
+        'sampler_unique_columns, only the row keys are tracked. Every key column '
+        'must be in the header rows (see sampler_header_rows); otherwise the '
+        'sampler raises an error before reading the data.')
+    flags.DEFINE_list(
+        'sampler_column_keys', defaults['sampler_column_keys'],
+        'A list of "column:file" pairs containing values that MUST be included '
+        'in the sample if they appear in the input data. '
+        'If empty (default), sampling is based on sampler_uniques_per_column. '
+        'Example: "variableMeasured:prominent_svs.txt"')
+    flags.DEFINE_string(
+        'sampler_input_delimiter', defaults['input_delimiter'],
+        'The delimiter used in the input CSV file, such as ";" or "|". Use "tab" '
+        'or "\\t" for tabs. If empty (default), the delimiter is detected from '
+        'the file.')
+    flags.DEFINE_string('sampler_input_encoding', defaults['input_encoding'],
+                        'The encoding of the input CSV file.')
+    flags.DEFINE_string('sampler_output_delimiter',
+                        defaults['output_delimiter'],
+                        'The delimiter to use in the output CSV file.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -539,8 +548,8 @@ class DataSampler:
                                             doublequote=False,
                                             escapechar='\\')
                     logging.level_debug() and logging.debug(
-                        f'Sampling rows from {file} with config: {self._config.get_configs()}'
-                    )
+                        f'Sampling rows from {file} with config:'
+                        f' {self._config.get_redacted_configs()}')
                     # Examine each input row for any unique column values
                     csv_reader = csv.reader(csv_file, **csv_options)
                     row_index = 0
@@ -749,16 +758,29 @@ def sample_csv_file(input_file: str,
 def get_default_config() -> dict:
     """Returns a dictionary of default configuration parameter values.
 
-    This function retrieves the default values of the configuration parameters
-    from the command-line flags.
-
     Returns:
         A dictionary of default configuration parameter values.
     """
-    # Use default values of flags for tests
-    if not _FLAGS.is_parsed():
-        _FLAGS.mark_as_parsed()
+    return {
+        'sampler_rate': -1.0,
+        'sampler_input': '',
+        'sampler_output': '',
+        'sampler_output_rows': 100,
+        'header_rows': 1,
+        'sampler_rows_per_key': 5,
+        'sampler_uniques_per_column': 10,
+        'sampler_column_regex': r'^[0-9]{4}$|[a-zA-Z-]',
+        'sampler_unique_columns': '',
+        'sampler_column_keys': [],
+        'sampler_row_keys': [],
+        'input_delimiter': '',
+        'output_delimiter': None,
+        'input_encoding': 'UTF8',
+    }
 
+
+def main(_):
+    counters = Counters()
     config = {
         'sampler_rate': _FLAGS.sampler_rate,
         'sampler_input': _FLAGS.sampler_input,
@@ -775,17 +797,13 @@ def get_default_config() -> dict:
         'output_delimiter': _FLAGS.sampler_output_delimiter,
         'input_encoding': _FLAGS.sampler_input_encoding,
     }
-
-    return config
-
-
-def main(_):
-    counters = Counters()
     sample_csv_file(_FLAGS.sampler_input,
                     _FLAGS.sampler_output,
+                    config=config,
                     counters=counters)
     counters.print_counters()
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

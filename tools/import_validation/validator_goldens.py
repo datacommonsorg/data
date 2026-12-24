@@ -469,8 +469,10 @@ def generate_goldens(input_files: str,
     return golden_nodes
 
 
-def _resolve_paths(path: str, config_dir: str) -> str:
-    """Resolves relative path to be absolute relative to config_dir."""
+def _resolve_paths(path: str | list, config_dir: str) -> str | list:
+    """Resolves relative path(s) to be absolute relative to config_dir."""
+    if isinstance(path, list):
+        return [_resolve_paths(p, config_dir) for p in path]
     if (isinstance(path, str) and path and not os.path.isabs(path) and
             file_util.file_is_local(path)):
         resolved = os.path.join(config_dir, path)
@@ -510,6 +512,9 @@ def validate_goldens(inputs: str | dict,
     else:
         input_nodes = load_nodes_from_file(inputs)
     golden_files_list = file_util.file_get_matching(golden_files)
+    if not golden_files_list:
+        raise FileNotFoundError(
+            f'No golden files matched pattern: {golden_files}')
     golden_nodes = load_nodes_from_file(golden_files_list)
 
     # Run the core comparison logic.

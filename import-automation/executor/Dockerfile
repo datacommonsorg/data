@@ -22,7 +22,9 @@ ARG build_type=cloud
 # build base image with all the dependencies installed
 FROM python:3.12-slim-trixie AS base
 ARG DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && \
+ARG OS_PATCH_WEEK=1
+RUN echo "OS patch week: ${OS_PATCH_WEEK}" && \
+    apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
       jq \
@@ -34,9 +36,11 @@ RUN apt-get update && \
       chromium \
       chromium-driver \
       7zip \
+      unzip \
       mdbtools \
       libeccodes-dev \
-      libeccodes-tools && \
+      libeccodes-tools \
+      openjdk-21-jre-headless && \
     curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee /etc/apt/sources.list.d/google-cloud-sdk.list && \
     apt-get update && \
@@ -46,10 +50,6 @@ RUN apt-get update && \
 # Cloud Batch injects CLOUDSDK_PYTHON=/usr/bin/python3 at runtime, which
 # overrides image ENV; python:3.12-slim installs Python at /usr/local/bin/python3.
 RUN ln -sfn /usr/local/bin/python3 /usr/bin/python3
-
-ENV JAVA_HOME=/usr/local/openjdk-17
-COPY --from=openjdk:17.0.1-slim $JAVA_HOME $JAVA_HOME
-ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 # Google Cloud Logging configuration
 ENV GOOGLE_CLOUD_LOGGING_BATCH_SIZE=100
