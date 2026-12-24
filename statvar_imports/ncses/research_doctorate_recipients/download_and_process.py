@@ -57,8 +57,8 @@ HTML_TITLE_PATTERN = re.compile(r'<title[^>]*>(.*?)</title>',
 
 TABLE_SPECS = (
     {
-        'gender':
-            'male',
+        'table_id':
+            'tab001-009',
         'output_filename':
             'tab001-009.xlsx',
         'baseline_url':
@@ -71,8 +71,8 @@ TABLE_SPECS = (
             ),
     },
     {
-        'gender':
-            'female',
+        'table_id':
+            'tab001-010',
         'output_filename':
             'tab001-010.xlsx',
         'baseline_url':
@@ -400,8 +400,8 @@ def run(source_dir: str, input_dir: str) -> dict[str, list[int]]:
                                            min_year=MIN_DYNAMIC_EDITION_YEAR)
     logging.info('Discovered SED dynamic edition years: %s', edition_years)
 
-    urls_by_gender: dict[str, list[str]] = {
-        spec['gender']: [spec['baseline_url']] for spec in TABLE_SPECS
+    urls_by_table: dict[str, list[str]] = {
+        spec['table_id']: [spec['baseline_url']] for spec in TABLE_SPECS
     }
 
     for year in edition_years:
@@ -411,21 +411,22 @@ def run(source_dir: str, input_dir: str) -> dict[str, list[int]]:
             resolved_url = resolve_table_url(edition_html, edition_url,
                                              spec['title_prefix'],
                                              spec['slug_fallback_pattern'])
-            gender = spec['gender']
-            if resolved_url not in urls_by_gender[gender]:
-                urls_by_gender[gender].append(resolved_url)
+            table_id = spec['table_id']
+            if resolved_url not in urls_by_table[table_id]:
+                urls_by_table[table_id].append(resolved_url)
 
-    merged_years_by_gender: dict[str, list[int]] = {}
+    merged_years_by_table: dict[str, list[int]] = {}
     for spec in TABLE_SPECS:
-        gender = spec['gender']
+        table_id = spec['table_id']
         downloaded_paths = [
-            download_raw_xlsx(url, source_dir) for url in urls_by_gender[gender]
+            download_raw_xlsx(url, source_dir)
+            for url in urls_by_table[table_id]
         ]
         output_path = os.path.join(input_dir, spec['output_filename'])
-        merged_years_by_gender[gender] = merge_workbooks(
+        merged_years_by_table[table_id] = merge_workbooks(
             downloaded_paths, output_path)
 
-    return merged_years_by_gender
+    return merged_years_by_table
 
 
 def main(_argv) -> None:
