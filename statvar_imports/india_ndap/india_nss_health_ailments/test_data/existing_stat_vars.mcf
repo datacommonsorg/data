@@ -1,0 +1,150 @@
+Node: dcid:Count_MedicalConditionIncident_0To4Years_Female_ConditionBloodDisease_Rural_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 0 - 4 Years, Female, Blood Disease, Rural (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [0 4 Years]
+gender: dcid:Female
+medicalCondition: dcid:BloodDisease
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MedicalConditionIncident_15To29Years_Female_ConditionCardiovascularDisease_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 15 - 29 Years, Female, Cardiovascular Disease (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [15 29 Years]
+gender: dcid:Female
+medicalCondition: dcid:CardiovascularDisease
+
+Node: dcid:Count_MedicalConditionIncident_15To29Years_Female_ConditionObstetricCondition_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 15 - 29 Years, Female, Obstetric Condition (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [15 29 Years]
+gender: dcid:Female
+medicalCondition: dcid:ObstetricCondition
+
+Node: dcid:Count_MedicalConditionIncident_30To44Years_Male_ConditionEarCondition_Rural_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 30 - 44 Years, Male, Ear Condition, Rural (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [30 44 Years]
+gender: dcid:Male
+medicalCondition: dcid:EarCondition
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MedicalConditionIncident_30To44Years_Male_ConditionNSSHealthOtherCondition_Rural_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 30 - 44 Years, Male, NSSHealth Other Condition, Rural (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [30 44 Years]
+gender: dcid:Male
+medicalCondition: dcid:NSSHealthOtherCondition
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MedicalConditionIncident_45To59Years_Female_ConditionEndocrineMetabolicCondition_Urban_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 45 - 59 Years, Female, Endocrine Metabolic Condition, Urban (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [45 59 Years]
+gender: dcid:Female
+medicalCondition: dcid:EndocrineMetabolicCondition
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_MedicalConditionIncident_5To14Years_Male_ConditionCancer_Urban_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 5 - 14 Years, Male, Cancer, Urban (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [5 14 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cancer
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_MedicalConditionIncident_5To14Years_Male_ConditionRespiratoryDisease_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 5 - 14 Years, Male, Respiratory Disease (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [5 14 Years]
+gender: dcid:Male
+medicalCondition: dcid:RespiratoryDisease
+
+Node: dcid:Count_MedicalConditionIncident_60OrMoreYears_Female_ConditionPsychiatricNeurologicalCondition_Urban_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 60 Years or More, Female, Psychiatric Neurological Condition, Urban (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [60 - Years]
+gender: dcid:Female
+medicalCondition: dcid:PsychiatricNeurologicalCondition
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_MedicalConditionIncident_60OrMoreYears_Male_ConditionEyeCondition_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 60 Years or More, Male, Eye Condition (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [60 - Years]
+gender: dcid:Male
+medicalCondition: dcid:EyeCondition
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_Female_ConditionInfection_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 60 - 69 Years, Female, Infection (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [60 69 Years]
+gender: dcid:Female
+medicalCondition: dcid:Infection
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_Female_ConditionSkinDisease_Rural_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 70 Years or More, Female, Skin Disease, Rural (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [70 - Years]
+gender: dcid:Female
+medicalCondition: dcid:SkinDisease
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_Male_ConditionInjury_Rural_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: 70 Years or More, Male, Injury, Rural (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+age: [70 - Years]
+gender: dcid:Male
+medicalCondition: dcid:Injury
+placeOfResidenceClassification: dcid:Rural
