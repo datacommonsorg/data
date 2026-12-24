@@ -1,5 +1,7 @@
 # India Poverty (`IndiaPoverty`)
 
+> **[Archived]**: This import (`IndiaPoverty`) is no longer refreshed because no new survey-based NITI Aayog National Multidimensional Poverty Index (NFHS) release has been published after the July 2023 Progress Review (NFHS-4 2015–16 revised & NFHS-5 2019–21 actuals), and the Planning Commission Lakdawala series (1974–2005) is discontinued. Historical 1974–2021 observations remain live in Data Commons, and the archived raw source files are available in the [public GCS archive](https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/scripts/india_niti/india_poverty/IndiaPoverty/2026_12_15/source_files).
+
 ## 1. Overview
 - **Import Name:** `IndiaPoverty`
 - **Import Type:** `CustomScript` (`scripts/india_niti/india_poverty/download.py`, `scripts/india_niti/india_poverty/process_india_poverty.py`, and static `India_Poverty1.tmcf`)

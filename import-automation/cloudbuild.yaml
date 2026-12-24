@@ -117,7 +117,7 @@ steps:
           echo "Skipping executor build (no relevant changes)."
         fi
 
-  # 2b. Build, unit-test & deploy datacommons-import-helper to test (parallel)
+  # 2b. Build & unit-test datacommons-import-helper (parallel)
   - id: 'build-helper'
     name: 'gcr.io/cloud-builders/gcloud'
     entrypoint: 'bash'

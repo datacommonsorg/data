@@ -23,7 +23,6 @@ import json
 import os
 import re
 import sys
-import time
 import warnings
 
 from absl import app
@@ -49,6 +48,10 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _HEADER = 1
@@ -66,6 +69,7 @@ from us_census.pep.download_util import atomic_to_excel
 from us_census.pep.download_util import create_retry_session as _create_retry_session
 from us_census.pep.download_util import download_with_retry
 from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
 
 
 def _get_session():
@@ -678,7 +682,7 @@ def _concat_cols(col: pd.Series) -> pd.Series:
     return res
 
 
-def download_files():
+def download_files(historic_before: int = 0):
     """
     This method allows to download the input files.
     """
@@ -689,58 +693,53 @@ def download_files():
     try:
         for file_to_dowload in _FILES_TO_DOWNLOAD:
             url = file_to_dowload['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
+                logging.info(
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
+                )
+                continue
             if file_to_dowload.get('file_name', '').strip():
                 file_name = file_to_dowload['file_name'].strip()
             else:
                 file_name = url.split('/')[-1]
 
             raw_file_dest = os.path.join(raw_data_path, file_name)
-            retry_number = 0
-            is_file_downloaded = False
-            while not is_file_downloaded:
-                try:
-                    download_with_retry(session, url, raw_file_dest)
+            try:
+                download_with_retry(session, url, raw_file_dest)
 
-                    if ".xls" in url:
-                        df = pd.read_excel(raw_file_dest, header=_HEADER)
-                        atomic_to_excel(df,
-                                        os.path.join(_INPUT_FILE_PATH,
-                                                     file_name),
-                                        index=False,
-                                        header=False,
-                                        engine='xlsxwriter')
-                    elif ".csv" in url:
-                        out_file_name = file_name.replace(".csv", ".xlsx")
-                        df = pd.read_csv(raw_file_dest, header=None)
-                        df = _clean_csv_file(df)
-                        atomic_to_excel(df,
-                                        os.path.join(_INPUT_FILE_PATH,
-                                                     out_file_name),
-                                        index=False,
-                                        engine='xlsxwriter')
-                    elif ".txt" in url:
-                        out_file_name = file_name.replace(".txt", ".xlsx")
-                        df = parse_nat_total_txt(raw_file_dest)
-                        df = _clean_txt_file(df)
-                        # Multiplying the data with scaling factor 1000.
-                        for col in df.columns:
-                            if "year" not in col.lower():
-                                df[col] = df[col].apply(
-                                    _mulitply_scaling_factor)
-                        atomic_to_excel(df,
-                                        os.path.join(_INPUT_FILE_PATH,
-                                                     out_file_name),
-                                        index=False,
-                                        engine='xlsxwriter')
-                    is_file_downloaded = True
-                except (requests.exceptions.RequestException,
-                        TransientDownloadError, pd.errors.ParserError) as e:
-                    retry_number += 1
-                    if retry_number > 3:
-                        raise RuntimeError(
-                            f"Error downloading/processing file {url}: {e}"
-                        ) from e
-                    time.sleep(2)
+                if ".xls" in url:
+                    df = pd.read_excel(raw_file_dest, header=_HEADER)
+                    atomic_to_excel(df,
+                                    os.path.join(_INPUT_FILE_PATH, file_name),
+                                    index=False,
+                                    header=False,
+                                    engine='xlsxwriter')
+                elif ".csv" in url:
+                    out_file_name = file_name.replace(".csv", ".xlsx")
+                    df = pd.read_csv(raw_file_dest, header=None)
+                    df = _clean_csv_file(df)
+                    atomic_to_excel(df,
+                                    os.path.join(_INPUT_FILE_PATH,
+                                                 out_file_name),
+                                    index=False,
+                                    engine='xlsxwriter')
+                elif ".txt" in url:
+                    out_file_name = file_name.replace(".txt", ".xlsx")
+                    df = parse_nat_total_txt(raw_file_dest)
+                    df = _clean_txt_file(df)
+                    # Multiplying the data with scaling factor 1000.
+                    for col in df.columns:
+                        if "year" not in col.lower():
+                            df[col] = df[col].apply(_mulitply_scaling_factor)
+                    atomic_to_excel(df,
+                                    os.path.join(_INPUT_FILE_PATH,
+                                                 out_file_name),
+                                    index=False,
+                                    engine='xlsxwriter')
+            except (requests.exceptions.RequestException,
+                    TransientDownloadError, pd.errors.ParserError) as e:
+                raise RuntimeError(
+                    f"Error downloading/processing file {url}: {e}") from e
 
             logging.info(f"Downloaded and processed file : {url}")
         return True
@@ -764,7 +763,7 @@ def main(_):
     download_status = True
     if mode == "" or mode == "download":
         add_future_year_urls()
-        download_status = download_files()
+        download_status = download_files(historic_before=FLAGS.historic_before)
     if download_status and (mode == "" or mode == "process"):
         loader = CensusUSACountryPopulation(FLAGS.input_path, cleaned_csv_path,
                                             mcf_path, tmcf_path)
