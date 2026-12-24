@@ -315,8 +315,7 @@ class PreprocessTest(unittest.TestCase):
         self.assertEqual(merged[0]['columns'], {'2026': '42'})
         self.assertEqual(merged[1]['columns'], {})
 
-    def test_preprocess_table_handles_null_metadata_data(self):
-        meta_payload = {'Data': None}
+    def test_preprocess_table_raises_on_null_metadata_data(self):
         page0_payload = {
             'Data': {
                 'row': [{
@@ -330,19 +329,20 @@ class PreprocessTest(unittest.TestCase):
                 }]
             }
         }
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
-                      'w',
-                      encoding='utf-8') as f:
-                json.dump(meta_payload, f)
-            with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
-                      'w',
-                      encoding='utf-8') as f:
-                json.dump(page0_payload, f)
-            out_csv = os.path.join(tmp_dir, 'out.csv')
-            summary = preprocess.preprocess_table('M810001', tmp_dir, out_csv)
-            self.assertEqual(summary['expected_rows'], 0)
-            self.assertEqual(summary['output_rows'], 1)
+        for bad_meta in ({'Data': None}, {'Data': {'records': {'row': []}}}):
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
+                          'w',
+                          encoding='utf-8') as f:
+                    json.dump(bad_meta, f)
+                with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
+                          'w',
+                          encoding='utf-8') as f:
+                    json.dump(page0_payload, f)
+                out_csv = os.path.join(tmp_dir, 'out.csv')
+                with self.assertRaisesRegex(ValueError,
+                                            'non-empty Data.records.row'):
+                    preprocess.preprocess_table('M810001', tmp_dir, out_csv)
 
 
 if __name__ == '__main__':

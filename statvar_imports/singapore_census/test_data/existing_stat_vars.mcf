@@ -1,0 +1,539 @@
+Node: dcid:Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_5OrLessYears_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: 5 Years or Less, Live Birth, Resident"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 5 Years]
+medicalStatus: dcid:LiveBirth
+residentStatus: dcid:Resident
+
+Node: dcid:Count_BirthEvent_5OrLessYears_Male_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: 5 Years or Less, Male, Live Birth, Resident"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [- 5 Years]
+gender: dcid:Male
+medicalStatus: dcid:LiveBirth
+residentStatus: dcid:Resident
+
+Node: dcid:Count_BirthEvent_Female_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Female, Live Birth, Resident"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+medicalStatus: dcid:LiveBirth
+residentStatus: dcid:Resident
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_BirthEvent_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Live Birth, Resident"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+residentStatus: dcid:Resident
+
+Node: dcid:Count_BirthEvent_Male_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Male, Live Birth, Resident"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+medicalStatus: dcid:LiveBirth
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_CertainInfectiousParasiticDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: A00-B99 (Certain Infectious And Parasitic Diseases)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/A00-B99
+
+Node: dcid:Count_Death_DiseasesOfBloodAndBloodFormingOrgansAndImmuneDisorders
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: D50-D89 (Diseases of The Blood And Blood-forming Organs And Certain Disorders Involving The Immune Mechanism)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/D50-D89
+
+Node: dcid:Count_Death_EndocrineNutritionalMetabolicDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: E00-E88 (Endocrine, Nutritional And Metabolic Diseases)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/E00-E88
+
+Node: dcid:Count_Death_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_MaternalMortalityEvent_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Maternal deaths as a fraction of live births"
+populationType: dcid:MaternalMortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+
+Node: dcid:Count_MortalityEvent_5OrLessYears_Male_Resident_AsAFractionOf_Count_BirthEvent_5OrLessYears_Male_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 5 Years or Less, Male, Resident (As Fraction of Count Birth Event 5 or Less Years Male Live Birth Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_5OrLessYears_Male_LiveBirth_Resident
+age: [- 5 Years]
+gender: dcid:Male
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_5OrLessYears_Resident_AsAFractionOf_Count_BirthEvent_5OrLessYears_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 5 Years or Less, Resident (As Fraction of Count Birth Event 5 or Less Years Live Birth Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_5OrLessYears_LiveBirth_Resident
+age: [- 5 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_Chinese
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Chinese"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Chinese
+
+Node: dcid:Count_MortalityEvent_Diabetes
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Diabetes"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Diabetes
+
+Node: dcid:Count_MortalityEvent_ICD10/G00-G98OrSenseOrganDiseases
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: G00-G98 (Diseases of The Nervous System) & Sense Organ Diseases"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ICD10/G00-G98__SenseOrganDiseases
+
+Node: dcid:Count_MortalityEvent_Indian
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Indian"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Indian
+
+Node: dcid:Count_MortalityEvent_Infant_Female_Resident_AsAFractionOf_Count_BirthEvent_Female_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Infant, Female, Resident (As Fraction of Count Birth Event Female Live Birth Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_Female_LiveBirth_Resident
+ageGroupClassification: dcid:Infant
+gender: dcid:Female
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_Infant_Male_Resident_AsAFractionOf_Count_BirthEvent_Male_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Infant, Male, Resident (As Fraction of Count Birth Event Male Live Birth Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_Male_LiveBirth_Resident
+ageGroupClassification: dcid:Infant
+gender: dcid:Male
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_Infant_Resident_AsAFractionOf_Count_BirthEvent_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Infant, Resident (As Fraction of Count Birth Event Live Birth Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth_Resident
+ageGroupClassification: dcid:Infant
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_Malay
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malay"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Malay
+
+Node: dcid:Count_MortalityEvent_MalignantNeoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Malignant Neoplasms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:MalignantNeoplasms
+
+Node: dcid:Count_MortalityEvent_Neoplasms
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Neoplasms"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Neoplasms
+
+Node: dcid:Count_MortalityEvent_Newborn_Resident_AsAFractionOf_Count_BirthEvent_LiveBirth_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Newborn, Resident (As Fraction of Count Birth Event Live Birth Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth_Resident
+ageGroupClassification: dcid:Newborn
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_Perinatal_AsAFractionOf_Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Perinatal (As Fraction of Count Birth Event)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent
+ageGroupClassification: dcid:Perinatal
+
+Node: dcid:Count_MortalityEvent_Resident_AsAFractionOf_Count_Person_Resident
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Resident (As Fraction of Count Person Resident)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Resident
+residentStatus: dcid:Resident
+
+Node: dcid:Count_MortalityEvent_SGPOtherEthnicity
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: SGP_Other Ethnicity"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:SGP_OtherEthnicity
+
+Node: dcid:Count_MortalityEvent_Tuberculosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Tuberculosis"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Tuberculosis
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_0To4Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_0To4Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_10To14Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 10 - 14 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_10To14Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 10 - 14 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_15To19Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_15To19Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_20To24Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_20To24Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_25To29Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 25 - 29 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_25To29Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 25 - 29 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_30To34Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 30 - 34 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_30To34Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 30 - 34 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_35To39Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 39 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_35To39Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 39 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_5To9Years_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: 5 - 9 Years, Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_5To9Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: 5 - 9 Years, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:Count_Person_Citizen
+typeOf: dcid:StatisticalVariable
+name: "Population: Citizen"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+citizenship: dcid:Citizen
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Male count as a fraction of female count"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+gender: dcid:Male
+
+Node: dcid:Count_Person_NonResident
+typeOf: dcid:StatisticalVariable
+name: "Population: Non Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+residentStatus: dcid:NonResident
+
+Node: dcid:Count_Person_PerArea
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_PermanentResident
+typeOf: dcid:StatisticalVariable
+name: "Population: Permanent Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+residentStatus: dcid:PermanentResident
+
+Node: dcid:Count_Person_Resident
+typeOf: dcid:StatisticalVariable
+name: "Population: Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+residentStatus: dcid:Resident
+
+Node: dcid:GrowthRate_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Population growth rate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:growthRate
+
+Node: dcid:GrowthRate_Count_Person_Resident
+typeOf: dcid:StatisticalVariable
+name: "Growth Rate Population: Resident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:growthRate
+residentStatus: dcid:Resident
+
+Node: dcid:LifeExpectancy_Person_65Years_Female_Resident
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 65, Female, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [65 Years]
+gender: dcid:Female
+residentStatus: dcid:Resident
+
+Node: dcid:LifeExpectancy_Person_65Years_Male_Resident
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 65, Male, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [65 Years]
+gender: dcid:Male
+residentStatus: dcid:Resident
+
+Node: dcid:LifeExpectancy_Person_65Years_Resident
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 65, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [65 Years]
+residentStatus: dcid:Resident
+
+Node: dcid:LifeExpectancy_Person_Female_Resident
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Female, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+residentStatus: dcid:Resident
+
+Node: dcid:LifeExpectancy_Person_Male_Resident
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Male, Resident"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+residentStatus: dcid:Resident
+
+Node: dcid:LifeExpectancy_Person_Resident
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Resident"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+residentStatus: dcid:Resident

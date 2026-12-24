@@ -33,6 +33,7 @@
                 "input_files/*.csv",
                 "counters/*.csv"
             ],
+            "validation_config_file": "validation_config.json",
             "cron_schedule": "0 8 * * 6",
             "_comment": "Schedule: Weekly on Saturday at 08:00 UTC"
         }

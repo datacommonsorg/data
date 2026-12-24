@@ -51,12 +51,14 @@ python3 ../../tools/statvar_importer/stat_var_processor.py --input_data=input_fi
 
 ## Important Files
 
-- `manifest.json` — Import automation specification (weekly Saturday 08:00 UTC schedule).
+- `manifest.json` — Import automation specification (weekly Saturday 08:00 UTC schedule, wired to `validation_config.json`).
+- `validation_config.json` — DuckDB `SQL_VALIDATOR` date-freshness and 832-StatVar coverage checks on `summary_report.csv`.
+- `statvar_test_config.json` — Hermetic `stat_var_processor` regression test configuration for all 7 tables.
 - `download_script.py` & `download_script_test.py` — Paginated SingStat API downloader and unit tests.
 - `preprocess.py` & `preprocess_test.py` — Raw JSON page merger / wide CSV generator and unit tests.
 - `configs/` — Shared `common_metadata.csv` and table-specific PV maps.
 - `common_tmcf.tmcf` & `provenance.mcf` — Shared template MCF and provenance node definitions.
-- `test_data/` — Sample raw JSON pages and `stat_var_processor` test fixtures.
+- `test_data/` — Sample raw JSON pages, minimal `existing_stat_vars.mcf`, and `stat_var_processor` test fixtures.
 
 ## Testing
 
@@ -64,6 +66,7 @@ From the repository root:
 
 ```bash
 python3 -m unittest discover -s statvar_imports/singapore_census -p '*_test.py' -v
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/singapore_census
 ```
 
 ## Refresh Procedure

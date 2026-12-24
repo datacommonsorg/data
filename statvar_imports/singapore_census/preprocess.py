@@ -192,8 +192,12 @@ def preprocess_table(table_id: str, raw_dir: str,
         records = (meta_data.get('records')
                    if isinstance(meta_data, dict) else None)
         meta_rows = (records.get('row') if isinstance(records, dict) else None)
-        expected_rows = len(meta_rows) if isinstance(meta_rows, list) else 0
-        if expected_rows and len(merged_rows) != expected_rows:
+        if not isinstance(meta_rows, list) or not meta_rows:
+            raise ValueError(
+                f'Invalid SingStat metadata JSON for {table_id} at '
+                f'{meta_path}: missing non-empty Data.records.row list.')
+        expected_rows = len(meta_rows)
+        if len(merged_rows) != expected_rows:
             raise RuntimeError(
                 f'Row count mismatch for {table_id}: merged '
                 f'{len(merged_rows)} rows, metadata expected {expected_rows}.')
