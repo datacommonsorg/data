@@ -278,6 +278,72 @@ class PreprocessTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing seriesNo'):
             preprocess.merge_paginated_singstat_json([bad_payload])
 
+    def test_merge_raises_on_null_data_or_non_dict_row(self):
+        with self.assertRaisesRegex(ValueError, 'missing Data.row list'):
+            preprocess.merge_paginated_singstat_json([{'Data': None}])
+        with self.assertRaisesRegex(ValueError, 'expected dict'):
+            preprocess.merge_paginated_singstat_json([{
+                'Data': {
+                    'row': [None]
+                }
+            }])
+
+    def test_merge_handles_non_list_or_non_dict_columns(self):
+        payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [
+                        None,
+                        {
+                            'key': '2026',
+                            'value': '42'
+                        },
+                    ],
+                }, {
+                    'seriesNo': '2',
+                    'rowText': 'EmptyCols',
+                    'uoM': 'Number',
+                    'columns': None,
+                }]
+            }
+        }
+        merged = preprocess.merge_paginated_singstat_json([payload])
+        self.assertEqual(len(merged), 2)
+        self.assertEqual(merged[0]['columns'], {'2026': '42'})
+        self.assertEqual(merged[1]['columns'], {})
+
+    def test_preprocess_table_handles_null_metadata_data(self):
+        meta_payload = {'Data': None}
+        page0_payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [{
+                        'key': '2026',
+                        'value': '100'
+                    }],
+                }]
+            }
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(meta_payload, f)
+            with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(page0_payload, f)
+            out_csv = os.path.join(tmp_dir, 'out.csv')
+            summary = preprocess.preprocess_table('M810001', tmp_dir, out_csv)
+            self.assertEqual(summary['expected_rows'], 0)
+            self.assertEqual(summary['output_rows'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()

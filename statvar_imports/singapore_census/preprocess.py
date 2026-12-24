@@ -89,12 +89,17 @@ def merge_paginated_singstat_json(
     """
     merged: dict[str, dict[str, Any]] = {}
     for page_idx, payload in enumerate(page_payloads):
-        rows = payload.get('Data', {}).get('row')
+        data = payload.get('Data') if isinstance(payload, dict) else None
+        rows = data.get('row') if isinstance(data, dict) else None
         if not isinstance(rows, list):
             raise ValueError(
                 f'Invalid SingStat JSON payload on page {page_idx}: '
                 f'missing Data.row list.')
         for row_item in rows:
+            if not isinstance(row_item, dict):
+                raise ValueError(
+                    f'Invalid SingStat row on page {page_idx}: '
+                    f'expected dict, got {type(row_item).__name__}.')
             series_no = row_item.get('seriesNo')
             if series_no is None or str(series_no).strip() == '':
                 raise ValueError(
@@ -108,11 +113,14 @@ def merge_paginated_singstat_json(
                     'uoM': row_item.get('uoM'),
                     'columns': {},
                 }
-            for col_item in row_item.get('columns', []):
-                col_key = col_item.get('key')
-                if col_key is not None:
-                    merged[sn_key]['columns'][str(col_key)] = col_item.get(
-                        'value')
+            columns_data = row_item.get('columns')
+            if isinstance(columns_data, list):
+                for col_item in columns_data:
+                    if isinstance(col_item, dict):
+                        col_key = col_item.get('key')
+                        if col_key is not None:
+                            merged[sn_key]['columns'][str(
+                                col_key)] = col_item.get('value')
 
     ordered_keys = sorted(merged.keys(), key=series_no_sort_key)
     return [merged[k] for k in ordered_keys]
@@ -145,14 +153,12 @@ def _atomic_write_csv(df: pd.DataFrame, dest_path: str) -> None:
     os.makedirs(parent_dir, exist_ok=True)
     tmp_path = None
     try:
-        with tempfile.NamedTemporaryFile(mode='w',
-                                         encoding='utf-8',
-                                         dir=parent_dir,
+        with tempfile.NamedTemporaryFile(dir=parent_dir,
                                          prefix='.tmp_',
                                          suffix='.csv',
                                          delete=False) as tmp_file:
             tmp_path = tmp_file.name
-            df.to_csv(tmp_file, index=False)
+        df.to_csv(tmp_path, index=False)
         os.replace(tmp_path, dest_path)
     except Exception:
         if tmp_path and os.path.exists(tmp_path):
@@ -181,8 +187,12 @@ def preprocess_table(table_id: str, raw_dir: str,
     if os.path.exists(meta_path):
         with open(meta_path, 'r', encoding='utf-8') as f:
             meta_json = json.load(f)
-        expected_rows = len(
-            meta_json.get('Data', {}).get('records', {}).get('row', []))
+        meta_data = (meta_json.get('Data')
+                     if isinstance(meta_json, dict) else None)
+        records = (meta_data.get('records')
+                   if isinstance(meta_data, dict) else None)
+        meta_rows = (records.get('row') if isinstance(records, dict) else None)
+        expected_rows = len(meta_rows) if isinstance(meta_rows, list) else 0
         if expected_rows and len(merged_rows) != expected_rows:
             raise RuntimeError(
                 f'Row count mismatch for {table_id}: merged '

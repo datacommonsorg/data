@@ -196,6 +196,57 @@ class DownloadScriptTest(unittest.TestCase):
                 download_script._fetch_json_text(
                     'https://tablebuilder.singstat.gov.sg/api/table/metadata/X')
 
+    def test_fetch_raises_on_non_numeric_api_status_code(self):
+        error_body = json.dumps({
+            'StatusCode': 'ERROR',
+            'Message': 'Unexpected failure',
+        })
+        with mock.patch.object(download_script.download_util,
+                               'request_url',
+                               return_value=error_body):
+            with self.assertRaisesRegex(RuntimeError, 'StatusCode=ERROR'):
+                download_script._fetch_json_text(
+                    'https://tablebuilder.singstat.gov.sg/api/table/metadata/X')
+
+    def test_download_table_raises_on_null_metadata_data(self):
+        null_meta = json.dumps({'Data': None, 'StatusCode': 200})
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(download_script.download_util,
+                                   'request_url',
+                                   return_value=null_meta):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'missing Data.records.total'):
+                    download_script.download_table('M810011', tmp_dir)
+
+    def test_download_table_raises_on_null_page_data(self):
+        meta_payload = {
+            'Data': {
+                'records': {
+                    'total':
+                        2,
+                    'row': [{
+                        'seriesNo': '1',
+                        'rowText': 'A',
+                        'uoM': 'Number',
+                    }],
+                }
+            },
+            'StatusCode': 200,
+        }
+        null_page = {'Data': None, 'StatusCode': 200}
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(
+                    download_script.download_util,
+                    'request_url',
+                    side_effect=[
+                        json.dumps(meta_payload),
+                        json.dumps(null_page),
+                    ],
+            ):
+                with self.assertRaisesRegex(RuntimeError,
+                                            'missing Data.row list'):
+                    download_script.download_table('M810011', tmp_dir)
+
     def test_download_table_raises_on_early_eof(self):
         meta_payload = {
             'Data': {

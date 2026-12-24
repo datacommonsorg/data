@@ -124,7 +124,7 @@ def _fetch_json_text(url: str,
             f'type: {type(parsed).__name__}')
 
     status_code = parsed.get('StatusCode')
-    if status_code is not None and int(status_code) != 200:
+    if status_code is not None and str(status_code) != '200':
         msg = parsed.get('Message', '')
         log_util.log_struct(
             'ERROR',
@@ -171,14 +171,25 @@ def download_table(table_id: str, raw_dir: str) -> dict[str, Any]:
 
     meta_url = f'{SINGSTAT_API_BASE}/metadata/{table_id}'
     meta_text, meta_json = _fetch_json_text(meta_url)
-    records = meta_json.get('Data', {}).get('records')
-    if not isinstance(records, dict) or 'total' not in records:
+    meta_data = meta_json.get('Data')
+    records = meta_data.get('records') if isinstance(meta_data, dict) else None
+    if not isinstance(records, dict) or records.get('total') is None:
         raise RuntimeError(
             f'Unexpected SingStat metadata schema for {table_id} from '
             f'{meta_url}: missing Data.records.total.')
 
-    total_cells = int(records['total'])
-    meta_rows = records.get('row', [])
+    try:
+        total_cells = int(records['total'])
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            f'Invalid SingStat metadata total for {table_id} from {meta_url}: '
+            f'{records["total"]!r}.') from exc
+
+    meta_rows = records.get('row')
+    if not isinstance(meta_rows, list):
+        raise RuntimeError(
+            f'Unexpected SingStat metadata schema for {table_id} from '
+            f'{meta_url}: missing Data.records.row list.')
     expected_rows = len(meta_rows)
     if total_cells <= 0 or expected_rows <= 0:
         raise RuntimeError(
@@ -203,13 +214,24 @@ def download_table(table_id: str, raw_dir: str) -> dict[str, Any]:
     while offset < total_cells:
         params = {'limit': PAGE_SIZE_CELLS, 'offset': offset}
         page_text, page_json = _fetch_json_text(data_url, params=params)
-        rows = page_json.get('Data', {}).get('row')
+        page_data = page_json.get('Data')
+        rows = page_data.get('row') if isinstance(page_data, dict) else None
         if not isinstance(rows, list):
             raise RuntimeError(
                 f'Unexpected SingStat tabledata schema for {table_id} at '
                 f'offset={offset}: missing Data.row list.')
 
-        page_cells = sum(len(row.get('columns', [])) for row in rows)
+        page_cells = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                raise RuntimeError(
+                    f'Unexpected SingStat tabledata row for {table_id} at '
+                    f'offset={offset}: expected dict, got '
+                    f'{type(row).__name__}.')
+            columns = row.get('columns')
+            if isinstance(columns, list):
+                page_cells += len(columns)
+
         if not rows or page_cells == 0:
             raise RuntimeError(
                 f'SingStat tabledata for {table_id} ended early at '
