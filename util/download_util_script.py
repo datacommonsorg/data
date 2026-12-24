@@ -504,6 +504,10 @@ def _retry_method(url: str,
     return _perform_request(url, headers)
 
 
+class InvalidZipFileError(ValueError):
+    """Raised when a file is not a valid zip file."""
+
+
 def unzip_file(file_path: str,
                output_folder: str,
                display_path: str | None = None) -> None:
@@ -534,9 +538,10 @@ def unzip_file(file_path: str,
         logging.error(
             f"Error unzipping file '{safe_path}': Not a valid zip file or corrupted. Error: {_safe_err(e)}"
         )
-        # Re-raising as a custom exception or a more specific ValueError
-        # allows the caller to catch this specific unzipping failure.
-        raise ValueError(f"Invalid Zip File: {safe_path}") from (
+        # Re-raising as InvalidZipFileError (a ValueError subclass) lets callers
+        # distinguish unzipping failures from other ValueErrors without string
+        # matching, while remaining compatible with `except ValueError`.
+        raise InvalidZipFileError(f"Invalid Zip File: {safe_path}") from (
             None if safe_path != file_path else e)
     except OSError as e:
         logging.error(
@@ -582,6 +587,10 @@ def download_file(url: str,
         RuntimeError: If an unexpected error occurs during download or
             processing.
     """
+    if not isinstance(url, str):
+        logging.error(
+            f"Invalid URL: expected a string, got {type(url).__name__}.")
+        return False
     safe_url = redaction.redact_url(url)
     logging.info(f"Attempting to download from: {safe_url}")
     file_path = None  # Initialize file_path for cleanup in except block
@@ -749,7 +758,7 @@ def download_file(url: str,
         return True
 
     # --- Catch specific exceptions related to requests, unzipping, or OS errors ---
-    # We now catch ValueError, which unzip_file can raise for BadZipFile.
+    # We also catch ValueError, including InvalidZipFileError from unzip_file.
     except (requests.exceptions.RequestException, ValueError, OSError) as e:
         safe_error = _redact_local_path_text(
             _redact_exception_text(e, url, safe_url, extra_urls=seen_urls),
@@ -760,18 +769,24 @@ def download_file(url: str,
             raw_basename,
             safe_basename,
         )
-        # Check if the error came from unzip_file for more specific logging
-        if isinstance(e, ValueError) and "Invalid Zip File" in str(e):
+        # Check InvalidZipFileError directly instead of matching error text, and
+        # check RequestException before OSError because RequestException
+        # subclasses OSError.
+        if isinstance(e, InvalidZipFileError):
             logging.error(
                 f"Processing failed: Unzipping error for '{safe_file_path}'. Error: {safe_error}"
+            )
+        elif isinstance(e, requests.exceptions.RequestException):
+            logging.error(
+                f"Download failed for '{safe_url}' due to network/HTTP error: {safe_error}"
             )
         elif isinstance(e, OSError):
             logging.error(
                 f"Processing failed: File system error for '{safe_url}'. Error: {safe_error}"
             )
-        else:  # Must be requests.exceptions.RequestException
+        else:
             logging.error(
-                f"Download failed for '{safe_url}' due to network/HTTP error: {safe_error}"
+                f"Processing failed: Value error for '{safe_url}'. Error: {safe_error}"
             )
 
         # Clean up partially downloaded/corrupted file if an error occurred during download or processing

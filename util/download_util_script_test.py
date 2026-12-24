@@ -1307,6 +1307,118 @@ class DownloadScriptRedactionTest(unittest.TestCase):
         self.assertIn('Failed to delete partially downloaded file',
                       '\n'.join(absl_logs.output))
 
+    @mock.patch('requests.head')
+    @mock.patch('requests.get')
+    def test_download_file_non_string_url_returns_false_without_logging_raw(
+            self, mock_get, mock_head):
+        for bad_url in (None, 123,
+                        b'https://example.com/a?API_Key=SecretBytes'):
+            with self.subTest(url=type(bad_url).__name__):
+                with self.assertLogs('absl', level='INFO') as absl_logs:
+                    self.assertFalse(
+                        download_util_script.download_file(
+                            bad_url, self.temp_dir, False))
+                combined = '\n'.join(absl_logs.output)
+                self.assertIn('Invalid URL: expected a string', combined)
+                self.assertNotIn('SecretBytes', combined)
+        mock_head.assert_not_called()
+        mock_get.assert_not_called()
+
+    @mock.patch('requests.head')
+    @mock.patch('requests.get')
+    def test_unzip_invalid_zip_raises_custom_error_and_logs_unzipping_error(
+            self, mock_get, mock_head):
+        bad_zip_path = os.path.join(self.temp_dir, 'corrupt.zip')
+        with open(bad_zip_path, 'wb') as f:
+            f.write(b'not-a-zip')
+        with self.assertRaises(download_util_script.InvalidZipFileError) as ctx:
+            download_util_script.unzip_file(bad_zip_path, self.temp_dir)
+        self.assertIsInstance(ctx.exception, ValueError)
+        os.remove(bad_zip_path)
+
+        expected_path = os.path.join(self.temp_dir, 'archive.zip')
+        mock_head_resp = mock.MagicMock()
+        mock_head_resp.headers = {}
+        mock_head.return_value = mock_head_resp
+
+        mock_get_resp = mock.MagicMock()
+        mock_get_resp.iter_content.return_value = [b'not-a-zip']
+        mock_get.return_value = mock_get_resp
+
+        with self.assertLogs('absl', level='ERROR') as absl_logs:
+            self.assertFalse(
+                download_util_script.download_file(
+                    'https://example.com/archive.zip',
+                    self.temp_dir,
+                    True,
+                    tries=1))
+        combined = '\n'.join(absl_logs.output)
+        self.assertIn('Unzipping error', combined)
+        self.assertNotIn('Value error', combined)
+        self.assertNotIn('network/HTTP error', combined)
+        self.assertFalse(os.path.exists(expected_path))
+
+    @mock.patch('requests.head')
+    @mock.patch('requests.get')
+    def test_download_file_non_unzip_value_error_logged_as_value_error(
+            self, mock_get, mock_head):
+        mock_head_resp = mock.MagicMock()
+        mock_head_resp.headers = {}
+        mock_head.return_value = mock_head_resp
+
+        mock_get_resp = mock.MagicMock()
+        mock_get_resp.iter_content.side_effect = ValueError('bad payload')
+        mock_get.return_value = mock_get_resp
+
+        with self.assertLogs('absl', level='ERROR') as absl_logs:
+            self.assertFalse(
+                download_util_script.download_file(
+                    'https://example.com/data.csv',
+                    self.temp_dir,
+                    False,
+                    tries=1))
+        combined = '\n'.join(absl_logs.output)
+        self.assertIn('Value error', combined)
+        self.assertNotIn('Unzipping error', combined)
+        self.assertNotIn('network/HTTP error', combined)
+
+    @mock.patch('requests.head')
+    @mock.patch('requests.get')
+    def test_download_file_http_error_vs_os_error_log_classification(
+            self, mock_get, mock_head):
+        mock_head_resp = mock.MagicMock()
+        mock_head_resp.headers = {}
+        mock_head.return_value = mock_head_resp
+
+        mock_get.side_effect = HTTPError('500 Server Error')
+        with self.assertLogs('absl', level='ERROR') as absl_logs:
+            self.assertFalse(
+                download_util_script.download_file(
+                    'https://example.com/data.csv',
+                    self.temp_dir,
+                    False,
+                    tries=1,
+                    delay=0))
+        http_logs = '\n'.join(absl_logs.output)
+        self.assertIn('network/HTTP error', http_logs)
+        self.assertNotIn('File system error', http_logs)
+
+        mock_get.side_effect = None
+        mock_get_resp = mock.MagicMock()
+        mock_get_resp.iter_content.side_effect = PermissionError('denied')
+        mock_get.return_value = mock_get_resp
+        with self.assertLogs('absl', level='ERROR') as absl_logs:
+            self.assertFalse(
+                download_util_script.download_file(
+                    'https://example.com/data.csv',
+                    self.temp_dir,
+                    False,
+                    tries=1,
+                    delay=0))
+        os_logs = '\n'.join(absl_logs.output)
+        self.assertIn('File system error', os_logs)
+        self.assertNotIn('network/HTTP error', os_logs)
+
 
 if __name__ == '__main__':
     unittest.main()
