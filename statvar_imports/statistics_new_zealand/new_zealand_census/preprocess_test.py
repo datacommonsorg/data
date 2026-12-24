@@ -315,6 +315,16 @@ class PreprocessTest(unittest.TestCase):
     def test_config_import_is_package_scoped(self):
         self.assertIs(preprocess.config, config)
 
+    def test_rejects_legacy_xls_format(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_csv = os.path.join(tmpdir, "out.csv")
+            with self.assertRaisesRegex(ValueError, r"Legacy \.xls"):
+                preprocess.preprocess_national(
+                    os.path.join(tmpdir, "national.xls"), out_csv)
+            with self.assertRaisesRegex(ValueError, r"Legacy \.xls"):
+                preprocess._parse_subnational_xlsx(
+                    os.path.join(tmpdir, "subnational.XLS"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -187,9 +187,17 @@ def _atomic_write_csv(
         raise
 
 
+def _load_xlsx_workbook(xlsx_path: str):
+    """Loads an .xlsx workbook via openpyxl, rejecting legacy .xls files."""
+    if xlsx_path.lower().endswith(".xls"):
+        raise ValueError(
+            f"Legacy .xls format is not supported by openpyxl: {xlsx_path}")
+    return openpyxl.load_workbook(xlsx_path, data_only=True, read_only=True)
+
+
 def preprocess_national(input_xlsx_path: str, output_csv_path: str) -> int:
     """Unpivots the National summary XLSX into (indicator, year, value) CSV."""
-    wb = openpyxl.load_workbook(input_xlsx_path, data_only=True, read_only=True)
+    wb = _load_xlsx_workbook(input_xlsx_path)
     try:
         ws = wb["Table 1"] if "Table 1" in wb.sheetnames else wb.active
         all_rows = [list(r) for r in ws.iter_rows(values_only=True)]
@@ -446,7 +454,7 @@ def _parse_subnational_xlsx_sheet(
 
 def _parse_subnational_xlsx(xlsx_path: str,) -> list[tuple[str, int, str, str]]:
     """Parses Table 1 (regions) and Table 2 (TAs/local boards) from an XLSX."""
-    wb = openpyxl.load_workbook(xlsx_path, data_only=True, read_only=True)
+    wb = _load_xlsx_workbook(xlsx_path)
     try:
         records: list[tuple[str, int, str, str]] = []
         for sheet_name in ("Table 1", "Table 2"):
