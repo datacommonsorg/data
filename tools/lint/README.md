@@ -9,6 +9,7 @@ in the lint step of [cloudbuild.py.yaml](../../cloudbuild.py.yaml).
 | Check | Script |
 |---|---|
 | absl flags registered on import | [absl_flags_lint.py](absl_flags_lint.py) |
+| Provenance MCF validation & manifest parity | [provenance_mcf_lint.py](provenance_mcf_lint.py) |
 
 ## absl flags registered on import
 
@@ -97,4 +98,31 @@ python3 tools/lint/absl_flags_lint.py
 
 # Check specific files or folders.
 python3 tools/lint/absl_flags_lint.py path/to/script.py path/to/folder
+```
+
+## Provenance MCF validation & manifest parity
+
+Each automated import folder in this repository defines its dataset attribution and refresh metadata in `provenance.mcf` (or `<ImportName>_provenance.mcf`) and wires it into `manifest.json` under `import_inputs[*].node_mcf`.
+
+[provenance_mcf_lint.py](provenance_mcf_lint.py) checks every `*provenance.mcf` and `manifest.json` for:
+
+- Single `Node: dcid:dc/base/<ImportName>` matching filename and `manifest.json` `import_name`
+- `typeOf: dcid:Provenance`, valid unquoted `dcid:` enum references, and valid `source` (`dcid:dc/s/...`) and `isPartOf` (`dcid:dc/d/...`) syntax
+- Public `https://` URLs with no internal paths (`cachedSourceDataUrl` must use `https://console.cloud.google.com/storage/browser/datacommons_public/`, and `dataTransformationLogic` must point to a directory under `https://github.com/datacommonsorg/data/tree/master/`)
+- No automation-owned or internal-only properties (`lastDataRefreshDate` and `latestObservationDate` are forbidden on automated imports and allowed on manual imports with `dcid:NoAutomaticRefresh`; `nextDataRefreshDate`, `dataBuildGroup`, etc. are always forbidden)
+- Valid ISO-8601 `sourceReleaseFrequency`, ISO date strings, and 5-field cron expressions
+- Bidirectional `manifest.json` `node_mcf` wiring: every referenced `*provenance.mcf` exists and matches `import_name`, and every `*provenance.mcf` next to a `manifest.json` is referenced by `node_mcf` (pass the import folder or `manifest.json` so orphan detection runs)
+
+### Legacy exclusion lists
+
+Pre-existing files with missing `source`/`isPartOf`, non-`datacommons_public/` `cachedSourceDataUrl` paths, non-directory `dataTransformationLogic` URLs, or `dataBuildGroup` are temporarily allowlisted in `EXCLUDED_*` sets inside `provenance_mcf_lint.py`. As those files are cleaned up, remove them from the exclusion sets — stale entries cause the check to fail.
+
+### Running only this check
+
+```bash
+# Check the whole repo.
+python3 tools/lint/provenance_mcf_lint.py
+
+# Check a specific import folder or manifest.
+python3 tools/lint/provenance_mcf_lint.py statvar_imports/usa_dol/minimum_wage
 ```
