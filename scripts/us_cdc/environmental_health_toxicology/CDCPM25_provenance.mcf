@@ -14,3 +14,4 @@ cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommo
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 5 * * 0"
 sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://data.cdc.gov/resource/53mz-4zqd.csv"

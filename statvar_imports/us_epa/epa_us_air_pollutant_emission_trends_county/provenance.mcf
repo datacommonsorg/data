@@ -11,6 +11,7 @@ sourceDataUrl: "https://gaftp.epa.gov/air/nei/"
 descriptionUrl: "https://www.epa.gov/air-emissions-inventories/trends-procedural-documentation"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_epa/air_emissions_inventory_county/latest/input_files"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 2"
 url: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
 description: "The import has variables that are directly available from EPA source for Air Pollution Emissions."
 sourceReleaseFrequency: "P3Y"
