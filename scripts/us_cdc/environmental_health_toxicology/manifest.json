@@ -41,6 +41,10 @@
                 {
                     "template_mcf": "PM25CensusTractPollution_part4.tmcf",
                     "cleaned_csv": "output/PM2.5CensusTract_3.csv"
+                },
+                {
+                    "template_mcf": "PM25CensusTractPollution.tmcf",
+                    "cleaned_csv": "output/PM2.5CensusTract_4.csv"
                 }
             ],
             "cron_schedule": "0 4 * * 4",
@@ -87,6 +91,10 @@
                 {
                     "template_mcf": "OzoneCensusTractPollution_part4.tmcf",
                     "cleaned_csv": "output/Census_Tract_Level_Ozone_Concentrations_3.csv"
+                },
+                {
+                    "template_mcf": "OzoneCensusTractPollution.tmcf",
+                    "cleaned_csv": "output/Census_Tract_Level_Ozone_Concentrations_4.csv"
                 }
             ],
             "cron_schedule": "0 1 * * 6",
@@ -194,6 +202,9 @@
                 "disk": 500
             },
             "validation_config_file": "validation_config_cdcpm25.json",
+            "config_override": {
+                "skip_prod_ingestion": true
+            },
             "import_inputs": [
                 {
                     "template_mcf": "CDCPM25.tmcf",

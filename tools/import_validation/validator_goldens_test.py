@@ -263,6 +263,37 @@ class TestValidatorGoldens(unittest.TestCase):
         mock_get_matching.assert_called_with('gs://bucket/relative_golden.csv')
         mock_load.assert_any_call(['gs://bucket/gold.csv'])
 
+    @patch('validator_goldens.file_util.file_get_matching')
+    def test_validate_goldens_raises_when_no_golden_files_match(
+            self, mock_get_matching):
+        mock_get_matching.return_value = []
+        with self.assertRaises(FileNotFoundError):
+            validator_goldens.validate_goldens(
+                inputs={0: {
+                    'p1': 'v1'
+                }},
+                golden_files='missing_golden.csv',
+                config={'config_dir': '/abs/path/config_dir'})
+
+    @patch('validator_goldens.load_nodes_from_file')
+    @patch('validator_goldens.file_util.file_get_matching')
+    @patch('validator_goldens.validator_compare_nodes')
+    def test_validate_goldens_resolves_relative_path_lists(
+            self, mock_compare, mock_get_matching, mock_load):
+        mock_load.return_value = {}
+        mock_get_matching.return_value = ['/abs/path/config_dir/g1.csv']
+        mock_compare.return_value = []
+
+        validator_goldens.validate_goldens(
+            inputs=['in1.csv', 'gs://bucket/in2.csv'],
+            golden_files=['g1.csv', '/other/g2.csv'],
+            config={'config_dir': '/abs/path/config_dir'})
+
+        mock_load.assert_any_call(
+            ['/abs/path/config_dir/in1.csv', 'gs://bucket/in2.csv'])
+        mock_get_matching.assert_called_with(
+            ['/abs/path/config_dir/g1.csv', '/other/g2.csv'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -35,6 +35,9 @@ before interpreting or editing one.
   [`dc-import-diagnostics`](agents/skills/dc-import-diagnostics/SKILL.md).
 - Review import changes: follow
   [`dc-import-code-review`](agents/skills/dc-import-code-review/SKILL.md).
+- Add or update a StatVar processor regression test (new or existing import
+  under `statvar_imports/`): follow
+  [Import tests](tools/statvar_importer/docs/import_tests.md).
 
 ## Python environment
 
