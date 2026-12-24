@@ -5,7 +5,7 @@
 * **Import Group:** `international_stats` (`auto1w`)
 * **Source Agency:** Instituto Nacional de Estadística y Censos (INDEC), Republic of Argentina
 * **Provenance URL:** `https://www.indec.gob.ar`
-* **Data Download Landing Page:** `https://www.indec.gob.ar/indec/web/Nivel4-Tema-2-24-84`
+* **Data Download Landing Page:** `https://www.indec.gob.ar/indec/web/Nivel3-Tema-2-41` (INDEC Censos hub; infant mortality tables published under `https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-32-94`)
 * **Release Frequency / Refresh Schedule:** Weekly check (`0 5 * * 1`, `P1Y` source release frequency)
 * **Date Range in KG:** `1980` – `2023`
 * **Total Observations:** `53,281` across `1,034` unique `StatisticalVariable`s and `529` places (`country/ARG`, `24` AA1 Jurisdictions including `Ciudad Autónoma de Buenos Aires` `wikidataId/Q1486` and `Buenos Aires` Province `wikidataId/Q44754`, and `504` AA2 Departments/Partidos/Comunas).
@@ -30,7 +30,7 @@
    - **Geographic levels:** Country (`country/ARG`) and 24 Jurisdictions (AA1).
    - **Extracted file:** `input_files/argentina_literacy.csv`
    - **StatVars:** `Count_Person_10OrMoreYears`, `Count_Person_10OrMoreYears_Literate`, `Count_Person_10OrMoreYears_Illiterate`, `Count_Person_10OrMoreYears_Illiterate_AsAFractionOf_Count_Person_10OrMoreYears` (`unit: Percent`, `scalingFactor: 100`).
-5. **Infant Mortality Rate per 1,000 Live Births (`2005–2023`)**
+5. **Infant Mortality Rate per 1,000 Live Births (`2005–present`, dynamically resolved from latest `010506_<YYYY>.xlsx`, currently `2005–2023`)**
    - **Geographic levels:** Country (`country/ARG`) and 24 Jurisdictions (AA1).
    - **Extracted file:** `input_files/argentina_infant_mortality.csv`
    - **StatVars:** `Count_MortalityEvent_AsAFractionOf_Count_BirthEvent_LiveBirth` (`scalingFactor: 1000`).

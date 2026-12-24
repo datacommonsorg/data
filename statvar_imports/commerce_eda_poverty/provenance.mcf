@@ -15,5 +15,5 @@ provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdResolutionWithoutKg
 dataTransformationLogic: "https://github.com/datacommonsorg/data/blob/master/statvar_imports/commerce_eda_poverty/README.md"
 automaticRefreshSchedule: "30 05 * * 1"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 sourceReleaseFrequency: "P1Y"

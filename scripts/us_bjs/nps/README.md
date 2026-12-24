@@ -10,7 +10,7 @@ Admission and Discharge
 
 
 ## Source URL: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
-## Import Type: Manual upload
+## Import Type: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh` — manual ICPSR download + GCS staging)
 ## Source Data Availability: Yearly
 
 
