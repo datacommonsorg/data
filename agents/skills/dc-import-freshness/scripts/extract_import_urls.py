@@ -158,18 +158,23 @@ def extract_imports(repo_root: Path,
                     dir_scan = scan_import_dir(manifest_path.parent)
                 override = spec.get('config_override') or {}
                 results.append({
-                    'import_name': name,
-                    'manifest_path': str(manifest_path.relative_to(repo_root)),
-                    'cron_schedule': spec.get('cron_schedule', ''),
-                    'provenance_url': spec.get('provenance_url', ''),
-                    'skip_prod_ingestion': bool(
-                        override.get('skip_prod_ingestion')),
-                    'disable_import_workflow': bool(
-                        override.get('disable_import_workflow')),
-                    'scripts': spec.get('scripts', []),
+                    'import_name':
+                        name,
+                    'manifest_path':
+                        str(manifest_path.relative_to(repo_root)),
+                    'cron_schedule':
+                        spec.get('cron_schedule', ''),
+                    'provenance_url':
+                        spec.get('provenance_url', ''),
+                    'skip_prod_ingestion':
+                        bool(override.get('skip_prod_ingestion')),
+                    'disable_import_workflow':
+                        bool(override.get('disable_import_workflow')),
+                    'scripts':
+                        spec.get('scripts', []),
                     **dir_scan,
-                    'provenance_mcf_fields': parse_provenance_mcf(
-                        manifest_path.parent, name),
+                    'provenance_mcf_fields':
+                        parse_provenance_mcf(manifest_path.parent, name),
                 })
     return results
 

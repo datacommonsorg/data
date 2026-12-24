@@ -106,7 +106,8 @@ def _col_letters_to_index(cell_ref: str) -> int:
     return max(idx - 1, 0)
 
 
-def _headers_from_xlsx_bytes(data: bytes, header_row: int,
+def _headers_from_xlsx_bytes(data: bytes,
+                             header_row: int,
                              sheet_index: int = 1) -> list[str]:
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
         shared_strings: list[str] = []
@@ -200,9 +201,9 @@ def _headers_from_zip_bytes(data: bytes, member: str | None, header_row: int,
                                                     sheet_index)
         with zf.open(chosen) as mf:
             chunk = mf.read(_DEFAULT_MAX_BYTES)
-        return chosen, _headers_from_text(chunk.decode('utf-8-sig',
-                                                       errors='replace'),
-                                          lower, header_row, delimiter)
+        return chosen, _headers_from_text(
+            chunk.decode('utf-8-sig', errors='replace'), lower, header_row,
+            delimiter)
 
 
 def _fetch_bytes(target: str, need_full: bool, timeout: float,
@@ -222,15 +223,17 @@ def _fetch_bytes(target: str, need_full: bool, timeout: float,
             tmp_path = Path(tmp.name)
         try:
             proc = subprocess.run(
-                ['gcloud', 'storage', 'cp', target, str(tmp_path)],
+                ['gcloud', 'storage', 'cp', target,
+                 str(tmp_path)],
                 capture_output=True,
                 text=True,
                 check=False,
                 timeout=timeout,
             )
             if proc.returncode != 0:
-                raise RuntimeError(proc.stderr.strip() or
-                                   f'gcloud storage cp failed ({proc.returncode})')
+                raise RuntimeError(
+                    proc.stderr.strip() or
+                    f'gcloud storage cp failed ({proc.returncode})')
             return tmp_path.read_bytes()[:limit]
         finally:
             tmp_path.unlink(missing_ok=True)
@@ -238,8 +241,7 @@ def _fetch_bytes(target: str, need_full: bool, timeout: float,
     if _is_url(target):
         probe_mod = _load_probe_module()
         probe_mod._check_public_host(target)  # pylint: disable=protected-access
-        opener = urllib.request.build_opener(
-            probe_mod._SafeRedirectHandler())  # pylint: disable=protected-access
+        opener = urllib.request.build_opener(probe_mod._SafeRedirectHandler())  # pylint: disable=protected-access
         headers = {
             'User-Agent': 'DataCommonsFreshnessCheck/1.0',
             'Accept': '*/*',
@@ -266,14 +268,15 @@ def _fetch_bytes(target: str, need_full: bool, timeout: float,
         return fh.read(limit)
 
 
-def read_headers(target: str,
-                 header_row: int = 1,
-                 member: str | None = None,
-                 delimiter: str | None = None,
-                 sheet_index: int = 1,
-                 timeout: float = 30.0,
-                 max_archive_bytes: int = _DEFAULT_MAX_ARCHIVE_BYTES
-                ) -> tuple[list[str], str | None]:
+def read_headers(
+    target: str,
+    header_row: int = 1,
+    member: str | None = None,
+    delimiter: str | None = None,
+    sheet_index: int = 1,
+    timeout: float = 30.0,
+    max_archive_bytes: int = _DEFAULT_MAX_ARCHIVE_BYTES
+) -> tuple[list[str], str | None]:
     """Reads header column names and optional ZIP member name from target."""
     name = _guess_name(target)
     if name.endswith('.xls'):
@@ -342,10 +345,11 @@ def main() -> int:
     parser.add_argument('--new',
                         required=True,
                         help='New file path, gs:// URI, or http(s):// URL.')
-    parser.add_argument('--header_row',
-                        type=int,
-                        default=1,
-                        help='1-based header row index for both files (default: 1).')
+    parser.add_argument(
+        '--header_row',
+        type=int,
+        default=1,
+        help='1-based header row index for both files (default: 1).')
     parser.add_argument('--old_header_row',
                         type=int,
                         default=None,
