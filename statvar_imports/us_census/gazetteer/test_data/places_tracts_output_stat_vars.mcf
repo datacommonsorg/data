@@ -1,0 +1,33 @@
+Node: dcid:geoId/01001020100
+typeOf: dcid:CensusTract
+containedInPlace: dcid:geoId/01
+geoId: "01001020100"
+landArea: [9825304 SquareMeter]
+latitude: "32.4868562"
+location: [LatLong 32.4868562 -86.4908795]
+longitude: "-86.4908795"
+usCensusGeoId: "1400000US01001020100"
+waterArea: [28435 SquareMeter]
+
+Node: dcid:geoId/02016000100
+typeOf: dcid:CensusTract
+containedInPlace: dcid:geoId/02
+geoId: "02016000100"
+landArea: [8542089758 SquareMeter]
+latitude: "51.948964"
+location: [LatLong 51.948964 +179.6211882]
+longitude: "+179.6211882"
+usCensusGeoId: "1400000US02016000100"
+waterArea: [22093792306 SquareMeter]
+
+Node: dcid:geoId/12001000201
+typeOf: dcid:CensusTract
+containedInPlace: dcid:geoId/12
+geoId: "12001000201"
+landArea: [1238507 SquareMeter]
+latitude: "29.6545414"
+location: [LatLong 29.6545414 -82.333741]
+longitude: "-82.333741"
+usCensusGeoId: "1400000US12001000201"
+waterArea: [0 SquareMeter]
+

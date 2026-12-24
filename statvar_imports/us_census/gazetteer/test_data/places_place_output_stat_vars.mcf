@@ -1,0 +1,90 @@
+Node: dcid:geoId/0100100
+typeOf: dcid:City
+name: "Abanda"
+ansiCode: "02582661"
+censusAreaDescriptionCode: "57"
+censusFunctionalStatusCode: "S"
+containedInPlace: dcid:geoId/01
+geoId: "0100100"
+landArea: [7764032 SquareMeter]
+latitude: "33.091627"
+location: [LatLong 33.091627 -85.527029]
+longitude: "-85.527029"
+usCensusGeoId: "1600000US0100100"
+waterArea: [34284 SquareMeter]
+
+Node: dcid:geoId/0100124
+typeOf: dcid:City
+name: "Abbeville"
+ansiCode: "02403054"
+censusAreaDescriptionCode: "25"
+censusFunctionalStatusCode: "A"
+containedInPlace: dcid:geoId/01
+geoId: "0100124"
+landArea: [40255357 SquareMeter]
+latitude: "31.565164"
+location: [LatLong 31.565164 -85.259165]
+longitude: "-85.259165"
+usCensusGeoId: "1600000US0100124"
+waterArea: [107642 SquareMeter]
+
+Node: dcid:geoId/0100484
+typeOf: dcid:City,dcid:Town
+name: "Addison"
+ansiCode: "02405123"
+censusAreaDescriptionCode: "43"
+censusFunctionalStatusCode: "A"
+containedInPlace: dcid:geoId/01
+geoId: "0100484"
+landArea: [9765510 SquareMeter]
+latitude: "34.202681"
+location: [LatLong 34.202681 -87.178004]
+longitude: "-87.178004"
+usCensusGeoId: "1600000US0100484"
+waterArea: [82835 SquareMeter]
+
+Node: dcid:geoId/0902690
+typeOf: dcid:Borough,dcid:City
+name: "Bantam"
+ansiCode: "02378268"
+censusAreaDescriptionCode: "21"
+censusFunctionalStatusCode: "A"
+containedInPlace: dcid:geoId/09
+geoId: "0902690"
+landArea: [2616809 SquareMeter]
+latitude: "41.724745"
+location: [LatLong 41.724745 -73.242263]
+longitude: "-73.242263"
+usCensusGeoId: "1600000US0902690"
+waterArea: [0 SquareMeter]
+
+Node: dcid:geoId/1001400
+typeOf: dcid:City,dcid:Village
+name: "Arden"
+ansiCode: "02391520"
+censusAreaDescriptionCode: "47"
+censusFunctionalStatusCode: "A"
+containedInPlace: dcid:geoId/10
+geoId: "1001400"
+landArea: [645113 SquareMeter]
+latitude: "39.811335"
+location: [LatLong 39.811335 -75.488528]
+longitude: "-75.488528"
+usCensusGeoId: "1600000US1001400"
+waterArea: [0 SquareMeter]
+
+Node: dcid:geoId/1235000
+typeOf: dcid:City
+name: "Jacksonville"
+ansiCode: "02404783"
+censusAreaDescriptionCode: "25"
+censusFunctionalStatusCode: "A"
+containedInPlace: dcid:geoId/12
+geoId: "1235000"
+landArea: [1935605628 SquareMeter]
+latitude: "30.335914"
+location: [LatLong 30.335914 -81.661762]
+longitude: "-81.661762"
+usCensusGeoId: "1600000US1235000"
+waterArea: [329231057 SquareMeter]
+

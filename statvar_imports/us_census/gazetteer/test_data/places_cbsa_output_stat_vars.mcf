@@ -1,0 +1,59 @@
+Node: dcid:geoId/C10180
+typeOf: dcid:CensusCoreBasedStatisticalArea
+name: "Abilene, TX Metro Area"
+combinedStatisticalAreaCode: "101"
+containedInPlace: dcid:country/USA
+geoId: "C10180"
+landArea: [7105669735 SquareMeter]
+latitude: "32.452022"
+location: [LatLong 32.452022 -99.718743]
+longitude: "-99.718743"
+overlapsWith: dcid:geoId/48
+statisticalAreaType: "1"
+usCensusGeoId: "310M700US10180"
+waterArea: [36754980 SquareMeter]
+
+Node: dcid:geoId/C17140
+typeOf: dcid:CensusCoreBasedStatisticalArea
+name: "Cincinnati, OH-KY-IN Metro Area"
+combinedStatisticalAreaCode: "178"
+containedInPlace: dcid:country/USA
+geoId: "C17140"
+landArea: [11357659903 SquareMeter]
+latitude: "39.078597"
+location: [LatLong 39.078597 -84.463538]
+longitude: "-84.463538"
+overlapsWith: dcid:geoId/18,dcid:geoId/21,dcid:geoId/39
+statisticalAreaType: "1"
+usCensusGeoId: "310M700US17140"
+waterArea: [208687734 SquareMeter]
+
+Node: dcid:geoId/C45000
+typeOf: dcid:CensusCoreBasedStatisticalArea
+name: "Susanville, CA Micro Area"
+containedInPlace: dcid:country/USA
+geoId: "C45000"
+landArea: [11762097226 SquareMeter]
+latitude: "40.707982"
+location: [LatLong 40.707982 -120.608589]
+longitude: "-120.608589"
+overlapsWith: dcid:geoId/06
+statisticalAreaType: "2"
+usCensusGeoId: "310M700US45000"
+waterArea: [462944401 SquareMeter]
+
+Node: dcid:geoId/C47900
+typeOf: dcid:CensusCoreBasedStatisticalArea
+name: "Washington-Arlington-Alexandria, DC-VA-MD-WV Metro Area"
+combinedStatisticalAreaCode: "548"
+containedInPlace: dcid:country/USA
+geoId: "C47900"
+landArea: [15627210916 SquareMeter]
+latitude: "38.831582"
+location: [LatLong 38.831582 -77.496308]
+longitude: "-77.496308"
+overlapsWith: dcid:geoId/11,dcid:geoId/24,dcid:geoId/51,dcid:geoId/54
+statisticalAreaType: "1"
+usCensusGeoId: "310M700US47900"
+waterArea: [784647341 SquareMeter]
+

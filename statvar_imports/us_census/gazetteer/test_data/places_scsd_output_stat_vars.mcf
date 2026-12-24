@@ -1,0 +1,28 @@
+Node: dcid:geoId/sch0400082
+typeOf: dcid:HighSchoolDistrict
+name: "Colorado River Union High School District"
+containedInPlace: dcid:geoId/04
+geoId: "sch0400082"
+highestGrade: dcid:SchoolGrade12
+landArea: [2711182208 SquareMeter]
+latitude: "35.105214"
+location: [LatLong 35.105214 -114.467834]
+longitude: "-114.467834"
+lowestGrade: dcid:SchoolGrade9
+usCensusGeoId: "9600000US0400082"
+waterArea: [74627638 SquareMeter]
+
+Node: dcid:geoId/sch0400450
+typeOf: dcid:HighSchoolDistrict
+name: "Agua Fria Union High School District"
+containedInPlace: dcid:geoId/04
+geoId: "sch0400450"
+highestGrade: dcid:SchoolGrade12
+landArea: [244749261 SquareMeter]
+latitude: "33.482095"
+location: [LatLong 33.482095 -112.409679]
+longitude: "-112.409679"
+lowestGrade: dcid:SchoolGrade9
+usCensusGeoId: "9600000US0400450"
+waterArea: [709795 SquareMeter]
+

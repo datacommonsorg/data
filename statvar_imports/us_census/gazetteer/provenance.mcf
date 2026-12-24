@@ -1,0 +1,17 @@
+Node: dcid:dc/base/USCensusGeos_SurfaceArea
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_GazetteerFiles
+url: "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"
+description: "US Census Bureau Gazetteer geographic entities and total surface area (land plus water area in square miles) across national geographic levels from 2018 onward."
+earliestObservationDate: "2018"
+license: "https://www.census.gov/about/policies/open-gov/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/gazetteer"
+sourceDataUrl: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
+sourceReleaseFrequency: "P1Y"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 15 * *"

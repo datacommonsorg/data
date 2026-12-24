@@ -1,0 +1,28 @@
+Node: dcid:geoId/sch0100001
+typeOf: dcid:SchoolDistrict
+name: "Fort Rucker School District"
+containedInPlace: dcid:geoId/01
+geoId: "sch0100001"
+highestGrade: dcid:SchoolGrade12
+landArea: [232946475 SquareMeter]
+latitude: "31.409872"
+location: [LatLong 31.409872 -85.746254]
+longitude: "-85.746254"
+lowestGrade: dcid:Kindergarten
+usCensusGeoId: "9700000US0100001"
+waterArea: [2801707 SquareMeter]
+
+Node: dcid:geoId/sch0100003
+typeOf: dcid:SchoolDistrict
+name: "Maxwell AFB School District"
+containedInPlace: dcid:geoId/01
+geoId: "sch0100003"
+highestGrade: dcid:SchoolGrade12
+landArea: [8697486 SquareMeter]
+latitude: "32.380883"
+location: [LatLong 32.380883 -86.363697]
+longitude: "-86.363697"
+lowestGrade: dcid:Kindergarten
+usCensusGeoId: "9700000US0100003"
+waterArea: [372428 SquareMeter]
+

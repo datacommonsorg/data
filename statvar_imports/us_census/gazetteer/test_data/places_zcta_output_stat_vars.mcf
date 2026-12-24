@@ -1,0 +1,22 @@
+Node: dcid:zip/00601
+typeOf: dcid:CensusZipCodeTabulationArea
+name: "00601"
+geoId: "zip/00601"
+landArea: [166744424 SquareMeter]
+latitude: "18.180621"
+location: [LatLong 18.180621 -66.749931]
+longitude: "-66.749931"
+usCensusGeoId: "860Z200US00601"
+waterArea: [795116 SquareMeter]
+
+Node: dcid:zip/33101
+typeOf: dcid:CensusZipCodeTabulationArea
+name: "33101"
+geoId: "zip/33101"
+landArea: [35050 SquareMeter]
+latitude: "25.779764"
+location: [LatLong 25.779764 -80.198763]
+longitude: "-80.198763"
+usCensusGeoId: "860Z200US33101"
+waterArea: [0 SquareMeter]
+

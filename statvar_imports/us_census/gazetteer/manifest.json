@@ -1,0 +1,52 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "USCensusGeos_SurfaceArea",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html",
+            "provenance_description": "US Census Bureau Gazetteer geographic entities and total surface area (land plus water area in square miles) across national geographic levels from 2018 onward.",
+            "scripts": [
+                "download.py",
+                "run.sh"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/USCensusGeos_SurfaceArea/output/surface_area.tmcf",
+                    "cleaned_csv": "artifacts/USCensusGeos_SurfaceArea/output/surface_area.csv",
+                    "node_mcf": [
+                        "artifacts/USCensusGeos_SurfaceArea/output/places_*_stat_vars.mcf",
+                        "artifacts/USCensusGeos_SurfaceArea/output/surface_area*_stat_vars*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/USCensusGeos_SurfaceArea/input_files/*/*.txt",
+                "artifacts/USCensusGeos_SurfaceArea/input_files/historical/*.csv",
+                "artifacts/USCensusGeos_SurfaceArea/counters/*.csv",
+                "golden_data/*.csv",
+                "gazetteer_places_config.csv",
+                "gazetteer_places_usps_config.csv",
+                "gazetteer_places_place_config.csv",
+                "gazetteer_places_school_config.csv",
+                "gazetteer_places_common_pvmap.csv",
+                "gazetteer_places_geoid_pvmap.csv",
+                "gazetteer_places_name_trim_pvmap.csv",
+                "us_states_fips_pvmap.csv",
+                "places_school_grades_pvmap.csv",
+                "places_*.csv",
+                "surface_area_statvar_processor_config.csv",
+                "surface_area_pvmap.csv",
+                "surface_area_historical_config.csv",
+                "surface_area_historical_pvmap.csv",
+                "gazetteer_statvar_remap.csv",
+                "provenance.mcf",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 05 15 * *"
+        }
+    ]
+}

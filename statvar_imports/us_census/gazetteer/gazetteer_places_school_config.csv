@@ -1,0 +1,22 @@
+parameter,value
+input_delimiter,|
+header_rows,1
+mapped_columns,"1,5,6"
+default_statvar_pvs,"typeOf="
+required_statvar_properties,"dcid,typeOf"
+default_svobs_pvs,"value=,observationAbout=,observationDate="
+required_statvarobs_properties,"value"
+# Entity-only pass; emit Place nodes without SVObs CSV
+drop_statvars_without_svobs,0
+# Entity-only pass; Places written directly to MCF
+generate_csv,0
+# Entity-only pass; Places written directly to MCF
+generate_tmcf,0
+# Place schema already exists in KG
+generate_schema_mcf,0
+# Canonical geoId/zip Place DCIDs
+reconcile_nodes,0
+# Emit all current-year Gazetteer Place nodes
+output_only_new_statvars,0
+# Proper US place names do not use English spell check
+spell_check,0

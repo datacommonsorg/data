@@ -1,0 +1,42 @@
+Node: dcid:geoId/0100190171
+typeOf: dcid:CensusCountyDivision
+name: "Autaugaville CCD"
+ansiCode: "00161593"
+censusFunctionalStatusCode: "S"
+containedInPlace: dcid:geoId/01
+geoId: "0100190171"
+landArea: [478151747 SquareMeter]
+latitude: "32.457413"
+location: [LatLong 32.457413 -86.729003]
+longitude: "-86.729003"
+usCensusGeoId: "0600000US0100190171"
+waterArea: [13897905 SquareMeter]
+
+Node: dcid:geoId/0500190113
+typeOf: dcid:CensusCountyDivision
+name: "Arkansas"
+ansiCode: "00063655"
+censusFunctionalStatusCode: "N"
+containedInPlace: dcid:geoId/05
+geoId: "0500190113"
+landArea: [132637295 SquareMeter]
+latitude: "34.058503"
+location: [LatLong 34.058503 -91.361458]
+longitude: "-91.361458"
+usCensusGeoId: "0600000US0500190113"
+waterArea: [14907115 SquareMeter]
+
+Node: dcid:geoId/7200100401
+typeOf: dcid:CensusCountyDivision
+name: "Adjuntas"
+ansiCode: "02415086"
+censusFunctionalStatusCode: "N"
+containedInPlace: dcid:geoId/72
+geoId: "7200100401"
+landArea: [1939695 SquareMeter]
+latitude: "18.163796"
+location: [LatLong 18.163796 -66.723536]
+longitude: "-66.723536"
+usCensusGeoId: "0600000US7200100401"
+waterArea: [0 SquareMeter]
+
