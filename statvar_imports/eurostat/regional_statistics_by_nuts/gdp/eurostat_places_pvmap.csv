@@ -1,0 +1,170 @@
+#key,property-1,value-1
+# Eurostat country codes
+ad,observationAbout,country/AND
+al,observationAbout,country/ALB
+am,observationAbout,country/ARM
+at,observationAbout,country/AUT
+az,observationAbout,country/AZE
+ba,observationAbout,country/BIH
+be,observationAbout,country/BEL
+bg,observationAbout,country/BGR
+by,observationAbout,country/BLR
+ch,observationAbout,country/CHE
+cy,observationAbout,country/CYP
+cz,observationAbout,country/CZE
+de,observationAbout,country/DEU
+dk,observationAbout,country/DNK
+ee,observationAbout,country/EST
+el,observationAbout,country/GRC
+es,observationAbout,country/ESP
+fi,observationAbout,country/FIN
+fo,observationAbout,country/FRO
+fr,observationAbout,country/FRA
+gb,observationAbout,country/GBR
+ge,observationAbout,country/GEO
+gg,observationAbout,country/GGY
+gi,observationAbout,country/GIB
+gl,observationAbout,country/GRL
+gr,observationAbout,country/GRC
+hr,observationAbout,country/HRV
+hu,observationAbout,country/HUN
+ie,observationAbout,country/IRL
+im,observationAbout,country/IMN
+is,observationAbout,country/ISL
+it,observationAbout,country/ITA
+je,observationAbout,country/JEY
+li,observationAbout,country/LIE
+lt,observationAbout,country/LTU
+lu,observationAbout,country/LUX
+lv,observationAbout,country/LVA
+mc,observationAbout,country/MCO
+md,observationAbout,country/MDA
+me,observationAbout,country/MNE
+mk,observationAbout,country/MKD
+mt,observationAbout,country/MLT
+nl,observationAbout,country/NLD
+no,observationAbout,country/NOR
+pl,observationAbout,country/POL
+pt,observationAbout,country/PRT
+ro,observationAbout,country/ROU
+rs,observationAbout,country/SRB
+ru,observationAbout,country/RUS
+se,observationAbout,country/SWE
+si,observationAbout,country/SVN
+sk,observationAbout,country/SVK
+sm,observationAbout,country/SMR
+tr,observationAbout,country/TUR
+ua,observationAbout,country/UKR
+uk,observationAbout,country/GBR
+va,observationAbout,country/VAT
+xk,observationAbout,country/XKS
+# Letter-only NUTS1 codes
+atz,observationAbout,nuts/ATZ
+bez,observationAbout,nuts/BEZ
+bgz,observationAbout,nuts/BGZ
+cyz,observationAbout,nuts/CYZ
+czz,observationAbout,nuts/CZZ
+dea,observationAbout,nuts/DEA
+deb,observationAbout,nuts/DEB
+dec,observationAbout,nuts/DEC
+ded,observationAbout,nuts/DED
+dee,observationAbout,nuts/DEE
+def,observationAbout,nuts/DEF
+deg,observationAbout,nuts/DEG
+dez,observationAbout,nuts/DEZ
+dkz,observationAbout,nuts/DKZ
+eez,observationAbout,nuts/EEZ
+elz,observationAbout,nuts/ELZ
+esz,observationAbout,nuts/ESZ
+fiz,observationAbout,nuts/FIZ
+fra,observationAbout,nuts/FRA
+frb,observationAbout,nuts/FRB
+frc,observationAbout,nuts/FRC
+frd,observationAbout,nuts/FRD
+fre,observationAbout,nuts/FRE
+frf,observationAbout,nuts/FRF
+frg,observationAbout,nuts/FRG
+frh,observationAbout,nuts/FRH
+fri,observationAbout,nuts/FRI
+frj,observationAbout,nuts/FRJ
+frk,observationAbout,nuts/FRK
+frl,observationAbout,nuts/FRL
+frm,observationAbout,nuts/FRM
+fry,observationAbout,nuts/FRY
+frz,observationAbout,nuts/FRZ
+huz,observationAbout,nuts/HUZ
+iez,observationAbout,nuts/IEZ
+itc,observationAbout,nuts/ITC
+itd,observationAbout,nuts/ITD
+ite,observationAbout,nuts/ITE
+itf,observationAbout,nuts/ITF
+itg,observationAbout,nuts/ITG
+ith,observationAbout,nuts/ITH
+iti,observationAbout,nuts/ITI
+itz,observationAbout,nuts/ITZ
+ltz,observationAbout,nuts/LTZ
+luz,observationAbout,nuts/LUZ
+lvz,observationAbout,nuts/LVZ
+mtz,observationAbout,nuts/MTZ
+nlz,observationAbout,nuts/NLZ
+plz,observationAbout,nuts/PLZ
+ptz,observationAbout,nuts/PTZ
+roz,observationAbout,nuts/ROZ
+sez,observationAbout,nuts/SEZ
+siz,observationAbout,nuts/SIZ
+skz,observationAbout,nuts/SKZ
+tra,observationAbout,nuts/TRA
+trb,observationAbout,nuts/TRB
+trc,observationAbout,nuts/TRC
+ukc,observationAbout,nuts/UKC
+ukd,observationAbout,nuts/UKD
+uke,observationAbout,nuts/UKE
+ukf,observationAbout,nuts/UKF
+ukg,observationAbout,nuts/UKG
+ukh,observationAbout,nuts/UKH
+uki,observationAbout,nuts/UKI
+ukj,observationAbout,nuts/UKJ
+ukk,observationAbout,nuts/UKK
+ukl,observationAbout,nuts/UKL
+ukm,observationAbout,nuts/UKM
+ukn,observationAbout,nuts/UKN
+ukz,observationAbout,nuts/UKZ
+# Ignored aggregates and extra-regio codes
+eu27_2020,#ignore,Europe-wide aggregate excluded by legacy import
+eu28,#ignore,Europe-wide aggregate excluded by legacy import
+atzz,#ignore,extra-regio code excluded by legacy import
+atzzz,#ignore,extra-regio code excluded by legacy import
+bezz,#ignore,extra-regio code excluded by legacy import
+bezzz,#ignore,extra-regio code excluded by legacy import
+dkzz,#ignore,extra-regio code excluded by legacy import
+dkzzz,#ignore,extra-regio code excluded by legacy import
+eszz,#ignore,extra-regio code excluded by legacy import
+eszzz,#ignore,extra-regio code excluded by legacy import
+fizz,#ignore,extra-regio code excluded by legacy import
+fizzz,#ignore,extra-regio code excluded by legacy import
+frzz,#ignore,extra-regio code excluded by legacy import
+frzzz,#ignore,extra-regio code excluded by legacy import
+huzz,#ignore,extra-regio code excluded by legacy import
+huzzz,#ignore,extra-regio code excluded by legacy import
+itzz,#ignore,extra-regio code excluded by legacy import
+itzzz,#ignore,extra-regio code excluded by legacy import
+lvzz,#ignore,extra-regio code excluded by legacy import
+lvzzz,#ignore,extra-regio code excluded by legacy import
+mtzz,#ignore,extra-regio code excluded by legacy import
+mtzzz,#ignore,extra-regio code excluded by legacy import
+nlzz,#ignore,extra-regio code excluded by legacy import
+nlzzz,#ignore,extra-regio code excluded by legacy import
+noz,#ignore,extra-regio code excluded by legacy import
+nozz,#ignore,extra-regio code excluded by legacy import
+nozzz,#ignore,extra-regio code excluded by legacy import
+ptzz,#ignore,extra-regio code excluded by legacy import
+ptzzz,#ignore,extra-regio code excluded by legacy import
+rozz,#ignore,extra-regio code excluded by legacy import
+rozzz,#ignore,extra-regio code excluded by legacy import
+rsz,#ignore,extra-regio code excluded by legacy import
+rszz,#ignore,extra-regio code excluded by legacy import
+rszzz,#ignore,extra-regio code excluded by legacy import
+sezz,#ignore,extra-regio code excluded by legacy import
+sezzz,#ignore,extra-regio code excluded by legacy import
+ukzz,#ignore,extra-regio code excluded by legacy import
+ukzzz,#ignore,extra-regio code excluded by legacy import
