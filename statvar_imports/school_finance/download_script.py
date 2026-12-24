@@ -274,8 +274,8 @@ def download_crdc_files(output_dir: str = _OUTPUT_DIRECTORY,
             active_session.close()
 
     downloaded_files = sorted(
-        glob.glob(os.path.join(output_dir, '*.csv')) +
-        glob.glob(os.path.join(output_dir, '*.xlsx')))
+        glob.glob(os.path.join(output_dir, 'crdc_*.csv')) +
+        glob.glob(os.path.join(output_dir, 'crdc_*.xlsx')))
     expected_total = sum(
         _EXPECTED_FILE_COUNT_BY_YEAR.get(year, 1) for year in survey_years)
     if len(downloaded_files) < expected_total:

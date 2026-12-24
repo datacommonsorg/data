@@ -274,10 +274,13 @@ class DownloadScriptTest(unittest.TestCase):
                                       'crdc_2017-18_school_expenditures.csv')
             stale_old_name = os.path.join(tmp_dir,
                                           'crdc_2017-18_obsolete_file.csv')
+            unrelated_csv = os.path.join(tmp_dir, 'notes.csv')
             with open(stale_same, 'wb') as f:
                 f.write(b'stale-data')
             with open(stale_old_name, 'wb') as f:
                 f.write(b'obsolete-data')
+            with open(unrelated_csv, 'wb') as f:
+                f.write(b'unrelated')
 
             with mock.patch.object(download_script,
                                    'download_file',
@@ -290,6 +293,7 @@ class DownloadScriptTest(unittest.TestCase):
             mock_dl.assert_called_once()
             self.assertEqual(files, [stale_same])
             self.assertFalse(os.path.exists(stale_old_name))
+            self.assertTrue(os.path.exists(unrelated_csv))
             with open(stale_same, 'rb') as f:
                 self.assertEqual(f.read(), b'fresh-2017-data')
 
