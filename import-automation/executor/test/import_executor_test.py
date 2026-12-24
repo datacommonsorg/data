@@ -674,3 +674,70 @@ class ImportExecutorTest(unittest.TestCase):
         self.assertIn(f'key={redaction.REDACTED}', os_logs.output[0])
         self.assertNotIn('fake-custom-secret', os_logs.output[0])
         self.assertNotIn('fake-err-val-2', os_logs.output[0])
+
+    def test_upload_import_inputs_source_files_parent_paths(self):
+        with tempfile.TemporaryDirectory() as tmp_root:
+            repo_dir = os.path.join(tmp_root, 'repo')
+            parent_dir = os.path.join(repo_dir, 'statvar_imports', 'oecd',
+                                      'regional_demography')
+            import_dir = os.path.join(parent_dir, 'pop_density')
+            external_dir = os.path.join(tmp_root, 'external')
+            os.makedirs(import_dir)
+            os.makedirs(external_dir)
+
+            for path in (
+                    os.path.join(import_dir, 'manifest.json'),
+                    os.path.join(import_dir, 'pvmap.csv'),
+                    os.path.join(parent_dir, 'oecd_places_pvmap.csv'),
+                    os.path.join(external_dir, 'ext.csv'),
+            ):
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write('data')
+
+            mock_uploader = mock.MagicMock()
+            config = configs.ExecutorConfig(
+                local_repo_dir=repo_dir,
+                skip_gcs_upload=False,
+            )
+            executor = import_executor.ImportExecutor(
+                uploader=mock_uploader,
+                config=config,
+                local_repo_dir=repo_dir,
+            )
+            output_dir = ('statvar_imports/oecd/regional_demography/'
+                          'pop_density/SampleImport')
+            executor._upload_import_inputs(
+                import_dir=import_dir,
+                output_dir=output_dir,
+                version='v1',
+                import_spec={
+                    'import_name':
+                        'SampleImport',
+                    'import_inputs': [],
+                    'source_files': [
+                        'pvmap.csv',
+                        '../oecd_places_pvmap.csv',
+                        os.path.join(external_dir, '*.csv'),
+                    ],
+                },
+                import_summary=import_executor.ImportStatusSummary(
+                    import_name='SampleImport'),
+            )
+
+            uploaded_dests = [
+                call.kwargs['dest'] if 'dest' in call.kwargs else call.args[1]
+                for call in mock_uploader.upload_file.call_args_list
+            ]
+            for dest in uploaded_dests:
+                self.assertNotIn('..', dest.split('/'))
+            source_prefix = f'{output_dir}/v1/source_files'
+            self.assertEqual(
+                {
+                    f'{output_dir}/v1/manifest.json',
+                    f'{source_prefix}/pvmap.csv',
+                    (f'{source_prefix}/statvar_imports/oecd/'
+                     'regional_demography/oecd_places_pvmap.csv'),
+                    f'{source_prefix}/ext.csv',
+                },
+                set(uploaded_dests),
+            )
