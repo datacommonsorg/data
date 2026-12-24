@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for CRDC Harassment or Bullying download, preprocess, and config."""
 
+import csv
 import json
 import os
 import subprocess
@@ -443,14 +444,29 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
                              ValidationStatus.PASSED,
                              msg=res.message)
 
+        # 1b. Valid 2022 partition (135 StatVars, MinDate=MaxDate=2022)
+        hist_2022_df = pd.DataFrame({
+            "StatVar": [f"Count_Student_{i}" for i in range(135)],
+            "NumPlaces": [94650] * 135,
+            "MinDate": ["2022"] * 135,
+            "MaxDate": ["2022"] * 135,
+        })
+        for rule_id in ("check_historical_single_year_date_consistency",
+                        "check_latest_date_freshness"):
+            res = validator.validate_sql(hist_2022_df, empty_differ,
+                                         rules[rule_id]["params"])
+            self.assertEqual(res.status,
+                             ValidationStatus.PASSED,
+                             msg=res.message)
+
         # 2. Future 2024Onwards partition where 12 legacy 2024 StatVars were
-        #    retired while 111 StatVars advanced to the new release year.
+        #    retired while 123 StatVars advanced to the new release year.
         future_release_year = max(2024, current_year - 2)
         onwards_df = pd.DataFrame({
-            "StatVar": [f"Count_Student_{i}" for i in range(123)],
-            "NumPlaces": [94650] * 123,
-            "MinDate": ["2024"] * 123,
-            "MaxDate": ["2024"] * 12 + [str(future_release_year)] * 111,
+            "StatVar": [f"Count_Student_{i}" for i in range(135)],
+            "NumPlaces": [94650] * 135,
+            "MinDate": ["2024"] * 135,
+            "MaxDate": ["2024"] * 12 + [str(future_release_year)] * 123,
         })
         for rule_id in ("check_historical_single_year_date_consistency",
                         "check_latest_date_freshness"):
@@ -482,10 +498,10 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
         self.assertEqual(res_empty.status, ValidationStatus.FAILED)
 
         dropped_df = pd.DataFrame({
-            "StatVar": [f"Count_Student_{i}" for i in range(123)],
-            "NumPlaces": [94650] * 123,
-            "MinDate": ["2024"] * 123,
-            "MaxDate": ["2024"] * 100 + [str(future_release_year + 2)] * 23,
+            "StatVar": [f"Count_Student_{i}" for i in range(135)],
+            "NumPlaces": [94650] * 135,
+            "MinDate": ["2024"] * 135,
+            "MaxDate": ["2024"] * 100 + [str(future_release_year + 2)] * 35,
         })
         res_dropped = validator.validate_sql(
             dropped_df,
@@ -494,11 +510,37 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
         )
         self.assertEqual(res_dropped.status, ValidationStatus.FAILED)
 
-        stale_df = pd.DataFrame({
+        missing_el_df = pd.DataFrame({
             "StatVar": [f"Count_Student_{i}" for i in range(123)],
-            "NumPlaces": [90000] * 123,
+            "NumPlaces": [94650] * 123,
             "MinDate": ["2024"] * 123,
-            "MaxDate": [str(current_year - 6)] * 123,
+            "MaxDate": ["2024"] * 123,
+        })
+        res_missing_el = validator.validate_sql(
+            missing_el_df,
+            empty_differ,
+            rules["check_latest_date_freshness"]["params"],
+        )
+        self.assertEqual(res_missing_el.status, ValidationStatus.FAILED)
+
+        missing_el_2022_df = pd.DataFrame({
+            "StatVar": [f"Count_Student_{i}" for i in range(123)],
+            "NumPlaces": [94650] * 123,
+            "MinDate": ["2022"] * 123,
+            "MaxDate": ["2022"] * 123,
+        })
+        res_missing_el_2022 = validator.validate_sql(
+            missing_el_2022_df,
+            empty_differ,
+            rules["check_latest_date_freshness"]["params"],
+        )
+        self.assertEqual(res_missing_el_2022.status, ValidationStatus.FAILED)
+
+        stale_df = pd.DataFrame({
+            "StatVar": [f"Count_Student_{i}" for i in range(135)],
+            "NumPlaces": [90000] * 135,
+            "MinDate": ["2024"] * 135,
+            "MaxDate": [str(current_year - 6)] * 135,
         })
         res_stale = validator.validate_sql(
             stale_df,
@@ -506,6 +548,31 @@ class ManifestAndValidationConfigTest(unittest.TestCase):
             rules["check_latest_date_freshness"]["params"],
         )
         self.assertEqual(res_stale.status, ValidationStatus.FAILED)
+
+    def test_pvmap_el_aliases_match_lep(self):
+        pvmap_path = os.path.join(_THIS_DIR, "harassment_or_bullying_pvmap.csv")
+        rows = {}
+        with open(pvmap_path, "r", encoding="utf-8-sig", newline="") as f:
+            for row in csv.reader(f):
+                if not row:
+                    continue
+                rows[row[0]] = row[1:]
+
+        expected_bases = [
+            "SCH_HBREPORTED_SEX",
+            "SCH_HBREPORTED_RAC",
+            "SCH_HBREPORTED_DIS",
+            "SCH_HBDISCIPLINED_SEX",
+            "SCH_HBDISCIPLINED_RAC",
+            "SCH_HBDISCIPLINED_DIS",
+        ]
+        for base in expected_bases:
+            for sex in ("M", "F"):
+                lep_key = f"{base}_LEP_{sex}"
+                el_key = f"{base}_EL_{sex}"
+                self.assertIn(lep_key, rows)
+                self.assertIn(el_key, rows)
+                self.assertEqual(rows[el_key], rows[lep_key])
 
 
 if __name__ == "__main__":
