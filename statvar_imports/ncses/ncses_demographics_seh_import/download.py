@@ -77,16 +77,13 @@ def _normalize_text(text: str) -> str:
 def _request_with_retry(
     session: requests.Session,
     url: str,
-    stream: bool = False,
 ) -> requests.Response:
     """Fetches a URL with retry/backoff for transient HTTP and network errors."""
     safe_url = redaction.redact_url(url)
     last_exc = None
     for attempt in range(MAX_RETRIES):
         try:
-            response = session.get(url,
-                                   timeout=REQUEST_TIMEOUT_SECS,
-                                   stream=stream)
+            response = session.get(url, timeout=REQUEST_TIMEOUT_SECS)
             status = response.status_code
             if 200 <= status < 300:
                 logging.info('HTTP GET %s -> %s', safe_url, status)
@@ -97,6 +94,7 @@ def _request_with_retry(
                 return response
             if attempt + 1 == MAX_RETRIES:
                 return response
+            response.close()
         except (requests.exceptions.Timeout,
                 requests.exceptions.ConnectionError) as exc:
             last_exc = exc
@@ -226,7 +224,7 @@ def _download_and_extract_from_zip(
             f'Target table {TARGET_TABLE_TITLE_PREFIX!r} and ZIP '
             f'{DESIRED_ZIP_FILENAME!r} were not found on live page {page_url}.')
 
-    zip_response = _request_with_retry(session, zip_url, stream=True)
+    zip_response = _request_with_retry(session, zip_url)
     if not (200 <= zip_response.status_code < 300):
         raise RuntimeError(
             f'Failed to download ZIP {zip_url}: HTTP {zip_response.status_code}'

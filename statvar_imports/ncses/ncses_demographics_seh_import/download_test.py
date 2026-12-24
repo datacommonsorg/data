@@ -21,6 +21,7 @@ from unittest import mock
 import zipfile
 
 import openpyxl
+import requests
 
 from statvar_imports.ncses.ncses_demographics_seh_import import download
 
@@ -316,6 +317,51 @@ class DownloadTest(unittest.TestCase):
         self.assertFalse(
             os.path.exists(
                 os.path.join(self.input_dir, 'nsf27303-tab002-005.xlsx')))
+
+    @mock.patch.object(download.time, 'sleep')
+    def test_request_with_retry_succeeds_after_transient_errors(
+            self, mock_sleep):
+        resp_503 = _make_response(503)
+        resp_200 = _make_response(200, text='ok')
+        session = mock.MagicMock()
+        session.get.side_effect = [
+            resp_503,
+            requests.exceptions.Timeout('timed out'),
+            resp_200,
+        ]
+
+        result = download._request_with_retry(session, 'https://example.org/x')
+        self.assertIs(result, resp_200)
+        self.assertEqual(session.get.call_count, 3)
+        resp_503.close.assert_called_once()
+        self.assertEqual(mock_sleep.call_args_list, [
+            mock.call(download.RETRY_BACKOFF_SECS),
+            mock.call(download.RETRY_BACKOFF_SECS * 2),
+        ])
+
+    @mock.patch.object(download.time, 'sleep')
+    def test_request_with_retry_exhausts_retries_on_connection_error_and_5xx(
+            self, mock_sleep):
+        conn_session = mock.MagicMock()
+        conn_session.get.side_effect = requests.exceptions.ConnectionError(
+            'conn reset')
+        with self.assertRaises(RuntimeError):
+            download._request_with_retry(conn_session, 'https://example.org/c')
+        self.assertEqual(conn_session.get.call_count, download.MAX_RETRIES)
+        self.assertEqual(mock_sleep.call_count, download.MAX_RETRIES - 1)
+
+        mock_sleep.reset_mock()
+        responses = [_make_response(503) for _ in range(download.MAX_RETRIES)]
+        status_session = mock.MagicMock()
+        status_session.get.side_effect = responses
+        result = download._request_with_retry(status_session,
+                                              'https://example.org/s')
+        self.assertIs(result, responses[-1])
+        self.assertEqual(status_session.get.call_count, download.MAX_RETRIES)
+        self.assertEqual(mock_sleep.call_count, download.MAX_RETRIES - 1)
+        for resp in responses[:-1]:
+            resp.close.assert_called_once()
+        responses[-1].close.assert_not_called()
 
 
 if __name__ == '__main__':
