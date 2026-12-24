@@ -14,11 +14,13 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/fema_nri_counties.tmcf",
-                    "cleaned_csv": "output/*.csv"
+                    "cleaned_csv": "output/*.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [
-                "source_data/*"
+                "source_data/*",
+                "golden_data/*.csv"
             ],
             "cron_schedule": "30 6 * * 4",
             "_comment": "Schedule: Weekly on Thursday at 06:30 UTC",

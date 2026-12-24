@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_Indonesia_Census_Education",
+    "statvar_processor_args": {
+      "input_data": "test_data/indonesia_education_input.csv",
+      "pv_map": "indonesia_education_pvmap.csv",
+      "config_file": "indonesia_education_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/indonesia_education_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Indonesia_Census_Education_output_csv",
+        "output_file": "output/indonesia_education_output.csv",
+        "expected_output_file": "test_data/indonesia_education_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Indonesia_Census_Education_output_tmcf",
+        "output_file": "output/indonesia_education_output.tmcf",
+        "expected_output_file": "test_data/indonesia_education_output.tmcf"
+      },
+      {
+        "output_name": "Indonesia_Census_Education_output_stat_vars",
+        "output_file": "output/indonesia_education_output_stat_vars.mcf",
+        "expected_output_file": "test_data/indonesia_education_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

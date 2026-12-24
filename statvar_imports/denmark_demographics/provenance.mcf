@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Denmark_Demographics
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsDenmark
+isPartOf: dcid:dc/d/StatisticsDenmark_DenmarkDemographics
+url: "https://www.statbank.dk/statbank5a/default.asp"
+sourceDataUrl: "https://www.statbank.dk/FOLK1A","https://www.statbank.dk/BEFOLK2"
+descriptionUrl: "https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/the-population"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/denmark/input_files/"
+description: "Demographic and population statistics for Denmark from Statistics Denmark (Statbank). Ingests quarterly population by region, age, sex, and marital status (Table FOLK1A) as well as long-term historical annual population figures (Table BEFOLK2)."
+citation: "Statistics Denmark (Danmarks Statistik), StatBank Denmark, https://www.statbank.dk/"
+license: "https://www.dst.dk/en/presse/kildeangivelse"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/denmark_demographics"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 11 * * 0"
+sourceReleaseFrequency: "P3M"

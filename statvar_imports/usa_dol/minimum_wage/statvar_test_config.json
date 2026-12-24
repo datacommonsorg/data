@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_USA_DOL_Wages",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/us_dol_wages_input.csv",
+      "pv_map": "us_dol_wages_pvmap.csv",
+      "config_file": "us_dol_wages_metadata.csv",
+      "output_path": "output/us_dol_wages_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "USA_DOL_Wages_output_csv",
+        "output_file": "output/us_dol_wages_output.csv",
+        "expected_output_file": "test_data/us_dol_wages_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "USA_DOL_Wages_output_tmcf",
+        "output_file": "output/us_dol_wages_output.tmcf",
+        "expected_output_file": "test_data/us_dol_wages_output.tmcf"
+      },
+      {
+        "output_name": "USA_DOL_Wages_output_stat_vars",
+        "output_file": "output/us_dol_wages_output_stat_vars.mcf",
+        "expected_output_file": "test_data/us_dol_wages_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
