@@ -289,6 +289,34 @@ class DownloadTest(unittest.TestCase):
                 session=empty_session,
             )
 
+    def test_legacy_xls_magic_bytes_raises_value_error(self):
+        ole2_bytes = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1fake-xls'
+        with self.assertRaisesRegex(ValueError,
+                                    'Legacy .xls formats are not supported'):
+            download._workbook_matches_target(ole2_bytes)
+
+        html = _survey_html([
+            ('nsf27303-tab002-005', self.target_title,
+             '/pubs/nsf27303/assets/data-tables/tables/nsf27303-tab002-005.xlsx'
+            ),
+        ])
+        session = mock.MagicMock()
+        session.get.side_effect = [
+            _make_response(200, text=html),
+            _make_response(200, content=ole2_bytes),
+        ]
+        with self.assertRaises(ValueError):
+            download.download_xlsx_from_ncses_table(
+                'https://example.org/2025',
+                2025,
+                session=session,
+                input_dir=self.input_dir,
+                source_dir=self.source_dir,
+            )
+        self.assertFalse(
+            os.path.exists(
+                os.path.join(self.input_dir, 'nsf27303-tab002-005.xlsx')))
+
 
 if __name__ == '__main__':
     unittest.main()

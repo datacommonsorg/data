@@ -11,10 +11,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads NCSES SEH demographics tables across survey years by table title."""
+"""Downloads NCSES SEH demographics tables across survey years by table title.
+
+Uses requests.Session directly rather than util/download_util.py or
+util/download_util_script.py because this import needs:
+  1. HTTP status code inspection to distinguish permanent 404 responses on
+     unpublished future survey years (clean loop termination) from transient
+     5xx/network failures (must fail loudly), whereas request_url returns None
+     for both.
+  2. Persistent requests.Session connection reuse across survey-year HTML probes
+     and file downloads without creating an http_cache.sqlite file.
+  3. Soft-404 HTML detection, workbook sheet-title verification (plus legacy
+     .xls rejection) prior to atomic writes, and selective single-member ZIP
+     extraction by sheet title when direct XLSX links are absent.
+"""
 
 import io
 import os
+import sys
 import time
 from urllib.parse import urljoin
 from urllib.parse import urlparse
@@ -27,6 +41,13 @@ import openpyxl
 import requests
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+from util import redaction
+
 INPUT_DIR = os.path.join(_SCRIPT_DIR, 'input_files')
 SOURCE_DIR = os.path.join(_SCRIPT_DIR, 'source_files')
 
@@ -46,6 +67,7 @@ REQUEST_TIMEOUT_SECS = 30
 MAX_RETRIES = 3
 RETRY_BACKOFF_SECS = 2
 _TRANSIENT_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+_OLE2_MAGIC = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
 
 
 def _normalize_text(text: str) -> str:
@@ -58,6 +80,7 @@ def _request_with_retry(
     stream: bool = False,
 ) -> requests.Response:
     """Fetches a URL with retry/backoff for transient HTTP and network errors."""
+    safe_url = redaction.redact_url(url)
     last_exc = None
     for attempt in range(MAX_RETRIES):
         try:
@@ -66,10 +89,10 @@ def _request_with_retry(
                                    stream=stream)
             status = response.status_code
             if 200 <= status < 300:
-                logging.info('HTTP GET %s -> %s', url, status)
+                logging.info('HTTP GET %s -> %s', safe_url, status)
                 return response
-            logging.warning('HTTP GET %s -> %s (attempt %d/%d)', url, status,
-                            attempt + 1, MAX_RETRIES)
+            logging.warning('HTTP GET %s -> %s (attempt %d/%d)', safe_url,
+                            status, attempt + 1, MAX_RETRIES)
             if status not in _TRANSIENT_STATUS_CODES:
                 return response
             if attempt + 1 == MAX_RETRIES:
@@ -77,16 +100,18 @@ def _request_with_retry(
         except (requests.exceptions.Timeout,
                 requests.exceptions.ConnectionError) as exc:
             last_exc = exc
-            logging.warning('HTTP GET %s failed (attempt %d/%d): %s', url,
-                            attempt + 1, MAX_RETRIES, exc)
+            safe_exc = redaction.redact_text(str(exc))
+            logging.warning('HTTP GET %s failed (attempt %d/%d): %s', safe_url,
+                            attempt + 1, MAX_RETRIES, safe_exc)
             if attempt + 1 == MAX_RETRIES:
                 raise RuntimeError(
-                    f'Failed to fetch {url} after {MAX_RETRIES} attempts: {exc}'
-                ) from exc
+                    f'Failed to fetch {safe_url} after {MAX_RETRIES} attempts: '
+                    f'{safe_exc}') from exc
         time.sleep(RETRY_BACKOFF_SECS * (2**attempt))
 
     raise RuntimeError(
-        f'Failed to fetch {url} after {MAX_RETRIES} attempts') from last_exc
+        f'Failed to fetch {safe_url} after {MAX_RETRIES} attempts'
+    ) from last_exc
 
 
 def _is_soft_404(soup: BeautifulSoup) -> bool:
@@ -106,6 +131,8 @@ def _is_soft_404(soup: BeautifulSoup) -> bool:
 
 def _workbook_matches_target(xlsx_bytes: bytes) -> bool:
     """Checks whether the active sheet header contains the target table title."""
+    if xlsx_bytes.startswith(_OLE2_MAGIC):
+        raise ValueError('Legacy .xls formats are not supported by openpyxl.')
     wb = None
     try:
         wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes),
@@ -362,9 +389,16 @@ def download_all_years(
 
 
 def main(_argv) -> None:
+    log_util.configure_logging(enable_cloud_logging=True)
     downloaded = download_all_years()
-    logging.info('Downloaded %d NCSES SEH files: %s', len(downloaded),
-                 downloaded)
+    log_util.log_struct(
+        'INFO',
+        'Completed NCSES SEH demographics download.',
+        {
+            'file_count': len(downloaded),
+            'files': [os.path.basename(p) for p in downloaded],
+        },
+    )
 
 
 if __name__ == '__main__':
