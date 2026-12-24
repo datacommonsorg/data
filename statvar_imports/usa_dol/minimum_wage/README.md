@@ -1,22 +1,81 @@
 # USA_DOL_Wages Import
 
-- source: https://www.dol.gov/agencies/whd/state/minimum-wage/history, 
+Imports U.S. federal, state, and territory hourly minimum wage rates (`MinimumWage_Person`, unit `USDollarPerHour`) from the U.S. Department of Labor, Wage and Hour Division (WHD).
 
-- type of place: Country and State.
+## Coverage & Sources
 
-- statvars: Economy
+- **Historical table (`1968`–`2024`):** https://www.dol.gov/agencies/whd/state/minimum-wage/history (*Changes in Basic Minimum Wages in Non-Farm Employment Under State Law: Selected Years 1968 to 2024*, last revised January 2025)
+- **Live current-year state rates (`2026+`):** https://www.dol.gov/agencies/whd/minimum-wage/state (*State Minimum Wage Laws*)
+- **Place types:** Country (`country/USA`), U.S. States & District of Columbia (`geoId/01`–`geoId/56`), and U.S. Territories (`geoId/66` Guam, `geoId/69` Northern Mariana Islands, `geoId/72` Puerto Rico, `geoId/78` U.S. Virgin Islands)
+- **StatVars:** `MinimumWage_Person` (Economy)
+- **Years:** `1968`–`2024`, `2026+`
+- **Place resolution:** Mapped directly to `geoId/*` and `country/USA` in `us_dol_wages_pvmap.csv`
+- **License:** U.S. Federal Government Public Domain (https://www.dol.gov/general/aboutdol/copyright)
 
-- years: 1968 to 2024
+## `2025` Data Gap Justification
 
-- place_resolution: Places resolved to geoId in pvmap itself.
+`2025` is intentionally **not backfilled**:
 
+- DOL's historical compilation page (`/agencies/whd/state/minimum-wage/history`) was last revised in January 2025 and stops at `2024`.
+- DOL's actively maintained current-rate pages (`/agencies/whd/minimum-wage/state` and `/agencies/whd/mw-consolidated`) publish only the currently effective year (`2026+`).
+- Skipping a manual `2025` backfill keeps the pipeline simple, strictly primary-source driven, and free of third-party or manually reconstructed historical overrides.
+- The 1-year gap between `2024` and `2026` is non-blocking (`StatsCheck_Data_Holes` is warning-only, and earlier years `1968`–`1998` already contain multi-year gaps). If DOL later updates `/history` to include `2025`, `preprocess.py` automatically prefers `/history` and ingests `2025` with zero code changes.
 
-#### Download : 
+## Additional Processing Beyond `stat_var_processor`
 
-`python3 usa_dol_wages_download_script.py`
+`preprocess.py` handles HTML extraction and normalization that `stat_var_processor.py` cannot perform natively:
 
-- Run the download script: python3 usa_dol_wages_download_script.py. Upon completion, you'll find two   new directories: source_files, which holds the original downloaded content, and input_files, which contains the cleaned and finalized data. The input_files folder should be considered as your primary input
+1. **HTML table merging & live prose scraping:** Joins the 6 wide HTML tables in `source_files/history.html` and merges them with the per-state `<h2>` sections in `source_files/state_minimum_wage.html`.
+2. **Numeric cell cleaning:** Strips leading `$` prefixes (e.g., `$17.50` → `17.50`) and trailing footnote markers (`(a)`–`(j)`, `(i2)`, `[c]`, e.g., `10.85(g)` → `10.85`) only when the cleaned token is a single valid decimal/integer; ranges (`5.25-6.15`) and sentinels (`...`, `NA`) are preserved unchanged.
+3. **Multi-rate state selection (consistent with `/history` conventions):**
+   - **Oregon:** Uses the `(standard state rate)` figure (`$15.55` in `2026`, continuing `$14.70` in `2024`).
+   - **New York:** Uses the `(remainder of the state)` figure (`$16.00` in `2026`, continuing `$15.00` in `2024`).
+   - **New Jersey, Ohio, Montana, Oklahoma, and all single-rate states:** Uses the primary `Basic Minimum Rate (per hour)` figure (e.g., NJ `$15.92`, OH `$11.00`, MT `$10.85`, OK `$7.25`, GA `$5.15`, WY `$5.15`).
+   - **No state minimum wage law (`AL`, `LA`, `MS`, `SC`, `TN`) & `American Samoa`:** Emits `...` (dropped by `stat_var_processor`).
+4. **Annual rollover retention (`post_2024_snapshots.csv`):** Because `/agencies/whd/minimum-wage/state` overwrites the current year in place each January (e.g., `2026` → `2027`), `post_2024_snapshots.csv` retains prior post-2024 rows whenever `/history` has not yet caught up. Year precedence is: `/history` > live `/minimum-wage/state` > `post_2024_snapshots.csv`.
 
-### How to run:
+## Important Files
 
-`python3 stat_var_processor.py --input_data=../../statvar_imports/usa_dol/minimum_wage/download_script/input_files/final_data.csv --pv_map=../../statvar_imports/usa_dol/minimum_wage/us_dol_wages_pvmap.csv --config=../../statvar_imports/usa_dol/minimum_wage/us_dol_wages_metadata.csv --output_path=../../statvar_imports/usa_dol/minimum_wage/test_data/sample_output/us_dol_wges`
+- `usa_dol_wages_download_script.py` — Downloads raw unmodified HTML pages to `source_files/history.html` and `source_files/state_minimum_wage.html`.
+- `preprocess.py` — Parses raw HTML, cleans numeric cells, merges `post_2024_snapshots.csv` and live current-year rates, and writes `input_files/final_data.csv`.
+- `post_2024_snapshots.csv` — Retained post-2024 annual snapshot(s) preventing year loss across January rollovers while `/history` lags.
+- `us_dol_wages_pvmap.csv` — StatVar Processor PV map (`MinimumWage_Person`, `USDollarPerHour`, dynamic `{Number}` years, and place DCIDs).
+- `us_dol_wages_metadata.csv` — StatVar Processor config file.
+- `validation_config.json` — Annual freshness validation rule (`check_annual_freshness`).
+- `provenance.mcf` — Provenance node metadata (`dc/base/USA_DOL_Wages`).
+- `statvar_test_config.json` & `test_data/` — StatVar Processor regression test config and unit-test HTML fixtures.
+
+## How to Run Locally
+
+From `statvar_imports/usa_dol/minimum_wage/` (with the repo `.env` active):
+
+```bash
+python3 usa_dol_wages_download_script.py
+python3 preprocess.py
+python3 ../../../tools/statvar_importer/stat_var_processor.py \
+  --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+  --input_data=input_files/final_data.csv \
+  --pv_map=us_dol_wages_pvmap.csv \
+  --config_file=us_dol_wages_metadata.csv \
+  --output_path=output/us_dol_wages \
+  --output_counters=counters/us_dol_wages_counters.csv
+```
+
+## Testing
+
+From the repository root (with `.env` active):
+
+```bash
+# Unit tests for download & preprocess scripts
+PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -p statvar_imports/usa_dol/minimum_wage
+
+# StatVar Processor regression test
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/usa_dol/minimum_wage
+
+# Lint & formatting checks
+PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -l
+```
+
+## Refresh Procedure
+
+Automated weekly on Fridays at `09:30 UTC` (`cron_schedule: "30 09 * * 5"`). When DOL rolls `/agencies/whd/minimum-wage/state` to a new calendar year before updating `/history`, verify the prior year is recorded in `post_2024_snapshots.csv` so no historical observations are deleted.

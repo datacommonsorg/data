@@ -11,129 +11,210 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-'''
-This script downloads historical minimum wage data from the U.S. Department of Labor website.
-'''
-# Import necessary libraries
-import csv
+"""Downloads raw U.S. Department of Labor minimum wage HTML pages.
+
+Saves unmodified upstream HTML pages to source_files/ for downstream
+preprocessing by preprocess.py:
+  - history.html: Historical state/federal minimum wages (1968-2024+)
+  - state_minimum_wage.html: Actively updated current-year state rates (2026+)
+"""
+
+import argparse
 import os
+from pathlib import Path
+import sys
 
 from absl import logging
-from bs4 import BeautifulSoup
-import pandas as pd
-import requests
-from retry import retry
 
-# URL of the data source
-url = "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
-source_folder = "source_files"  # For raw downloaded files.
-input_folder = "input_files"  # For processed, final output files.
-os.makedirs(source_folder, exist_ok=True)
-os.makedirs(input_folder, exist_ok=True)
-file_path = os.path.join(source_folder, "raw_data.html")
-file_path2 = os.path.join(source_folder, "raw_data.csv")
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _SCRIPT_DIR.parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
+from util import download_util
+from util import log_util
 
-@retry(tries=5, delay=3, backoff=5)
-def download_with_retry(url):
-    """
-    Downloads content from a given URL with a retry mechanism.
+HISTORY_URL = 'https://www.dol.gov/agencies/whd/state/minimum-wage/history'
+STATE_CURRENT_URL = 'https://www.dol.gov/agencies/whd/minimum-wage/state'
 
-    This function attempts to make an HTTP GET request to the specified URL. If the
-    request fails with a status code indicating an error (e.g., 404, 500),
-    it will retry the request up to 5 times with an increasing delay.
+HISTORY_FILENAME = 'history.html'
+STATE_CURRENT_FILENAME = 'state_minimum_wage.html'
 
-    Args:
-        url (str): The URL to download content from.
+DEFAULT_HEADERS = {
+    'User-Agent': 'DataCommonsImport/1.0',
+    'Accept': '*/*',
+}
 
-    Returns:
-        requests.Response: The response object from the successful HTTP request.
-    
-    Raises:
-        requests.exceptions.RequestException: If the request fails after all retry attempts.
-    """
-    # Log the attempt to access the URL
-    logging.info(f"Trying to access url : {url}")
-    response = requests.get(url)
-    response.raise_for_status()
-    return response
+_SOFT_404_MARKERS = (
+    'page not found',
+    '404 not found',
+    'access denied',
+    'the requested page could not be found',
+)
 
 
-def extract_all_table_data(url):
-    """
-    Extracts all tables from a given URL, saves the raw HTML and CSV, and returns the data.
+def _validate_html_payload(content: bytes, url: str,
+                           required_marker: str) -> None:
+    """Validates downloaded HTML payload against empty bodies and soft 404s."""
+    if not content or not content.strip():
+        raise RuntimeError(f'Empty response body downloaded from {url}')
 
-    Args:
-        url (str): The URL of the web page to scrape.
+    decoded = content.decode('utf-8', errors='replace')
+    lower_decoded = decoded.lower()
+    for phrase in _SOFT_404_MARKERS:
+        if phrase in lower_decoded and required_marker.lower(
+        ) not in lower_decoded:
+            raise RuntimeError(
+                f'Soft-404 or error page detected (matched {phrase!r}) '
+                f'for {url}')
 
-    Returns:
-        list: A list of tables. Each table is represented as a list of rows,
-              and each row is a list of cell strings. Returns None if no tables are found.
-    """
+    if required_marker.lower() not in lower_decoded:
+        raise RuntimeError(
+            f'Expected content marker {required_marker!r} missing from {url} '
+            f'({len(content)} bytes)')
+
+
+def _atomic_write_bytes(dest_path: Path, content: bytes) -> None:
+    """Writes bytes atomically via a temporary file in the same directory."""
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dest_path.with_suffix(dest_path.suffix + '.tmp')
     try:
-        # Download the page content with retries
-        response = download_with_retry(url)
-        # Raise an exception for bad status codes
-        response.raise_for_status()
-        # Parse the HTML content using BeautifulSoup
-        soup = BeautifulSoup(response.content, 'html.parser')
-        with open(file_path, 'w') as file:
-            file.write(str(soup))
-
-        # Find all table elements in the parsed HTML
-        all_tables = soup.find_all('table')
-        # Check if any tables were found
-        if all_tables:
-            # Initialize a list to hold all table data
-            table_data = []
-            # Iterate over each found table
-            for table in all_tables:
-                rows = table.find_all('tr')
-                table_rows = []
-                for row in rows:
-                    cols = row.find_all(['td', 'th'])
-                    row_data = [col.text.strip() for col in cols]
-                    table_rows.append(row_data)
-                table_data.append(table_rows)
-
-            # Write the extracted table data to a CSV file
-            with open(file_path2, 'w', newline='') as csvfile:
-                writer = csv.writer(csvfile)
-                for table in table_data:
-                    writer.writerows(table)
-                    writer.writerow([])
-            logging.info("Downloaded files")
-            return table_data
-        else:
-            logging.info(f"No tables found on the page {url}")
-            return None
-    except requests.exceptions.RequestException as e:
-        logging.fatal(f"Error fetching URL: {e}")
+        tmp_path.write_bytes(content)
+        os.replace(tmp_path, dest_path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
-def main():
-    """
-    Main function for data extraction, processing, and saving.
-    """
-    # Log the start of the process
-    logging.info("Process starts")
-    # Extract all tables from the specified URL
-    all_tables_data = extract_all_table_data(url)
+def download_page(url: str,
+                  dest_path: Path,
+                  required_marker: str,
+                  timeout: int = 30,
+                  retries: int = 5,
+                  retry_secs: int = 5) -> Path:
+    """Downloads one DOL HTML page, validates it, and writes it atomically."""
+    log_util.log_struct(
+        'INFO',
+        'Downloading DOL minimum wage page',
+        {
+            'url': url,
+            'http_method': 'GET',
+            'output_file': str(dest_path),
+        },
+    )
+    content = download_util.request_url(
+        url=url,
+        method='GET',
+        headers=DEFAULT_HEADERS,
+        output='bytes',
+        timeout=timeout,
+        retries=retries,
+        retry_secs=retry_secs,
+        use_cache=False,
+    )
+    if content is None:
+        log_util.log_struct(
+            'ERROR',
+            'Failed to download DOL minimum wage page',
+            {
+                'url': url,
+                'http_method': 'GET',
+                'status': 'failed',
+            },
+        )
+        raise RuntimeError(
+            f'Failed to download {url} after {retries} attempts.')
 
-    # Check if table data was successfully extracted
-    if all_tables_data:
-        for index, table in enumerate(all_tables_data):
-            if index == 0:
-                df = pd.DataFrame(table[1:], columns=table[0])
-            else:
-                dfm = pd.DataFrame(table[1:], columns=table[0])
-                df = pd.merge(df, dfm, on=['State or otherjurisdiction'])
+    if isinstance(content, str):
+        content_bytes = content.encode('utf-8')
+    else:
+        content_bytes = bytes(content)
 
-        transposed_df = df.transpose()
-        transposed_df.to_csv('input_files/final_data.csv', header=False)
+    _validate_html_payload(content_bytes, url, required_marker)
+    _atomic_write_bytes(dest_path, content_bytes)
+
+    log_util.log_struct(
+        'INFO',
+        'Successfully downloaded DOL minimum wage page',
+        {
+            'url': url,
+            'http_method': 'GET',
+            'status': 'success',
+            'bytes': len(content_bytes),
+            'output_file': str(dest_path),
+        },
+    )
+    return dest_path
 
 
-if __name__ == "__main__":
-    # Set the logging verbosity to display info-level messages
-    logging.set_verbosity(1)
+def download_all(source_dir: Path,
+                 history_url: str = HISTORY_URL,
+                 state_url: str = STATE_CURRENT_URL,
+                 timeout: int = 30,
+                 retries: int = 5) -> tuple[Path, Path]:
+    """Downloads both historical and current-year DOL minimum wage HTML pages."""
+    history_path = download_page(
+        url=history_url,
+        dest_path=source_dir / HISTORY_FILENAME,
+        required_marker='<table',
+        timeout=timeout,
+        retries=retries,
+    )
+    state_path = download_page(
+        url=state_url,
+        dest_path=source_dir / STATE_CURRENT_FILENAME,
+        required_marker='Basic Minimum Rate',
+        timeout=timeout,
+        retries=retries,
+    )
+    return history_path, state_path
+
+
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        '--source_dir',
+        type=Path,
+        default=_SCRIPT_DIR / 'source_files',
+        help='Directory to save raw downloaded HTML files.',
+    )
+    parser.add_argument(
+        '--history_url',
+        default=HISTORY_URL,
+        help='DOL historical minimum wage table URL.',
+    )
+    parser.add_argument(
+        '--state_url',
+        default=STATE_CURRENT_URL,
+        help='DOL current state minimum wage laws URL.',
+    )
+    parser.add_argument(
+        '--timeout',
+        type=int,
+        default=30,
+        help='HTTP request timeout in seconds.',
+    )
+    parser.add_argument(
+        '--retries',
+        type=int,
+        default=5,
+        help='Number of HTTP retry attempts.',
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    log_util.configure_logging(enable_cloud_logging=True)
+    logging.set_verbosity(logging.INFO)
+    args = _parse_args(argv)
+    download_all(
+        source_dir=args.source_dir,
+        history_url=args.history_url,
+        state_url=args.state_url,
+        timeout=args.timeout,
+        retries=args.retries,
+    )
+
+
+if __name__ == '__main__':
     main()
