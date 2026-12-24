@@ -5,12 +5,13 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://ncses.nsf.gov/pubs/nsf23300/data-tables",
+            "provenance_url": "https://ncses.nsf.gov/surveys/earned-doctorates",
             "provenance_description": "Research doctorate recipients by ethnicity, race and citizenship status",
             "scripts": [
-                "download_and_process.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/nsf23300-tab001-009.xlsx --pv_map=config/research_doctorate_male_pvmap.csv --config_file=common_metadata.csv --output_path=output_path/research_doctorate_male --statvar_dcid_remap_csv=config/statvar_remap.csv",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/nsf23300-tab001-010.xlsx --pv_map=config/research_doctorate_female_pvmap.csv --config_file=common_metadata.csv --output_path=output_path/research_doctorate_female --statvar_dcid_remap_csv=config/statvar_remap.csv"
+                "download.py",
+                "process.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/tab001-009.xlsx --pv_map=config/research_doctorate_male_pvmap.csv --config_file=config/common_metadata.csv --output_path=output_path/research_doctorate_male --output_counters=counters/research_doctorate_male.csv --statvar_dcid_remap_csv=config/statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/tab001-010.xlsx --pv_map=config/research_doctorate_female_pvmap.csv --config_file=config/common_metadata.csv --output_path=output_path/research_doctorate_female --output_counters=counters/research_doctorate_female.csv --statvar_dcid_remap_csv=config/statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
             ],
             "import_inputs": [
                 {
@@ -24,10 +25,16 @@
                 }
             ],
             "source_files": [
-                "input_files/*"
+                "source_files/*.xlsx",
+                "source_files/download_manifest.json",
+                "input_files/*.xlsx",
+                "counters/*.csv",
+                "config/statvar_remap.csv",
+                "validation_config.json"
             ],
             "cron_schedule": "0 0 * * 1",
-            "_comment": "Schedule: Weekly on Monday at 00:00 UTC"
+            "_comment": "Schedule: Weekly on Monday at 00:00 UTC",
+            "validation_config_file": "validation_config.json"
         }
     ]
 }
