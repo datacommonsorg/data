@@ -1,0 +1,10 @@
+Node: E:monthly_retail->E0
+observationAbout: C:monthly_retail->observationAbout
+observationDate: C:monthly_retail->observationDate
+variableMeasured: C:monthly_retail->variableMeasured
+value: C:monthly_retail->value
+unit: C:monthly_retail->unit
+scalingFactor: C:monthly_retail->scalingFactor
+observationPeriod: C:monthly_retail->observationPeriod
+measurementMethod: C:monthly_retail->measurementMethod
+typeOf: dcs:StatVarObservation

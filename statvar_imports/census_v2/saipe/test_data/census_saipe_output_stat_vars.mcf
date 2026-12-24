@@ -1,0 +1,24 @@
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_5To17Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 5 to 17"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 17 Years]
+
+Node: dcid:Count_Person_5To17Years_Poor
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 17 Years]
+familyPovertyStatus: dcid:Poor
+

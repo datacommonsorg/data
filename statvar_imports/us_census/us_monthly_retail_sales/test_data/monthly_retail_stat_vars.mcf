@@ -1,0 +1,1069 @@
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_AllOtherGeneralMerchandiseStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45299
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_AutomobileDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_AutomobileDealersOtherMotorVehicleDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411_4412
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_AutomotivePartsAccessoriesAndTireStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4413
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_BeerWineAndLiquorStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4453
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_BookStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/451211
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_BuildingMaterialAndGardenEquipmentAndSuppliesDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/444
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_BuildingMaterialAndSuppliesDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4441
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_ClothingAndClothingAccessStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/448
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_ClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4481
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_DepartmentStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4521
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_ElectronicShoppingAndMailOrderHouses
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4541
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_ElectronicsStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/443142
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FamilyClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44814
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FoodAndBeverageStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/445
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FoodServicesAndDrinkingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/722
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FuelDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45431
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FurnitureFurnishingsStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/442
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FurnitureFurnishingsStores_ElectronicsApplianceStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/442_443
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FurnitureStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4421
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/447
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GeneralMerchandiseRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/455
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GeneralMerchandiseStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/452
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GeneralMerchandiseStores_WarehouseClubsAndSupercenters
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4523
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GiftNoveltyAndSouvenirStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45322
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GroceryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4451
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_HardwareStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44413
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_HealthAndPersonalCareStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/446
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_HobbyToyAndGameStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45112
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_HouseholdApplianceStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/443141
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_JewelryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44831
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_LimitedServiceEatingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/72221
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_MiscellaneousStoreRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/453
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_MotorVehicleAndPartsDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/441
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_NewCarDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44111
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_NonstoreRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/454
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_OfficeSuppliesAndStationeryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45321
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_OfficeSuppliesStationeryAndGiftStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4532
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_OtherClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44819
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_PaintAndWallpaperStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44412
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_PharmaciesAndDrugStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44611
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RestaurantsAndOtherEatingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/7225
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailAndFoodServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServices
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingGasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingGasolineStations
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehicleParts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehicleParts
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServices
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailServicesExcludingMotorVehiclePartsDealer
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServicesExcludingMotorVehiclePartsDealer
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_ShoeStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4482
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_SportingGoodsHobbyMusicalInstrumentAndBookStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/451
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_SportingGoodsStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45111
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_SupermarketsAndOtherGroceryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44511
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_UsedCarDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44112
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_UsedMerchandiseStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/453310
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_WomenClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44812
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales__ElectronicsApplianceStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/443
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AllOtherGeneralMerchandiseStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45299
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AutomobileDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AutomobileDealersOtherMotorVehicleDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411_4412
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AutomotivePartsAccessoriesAndTireStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4413
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_BeerWineAndLiquorStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4453
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_BookStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/451211
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_BuildingMaterialAndGardenEquipmentAndSuppliesDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/444
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_BuildingMaterialAndSuppliesDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4441
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_ClothingAndClothingAccessStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/448
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_ClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4481
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_DepartmentStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4521
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_ElectronicShoppingAndMailOrderHouses
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4541
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_ElectronicsStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/443142
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FamilyClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44814
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FoodAndBeverageStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/445
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FoodServicesAndDrinkingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/722
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FuelDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45431
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FurnitureFurnishingsStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/442
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FurnitureFurnishingsStores_ElectronicsApplianceStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/442_443
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FurnitureStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4421
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/447
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GeneralMerchandiseRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/455
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GeneralMerchandiseStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/452
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GeneralMerchandiseStores_WarehouseClubsAndSupercenters
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4523
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GiftNoveltyAndSouvenirStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45322
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GroceryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4451
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_HardwareStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44413
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_HealthAndPersonalCareStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/446
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_HobbyToyAndGameStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45112
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_HouseholdApplianceStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/443141
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_JewelryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44831
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_LimitedServiceEatingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/72221
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_MiscellaneousStoreRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/453
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_MotorVehicleAndPartsDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/441
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_NewCarDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44111
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_NonstoreRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/454
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_OfficeSuppliesAndStationeryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45321
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_OfficeSuppliesStationeryAndGiftStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4532
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_OtherClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44819
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_PaintAndWallpaperStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44412
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_PharmaciesAndDrugStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44611
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RestaurantsAndOtherEatingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/7225
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServices
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingGasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingGasolineStations
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingGasolineStations_FullServiceRestaurants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingGasolineStations
+naics: dcid:NAICS/722511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehicleParts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehicleParts
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations_FullServiceRestaurants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+naics: dcid:NAICS/722511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehicleParts_FullServiceRestaurants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehicleParts
+naics: dcid:NAICS/722511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServices_FullServiceRestaurants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServices
+naics: dcid:NAICS/722511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServices
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailServicesExcludingMotorVehiclePartsDealer
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServicesExcludingMotorVehiclePartsDealer
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailServicesExcludingMotorVehiclePartsDealer_FullServiceRestaurants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServicesExcludingMotorVehiclePartsDealer
+naics: dcid:NAICS/722511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailServices_FullServiceRestaurants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServices
+naics: dcid:NAICS/722511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_ShoeStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4482
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_SportingGoodsHobbyMusicalInstrumentAndBookStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/451
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_SportingGoodsStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/45111
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_SupermarketsAndOtherGroceryStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44511
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_UsedCarDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44112
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_UsedMerchandiseStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/453310
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_WomenClothingStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44812
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales__ElectronicsApplianceStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/443
+

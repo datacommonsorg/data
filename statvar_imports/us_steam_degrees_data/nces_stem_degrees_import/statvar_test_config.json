@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_NCES_STEM_Degrees_Import",
+    "statvar_processor_args": {
+      "input_data": "test_data/nces_stem_degrees_input.xlsx",
+      "pv_map": "pvmap.csv",
+      "config_file": "metadata.csv",
+      "statvar_dcid_remap_csv": "dcid_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/nces_steam_degree"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "nces_steam_degree_csv",
+        "output_file": "output/nces_steam_degree.csv",
+        "expected_output_file": "test_data/nces_steam_degree.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "nces_steam_degree_tmcf",
+        "output_file": "output/nces_steam_degree.tmcf",
+        "expected_output_file": "test_data/nces_steam_degree.tmcf"
+      },
+      {
+        "output_name": "nces_steam_degree_stat_vars",
+        "output_file": "output/nces_steam_degree_stat_vars.mcf",
+        "expected_output_file": "test_data/nces_steam_degree_stat_vars.mcf"
+      }
+    ]
+  }
+]
