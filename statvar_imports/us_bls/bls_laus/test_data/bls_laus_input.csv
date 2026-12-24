@@ -1,0 +1,7 @@
+place,date,period,seasonal,unemployment_rate,unemployed,employed,labor_force
+geoId/01001,2025-02,P1M,BLSSeasonallyUnadjusted,2.8,760,26400,27160
+geoId/06,2025-01,P1M,BLSSeasonallyAdjusted,0,0,18500000,18500000
+geoId/0644000,2025-02,P1M,BLSSeasonallyUnadjusted,5.3,110000,1965000,2075000
+geoId/0918034250,2025-02,P1M,BLSSeasonallyUnadjusted,3.7,640,16650,17290
+geoId/2507000,2025-02,P1M,BLSSeasonallyUnadjusted,4.1,15000,351000,366000
+geoId/C10180,2024,P1Y,BLSSeasonallyUnadjusted,3,2500,80000,82500
