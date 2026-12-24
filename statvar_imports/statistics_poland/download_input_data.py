@@ -301,7 +301,9 @@ def _format_response_body_snippet(resp, max_chars=300):
     """Returns a single-line truncated response body snippet for error logging."""
     try:
         raw_text = getattr(resp, "text", "") or ""
-        return " ".join(str(raw_text).split())[:max_chars]
+        # Truncate first to avoid splitting an arbitrarily large response body.
+        truncated = str(raw_text)[:max_chars * 10]
+        return " ".join(truncated.split())[:max_chars]
     except Exception:  # pylint: disable=broad-exception-caught
         return ""
 
