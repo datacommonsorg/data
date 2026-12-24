@@ -19,6 +19,7 @@ import os
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 _TEST_SUBDIRS = (
     'airdata',
+    'ejscreen',
     'facility',
     'ghgrp',
     'parent_company',
