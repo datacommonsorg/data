@@ -69,12 +69,10 @@
             ],
             "source_files": [],
             "config_override": {
-                "graph_data_path": "/**/*.mcf*",
-                "invoke_import_validation": false,
-                "invoke_import_tool": false,
-                "invoke_differ_tool": false,
-                "skip_input_upload": false,
-                "disable_import_workflow": true
+                "invoke_import_validation": true,
+                "invoke_import_tool": true,
+                "invoke_differ_tool": true,
+                "skip_input_upload": true
             }
         },
         {

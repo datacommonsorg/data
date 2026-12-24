@@ -38,11 +38,11 @@ Before ingestion, the following preprocessing is done:
 
 ## 3. Autorefresh Type
 
-**Autorefresh**
+**Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`)
 
 * **Steps**:
 
-  1. Monitor [NDAP Dataset 7300](https://ndap.niti.gov.in/dataset/7300) for new survey releases
+  1. Monitor [NDAP Dataset 7300](https://ndap.niti.gov.in/dataset/7300) for new survey releases; when a new NSS survey round publishes (or the NDAP API token expires), update `gs://unresolved_mcf/india_ndap/NDAP_NSS_Health/latest/download_config.json` (see Section 5) with the refreshed query URL and credentials.
   2. Download raw data using `download_script.py`
   3. Preprocess using `stat_var_processor.py` with updated CSV and mapping files
   4. Run linting and validation
