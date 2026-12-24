@@ -4,5 +4,15 @@ header_rows,1
 output_columns,"observationAbout,observationDate,variableMeasured,value,unit, observationPeriod, #input"
 word_delimiter,
 mapped_columns,8
-#reconcile_nodes,False
-#input_rows,6
+# Disable per-shard Data Commons API lookups so parallel shards (up to 32 workers) do not hit HTTP 429 rate limits on autopush.api.datacommons.org.
+# Existing StatVar DCIDs are resolved locally via EXISTING_STATVAR_MCF and filtered once in run.sh merge_mcf_files().
+reconcile_nodes,False
+recon_lookup_api,False
+output_only_new_statvars,False
+# Schema generation (schema_generator.get_schema_nodes) calls dc_api_get_node_property_values() per shard and cannot run offline; genmcf + check_missing_refs_count catches any undefined references.
+generate_schema_mcf,False
+check_url,False
+# All observationAbout values are already canonical dcid: values built by the PV maps; clear inherited Batch API keys so setup_config() keeps resolve_places disabled.
+resolve_places,False
+dc_api_key,
+maps_api_key,

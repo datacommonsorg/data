@@ -273,6 +273,33 @@ class DownloadQcewTest(unittest.TestCase):
                                          raw_dir=self.raw_dir,
                                          extract_dir=self.extract_dir)
 
+    def test_replace_dir_restores_existing_on_failure(self):
+        self.raw_dir.mkdir(parents=True)
+        sentinel = self.raw_dir / 'keep.txt'
+        sentinel.write_text('previous', encoding='utf-8')
+        staged = self.raw_dir.parent / 'staged_new'
+        staged.mkdir()
+        (staged / 'new.txt').write_text('new', encoding='utf-8')
+
+        real_replace = download.os.replace
+        calls = {'count': 0}
+
+        def flaky_replace(src, dst):
+            calls['count'] += 1
+            if calls['count'] == 2:
+                raise OSError('simulated swap failure')
+            return real_replace(src, dst)
+
+        with mock.patch.object(download.os,
+                               'replace',
+                               side_effect=flaky_replace):
+            with self.assertRaisesRegex(OSError, 'simulated swap failure'):
+                download._replace_dir(staged, self.raw_dir)
+
+        self.assertTrue(sentinel.exists())
+        self.assertEqual(sentinel.read_text(encoding='utf-8'), 'previous')
+        self.assertFalse(list(self.raw_dir.parent.glob('.raw_files_bak_*')))
+
 
 if __name__ == '__main__':
     unittest.main()

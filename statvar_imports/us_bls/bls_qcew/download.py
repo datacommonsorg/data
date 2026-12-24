@@ -104,9 +104,24 @@ def _is_url_available(
 
 
 def _replace_dir(src: Path, dst: Path) -> None:
+    """Swaps src into dst using a same-parent backup so failures restore dst."""
+    backup_parent: Path | None = None
+    backup_dst: Path | None = None
     if dst.exists():
-        shutil.rmtree(dst)
-    os.replace(src, dst)
+        backup_parent = Path(
+            tempfile.mkdtemp(prefix=f'.{dst.name}_bak_', dir=dst.parent))
+        backup_dst = backup_parent / dst.name
+        os.replace(dst, backup_dst)
+    try:
+        os.replace(src, dst)
+    except Exception:
+        if backup_dst is not None and backup_dst.exists() and not dst.exists():
+            os.replace(backup_dst, dst)
+        if backup_parent is not None and backup_parent.exists():
+            shutil.rmtree(backup_parent, ignore_errors=True)
+        raise
+    if backup_parent is not None and backup_parent.exists():
+        shutil.rmtree(backup_parent)
 
 
 def download_qcew_files(

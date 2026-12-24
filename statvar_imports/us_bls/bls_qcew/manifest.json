@@ -25,6 +25,7 @@
                 "raw_files/*",
                 "counters/*",
                 "qcew_common_metadata.csv",
+                "qcew_common_pvmap.csv",
                 "qcew_pvmap_annual.csv",
                 "qcew_pvmap_quarter.csv",
                 "validation_config.json"

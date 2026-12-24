@@ -79,10 +79,11 @@ is preserved as frozen resolved MCF in storage:
 |---|---|
 | `manifest.json` | Auto-refresh specification, schedule, inputs, `source_files`, and `resource_limits`. |
 | `download.py` | Thin wrapper around `util/download_util_script.py` that downloads and extracts 2026+ NAICS CSV Single Files using the `{year}` URL pattern. |
-| `run.sh` | Shards extracted CSVs by 2-character `area_fips` prefix via `util/file_sharder.py`, copies existing StatVar MCFs once, runs `stat_var_processor.py` in parallel across shards, normalizes `bls_qcew.tmcf`, and merges new StatVar/schema MCFs. |
-| `qcew_common_metadata.csv` | StatVar Processor config (copied verbatim from the 2026-08-07 refresh). |
-| `qcew_pvmap_quarter.csv` | Quarterly PV map (copied verbatim from the 2026-08-07 refresh). |
-| `qcew_pvmap_annual.csv` | Annual PV map (copied verbatim from the 2026-08-07 refresh). |
+| `run.sh` | Shards extracted CSVs by 2-character `area_fips` prefix via `util/file_sharder.py`, copies existing StatVar MCFs once, runs `stat_var_processor.py` in parallel across shards, normalizes `bls_qcew.tmcf`, and merges new StatVar MCFs. |
+| `qcew_common_metadata.csv` | StatVar Processor config (2026-08-07 refresh settings plus offline API flags shared by `run.sh` and `statvar_test_config.json`). |
+| `qcew_common_pvmap.csv` | Shared PV map rules (`area_fips`, `own_code`, `industry_code`) used by both quarterly and annual runs. |
+| `qcew_pvmap_quarter.csv` | Quarterly-specific PV map rules (`year`, `qtr`, quarterly/monthly measures). |
+| `qcew_pvmap_annual.csv` | Annual-specific PV map rules (`year`, annual measures). |
 | `provenance.mcf` | Curated `dc/base/BLS_QCEW` provenance node included in `node_mcf`. |
 | `validation_config.json` | Import-specific validation rules (merged with global defaults). |
 | `download_test.py` | Hermetic unit tests for download and extraction. |
@@ -144,12 +145,17 @@ bash run.sh
    - Copies `EXISTING_STATVAR_MCF` entries from GCS once into a temporary folder.
    - Runs `stat_var_processor.py` on quarterly and annual shards in parallel
      (largest-first, capped by `MAX_PARALLEL`, default `min(nproc, 32)`),
-     writing per-shard counters to `counters/<stem>_counters.csv`. Passes
-     offline flags (`--reconcile_nodes=False`, `--recon_lookup_api=False`,
-     `--output_only_new_statvars=False`, `--generate_schema_mcf=False`,
-     `--check_url=False`, `--resolve_places=False`, empty `--dc_api_key` /
-     `--maps_api_key`) so parallel workers do not rate-limit the Data Commons
-     API while keeping `qcew_common_metadata.csv` verbatim.
+     passing `qcew_common_pvmap.csv` with the frequency-specific PV map and
+     writing per-shard counters to `counters/<stem>_counters.csv`. Offline
+     flags (`reconcile_nodes`, `recon_lookup_api`, `output_only_new_statvars`,
+     `generate_schema_mcf`, `check_url`, `resolve_places`, and empty
+     `dc_api_key`/`maps_api_key`) are configured in `qcew_common_metadata.csv`
+     so parallel workers do not rate-limit the Data Commons API and
+     `statvar_test_config.json` exercises the same processor mode.
+     `generate_schema_mcf` stays disabled because
+     `schema_generator.get_schema_nodes()` queries the DC API per shard;
+     `genmcf` `check_missing_refs_count` catches any undefined NAICS or schema
+     references.
    - **All-ignored shards:** If a shard emits 0 observation rows, `run.sh`
      verifies that every input row matches the PV map's `#ignore` rules
      (`own_code` in `{0, 9}` or `area_fips` in `{USCMS, USMSA, USNMS}`) and
@@ -157,15 +163,16 @@ bash run.sh
      a present frequency is empty.
    - Keeps non-empty per-shard CSVs separate in `output/` for parallel `genmcf`,
      verifies identical CSV headers and normalized TMCFs across all shards,
-     writes `output/bls_qcew.tmcf`, and merges/deduplicates any new StatVar and
-     schema MCF nodes (excluding DCIDs already in `EXISTING_STATVAR_MCF`) into
-     `output/bls_qcew_stat_vars.mcf` and `output/bls_qcew_stat_vars_schema.mcf`.
+     writes `output/bls_qcew.tmcf`, and merges/deduplicates any new StatVar MCF
+     nodes (excluding DCIDs already in `EXISTING_STATVAR_MCF`) into
+     `output/bls_qcew_stat_vars.mcf`.
    - Atomically swaps the staged directory into `output/`.
 
 ### Known PV Map Parity Notes (from 2026-08-07 refresh)
 
-The PV maps and `qcew_common_metadata.csv` are kept verbatim from the
-2026-08-07 refresh for parity with existing 2024–2025 data:
+The PV map rules preserve exact mapping parity with the 2026-08-07 refresh
+and existing 2024–2025 data (shared rules are factored into
+`qcew_common_pvmap.csv` without altering mapping semantics):
 
 - **Ownership aggregation (`own_code:8`):** `own_code` `0` and `9` are ignored,
   and `#Aggregate,sum` sums all remaining ownership codes (`1`, `2`, `3`, `4`,

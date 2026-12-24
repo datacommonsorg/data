@@ -2,7 +2,7 @@
   {
     "test_name": "Test_BLS_QCEW_quarter",
     "statvar_processor_args": {
-      "pv_map": "qcew_pvmap_quarter.csv",
+      "pv_map": "qcew_common_pvmap.csv,qcew_pvmap_quarter.csv",
       "config_file": "qcew_common_metadata.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/qcew_quarter_input.csv",
@@ -32,7 +32,7 @@
   {
     "test_name": "Test_BLS_QCEW_annual",
     "statvar_processor_args": {
-      "pv_map": "qcew_pvmap_annual.csv",
+      "pv_map": "qcew_common_pvmap.csv,qcew_pvmap_annual.csv",
       "config_file": "qcew_common_metadata.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/qcew_annual_input.csv",

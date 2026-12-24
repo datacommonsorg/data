@@ -44,6 +44,7 @@ SHARDS_DIR="${SHARDS_DIR:-input_files/shards}"
 TMP_OUTPUT_DIR="${TMP_OUTPUT_DIR:-tmp_output}"
 COUNTERS_DIR="${COUNTERS_DIR:-counters}"
 OUTPUT_DIR="${OUTPUT_DIR:-output}"
+COMMON_PV_MAP="${COMMON_PV_MAP:-qcew_common_pvmap.csv}"
 QUARTER_PV_MAP="${QUARTER_PV_MAP:-qcew_pvmap_quarter.csv}"
 ANNUAL_PV_MAP="${ANNUAL_PV_MAP:-qcew_pvmap_annual.csv}"
 CONFIG_FILE="${CONFIG_FILE:-qcew_common_metadata.csv}"
@@ -264,21 +265,12 @@ process_shard() {
   mkdir -p "${work_dir}"
   local start_sec=$SECONDS
 
-  # Keep parallel shard workers offline so concurrent shards do not trigger
-  # HTTP 429 rate-limiting on autopush.api.datacommons.org. Existing StatVar
-  # DCIDs are resolved locally via --existing_statvar_mcf and filtered once in
-  # merge_mcf_files(); places are already dcid: values in the PV maps; and
-  # qcew_common_metadata.csv stays verbatim from the 2026-08-07 refresh.
-  local sv_args=(
-    "--reconcile_nodes=False"
-    "--recon_lookup_api=False"
-    "--output_only_new_statvars=False"
-    "--generate_schema_mcf=False"
-    "--check_url=False"
-    "--resolve_places=False"
-    "--dc_api_key="
-    "--maps_api_key="
-  )
+  # Offline processor flags (reconcile_nodes, recon_lookup_api,
+  # output_only_new_statvars, generate_schema_mcf, check_url, resolve_places,
+  # and empty dc_api_key/maps_api_key) are configured in CONFIG_FILE
+  # (qcew_common_metadata.csv) so run.sh and statvar_test_config.json exercise
+  # the exact same processor mode.
+  local sv_args=()
   if [[ -n "${LOCAL_STATVAR_MCF}" ]]; then
     sv_args+=("--existing_statvar_mcf=${LOCAL_STATVAR_MCF}")
   fi
@@ -290,7 +282,7 @@ process_shard() {
   echo "Starting stat_var_processor (${freq}) for ${input_csv} -> ${out_prefix}"
   "${PYTHON_BIN}" "${SV_PROCESSOR}" \
     --input_data="${input_csv}" \
-    --pv_map="${pv_map}" \
+    --pv_map="${COMMON_PV_MAP},${pv_map}" \
     --config_file="${CONFIG_FILE}" \
     "${sv_args[@]}" \
     --intermediate_dir="${work_dir}" \
@@ -469,18 +461,15 @@ else:
 ' "${REPO_ROOT}/tools/statvar_importer" "${input_glob}" "${output_mcf}" "${exclude_mcfs}"
 }
 
+# generate_schema_mcf is disabled in qcew_common_metadata.csv because
+# schema_generator.get_schema_nodes() queries the DC API per shard; any
+# undefined NAICS or schema references fail validation via genmcf
+# check_missing_refs_count.
 statvar_mcfs=("${TMP_OUTPUT_DIR}/shards"/*_stat_vars.mcf)
 if (( ${#statvar_mcfs[@]} > 0 )); then
   merge_mcf_files "${TMP_OUTPUT_DIR}/shards/*_stat_vars.mcf" \
     "${stage_dir}/bls_qcew_stat_vars.mcf" \
     "${LOCAL_STATVAR_MCF}"
-fi
-
-schema_mcfs=("${TMP_OUTPUT_DIR}/shards"/*_stat_vars_schema.mcf)
-if (( ${#schema_mcfs[@]} > 0 )); then
-  merge_mcf_files "${TMP_OUTPUT_DIR}/shards/*_stat_vars_schema.mcf" \
-    "${stage_dir}/bls_qcew_stat_vars_schema.mcf" \
-    ""
 fi
 
 # Atomically swap the staged output directory into OUTPUT_DIR.
