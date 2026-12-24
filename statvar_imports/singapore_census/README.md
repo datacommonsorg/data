@@ -71,4 +71,4 @@ python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/sing
 
 ## Refresh Procedure
 
-Automated refresh runs weekly via Cloud Run (`cron_schedule: "0 8 * * 6"`). SingStat updates annual population tables around September and monthly mortality tables monthly. Existing PV maps currently define date mappings through `2028`; extend date keys in `configs/*_pvmap.csv` before `2029` data is published.
+Automated refresh runs weekly via Cloud Run (`cron_schedule: "0 8 * * 6"`). SingStat updates annual population tables around September and monthly mortality tables monthly. Existing PV maps currently define date mappings through `2030`; extend date keys in `configs/*_pvmap.csv` before `2031` data is published.
