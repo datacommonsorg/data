@@ -1,0 +1,936 @@
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_0To2Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+
+Node: dcid:Count_Person_0To2Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_0To2Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_0To2Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_0To2Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_0To2Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_0To2Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_0To2Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_0To2Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 2 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_13To15Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+
+Node: dcid:Count_Person_13To15Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_13To15Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_13To15Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_13To15Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_13To15Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_13To15Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_13To15Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_13To15Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [13 15 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_16To19Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 16 - 19 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+
+Node: dcid:Count_Person_16To19Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 16 - 19 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_16To19Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_16To19Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_16To19Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 16 - 19 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_16To19Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_16To19Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_16To19Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_16To19Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [16 19 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_20To24Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 20 to 24 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+
+Node: dcid:Count_Person_20To24Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+gender: dcid:Female
+
+Node: dcid:Count_Person_20To24Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+gender: dcid:Male
+
+Node: dcid:Count_Person_20To24Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_20To24Years_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Female, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_20To24Years_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Male, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_20To24Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_20To24Years_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Female, Urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_20To24Years_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Male, Urban"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20To24
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_25To34Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 34 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+
+Node: dcid:Count_Person_25To34Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Population Aged 25 to 34"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To34Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_25To34Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_25To34Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Population Aged 25 to 34"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To34Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_25To34Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_25To34Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons 25 to 34 years living in rural areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_25To34Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons 25 to 34 years living in urban areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 34 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_35To44Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 35 to 44"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+
+Node: dcid:Count_Person_35To44Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 44 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_35To44Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_35To44Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_35To44Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 44 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_35To44Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_35To44Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_35To44Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_35To44Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 44 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_3To6Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+
+Node: dcid:Count_Person_3To6Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_3To6Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_3To6Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_3To6Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_3To6Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_3To6Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_3To6Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_3To6Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [3 6 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_45To54Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 45 to 54"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+
+Node: dcid:Count_Person_45To54Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 45 - 54 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_45To54Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_45To54Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_45To54Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 45 - 54 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_45To54Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_45To54Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_45To54Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_45To54Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 54 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_55To64Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 64 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+
+Node: dcid:Count_Person_55To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 64 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_55To64Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_55To64Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_55To64Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 64 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_55To64Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_55To64Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_55To64Years_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons 55 to 64 years living in rural areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_55To64Years_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons 55 to 64 years living in urban areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 64 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_65OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 Years or More"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+
+Node: dcid:Count_Person_65OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_65OrMoreYears_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_65OrMoreYears_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_65OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 Years or More, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_65OrMoreYears_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_65OrMoreYears_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_65OrMoreYears_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of persons 65 or more years rural"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_65OrMoreYears_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of persons 65 or more years living in urban areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 - Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_7To12Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 7 - 12 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+
+Node: dcid:Count_Person_7To12Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 7 - 12 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_7To12Years_Female_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_7To12Years_Female_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_7To12Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 7 - 12 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_7To12Years_Male_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_7To12Years_Male_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_7To12Years_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_7To12Years_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [7 12 Years]
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Rural
+typeOf: dcid:StatisticalVariable
+name: "Population Living in Rural Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Total rural female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Total rural male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Urban
+typeOf: dcid:StatisticalVariable
+name: "Population Living in Urban Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Total urban female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Total urban male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+

@@ -1,0 +1,31 @@
+Node: dcid:Count_Person_Divorced
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+maritalStatus: dcid:Divorced
+
+Node: dcid:Count_Person_Widowed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+maritalStatus: dcid:Widowed
+
+Node: dcid:Count_Person_Years0_Male_MarriedOrSeparated
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0
+gender: dcid:Male
+maritalStatus: dcid:MarriedOrSeparated
+
+Node: dcid:Count_Person_Years1_NeverMarried
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years1
+maritalStatus: dcid:NeverMarried
+

@@ -1,0 +1,36 @@
+Node: dcid:Count_Person_InLaborForce_Female_AsAFractionOf_Count_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: in Labor Force, Female (As Fraction of Count Person Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+employmentStatus: dcid:BLS_InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_InLaborForce_Male_AsAFractionOf_Count_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: in Labor Force, Male (As Fraction of Count Person Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Male
+employmentStatus: dcid:BLS_InLaborForce
+gender: dcid:Male
+
+Node: dcid:Count_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+

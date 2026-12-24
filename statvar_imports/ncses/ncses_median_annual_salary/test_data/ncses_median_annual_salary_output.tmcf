@@ -1,0 +1,10 @@
+Node: E:ncses_median_annual_salary_output->E0
+observationAbout: C:ncses_median_annual_salary_output->observationAbout
+observationDate: C:ncses_median_annual_salary_output->observationDate
+value: C:ncses_median_annual_salary_output->value
+variableMeasured: C:ncses_median_annual_salary_output->variableMeasured
+unit: C:ncses_median_annual_salary_output->unit
+scalingFactor: C:ncses_median_annual_salary_output->scalingFactor
+measurementMethod: C:ncses_median_annual_salary_output->measurementMethod
+observationPeriod: C:ncses_median_annual_salary_output->observationPeriod
+typeOf: dcs:StatVarObservation

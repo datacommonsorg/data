@@ -1,0 +1,31 @@
+[
+  {
+    "test_name": "Test_WHO_TuberculosisBacteriologicallyConfirmedPercentage",
+    "statvar_processor_args": {
+      "input_data": "test_data/tuberculosisPercentage_input.csv",
+      "pv_map": "tuberculosisPercentage_pvmap.csv",
+      "config_file": "tuberculosisPercentage_metadata.csv",
+      "output_path": "output/tuberculosisPercentage_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "WHO_TuberculosisBacteriologicallyConfirmedPercentage_output_csv",
+        "output_file": "output/tuberculosisPercentage_output.csv",
+        "expected_output_file": "test_data/tuberculosisPercentage_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "WHO_TuberculosisBacteriologicallyConfirmedPercentage_output_tmcf",
+        "output_file": "output/tuberculosisPercentage_output.tmcf",
+        "expected_output_file": "test_data/tuberculosisPercentage_output.tmcf"
+      },
+      {
+        "output_name": "WHO_TuberculosisBacteriologicallyConfirmedPercentage_output_stat_vars",
+        "output_file": "output/tuberculosisPercentage_output_stat_vars.mcf",
+        "expected_output_file": "test_data/tuberculosisPercentage_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
