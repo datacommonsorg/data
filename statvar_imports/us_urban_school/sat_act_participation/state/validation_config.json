@@ -7,7 +7,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT * FROM stats",
-                "condition": "CAST(MaxDate AS INTEGER) >= GREATEST(2024, EXTRACT(YEAR FROM CURRENT_DATE) - 4)"
+                "condition": "MaxDate IS NOT NULL AND CAST(MaxDate AS INTEGER) >= GREATEST(2024, EXTRACT(YEAR FROM CURRENT_DATE) - 4)"
             }
         },
         {
@@ -16,7 +16,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT * FROM stats",
-                "condition": "CAST(MinDate AS INTEGER) <= 2012"
+                "condition": "MinDate IS NOT NULL AND CAST(MinDate AS INTEGER) <= 2012"
             }
         },
         {
@@ -25,7 +25,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT * FROM stats",
-                "condition": "CAST(NumPlaces AS INTEGER) >= 52"
+                "condition": "NumPlaces IS NOT NULL AND CAST(NumPlaces AS INTEGER) >= 52"
             }
         }
     ]

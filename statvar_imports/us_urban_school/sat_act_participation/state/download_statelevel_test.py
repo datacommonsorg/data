@@ -73,6 +73,8 @@ class DownloadStateLevelTest(unittest.TestCase):
             [('2021-22', 2022), ('2022-23', 2023), ('2023-24', 2024),
              ('2024-25', 2025)],
         )
+        with self.assertRaisesRegex(ValueError, 'must be >= 2021'):
+            download_statelevel.generate_candidate_crdc_cycles(2020, 2024)
 
     def test_find_sat_act_csv_member(self):
         names = [
@@ -82,12 +84,25 @@ class DownloadStateLevelTest(unittest.TestCase):
         self.assertEqual(download_statelevel.find_sat_act_csv_member(names),
                          'SCH/SAT and ACT.csv')
         self.assertEqual(
+            download_statelevel.find_sat_act_csv_member([
+                '2025-26/LEA/SAT and ACT.csv',
+                '2025-26/SCH/SAT and ACT.csv',
+            ]),
+            '2025-26/SCH/SAT and ACT.csv',
+        )
+        self.assertEqual(
             download_statelevel.find_sat_act_csv_member(
                 ['CRDC/School/SAT and ACT.csv', 'CRDC/LEA/Other.csv']),
             'CRDC/School/SAT and ACT.csv',
         )
+        self.assertEqual(
+            download_statelevel.find_sat_act_csv_member(
+                ['z/SAT and ACT.csv', 'a/SAT and ACT.csv']),
+            'a/SAT and ACT.csv',
+        )
         self.assertIsNone(
-            download_statelevel.find_sat_act_csv_member(['SCH/Enrollment.csv']))
+            download_statelevel.find_sat_act_csv_member(
+                ['SCH/Enrollment.csv', 'sat_act/Enrollment.csv']))
 
     def test_download_legacy_workbooks_success_and_html_rejection(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -158,7 +173,9 @@ class DownloadStateLevelTest(unittest.TestCase):
             with mock.patch.object(download_statelevel.time, 'sleep') as sleep, \
                  mock.patch.object(download_statelevel.log_util,
                                    'log_struct') as mock_log:
-                with self.assertRaisesRegex(RuntimeError, 'Permanent HTTP 403'):
+                with self.assertRaisesRegex(
+                        download_statelevel._PermanentHttpError,
+                        'Permanent HTTP 403'):
                     download_statelevel._stream_crdc_zip(
                         session,
                         'https://example.org/2023-24.zip',
@@ -172,8 +189,30 @@ class DownloadStateLevelTest(unittest.TestCase):
             self.assertEqual(mock_log.call_args.args[2]['http_status'], 403)
             self.assertEqual(mock_log.call_args.args[2]['status'], 'failed')
 
+            session.get.side_effect = [
+                _FakeResponse(503, {}),
+                _FakeResponse(503, {}),
+            ]
+            with mock.patch.object(download_statelevel.time, 'sleep'), \
+                 mock.patch.object(download_statelevel.log_util,
+                                   'log_struct') as mock_log:
+                with self.assertRaisesRegex(RuntimeError, 'Failed downloading'):
+                    download_statelevel._stream_crdc_zip(
+                        session,
+                        'https://example.org/2023-24.zip',
+                        '2023-24',
+                        zip_path,
+                        retries=2,
+                        retry_base_secs=1)
+            mock_log.assert_called_once()
+            self.assertEqual(mock_log.call_args.args[2]['http_status'], 503)
+            self.assertEqual(mock_log.call_args.args[2]['status'], 'failed')
+
     def test_download_crdc_sat_act_csvs_discovers_and_enforces_required(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
+            stale_csv = os.path.join(tmp_dir, '2099_crdc_sat_act_school.csv')
+            with open(stale_csv, 'w', encoding='utf-8') as fp:
+                fp.write('stale\n')
             session = mock.Mock(spec=requests.Session)
             session.get.side_effect = lambda url, **_kw: (_FakeResponse(
                 200, {'Content-Type': 'application/zip'}, _CRDC_ZIP_BYTES) if (
@@ -186,6 +225,7 @@ class DownloadStateLevelTest(unittest.TestCase):
                     max_start_year=2025,
                     required_school_years=('2021-22', '2023-24'),
                     session=session)
+            self.assertFalse(os.path.exists(stale_csv))
             self.assertEqual([os.path.basename(p) for p in paths], [
                 '2022_crdc_sat_act_school.csv',
                 '2024_crdc_sat_act_school.csv',

@@ -56,16 +56,22 @@ class PreprocessStateLevelTest(unittest.TestCase):
         for excluded in ('PR', 'GU', 'US'):
             self.assertNotIn(excluded, preprocess_statelevel.STATE_ABBR_TO_NAME)
 
-    def test_parse_non_negative_int_and_format_percentage(self):
-        for bad in ('-3', '-5', '-6', '-9', '-10', '-11', '', 'NA', 'nan',
-                    'inf', '²', '٣', '١٢', '15.5', None):
-            self.assertEqual(preprocess_statelevel.parse_non_negative_int(bad),
-                             0)
-        self.assertEqual(preprocess_statelevel.parse_non_negative_int('0'), 0)
-        self.assertEqual(preprocess_statelevel.parse_non_negative_int('42'), 42)
-        self.assertEqual(preprocess_statelevel.parse_non_negative_int(42), 42)
-        self.assertEqual(preprocess_statelevel.parse_non_negative_int('15.0'),
-                         15)
+    def test_parse_crdc_count_and_format_percentage(self):
+        for sentinel in ('-3', '-5', '-6', '-9', '-10', '-11', '-9.0', '', '  ',
+                         None):
+            self.assertEqual(preprocess_statelevel.parse_crdc_count(sentinel),
+                             (None, False))
+        for unexpected in ('NA', 'nan', 'inf', '²', '٣', '١٢', '15.5', '-abc'):
+            self.assertEqual(preprocess_statelevel.parse_crdc_count(unexpected),
+                             (None, True))
+        self.assertEqual(preprocess_statelevel.parse_crdc_count('0'),
+                         (0, False))
+        self.assertEqual(preprocess_statelevel.parse_crdc_count('42'),
+                         (42, False))
+        self.assertEqual(preprocess_statelevel.parse_crdc_count(42),
+                         (42, False))
+        self.assertEqual(preprocess_statelevel.parse_crdc_count('15.0'),
+                         (15, False))
 
         self.assertEqual(preprocess_statelevel.format_percentage(50, 200), '25')
         self.assertEqual(preprocess_statelevel.format_percentage(1, 3),
@@ -76,6 +82,7 @@ class PreprocessStateLevelTest(unittest.TestCase):
     def test_aggregate_2023_24_schema_with_x_sentinels_and_pr_rollup(self):
         headers = _crdc_headers(el_prefix='SCH_SATACT_EL', with_x=True)
         # AL school 1: 10M+20F (X=-10); WH=6M,10F. AL school 2: sentinels only.
+        # WY school: sentinels only (must emit empty cells, not synthetic 0).
         # PR school: 5M+5F (national rollup only). DC school: 4M+6F+2X.
         rows = [
             [
@@ -83,6 +90,7 @@ class PreprocessStateLevelTest(unittest.TestCase):
                 6, 10, -10, 0, 0, -10, 0, 0, -10, 2, 3, -10, 1, 1, -10
             ],
             ['AL'] + [-9] * 29 + [-5],
+            ['WY'] + [-9] * 29 + [-5],
             [
                 'PR', 5, 5, -10, 0, 0, -10, 0, 0, -10, 5, 5, -10, 0, 0, -10, 0,
                 0, -10, 0, 0, -10, 0, 0, -10, 1, 0, -10, 4, 4, -10
@@ -101,11 +109,14 @@ class PreprocessStateLevelTest(unittest.TestCase):
                 summary = preprocess_statelevel.aggregate_crdc_school_csv(
                     raw, '2024', out)
 
-            self.assertEqual(summary, {
-                'school_rows': 4,
-                'national_total': 52,
-                'places_written': 52,
-            })
+            self.assertEqual(
+                summary, {
+                    'school_rows': 5,
+                    'national_total': 52,
+                    'places_written': 52,
+                    'places_with_data': 3,
+                    'unexpected_tokens': 0,
+                })
             with open(out, 'r', encoding='utf-8') as fp:
                 out_rows = list(csv.reader(fp))
             self.assertEqual(len(out_rows), 158)
@@ -128,9 +139,70 @@ class PreprocessStateLevelTest(unittest.TestCase):
             self.assertEqual((al_male[4], al_male[13], al_male[14]),
                              ('10', '6', '60'))
 
+            # Absent states (Alaska) and all-sentinel states (Wyoming) must
+            # emit empty cells rather than synthetic zeros.
+            for missing_state in ('Alaska', 'Wyoming'):
+                row = by_key[(
+                    missing_state,
+                    'Number and percentage of public school students')]
+                self.assertEqual((row[4], row[5], row[6]), ('', '', ''))
+
+    def test_aggregate_raw_crdc_fixture_file(self):
+        raw_fixture = os.path.join(os.path.dirname(__file__), 'test_data',
+                                   'crdc_raw_sample_school.csv')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = os.path.join(tmp_dir, '2024_sat_act_participation.csv')
+            with mock.patch.object(preprocess_statelevel.log_util,
+                                   'log_struct'):
+                summary = preprocess_statelevel.aggregate_crdc_school_csv(
+                    raw_fixture, '2024', out)
+            self.assertEqual(
+                summary, {
+                    'school_rows': 10,
+                    'national_total': 761,
+                    'places_written': 52,
+                    'places_with_data': 3,
+                    'unexpected_tokens': 0,
+                })
+            with open(out, 'r', encoding='utf-8') as fp:
+                by_key = {(r[2], r[3]): r for r in list(csv.reader(fp))[2:]}
+            al = by_key[('Alabama',
+                         'Number and percentage of public school students')]
+            self.assertEqual((al[4], al[9], al[10], al[-2], al[-1]),
+                             ('585', '325', '55.5556', '114', '19.4872'))
+            dc = by_key[('District of Columbia',
+                         'Number and percentage of public school students')]
+            self.assertEqual((dc[4], dc[11], dc[12]), ('176', '167', '94.8864'))
+            # AK rows in the raw fixture are all -9/-10 sentinels.
             ak = by_key[('Alaska',
                          'Number and percentage of public school students')]
-            self.assertEqual((ak[4], ak[6]), ('0', ''))
+            self.assertEqual((ak[4], ak[5], ak[6]), ('', '', ''))
+
+    def test_aggregate_warns_on_unexpected_non_sentinel_tokens(self):
+        headers = _crdc_headers(el_prefix='SCH_SATACT_EL')
+        rows = [
+            ['AL', '10', '20'] + ['0'] * 18,
+            ['TX', 'NA', '15.5'] + ['-9'] * 18,
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')
+            out = os.path.join(tmp_dir, '2024_sat_act_participation.csv')
+            _write_csv(raw, headers, rows)
+            with mock.patch.object(preprocess_statelevel.log_util,
+                                   'log_struct'), \
+                 mock.patch.object(preprocess_statelevel.logging,
+                                   'warning') as mock_warn:
+                summary = preprocess_statelevel.aggregate_crdc_school_csv(
+                    raw, '2024', out)
+            self.assertEqual(summary['unexpected_tokens'], 2)
+            mock_warn.assert_called_once()
+            self.assertIn('unexpected non-sentinel',
+                          mock_warn.call_args.args[0])
+            with open(out, 'r', encoding='utf-8') as fp:
+                by_key = {(r[2], r[3]): r for r in list(csv.reader(fp))[2:]}
+            tx = by_key[('Texas',
+                         'Number and percentage of public school students')]
+            self.assertEqual((tx[4], tx[5], tx[6]), ('', '', ''))
 
     def test_aggregate_legacy_lep_whitespace_headers_and_latin1(self):
         headers = [' LEA_STATE ', 'SCH_NAME', ''] + [

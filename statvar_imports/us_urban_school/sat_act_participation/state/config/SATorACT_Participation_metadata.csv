@@ -1,4 +1,4 @@
 parameter,value
 output_columns,"observationAbout,observationDate,value,variableMeasured,unit,scalingFactor,measurementMethod"
 # Restrict schema reconciliation to DCID-valued properties so unique numeric observation values are not queried against the DC API supersededBy endpoint.
-recon_property,"variableMeasured,observationAbout,measurementMethod,populationType,measuredProperty,schoolType,assessmentType,gender,race,disabilityStatus,languageLearned,unit"
+recon_property,"variableMeasured,observationAbout,measurementMethod,measurementDenominator,populationType,measuredProperty,schoolType,assessmentType,gender,race,disabilityStatus,languageLearned,unit"

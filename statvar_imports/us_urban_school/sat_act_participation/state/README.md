@@ -1,3 +1,19 @@
+<!--
+Copyright 2025 Google LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+     https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
 # US_SAT_ACT_Participation_state
 
 State-level and U.S. national public school SAT/ACT participation counts and
@@ -51,6 +67,11 @@ a compact state/national CSV matching the legacy Excel layout lets
 
 ## Running & Testing
 
+Running `run_download_process_state.sh` fetches
+`gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` via `util/file_util.py` and
+therefore requires GCP credentials with read access to `gs://unresolved_mcf`
+(unit tests and `statvar_imports_test.py` run hermetically without GCS).
+
 From the repository root (with `.env` active):
 
 ```bash
@@ -58,6 +79,13 @@ bash statvar_imports/us_urban_school/sat_act_participation/state/run_download_pr
 python3 -m unittest discover -v -s statvar_imports/us_urban_school/sat_act_participation/state -p '*_test.py'
 python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/us_urban_school/sat_act_participation/state
 ```
+
+## Known Limitations
+
+- `common_output.tmcf` intentionally omits `unit` and `scalingFactor` to match
+  the pre-existing production schema for 2012–2021 percentage observations
+  (adding them changes observation facets across all historical years and
+  requires a separate coordinated update).
 
 ## Refresh Procedure
 

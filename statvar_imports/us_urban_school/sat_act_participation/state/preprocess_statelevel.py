@@ -29,7 +29,7 @@ import glob
 import os
 import re
 import sys
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from absl import app
 from absl import flags
@@ -88,21 +88,38 @@ def _define_flags() -> None:
                         'Directory for staged state/national CSVs.')
 
 
-def parse_non_negative_int(raw_value: object) -> int:
-    """Parses a non-negative integer; CRDC sentinels (< 0) and blanks map to 0."""
+def parse_crdc_count(raw_value: object) -> Tuple[Optional[int], bool]:
+    """Parses a CRDC count cell into (non_negative_int_or_none, is_unexpected).
+
+    Non-negative ASCII integers (including exact '.0' floats) return
+    (int, False). Blanks and negative CRDC sentinels (< 0) return (None, False).
+    Any other token returns (None, True) so callers can warn on schema drift.
+    """
     if raw_value is None:
-        return 0
+        return None, False
     text = str(raw_value).strip()
-    if not text or not text.isascii() or text.startswith('-'):
-        return 0
+    if not text:
+        return None, False
+    if not text.isascii():
+        return None, True
     if text.isdigit():
-        return int(text)
+        return int(text), False
+    if text.startswith('-'):
+        unsigned = text[1:]
+        if unsigned.isdigit():
+            return None, False
+        if unsigned.count('.') == 1:
+            whole, frac = unsigned.split('.', 1)
+            if whole.isdigit() and (not frac or
+                                    (frac.isdigit() and int(frac) == 0)):
+                return None, False
+        return None, True
     if text.count('.') == 1:
         whole, frac = text.split('.', 1)
         if whole.isdigit() and (not frac or
                                 (frac.isdigit() and int(frac) == 0)):
-            return int(whole)
-    return 0
+            return int(whole), False
+    return None, True
 
 
 def format_percentage(numerator: int, denominator: int) -> str:
@@ -168,8 +185,17 @@ def aggregate_crdc_school_csv(
                 } for s, _ in SEX_GROUPS
             } for p in ordered_places
         }
+        has_valid: Dict[str, Dict[str, Dict[str, bool]]] = {
+            p: {
+                s: {
+                    k: False for k, _, _ in metrics
+                } for s, _ in SEX_GROUPS
+            } for p in ordered_places
+        }
 
         school_rows, unknown_states = 0, set()
+        unexpected_count = 0
+        unexpected_samples: List[str] = []
         for row in reader:
             school_rows += 1
             abbr = (row.get('LEA_STATE') or '').strip().upper()
@@ -182,24 +208,52 @@ def aggregate_crdc_school_csv(
                     unknown_states.add(abbr)
                 continue
             for key, pref, has_x in metrics:
-                cnt_m = parse_non_negative_int(row.get(f'{pref}_M'))
-                cnt_f = parse_non_negative_int(row.get(f'{pref}_F'))
-                cnt_x = (parse_non_negative_int(row.get(f'{pref}_X'))
-                         if has_x else 0)
+                raw_m = row.get(f'{pref}_M')
+                raw_f = row.get(f'{pref}_F')
+                val_m, bad_m = parse_crdc_count(raw_m)
+                val_f, bad_f = parse_crdc_count(raw_f)
+                if has_x:
+                    raw_x = row.get(f'{pref}_X')
+                    val_x, bad_x = parse_crdc_count(raw_x)
+                else:
+                    raw_x, val_x, bad_x = None, None, False
+                for col_suffix, raw_val, is_bad in (('M', raw_m, bad_m),
+                                                    ('F', raw_f, bad_f),
+                                                    ('X', raw_x, bad_x)):
+                    if is_bad:
+                        unexpected_count += 1
+                        if len(unexpected_samples) < 5:
+                            unexpected_samples.append(
+                                f'{pref}_{col_suffix}={raw_val!r}')
                 for place in targets:
-                    totals[place]['male'][key] += cnt_m
-                    totals[place]['female'][key] += cnt_f
-                    totals[place]['total'][key] += cnt_m + cnt_f + cnt_x
+                    if val_m is not None:
+                        totals[place]['male'][key] += val_m
+                        has_valid[place]['male'][key] = True
+                    if val_f is not None:
+                        totals[place]['female'][key] += val_f
+                        has_valid[place]['female'][key] = True
+                    if (val_m is not None or val_f is not None or
+                            val_x is not None):
+                        totals[place]['total'][key] += ((val_m or 0) +
+                                                        (val_f or 0) +
+                                                        (val_x or 0))
+                        has_valid[place]['total'][key] = True
 
     if school_rows == 0:
         raise RuntimeError(f'Raw CRDC CSV has 0 rows: {input_csv_path}')
     national_total = totals[NATIONAL_PLACE_LABEL]['total']['TOTAL']
-    if national_total <= 0:
+    if not has_valid[NATIONAL_PLACE_LABEL]['total'][
+            'TOTAL'] or national_total <= 0:
         raise RuntimeError(
             f'Aggregated national total is 0 for {input_csv_path}')
     if unknown_states:
         logging.warning('Skipped unrecognized LEA_STATE in %s: %s',
                         input_csv_path, sorted(unknown_states))
+    if unexpected_count:
+        logging.warning(
+            'Ignored %d unexpected non-sentinel CRDC count tokens in %s '
+            '(samples: %s)', unexpected_count, input_csv_path,
+            unexpected_samples)
 
     header1 = [
         'observation_year', 'measurement_method', 'State', 'SexGroup',
@@ -222,16 +276,24 @@ def aggregate_crdc_school_csv(
             for sex_key, sex_label in SEX_GROUPS:
                 for place in ordered_places:
                     bucket = totals[place][sex_key]
+                    valid_bucket = has_valid[place][sex_key]
+                    total_valid = valid_bucket['TOTAL']
                     total_count = bucket['TOTAL']
                     out_row: List[object] = [
-                        observation_year, MEASUREMENT_METHOD_KEY, place,
-                        sex_label, total_count
+                        observation_year,
+                        MEASUREMENT_METHOD_KEY,
+                        place,
+                        sex_label,
+                        total_count if total_valid else '',
                     ]
                     for label, _ in subgroups:
-                        count = bucket[label]
-                        out_row.extend(
-                            [count,
-                             format_percentage(count, total_count)])
+                        if valid_bucket[label]:
+                            count = bucket[label]
+                            pct = (format_percentage(count, total_count)
+                                   if total_valid else '')
+                            out_row.extend([count, pct])
+                        else:
+                            out_row.extend(['', ''])
                     writer.writerow(out_row)
         os.replace(tmp_path, output_csv_path)
     except Exception:
@@ -239,10 +301,14 @@ def aggregate_crdc_school_csv(
             os.remove(tmp_path)
         raise
 
+    places_with_data = sum(
+        1 for p in ordered_places if has_valid[p]['total']['TOTAL'])
     summary = {
         'school_rows': school_rows,
         'national_total': national_total,
         'places_written': len(ordered_places),
+        'places_with_data': places_with_data,
+        'unexpected_tokens': unexpected_count,
     }
     log_util.log_struct(
         'INFO', 'Aggregated CRDC school CSV', {

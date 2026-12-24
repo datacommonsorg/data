@@ -16,12 +16,14 @@
 Performs download and raw archive extraction only (no data transformation; see
 preprocess_statelevel.py). Legacy Excel workbooks (~30 KB) use
 util/download_util.download_file_from_url; CRDC ZIPs (up to ~832 MB) stream via
-a reused requests.Session because download_file_from_url buffers the full body
-in memory and does not expose Content-Type headers needed to reject
-civilrightsdata.ed.gov's HTTP 200/206 text/html soft-404 responses.
+a reused requests.Session because neither util/download_util.download_file_from_url
+nor util/download_util_script.py exposes Content-Type headers needed to reject
+civilrightsdata.ed.gov's HTTP 200/206 text/html soft-404 responses (and
+download_file_from_url buffers the full body in memory).
 """
 
 from datetime import date
+import glob
 import os
 import re
 import shutil
@@ -72,6 +74,10 @@ LEGACY_DATA_SOURCES: Tuple[Tuple[str, str], ...] = (
 )
 
 
+class _PermanentHttpError(RuntimeError):
+    """Raised for non-retryable HTTP 4xx responses (excluding 404/408/429)."""
+
+
 def _define_flags() -> None:
     flags.DEFINE_string('output_dir', _DEFAULT_OUTPUT_DIR,
                         'Directory for raw legacy workbooks and crdc_raw/.')
@@ -109,6 +115,10 @@ def generate_candidate_crdc_cycles(
     start_year: int = _CRDC_FIRST_START_YEAR,
     max_start_year: Optional[int] = None,
 ) -> List[Tuple[str, int]]:
+    if start_year < _CRDC_FIRST_START_YEAR:
+        raise ValueError(
+            f'crdc_start_year ({start_year}) must be >= '
+            f'{_CRDC_FIRST_START_YEAR} to avoid overwriting legacy outputs.')
     upper = max_start_year or date.today().year
     return [(f'{yr}-{(yr + 1) % 100:02d}', yr + 1)
             for yr in range(start_year, upper + 1)]
@@ -116,14 +126,14 @@ def generate_candidate_crdc_cycles(
 
 def find_sat_act_csv_member(namelist: Sequence[str]) -> Optional[str]:
     """Selects the school-level SAT/ACT CSV member inside a CRDC ZIP archive."""
-    matches = [
+    matches = sorted(
         n for n in namelist if '__MACOSX' not in n and '$' not in n and
-        not n.endswith('/') and _SAT_ACT_CSV_RE.search(n)
-    ]
+        not n.endswith('/') and _SAT_ACT_CSV_RE.search(os.path.basename(n)))
     if not matches:
         return None
     for name in matches:
-        if name.lower().startswith('sch/') or '/school/' in name.lower():
+        lowered = f'/{name.lower()}'
+        if '/sch/' in lowered or '/school/' in lowered:
             return name
     return matches[0]
 
@@ -182,6 +192,7 @@ def _stream_crdc_zip(
 ) -> Optional[int]:
     """Streams a CRDC ZIP to dest_zip; returns bytes, or None on 404/soft-404."""
     last_error: Optional[Exception] = None
+    last_status: Optional[int] = None
     for attempt in range(retries):
         try:
             with session.get(url,
@@ -209,8 +220,9 @@ def _stream_crdc_zip(
                              school_year=school_year,
                              http_status=resp.status_code,
                              status='failed')
-                        raise RuntimeError(
+                        raise _PermanentHttpError(
                             f'Permanent HTTP {resp.status_code} for {url}')
+                    last_status = resp.status_code
                     raise requests.HTTPError(
                         f'Transient HTTP {resp.status_code} for {url}',
                         response=resp)
@@ -228,24 +240,31 @@ def _stream_crdc_zip(
                      size_bytes=size,
                      status='success')
                 return size
+        except _PermanentHttpError:
+            if os.path.exists(dest_zip):
+                os.remove(dest_zip)
+            raise
         except (requests.RequestException, RuntimeError) as exc:
             if os.path.exists(dest_zip):
                 os.remove(dest_zip)
-            if isinstance(exc, RuntimeError) and 'Permanent HTTP' in str(exc):
-                raise
+            if not isinstance(exc, requests.HTTPError):
+                last_status = None
             last_error = exc
         if attempt + 1 < retries:
             delay = retry_base_secs * (2**attempt)
             logging.warning('Retry %d/%d for %s in %.1fs: %s', attempt + 1,
                             retries, url, delay, last_error)
             time.sleep(delay)
-    _log('ERROR',
-         'CRDC ZIP download failed',
-         http_method='GET',
-         url=url,
-         school_year=school_year,
-         status='failed',
-         error=str(last_error))
+    err_fields = {
+        'http_method': 'GET',
+        'url': url,
+        'school_year': school_year,
+        'status': 'failed',
+        'error': str(last_error),
+    }
+    if last_status is not None:
+        err_fields['http_status'] = last_status
+    _log('ERROR', 'CRDC ZIP download failed', **err_fields)
     raise RuntimeError(
         f'Failed downloading CRDC {school_year} ({url}): {last_error}'
     ) from last_error
@@ -286,8 +305,11 @@ def download_crdc_sat_act_csvs(
     session: Optional[requests.Session] = None,
 ) -> List[str]:
     """Discovers and extracts raw SAT/ACT CSVs from 2021-22+ CRDC ZIPs."""
-    os.makedirs(raw_crdc_dir, exist_ok=True)
     cycles = generate_candidate_crdc_cycles(start_year, max_start_year)
+    os.makedirs(raw_crdc_dir, exist_ok=True)
+    for old_csv in glob.glob(
+            os.path.join(raw_crdc_dir, '*_crdc_sat_act_school.csv')):
+        os.remove(old_csv)
     required, found, extracted = set(required_school_years), set(), []
     owns_session = session is None
     active_session = session or requests.Session()

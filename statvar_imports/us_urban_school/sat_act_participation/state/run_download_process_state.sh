@@ -62,6 +62,13 @@ for input_file in "${inputs[@]}"; do
   [[ -s "${output_path}.csv" ]] || { echo "ERROR: Empty ${output_path}.csv" >&2; exit 1; }
 done
 
-[[ -d "${OUTPUT_DIR}" ]] && mv "${OUTPUT_DIR}" "${PREV_DIR}"
-mv "${STAGING_DIR}" "${OUTPUT_DIR}"
+if [[ -d "${OUTPUT_DIR}" ]]; then
+  mv "${OUTPUT_DIR}" "${PREV_DIR}"
+fi
+if ! mv "${STAGING_DIR}" "${OUTPUT_DIR}"; then
+  if [[ -d "${PREV_DIR}" ]]; then
+    mv "${PREV_DIR}" "${OUTPUT_DIR}" || true
+  fi
+  exit 1
+fi
 rm -rf "${PREV_DIR}"
