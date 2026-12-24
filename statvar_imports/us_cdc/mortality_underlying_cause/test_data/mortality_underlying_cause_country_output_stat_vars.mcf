@@ -49,11 +49,30 @@ statType: dcid:measuredValue
 age: dcid:Years85Onwards
 causeOfDeath: dcid:ICD10/C00-D48
 
+Node: dcid:Count_MortalityEvent_85OrMoreYears_ICD10/C00-D48_AsAFractionOf_Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 85 Years or More, C00-D48 (Neoplasms) (As Fraction of Count Person 85 or More Years)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85OrMoreYears
+age: dcid:Years85Onwards
+causeOfDeath: dcid:ICD10/C00-D48
+
 Node: dcid:Count_MortalityEvent_85OrMoreYears_OtherDisordersOfKidney
 typeOf: dcid:StatisticalVariable
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
+age: dcid:Years85Onwards
+causeOfDeath: dcid:OtherDisordersOfKidney
+
+Node: dcid:Count_MortalityEvent_85OrMoreYears_OtherDisordersOfKidney_AsAFractionOf_Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85OrMoreYears
 age: dcid:Years85Onwards
 causeOfDeath: dcid:OtherDisordersOfKidney
 
@@ -190,32 +209,15 @@ measurementDenominator: dcid:Count_Person_Male
 causeOfDeath: dcid:Septicemia
 gender: dcid:Male
 
-Node: dcid:Count_MortalityEvent_Years55To64_ICD10C00-D48_AsAFractionOf_Count_Person_Years55To64
+Node: dcid:Count_MortalityEvent_Years55To64_ICD10/C00-D48_AsAFractionOf_Count_Person_55To64Years
 typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 55 - 64 Years, C00-D48 (Neoplasms) (As Fraction of Count Person 55 To 64 Years)"
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
-measurementDenominator: dcid:Count_Person_Years55To64
+measurementDenominator: dcid:Count_Person_55To64Years
 age: dcid:Years55To64
 causeOfDeath: dcid:ICD10/C00-D48
-
-Node: dcid:Count_MortalityEvent_Years85Onwards_ICD10C00-D48_AsAFractionOf_Count_Person_Years85Onwards
-typeOf: dcid:StatisticalVariable
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-measurementDenominator: dcid:Count_Person_Years85Onwards
-age: dcid:Years85Onwards
-causeOfDeath: dcid:ICD10/C00-D48
-
-Node: dcid:Count_MortalityEvent_Years85Onwards_OtherDisordersOfKidney_AsAFractionOf_Count_Person_Years85Onwards
-typeOf: dcid:StatisticalVariable
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-measurementDenominator: dcid:Count_Person_Years85Onwards
-age: dcid:Years85Onwards
-causeOfDeath: dcid:OtherDisordersOfKidney
 
 Node: dcid:Count_MortalityEvent_YearsUpto1_CertainOtherIntestinalInfections
 typeOf: dcid:StatisticalVariable

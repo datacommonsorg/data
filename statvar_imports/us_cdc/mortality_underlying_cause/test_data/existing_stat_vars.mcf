@@ -266,3 +266,27 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 age: dcid:Years65To74
 causeOfDeath: dcid:ICD10/C00-D48
+
+Node: dcid:Count_Person_55To64Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 64 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years55To64
+
+Node: dcid:Count_Person_65To74Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 65 to 74"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years65To74
+
+Node: dcid:Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years85Onwards

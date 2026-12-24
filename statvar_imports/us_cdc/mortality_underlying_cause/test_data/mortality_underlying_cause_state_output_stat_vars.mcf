@@ -79,12 +79,13 @@ statType: dcid:measuredValue
 age: dcid:Years65To74
 causeOfDeath: dcid:Septicemia
 
-Node: dcid:Count_MortalityEvent_Years65To74_Septicemia_AsAFractionOf_Count_Person_Years65To74
+Node: dcid:Count_MortalityEvent_Years65To74_Septicemia_AsAFractionOf_Count_Person_65To74Years
 typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 65 - 74 Years, Septicemia (As Fraction of Count Person 65 To 74 Years)"
 populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
-measurementDenominator: dcid:Count_Person_Years65To74
+measurementDenominator: dcid:Count_Person_65To74Years
 age: dcid:Years65To74
 causeOfDeath: dcid:Septicemia
 
