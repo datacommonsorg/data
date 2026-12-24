@@ -5,7 +5,7 @@
       "pv_map": "school_finance_pvmap.csv",
       "config_file": "school_finance_metadata.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
-      "input_data": "test_data/sample_*.csv",
+      "input_data": "test_data/sample_*_input.csv",
       "output_path": "output/school_finance_output"
     },
     "statvar_processor_outputs": [
@@ -25,7 +25,7 @@
       {
         "output_name": "US_UrbanSchool_Finances_output_stat_vars",
         "output_file": "output/school_finance_output_stat_vars.mcf",
-        "expected_output_file": "test_data/school_finance_output_stat_vars.mcf"
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
       }
     ]
   }
