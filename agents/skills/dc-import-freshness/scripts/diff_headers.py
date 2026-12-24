@@ -126,16 +126,21 @@ def _headers_from_xlsx_bytes(data: bytes, header_row: int,
             sheet_path = sheets[0]
 
         with zf.open(sheet_path) as sheet_file:
+            current_row = 0
             for _, elem in ET.iterparse(sheet_file, events=('end',)):
                 if elem.tag != f"{{{_XLSX_NS['m']}}}row":
                     continue
                 r_attr = elem.attrib.get('r')
-                if r_attr is not None and int(r_attr) != header_row:
+                current_row = int(r_attr) if r_attr else current_row + 1
+                if current_row != header_row:
                     elem.clear()
                     continue
                 cells: dict[int, str] = {}
+                next_col_idx = 0
                 for c in elem.findall('m:c', _XLSX_NS):
-                    col_idx = _col_letters_to_index(c.attrib.get('r', 'A1'))
+                    c_ref = c.attrib.get('r')
+                    col_idx = (_col_letters_to_index(c_ref)
+                               if c_ref else next_col_idx)
                     c_type = c.attrib.get('t', '')
                     val = ''
                     if c_type == 's':
@@ -154,6 +159,7 @@ def _headers_from_xlsx_bytes(data: bytes, header_row: int,
                         if v is not None and v.text is not None:
                             val = v.text
                     cells[col_idx] = val.strip()
+                    next_col_idx = col_idx + 1
                 if not cells:
                     return []
                 max_col = max(cells)
@@ -270,13 +276,16 @@ def read_headers(target: str,
                 ) -> tuple[list[str], str | None]:
     """Reads header column names and optional ZIP member name from target."""
     name = _guess_name(target)
+    if name.endswith('.xls'):
+        raise ValueError(
+            'Legacy .xls Excel files are not supported. Please use .xlsx.')
     is_zip = name.endswith('.zip')
     is_xlsx = name.endswith('.xlsx')
     is_gz = name.endswith('.gz') and not is_zip and not is_xlsx
     need_full = is_zip or is_xlsx or is_gz
     raw = _fetch_bytes(target, need_full, timeout, max_archive_bytes)
 
-    if is_xlsx or (not is_gz and raw.startswith(b'PK\x03\x04') and is_xlsx):
+    if is_xlsx:
         return _headers_from_xlsx_bytes(raw, header_row, sheet_index), None
     if is_zip or (not is_gz and raw.startswith(b'PK\x03\x04')):
         chosen, cols = _headers_from_zip_bytes(raw, member, header_row,
