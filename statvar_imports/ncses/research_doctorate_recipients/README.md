@@ -17,19 +17,23 @@
 ## Rolling 11-Year Window Merge & Discovery
 NCSES SED data tables publish a rolling 11-year window per edition (for example, SED 2021 `nsf23300` covers 2011–2021, whereas SED 2025 `nsf26326` covers 2015–2025 and drops 2011–2014).
 
-`download_and_process.py` handles this before `stat_var_processor.py` runs:
-1. **Historical baseline (2011–2021):** Fetches the frozen SED 2021 tables (`nsf23300-tab001-009.xlsx` and `nsf23300-tab001-010.xlsx`) into `source_files/`.
-2. **Dynamic discovery (2023+ editions):** Scrapes `https://ncses.nsf.gov/surveys/earned-doctorates` for `/surveys/earned-doctorates/<year>` links (`year >= 2023`), sorted ascending, and resolves the Male and Female `.xlsx` URLs on each edition page by matching `data-table-modal-slug` table titles (with slug regex fallback).
-3. **Schema guardrail & merge:** Verifies rows 5–41 Column A labels match identically across all editions, strips any footnote suffixes on row 4 year headers (`YEAR_HEADER_PATTERN`), merges columns in ascending edition order (newer editions overwrite overlapping years with official NSF revisions while preserving 2011–2014 from the 2021 baseline), and atomically writes `input_files/tab001-009.xlsx` and `input_files/tab001-010.xlsx`.
+`download.py` and `process.py` separate source downloading from offline workbook merging before `stat_var_processor.py` runs:
+1. **`download.py` (historical baseline + dynamic discovery):** Fetches the frozen SED 2021 tables (`nsf23300-tab001-009.xlsx` and `nsf23300-tab001-010.xlsx`) plus all 2023+ edition tables discovered on `https://ncses.nsf.gov/surveys/earned-doctorates` (by matching `data-table-modal-slug` table titles with slug regex fallback), saving raw `.xlsx` files and `download_manifest.json` (in ascending chronological edition order) into `source_files/`.
+2. **`process.py` (schema guardrail + offline merge):** Reads `source_files/download_manifest.json`, verifies rows 5–41 Column A labels match identically across all editions, strips any footnote suffixes on row 4 year headers (`YEAR_HEADER_PATTERN`), merges columns in ascending edition order (newer editions overwrite overlapping years with official NSF revisions while preserving 2011–2014 from the 2021 baseline), and atomically writes `input_files/tab001-009.xlsx` and `input_files/tab001-010.xlsx`.
 
 ## How to Run
 
-### 1. Download & Merge Source Files
+### 1. Download Source Files
 ```bash
-python3 download_and_process.py
+python3 download.py
 ```
 
-### 2. Process Male Table
+### 2. Merge Rolling-Window Workbooks
+```bash
+python3 process.py
+```
+
+### 3. Process Male Table
 ```bash
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/tab001-009.xlsx \
@@ -41,7 +45,7 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
 ```
 
-### 3. Process Female Table
+### 4. Process Female Table
 ```bash
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/tab001-010.xlsx \
@@ -56,4 +60,5 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 ## Validation & Testing
 - `validation_config.json` inherits the default `DELETED_RECORDS_PERCENT` (`<= 0.1%`) check and enforces dynamic annual freshness (`latest_year >= YEAR(CURRENT_DATE) - 2` to account for SED publication lag).
 - Unit tests: `python3 -m unittest discover -v -s . -p '*_test.py'`
-- Format check: `yapf --diff --style=google download_and_process.py download_and_process_test.py`
+- Regression tests (`statvar_test_config.json`): `python3 ../../../statvar_imports/statvar_imports_test.py --test_root=.`
+- Format check: `yapf --diff --style=google download.py process.py download_test.py process_test.py`

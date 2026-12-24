@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit tests for NCSES SED download_and_process.py."""
+"""Unit tests for NCSES SED process.py."""
 
+import json
 import os
-import re
 import sys
 import tempfile
 import unittest
@@ -26,9 +26,9 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 try:
-    from statvar_imports.ncses.research_doctorate_recipients import download_and_process
+    from statvar_imports.ncses.research_doctorate_recipients import process
 except ModuleNotFoundError:
-    import download_and_process
+    import process
 
 _SAMPLE_ROW_LABELS = [
     'Male doctorate recipients',
@@ -92,90 +92,24 @@ def _build_sed_workbook(path: str,
             row_idx = 5 + offset
             ws.cell(row_idx, 1, label)
             for col_offset, hdr in enumerate(year_headers, start=2):
-                yr = download_and_process.normalize_year_header(hdr)
+                yr = process.normalize_year_header(hdr)
                 ws.cell(row_idx, col_offset, year_values[yr][offset])
         wb.save(path)
     finally:
         wb.close()
 
 
-class DownloadAndProcessTest(unittest.TestCase):
-    """Tests discovery, HTML resolution, year normalization, and merging."""
-
-    def test_discover_edition_years_filters_and_sorts(self) -> None:
-        html = """
-        <a href="/surveys/earned-doctorates/2021">2021</a>
-        <a href="/surveys/earned-doctorates/2022">2022</a>
-        <a href="/surveys/earned-doctorates/2025">2025</a>
-        <a href="/surveys/earned-doctorates/2023">2023</a>
-        <a href="/surveys/earned-doctorates/2024">2024</a>
-        <a href="/surveys/earned-doctorates/2025">2025</a>
-        """
-        self.assertEqual(download_and_process.discover_edition_years(html),
-                         [2023, 2024, 2025])
-
-    def test_discover_edition_years_raises_when_empty(self) -> None:
-        html = '<a href="/surveys/earned-doctorates/2021">2021</a>'
-        with self.assertRaises(ValueError):
-            download_and_process.discover_edition_years(html)
-
-    def test_resolve_table_url_title_first_survives_renumbering(self) -> None:
-        html = """
-        <div>
-          <a class="table-title" data-table-modal-base-url="/pubs/nsf28999/"
-             data-table-modal-slug="nsf28999-tab002-015" href="#">
-            <span>Male research doctorate recipients, by ethnicity, race, and citizenship status: 2018–28</span>
-          </a>
-          <a href="/pubs/nsf28999/assets/data-tables/tables/nsf28999-tab002-015.xlsx">Excel</a>
-        </div>
-        """
-        url = download_and_process.resolve_table_url(
-            html,
-            'https://ncses.nsf.gov/surveys/earned-doctorates/2028',
-            'male research doctorate recipients, by ethnicity, race, and citizenship status',
-            re.compile(r'/pubs/[^"\'\s]+tab001-009\.xlsx'),
-        )
-        self.assertEqual(
-            url,
-            'https://ncses.nsf.gov/pubs/nsf28999/assets/data-tables/tables/nsf28999-tab002-015.xlsx',
-        )
-
-    def test_resolve_table_url_regex_fallback_and_missing_raises(self) -> None:
-        html = (
-            '<a href="/pubs/nsf26326/assets/data-tables/tables/nsf26326-tab001-010.xlsx">'
-            'Excel</a>')
-        fallback_re = re.compile(
-            r'/pubs/[^"\'\s]+/assets/data-tables/tables/[^"\'\s]*tab001-010\.xlsx'
-        )
-        url = download_and_process.resolve_table_url(
-            html,
-            'https://ncses.nsf.gov/surveys/earned-doctorates/2025',
-            'female research doctorate recipients, by ethnicity, race, and citizenship status',
-            fallback_re,
-        )
-        self.assertEqual(
-            url,
-            'https://ncses.nsf.gov/pubs/nsf26326/assets/data-tables/tables/nsf26326-tab001-010.xlsx',
-        )
-        with self.assertRaises(ValueError):
-            download_and_process.resolve_table_url(
-                '<html><body>No tables</body></html>',
-                'https://ncses.nsf.gov/surveys/earned-doctorates/2025',
-                'female research doctorate recipients',
-                fallback_re,
-            )
+class ProcessTest(unittest.TestCase):
+    """Tests year header normalization, manifest loading, and merging."""
 
     def test_normalize_year_header(self) -> None:
-        self.assertEqual(download_and_process.normalize_year_header(2015.0),
-                         2015)
-        self.assertEqual(download_and_process.normalize_year_header(2025), 2025)
-        self.assertEqual(download_and_process.normalize_year_header('2023a'),
-                         2023)
-        self.assertEqual(download_and_process.normalize_year_header(' 2024* '),
-                         2024)
+        self.assertEqual(process.normalize_year_header(2015.0), 2015)
+        self.assertEqual(process.normalize_year_header(2025), 2025)
+        self.assertEqual(process.normalize_year_header('2023a'), 2023)
+        self.assertEqual(process.normalize_year_header(' 2024* '), 2024)
         for bad in (True, False, None, 'Total', 2025.5):
             with self.assertRaises(ValueError):
-                download_and_process.normalize_year_header(bad)
+                process.normalize_year_header(bad)
 
     def test_merge_workbooks_overwrites_revisions_and_keeps_baseline(
             self) -> None:
@@ -210,8 +144,7 @@ class DownloadAndProcessTest(unittest.TestCase):
             _build_sed_workbook(p_2025, 'Title 2015-25', headers_2025,
                                 vals_2025)
 
-            merged_years = download_and_process.merge_workbooks(
-                [p_2021, p_2025], out_path)
+            merged_years = process.merge_workbooks([p_2021, p_2025], out_path)
             self.assertEqual(merged_years, list(range(2011, 2026)))
             self.assertFalse(
                 os.path.exists(
@@ -256,22 +189,88 @@ class DownloadAndProcessTest(unittest.TestCase):
                                 labels=bad_labels)
 
             with self.assertRaisesRegex(ValueError, 'row 8'):
-                download_and_process.merge_workbooks([p_base, p_bad_label],
-                                                     out_path)
+                process.merge_workbooks([p_base, p_bad_label], out_path)
 
             years_gap = list(range(2023, 2026))
             vals_gap = {y: [2 for _ in _SAMPLE_ROW_LABELS] for y in years_gap}
             _build_sed_workbook(p_gap, 'Gap', years_gap, vals_gap)
 
             with self.assertRaisesRegex(ValueError, '2022'):
-                download_and_process.merge_workbooks([p_base, p_gap], out_path)
+                process.merge_workbooks([p_base, p_gap], out_path)
 
     def test_load_workbook_table_rejects_legacy_xls(self) -> None:
         for path in ('legacy.xls', 'LEGACY.XLS'):
             with self.assertRaisesRegex(
                     ValueError,
                     'Legacy .xls format is not supported by openpyxl'):
-                download_and_process.load_workbook_table(path)
+                process.load_workbook_table(path)
+
+    def test_run_reads_manifest_and_writes_both_tables(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_dir = os.path.join(tmpdir, 'source_files')
+            input_dir = os.path.join(tmpdir, 'input_files')
+            os.makedirs(source_dir)
+
+            years_2021 = list(range(2011, 2022))
+            years_2025 = list(range(2015, 2026))
+            vals_2021 = {y: [10 for _ in _SAMPLE_ROW_LABELS] for y in years_2021}
+            vals_2025 = {y: [20 for _ in _SAMPLE_ROW_LABELS] for y in years_2025}
+
+            female_labels = ['Female doctorate recipients'
+                            ] + _SAMPLE_ROW_LABELS[1:]
+            _build_sed_workbook(
+                os.path.join(source_dir, 'nsf23300-tab001-009.xlsx'), 'M21',
+                years_2021, vals_2021)
+            _build_sed_workbook(
+                os.path.join(source_dir, 'nsf26326-tab001-009.xlsx'), 'M25',
+                years_2025, vals_2025)
+            _build_sed_workbook(os.path.join(source_dir,
+                                             'nsf23300-tab001-010.xlsx'),
+                                'F21',
+                                years_2021,
+                                vals_2021,
+                                labels=female_labels)
+            _build_sed_workbook(os.path.join(source_dir,
+                                             'nsf26326-tab001-010.xlsx'),
+                                'F25',
+                                years_2025,
+                                vals_2025,
+                                labels=female_labels)
+
+            manifest = {
+                'tab001-009': [
+                    'nsf23300-tab001-009.xlsx',
+                    'nsf26326-tab001-009.xlsx',
+                ],
+                'tab001-010': [
+                    'nsf23300-tab001-010.xlsx',
+                    'nsf26326-tab001-010.xlsx',
+                ],
+            }
+            with open(os.path.join(source_dir, process.MANIFEST_FILENAME),
+                      'w',
+                      encoding='utf-8') as fp:
+                json.dump(manifest, fp)
+
+            result = process.run(source_dir, input_dir)
+            self.assertEqual(
+                result, {
+                    'tab001-009': list(range(2011, 2026)),
+                    'tab001-010': list(range(2011, 2026)),
+                })
+            self.assertTrue(
+                os.path.isfile(os.path.join(input_dir, 'tab001-009.xlsx')))
+            self.assertTrue(
+                os.path.isfile(os.path.join(input_dir, 'tab001-010.xlsx')))
+
+    def test_run_raises_when_manifest_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_dir = os.path.join(tmpdir, 'source_files')
+            input_dir = os.path.join(tmpdir, 'input_files')
+            os.makedirs(source_dir)
+            with self.assertRaisesRegex(FileNotFoundError,
+                                        'Download manifest not found'):
+                process.run(source_dir, input_dir)
 
 
 if __name__ == '__main__':
