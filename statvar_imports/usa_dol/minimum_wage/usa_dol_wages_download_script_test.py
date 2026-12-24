@@ -32,7 +32,7 @@ class UsaDolWagesDownloadScriptTest(unittest.TestCase):
 
         def fake_request(url, **kwargs):
             self.assertEqual(kwargs.get('method'), 'GET')
-            self.assertIn('Accept', kwargs.get('headers', {}))
+            self.assertNotIn('headers', kwargs)
             if url == dl.HISTORY_URL:
                 return history_bytes
             if url == dl.STATE_CURRENT_URL:

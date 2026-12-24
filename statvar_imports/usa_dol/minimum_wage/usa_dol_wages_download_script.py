@@ -40,10 +40,9 @@ STATE_CURRENT_URL = 'https://www.dol.gov/agencies/whd/minimum-wage/state'
 HISTORY_FILENAME = 'history.html'
 STATE_CURRENT_FILENAME = 'state_minimum_wage.html'
 
-DEFAULT_HEADERS = {
-    'User-Agent': 'DataCommonsImport/1.0',
-    'Accept': '*/*',
-}
+# Omit custom User-Agent headers: dol.gov Akamai returns HTTP 403 to custom
+# User-Agent strings from GCP Cloud Batch us-central1 VMs, while default
+# python-requests headers return HTTP 200 reliably.
 
 _SOFT_404_MARKERS = (
     'page not found',
@@ -105,7 +104,6 @@ def download_page(url: str,
     content = download_util.request_url(
         url=url,
         method='GET',
-        headers=DEFAULT_HEADERS,
         output='bytes',
         timeout=timeout,
         retries=retries,
