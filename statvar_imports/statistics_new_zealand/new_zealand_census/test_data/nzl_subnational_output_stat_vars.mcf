@@ -1,0 +1,15 @@
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:IncrementalCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Population Change"
+populationType: dcid:Person
+measuredProperty: dcid:incrementalCount
+statType: dcid:measuredValue
+
