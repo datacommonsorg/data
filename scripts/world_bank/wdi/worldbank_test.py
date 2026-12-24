@@ -15,11 +15,17 @@
 import io
 import os
 import unittest
+from unittest import mock
+import zipfile
 
 import numpy as np
 import pandas as pd
-from worldbank import merge_historical_data
-from worldbank import process
+
+from scripts.world_bank.wdi import worldbank
+from scripts.world_bank.wdi.worldbank import download_indicator_data
+from scripts.world_bank.wdi.worldbank import merge_historical_data
+from scripts.world_bank.wdi.worldbank import process
+from scripts.world_bank.wdi.worldbank import read_worldbank
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_PATH = "test_data/output"
@@ -108,6 +114,206 @@ class WDITest(unittest.TestCase):
         csv_out = merged.to_csv(float_format='%.10f', index=False)
         self.assertIn(',100\n', csv_out)
         self.assertNotIn('100.0000000000', csv_out)
+
+    @mock.patch.object(worldbank.pd, 'read_excel')
+    @mock.patch.object(worldbank, 'retry_call')
+    def test_read_worldbank_falls_back_to_excel_on_non_ds2_csv(
+            self, mock_retry_call, mock_read_excel):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS6_en_csv_v2_47728.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+                '"Cameroon","CMR","Debt","DT.DOD.DECT.CD","100"\n')
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(
+            status_code=200,
+            content=b'fake-xls',
+            headers={
+                'Content-Disposition':
+                    'attachment; filename=API_CMR_DS2_en_excel_v2_19358.xls'
+            })
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+        mock_read_excel.return_value = pd.DataFrame({
+            'Country Name': ['Cameroon'],
+            'Country Code': ['CMR'],
+            'Indicator Name': ['Population, total'],
+            'Indicator Code': ['SP.POP.TOTL'],
+            '2020': [26500000.0],
+        })
+
+        with mock.patch.object(worldbank.os, 'makedirs'), mock.patch.object(
+                pd.DataFrame, 'to_csv'):
+            df = read_worldbank('CMR', 'download')
+
+        self.assertEqual(mock_retry_call.call_count, 2)
+        self.assertIn('downloadformat=excel',
+                      mock_retry_call.call_args_list[1].kwargs['fargs'][0])
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df['IndicatorCode'].iloc[0], 'SP.POP.TOTL')
+
+    @mock.patch.object(worldbank.pd, 'read_excel')
+    @mock.patch.object(worldbank, 'retry_call')
+    def test_read_worldbank_falls_back_to_excel_on_empty_ds2_csv(
+            self, mock_retry_call, mock_read_excel):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS2_en_csv_v2_12345.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+            )
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(
+            status_code=200,
+            content=b'fake-xls',
+            headers={
+                'Content-Disposition':
+                    'attachment; filename=API_CMR_DS2_en_excel_v2_19358.xls'
+            })
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+        mock_read_excel.return_value = pd.DataFrame({
+            'Country Name': ['Cameroon'],
+            'Country Code': ['CMR'],
+            'Indicator Name': ['Population, total'],
+            'Indicator Code': ['SP.POP.TOTL'],
+            '2020': [26500000.0],
+        })
+
+        with mock.patch.object(worldbank.os, 'makedirs'), mock.patch.object(
+                pd.DataFrame, 'to_csv'):
+            df = read_worldbank('CMR', 'download')
+
+        self.assertEqual(mock_retry_call.call_count, 2)
+        self.assertIn('downloadformat=excel',
+                      mock_retry_call.call_args_list[1].kwargs['fargs'][0])
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df['IndicatorCode'].iloc[0], 'SP.POP.TOTL')
+
+    @mock.patch.object(worldbank.pd, 'read_excel')
+    @mock.patch.object(worldbank, 'retry_call')
+    def test_read_worldbank_falls_back_to_excel_on_all_blank_ds2_csv(
+            self, mock_retry_call, mock_read_excel):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS2_en_csv_v2_12345.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+                '"Cameroon","CMR","Population, total","SP.POP.TOTL",""\n')
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(
+            status_code=200,
+            content=b'fake-xls',
+            headers={
+                'Content-Disposition':
+                    'attachment; filename=API_CMR_DS2_en_excel_v2_19358.xls'
+            })
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+        mock_read_excel.return_value = pd.DataFrame({
+            'Country Name': ['Cameroon'],
+            'Country Code': ['CMR'],
+            'Indicator Name': ['Population, total'],
+            'Indicator Code': ['SP.POP.TOTL'],
+            '2020': [26500000.0],
+        })
+
+        with mock.patch.object(worldbank.os, 'makedirs'), mock.patch.object(
+                pd.DataFrame, 'to_csv'):
+            df = read_worldbank('CMR', 'download')
+
+        self.assertEqual(mock_retry_call.call_count, 2)
+        self.assertIn('downloadformat=excel',
+                      mock_retry_call.call_args_list[1].kwargs['fargs'][0])
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df['IndicatorCode'].iloc[0], 'SP.POP.TOTL')
+
+    @mock.patch.object(worldbank, 'retry_call')
+    def test_read_worldbank_raises_on_excel_fallback_http_error(
+            self, mock_retry_call):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS6_en_csv_v2_47728.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+                '"Cameroon","CMR","Debt","DT.DOD.DECT.CD","100"\n')
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(status_code=500, content=b'error', headers={})
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+
+        with self.assertRaisesRegex(
+                RuntimeError, r'CMR.*downloadformat=excel.*500.*row_count=0'):
+            read_worldbank('CMR', 'download')
+
+    @mock.patch.object(worldbank, 'retry_call')
+    def test_read_worldbank_raises_on_non_ds2_excel_fallback(
+            self, mock_retry_call):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS6_en_csv_v2_47728.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+                '"Cameroon","CMR","Debt","DT.DOD.DECT.CD","100"\n')
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(
+            status_code=200,
+            content=b'fake-xls',
+            headers={
+                'Content-Disposition':
+                    'attachment; filename=API_CMR_DS6_en_excel_v2_47728.xls'
+            })
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+
+        with self.assertRaisesRegex(RuntimeError,
+                                    r'Non-WDI Excel.*CMR.*DS6.*row_count=0'):
+            read_worldbank('CMR', 'download')
+
+    @mock.patch.object(worldbank.pd, 'read_excel')
+    @mock.patch.object(worldbank, 'retry_call')
+    def test_read_worldbank_raises_on_zero_observations_after_fallback(
+            self, mock_retry_call, mock_read_excel):
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, 'w') as zf:
+            zf.writestr(
+                'API_CMR_DS6_en_csv_v2_47728.csv',
+                '"Country Name","Country Code","Indicator Name","Indicator Code","2020"\n'
+                '"Cameroon","CMR","Debt","DT.DOD.DECT.CD","100"\n')
+        csv_resp = mock.Mock(status_code=200, content=zip_buf.getvalue())
+        excel_resp = mock.Mock(
+            status_code=200,
+            content=b'fake-xls',
+            headers={
+                'Content-Disposition':
+                    'attachment; filename=API_CMR_DS2_en_excel_v2_19358.xls'
+            })
+        mock_retry_call.side_effect = [csv_resp, excel_resp]
+        mock_read_excel.return_value = pd.DataFrame({
+            'Country Name': ['Cameroon'],
+            'Country Code': ['CMR'],
+            'Indicator Name': ['Population, total'],
+            'Indicator Code': ['SP.POP.TOTL'],
+            '2020': [''],
+        })
+
+        with self.assertRaisesRegex(
+                RuntimeError, r'CMR.*downloadformat=excel.*200.*row_count=0'):
+            read_worldbank('CMR', 'download')
+
+    @mock.patch.object(worldbank, 'read_worldbank')
+    def test_download_indicator_data_raises_on_zero_matched_indicators(
+            self, mock_read_worldbank):
+        mock_read_worldbank.return_value = pd.DataFrame({
+            'CountryName': ['Cameroon'],
+            'CountryCode': ['CMR'],
+            'IndicatorName': ['Debt'],
+            'IndicatorCode': ['DT.DOD.DECT.CD'],
+            'year': ['2020'],
+            'Value': [100.0],
+        })
+        countries = pd.DataFrame({'ISO3166Alpha3': ['CMR']})
+        indicators = pd.DataFrame({'IndicatorCode': ['SP.POP.TOTL']})
+
+        with self.assertRaisesRegex(
+                RuntimeError, r'No configured WDI indicators.*CMR.*0 of 1'):
+            download_indicator_data(countries, indicators, 'download')
 
 
 if __name__ == '__main__':
