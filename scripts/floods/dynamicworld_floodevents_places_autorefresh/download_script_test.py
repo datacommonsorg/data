@@ -755,15 +755,18 @@ class DownloadScriptTest(unittest.TestCase):
         )
         self.assertEqual(len(spec['import_inputs']),
                          len(preprocess._YEAR_SPLITS))
-        for entry, (split_name, _, _) in zip(spec['import_inputs'],
-                                             preprocess._YEAR_SPLITS):
+        for idx, (entry, (split_name, _, _)) in enumerate(
+                zip(spec['import_inputs'], preprocess._YEAR_SPLITS)):
             self.assertEqual(entry['template_mcf'],
                              'dynamicworld_floodevents_places.tmcf')
             self.assertEqual(
                 entry['cleaned_csv'],
                 f'output/dynamicworld_floodevents_places_{split_name}.csv',
             )
-            self.assertNotIn('node_mcf', entry)
+            if idx == 0:
+                self.assertEqual(entry['node_mcf'], 'provenance.mcf')
+            else:
+                self.assertNotIn('node_mcf', entry)
 
 
 if __name__ == '__main__':
