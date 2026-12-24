@@ -16,6 +16,8 @@
 
 ## NYU_Tennessee_Diabetes Import
 
+> **[Archived]**: This import (`NYU_Tennessee_Diabetes`) is no longer refreshed because the upstream source (`tn.gov`) stopped publishing county-level diabetes mortality updates after 2022. Historical data (`2019`–`2022`) remains live in Data Commons. Cached raw source files (`Diabetes_County_2019.xlsx`–`Diabetes_County_2022.xlsx`) are available in the [public GCS cache](https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/).
+
 This import utilizes official mortality data from the Tennessee Department of Health, detailing county-level death statistics.
 
 -----
