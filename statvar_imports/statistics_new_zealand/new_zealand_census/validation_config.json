@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_nz_census_max_date_freshness",
+            "description": "Verify MaxDate is within Stats NZ annual publication lag (CURRENT_YEAR - 3 for period life expectancy, CURRENT_YEAR - 2 for annual demographic and subnational series) and every StatVar has at least one place.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate, NumPlaces FROM stats UNION ALL SELECT 'EMPTY_STATS_GUARD', NULL, 0 WHERE NOT EXISTS (SELECT 1 FROM stats)",
+                "condition": "COALESCE(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= (CASE WHEN regexp_matches(StatVar, '^LifeExpectancy_Person_') THEN EXTRACT(YEAR FROM CURRENT_DATE) - 3 ELSE EXTRACT(YEAR FROM CURRENT_DATE) - 2 END), FALSE) AND NumPlaces >= 1"
+            }
+        }
+    ]
+}

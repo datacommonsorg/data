@@ -1,8 +1,6 @@
-mapped_rows,2,,,,,
-mapped_coloumns,3,,,,,
+#Key,Property1,Value1,Property2,Value2,Property3,Value3
 name,observationAbout,{Data},populationType,Person,statType,measuredValue
-erp18,value,{Number},observationDate,2018,measuredProperty,count
-erp19,value,{Number},observationDate,2019,measuredProperty,count
-erp20,value,{Number},observationDate,2020,measuredProperty,count
-erp21,value,{Number},observationDate,2021,measuredProperty,count
-chg2021num,value,{Number},observationDate,2021,measuredProperty,incrementalCount
+year,observationDate,{Number},,,,
+population,measuredProperty,count,,,,
+population_change,measuredProperty,incrementalCount,,,,
+value,value,{Number},,,,

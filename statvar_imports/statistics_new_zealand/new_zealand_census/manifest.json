@@ -5,27 +5,36 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://www.stats.govt.nz/large-datasets/csv-files-for-download/",
+            "provenance_url": "https://www.stats.govt.nz/topics/population/",
             "provenance_description": "Population census and health statistics for New Zealand at country, district and city level",
             "scripts": [
                 "download_script.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/Summary-figures-for-the-NZ-population-1991-2023.xlsx --pv_map=national_pvmap.csv --config_file=national_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/nzl_national_output --log_level=-2 --log_every_n=1000",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/snpe-at30june21-population-table.csv --pv_map=subnational_pvmap.csv --config_file=subnational_metadata.csv --places_resolved_csv=subnational_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/nzl_subnational_output --log_level=-2 --log_every_n=1000"
+                "preprocess.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=staged_inputs/nz_national_summary.csv --pv_map=national_pvmap.csv --config_file=national_metadata.csv --statvar_dcid_remap_csv=nzl_demographics_statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/nzl_national_output --output_counters=counters/national_counters.txt --log_level=-2 --log_every_n=1000",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=staged_inputs/nz_subnational_population.csv --pv_map=subnational_pvmap.csv --config_file=subnational_metadata.csv --places_resolved_csv=subnational_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/nzl_subnational_output --output_counters=counters/subnational_counters.txt --log_level=-2 --log_every_n=1000"
             ],
             "source_files": [
-                "input_files/*"
+                "input_files/*",
+                "staged_inputs/*",
+                "counters/*",
+                "nzl_demographics_statvar_remap.csv"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output_files/nzl_national_output.tmcf",
                     "cleaned_csv": "output_files/nzl_national_output.csv",
-                    "node_mcf": "provenance.mcf"
+                    "node_mcf": [
+                        "provenance.mcf",
+                        "output_files/nzl_national_output*.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output_files/nzl_subnational_output.tmcf",
-                    "cleaned_csv": "output_files/nzl_subnational_output.csv"
+                    "cleaned_csv": "output_files/nzl_subnational_output.csv",
+                    "node_mcf": "output_files/nzl_subnational_output*.mcf"
                 }
             ],
+            "validation_config_file": "validation_config.json",
             "cron_schedule": "0 06 * * 2"
         }
     ]

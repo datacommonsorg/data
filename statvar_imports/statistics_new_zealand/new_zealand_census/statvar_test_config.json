@@ -1,0 +1,64 @@
+[
+  {
+    "test_name": "Test_New_Zealand_Census_National",
+    "statvar_processor_args": {
+      "input_data": "test_data/nz_national_svp_input.csv",
+      "pv_map": "national_pvmap.csv",
+      "config_file": "national_metadata.csv",
+      "statvar_dcid_remap_csv": "nzl_demographics_statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/nzl_national_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "nzl_national_output_csv",
+        "output_file": "output/nzl_national_output.csv",
+        "expected_output_file": "test_data/nzl_national_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "nzl_national_output_tmcf",
+        "output_file": "output/nzl_national_output.tmcf",
+        "expected_output_file": "test_data/nzl_national_output.tmcf"
+      },
+      {
+        "output_name": "nzl_national_output_stat_vars",
+        "output_file": "output/nzl_national_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_New_Zealand_Census_Subnational",
+    "statvar_processor_args": {
+      "input_data": "test_data/nz_subnational_svp_input.csv",
+      "pv_map": "subnational_pvmap.csv",
+      "config_file": "subnational_metadata.csv",
+      "places_resolved_csv": "subnational_places_resolved_csv.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/nzl_subnational_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "nzl_subnational_output_csv",
+        "output_file": "output/nzl_subnational_output.csv",
+        "expected_output_file": "test_data/nzl_subnational_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "nzl_subnational_output_tmcf",
+        "output_file": "output/nzl_subnational_output.tmcf",
+        "expected_output_file": "test_data/nzl_subnational_output.tmcf"
+      },
+      {
+        "output_name": "nzl_subnational_output_stat_vars",
+        "output_file": "output/nzl_subnational_output_stat_vars.mcf",
+        "expected_output_file": "test_data/nzl_subnational_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
