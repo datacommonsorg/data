@@ -17,13 +17,15 @@ import sys
 import tempfile
 import unittest
 
-MODULE_DIR = os.path.dirname(__file__)
-sys.path.insert(0, MODULE_DIR)
-from preprocess_csv import generate_tmcf
-from preprocess_csv import process_data
+MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(MODULE_DIR, '..', '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-sys.path.insert(1, os.path.join(MODULE_DIR, '../'))
-from download import download_data_to_file_and_df
+from scripts.oecd.regional_demography.download import download_data_to_file_and_df
+from scripts.oecd.regional_demography.life_expectancy.preprocess_csv import _DATA_URL
+from scripts.oecd.regional_demography.life_expectancy.preprocess_csv import generate_tmcf
+from scripts.oecd.regional_demography.life_expectancy.preprocess_csv import process_data
 
 TEST_DATASET_DIR = os.path.join(MODULE_DIR, "test_data", "sample_data")
 
@@ -91,6 +93,10 @@ class TestProcess(unittest.TestCase):
 
         self.assertEqual(expected_csv_data.strip(),
                          self.actual_csv_data.strip())
+
+    def test_default_url_omits_hardcoded_version(self):
+        self.assertIn("OECD.CFE.EDS,DSD_REG_DEMO@DF_LIFE_EXP/all", _DATA_URL)
+        self.assertNotIn("DSD_REG_DEMO@DF_LIFE_EXP,", _DATA_URL)
 
 
 if __name__ == '__main__':
