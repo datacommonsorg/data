@@ -21,10 +21,11 @@ import unittest
 import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPT_DIR)
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '../..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-import preprocess_data
+from statvar_imports.school_finance import preprocess_data
 
 _PVMAP_PATH = os.path.join(_SCRIPT_DIR, 'school_finance_pvmap.csv')
 _RAW_SAMPLE_PATH = os.path.join(_SCRIPT_DIR, 'test_data',

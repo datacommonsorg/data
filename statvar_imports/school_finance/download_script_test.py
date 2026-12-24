@@ -22,10 +22,11 @@ from unittest import mock
 import zipfile
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPT_DIR)
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '../..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-import download_script
+from statvar_imports.school_finance import download_script
 
 
 def _build_zip_bytes(members: dict[str, bytes]) -> bytes:
