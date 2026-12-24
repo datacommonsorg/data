@@ -1,0 +1,9 @@
+Node: E:crdc_state_sample_output->E0
+observationAbout: C:crdc_state_sample_output->observationAbout
+observationDate: C:crdc_state_sample_output->observationDate
+value: C:crdc_state_sample_output->value
+variableMeasured: C:crdc_state_sample_output->variableMeasured
+unit: C:crdc_state_sample_output->unit
+scalingFactor: C:crdc_state_sample_output->scalingFactor
+measurementMethod: C:crdc_state_sample_output->measurementMethod
+typeOf: dcs:StatVarObservation
