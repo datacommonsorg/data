@@ -1,0 +1,7 @@
+#Key,Property1,Value1,Property2,Value2
+ID_INDICATOR,IndicatorCode,{Data},#Filter1,"AllowInd=IndicatorCode == 'EDUC6'"
+ID_INDICATOR:EDUC6,measuredProperty,count,populationType,Teacher
+ID_REGION:CI,observationAbout,country/CIV,,
+FREQ:A,observationPeriod,P1Y,,
+TIME_PERIOD,observationDate,{Number},,
+OBS_VALUE,value,{Number},,

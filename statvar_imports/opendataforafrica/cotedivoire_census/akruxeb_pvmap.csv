@@ -1,0 +1,6 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4
+SDMX-CODE_INDICATEUR:TXG_FOB_XDC,measuredProperty,exports,populationType,EconomicActivity,unit,XOF,#Multiply,1000000000
+SDMX-CODE_INDICATEUR:TMG_CIF_XDC,measuredProperty,imports,populationType,EconomicActivity,unit,XOF,#Multiply,1000000000
+FREQ:M,observationPeriod,P1M,,,,,,
+TIME_PERIOD,#Regex,(?P<Year>[0-9]{4})-(?P<Month>[0-9]{2}),observationDate,{@Year}-{@Month},,,,
+OBS_VALUE,value,{Number},observationAbout,country/CIV,,,,

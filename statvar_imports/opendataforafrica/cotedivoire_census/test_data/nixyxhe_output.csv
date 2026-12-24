@@ -1,0 +1,5 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2019-03,dcid:AmountOutstanding_Debt,11750000000000,XOF,,P3M,
+country/CIV,2022-12,dcid:AmountOutstanding_Debt,24774400000000,XOF,,P3M,
+country/CIV,2023-03,dcid:AmountOutstanding_Debt,24884500000000,XOF,,P3M,
+country/CIV,2023-06,dcid:AmountOutstanding_Debt,26014600000000,XOF,,P3M,

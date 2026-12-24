@@ -1,0 +1,10 @@
+Node: E:nixyxhe_output->E0
+observationAbout: C:nixyxhe_output->observationAbout
+observationDate: C:nixyxhe_output->observationDate
+variableMeasured: C:nixyxhe_output->variableMeasured
+value: C:nixyxhe_output->value
+unit: C:nixyxhe_output->unit
+scalingFactor: C:nixyxhe_output->scalingFactor
+observationPeriod: C:nixyxhe_output->observationPeriod
+measurementMethod: C:nixyxhe_output->measurementMethod
+typeOf: dcs:StatVarObservation

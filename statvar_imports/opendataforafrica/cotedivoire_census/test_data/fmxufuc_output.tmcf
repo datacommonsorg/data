@@ -1,0 +1,10 @@
+Node: E:fmxufuc_output->E0
+observationAbout: C:fmxufuc_output->observationAbout
+observationDate: C:fmxufuc_output->observationDate
+variableMeasured: C:fmxufuc_output->variableMeasured
+value: C:fmxufuc_output->value
+unit: C:fmxufuc_output->unit
+scalingFactor: C:fmxufuc_output->scalingFactor
+observationPeriod: C:fmxufuc_output->observationPeriod
+measurementMethod: C:fmxufuc_output->measurementMethod
+typeOf: dcs:StatVarObservation

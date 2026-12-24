@@ -1,0 +1,6 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2024,dcid:Count_HealthcareWorker_Doctor,5447,,,P1Y,
+country/CIV,2024,dcid:Count_HealthcareWorker_Pharmacist,1258,,,P1Y,
+country/CIV,2024,dcid:Count_HealthcareWorker_Nurse,17949,,,P1Y,
+country/CIV,2024,dcid:Count_HealthcareWorker_Midwife,9976,,,P1Y,
+country/CIV,2024,dcid:Count_HealthcareWorker_LaboratoryTechnician,4789,,,P1Y,

@@ -1,0 +1,10 @@
+Node: E:esjzblg_output->E0
+observationAbout: C:esjzblg_output->observationAbout
+observationDate: C:esjzblg_output->observationDate
+variableMeasured: C:esjzblg_output->variableMeasured
+value: C:esjzblg_output->value
+unit: C:esjzblg_output->unit
+scalingFactor: C:esjzblg_output->scalingFactor
+observationPeriod: C:esjzblg_output->observationPeriod
+measurementMethod: C:esjzblg_output->measurementMethod
+typeOf: dcs:StatVarObservation

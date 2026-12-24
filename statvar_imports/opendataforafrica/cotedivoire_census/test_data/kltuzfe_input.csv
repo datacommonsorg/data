@@ -1,0 +1,6 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,REGION_INDICATOR,SDMX-CODE_INDICATOR,REGION,ID_REGION,FREQ,TIME_PERIOD,OBS_VALUE
+EDUC3,EDUC3,Nombre d'écoles secondaires,CI,,CI,CI,A,2025,3901
+EDUC6,EDUC6,Nombre d'enseignant du secondaire,CI,,CI,CI,A,2011,30801
+EDUC6,EDUC6,Nombre d'enseignant du secondaire,CI,,CI,CI,A,2021,71227
+EDUC6,EDUC6,Nombre d'enseignant du secondaire,CI,,CI,CI,A,2024,85423
+EDUC6,EDUC6,Nombre d'enseignant du secondaire,CI,,CI,CI,A,2025,98186

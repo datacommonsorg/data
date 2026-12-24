@@ -1,0 +1,5 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2024,dcid:Count_HealthEstablishment,3286,,,P1Y,
+country/CIV,2024,dcid:Count_HealthEstablishment_Hospital,114,,,P1Y,
+country/CIV,2024,dcid:Count_HealthEstablishment_RegionalHospital,21,,,P1Y,
+country/CIV,2024,dcid:Count_HealthEstablishment_UniversityHospital,5,,,P1Y,

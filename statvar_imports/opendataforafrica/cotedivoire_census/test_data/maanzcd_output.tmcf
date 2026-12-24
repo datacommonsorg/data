@@ -1,0 +1,11 @@
+Node: E:maanzcd_output->E0
+observationAbout: C:maanzcd_output->observationAbout
+observationDate: C:maanzcd_output->observationDate
+variableMeasured: C:maanzcd_output->variableMeasured
+value: C:maanzcd_output->value
+unit: C:maanzcd_output->unit
+scalingFactor: C:maanzcd_output->scalingFactor
+observationPeriod: C:maanzcd_output->observationPeriod
+measurementMethod: C:maanzcd_output->measurementMethod
+typeOf: dcs:StatVarObservation
+#Aggregate: sum

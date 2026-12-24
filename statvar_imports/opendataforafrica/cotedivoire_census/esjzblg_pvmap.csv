@@ -1,0 +1,12 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3
+ID_REGION_S,RegionCode,{Data},#Filter1,"AllowRegion=RegionCode == 'R36'",,
+ID_REGION_S:R36,observationAbout,country/CIV,,,,
+ID_PERSONNEL,PersonnelCode,{Data},#Filter2,"AllowPers=PersonnelCode in ('P1','P2','P4','P6','P8')",,
+ID_PERSONNEL:P1,measuredProperty,count,populationType,HealthcareWorker,healthcareWorkerType,Doctor
+ID_PERSONNEL:P2,measuredProperty,count,populationType,HealthcareWorker,healthcareWorkerType,Pharmacist
+ID_PERSONNEL:P4,measuredProperty,count,populationType,HealthcareWorker,healthcareWorkerType,Nurse
+ID_PERSONNEL:P6,measuredProperty,count,populationType,HealthcareWorker,healthcareWorkerType,Midwife
+ID_PERSONNEL:P8,measuredProperty,count,populationType,HealthcareWorker,healthcareWorkerType,LaboratoryTechnician
+FREQ:A,observationPeriod,P1Y,,,,
+TIME_PERIOD,observationDate,{Number},#Filter3,"AllowYear=int(observationDate[:4]) > 2021",,
+OBS_VALUE,value,{Number},,,,

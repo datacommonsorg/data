@@ -1,0 +1,10 @@
+Node: E:ryfzzgf_output->E0
+observationAbout: C:ryfzzgf_output->observationAbout
+observationDate: C:ryfzzgf_output->observationDate
+variableMeasured: C:ryfzzgf_output->variableMeasured
+value: C:ryfzzgf_output->value
+unit: C:ryfzzgf_output->unit
+scalingFactor: C:ryfzzgf_output->scalingFactor
+observationPeriod: C:ryfzzgf_output->observationPeriod
+measurementMethod: C:ryfzzgf_output->measurementMethod
+typeOf: dcs:StatVarObservation

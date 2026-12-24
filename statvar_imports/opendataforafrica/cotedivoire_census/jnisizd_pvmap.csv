@@ -1,0 +1,7 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6
+ID_INDICATOR,IndicatorCode,{Data},#Filter1,"AllowInd=IndicatorCode == 'COUR25'",,,,,,,,
+ID_TYPE,TypeCode,{Data},#Filter2,"AllowType=TypeCode == 'TYPE1'",,,,,,,,
+ID_INDICATOR:COUR25,measuredProperty,amount,populationType,EconomicActivity,activitySource,GrossDomesticProduction,measurementQualifier,Nominal,unit,XOF,#Multiply,1000000
+FREQ:Q,observationPeriod,P3M,,,,,,,,,,
+TIME_PERIOD,#Regex,"^(?P<Year>[0-9]{4})-Q(?P<Quarter>[1-4])$",#Eval,"observationDate=f'{Year}-{int(Quarter)*3:02d}'",,,,,,,,
+OBS_VALUE,value,{Number},observationAbout,country/CIV,,,,,,,,

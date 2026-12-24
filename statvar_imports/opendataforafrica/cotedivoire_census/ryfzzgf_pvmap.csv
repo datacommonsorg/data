@@ -1,0 +1,5 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4
+ID_INDICATOR,populationType,EconomicActivity,measuredProperty,turnoverIndex,observationAbout,country/CIV,measurementMethod,BaseYear2015
+FREQ:M,observationPeriod,P1M,,,,,,
+TIME_PERIOD,#Regex,(?P<Year>[0-9]{4})-(?P<Month>[0-9]{2}),observationDate,{@Year}-{@Month},,,,
+OBS_VALUE,value,{Number},,,,,,
