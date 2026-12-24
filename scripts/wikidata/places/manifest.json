@@ -19,13 +19,13 @@
           "node_mcf": "output/provenance_dynamic.mcf"
         },
         {
-          "node_mcf": "output/WikidataGeos/wikidata_geos.mcf"
+          "node_mcf": "output/WikidataGeos/wikidata_geos-*.mcf"
         },
         {
-          "node_mcf": "output/WikidataI18nNames/wikidata_i18n_names.mcf"
+          "node_mcf": "output/WikidataI18nNames/wikidata_i18n_names-*.mcf"
         },
         {
-          "node_mcf": "output/WikidataOtherIdGeos/wikidata_other_id_geos.mcf"
+          "node_mcf": "output/WikidataOtherIdGeos/wikidata_other_id_geos-*.mcf"
         }
       ],
       "source_files": [

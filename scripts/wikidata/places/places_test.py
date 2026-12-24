@@ -514,6 +514,95 @@ class PlacesPipelineTest(unittest.TestCase):
         self.assertNotIn('geoId/06085', unreachable)
         self.assertIn('wikidataId/Q_ORPHAN', unreachable)
 
+    def test_emit_place_mcfs_sharding_preserves_all_nodes_without_splitting(
+            self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rec_path = os.path.join(tmp, 'reconciled_places.jsonl.gz')
+            records = []
+            for idx in range(1, 13):
+                records.append({
+                    'dcid': f'wikidataId/Q{idx}',
+                    'qids': [f'Q{idx}'],
+                    'existing_type_of': [],
+                    'matched_dc_types': ['City'],
+                    'existing_name': '',
+                    'label_en': f'Place {idx}',
+                    'aliases_en': [f'Alias {idx}'],
+                    'labels': {
+                        'en': f'Place {idx}',
+                        'fr': f'Lieu {idx}',
+                    },
+                    'claims': {
+                        'P625': [{
+                            'rank': 'normal',
+                            'snaktype': 'value',
+                            'value': {
+                                'latitude': 10.0 + idx * 0.1,
+                                'longitude': 20.0 + idx * 0.1,
+                                'globe': 'Q2',
+                            },
+                        }],
+                        'P1566': [{
+                            'rank': 'normal',
+                            'value': str(100000 + idx),
+                        }],
+                    },
+                })
+            with gzip.open(rec_path, 'wt', encoding='utf-8') as f:
+                for r in records:
+                    f.write(json.dumps(r) + '\n')
+
+            out_dir = os.path.join(tmp, 'mcf_sharded')
+            res = emit_place_mcfs.emit_place_mcfs(
+                reconciled_places_jsonl_gz=rec_path,
+                extract_properties_json=_EXTRACT_PROPS_JSON,
+                output_dir=out_dir,
+                records_per_shard=4,
+            )
+
+            expected_dcids = {f'dcid:wikidataId/Q{idx}' for idx in range(1, 13)}
+            for shards_key, expected_props in (
+                ('geos_mcf_shards', ('Node:', 'typeOf:', 'name:', 'wikidataId:',
+                                     'latitude:', 'longitude:')),
+                ('i18n_mcf_shards', ('Node:', 'typeOf:', 'nameWithLanguage:')),
+                ('other_id_mcf_shards', ('Node:', 'typeOf:', 'geoNamesId:')),
+            ):
+                shards = res[shards_key]
+                self.assertEqual(len(shards),
+                                 3,
+                                 msg=f'Unexpected shards for {shards_key}')
+                seen_dcids = set()
+                for shard_path in shards:
+                    with open(shard_path, 'r', encoding='utf-8') as f:
+                        content = f.read().strip()
+                    if not content:
+                        continue
+                    blocks = [
+                        b.strip() for b in content.split('\n\n') if b.strip()
+                    ]
+                    for block in blocks:
+                        lines = [
+                            ln.strip()
+                            for ln in block.splitlines()
+                            if ln.strip()
+                        ]
+                        # Every block must be a complete MCF node starting with Node:
+                        self.assertTrue(
+                            lines[0].startswith('Node: '),
+                            msg=
+                            f'Split/malformed block in {shard_path}: {block}',
+                        )
+                        node_dcid = lines[0].split(':', 1)[1].strip()
+                        self.assertNotIn(node_dcid, seen_dcids)
+                        seen_dcids.add(node_dcid)
+                        for prop in expected_props:
+                            self.assertTrue(
+                                any(ln.startswith(prop) for ln in lines),
+                                msg=
+                                f'Missing {prop} in {shard_path} block: {block}',
+                            )
+                self.assertEqual(seen_dcids, expected_dcids)
+
 
 if __name__ == '__main__':
     unittest.main()
