@@ -24,7 +24,7 @@ The workflow for this data import involves two main steps: Manually downloading 
 
 #### Step 1: Download the Data
 
-- **Source:** [South Korea Demographics](hhttps://www.google.com/search?q=https://kosis.kr/eng/index/indexList.do)
+- **Source:** [South Korea Demographics](https://kosis.kr/eng/statisticsList/statisticsListIndex.do)
 - **Description:** The website provides a wide range of statistical data about South Korea, including population, economy, and social indicators. It serves as a comprehensive resource for information about the country's demographics.
 
 To get the necessary data files, you'll need to manually download source files.
@@ -57,9 +57,8 @@ You can also run the `stat_var_processor.py` script individually for each file. 
 Here are the specific commands for each file:
 
 ```bash
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_data.csv --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population",
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_data.csv --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population
 ```
 ```bash
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_density_data.csv --pv_map=population_density_pvmap.csv --config_file=population_density_metadata.csv --places_resolved_csv=population_density_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_density"
-      
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_density_data.csv --pv_map=population_density_pvmap.csv --config_file=population_density_metadata.csv --places_resolved_csv=population_density_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_density
 ```

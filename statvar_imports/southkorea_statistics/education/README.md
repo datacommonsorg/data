@@ -1,88 +1,163 @@
-#### Copyright 2025 Google LLC
-####
-#### Licensed under the Apache License, Version 2.0 (the "License");
-#### you may not use this file except in compliance with the License.
-#### You may obtain a copy of the License at
-####
-####        http://www.apache.org/licenses/LICENSE-2.0
-####
-#### Unless required by applicable law or agreed to in writing, software
-#### distributed under the License is distributed on an "AS IS" BASIS,
-#### WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-#### See the License for the specific language governing permissions and
-#### limitations under the License.
+<!--
+Copyright 2025 Google LLC
 
-## SouthKorea_Education Import
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-This import contains statistical data related to educational institutions in South Korea, including elementary, middle, and high schools, as well as kindergarten and junior colleges.
+     http://www.apache.org/licenses/LICENSE-2.0
 
------
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
 
-### ⚙️ How to Use
+# SouthKorea_Education Import
 
-The workflow for this data import involves two main steps: Manually downloading the necessary files and then processing them.
+Annual school education statistics for South Korea (`country/KOR` and all 17
+`AdministrativeArea1` provinces/metropolitan cities), covering institutions,
+students, entrants, graduates, teachers, clerical staff, and classrooms across
+five school levels (Kindergarten, Elementary School, Middle School, High School,
+and Junior College), broken down by school type (total, national, public,
+private), gender, grade, and coeducation status.
 
-#### Step 1: Download the Data
+## Source, License, and Coverage
 
-- **Source:** [South Korea Statistics Agency (KOSA)](https://kosis.kr/eng/statisticsList/statisticsListIndex.do)
-- **Description:** The website provides a wide range of statistical data about South Korea, including population, economy, and social indicators. It serves as a comprehensive resource for information about the country's educational statistics.
+- **Publisher:** Korean Educational Development Institute (KEDI, `orgId=334`),
+  *Statistics of Education*, distributed via the
+  [Korean Statistical Information Service (KOSIS)](https://kosis.kr/eng/statisticsList/statisticsListIndex.do),
+  Ministry of Data and Statistics (formerly Statistics Korea / KOSTAT).
+- **License:** [Public Data Act (Republic of Korea)](https://kosis.kr/eng/aboutKosis/policyPublicData.do)
+  (`dcid:PublicDomain`).
+- **Release frequency:** Annual (`P1Y`, typically published in October).
+- **Autorefresh type:** Fully automated (`dcid:GCPCloudRunAutomaticRefresh`),
+  scheduled weekly on Monday at `00:30 UTC` (`30 0 * * 1`) in `manifest.json`.
+  No API key or credentials are required.
 
-To get the necessary data files, you'll need to manually download source files related to education from the KOSA website.
+| School Level | KOSIS Table ID | Start Year | Header Rows | Output Prefix |
+|---|---|---:|---:|---|
+| Elementary School | [`DT_1963003_002`](https://kosis.kr/statHtml/statHtml.do?orgId=334&tblId=DT_1963003_002&vw_cd=MT_ETITLE&list_id=H1_2&language=en&conn_path=MT_ETITLE) | 2011 | 3 | `output/elementary_school` |
+| High School | [`DT_1963003_004`](https://kosis.kr/statHtml/statHtml.do?orgId=334&tblId=DT_1963003_004&vw_cd=MT_ETITLE&list_id=H1_2&language=en&conn_path=MT_ETITLE) | 2013 | 5 | `output/high_school` |
+| Junior College | [`DT_1963003_011`](https://kosis.kr/statHtml/statHtml.do?orgId=334&tblId=DT_1963003_011&vw_cd=MT_ETITLE&list_id=H1_2&language=en&conn_path=MT_ETITLE) | 2013 | 4 | `output/junior_college` |
+| Kindergarten | [`DT_1963003_001`](https://kosis.kr/statHtml/statHtml.do?orgId=334&tblId=DT_1963003_001&vw_cd=MT_ETITLE&list_id=H1_2&language=en&conn_path=MT_ETITLE) | 2014 | 3 | `output/kindergarten` |
+| Middle School | [`DT_1963003_003`](https://kosis.kr/statHtml/statHtml.do?orgId=334&tblId=DT_1963003_003&vw_cd=MT_ETITLE&list_id=H1_2&language=en&conn_path=MT_ETITLE) | 2013 | 4 | `output/middle_school` |
 
-Note: Select only five years to avoid data loss. eg: Spilt like 2017-2022, 2022-2024
+`download.py` preserves each table's existing Knowledge Graph start year and
+dynamically discovers the latest published annual year from KOSIS (no hardcoded
+end year).
 
-**Middle School** : https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DH1_2%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1963003_003%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D334%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26
+## Important Files
 
-**Kindergarten** :  https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DH1_2%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1963003_001%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D334%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26
+- `download.py`: Credential-free KOSIS downloader using a persistent
+  `requests.Session` across `statHtml.do` -> `statHtmlContent.do` ->
+  `treeInfo.do` (when needed for full classification trees) -> `downGrid.do` ->
+  `downNormal.do`. Saves raw, unmodified UTF-8 CSV exports in `<= 5`-year chunks
+  (default 4 years to stay under KOSIS's per-export column/cell limit on High
+  School) as `source_files/<table_name>_<start_year>_<end_year>.csv`.
+- `download_test.py`: Unit tests for `download.py` (HTML/year discovery, tree
+  expansion, chunking, CSV validation, retries/backoff, redaction, atomic writes,
+  and stale-chunk cleanup).
+- `*_pvmap.csv` and `places_resolved.csv`: StatVar Processor PV maps and
+  canonical `country/KOR` + 17 `AdministrativeArea1` place mappings.
+  - Note: No separate preprocessing script is used. The `Others` /
+    `Classrooms_Other` classroom breakdown column introduced by KOSIS in
+    `2025`+ exports is ignored directly via `#ignore` entries in the PV maps,
+    matching the other ignored classroom subcategories.
+  - Note: `junior_college_pvmap.csv` intentionally retains `Co-educarion` to
+    match KOSIS's upstream English label. The PV maps currently list annual
+    year keys through `2030` and should be extended before `2031` data is
+    published.
+- `*_metadata.csv`: StatVar Processor configuration per school level.
+- `manifest.json`: Automated import specification (5 consolidated
+  `import_inputs`, one per school level).
+- `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Education`).
+- `validation_config.json`: Import-specific freshness and non-negative value
+  validation rules (merged with `tools/import_validation/validation_config.json`).
+- `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
+  configuration and sample fixtures.
 
-**Junior College** : https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DH1_2%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1963003_011%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D334%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26
+## Prerequisites and Working Directory
 
-**High School** : https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DH1_2%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1963003_004%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D334%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26
-
-**Elementary School** : https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DH1_2%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1963003_002%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D334%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26
-
-
-All downloaded files will be located into the gcs path `unresolved_mcf/country/southkorea/education/source_files` and can be directly read from it while processing.
-
-#### Autorefresh Type:
-
-This import will be refreshed in a semi-automated manner.
-
------
-### Step 1: Download the files
-To downlaod the file, run:
+From the repository root, install dependencies and activate the virtual
+environment:
 
 ```bash
-../run.sh gs://unresolved_mcf/country/southkorea/education/input_files/
+./run_tests.sh -r
+source .env/bin/activate
 ```
-#### Step 2: Process the Files
 
-After downloading the files, you can process them to generate the final output.
-
-**Manually Execute the Processing Script**
-
-You can also run the `stat_var_processor.py` script individually for each file. This script is located in the `data/tools/statvar_importer/` directory.
-
-Here are the specific commands for each file:
+Run the download and processing commands below from this import directory:
 
 ```bash
+cd statvar_imports/southkorea_statistics/education
+```
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_Elementary_School_20250821185604.csv --pv_map='elementary_school_pvmap.csv,places_resolved.csv' --config_file=elementary_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/elementary_school
+## How to Run
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_High_School_20250821182014.csv --pv_map='high_school_pvmap.csv,places_resolved.csv' --config_file=high_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/high_school_1
+### Step 1: Download raw CSVs from KOSIS
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_High_School_20250821184419.csv --pv_map='high_school_pvmap.csv,places_resolved.csv' --config_file=high_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/high_school_2
+```bash
+python3 download.py --output_dir=source_files
+```
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_High_School_20250821184720.csv --pv_map='high_school_pvmap.csv,places_resolved.csv' --config_file=high_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/high_school_3
+Optional flags: `--end_year=<YYYY>` (defaults to latest published year),
+`--chunk_years=<1..5>` (default `4`), `--timeout_secs`, `--max_retries`,
+`--retry_delay_secs`, `--retry_backoff`.
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_Junior_College_20250822040439.csv --pv_map='junior_college_pvmap.csv,places_resolved.csv' --config_file=junior_college_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/junior_college_1
+**Download-time validation & file handling (outside `stat_var_processor`):**
+`download.py` does not modify, filter, or merge CSV contents. It validates each
+response before atomically publishing all chunks for a table (rejecting empty
+payloads, HTML soft-error pages, invalid UTF-8, unexpected header labels/depth,
+ragged rows, and missing requested years), and removes superseded
+`<table_name>_<YYYY>_<YYYY>.csv` files from prior runs only after all chunks for
+that table succeed (preventing overlapping years when a new year expands the
+trailing chunk, e.g., `*_2025_2026.csv` -> `*_2025_2027.csv`).
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_Junior_College_20250822040842.csv --pv_map='junior_college_pvmap.csv,places_resolved.csv' --config_file=junior_college_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/junior_college_2
+### Step 2: Process with StatVar Processor
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_Kindergarten_20250821210214.csv --pv_map='kindergarten_pvmap.csv,places_resolved.csv' --config_file=kindergarten_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/kindergarten
+```bash
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/elementary_school_*.csv' --pv_map=elementary_school_pvmap.csv,places_resolved.csv --config_file=elementary_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/elementary_school --output_counters=counters/elementary_school_counters.csv
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_Middle_School_20250821210556.csv --pv_map='middle_school_pvmap.csv,places_resolved.csv' --config_file=middle_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/middle_school_1
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/high_school_*.csv' --pv_map=high_school_pvmap.csv,places_resolved.csv --config_file=high_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/high_school --output_counters=counters/high_school_counters.csv
 
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/ummary_of_Middle_School_20250821210706.csv --pv_map='middle_school_pvmap.csv,places_resolved.csv' --config_file=middle_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/middle_school_2
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/junior_college_*.csv' --pv_map=junior_college_pvmap.csv,places_resolved.csv --config_file=junior_college_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/junior_college --output_counters=counters/junior_college_counters.csv
 
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/kindergarten_*.csv' --pv_map=kindergarten_pvmap.csv,places_resolved.csv --config_file=kindergarten_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/kindergarten --output_counters=counters/kindergarten_counters.csv
+
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/middle_school_*.csv' --pv_map=middle_school_pvmap.csv,places_resolved.csv --config_file=middle_school_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/middle_school --output_counters=counters/middle_school_counters.csv
+```
+
+## Validation and Refresh Notes
+
+`validation_config.json` adds two rules on top of the global defaults (including
+`DELETED_RECORDS_PERCENT <= 0.1%`, empty import, missing refs, and lint checks):
+
+- `check_active_statvars_freshness` (`SQL_VALIDATOR`): verifies active StatVars
+  have `MaxDate >= EXTRACT(YEAR FROM CURRENT_DATE) - 1` (allowing for KEDI's
+  annual October release), while the 19 discontinued/inactive series retain
+  their last published year (`2013` for all-male junior colleges; `2019` for
+  kindergarten re-enrollments, middle/high school total faculty, and national
+  all-female high schools).
+- `check_non_negative_counts` (`MIN_VALUE_CHECK`): verifies all count StatVars
+  are `>= 0`.
+
+**One-time migration note (9 -> 5 `import_inputs`):** Consolidating the legacy
+9 split `import_inputs` (`input0`–`input8`) into 5 school-level inputs
+(`input0`–`input4`) preserves 100% of observations at the import level (`0`
+deletions), but because the automated validator diffs each `input<N>` against
+the previous version's `input<N>`, the first post-merge run compares `input2`
+(`junior_college`) vs. legacy `high_school_2`, `input3` (`kindergarten`) vs.
+legacy `high_school_3`, and `input4` (`middle_school`) vs. legacy
+`junior_college_1`, requiring a **one-time manual validation approval**.
+Subsequent runs compare matching school-level inputs directly.
+
+## Testing
+
+From the repository root (with `.env` activated):
+
+```bash
+./run_tests.sh -p statvar_imports/southkorea_statistics/
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/southkorea_statistics/education
 ```

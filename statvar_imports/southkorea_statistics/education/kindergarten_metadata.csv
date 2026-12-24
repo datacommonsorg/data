@@ -4,8 +4,8 @@ description,"The data provides a comprehensive overview of educational statistic
 process,
 place_type,"Country,AdministrativeArea1,AdministrativeArea2"
 places_within,country/KOR
-start_date,2015
-end_date,2024
+start_date,2014
+end_date,2026
 release_frequency,P1Y
 comments,
 output_columns,"observationAbout, observationDate, value, variableMeasured,#input"
