@@ -21,10 +21,12 @@
             "source_files": [
                 "input_files/*",
                 "counters/*.csv",
-                "ncses_demographics_seh_import_remap.csv"
+                "ncses_demographics_seh_import_remap.csv",
+                "validation_config.json"
             ],
             "cron_schedule": "30 7 * * 6",
-            "_comment": "Schedule: Weekly on Saturday at 07:30 UTC"
+            "_comment": "Schedule: Weekly on Saturday at 07:30 UTC",
+            "validation_config_file": "validation_config.json"
         }
     ]
 }
