@@ -30,6 +30,8 @@ from statvar_imports.school_finance import preprocess_data
 _PVMAP_PATH = os.path.join(_SCRIPT_DIR, 'school_finance_pvmap.csv')
 _RAW_SAMPLE_PATH = os.path.join(_SCRIPT_DIR, 'test_data',
                                 'raw_crdc_2017-18_sample.csv')
+_SAMPLE_2018_PATH = os.path.join(_SCRIPT_DIR, 'test_data',
+                                 'sample_2018_input.csv')
 
 
 class PreprocessDataTest(unittest.TestCase):
@@ -144,7 +146,12 @@ class PreprocessDataTest(unittest.TestCase):
                                                     mapped_cols,
                                                     processed_dir=tmp_dir)
             out_df = pd.read_csv(out_path, dtype=str).fillna('')
+            with open(out_path, 'r', encoding='utf-8') as actual_f:
+                actual_text = actual_f.read()
+            with open(_SAMPLE_2018_PATH, 'r', encoding='utf-8') as expected_f:
+                expected_text = expected_f.read()
 
+        self.assertEqual(actual_text, expected_text)
         self.assertEqual(
             list(out_df.columns),
             [
@@ -164,12 +171,16 @@ class PreprocessDataTest(unittest.TestCase):
                 '06CC00100001',
                 '010039001764',
                 '010001901830',
+                '362058000102',
             ],
         )
-        self.assertEqual(list(out_df['year']), ['2018'] * 5)
+        self.assertEqual(list(out_df['year']), ['2018'] * 6)
         row_partial = out_df[out_df['ncesid'] == '010039001764'].iloc[0]
         self.assertEqual(row_partial['SCH_SAL_TEACH_WOFED'], '-9.00')
         self.assertEqual(row_partial['SCH_FTE_TEACH_WOFED'], '0.00')
+        self.assertEqual(row_partial['SCH_NPE_WOFED'], '0.00')
+        row_neg6 = out_df[out_df['ncesid'] == '362058000102'].iloc[0]
+        self.assertEqual(row_neg6['SCH_NPE_WOFED'], '-6.00')
 
     def test_latin1_csv_and_xlsx_end_to_end_processing(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -195,6 +206,11 @@ class PreprocessDataTest(unittest.TestCase):
             with open(raw_csv, 'wb') as f:
                 f.write(csv_bytes)
 
+            # Unrelated non-crdc CSV must be ignored by preprocess_all_files.
+            unrelated_csv = os.path.join(input_dir, 'notes.csv')
+            with open(unrelated_csv, 'w', encoding='utf-8') as f:
+                f.write('unrelated\n')
+
             # 2013-14 XLSX with SCH_SAL_INSTR_WOFED.
             raw_xlsx = os.path.join(input_dir,
                                     'crdc_2013-14_16_school_expenditures.xlsx')
@@ -214,6 +230,8 @@ class PreprocessDataTest(unittest.TestCase):
             )
 
             self.assertFalse(os.path.exists(stale_csv))
+            self.assertFalse(
+                os.path.exists(os.path.join(processed_dir, 'notes.csv')))
             self.assertEqual(len(written), 2)
 
             # Verify raw CSV was not mutated.

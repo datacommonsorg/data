@@ -257,7 +257,7 @@ def process_file(filepath: str,
 def preprocess_all_files(input_dir: str = _INPUT_DIR,
                          processed_dir: str = _PROCESSED_DIR,
                          pvmap_path: str = _PVMAP_PATH) -> list[str]:
-    """Preprocesses all raw CSV and XLSX files from input_files/."""
+    """Preprocesses all raw crdc_* CSV and XLSX files from input_files/."""
     os.makedirs(processed_dir, exist_ok=True)
     for stale_csv in glob.glob(os.path.join(processed_dir, '*.csv')):
         os.remove(stale_csv)
@@ -265,11 +265,11 @@ def preprocess_all_files(input_dir: str = _INPUT_DIR,
     mapped_cols = load_pv_mapped_columns(pvmap_path)
 
     raw_files = sorted(
-        glob.glob(os.path.join(input_dir, '*.csv')) +
-        glob.glob(os.path.join(input_dir, '*.xlsx')))
+        glob.glob(os.path.join(input_dir, 'crdc_*.csv')) +
+        glob.glob(os.path.join(input_dir, 'crdc_*.xlsx')))
     if not raw_files:
         raise FileNotFoundError(
-            f'No raw CSV or XLSX files found in {input_dir}')
+            f'No raw crdc_*.csv or crdc_*.xlsx files found in {input_dir}')
 
     logging.info(f'Found {len(raw_files)} raw file(s) in {input_dir}.')
     written_files = [
