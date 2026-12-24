@@ -314,9 +314,12 @@ class DownloadScriptHeadersTest(unittest.TestCase):
         parsed_flags = self._parse_cli_flags(
             ['--download_url=', '--output_folder=out'])
         with mock.patch.object(download_util_script, 'FLAGS', parsed_flags):
-            with self.assertRaises(SystemExit) as ctx:
-                download_util_script.main(['download_util_script.py'])
+            with self.assertLogs('absl', level='ERROR') as logs:
+                with self.assertRaises(SystemExit) as ctx:
+                    download_util_script.main(['download_util_script.py'])
 
+        self.assertEqual(logs.output,
+                         ['ERROR:absl:--download_url is required. Exiting.'])
         self.assertEqual(ctx.exception.code, 1)
         mock_download.assert_not_called()
 
@@ -454,8 +457,15 @@ class DownloadErrorsAndRedactionTest(unittest.TestCase):
         with open(path, 'wb') as f:
             f.write(b'not-a-zip')
 
-        with self.assertRaises(download_util_script.InvalidZipFileError):
+        with self.assertRaises(download_util_script.InvalidZipFileError) as ctx:
             download_util_script.unzip_file(path, self.temp_dir)
+        self.assertIsInstance(ctx.exception.__cause__, zipfile.BadZipFile)
+
+        with self.assertRaises(download_util_script.InvalidZipFileError) as ctx:
+            download_util_script.unzip_file(path, self.temp_dir, '[REDACTED]')
+        self.assertEqual(str(ctx.exception), 'Invalid Zip File: [REDACTED]')
+        self.assertIsNone(ctx.exception.__cause__)
+        self.assertTrue(ctx.exception.__suppress_context__)
 
     def test_file_system_error_redacts_file_path(self):
         path = os.path.join(self.temp_dir, 'FakePathValue.xlsx')

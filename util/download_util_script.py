@@ -202,9 +202,12 @@ def unzip_file(file_path: str,
 
     except zipfile.BadZipFile as e:
         logging.error(
-            f"Error unzipping file '{safe_path}': Not a valid zip file or corrupted. Error: {e}"
-        )
-        raise InvalidZipFileError(f"Invalid Zip File: {safe_path}") from e
+            f"Error unzipping file '{safe_path}': Not a valid zip file or corrupted. "
+            f"Error: {_format_error(e, file_path, safe_path)}")
+        # Drop the original error when file_path is redacted, so an uncaught
+        # traceback cannot show it.
+        raise InvalidZipFileError(f"Invalid Zip File: {safe_path}") from (
+            None if safe_path != file_path else e)
     except OSError as e:
         logging.error(f"OS error during unzipping file '{safe_path}': "
                       f"{_format_error(e, file_path, safe_path)}")
