@@ -1,0 +1,521 @@
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_HispanicOrLatino_UniversityAndCollegeTeacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, Hispanic or Latino, University And College Teacher, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_HispanicOrLatino_UniversityAndCollegeTeacher_Female_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, Hispanic or Latino, University And College Teacher, Female, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, American Indian or Alaska Native"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_AmericanIndianOrAlaskaNative_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, American Indian or Alaska Native, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_Asian_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Asian, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:Asian
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_BlackOrAfricanAmericanAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Black or African American Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Native Hawaiian or Other Pacific Islander Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_NativeHawaiianOrOtherPacificIslanderAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Native Hawaiian or Other Pacific Islander Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_SOCLifePhysicalSocialScienceOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Life, Physical, And Social Science Occupations, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-0000
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_SOCLifePhysicalSocialScienceOccupation_WhiteAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Life, Physical, And Social Science Occupations, White Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+occupation: dcid:SOCv2018/19-0000
+race: dcid:WhiteAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Science And Engineering"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_ScienceAndEngineeringOccupation_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Science And Engineering, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+occupation: dcid:ScienceAndEngineering
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_ScienceAndEngineeringOccupation_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Science And Engineering, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+occupation: dcid:ScienceAndEngineering
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_ScienceAndEngineeringOccupation_WhiteAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Science And Engineering, White Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+occupation: dcid:ScienceAndEngineering
+race: dcid:WhiteAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Two or More Races"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_TwoOrMoreRaces_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, Two or More Races, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Female_WhiteAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Female, White Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+race: dcid:WhiteAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_AmericanIndianOrAlaskaNative
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, American Indian or Alaska Native"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNative
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_AmericanIndianOrAlaskaNative_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, American Indian or Alaska Native, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNative
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_NativeHawaiianOrOtherPacificIslanderAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Native Hawaiian or Other Pacific Islander Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_NativeHawaiianOrOtherPacificIslanderAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Native Hawaiian or Other Pacific Islander Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_SOCLifePhysicalSocialScienceOccupation_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Life, Physical, And Social Science Occupations, Black or African American Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+occupation: dcid:SOCv2018/19-0000
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_SOCLifePhysicalSocialScienceOccupation_BlackOrAfricanAmericanAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Life, Physical, And Social Science Occupations, Black or African American Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+occupation: dcid:SOCv2018/19-0000
+race: dcid:BlackOrAfricanAmericanAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Science And Engineering"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_ScienceAndEngineeringOccupation_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Science And Engineering, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:Asian
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_ScienceAndEngineeringOccupation_Asian_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Science And Engineering, Asian, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+race: dcid:Asian
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_ScienceAndEngineeringOccupation_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Science And Engineering, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+occupation: dcid:ScienceAndEngineering
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Male_WhiteAlone_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Male, White Alone, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+race: dcid:WhiteAlone
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_SOCLifePhysicalSocialScienceOccupation
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Life, Physical, And Social Science Occupations"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+occupation: dcid:SOCv2018/19-0000
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_SOCLifePhysicalSocialScienceOccupation_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Life, Physical, And Social Science Occupations, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+occupation: dcid:SOCv2018/19-0000
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_ScienceAndEngineeringOccupation
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Science And Engineering"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+occupation: dcid:ScienceAndEngineering
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_ScienceAndEngineeringOccupation_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Science And Engineering, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+occupation: dcid:ScienceAndEngineering
+tenureStatus: dcid:Tenured
+
+Node: dcid:Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher_Tenured
+typeOf: dcid:StatisticalVariable
+name: "Population: Science And Engineering Related Major, Doctorate Degree, University And College Teacher, Tenured"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+doctorateDegreeMajor: dcid:ScienceAndEngineeringRelatedMajor
+educationalAttainment: dcid:DoctorateDegree
+facultyType: dcid:UniversityAndCollegeTeacher
+tenureStatus: dcid:Tenured
+

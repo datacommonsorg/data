@@ -4,7 +4,7 @@
 This dataset contains demographic and population census information for Bulgaria sourced directly from the National Statistical Institute (NSI) of Bulgaria. It provides foundational demographic statistics including population counts broken down by 28 administrative districts, age groups (0 to 100+ years), place of residence (Urban/Rural/Total), and sex (Male/Female/Total).
 
 - **Import Name**: `Bulgaria_Census`
-- **Import Type**: `Automated`
+- **Import Type**: `Semi-Automated` (`dcid:GCPCloudRunSemiAutomaticRefresh` — Cloud Batch falls back to manually GCS-staged files when Cloudflare blocks live scrapes)
 - **Curator**: `support@datacommons.org`, `abhishekjaisw@google.com`
 - **Schedule**: Weekly (`0 10 * * 1`)
 
@@ -13,9 +13,9 @@ This dataset contains demographic and population census information for Bulgaria
 - **Source URL**: https://www.nsi.bg/en/statistical-data/206/649
 - **Coverage**: All 28 districts of Bulgaria and national level (`country/BGR`). Multi-decade historical observations (`2001`–`2023`) are preserved statically in Data Commons storage, while this automated pipeline refreshes the annual series (`2024` to present).
 
-## 3. Automated Ingestion Workflow
+## 3. Semi-Automated Ingestion Workflow
 
-The annual refresh is automated via scheduled Cloud Batch / Cloud Run execution:
+The annual refresh runs on a weekly Cloud Batch / Cloud Run schedule (`0 10 * * 1`), but requires manual GCS staging for new annual releases when Cloudflare blocks automated downloads:
 
 ### 3.1 Portal Download, Preprocessing & Extra Processing (`download.sh` & `download_current_year_data.py`)
 1. **GCS Sync**: `download.sh` fetches previously staged annual files (`BulgariaNSI_Demographics_Year_input_*`) from `gs://unresolved_mcf/country/Bulgaria/input_files/` into local `input_files/` using `gcloud storage cp`.
@@ -29,7 +29,13 @@ The annual refresh is automated via scheduled Cloud Batch / Cloud Run execution:
      - *Justification*: `summary_report.csv` (the `stats` table evaluated by `SQL_VALIDATOR` in `validation_config.json`) only records aggregate `MinValue` and `MaxValue` per StatVar across all places. Consequently, per-district cross-column and cross-row arithmetic relationships cannot be verified in `validation_config.json` and must be validated in Python prior to running `stat_var_processor.py`.
 4. **Sanitization**: Writes normalized copies of all annual CSVs into `sanitized_input_files/` while keeping the original downloaded files untouched in `input_files/` for `source_files`.
 
-> **Operational Note on Cloudflare Protection**: The live NSI portal (`nsi.bg`) enforces Cloudflare bot protection, which returns HTTP 403 Forbidden to requests originating from cloud/datacenter IP ranges. When invoked with `--allow_staged_fallback` in scheduled runs, `download_current_year_data.py` detects this (as well as transient 5xx or connection errors) and falls back to existing verified files staged in `gs://unresolved_mcf/country/Bulgaria/input_files/`. When a new annual release is published by NSI, it can be staged to GCS via an authorized proxy or manual upload.
+> **Operational Note on Cloudflare Protection & Manual Staging Steps**: The live NSI portal (`nsi.bg`) enforces Cloudflare bot protection, which returns HTTP 403 Forbidden to requests originating from cloud/datacenter IP ranges. When invoked with `--allow_staged_fallback` in scheduled runs, `download_current_year_data.py` detects this (as well as transient 5xx or connection errors) and falls back to existing files staged in `gs://unresolved_mcf/country/Bulgaria/input_files/`. When NSI publishes a new annual release:
+> 1. From a non-blocked machine, fetch and parse the latest year table using `python3 download_current_year_data.py` (or download the table via a local browser from `https://www.nsi.bg/en/statistical-data/206/649` and convert it to `BulgariaNSI_Demographics_Year_input_<YEAR>.csv`).
+> 2. Upload the new annual input CSV to GCS so scheduled runs ingest it:
+>    ```bash
+>    gcloud storage cp input_files/BulgariaNSI_Demographics_Year_input_<YEAR>.csv \
+>      gs://unresolved_mcf/country/Bulgaria/input_files/
+>    ```
 
 ### 3.2 Transformation, Resolution & Validation (`stat_var_processor.py` & `validation_config.json`)
 1. **Transform (`stat_var_processor.py`)**: Transforms `sanitized_input_files/BulgariaNSI_Demographics_Year_input_*.csv` using `BulgariaNSI_Demographics_pvmap.csv` (which maps annual header rows through `2050`) and `BulgariaNSI_Demographics_metadata.csv` into `output/BulgariaNSI_Demographics.csv` and `.tmcf`.

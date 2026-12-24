@@ -13,6 +13,7 @@
 # limitations under the License.
 '''Tests for config.py'''
 
+import copy
 import os
 import sys
 import tempfile
@@ -23,6 +24,8 @@ sys.path.append(_SCRIPT_DIR)
 
 from config_map import ConfigMap
 from config_map import get_config_map_from_file
+from config_map import read_py_dict_from_file
+import redaction
 
 
 class TestConfigMap(unittest.TestCase):
@@ -117,3 +120,86 @@ class TestConfigMap(unittest.TestCase):
         self.assertEqual(cfg.get('param', 0), 0)
         cfg.set_config('param', 123)
         self.assertEqual(cfg.get('param', 0), 123)
+
+    def test_redacts_secrets_in_representations_and_preserves_live_access(self):
+        config_dict = {
+            'dc_api_key': 'test-dc-key',
+            'maps_api_key': 'test-maps-key',
+            'google_api_key': 'test-google-key',
+            'custom_search_key': 'test-search-key',
+            'stages': [{
+                'nasa_firms_api_key': 'test-nested-key'
+            }],
+            'aggregate_key': 'agg_col',
+            'duplicate_svobs_key': 'svobs_col',
+            'resolver_normalize_key': 'norm_col',
+        }
+        expected_redacted = {
+            'dc_api_key': redaction.REDACTED,
+            'maps_api_key': redaction.REDACTED,
+            'google_api_key': redaction.REDACTED,
+            'custom_search_key': redaction.REDACTED,
+            'stages': [{
+                'nasa_firms_api_key': redaction.REDACTED
+            }],
+            'aggregate_key': 'agg_col',
+            'duplicate_svobs_key': 'svobs_col',
+            'resolver_normalize_key': 'norm_col',
+        }
+        snapshot = copy.deepcopy(config_dict)
+        cfg = ConfigMap(config_dict)
+
+        self.assertEqual(cfg.get_redacted_configs(), expected_redacted)
+        self.assertEqual(str(cfg), str(expected_redacted))
+        self.assertEqual(repr(cfg), f'ConfigMap({expected_redacted!r})')
+
+        # Functional access remains unredacted and unmutated.
+        self.assertEqual(cfg.get('dc_api_key'), 'test-dc-key')
+        self.assertEqual(cfg.get_configs()['dc_api_key'], 'test-dc-key')
+        self.assertEqual(cfg.get_configs(), snapshot)
+
+    def test_init_debug_log_redacts_secrets(self):
+        config_dict = {
+            'dc_api_key': 'test-dc-key',
+            'stages': [{
+                'nasa_firms_api_key': 'test-nested-key'
+            }],
+            'aggregate_key': 'agg_col',
+        }
+
+        with self.assertLogs('absl', level='DEBUG') as logs:
+            cfg = ConfigMap(config_dict)
+
+        self.assertEqual(cfg.get('dc_api_key'), 'test-dc-key')
+        self.assertEqual(len(logs.output), 1)
+        log_line = logs.output[0]
+        self.assertIn('Loaded ConfigMap:', log_line)
+        self.assertIn(redaction.REDACTED, log_line)
+        self.assertIn('agg_col', log_line)
+        self.assertNotIn('test-dc-key', log_line)
+        self.assertNotIn('test-nested-key', log_line)
+
+    def test_read_py_dict_from_file_debug_log_redacts_secrets(self):
+        config_dict = {
+            'dc_api_key': 'test-dc-key',
+            'stages': [{
+                'nasa_firms_api_key': 'test-nested-key'
+            }],
+            'aggregate_key': 'agg_col',
+        }
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            config_path = os.path.join(tmp_dir, 'secret_config.py')
+            with open(config_path, 'w') as f:
+                f.write(repr(config_dict))
+
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                loaded = read_py_dict_from_file(config_path)
+
+        self.assertEqual(loaded['dc_api_key'], 'test-dc-key')
+        all_logs = '\n'.join(logs.output)
+        self.assertNotIn('test-dc-key', all_logs)
+        self.assertNotIn('test-nested-key', all_logs)
+        self.assertIn(f'Loaded {config_path} into dict', logs.output[-1])
+        self.assertIn(redaction.REDACTED, logs.output[-1])
+        self.assertIn('agg_col', logs.output[-1])

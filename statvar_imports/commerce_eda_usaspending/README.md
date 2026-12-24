@@ -18,7 +18,7 @@ This importer fetches and processes U.S. Economic Development Administration (ED
 - `manifest.json`: Import automation specification, script sequence, input/output artifact paths (`node_mcf` configured with `output/*.mcf`), and weekly cron schedule (`30 05 * * 1`).
 - `process.py`: Fetches EDA award obligations from the USAspending REST API partitioned by fiscal year, deduplicates cross-FY award amendments, excludes net negative de-obligations, and outputs `input_files/investment_cleaned.csv`.
 - `process_test.py`: Hermetic unit test suite covering pagination, deduplication, de-obligations, fiscal year calculation, sample fixtures, and error handling.
-- `test_data/`: Hermetic sample input (`sample_awards.json`), expected intermediate output (`sample_output.csv`), and expected `stat_var_processor.py` outputs (`sample_output_expected.csv`, `sample_output_expected.tmcf`) for unit testing.
+- `test_data/`: Hermetic sample input (`sample_awards.json`), expected intermediate output (`sample_output.csv`), and expected `stat_var_processor.py` outputs (`investment_output.csv`, `investment_output.tmcf`) for unit testing.
 - `investment_pvmap.csv`: Property-value mappings converting state/territory codes, years, and EDA program names into Data Commons schema observations.
 - `investment_metadata.csv`: Configuration parameters for `stat_var_processor.py`.
 - `validation_config.json`: Custom validation rules (`active_programs_freshness`, `non_negative_investment_amounts`), inheriting global defaults from `tools/import_validation/validation_config.json` (including `check_deleted_records_percent`).
