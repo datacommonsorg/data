@@ -20,7 +20,8 @@
 - `daily_wages_places.csv`: Resolved place DCID mappings for India and all states/UTs.
 - `manifest.json`: Cloud Batch import automation specification.
 - `validation_config.json`: Import validation rules (`0%` deleted records, uniform `MaxDate`, freshness lag check, non-negative values, observation count floor, and StatVar count check).
-- `test_data/`: Sample input (`daily_wages_input.csv`) and expected output (`daily_wages_output.csv`, `daily_wages_output.tmcf`).
+- `statvar_test_config.json`: StatVar processor regression test configuration.
+- `test_data/`: Sample input (`daily_wages_input.csv`) and expected output (`daily_wages_output.csv`, `daily_wages_output.tmcf`, `daily_wages_output_stat_vars.mcf`).
 
 ## Running Locally
 
@@ -46,5 +47,9 @@ From this import directory (`statvar_imports/india_mospi/plfs_wages/mospi_india_
 From the repository root:
 
 ```bash
+# Unit tests
 ./run_tests.sh -p statvar_imports/india_mospi/plfs_wages/mospi_india_plfs_daily_wages
+
+# StatVar processor regression tests
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/india_mospi/plfs_wages/mospi_india_plfs_daily_wages
 ```
