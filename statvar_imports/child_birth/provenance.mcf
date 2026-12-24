@@ -3,13 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
 isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_StateAndNationalProvisionalBirthCounts
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm"
+url: "https://data.cdc.gov/National-Center-for-Health-Statistics/VSRR-State-and-National-Provisional-Counts-for-Liv/hmz2-vwda"
 sourceDataUrl: "https://data.cdc.gov/api/views/hmz2-vwda/rows.csv?accessType=DOWNLOAD"
+descriptionUrl: "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/usa_child_birth/input_files/"
-sourceReleaseFrequency: "P1Y"
+description: "Provisional monthly and 12-month-ending counts of live births, total deaths, and infant deaths for the United States, individual states, and the District of Columbia from the National Vital Statistics System (NVSS) Vital Statistics Rapid Release (VSRR), CDC National Center for Health Statistics (NCHS)."
+citation: "National Center for Health Statistics (NCHS), Centers for Disease Control and Prevention (CDC), VSRR - State and National Provisional Counts for Live Births, Deaths, and Infant Deaths, https://data.cdc.gov/National-Center-for-Health-Statistics/VSRR-State-and-National-Provisional-Counts-for-Liv/hmz2-vwda"
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/child_birth"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 07 * * 2"
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/child_birth"
-url: "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm"
-description: "State and National Provisional Birth Counts."
+sourceReleaseFrequency: "P1Y"

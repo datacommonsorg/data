@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
 isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_PublicSchoolAndSchoolDistrictData
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://ies.ed.gov/help/privacy.asp"
+url: "https://nces.ed.gov/ccd/elsi/"
+sourceDataUrl: "https://nces.ed.gov/ccd/elsi/tableGenerator.aspx"
+descriptionUrl: "https://nces.ed.gov/ccd/aboutccd.asp"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/public_school/latest/input_files/"
+description: "Demographic, enrollment, teacher, and grade-level statistics for public elementary and secondary schools in the United States from the NCES Common Core of Data (CCD) Elementary/Secondary Information System (ELSi)."
+citation: "U.S. Department of Education, National Center for Education Statistics (NCES), Common Core of Data (CCD), Elementary/Secondary Information System (ELSi), https://nces.ed.gov/ccd/elsi/"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_nces/demographics/public_school"
-sourceDataUrl: "https://nces.ed.gov/ccd/elsi/tableGenerator.aspx"
-sourceReleaseFrequency: "P1Y"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/public_school/latest/input_files/"
-descriptionUrl: "https://nces.ed.gov/ccd/aboutccd.asp"
-automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 8 * * 5"
-url: "https://nces.ed.gov/ccd/elsi/tableGenerator.aspx"
-description: "Demographics data for Public Schools in US consisting of count of teacher and count of student across different grade and race."
+sourceReleaseFrequency: "P1Y"

@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
 isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_PublicSchoolAndSchoolDistrictData
 provenanceCategory: dcid:StatisticsProvenance
+url: "https://nces.ed.gov/ccd/elsi/"
+sourceDataUrl: "https://nces.ed.gov/ccd/elsi/tableGenerator.aspx"
 descriptionUrl: "https://nces.ed.gov/ccd/pubagency.asp"
-license: "https://ies.ed.gov/help/privacy.asp"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/school_district/latest/input_files/"
+description: "Demographic, enrollment, and teacher statistics for public school districts in the United States, disaggregated by grade and race/ethnicity, from the NCES Common Core of Data (CCD) Elementary/Secondary Information System (ELSi)."
+citation: "National Center for Education Statistics (NCES), Common Core of Data (CCD), Elementary/Secondary Information System (ELSi), U.S. Department of Education, https://nces.ed.gov/ccd/elsi/"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_nces/demographics/school_district"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/school_district/latest/input_files/"
-sourceDataUrl: "https://nces.ed.gov/ccd/elsi/tableGenerator.aspx"
-sourceReleaseFrequency: "P1Y"
-automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 8 * * 3"
-url: "https://nces.ed.gov/ccd/elsi/tableGenerator.aspx"
-description: "Schools District Demographics in US consisting of count of teacher and count of student across different grade and race."
+sourceReleaseFrequency: "P1Y"

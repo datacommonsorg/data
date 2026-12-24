@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsOfficeForCivilRights
 isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsDepartmentOfEducationUrbanEducationDataCensus
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
+url: "https://civilrightsdata.ed.gov/data"
+sourceDataUrl: "https://civilrightsdata.ed.gov/assets/ocr/docs/2009-10-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2011-12-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2013-14-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2015-16-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2017-18-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2020-21-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2021-22-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip"
+descriptionUrl: "https://civilrightsdata.ed.gov/about/crdc", "https://civilrightsdata.ed.gov/assets/downloads/2023-24%20User's%20Manual.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_sat_and_act_participation/sat_act_school/latest/input_files_school/"
+description: "U.S. Department of Education Office for Civil Rights (OCR) Civil Rights Data Collection (CRDC) dataset containing school-level student participation counts in the Scholastic Assessment Test (SAT) or American College Testing (ACT) disaggregated by race/ethnicity, sex, Limited English Proficiency (LEP/EL) status, disability status (IDEA), and juvenile justice facility enrollment."
+citation: "U.S. Department of Education, Office for Civil Rights (OCR), Civil Rights Data Collection (CRDC) - SAT/ACT Test Participation, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_sat_and_act_participation/sat_act_school/latest/input_files_school/"
-sourceDataUrl: "https://civilrightsdata.ed.gov/data"
-descriptionUrl: "https://civilrightsdata.ed.gov/assets/downloads/2021-22%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/downloads/2020-21%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/Appendix-C-LEAs-Identified-with-Post-Submission-Data-Quality-Checks.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/2015-16-data-notes-addendum.pdf"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_urban_school/sat_act_participation/school"
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 9 * * 0"
-url: "https://ocrdata.ed.gov/"
-description: "This dataset contains participation in Scholastic Assessment Test or American College Testing for each school by students' race and sex,  Limited English Proficiency status and sex, and disability status and sex."
 sourceReleaseFrequency: "P1Y"
