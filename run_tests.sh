@@ -164,7 +164,7 @@ function run_all_py_tests {
 function help {
   echo "Usage: $0 -rpluaf"
   echo "-r       Install Python requirements"
-  echo "-l       Test lint on Python code"
+  echo "-l       Test lint on Python code and Provenance MCF files"
   echo "-p       Run Python tests in specified folder, e.g. ./run_tests.sh -p util"
   echo "-u       Run all Python unit tests"
   echo "-a       Run all checks (unit tests and lint)"

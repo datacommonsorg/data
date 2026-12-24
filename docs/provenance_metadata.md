@@ -6,7 +6,7 @@ Every data import in the Data Commons `data` repository defines its attribution,
 
 1. **Single-import folder:** Name the file `provenance.mcf` next to `manifest.json`.
 2. **Multi-import folder:** Name each file `<ImportName>_provenance.mcf` (matching `import_name` in `manifest.json`).
-3. **Wire into `manifest.json`:** Reference the Provenance MCF in `node_mcf` on the first entry of `import_inputs` for that import specification:
+3. **Wire into `manifest.json`:** Reference the Provenance MCF in `node_mcf` on an entry of `import_inputs` for that import specification:
    - If the import has no other `node_mcf`, use a string:
      ```json
      "node_mcf": "provenance.mcf"
@@ -41,7 +41,8 @@ The `Node:` DCID inside the MCF must be `dcid:dc/base/<ImportName>`, matching `i
 | `citation` | Quoted string | Publisher's recommended citation, if provided. |
 | `source` | `dcid:dc/s/<SourceId>` | Unquoted `Source` node DCID representing the publishing organization. |
 | `isPartOf` | `dcid:dc/d/<DatasetId>` | Unquoted `Dataset` node DCID representing the parent dataset or survey program. |
-| `provenanceCategory` | `dcid:<ProvenanceCategoryEnum>` | One of: `StatisticsProvenance`, `AggregatedStatisticsProvenance`, `PlaceProvenance`, `EntityProvenance`, `SchemaProvenance`, `EventProvenance`, `CuratedStatvarProvenance`, `GeneratedStatvarProvenance`, `ImputedStatisticsProvenance`, `IntermediateStatisticsProvenance`, `CustomSchemaProvenance`. |
+| `isBasedOn` | `dcid:dc/base/<ParentImport>` | Unquoted `Provenance` node DCID(s) of source input import(s) for aggregated or derived imports. |
+| `provenanceCategory` | `dcid:<ProvenanceCategoryEnum>` | One of: `StatisticsProvenance`, `AggregatedStatisticsProvenance`, `PlaceProvenance`, `EntityProvenance`, `SchemaProvenance`, `CuratedStatvarProvenance`, `GeneratedStatvarProvenance`, `ImputedStatisticsProvenance`, `IntermediateStatisticsProvenance`, `CustomSchemaProvenance`. |
 
 ### Links & Licensing
 
@@ -65,6 +66,7 @@ The `Node:` DCID inside the MCF must be `dcid:dc/base/<ImportName>`, matching `i
 | `automaticRefreshSchedule` | Quoted cron string | 5-field UTC cron schedule matching `cron_schedule` in `manifest.json`. Omit for manual imports. |
 | `sourceReleaseFrequency` | Quoted ISO-8601 duration | Strict ISO-8601 duration matching `P(\d+[YMWD])+` (e.g., `"P1Y"`, `"P1M"`, `"P1W"`). Omit rather than writing `"Never"` for one-off or discontinued datasets. |
 | `earliestDataImportDate` | Quoted ISO date | `YYYY-MM-DD` when the import was first added. |
+| `importedSourceReleaseDate` | Quoted ISO date | `YYYY-MM-DD` release date of the source dataset used for a static/manual import. |
 | `earliestObservationDate` | Quoted ISO date | `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` of the earliest observation. |
 
 ## Semi-Automated Imports
@@ -74,19 +76,22 @@ If an import depends on manual steps (for example, downloading files behind a lo
 1. Set `automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh` in `provenance.mcf`.
 2. Document the exact manual workflow in the import folder's `README.md` (what is manual, where to fetch/verify files or update URLs, how inputs are staged, and how to trigger/verify the refresh).
 
-## Properties Reserved for Automation
+## Properties Reserved for Automation & Deprecated Properties
 
-Do **not** write the following operational properties by hand in `provenance.mcf` (automation computes them per run):
+Do **not** write the following operational properties by hand in `provenance.mcf` for automated or semi-automated imports (automation computes them per run):
 
-- `lastDataRefreshDate`
+- `lastDataRefreshDate` (allowed for manual imports with `automaticRefreshType: dcid:NoAutomaticRefresh` using `YYYY-MM-DD`)
+- `latestObservationDate` (allowed for manual imports with `automaticRefreshType: dcid:NoAutomaticRefresh` using `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`)
 - `nextDataRefreshDate`
-- `latestObservationDate`
 - `dataBuildGroup`
 - `curator`
 - `importTime`
 - `importDuration`
 - `resolvedTextMcfUrl`, `resolvedProtoMcfUrl`, `preResolutionTableUrl`, `preResolutionDownloadPrefixDir`, `preResolutionDownloadVersionFile`
-- `licenseAttribution` (use `citation` instead)
+
+Deprecated property (do not set):
+
+- `licenseAttribution` (deprecated — use `citation` instead)
 
 ## Referencing `Source` and `Dataset` Nodes
 
