@@ -112,19 +112,26 @@ def _request_with_retry(
     ) from last_exc
 
 
-def _is_soft_404(soup: BeautifulSoup) -> bool:
-    """Detects soft-404 landing pages returned with HTTP 200."""
+def _is_soft_404(
+    soup: BeautifulSoup,
+    requested_url: str = '',
+    final_url: str | None = None,
+    current_year: int | None = None,
+) -> bool:
+    """Detects soft-404 and redirected unpublished year pages returned with HTTP 200."""
     for tag_name in ('title', 'h1'):
         tag = soup.find(tag_name)
         if tag is not None:
             text = _normalize_text(tag.get_text(' ', strip=True))
             if 'page not found' in text or '404' in text:
                 return True
-    has_slugs = bool(soup.find(attrs={'data-table-modal-slug': True}))
-    has_zip = any(
-        a.get('href', '').lower().split('?')[0].endswith('.zip')
-        for a in soup.find_all('a', href=True))
-    return not has_slugs and not has_zip
+    if current_year is not None and isinstance(final_url, str) and final_url:
+        year_token = str(current_year)
+        req_path = urlparse(requested_url).path
+        final_path = urlparse(final_url).path
+        if year_token in req_path and year_token not in final_path:
+            return True
+    return False
 
 
 def _workbook_matches_target(xlsx_bytes: bytes) -> bool:
@@ -301,7 +308,12 @@ def download_xlsx_from_ncses_table(
                 f'Unexpected HTTP {page_response.status_code} fetching {url}')
 
         soup = BeautifulSoup(page_response.text, 'html.parser')
-        if _is_soft_404(soup):
+        if _is_soft_404(
+                soup,
+                requested_url=url,
+                final_url=getattr(page_response, 'url', None),
+                current_year=current_year,
+        ):
             logging.info('Survey year %s returned a soft-404 page (%s).',
                          current_year, url)
             return None

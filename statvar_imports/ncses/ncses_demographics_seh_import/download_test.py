@@ -45,11 +45,15 @@ def _make_zip_bytes(members: dict[str, bytes]) -> bytes:
     return buf.getvalue()
 
 
-def _make_response(status_code: int, text: str = '', content: bytes = b''):
+def _make_response(status_code: int,
+                   text: str = '',
+                   content: bytes = b'',
+                   url: str = ''):
     resp = mock.MagicMock()
     resp.status_code = status_code
     resp.text = text
     resp.content = content if content else text.encode('utf-8')
+    resp.url = url
     return resp
 
 
@@ -174,6 +178,9 @@ class DownloadTest(unittest.TestCase):
             _make_response(404),
             _make_response(200,
                            text='<html><title>Page not found</title></html>'),
+            _make_response(200,
+                           text='<html><title>GSS 2025</title></html>',
+                           url='https://example.org/surveys/gss/2025'),
         ]
         self.assertIsNone(
             download.download_xlsx_from_ncses_table(
@@ -191,6 +198,30 @@ class DownloadTest(unittest.TestCase):
                 input_dir=self.input_dir,
                 source_dir=self.source_dir,
             ))
+        self.assertIsNone(
+            download.download_xlsx_from_ncses_table(
+                'https://example.org/surveys/gss/2028#data',
+                2028,
+                session=session,
+                input_dir=self.input_dir,
+                source_dir=self.source_dir,
+            ))
+
+    def test_live_page_with_unrecognized_markup_raises(self):
+        html = ('<html><head><title>GSS 2026</title></head>'
+                '<body><h1>GSS 2026</h1><p>Redesigned page</p></body></html>')
+        session = mock.MagicMock()
+        session.get.return_value = _make_response(
+            200, text=html, url='https://example.org/surveys/gss/2026')
+        with self.assertRaisesRegex(RuntimeError,
+                                    'were not found on live page'):
+            download.download_xlsx_from_ncses_table(
+                'https://example.org/surveys/gss/2026#data',
+                2026,
+                session=session,
+                input_dir=self.input_dir,
+                source_dir=self.source_dir,
+            )
 
     def test_ambiguous_title_raises(self):
         html = _survey_html([
