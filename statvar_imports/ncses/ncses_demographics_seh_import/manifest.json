@@ -9,7 +9,7 @@
             "provenance_description": "Demographic characteristics of graduate students, postdoctoral appointees, and doctorate-holding nonfaculty researchers in science, engineering, and health.",
             "scripts": [
                 "download.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/nsf*.xlsx --pv_map=ncses_demographics_seh_import_pv_map.csv --config_file=ncses_demographics_seh_import_metadata.csv  --statvar_dcid_remap_csv=ncses_demographics_seh_import_remap.csv --output_path=output/ncses_demographics_seh_import --output_counters=counters/ncses_demographics_seh_import.csv --log_level=-1"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/nsf*.xlsx --pv_map=ncses_demographics_seh_import_pv_map.csv --config_file=ncses_demographics_seh_import_metadata.csv  --statvar_dcid_remap_csv=ncses_demographics_seh_import_remap.csv --output_path=output/ncses_demographics_seh_import --output_counters=counters/ncses_demographics_seh_import.csv"
             ],
             "import_inputs": [
                 {
