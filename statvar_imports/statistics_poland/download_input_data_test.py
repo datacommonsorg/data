@@ -16,6 +16,7 @@ from download_input_data import AGE_STEMS
 from download_input_data import LOC_STEMS
 from download_input_data import SEX_STEMS
 from download_input_data import _fetch_secret_api_key
+from download_input_data import _format_response_body_snippet
 from download_input_data import build_canonical_template
 from download_input_data import download_and_process
 from download_input_data import fetch_unit_batch_records
@@ -239,6 +240,42 @@ class DownloadInputDataTest(unittest.TestCase):
         self.assertEqual(slept_cum, [401.0])
         self.assertTrue(
             any('rate limit window 2' in line for line in cm_cum.output))
+
+    def test_make_request_429_exhausts_retries_and_formats_snippet(self):
+        # Retry-exhaustion branch (attempt == max_429_retries) under wait budget.
+        session = MagicMock()
+        r_429 = requests.Response()
+        r_429.status_code = 429
+        r_429.headers['Retry-After'] = '5 sek'
+        r_429._content = b'{"errorResult": "still rate limited"}'
+        session.get.return_value = r_429
+
+        slept = []
+        with self.assertLogs(level='ERROR') as cm:
+            resp = make_request(
+                session,
+                'https://bdl.stat.gov.pl/api/v1/variables?subject-id=P3447',
+                max_429_retries=2,
+                max_total_429_wait_secs=100.0,
+                sleep_fn=slept.append,
+            )
+        self.assertIsNotNone(resp)
+        self.assertEqual(resp.status_code, 429)
+        self.assertEqual(session.get.call_count, 3)
+        self.assertEqual(slept, [6.0, 6.0])
+        self.assertTrue(
+            any('after 2 retries' in line and 'still rate limited' in line
+                for line in cm.output))
+
+        # _format_response_body_snippet collapses multiline whitespace and truncates.
+        long_resp = requests.Response()
+        long_resp._content = ('  line1 \n\t  line2   ' +
+                              'x' * 500).encode('utf-8')
+        snippet = _format_response_body_snippet(long_resp, max_chars=25)
+        self.assertEqual(len(snippet), 25)
+        self.assertTrue(snippet.startswith('line1 line2 x'))
+        self.assertNotIn('\n', snippet)
+        self.assertNotIn('\t', snippet)
 
     def test_stems_definitions(self):
         self.assertEqual(AGE_STEMS['0-2'], '0-2')
