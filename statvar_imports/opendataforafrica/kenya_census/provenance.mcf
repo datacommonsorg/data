@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Kenya_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpenDataForAfrica
+isPartOf: dcid:dc/d/OpenDataForAfrica_KenyaCensus
+name: "Kenya_Census"
+url: "https://kenya.opendataforafrica.org/"
+sourceDataUrl: "https://kenya.opendataforafrica.org/dlrrjxg","https://kenya.opendataforafrica.org/egdxgkd","https://kenya.opendataforafrica.org/emxkej","https://kenya.opendataforafrica.org/fwjfdnc","https://kenya.opendataforafrica.org/gxbucsd","https://kenya.opendataforafrica.org/ixdvqrf","https://kenya.opendataforafrica.org/rsfzlbg","https://kenya.opendataforafrica.org/srricmg","https://kenya.opendataforafrica.org/tdxdksf","https://kenya.opendataforafrica.org/vdbvyfd","https://kenya.opendataforafrica.org/welrttb","https://kenya.opendataforafrica.org/xszlbb"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/unresolved_mcf/opendataforafrica/kenya_census/input_files"
+description: "Kenya Demographics, Health and Education data from Kenya National Bureau Of Statistics by country, county and towns and suburbs."
+citation: "Kenya National Bureau of Statistics (KNBS), Open Data for Africa."
+license: "https://kenya.opendataforafrica.org/gdlkmgb"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/kenya_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+sourceReleaseFrequency: "P1W"

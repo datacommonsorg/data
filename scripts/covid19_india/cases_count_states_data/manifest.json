@@ -5,8 +5,8 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://github.com/datameet/covid19",
-            "provenance_description": "Community collected, cleaned and organized COVID-19/India datasets, sourced from various government websites.",
+            "provenance_url": "https://projects.datameet.org/covid19/",
+            "provenance_description": "[Archived] Source stopped publishing new data after 2022-10-21. DataMeet community collected, cleaned and organized COVID-19 India datasets, sourced from various government websites.",
             "scripts": [
                 "preprocess.py"
             ],
@@ -21,8 +21,7 @@
             ],
             "config_override": {
                 "disable_import_workflow": true
-            },
-            "cron_schedule": "0 5 * * *"
+            }
         }
     ]
 }

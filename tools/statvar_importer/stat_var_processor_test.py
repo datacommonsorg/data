@@ -13,10 +13,13 @@
 # limitations under the License.
 """Unit tests for stat_var_processor.py."""
 
+import itertools
+import logging as std_logging
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from absl import app
 from absl import logging
@@ -31,8 +34,24 @@ sys.path.append(
 
 from counters import Counters
 from mcf_diff import diff_mcf_files
+import redaction
+import stat_var_processor
 from stat_var_processor import StatVarDataProcessor
+from stat_var_processor import StatVarsMap
 from stat_var_processor import process
+
+
+def _collect_logger_handlers(obj):
+    return list(obj.handlers) if isinstance(obj, std_logging.Logger) else []
+
+
+def _snapshot_handler_filters(handler: std_logging.Handler):
+    return (handler, list(handler.filters))
+
+
+def _restore_handler_filters(entry):
+    handler, saved_filters = entry
+    handler.filters[:] = saved_filters
 
 
 class TestStatVarProcessor(unittest.TestCase):
@@ -188,6 +207,223 @@ class TestStatVarProcessor(unittest.TestCase):
                     self.assertEqual(df['observationDate'].tolist(),
                                      [2020, 2021])
                     self.assertEqual(df['value'].tolist(), [100, 200])
+
+    def test_write_statvars_mcf_redacts_cli_secrets_in_header(self):
+        sv_map = StatVarsMap(
+            config_dict={
+                'output_only_new_statvars': False,
+                'schemaless': False,
+                'generate_statvar_name': False,
+                'check_url': False,
+                'spell_check': False,
+            })
+        sample_nodes = {
+            'dcid:Count_Person': {
+                'Node': 'dcid:Count_Person',
+                'typeOf': 'dcs:StatisticalVariable',
+                'populationType': 'dcs:Person',
+                'measuredProperty': 'dcs:count',
+            }
+        }
+        fake_argv = [
+            'stat_var_processor.py',
+            '--dc_api_key=test-dc-key',
+            '--google_genai_key',
+            'test-genai-key',
+            '--input_data=input.csv',
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            mcf_path = os.path.join(tmp_dir, 'out.mcf')
+            with mock.patch.object(sys, 'argv', fake_argv):
+                sv_map.write_statvars_mcf(mcf_path, stat_var_nodes=sample_nodes)
+            with open(mcf_path) as f:
+                content = f.read()
+
+        self.assertIn('# Auto generated using command:', content)
+        self.assertIn(f'--dc_api_key={redaction.REDACTED}', content)
+        self.assertIn(f'--google_genai_key {redaction.REDACTED}', content)
+        self.assertIn('--input_data=input.csv', content)
+        self.assertNotIn('test-dc-key', content)
+        self.assertNotIn('test-genai-key', content)
+
+    def test_processor_debug_config_logs_redact_secrets(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            pvmap_path = os.path.join(tmp_dir, 'pvmap.csv')
+            with open(pvmap_path, 'w') as f:
+                f.write('key,property,value\n'
+                        'Place,observationAbout,{Data}\n')
+            config_dict = {
+                'dc_api_key': 'test-dc-key',
+                'maps_api_key': 'test-maps-key',
+                'google_api_key': 'test-google-key',
+                'custom_search_key': 'test-search-key',
+                'pv_map': [pvmap_path],
+                'reconcile_nodes': False,
+                'log_every_n': 1,
+            }
+            prev_verbosity = logging.get_verbosity()
+            self.addCleanup(logging.set_verbosity, prev_verbosity)
+            logging.set_verbosity(logging.DEBUG)
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                StatVarDataProcessor(config_dict=config_dict)
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('Updated configs:', all_logs)
+        self.assertIn('Creating PropertyValueMapper with', all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
+        self.assertNotIn('test-maps-key', all_logs)
+        self.assertNotIn('test-google-key', all_logs)
+        self.assertNotIn('test-search-key', all_logs)
+
+    def test_process_info_config_log_redacts_all_sensitive_keys(self):
+        self._reset_and_restore_logging_filters()
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            input_file = os.path.join(tmp_dir, 'input.csv')
+            with open(input_file, 'w') as f:
+                f.write('Place,Year,Population\n'
+                        'country/USA,2020,100\n')
+            pvmap_file = os.path.join(tmp_dir, 'pvmap.csv')
+            with open(pvmap_file, 'w') as f:
+                f.write('key,property,value,property2,value2,property3,value3\n'
+                        'Place,observationAbout,{Data},,,,\n'
+                        'Year,observationDate,{Number},,,,\n'
+                        'Population,populationType,Person,'
+                        'measuredProperty,count,value,{Number}\n')
+            output_prefix = os.path.join(tmp_dir, 'output')
+            config_dict = {
+                'dc_api_key': 'test-dc-key-1234',
+                'maps_api_key': 'test-maps-key-5678',
+                'google_api_key': 'test-google-key-9012',
+                'google_genai_key': 'dc-k1',
+                'custom_search_key': 'test-search-key-3456',
+                'header_rows': 1,
+                'reconcile_nodes': False,
+                'output_only_new_statvars': False,
+                'generate_schema_mcf': False,
+                'check_url': False,
+                'spell_check': False,
+            }
+            with self.assertLogs('absl', level='INFO') as logs:
+                process(
+                    data_processor_class=self.data_processor_class,
+                    input_data=[input_file],
+                    output_path=output_prefix,
+                    config=config_dict,
+                    pv_map_files=[pvmap_file],
+                )
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn('using config:', all_logs)
+        self.assertIn(redaction.REDACTED, all_logs)
+        self.assertNotIn('test-dc-key-1234', all_logs)
+        self.assertNotIn('test-maps-key-5678', all_logs)
+        self.assertNotIn('test-google-key-9012', all_logs)
+        self.assertNotIn('dc-k1', all_logs)
+        self.assertNotIn('test-search-key-3456', all_logs)
+
+    def _reset_and_restore_logging_filters(self):
+        root_logger = std_logging.getLogger()
+        absl_logger = std_logging.getLogger('absl')
+        absl_handler = logging.get_absl_handler()
+        last_resort = std_logging.lastResort
+
+        orig_root_filters = list(root_logger.filters)
+        orig_absl_filters = list(absl_logger.filters)
+        all_handlers = (list(root_logger.handlers) + list(
+            itertools.chain.from_iterable(
+                map(_collect_logger_handlers,
+                    std_logging.Logger.manager.loggerDict.values()))))
+        orig_handler_filters = list(map(_snapshot_handler_filters,
+                                        all_handlers))
+        orig_absl_handler_filters = (list(absl_handler.filters)
+                                     if absl_handler is not None else None)
+        orig_last_resort_filters = (list(last_resort.filters)
+                                    if last_resort is not None else None)
+
+        def _restore():
+            root_logger.filters[:] = orig_root_filters
+            absl_logger.filters[:] = orig_absl_filters
+            list(map(_restore_handler_filters, orig_handler_filters))
+            if absl_handler is not None and orig_absl_handler_filters is not None:
+                absl_handler.filters[:] = orig_absl_handler_filters
+            if last_resort is not None and orig_last_resort_filters is not None:
+                last_resort.filters[:] = orig_last_resort_filters
+
+        self.addCleanup(_restore)
+        self.addCleanup(redaction.clear_registered_secrets)
+        redaction.clear_registered_secrets()
+        root_logger.filters.clear()
+        absl_logger.filters.clear()
+        return root_logger
+
+    def test_main_installs_redacting_filter_without_cloud_logging(self):
+        root_logger = self._reset_and_restore_logging_filters()
+        orig_root_handlers = list(root_logger.handlers)
+        fake_flags = mock.MagicMock(
+            enable_cloud_logging=False,
+            http_port=0,
+            http_server_threads=10,
+            http_config='',
+            http_server_timeout=86400 * 365,
+            input_data=[],
+            output_path='',
+            config_file='',
+            pv_map=[],
+            parallelism=0,
+        )
+        fake_flags.get_flags_for_module.return_value = []
+
+        with mock.patch.object(
+                stat_var_processor,
+                '_FLAGS',
+                fake_flags,
+        ), mock.patch.object(
+                stat_var_processor.log_util,
+                'running_on_cloud',
+                return_value=False,
+        ), mock.patch.object(
+                stat_var_processor.process_http_server,
+                'run_http_server',
+        ), mock.patch.object(stat_var_processor, 'process'):
+            stat_var_processor.main(['stat_var_processor.py'])
+
+        self.assertEqual(list(root_logger.handlers), orig_root_handlers)
+        with self.assertLogs('absl', level='INFO') as logs:
+            logging.info(
+                'Fetching https://api.example.com/v1?key=test-main-key')
+
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertNotIn('test-main-key', logs.output[0])
+
+    def test_process_installs_redacting_filter_for_programmatic_calls(self):
+        self._reset_and_restore_logging_filters()
+
+        with mock.patch.object(
+                stat_var_processor,
+                'prepare_input_data',
+                return_value=[],
+        ), mock.patch.object(
+                stat_var_processor.file_util,
+                'file_get_matching',
+                return_value=[],
+        ), mock.patch.object(stat_var_processor, 'StatVarDataProcessor'):
+            process(
+                data_processor_class=None,
+                input_data=[],
+                output_path='',
+                config={'dc_api_key': 'test-proc-secret-1234'},
+                pv_map_files=[],
+            )
+
+        with self.assertLogs('absl', level='INFO') as logs:
+            logging.info('Leaked value: test-proc-secret-1234')
+
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(redaction.REDACTED, logs.output[0])
+        self.assertNotIn('test-proc-secret-1234', logs.output[0])
 
 
 if __name__ == '__main__':

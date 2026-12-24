@@ -1,0 +1,17 @@
+Node: dcid:dc/base/CDC_Mortality_UnderlyingCause
+typeOf: dcid:Provenance
+url: "https://wonder.cdc.gov/deaths-by-underlying-cause.html"
+sourceDataUrl: "https://wonder.cdc.gov/ucd-icd10-expanded.html","https://wonder.cdc.gov/ucd-icd10.html"
+descriptionUrl: "https://wonder.cdc.gov/wonder/help/ucd-expanded.html","https://wonder.cdc.gov/wonder/help/ucd.html#"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/UnderlyingCause/mortality_underlying_cause/input_files"
+description: "Underlying cause of death mortality statistics (ICD-10 113 Cause List) by country, state, county, age, sex, and frozen 1999-2020 bridged-race historic series from CDC WONDER."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Health Statistics (NCHS). Underlying Cause of Death on CDC WONDER Online Database."
+license: "https://wonder.cdc.gov/datause.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_cdc/mortality_underlying_cause"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 6"
+sourceReleaseFrequency: "P1Y"

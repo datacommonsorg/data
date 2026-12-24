@@ -1,0 +1,18 @@
+Node: dcid:dc/base/CensusACS5YearSurvey_SubjectTables_S0804
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_AmericanCommunitySurveyAcs
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://data.census.gov/table/ACSST5Y2024.S0804"
+sourceDataUrl: "https://data.census.gov/table/ACSST5Y2024.S0804"
+descriptionUrl: "https://www2.census.gov/programs-surveys/acs/tech_docs/table_shells/table_lists/2024_DataProductList.xlsx","https://www2.census.gov/programs-surveys/acs/tech_docs/subject_definitions/2024_ACSSubjectDefinitions.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/census/acs5yr/subject_tables/S0804/20261211/"
+description: "ACS 5-Year Subject Table S0804: Means of Transportation to Work by Selected Characteristics for Workplace Geography"
+license: "https://www.census.gov/about/policies/open-gov/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/acs5yr/subject_tables/S0804"
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:NoAutomaticRefresh
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "2010"

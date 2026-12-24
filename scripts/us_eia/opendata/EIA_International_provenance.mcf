@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_International
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/international"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/INTL.zip"
+descriptionUrl: "https://www.eia.gov/international/data/world"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/international/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) International Energy dataset providing country, regional, continental, and global time series on primary energy production, consumption, trade (imports/exports), reserves, capacity, storage, and carbon dioxide emissions across petroleum, natural gas, coal, electricity, nuclear, and renewable energy sources."
+citation: "U.S. Energy Information Administration (EIA), International Energy Statistics (INTL), U.S. Department of Energy."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 4 * * 3"
+sourceReleaseFrequency: "P1Y"
