@@ -210,7 +210,9 @@ def aggregate_crdc_school_csv(
         header1.extend([label, ''])
         header2.extend(['Number', 'Percent'])
 
-    os.makedirs(os.path.dirname(output_csv_path), exist_ok=True)
+    out_dir = os.path.dirname(output_csv_path)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     tmp_path = f'{output_csv_path}.tmp'
     try:
         with open(tmp_path, 'w', encoding='utf-8', newline='') as out_fp:

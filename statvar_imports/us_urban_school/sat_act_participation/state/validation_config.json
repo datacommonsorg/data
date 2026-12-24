@@ -3,11 +3,11 @@
     "rules": [
         {
             "rule_id": "check_max_date_freshness",
-            "description": "Ensures all 57 SAT/ACT state participation StatVars include observations through at least SY 2023-24 (2024).",
+            "description": "Ensures all 57 SAT/ACT state participation StatVars include observations through at least SY 2023-24 (2024) and remain within 4 years of the current calendar year for biennial CRDC cycles.",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT * FROM stats",
-                "condition": "CAST(MaxDate AS INTEGER) >= 2024"
+                "condition": "CAST(MaxDate AS INTEGER) >= GREATEST(2024, EXTRACT(YEAR FROM CURRENT_DATE) - 4)"
             }
         },
         {

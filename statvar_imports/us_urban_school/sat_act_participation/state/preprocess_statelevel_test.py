@@ -159,6 +159,19 @@ class PreprocessStateLevelTest(unittest.TestCase):
             self.assertEqual((ny[4], ny[13], ny[14], ny[-2], ny[-1]),
                              ('50', '25', '50', '10', '20'))
 
+            # Bare relative output filename (no parent directory) must succeed.
+            orig_cwd = os.getcwd()
+            try:
+                os.chdir(tmp_dir)
+                with mock.patch.object(preprocess_statelevel.log_util,
+                                       'log_struct'):
+                    preprocess_statelevel.aggregate_crdc_school_csv(
+                        raw, '2022', 'bare_output.csv')
+                self.assertTrue(
+                    os.path.isfile(os.path.join(tmp_dir, 'bare_output.csv')))
+            finally:
+                os.chdir(orig_cwd)
+
     def test_error_cases(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             raw = os.path.join(tmp_dir, '2024_crdc_sat_act_school.csv')

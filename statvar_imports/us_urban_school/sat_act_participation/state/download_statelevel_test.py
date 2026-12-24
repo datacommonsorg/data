@@ -155,7 +155,9 @@ class DownloadStateLevelTest(unittest.TestCase):
             sleep.assert_called_once_with(1)
 
             session.get.side_effect = [_FakeResponse(403, {})]
-            with mock.patch.object(download_statelevel.time, 'sleep') as sleep:
+            with mock.patch.object(download_statelevel.time, 'sleep') as sleep, \
+                 mock.patch.object(download_statelevel.log_util,
+                                   'log_struct') as mock_log:
                 with self.assertRaisesRegex(RuntimeError, 'Permanent HTTP 403'):
                     download_statelevel._stream_crdc_zip(
                         session,
@@ -165,6 +167,10 @@ class DownloadStateLevelTest(unittest.TestCase):
                         retries=3,
                         retry_base_secs=1)
             sleep.assert_not_called()
+            mock_log.assert_called_once()
+            self.assertEqual(mock_log.call_args.args[0], 'ERROR')
+            self.assertEqual(mock_log.call_args.args[2]['http_status'], 403)
+            self.assertEqual(mock_log.call_args.args[2]['status'], 'failed')
 
     def test_download_crdc_sat_act_csvs_discovers_and_enforces_required(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

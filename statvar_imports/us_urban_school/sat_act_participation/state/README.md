@@ -62,5 +62,6 @@ python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/us_u
 ## Refresh Procedure
 
 Fully automated (`cron_schedule: 0 2 * * 1`). Future biennial CRDC ZIPs (e.g.,
-`2025-26-crdc-data.zip`) are discovered automatically; bump the `MaxDate` floor
-in `validation_config.json` once a new cycle lands in production.
+`2025-26-crdc-data.zip`) are discovered automatically, and
+`validation_config.json` enforces a relative freshness lag (`>= GREATEST(2024,
+CURRENT_DATE year - 4)`).

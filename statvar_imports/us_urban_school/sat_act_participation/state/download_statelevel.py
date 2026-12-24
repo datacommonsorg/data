@@ -202,6 +202,13 @@ def _stream_crdc_zip(
                 if not (200 <= resp.status_code < 300):
                     if 400 <= resp.status_code < 500 and resp.status_code not in (
                             408, 429):
+                        _log('ERROR',
+                             'CRDC ZIP download failed',
+                             http_method='GET',
+                             url=url,
+                             school_year=school_year,
+                             http_status=resp.status_code,
+                             status='failed')
                         raise RuntimeError(
                             f'Permanent HTTP {resp.status_code} for {url}')
                     raise requests.HTTPError(
