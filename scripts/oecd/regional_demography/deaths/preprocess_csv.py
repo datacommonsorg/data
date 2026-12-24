@@ -118,9 +118,14 @@ def generate_tmcf(df_cleaned_reset, filepath):
                 }))
 
 
+_DATA_URL = ("https://sdmx.oecd.org/public/rest/data/"
+             "OECD.CFE.EDS,DSD_REG_DEMO@DF_DEATH_5Y/all"
+             "?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+
+
 def main(_):
     mode = _FLAGS.mode
-    url = "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_DEATH_5Y,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    url = _DATA_URL
     filename = os.path.join(_MODULE_DIR, "REGION_DEMOGR_death_5Y.csv")
 
     if mode == "" or mode == "download":
