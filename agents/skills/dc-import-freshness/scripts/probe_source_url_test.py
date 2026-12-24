@@ -16,6 +16,9 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest import mock
+import urllib.error
+import urllib.request
 
 _MODULE_PATH = Path(__file__).with_name('probe_source_url.py')
 _SPEC = importlib.util.spec_from_file_location('probe_source_url', _MODULE_PATH)
@@ -48,6 +51,22 @@ class ProbeSourceUrlTest(unittest.TestCase):
         self.assertFalse(
             probe_source_url._expects_data_payload(
                 'https://example.org/datasets/overview'))
+
+    def test_retries_without_range_only_on_416(self):
+        url = 'https://example.org/page'
+        for code, calls in ((416, 2), (404, 1)):
+            request = urllib.request.Request(url, headers={'Range': 'bytes=0-1'})
+            error = urllib.error.HTTPError(url, code, 'error', None, None)
+            opener = mock.Mock()
+            opener.open.side_effect = [error, 'page']
+            if code == 416:
+                self.assertEqual(probe_source_url._open(opener, request, 5),
+                                 'page')
+                self.assertFalse(request.has_header('Range'))
+            else:
+                with self.assertRaises(urllib.error.HTTPError):
+                    probe_source_url._open(opener, request, 5)
+            self.assertEqual(opener.open.call_count, calls)
 
 
 if __name__ == '__main__':

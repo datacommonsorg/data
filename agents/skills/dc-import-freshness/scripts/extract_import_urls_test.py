@@ -78,6 +78,8 @@ class ExtractImportUrlsTest(unittest.TestCase):
             self.assertEqual(len(records), 1)
             rec = records[0]
             self.assertEqual(rec['import_name'], 'SampleImport')
+            self.assertEqual(rec['code_http_urls_total'],
+                             len(rec['code_http_urls']))
             self.assertTrue(rec['skip_prod_ingestion'])
             self.assertFalse(rec['disable_import_workflow'])
             self.assertIn('https://data.agency.gov/2023/report_2023.xlsx',
@@ -97,6 +99,21 @@ class ExtractImportUrlsTest(unittest.TestCase):
                         'https://data.agency.gov/2023/report_2023.xlsx',
                     'sourceReleaseFrequency': 'P1Y',
                     'url': 'https://data.agency.gov/portal',
+                })
+
+    def test_splits_several_values_on_one_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'provenance.mcf').write_text(
+                'sourceDataUrl: "https://a.gov/1.csv","https://a.gov/2.csv"\n'
+                'licenseType: dcid:PublicDomain\n',
+                encoding='utf-8',
+            )
+            self.assertEqual(
+                extract_import_urls.parse_provenance_mcf(Path(tmp), 'X'), {
+                    'licenseType': 'dcid:PublicDomain',
+                    'sourceDataUrl': [
+                        'https://a.gov/1.csv', 'https://a.gov/2.csv'
+                    ],
                 })
 
     def test_reads_each_imports_own_provenance_in_shared_folder(self):
