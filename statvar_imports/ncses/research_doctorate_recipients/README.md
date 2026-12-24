@@ -54,6 +54,6 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
 ```
 
 ## Validation & Testing
-- `validation_config.json` inherits the default `DELETED_RECORDS_PERCENT` (`<= 0.1%`) check and enforces historical `MinDate = '2011'`, annual freshness lag (`<= 2` years), `NumPlaces = 1`, and non-negative counts for core doctorate recipient StatVars.
+- `validation_config.json` inherits the default `DELETED_RECORDS_PERCENT` (`<= 0.1%`) check and enforces dynamic annual freshness (`latest_year >= YEAR(CURRENT_DATE) - 2` to account for SED publication lag).
 - Unit tests: `python3 -m unittest discover -v -s . -p '*_test.py'`
 - Format check: `yapf --diff --style=google download_and_process.py download_and_process_test.py`

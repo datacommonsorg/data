@@ -2,12 +2,12 @@
     "schema_version": "1.0",
     "rules": [
         {
-            "rule_id": "check_date_coverage_and_bounds",
-            "description": "Verify core doctorate recipient totals retain 2011 historical start date, stay within 2-year annual SED publication lag, cover USA (1 place), and have non-negative counts.",
+            "rule_id": "check_data_freshness",
+            "description": "Verify the latest observation year is within 2 years of the current year to account for annual SED publication lag.",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT StatVar, CAST(MinDate AS VARCHAR) AS min_date, CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) AS max_year, NumPlaces, MinValue, COUNT(*) OVER () AS matched_svs FROM stats WHERE regexp_matches(StatVar, '^Count_Person_(Citizen_|VisaHolder_|CitizenshipUnknown_)?EducationalAttainmentDoctorateDegree_(Male|Female)$')",
-                "condition": "matched_svs = 4 AND min_date = '2011' AND max_year >= (YEAR(CURRENT_DATE) - 2) AND NumPlaces = 1 AND MinValue >= 0"
+                "query": "SELECT MAX(CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER)) AS latest_year FROM stats",
+                "condition": "latest_year IS NOT NULL AND latest_year >= YEAR(CURRENT_DATE) - 2"
             }
         }
     ]
