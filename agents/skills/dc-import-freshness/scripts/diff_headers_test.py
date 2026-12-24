@@ -81,6 +81,30 @@ class DiffHeadersTest(unittest.TestCase):
             cols, _ = diff_headers.read_headers(str(xlsx_p))
             self.assertEqual(cols, ['County', 'Rate'])
 
+    def test_xlsx_without_r_attributes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            xlsx_p = Path(tmp) / 'no_r.xlsx'
+            with zipfile.ZipFile(xlsx_p, 'w') as zf:
+                zf.writestr(
+                    'xl/worksheets/sheet1.xml',
+                    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                    '<sheetData>'
+                    '<row><c t="inlineStr"><is><t>Title</t></is></c></row>'
+                    '<row><c t="inlineStr"><is><t>ColA</t></is></c>'
+                    '<c t="inlineStr"><is><t>ColB</t></is></c>'
+                    '<c r="D2" t="inlineStr"><is><t>ColD</t></is></c>'
+                    '<c t="inlineStr"><is><t>ColE</t></is></c></row>'
+                    '</sheetData></worksheet>',
+                )
+            cols, _ = diff_headers.read_headers(str(xlsx_p), header_row=2)
+            self.assertEqual(cols, ['ColA', 'ColB', '', 'ColD', 'ColE'])
+
+    def test_rejects_legacy_xls(self):
+        with self.assertRaises(ValueError):
+            diff_headers.read_headers('report.xls')
+        with self.assertRaises(ValueError):
+            diff_headers.read_headers('https://example.org/report.XLS?v=1')
+
 
 if __name__ == '__main__':
     unittest.main()
