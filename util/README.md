@@ -23,6 +23,12 @@ To date, all our util libraries cater to writing MCF.
 
 -   `alpha2_to_dcid`: This library contains mappings from 2-character country
     and US state codes to their unique Data Commons IDs.
+    The codes are in two PV maps that StatVar Processor imports can also use:
+    [`country_alpha2_pvmap.csv`](country_alpha2_pvmap.csv) and
+    [`us_state_alpha2_pvmap.csv`](us_state_alpha2_pvmap.csv). Load them with
+    the name of the place column, such as
+    `--pv_map=geo:../../util/country_alpha2_pvmap.csv`, because codes like `NR`
+    or `DE` can mean something else in other columns.
 
 -   `bq_loader`: Loads MCF (converted in parallel via `file_sharder` into
     unified-schema `dcid` / `typeOf` / `properties JSON` JSONL shards), JSONL,
