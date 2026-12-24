@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_deleted_records_percent",
+      "description": "Require zero deletions against the production baseline.",
+      "validator": "DELETED_RECORDS_PERCENT",
+      "params": {
+        "threshold": 0.0
+      }
+    },
+    {
+      "rule_id": "check_deleted_entity_count",
+      "description": "Require zero deleted Place or schema entities across refreshes.",
+      "validator": "DELETED_ENTITY_COUNT",
+      "params": {
+        "threshold": 0
+      }
+    },
+    {
+      "rule_id": "check_min_surface_area",
+      "description": "Verify all SurfaceArea observations are non-negative.",
+      "validator": "MIN_VALUE_CHECK",
+      "params": {
+        "minimum": 0
+      }
+    },
+    {
+      "rule_id": "check_num_places_count",
+      "description": "Verify total unique US Census Gazetteer places meet expected national floor.",
+      "validator": "NUM_PLACES_COUNT",
+      "params": {
+        "minimum": 180000
+      }
+    },
+    {
+      "rule_id": "check_golden_summary_report",
+      "description": "Verify SurfaceArea StatVar metadata, unit, measurementMethod, and earliest date match golden summary report.",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_summary_report.csv"
+      }
+    },
+    {
+      "rule_id": "check_golden_places",
+      "description": "Verify representative Place entities across all 12 Gazetteer geography types remain present in Pass A outputs.",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_places.csv",
+        "input_files": "../../../../artifacts/USCensusGeos_SurfaceArea/output/places_*_stat_vars.mcf"
+      }
+    },
+    {
+      "rule_id": "check_surface_area_summary",
+      "description": "Verify SurfaceArea StatVar, unit [SquareMile], measurementMethod [DataCommonsAggregate], date span from 2018 through current/prior year, and coverage floors.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(*) AS total_svs, COALESCE(SUM(CASE WHEN StatVar = 'SurfaceArea' AND Units = '[SquareMile]' AND MeasurementMethods = '[DataCommonsAggregate]' AND TRIM(CAST(MinDate AS VARCHAR)) = '2018' AND COALESCE(TRY_CAST(SUBSTR(TRIM(CAST(MaxDate AS VARCHAR)), 1, 4) AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 1, FALSE) AND MinValue >= 0 AND NumPlaces >= 180000 AND NumObservations >= 500000 THEN 1 ELSE 0 END), 0) AS valid_svs FROM stats",
+        "condition": "total_svs = 1 AND valid_svs = 1"
+      }
+    }
+  ]
+}

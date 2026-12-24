@@ -1,0 +1,36 @@
+Node: dcid:geoId/01
+typeOf: dcid:State
+name: "Alabama"
+containedInPlace: dcid:country/USA
+geoId: "01"
+landArea: [131187053413 SquareMeter]
+latitude: "32.739579"
+location: [LatLong 32.739579 -86.843447]
+longitude: "-86.843447"
+usCensusGeoId: "0400000US01"
+waterArea: [4580104668 SquareMeter]
+
+Node: dcid:geoId/02
+typeOf: dcid:State
+name: "Alaska"
+containedInPlace: dcid:country/USA
+geoId: "02"
+landArea: [1479942808337 SquareMeter]
+latitude: "63.346982"
+location: [LatLong 63.346982 -152.838566]
+longitude: "-152.838566"
+usCensusGeoId: "0400000US02"
+waterArea: [244276695297 SquareMeter]
+
+Node: dcid:geoId/12
+typeOf: dcid:State
+name: "Florida"
+containedInPlace: dcid:country/USA
+geoId: "12"
+landArea: [138974016116 SquareMeter]
+latitude: "28.394257"
+location: [LatLong 28.394257 -82.517371]
+longitude: "-82.517371"
+usCensusGeoId: "0400000US12"
+waterArea: [45960279352 SquareMeter]
+

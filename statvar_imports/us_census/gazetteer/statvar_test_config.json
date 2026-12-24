@@ -1,0 +1,323 @@
+[
+  {
+    "test_name": "Test_Gazetteer_Places_State",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_geoid_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,places_state_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_state_national_input.txt",
+      "output_path": "output/places_state_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_state_output_stat_vars",
+        "output_file": "output/places_state_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_state_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_Counties",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_usps_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_geoid_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_counties_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_counties_national_input.txt",
+      "output_path": "output/places_counties_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_counties_output_stat_vars",
+        "output_file": "output/places_counties_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_counties_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_Cousubs",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_usps_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_geoid_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_cousubs_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_cousubs_national_input.txt",
+      "output_path": "output/places_cousubs_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_cousubs_output_stat_vars",
+        "output_file": "output/places_cousubs_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_cousubs_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_Place",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_place_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_geoid_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_place_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_place_national_input.txt",
+      "output_path": "output/places_place_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_place_output_stat_vars",
+        "output_file": "output/places_place_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_place_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_Tracts",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_usps_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_geoid_pvmap.csv,us_states_fips_pvmap.csv,places_tracts_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_tracts_national_input.txt",
+      "output_path": "output/places_tracts_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_tracts_output_stat_vars",
+        "output_file": "output/places_tracts_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_tracts_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_CDs",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_usps_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_geoid_pvmap.csv,us_states_fips_pvmap.csv,places_cds_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_120CDs_national_input.txt",
+      "output_path": "output/places_cds_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_cds_output_stat_vars",
+        "output_file": "output/places_cds_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_cds_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_CBSA",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,places_cbsa_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_cbsa_national_input.txt",
+      "output_path": "output/places_cbsa_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_cbsa_output_stat_vars",
+        "output_file": "output/places_cbsa_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_cbsa_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_ELSD",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_school_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_school_grades_pvmap.csv,places_elsd_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_elsd_national_input.txt",
+      "output_path": "output/places_elsd_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_elsd_output_stat_vars",
+        "output_file": "output/places_elsd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_elsd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_SCSD",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_school_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_school_grades_pvmap.csv,places_scsd_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_scsd_national_input.txt",
+      "output_path": "output/places_scsd_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_scsd_output_stat_vars",
+        "output_file": "output/places_scsd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_scsd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_UNSD",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_school_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_school_grades_pvmap.csv,places_unsd_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_unsd_national_input.txt",
+      "output_path": "output/places_unsd_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_unsd_output_stat_vars",
+        "output_file": "output/places_unsd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_unsd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_SDADM",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_school_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,gazetteer_places_name_trim_pvmap.csv,us_states_fips_pvmap.csv,places_school_grades_pvmap.csv,places_sdadm_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_sdadm_national_input.txt",
+      "output_path": "output/places_sdadm_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_sdadm_output_stat_vars",
+        "output_file": "output/places_sdadm_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_sdadm_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_Places_ZCTA",
+    "statvar_processor_args": {
+      "config_file": "gazetteer_places_config.csv",
+      "pv_map": "gazetteer_places_common_pvmap.csv,places_zcta_pvmap.csv",
+      "input_data": "test_data/2026_Gaz_zcta_national_input.txt",
+      "output_path": "output/places_zcta_output"
+    },
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "places_zcta_output_stat_vars",
+        "output_file": "output/places_zcta_output_stat_vars.mcf",
+        "expected_output_file": "test_data/places_zcta_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_SurfaceArea_2018",
+    "statvar_processor_args": {
+      "config_file": "surface_area_historical_config.csv",
+      "pv_map": "test_data/year_2018_pvmap.csv,surface_area_historical_pvmap.csv",
+      "statvar_dcid_remap_csv": "gazetteer_statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/2018_surface_area_input.csv",
+      "output_path": "output/surface_area_2018_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "surface_area_2018_output_csv",
+        "output_file": "output/surface_area_2018_output.csv",
+        "expected_output_file": "test_data/surface_area_2018_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "surface_area_2018_output_tmcf",
+        "output_file": "output/surface_area_2018_output.tmcf",
+        "expected_output_file": "test_data/surface_area_2018_output.tmcf"
+      },
+      {
+        "output_name": "surface_area_2018_output_stat_vars",
+        "output_file": "output/surface_area_2018_output_stat_vars.mcf",
+        "expected_output_file": "test_data/surface_area_2018_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_SurfaceArea_2025",
+    "statvar_processor_args": {
+      "config_file": "surface_area_historical_config.csv",
+      "pv_map": "test_data/year_2025_pvmap.csv,surface_area_historical_pvmap.csv",
+      "statvar_dcid_remap_csv": "gazetteer_statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/2025_surface_area_input.csv",
+      "output_path": "output/surface_area_2025_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "surface_area_2025_output_csv",
+        "output_file": "output/surface_area_2025_output.csv",
+        "expected_output_file": "test_data/surface_area_2025_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "surface_area_2025_output_tmcf",
+        "output_file": "output/surface_area_2025_output.tmcf",
+        "expected_output_file": "test_data/surface_area_2025_output.tmcf"
+      },
+      {
+        "output_name": "surface_area_2025_output_stat_vars",
+        "output_file": "output/surface_area_2025_output_stat_vars.mcf",
+        "expected_output_file": "test_data/surface_area_2025_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Gazetteer_SurfaceArea_2026",
+    "statvar_processor_args": {
+      "config_file": "surface_area_statvar_processor_config.csv",
+      "pv_map": "test_data/year_2026_pvmap.csv,surface_area_pvmap.csv",
+      "statvar_dcid_remap_csv": "gazetteer_statvar_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/2026_Gaz_*_national_input.txt",
+      "output_path": "output/surface_area_2026_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "surface_area_2026_output_csv",
+        "output_file": "output/surface_area_2026_output.csv",
+        "expected_output_file": "test_data/surface_area_2026_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "surface_area_2026_output_tmcf",
+        "output_file": "output/surface_area_2026_output.tmcf",
+        "expected_output_file": "test_data/surface_area_2026_output.tmcf"
+      },
+      {
+        "output_name": "surface_area_2026_output_stat_vars",
+        "output_file": "output/surface_area_2026_output_stat_vars.mcf",
+        "expected_output_file": "test_data/surface_area_2026_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

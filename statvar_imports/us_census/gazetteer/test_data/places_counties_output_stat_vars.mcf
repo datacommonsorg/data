@@ -1,0 +1,39 @@
+Node: dcid:geoId/01001
+typeOf: dcid:County
+name: "Autauga County"
+ansiCode: "00161526"
+containedInPlace: dcid:geoId/01
+geoId: "01001"
+landArea: [1539631448 SquareMeter]
+latitude: "32.532237"
+location: [LatLong 32.532237 -86.64644]
+longitude: "-86.64644"
+usCensusGeoId: "0500000US01001"
+waterArea: [25677530 SquareMeter]
+
+Node: dcid:geoId/02016
+typeOf: dcid:County
+name: "Aleutians West Census Area"
+ansiCode: "01419965"
+containedInPlace: dcid:geoId/02
+geoId: "02016"
+landArea: [11363037836 SquareMeter]
+latitude: "51.948964"
+location: [LatLong 51.948964 +179.621188]
+longitude: "+179.621188"
+usCensusGeoId: "0500000US02016"
+waterArea: [25198483099 SquareMeter]
+
+Node: dcid:geoId/12086
+typeOf: dcid:County
+name: "Miami-Dade County"
+ansiCode: "00295755"
+containedInPlace: dcid:geoId/12
+geoId: "12086"
+landArea: [4920961268 SquareMeter]
+latitude: "25.61396"
+location: [LatLong 25.61396 -80.501902]
+longitude: "-80.501902"
+usCensusGeoId: "0500000US12086"
+waterArea: [1267351713 SquareMeter]
+

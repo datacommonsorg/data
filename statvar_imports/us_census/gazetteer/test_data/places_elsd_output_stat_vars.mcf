@@ -1,0 +1,28 @@
+Node: dcid:geoId/sch0400004
+typeOf: dcid:ElementarySchoolDistrict
+name: "Clarkdale-Jerome Elementary District"
+containedInPlace: dcid:geoId/04
+geoId: "sch0400004"
+highestGrade: dcid:SchoolGrade8
+landArea: [211291226 SquareMeter]
+latitude: "34.748206"
+location: [LatLong 34.748206 -112.110702]
+longitude: "-112.110702"
+lowestGrade: dcid:PreKindergarten
+usCensusGeoId: "9500000US0400004"
+waterArea: [380983 SquareMeter]
+
+Node: dcid:geoId/sch0601710
+typeOf: dcid:ElementarySchoolDistrict
+name: "Adelanto Elementary School District"
+containedInPlace: dcid:geoId/06
+geoId: "sch0601710"
+highestGrade: dcid:SchoolGrade6
+landArea: [868888163 SquareMeter]
+latitude: "34.62947"
+location: [LatLong 34.62947 -117.522594]
+longitude: "-117.522594"
+lowestGrade: dcid:Kindergarten
+usCensusGeoId: "9500000US0601710"
+waterArea: [854569 SquareMeter]
+

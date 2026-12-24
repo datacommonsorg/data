@@ -1,0 +1,33 @@
+Node: dcid:geoId/0101
+typeOf: dcid:CongressionalDistrict
+containedInPlace: dcid:geoId/01
+geoId: "0101"
+landArea: [12154551080 SquareMeter]
+latitude: "30.490348"
+location: [LatLong 30.490348 -87.870915]
+longitude: "-87.870915"
+usCensusGeoId: "5001900US0101"
+waterArea: [2259534687 SquareMeter]
+
+Node: dcid:geoId/0200
+typeOf: dcid:CongressionalDistrict
+containedInPlace: dcid:geoId/02
+geoId: "0200"
+landArea: [1479942808337 SquareMeter]
+latitude: "63.346982"
+location: [LatLong 63.346982 -152.838566]
+longitude: "-152.838566"
+usCensusGeoId: "5001900US0200"
+waterArea: [244276695297 SquareMeter]
+
+Node: dcid:geoId/1222
+typeOf: dcid:CongressionalDistrict
+containedInPlace: dcid:geoId/12
+geoId: "1222"
+landArea: [12853275543 SquareMeter]
+latitude: "26.362444"
+location: [LatLong 26.362444 -81.028067]
+longitude: "-81.028067"
+usCensusGeoId: "5001900US1222"
+waterArea: [1786694184 SquareMeter]
+

@@ -1,0 +1,28 @@
+Node: dcid:geoId/sch5000007
+typeOf: dcid:SchoolDistrict
+name: "Barre Supervisory Union"
+containedInPlace: dcid:geoId/50
+geoId: "5000007"
+highestGrade: dcid:SchoolGrade12
+landArea: [89511446 SquareMeter]
+latitude: "44.182993"
+location: [LatLong 44.182993 -72.475049]
+longitude: "-72.475049"
+lowestGrade: dcid:PreKindergarten
+usCensusGeoId: "9800000US5000007"
+waterArea: [476695 SquareMeter]
+
+Node: dcid:geoId/sch5000384
+typeOf: dcid:SchoolDistrict
+name: "Rivendell Interstate Supervisory District"
+containedInPlace: dcid:geoId/50
+geoId: "5000384"
+highestGrade: dcid:SchoolGrade12
+landArea: [203804736 SquareMeter]
+latitude: "43.938599"
+location: [LatLong 43.938599 -72.246846]
+longitude: "-72.246846"
+lowestGrade: dcid:PreKindergarten
+usCensusGeoId: "9800000US5000384"
+waterArea: [3502277 SquareMeter]
+
