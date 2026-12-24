@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_2019_data_present",
+            "description": "Verify the final 2019 WMPD edition is present with expected StatVar coverage (772 expected in 2019).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT MAX(CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER)) AS latest_year, SUM(CASE WHEN CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= 2019 THEN 1 ELSE 0 END) AS count_2019 FROM stats",
+                "condition": "latest_year >= 2019 AND count_2019 >= 770"
+            }
+        },
+        {
+            "rule_id": "check_all_occupations_max_date_2019",
+            "description": "Verify all 15 top-level All occupations StatVars (overall, Female, Male across all 5 tenure statuses) extend to 2019.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) AS total_top_svs, SUM(CASE WHEN CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= 2019 THEN 1 ELSE 0 END) AS updated_top_svs FROM stats WHERE regexp_matches(StatVar, '^(dcid:)?Count_Person_ScienceAndEngineeringRelatedMajor_EducationalAttainmentDoctorateDegree_UniversityAndCollegeTeacher(_(Female|Male))?(_(Tenured|OnTenureTrack|NotOnTenureTrack|TenureNotApplicable))?$')",
+                "condition": "total_top_svs = 15 AND updated_top_svs = 15"
+            }
+        }
+    ]
+}

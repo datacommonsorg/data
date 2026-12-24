@@ -1,0 +1,10 @@
+Node: E:doctoratedegreeemployment->E0
+observationAbout: C:doctoratedegreeemployment->observationAbout
+observationDate: C:doctoratedegreeemployment->observationDate
+value: C:doctoratedegreeemployment->value
+variableMeasured: C:doctoratedegreeemployment->variableMeasured
+unit: C:doctoratedegreeemployment->unit
+scalingFactor: C:doctoratedegreeemployment->scalingFactor
+measurementMethod: C:doctoratedegreeemployment->measurementMethod
+observationPeriod: C:doctoratedegreeemployment->observationPeriod
+typeOf: dcs:StatVarObservation

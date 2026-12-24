@@ -1,3 +1,5 @@
 parameter,value
 #places_within,country/USA
 output_columns,"observationAbout,observationDate,value,variableMeasured,unit,scalingFactor,measurementMethod,observationPeriod"
+#merged_cells_note,"Disable merged-cell header bleed so 2017 Row 5 Not on tenure track does not overwrite Row 4 Tenure not applicable in column 6"
+merged_cells,0
