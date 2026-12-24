@@ -247,13 +247,23 @@ def map_units_to_regions(units, region_map):
     return mapped_units
 
 
+def _clamp_wait_seconds(seconds, max_seconds):
+    bounded = max(1.0, float(seconds))
+    if max_seconds is None:
+        return bounded
+    return min(bounded, max_seconds)
+
+
 def parse_retry_after_seconds(header_value,
                               default_seconds=10.0,
                               max_seconds=1200.0):
-    """Parses RFC and GUS BDL Polish Retry-After headers (e.g. '456 sek')."""
+    """Parses RFC and GUS BDL Polish Retry-After headers (e.g. '456 sek').
+
+    Pass max_seconds=None to return the uncapped requested wait duration.
+    """
     raw = str(header_value or "").strip()
     if not raw:
-        return min(max(1.0, float(default_seconds)), max_seconds)
+        return _clamp_wait_seconds(default_seconds, max_seconds)
 
     direct_match = re.match(
         r'^\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|second|seconds|sek\.?|sekund|sekundy)?\s*$',
@@ -262,7 +272,7 @@ def parse_retry_after_seconds(header_value,
     )
     if direct_match:
         seconds = float(direct_match.group(1)) + 1.0
-        return min(max(1.0, seconds), max_seconds)
+        return _clamp_wait_seconds(seconds, max_seconds)
 
     try:
         retry_dt = parsedate_to_datetime(raw)
@@ -271,7 +281,7 @@ def parse_retry_after_seconds(header_value,
                 retry_dt = retry_dt.replace(tzinfo=timezone.utc)
             delta = (retry_dt -
                      datetime.now(timezone.utc)).total_seconds() + 1.0
-            return min(max(1.0, delta), max_seconds)
+            return _clamp_wait_seconds(delta, max_seconds)
     except (TypeError, ValueError, OverflowError):
         pass
 
@@ -282,9 +292,18 @@ def parse_retry_after_seconds(header_value,
     )
     if embedded_match:
         seconds = float(embedded_match.group(1)) + 1.0
-        return min(max(1.0, seconds), max_seconds)
+        return _clamp_wait_seconds(seconds, max_seconds)
 
-    return min(max(1.0, float(default_seconds)), max_seconds)
+    return _clamp_wait_seconds(default_seconds, max_seconds)
+
+
+def _format_response_body_snippet(resp, max_chars=300):
+    """Returns a single-line truncated response body snippet for error logging."""
+    try:
+        raw_text = getattr(resp, "text", "") or ""
+        return " ".join(str(raw_text).split())[:max_chars]
+    except Exception:  # pylint: disable=broad-exception-caught
+        return ""
 
 
 def get_http_session(retries=10, backoff_factor=1.5):
@@ -316,12 +335,14 @@ def make_request(session,
                  params=None,
                  timeout=60,
                  max_429_retries=6,
+                 max_total_429_wait_secs=1800.0,
                  sleep_fn=time.sleep):
     """Makes an HTTP GET request with outbound logging and Polish 429 Retry-After support."""
     sanitized_headers = dict(headers) if headers else {}
     if 'X-ClientId' in sanitized_headers:
         sanitized_headers['X-ClientId'] = '***REDACTED***'
 
+    total_429_wait_secs = 0.0
     for attempt in range(max_429_retries + 1):
         try:
             logging.info(
@@ -334,23 +355,56 @@ def make_request(session,
             logging.error(f"HTTP GET failed for {url}: {e}")
             return None
 
-        if resp.status_code != 429 or attempt == max_429_retries:
+        if resp.status_code != 429:
             return resp
 
         retry_after_raw = (resp.headers or {}).get("Retry-After", "")
+        body_snippet = _format_response_body_snippet(resp)
         fallback_backoff = min(120.0, 5.0 * (2**attempt))
         wait_secs = parse_retry_after_seconds(retry_after_raw,
-                                              default_seconds=fallback_backoff)
+                                              default_seconds=fallback_backoff,
+                                              max_seconds=None)
+
+        if attempt == max_429_retries:
+            logging.error(
+                "HTTP 429 rate-limited on %s after %d retries "
+                "(Retry-After=%r, body=%r); giving up.",
+                url,
+                max_429_retries,
+                retry_after_raw,
+                body_snippet,
+            )
+            return resp
+
+        if (max_total_429_wait_secs is not None and
+                total_429_wait_secs + wait_secs > max_total_429_wait_secs):
+            remaining_budget = max(
+                0.0, max_total_429_wait_secs - total_429_wait_secs)
+            logging.error(
+                "HTTP 429 rate-limited on %s (Retry-After=%r -> %.1fs) exceeds "
+                "remaining retry wait budget (%.1fs of %.1fs); failing fast. "
+                "Response body: %r",
+                url,
+                retry_after_raw,
+                wait_secs,
+                remaining_budget,
+                max_total_429_wait_secs,
+                body_snippet,
+            )
+            return resp
+
         logging.warning(
-            "HTTP 429 rate-limited on %s (Retry-After=%r); sleeping %.1fs "
-            "before retry %d/%d...",
+            "HTTP 429 rate-limited on %s (Retry-After=%r, body=%r); "
+            "sleeping %.1fs before retry %d/%d...",
             url,
             retry_after_raw,
+            body_snippet,
             wait_secs,
             attempt + 1,
             max_429_retries,
         )
         sleep_fn(wait_secs)
+        total_429_wait_secs += wait_secs
 
     return None
 

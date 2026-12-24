@@ -2,7 +2,7 @@
 
 ## Overview
 - **Import Name:** `statistics_poland`
-- **Import Type:** Automated (Scheduled via Cloud Batch cron: `30 11 * * 3`)
+- **Import Type:** Automated (Scheduled via Cloud Batch cron: `30 3 * * 0`, Sunday 03:30 UTC)
 - **Curator:** `support@datacommons.org`
 
 This import processes demographic population statistics for Poland from the official Central

@@ -163,6 +163,8 @@ class DownloadInputDataTest(unittest.TestCase):
                          7.5)
         self.assertEqual(
             parse_retry_after_seconds('99999 sek', max_seconds=1200.0), 1200.0)
+        self.assertEqual(
+            parse_retry_after_seconds('31747 sek', max_seconds=None), 31748.0)
 
         session = MagicMock()
         r_429 = requests.Response()
@@ -185,6 +187,58 @@ class DownloadInputDataTest(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(slept, [457.0])
         self.assertTrue(any('456 sek' in line for line in cm.output))
+
+    def test_make_request_429_fails_fast_when_retry_after_exceeds_budget(self):
+        session = MagicMock()
+        r_429 = requests.Response()
+        r_429.status_code = 429
+        r_429.headers['Retry-After'] = '31747 sek'
+        r_429._content = (
+            b'{"errors": [{"errorResult": "Quota exceeded for anonymous IP"}]}')
+        session.get.return_value = r_429
+
+        slept = []
+        with self.assertLogs(level='ERROR') as cm:
+            resp = make_request(
+                session,
+                'https://bdl.stat.gov.pl/api/v1/variables?subject-id=P3447',
+                sleep_fn=slept.append,
+            )
+        self.assertIsNotNone(resp)
+        self.assertEqual(resp.status_code, 429)
+        self.assertEqual(session.get.call_count, 1)
+        self.assertEqual(slept, [])
+        self.assertTrue(any('31747 sek' in line for line in cm.output))
+        self.assertTrue(
+            any('Quota exceeded for anonymous IP' in line
+                for line in cm.output))
+
+        # Cumulative wait budget: first 401s sleep succeeds, second 401s fails fast.
+        session_cum = MagicMock()
+        r1 = requests.Response()
+        r1.status_code = 429
+        r1.headers['Retry-After'] = '400 sek'
+        r1._content = b'rate limit window 1'
+        r2 = requests.Response()
+        r2.status_code = 429
+        r2.headers['Retry-After'] = '400 sek'
+        r2._content = b'rate limit window 2'
+        session_cum.get.side_effect = [r1, r2]
+
+        slept_cum = []
+        with self.assertLogs(level='WARNING') as cm_cum:
+            resp_cum = make_request(
+                session_cum,
+                'https://bdl.stat.gov.pl/api/v1/variables?subject-id=P3447',
+                max_total_429_wait_secs=600.0,
+                sleep_fn=slept_cum.append,
+            )
+        self.assertIsNotNone(resp_cum)
+        self.assertEqual(resp_cum.status_code, 429)
+        self.assertEqual(session_cum.get.call_count, 2)
+        self.assertEqual(slept_cum, [401.0])
+        self.assertTrue(
+            any('rate limit window 2' in line for line in cm_cum.output))
 
     def test_stems_definitions(self):
         self.assertEqual(AGE_STEMS['0-2'], '0-2')
