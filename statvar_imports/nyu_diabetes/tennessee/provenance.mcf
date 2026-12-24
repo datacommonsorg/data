@@ -14,6 +14,6 @@ processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/nyu_diabetes/tennessee"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdResolutionWithoutKg
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "0 05 * * 5"
 sourceReleaseFrequency: "P1Y"

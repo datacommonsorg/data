@@ -14,11 +14,15 @@ This import is considered semi-automated due to the nature of the data source. T
 
 ## Autorefresh Information
 
-This import is considered semi-automated because the data source URLs are not stable and require manual updates for new releases. To refresh the data, you will need to:
+This import is **Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`) because the BTS LATCH source URLs are not predictable and require manual updates for new releases. At runtime in Cloud Batch, `download_script.py` reads the GCS copy of `import_configs.json` (`gs://unresolved_mcf/us_bts/latch/latest/import_configs.json`). To refresh the data:
 
 1.  **Check for New Data:** Visit the [BTS LATCH dataset website](https://www.bts.gov/latch-local-area-transportation-characteristics-households-data) to check for new data releases.
-2.  **Update Configuration:** If new data is available, update the `import_configs.json` file with the new URLs and corresponding year information.
-3.  **Run Scripts:** Execute the download and processing scripts as outlined below.
+2.  **Update Configuration:** If new data is available, update `import_configs.json` in this directory with the new URLs and corresponding year information, and upload the updated file to GCS so both stay in sync:
+    ```bash
+    gcloud storage cp import_configs.json \
+      gs://unresolved_mcf/us_bts/latch/latest/import_configs.json
+    ```
+3.  **Run Scripts:** Execute the download and processing scripts as outlined below (or wait for the next scheduled Cloud Batch run).
 
 ## Running the Scripts
 
