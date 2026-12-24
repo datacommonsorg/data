@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsCensusBureau
 isPartOf: dcid:dc/d/UsCensusBureau_PopulationEstimatesProgramPep
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://www.census.gov/newsroom/blogs/random-samplings/2021/08/measuring-racial-ethnic-diversity-2020-census.html"
-license: "https://www.census.gov/about/policies/section-508.html"
+url: "https://www2.census.gov/programs-surveys/popest/tables/"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/tables/2020-2025/national/totals/NA-EST2025-POP.xlsx", "https://www2.census.gov/programs-surveys/popest/tables/2010-2019/national/totals/na-est2019-01.xlsx", "https://www2.census.gov/programs-surveys/popest/tables/2000-2009/state/totals/na-est2009-01.csv", "https://www2.census.gov/programs-surveys/popest/tables/1990-2000/national/totals/nat-total.txt"
+descriptionUrl: "https://www.census.gov/programs-surveys/popest/technical-documentation/methodology.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_census/pep/monthly_population_estimate/20250212/source_files/"
+description: "U.S. Census Bureau Population Estimates Program (PEP) monthly population estimates for the United States."
+citation: "U.S. Census Bureau, Monthly Estimates of the Resident Population of the United States, https://www2.census.gov/programs-surveys/popest/tables/"
+license: "https://www.census.gov/topics/research/research-transparency-public-access/open-data.html"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/pep/monthly_population_estimate"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_census/pep/monthly_population_estimate/20241017/input_files/"
-sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 7 * * 6"
-url: "https://www.census.gov/programs-surveys/popest.html"
-description: "US Census Population Estimates Program (PEP)."
+automaticRefreshSchedule: "0 16 * * 0"
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "1980-04"

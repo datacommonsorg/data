@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalScienceFoundation
 isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.nsf.gov/public-access"
+url: "https://ncses.nsf.gov/surveys/graduate-students-postdoctorates-s-e/2025"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf23312/assets/data-tables/nsf23312-data-tables-tables-excels.zip", "https://ncses.nsf.gov/pubs/nsf24319/assets/data-tables/nsf24319-data-tables-tables-excels.zip", "https://ncses.nsf.gov/pubs/nsf25317/assets/data-tables/nsf25317-data-tables-tables-excels.zip", "https://ncses.nsf.gov/pubs/nsf26307/assets/data-tables/nsf26307-data-tables-tables-excels.zip", "https://ncses.nsf.gov/pubs/nsf27303/assets/data-tables/nsf27303-data-tables-tables-excels.zip"
+descriptionUrl: "https://ncses.nsf.gov/surveys/graduate-students-postdoctorates-s-e/2025#technical-notes"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_demographics_seh/ncses_demographics_seh_20230911/20241219/input_files/"
+description: "National Center for Science and Engineering Statistics (NCSES) demographic characteristics of graduate students, postdoctoral appointees, and doctorate-holding nonfaculty researchers in science, engineering, and health."
+citation: "National Center for Science and Engineering Statistics (NCSES), Survey of Graduate Students and Postdoctorates in Science and Engineering, National Science Foundation, https://ncses.nsf.gov/surveys/graduate-students-postdoctorates-s-e/2025"
+license: "https://www.nsf.gov/policies/digital"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ncses/ncses_demographics_seh_import"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_demographics_seh/input_files.zip"
-sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf25316"
-sourceReleaseFrequency: "P1Y"
-descriptionUrl: "https://www.nsf.gov/about"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 7 * * 6"
-url: "https://ncses.nsf.gov/pubs/nsf25316"
-description: "Demographic characteristics of graduate students, postdoctoral appointees, and doctorate-holding nonfaculty researchers in science, engineering, and health"
+sourceReleaseFrequency: "P1Y"

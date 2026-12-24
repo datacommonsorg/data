@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalScienceFoundation
 isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.nsf.gov/public-access"
+url: "https://ncses.nsf.gov/pubs/nsf23300/data-tables"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf23300/assets/data-tables/tables/nsf23300-tab001-009.xlsx", "https://ncses.nsf.gov/pubs/nsf23300/assets/data-tables/tables/nsf23300-tab001-010.xlsx"
+descriptionUrl: "https://ncses.nsf.gov/pubs/nsf23300/technical-notes"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_research_doctorate_recipients/20250710/input_files/"
+description: "National Center for Science and Engineering Statistics (NCSES) Survey of Earned Doctorates (SED) data on research doctorate recipients by ethnicity, race, and citizenship status."
+citation: "National Center for Science and Engineering Statistics (NCSES), Survey of Earned Doctorates (SED), National Science Foundation, https://ncses.nsf.gov/pubs/nsf23300/data-tables"
+license: "https://www.nsf.gov/policies/digital"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ncses/research_doctorate_recipients"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_research_doctorate_recipients/input_files.zip"
-sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf23300/data-tables"
-sourceReleaseFrequency: "P1Y"
-descriptionUrl: "https://www.nsf.gov/about"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 0 * * 1"
-url: "https://ncses.nsf.gov/pubs/nsf23300/data-tables"
-description: "Research doctorate recipients by ethnicity, race and citizenship status"
+sourceReleaseFrequency: "P1Y"

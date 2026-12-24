@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsOfficeForCivilRights
 isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsSchoolFinance
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
-licenseType: dcid:CreativeCommonsAttributionLicense
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/school_finance"
+url: "https://civilrightsdata.ed.gov/data"
+sourceDataUrl: "https://civilrightsdata.ed.gov/assets/ocr/docs/2009-10-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2011-12-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2013-14-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2015-16-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2017-18-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2020-21-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2021-22-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip"
+descriptionUrl: "https://ocrdata.ed.gov/about/crdc"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_finance/latest/input_files/"
+description: "School-level finance data across US public schools from the Civil Rights Data Collection (CRDC), covering full-time equivalent (FTE) teacher counts, teacher and instructional staff salary expenditures, mean teacher salaries, total salaries, and non-personnel expenditures."
+citation: "Civil Rights Data Collection (CRDC), Office for Civil Rights, U.S. Department of Education, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
+licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_finance/latest/input_files"
-sourceDataUrl: "https://ocrdata.ed.gov/data"
-sourceReleaseFrequency: "P1Y"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/school_finance"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 3 * * 5"
-url: "https://ocrdata.ed.gov/data"
-description: "School Finance dataset contains financial and identifying information for educational institutions, including details on salaries and expenditures for teachers."
+sourceReleaseFrequency: "P2Y"

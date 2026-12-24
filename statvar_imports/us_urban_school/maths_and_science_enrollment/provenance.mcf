@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsOfficeForCivilRights
 isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsDepartmentOfEducationUrbanEducationDataCensus
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
-licenseType: dcid:CreativeCommonsAttributionLicense
-processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/maths_and_science_course_enrollment/latest/input_files/"
-sourceDataUrl: "https://civilrightsdata.ed.gov/data"
-descriptionUrl: "https://civilrightsdata.ed.gov/assets/downloads/2021-22%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/downloads/2020-21%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/Appendix-C-LEAs-Identified-with-Post-Submission-Data-Quality-Checks.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/2015-16-data-notes-addendum.pdf"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_urban_school/maths_and_science_enrollment"
-automaticRefreshSchedule: "0 04 * * 5"
 url: "https://civilrightsdata.ed.gov/data"
-description: "This import contains data on enrollment in Biology, Chemistry, Advanced Math, Calculus, Algebra II, Physics, and Geometry courses."
-sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://civilrightsdata.ed.gov/assets/ocr/docs/2009-10-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2011-12-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2015-16-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2017-18-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2020-21-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2021-22-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip"
+descriptionUrl: "https://ocrdata.ed.gov/about/crdc"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/maths_and_science_course_enrollment/latest/input_files/"
+description: "U.S. Department of Education Civil Rights Data Collection (CRDC) school-level enrollment in Biology, Chemistry, Advanced Math, Calculus, Algebra II, Physics, and Geometry courses across US public schools."
+citation: "Civil Rights Data Collection (CRDC), Office for Civil Rights (OCR), U.S. Department of Education, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_urban_school/maths_and_science_enrollment"
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 04 * * 5"
+sourceReleaseFrequency: "P2Y"
