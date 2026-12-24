@@ -91,14 +91,20 @@ class ExtractImportUrlsTest(unittest.TestCase):
             self.assertEqual(rec['metadata_end_dates'], ['2024'])
             self.assertEqual(
                 rec['provenance_mcf_fields'], {
-                    'lastDataRefreshDate': '2025-04-01',
-                    'license': 'https://data.agency.gov/license',
-                    'licenseType': 'dcid:PublicDomain',
-                    'nextSourceReleaseDate': '2027-03-01',
+                    'lastDataRefreshDate':
+                        '2025-04-01',
+                    'license':
+                        'https://data.agency.gov/license',
+                    'licenseType':
+                        'dcid:PublicDomain',
+                    'nextSourceReleaseDate':
+                        '2027-03-01',
                     'sourceDataUrl':
                         'https://data.agency.gov/2023/report_2023.xlsx',
-                    'sourceReleaseFrequency': 'P1Y',
-                    'url': 'https://data.agency.gov/portal',
+                    'sourceReleaseFrequency':
+                        'P1Y',
+                    'url':
+                        'https://data.agency.gov/portal',
                 })
 
     def test_splits_several_values_on_one_line(self):
@@ -110,10 +116,10 @@ class ExtractImportUrlsTest(unittest.TestCase):
             )
             self.assertEqual(
                 extract_import_urls.parse_provenance_mcf(Path(tmp), 'X'), {
-                    'licenseType': 'dcid:PublicDomain',
-                    'sourceDataUrl': [
-                        'https://a.gov/1.csv', 'https://a.gov/2.csv'
-                    ],
+                    'licenseType':
+                        'dcid:PublicDomain',
+                    'sourceDataUrl':
+                        ['https://a.gov/1.csv', 'https://a.gov/2.csv'],
                 })
 
     def test_reads_each_imports_own_provenance_in_shared_folder(self):

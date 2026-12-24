@@ -55,7 +55,8 @@ class ProbeSourceUrlTest(unittest.TestCase):
     def test_retries_without_range_only_on_416(self):
         url = 'https://example.org/page'
         for code, calls in ((416, 2), (404, 1)):
-            request = urllib.request.Request(url, headers={'Range': 'bytes=0-1'})
+            request = urllib.request.Request(url,
+                                             headers={'Range': 'bytes=0-1'})
             error = urllib.error.HTTPError(url, code, 'error', None, None)
             opener = mock.Mock()
             opener.open.side_effect = [error, 'page']
