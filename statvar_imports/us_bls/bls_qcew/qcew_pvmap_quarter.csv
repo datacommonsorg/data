@@ -1,0 +1,12 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7,Property8,Value8,Property9,Value9
+year,Year,{Number},,,,,,,,,,,,,,,,
+qtr:1,Qmonth,03,,,,,,,,,,,,,,,,
+qtr:2,Qmonth,06,,,,,,,,,,,,,,,,
+qtr:3,Qmonth,09,,,,,,,,,,,,,,,,
+qtr:4,Qmonth,12,,,,,,,,,,,,,,,,
+qtrly_estabs,observationPeriod,P3M,measuredProperty,count,populationType,BLSEstablishment,establishmentOwnership,"""""",value,{Number},#Aggregate,sum,observationDate,{Year}-{Qmonth},observationAbout,{ObservationAbout},,
+total_qtrly_wages,observationPeriod,P3M,measuredProperty,wagesTotal,populationType,BLSWorker,establishmentOwnership,"""""",value,{Number},#Aggregate,sum,observationDate,{Year}-{Qmonth},observationAbout,{ObservationAbout},,
+avg_wkly_wage,observationPeriod,P3M,measuredProperty,wagesWeekly,populationType,BLSWorker,value,{Number},observationDate,{Year}-{Qmonth},observationAbout,{ObservationAbout},,,,,,
+month1_emplvl,observationPeriod,P1M,measuredProperty,count,populationType,BLSWorker,#Eval,MonthQ1=int(Qmonth)-2,observationDate,{Year}-{MonthQ1},establishmentOwnership,"""""",value,{Number},#Aggregate,sum,observationAbout,{ObservationAbout}
+month2_emplvl,observationPeriod,P1M,measuredProperty,count,populationType,BLSWorker,#Eval,MonthQ2=int(Qmonth)-1,observationDate,{Year}-{MonthQ2},establishmentOwnership,"""""",value,{Number},#Aggregate,sum,observationAbout,{ObservationAbout}
+month3_emplvl,observationPeriod,P1M,measuredProperty,count,populationType,BLSWorker,establishmentOwnership,"""""",value,{Number},#Aggregate,sum,observationAbout,{ObservationAbout},observationDate,{Year}-{Qmonth},,

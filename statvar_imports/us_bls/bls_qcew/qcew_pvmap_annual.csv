@@ -1,0 +1,7 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6
+year,observationDate,{Number},,,,,,,,,,
+annual_avg_estabs,measuredProperty,count,populationType,BLSEstablishment,observationPeriod,P1Y,value,{Number},,,,
+annual_avg_emplvl,measuredProperty,count,populationType,BLSWorker,observationPeriod,P1Y,value,{Number},,,,
+total_annual_wages,measuredProperty,wagesTotal,populationType,BLSWorker,observationPeriod,P1Y,establishmentOwnership,"""""",value,{Number},#Aggregate,sum
+annual_avg_wkly_wage,measuredProperty,wagesWeekly,populationType,BLSWorker,observationPeriod,P1Y,value,{Number},,,,
+avg_annual_pay,measuredProperty,wagesAnnual,populationType,BLSWorker,observationPeriod,P1Y,value,{Number},,,,
