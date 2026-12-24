@@ -1,167 +1,306 @@
-# # Copyright 2025 Google LLC
-# #
-# # Licensed under the Apache License, Version 2.0 (the "License");
-# # you may not use this file except in compliance with the License.
-# # You may obtain a copy of the License at
-# #
-# #      http://www.apache.org/licenses/LICENSE-2.0
-# #
-# # Unless required by applicable law or agreed to in writing, software
-# # distributed under the License is distributed on an "AS IS" BASIS,
-# # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# # See the License for the specific language governing permissions and
-# # limitations under the License.
+# Copyright 2025 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Downloads raw metadata and paginated tabledata JSON from SingStat API."""
 
+import argparse
+import glob
 import json
 import os
-from urllib.request import Request
-from urllib.request import urlopen
+import sys
+import tempfile
+from typing import Any
 
-from absl import app
-from absl import logging
-import pandas as pd
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..'))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
-logging.set_verbosity(logging.INFO)
+from util import download_util
+from util import log_util
+
+SINGSTAT_API_BASE = 'https://tablebuilder.singstat.gov.sg/api/table'
+# SingStat tabledata endpoint hard-caps each response at 5,000 data cells.
+PAGE_SIZE_CELLS = 5000
+REQUEST_TIMEOUT_SECS = 60
+MAX_RETRIES = 3
+RETRY_DELAY_SECS = 5
+
+DEFAULT_HEADERS = {
+    'User-Agent': 'Mozilla/5.0',
+    'Accept': 'application/json, text/plain, */*',
+}
+
+TABLE_ID_CONFIGS = {
+    'M810001': 'Population_Indicator.csv',
+    'M810011': 'Population_Resident.csv',
+    'M810671': 'Population_Citizens.csv',
+    'M810121': 'Mortality.csv',
+    'M810481': 'Death_DeathRate.csv',
+    'M810501': 'Life_Expectancy.csv',
+    'M810131': 'DeathByCause.csv',
+}
 
 
-def process_singstat_json_to_wide_csv(json_data_str, output_filename):
-    """
-    Parses a JSON string from the SingStat API, creates a wide-format DataFrame,
-    and saves it to a CSV file, handling various data formats.
+def _atomic_write_text(dest_path: str, content: str) -> None:
+    """Writes text to dest_path atomically using a temp file and os.replace."""
+    parent_dir = os.path.dirname(os.path.abspath(dest_path))
+    os.makedirs(parent_dir, exist_ok=True)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w',
+                                         encoding='utf-8',
+                                         dir=parent_dir,
+                                         prefix='.tmp_',
+                                         delete=False) as tmp_file:
+            tmp_path = tmp_file.name
+            tmp_file.write(content)
+        os.replace(tmp_path, dest_path)
+    except Exception:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+
+
+def _fetch_json_text(url: str,
+                     params: dict[str, Any] | None = None) -> tuple[str, dict]:
+    """Downloads a SingStat API endpoint and validates its JSON payload."""
+    raw_text = download_util.request_url(
+        url=url,
+        params=params,
+        method='GET',
+        headers=DEFAULT_HEADERS,
+        output='text',
+        timeout=REQUEST_TIMEOUT_SECS,
+        retries=MAX_RETRIES,
+        retry_secs=RETRY_DELAY_SECS,
+        use_cache=False,
+    )
+    if not raw_text or not isinstance(raw_text, str):
+        log_util.log_struct(
+            'ERROR',
+            'SingStat API download failed',
+            {
+                'url': url,
+                'method': 'GET',
+                'params': params or {},
+                'status': 'failure',
+            },
+        )
+        raise RuntimeError(
+            f'Failed to download SingStat URL {url} with params {params}.')
+
+    try:
+        parsed = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        snippet = raw_text[:200].replace('\n', ' ')
+        log_util.log_struct(
+            'ERROR',
+            'SingStat API returned non-JSON response',
+            {
+                'url': url,
+                'method': 'GET',
+                'params': params or {},
+                'status': 'invalid_json',
+            },
+        )
+        raise RuntimeError(
+            f'SingStat URL {url} (params={params}) returned invalid JSON '
+            f'(possible soft-404/error page): {snippet!r}') from exc
+
+    if not isinstance(parsed, dict):
+        raise RuntimeError(
+            f'SingStat URL {url} (params={params}) returned unexpected JSON '
+            f'type: {type(parsed).__name__}')
+
+    status_code = parsed.get('StatusCode')
+    if status_code is not None and str(status_code) != '200':
+        msg = parsed.get('Message', '')
+        log_util.log_struct(
+            'ERROR',
+            'SingStat API returned error status in JSON body',
+            {
+                'url': url,
+                'method': 'GET',
+                'params': params or {},
+                'api_status_code': status_code,
+                'api_message': msg,
+                'status': 'failure',
+            },
+        )
+        raise RuntimeError(
+            f'SingStat URL {url} (params={params}) returned StatusCode='
+            f'{status_code}, Message={msg!r}.')
+
+    log_util.log_struct(
+        'INFO',
+        'Downloaded SingStat API payload',
+        {
+            'url': url,
+            'method': 'GET',
+            'params': params or {},
+            'http_status': 200,
+            'bytes': len(raw_text.encode('utf-8')),
+            'status': 'success',
+        },
+    )
+    return raw_text, parsed
+
+
+def download_table(table_id: str, raw_dir: str) -> dict[str, Any]:
+    """Downloads metadata and all paginated tabledata JSON files for a table.
 
     Args:
-        json_data_str (str): The raw JSON string from the SingStat API.
-        output_filename (str): The path to the CSV file for saving the data.
+      table_id: SingStat table identifier (e.g., 'M810011').
+      raw_dir: Directory where raw unmodified JSON files are saved.
+
+    Returns:
+      Summary dict with page count, row count, and cell count downloaded.
     """
-    try:
-        data = json.loads(json_data_str)
-    except json.JSONDecodeError as e:
-        logging.fatal(f"Error decoding JSON: {e}")
+    os.makedirs(raw_dir, exist_ok=True)
+
+    meta_url = f'{SINGSTAT_API_BASE}/metadata/{table_id}'
+    meta_text, meta_json = _fetch_json_text(meta_url)
+    meta_data = meta_json.get('Data')
+    records = meta_data.get('records') if isinstance(meta_data, dict) else None
+    if not isinstance(records, dict) or records.get('total') is None:
         raise RuntimeError(
-            f"Failed to retrieve data due to an error: {e}") from e
-        return
+            f'Unexpected SingStat metadata schema for {table_id} from '
+            f'{meta_url}: missing Data.records.total.')
 
-    records = []
-    if "Data" not in data or "row" not in data["Data"]:
-        logging.info(
-            "JSON structure not as expected: Missing 'Data' or 'row' key.")
-        return
+    try:
+        total_cells = int(records['total'])
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            f'Invalid SingStat metadata total for {table_id} from {meta_url}: '
+            f'{records["total"]!r}.') from exc
 
-    for row_item in data["Data"]["row"]:
-        row_text = row_item.get("rowText")
-        uom = row_item.get("uoM")
-        series_no = row_item.get("seriesNo")
-        columns_data = row_item.get("columns", [])
+    meta_rows = records.get('row')
+    if not isinstance(meta_rows, list):
+        raise RuntimeError(
+            f'Unexpected SingStat metadata schema for {table_id} from '
+            f'{meta_url}: missing Data.records.row list.')
+    expected_rows = len(meta_rows)
+    if total_cells <= 0 or expected_rows <= 0:
+        raise RuntimeError(
+            f'SingStat metadata for {table_id} reports empty table '
+            f'(total_cells={total_cells}, expected_rows={expected_rows}).')
 
-        for col_item in columns_data:
-            year = col_item.get("key")
-            value = col_item.get("value")
-            records.append({
-                "Row Text": row_text,
-                "Unit of Measure": uom,
-                "Year": year,
-                "Value": value,
-                "Series No": series_no
-            })
+    meta_path = os.path.join(raw_dir, f'{table_id}_metadata.json')
+    _atomic_write_text(meta_path, meta_text)
 
-    if records:
-        df_long = pd.DataFrame(records)
-        df_long['Data Series'] = df_long['Row Text'] + ' (' + df_long[
-            'Unit of Measure'] + ')'
+    # Remove stale pages from previous runs so old pages cannot leak into
+    # preprocessing if the page count shrinks.
+    stale_pages = glob.glob(os.path.join(raw_dir, f'{table_id}_page_*.json'))
+    for stale_path in stale_pages:
+        os.remove(stale_path)
 
-        # Robust sorting logic for 'Series No' to handle both integers and hierarchical strings (e.g., '1.1.1').
-        try:
-            df_long['sort_key'] = df_long['Series No'].str.split('.').apply(
-                lambda x: [int(i) for i in x])
-            df_long = df_long.sort_values(by='sort_key')
-        except (AttributeError, ValueError):
-            # Fallback to a simple numeric sort if the 'Series No' format is not hierarchical.
-            df_long['Series No'] = pd.to_numeric(df_long['Series No'],
-                                                 errors='coerce')
-            df_long = df_long.sort_values(by='Series No')
+    data_url = f'{SINGSTAT_API_BASE}/tabledata/{table_id}'
+    offset = 0
+    page_idx = 0
+    fetched_cells = 0
+    seen_series: set[str] = set()
 
-        desired_order = df_long['Data Series'].unique()
-
-        # Use pivot_table to handle duplicate entries by taking the first value.
-        df_wide = pd.pivot_table(df_long,
-                                 index='Data Series',
-                                 columns='Year',
-                                 values='Value',
-                                 aggfunc='first')
-
-        df_wide = df_wide.reindex(desired_order)
-        df_wide = df_wide.reset_index()
-        df_wide.columns.name = None
-
-        #  column sorting to handle both yearly and monthly data keys.
-        all_columns = df_wide.columns.tolist()
-        data_series_column = all_columns[0]
-        year_columns = [col for col in all_columns[1:] if str(col).isdigit()]
-        monthly_columns = [
-            col for col in all_columns[1:] if not str(col).isdigit()
-        ]
-
-        year_columns.sort(key=int, reverse=True)
-
-        final_columns = [data_series_column] + year_columns + monthly_columns
-        df_wide = df_wide[final_columns]
-
-        df_wide.to_csv(output_filename, index=False)
-        logging.info(
-            f"Successfully converted data to '{output_filename}' in wide format."
-        )
-    else:
-        logging.warning("No records found to convert.")
-
-
-def main(_):
-    """Main function to fetch data for multiple tables and process them."""
-    hdr = {
-        'User-Agent':
-            'Mozilla/5.0',
-        "Accept":
-            "text/html,application/xhtml+xml,application/xml;q=0.9,/;q=0.8"
-    }
-    output_folder = "input_files"
-
-    if not os.path.exists(output_folder):
-        os.makedirs(output_folder)
-        logging.info(f"Created output folder: {output_folder}")
-
-    table_id_configs = {
-        "M810001": "Population_Indicator.csv",
-        "M810011": "Population_Resident.csv",
-        "M810671": "Population_Citizens.csv",
-        "M810121": "Mortality.csv",
-        "M810481": "Death_DeathRate.csv",
-        "M810501": "Life_Expectancy.csv",
-        "M810131": "DeathByCause.csv"
-    }
-
-    for table_id, filename in table_id_configs.items():
-        url = f"https://tablebuilder.singstat.gov.sg/api/table/tabledata/{table_id}"
-        output_filename = os.path.join(output_folder, filename)
-
-        logging.info(
-            f"Fetching data for table ID: {table_id} -> Saving to '{output_filename}'"
-        )
-        try:
-            request = Request(url, headers=hdr)
-            with urlopen(request) as response:
-                data_bytes = response.read()
-                json_data_string = data_bytes.decode('utf-8')
-
-            process_singstat_json_to_wide_csv(json_data_string, output_filename)
-        except Exception as e:
-            logging.fatal(
-                f"An error occurred during data fetching or processing for table {table_id}: {e}"
-            )
+    while offset < total_cells:
+        params = {'limit': PAGE_SIZE_CELLS, 'offset': offset}
+        page_text, page_json = _fetch_json_text(data_url, params=params)
+        page_data = page_json.get('Data')
+        rows = page_data.get('row') if isinstance(page_data, dict) else None
+        if not isinstance(rows, list):
             raise RuntimeError(
-                f"Failed to process table {table_id} due to an error: {e}"
-            ) from e
+                f'Unexpected SingStat tabledata schema for {table_id} at '
+                f'offset={offset}: missing Data.row list.')
 
-        logging.info("-" * 50)
+        page_cells = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                raise RuntimeError(
+                    f'Unexpected SingStat tabledata row for {table_id} at '
+                    f'offset={offset}: expected dict, got '
+                    f'{type(row).__name__}.')
+            columns = row.get('columns')
+            if isinstance(columns, list):
+                page_cells += len(columns)
+
+        if not rows or page_cells == 0:
+            raise RuntimeError(
+                f'SingStat tabledata for {table_id} ended early at '
+                f'offset={offset} (fetched {fetched_cells}/{total_cells} '
+                f'cells, {len(seen_series)}/{expected_rows} series).')
+
+        for row in rows:
+            series_no = row.get('seriesNo')
+            if series_no is not None:
+                seen_series.add(str(series_no))
+
+        page_path = os.path.join(raw_dir,
+                                 f'{table_id}_page_{page_idx:03d}.json')
+        _atomic_write_text(page_path, page_text)
+
+        fetched_cells += page_cells
+        offset += page_cells
+        page_idx += 1
+
+    if len(seen_series) < expected_rows or fetched_cells < total_cells:
+        raise RuntimeError(
+            f'Incomplete download for SingStat table {table_id}: '
+            f'series={len(seen_series)}/{expected_rows}, '
+            f'cells={fetched_cells}/{total_cells}.')
+
+    summary = {
+        'table_id': table_id,
+        'pages': page_idx,
+        'series_count': len(seen_series),
+        'expected_rows': expected_rows,
+        'fetched_cells': fetched_cells,
+        'total_cells': total_cells,
+    }
+    log_util.log_struct('INFO', 'Completed paginated download for table',
+                        summary)
+    return summary
 
 
-if __name__ == "__main__":
-    app.run(main)
+def download_all_tables(
+    raw_dir: str,
+    table_ids: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Downloads raw metadata and paginated tabledata JSON for all tables."""
+    selected = table_ids if table_ids is not None else list(
+        TABLE_ID_CONFIGS.keys())
+    summaries = []
+    for table_id in selected:
+        summaries.append(download_table(table_id, raw_dir))
+    return summaries
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        description='Download raw SingStat Table Builder JSON files.')
+    parser.add_argument(
+        '--raw_dir',
+        default=os.path.join(SCRIPT_DIR, 'input_files', 'raw'),
+        help='Directory to save raw unmodified SingStat JSON responses.',
+    )
+    parser.add_argument(
+        '--tables',
+        nargs='*',
+        default=None,
+        help='Optional subset of SingStat table IDs to download.',
+    )
+    args = parser.parse_args(argv)
+    log_util.configure_logging(enable_cloud_logging=True)
+    download_all_tables(raw_dir=args.raw_dir, table_ids=args.tables)
+
+
+if __name__ == '__main__':
+    main()

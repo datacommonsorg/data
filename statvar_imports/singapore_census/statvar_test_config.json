@@ -1,0 +1,177 @@
+[
+  {
+    "test_name": "Test_Singapore_Census_DeathByCause",
+    "statvar_processor_args": {
+      "input_data": "test_data/DeathByCause_input.csv",
+      "pv_map": "configs/deathbycause_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/DeathByCause_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "DeathByCause_output_csv",
+        "output_file": "output/DeathByCause_output.csv",
+        "expected_output_file": "test_data/DeathByCause_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "DeathByCause_output_tmcf",
+        "output_file": "output/DeathByCause_output.tmcf",
+        "expected_output_file": "test_data/DeathByCause_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Singapore_Census_Death_DeathRate",
+    "statvar_processor_args": {
+      "input_data": "test_data/Death_DeathRate_input.csv",
+      "pv_map": "configs/death_deathrates_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Death_DeathRate_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Death_DeathRate_output_csv",
+        "output_file": "output/Death_DeathRate_output.csv",
+        "expected_output_file": "test_data/Death_DeathRate_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Death_DeathRate_output_tmcf",
+        "output_file": "output/Death_DeathRate_output.tmcf",
+        "expected_output_file": "test_data/Death_DeathRate_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Singapore_Census_Life_Expectancy",
+    "statvar_processor_args": {
+      "input_data": "test_data/Life_Expectancy_input.csv",
+      "pv_map": "configs/life_expectancy_by_sex_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Life_Expectancy_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Life_Expectancy_output_csv",
+        "output_file": "output/Life_Expectancy_output.csv",
+        "expected_output_file": "test_data/Life_Expectancy_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Life_Expectancy_output_tmcf",
+        "output_file": "output/Life_Expectancy_output.tmcf",
+        "expected_output_file": "test_data/Life_Expectancy_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Singapore_Census_Mortality",
+    "statvar_processor_args": {
+      "input_data": "test_data/Mortality_input.csv",
+      "pv_map": "configs/mortality_by_ethnicty_sex_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Mortality_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Mortality_output_csv",
+        "output_file": "output/Mortality_output.csv",
+        "expected_output_file": "test_data/Mortality_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Mortality_output_tmcf",
+        "output_file": "output/Mortality_output.tmcf",
+        "expected_output_file": "test_data/Mortality_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Singapore_Census_Population_Indicator",
+    "statvar_processor_args": {
+      "input_data": "test_data/Population_Indicator_input.csv",
+      "pv_map": "configs/Population_Indicator_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Population_Indicator_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Population_Indicator_output_csv",
+        "output_file": "output/Population_Indicator_output.csv",
+        "expected_output_file": "test_data/Population_Indicator_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Population_Indicator_output_tmcf",
+        "output_file": "output/Population_Indicator_output.tmcf",
+        "expected_output_file": "test_data/Population_Indicator_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Singapore_Census_Pop_Resident",
+    "statvar_processor_args": {
+      "input_data": "test_data/Pop_Residen_input.csv",
+      "pv_map": "configs/Population_Resident_age_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Pop_Residen_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Pop_Residen_output_csv",
+        "output_file": "output/Pop_Residen_output.csv",
+        "expected_output_file": "test_data/Pop_Residen_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Pop_Residen_output_tmcf",
+        "output_file": "output/Pop_Residen_output.tmcf",
+        "expected_output_file": "test_data/Pop_Residen_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Singapore_Census_Pop_Citizens",
+    "statvar_processor_args": {
+      "input_data": "test_data/Pop_Citizens_input.csv",
+      "pv_map": "configs/Population_Citizen_age_pvmap.csv",
+      "config_file": "configs/common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Pop_Citizens_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Pop_Citizens_output_csv",
+        "output_file": "output/Pop_Citizens_output.csv",
+        "expected_output_file": "test_data/Pop_Citizens_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Pop_Citizens_output_tmcf",
+        "output_file": "output/Pop_Citizens_output.tmcf",
+        "expected_output_file": "test_data/Pop_Citizens_output.tmcf"
+      }
+    ]
+  }
+]

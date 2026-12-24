@@ -1,0 +1,349 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Unit tests for Singapore Census SingStat JSON-to-CSV preprocessor."""
+
+import json
+import os
+import shutil
+import tempfile
+import unittest
+
+from statvar_imports.singapore_census import preprocess
+
+_TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              'test_data')
+
+
+class PreprocessTest(unittest.TestCase):
+
+    def test_series_no_sort_key_orders_numerically(self):
+        series = ['10', '2', '1.10', '1.2', '1.1', '1', '2.10', '2.2']
+        self.assertEqual(
+            sorted(series, key=preprocess.series_no_sort_key),
+            ['1', '1.1', '1.2', '1.10', '2', '2.2', '2.10', '10'],
+        )
+
+    def test_preprocess_table_merges_split_series_and_preserves_duplicates(
+            self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_dir = os.path.join(tmp_dir, 'raw')
+            os.makedirs(raw_dir)
+            shutil.copy(
+                os.path.join(_TEST_DATA_DIR, 'M810011_sample_metadata.json'),
+                os.path.join(raw_dir, 'M810011_metadata.json'),
+            )
+            shutil.copy(
+                os.path.join(_TEST_DATA_DIR, 'M810011_sample_page_000.json'),
+                os.path.join(raw_dir, 'M810011_page_000.json'),
+            )
+            shutil.copy(
+                os.path.join(_TEST_DATA_DIR, 'M810011_sample_page_001.json'),
+                os.path.join(raw_dir, 'M810011_page_001.json'),
+            )
+            out_csv = os.path.join(tmp_dir, 'Population_Resident.csv')
+
+            summary = preprocess.preprocess_table('M810011', raw_dir, out_csv)
+
+            self.assertEqual(summary['pages_merged'], 2)
+            self.assertEqual(summary['output_rows'], 6)
+            self.assertEqual(summary['expected_rows'], 6)
+            self.assertEqual(summary['output_columns'], 4)
+
+            with open(out_csv, 'r', encoding='utf-8') as actual_f, open(
+                    os.path.join(_TEST_DATA_DIR, 'M810011_sample_expected.csv'),
+                    'r',
+                    encoding='utf-8',
+            ) as expected_f:
+                self.assertEqual(actual_f.read(), expected_f.read())
+
+    def test_monthly_columns_sorted_descending_and_duplicate_labels_kept(self):
+        page0 = {
+            'Data': {
+                'row': [
+                    {
+                        'seriesNo':
+                            '1',
+                        'rowText':
+                            'Total Deaths By Ethnic Group',
+                        'uoM':
+                            'Number',
+                        'columns': [
+                            {
+                                'key': '2025 Dec',
+                                'value': '2300'
+                            },
+                            {
+                                'key': '2026 Aug',
+                                'value': '2409'
+                            },
+                            {
+                                'key': '2026 Sep',
+                                'value': '2367'
+                            },
+                        ],
+                    },
+                    {
+                        'seriesNo':
+                            '1.2',
+                        'rowText':
+                            'Chinese',
+                        'uoM':
+                            'Number',
+                        'columns': [
+                            {
+                                'key': '2025 Dec',
+                                'value': '1700'
+                            },
+                            {
+                                'key': '2026 Sep',
+                                'value': '1792'
+                            },
+                        ],
+                    },
+                ]
+            }
+        }
+        page1 = {
+            'Data': {
+                'row': [
+                    {
+                        'seriesNo': '1.2',
+                        'rowText': 'Chinese',
+                        'uoM': 'Number',
+                        'columns': [{
+                            'key': '2026 Aug',
+                            'value': '1845'
+                        },],
+                    },
+                    {
+                        'seriesNo':
+                            '2',
+                        'rowText':
+                            'Total Male Deaths By Ethnic Group',
+                        'uoM':
+                            'Number',
+                        'columns': [
+                            {
+                                'key': '2025 Dec',
+                                'value': '1200'
+                            },
+                            {
+                                'key': '2026 Aug',
+                                'value': '1308'
+                            },
+                            {
+                                'key': '2026 Sep',
+                                'value': '1282'
+                            },
+                        ],
+                    },
+                    {
+                        'seriesNo':
+                            '2.2',
+                        'rowText':
+                            'Chinese',
+                        'uoM':
+                            'Number',
+                        'columns': [
+                            {
+                                'key': '2025 Dec',
+                                'value': '900'
+                            },
+                            {
+                                'key': '2026 Aug',
+                                'value': '998'
+                            },
+                            {
+                                'key': '2026 Sep',
+                                'value': '957'
+                            },
+                        ],
+                    },
+                ]
+            }
+        }
+
+        merged = preprocess.merge_paginated_singstat_json([page0, page1])
+        df = preprocess.build_wide_dataframe(merged)
+
+        self.assertEqual(
+            list(df.columns),
+            ['Data Series', '2026 Sep', '2026 Aug', '2025 Dec'],
+        )
+        self.assertEqual(
+            list(df['Data Series']),
+            [
+                'Total Deaths By Ethnic Group (Number)',
+                'Chinese (Number)',
+                'Total Male Deaths By Ethnic Group (Number)',
+                'Chinese (Number)',
+            ],
+        )
+        # First Chinese row (Total) vs second Chinese row (Male).
+        self.assertEqual(df.iloc[1]['2026 Sep'], '1792')
+        self.assertEqual(df.iloc[1]['2026 Aug'], '1845')
+        self.assertEqual(df.iloc[3]['2026 Sep'], '957')
+
+    def test_format_data_series_preserves_uom_verbatim(self):
+        # M810481 includes a trailing space in uoM matched by
+        # death_deathrates_pvmap.csv.
+        self.assertEqual(
+            preprocess._format_data_series('Crude Death Rate',
+                                           'Per Thousand Residents '),
+            'Crude Death Rate (Per Thousand Residents )',
+        )
+        self.assertEqual(preprocess._format_data_series('Plain Label', ''),
+                         'Plain Label')
+        self.assertEqual(preprocess._format_data_series('Plain Label', None),
+                         'Plain Label')
+
+    def test_preprocess_table_raises_on_metadata_row_count_mismatch(self):
+        meta_payload = {
+            'Data': {
+                'records': {
+                    'total':
+                        4,
+                    'row': [
+                        {
+                            'seriesNo': '1',
+                            'rowText': 'A',
+                            'uoM': 'Number'
+                        },
+                        {
+                            'seriesNo': '2',
+                            'rowText': 'B',
+                            'uoM': 'Number'
+                        },
+                    ],
+                }
+            }
+        }
+        page0_payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'A',
+                    'uoM': 'Number',
+                    'columns': [{
+                        'key': '2026',
+                        'value': '100'
+                    }],
+                }]
+            }
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(meta_payload, f)
+            with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(page0_payload, f)
+
+            with self.assertRaisesRegex(RuntimeError, 'Row count mismatch'):
+                preprocess.preprocess_table('M810001', tmp_dir,
+                                            os.path.join(tmp_dir, 'out.csv'))
+
+    def test_preprocess_table_raises_when_pages_missing(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with self.assertRaises(FileNotFoundError):
+                preprocess.preprocess_table('M810001', tmp_dir,
+                                            os.path.join(tmp_dir, 'out.csv'))
+
+    def test_merge_raises_on_missing_series_no(self):
+        bad_payload = {
+            'Data': {
+                'row': [{
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [{
+                        'key': '2026',
+                        'value': '1'
+                    }],
+                }]
+            }
+        }
+        with self.assertRaisesRegex(ValueError, 'Missing seriesNo'):
+            preprocess.merge_paginated_singstat_json([bad_payload])
+
+    def test_merge_raises_on_null_data_or_non_dict_row(self):
+        with self.assertRaisesRegex(ValueError, 'missing Data.row list'):
+            preprocess.merge_paginated_singstat_json([{'Data': None}])
+        with self.assertRaisesRegex(ValueError, 'expected dict'):
+            preprocess.merge_paginated_singstat_json([{
+                'Data': {
+                    'row': [None]
+                }
+            }])
+
+    def test_merge_handles_non_list_or_non_dict_columns(self):
+        payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [
+                        None,
+                        {
+                            'key': '2026',
+                            'value': '42'
+                        },
+                    ],
+                }, {
+                    'seriesNo': '2',
+                    'rowText': 'EmptyCols',
+                    'uoM': 'Number',
+                    'columns': None,
+                }]
+            }
+        }
+        merged = preprocess.merge_paginated_singstat_json([payload])
+        self.assertEqual(len(merged), 2)
+        self.assertEqual(merged[0]['columns'], {'2026': '42'})
+        self.assertEqual(merged[1]['columns'], {})
+
+    def test_preprocess_table_raises_on_null_metadata_data(self):
+        page0_payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [{
+                        'key': '2026',
+                        'value': '100'
+                    }],
+                }]
+            }
+        }
+        for bad_meta in ({'Data': None}, {'Data': {'records': {'row': []}}}):
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
+                          'w',
+                          encoding='utf-8') as f:
+                    json.dump(bad_meta, f)
+                with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
+                          'w',
+                          encoding='utf-8') as f:
+                    json.dump(page0_payload, f)
+                out_csv = os.path.join(tmp_dir, 'out.csv')
+                with self.assertRaisesRegex(ValueError,
+                                            'non-empty Data.records.row'):
+                    preprocess.preprocess_table('M810001', tmp_dir, out_csv)
+
+
+if __name__ == '__main__':
+    unittest.main()

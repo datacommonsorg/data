@@ -1,0 +1,41 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_annual_population_freshness",
+            "description": "Verifies all annual population StatVars (resident/citizen age-sex-ethnicity and indicators, published annually around September) have MaxDate within a 1-year publication lag.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE regexp_matches(StatVar, '^(Count_Person|GrowthRate_Count_Person|Median_Age_Person)')",
+                "condition": "TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= year(current_date) - 1"
+            }
+        },
+        {
+            "rule_id": "check_monthly_mortality_freshness",
+            "description": "Verifies all 15 monthly mortality StatVars by ethnic group and sex (M810121) have YYYY-MM MaxDate within a 6-month publication lag.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar IN ('Count_Death', 'Count_Death_Male', 'Count_Death_Female') OR regexp_matches(StatVar, '^Count_MortalityEvent_(Chinese|Indian|Malay|SGPOtherEthnicity)')",
+                "condition": "TRY_CAST(CAST(MaxDate AS VARCHAR) || '-01' AS DATE) >= current_date - INTERVAL 6 MONTH"
+            }
+        },
+        {
+            "rule_id": "check_vital_statistics_freshness",
+            "description": "Verifies annual vital statistics StatVars (deaths by cause, death rates, life expectancy, and natural population growth) have MaxDate within a 2-year publication lag.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE regexp_matches(StatVar, '^(LifeExpectancy_|NaturalPopulationGrowth_|Count_MaternalMortalityEvent|Count_Death_|Count_MortalityEvent_)') AND NOT (StatVar IN ('Count_Death_Male', 'Count_Death_Female') OR regexp_matches(StatVar, '^Count_MortalityEvent_(Chinese|Indian|Malay|SGPOtherEthnicity)'))",
+                "condition": "TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= year(current_date) - 2"
+            }
+        },
+        {
+            "rule_id": "check_statvar_coverage",
+            "description": "Verifies all 832 expected Singapore Census StatVars (including all 775 annual population and 15 monthly mortality series) are emitted so pagination or row-merging regressions fail loudly.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS total_svs, COUNT(DISTINCT StatVar) FILTER (WHERE regexp_matches(StatVar, '^(Count_Person|GrowthRate_Count_Person|Median_Age_Person)')) AS pop_svs, COUNT(DISTINCT StatVar) FILTER (WHERE StatVar IN ('Count_Death', 'Count_Death_Male', 'Count_Death_Female') OR regexp_matches(StatVar, '^Count_MortalityEvent_(Chinese|Indian|Malay|SGPOtherEthnicity)')) AS monthly_mortality_svs FROM stats",
+                "condition": "total_svs >= 832 AND pop_svs >= 775 AND monthly_mortality_svs >= 15"
+            }
+        }
+    ]
+}
