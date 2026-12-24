@@ -10,7 +10,7 @@ dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scr
 sourceDataUrl: "https://www.bts.dot.gov/latch/latch-data"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bts/latch/"
 descriptionUrl: "https://www.bts.dot.gov/latch/latch-data"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 3 * * 4"
 url: "https://www.bts.dot.gov/latch/latch-data"
 description: "The import brings the data for tract transport characteristics for household in US."
