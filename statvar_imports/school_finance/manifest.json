@@ -5,28 +5,36 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://ocrdata.ed.gov/data",
+            "provenance_url": "https://civilrightsdata.ed.gov/data",
             "provenance_description": "School Finance dataset contains financial and identifying information for educational institutions, including details on salaries and expenditures for teachers.",
             "scripts": [
                 "download_script.py",
-                "../../tools/statvar_importer/stat_var_processor.py --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --input_data=input_files/* --pv_map=school_finance_pvmap.csv --config_file=school_finance_metadata.csv --output_path=output/school_finance_output"
+                "preprocess_data.py",
+                "../../tools/statvar_importer/stat_var_processor.py --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --input_data=processed_files/*.csv --pv_map=school_finance_pvmap.csv --config_file=school_finance_metadata.csv --output_path=output/school_finance_output --output_counters=counters/school_finance_counters.csv --log_level=-2 --log_every_n=1000"
             ],
             "source_files": [
-                "input_files/*"
+                "input_files/*.xlsx",
+                "input_files/*.csv",
+                "counters/*.csv",
+                "validation_config.json"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output/school_finance_output.tmcf",
                     "cleaned_csv": "output/school_finance_output.csv",
-                    "node_mcf": "provenance.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 3 * * 5",
             "_comment": "Schedule: Weekly on Friday at 03:00 UTC",
+            "validation_config_file": "validation_config.json",
             "resource_limits": {
-                "cpu": 16,
-                "memory": 128,
-                "disk": 500
+                "cpu": 8,
+                "memory": 32,
+                "disk": 100
             }
         }
     ]
