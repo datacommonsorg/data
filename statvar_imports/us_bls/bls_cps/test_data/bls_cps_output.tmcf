@@ -1,0 +1,8 @@
+Node: E:bls_cps_output->E0
+observationAbout: C:bls_cps_output->observationAbout
+observationDate: C:bls_cps_output->observationDate
+variableMeasured: C:bls_cps_output->variableMeasured
+value: C:bls_cps_output->value
+measurementMethod: C:bls_cps_output->measurementMethod
+observationPeriod: C:bls_cps_output->observationPeriod
+typeOf: dcs:StatVarObservation
