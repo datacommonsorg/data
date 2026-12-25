@@ -1,0 +1,36 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "EurostatData_PopulationDensity",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_d3dens/?format=TSV&compressed=true",
+            "provenance_description": "Regional Statistics by NUTS Classification.",
+            "scripts": [
+                "download.py --output_dir=artifacts/EurostatData_PopulationDensity/input_files",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/EurostatData_PopulationDensity/input_files/demo_r_d3dens.tsv --pv_map=eurostat_population_density_pvmap.csv,observationAbout:eurostat_places_pvmap.csv --config_file=eurostat_population_density_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/EurostatData_PopulationDensity/output/PopulationDensity_Eurostat_NUTS3 --output_counters=artifacts/EurostatData_PopulationDensity/counters/PopulationDensity_Eurostat_NUTS3_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/EurostatData_PopulationDensity/output/PopulationDensity_Eurostat_NUTS3.tmcf",
+                    "cleaned_csv": "artifacts/EurostatData_PopulationDensity/output/PopulationDensity_Eurostat_NUTS3.csv",
+                    "node_mcf": [
+                        "artifacts/EurostatData_PopulationDensity/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/EurostatData_PopulationDensity/input_files/demo_r_d3dens.tsv.gz",
+                "artifacts/EurostatData_PopulationDensity/input_files/demo_r_d3dens.tsv",
+                "artifacts/EurostatData_PopulationDensity/counters/*.csv",
+                "*_pvmap.csv",
+                "*_statvar_processor_config.csv",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "30 05 * * 2"
+        }
+    ]
+}
