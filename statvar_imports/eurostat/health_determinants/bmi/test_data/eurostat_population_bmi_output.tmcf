@@ -1,0 +1,9 @@
+Node: E:eurostat_population_bmi->E0
+observationDate: C:eurostat_population_bmi->observationDate
+observationAbout: C:eurostat_population_bmi->observationAbout
+variableMeasured: C:eurostat_population_bmi->variableMeasured
+value: C:eurostat_population_bmi->value
+measurementMethod: C:eurostat_population_bmi->measurementMethod
+unit: C:eurostat_population_bmi->unit
+scalingFactor: C:eurostat_population_bmi->scalingFactor
+typeOf: dcs:StatVarObservation

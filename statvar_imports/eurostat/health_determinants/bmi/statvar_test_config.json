@@ -1,0 +1,24 @@
+[
+    {
+        "test_name": "EuroStatHealth_BodyMassIndex_bmi",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_bm1e.csv,test_data/hlth_ehis_bm1b.csv,test_data/hlth_ehis_bm1c.csv,test_data/hlth_ehis_bm1d.csv,test_data/hlth_ehis_bm1i.csv,test_data/hlth_ehis_bm1u.csv,test_data/hlth_ehis_de1.csv,test_data/hlth_ehis_de2.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,bmi_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv,../common/ignore_quantile_total_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "bmi_statvar_remap.csv",
+            "output_path": "output/eurostat_population_bmi"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "bmi_observations",
+                "output_file": "output/eurostat_population_bmi.csv",
+                "expected_output_file": "test_data/eurostat_population_bmi_output.csv"
+            },
+            {
+                "output_name": "bmi_tmcf",
+                "output_file": "output/eurostat_population_bmi.tmcf",
+                "expected_output_file": "test_data/eurostat_population_bmi_output.tmcf"
+            }
+        ]
+    }
+]

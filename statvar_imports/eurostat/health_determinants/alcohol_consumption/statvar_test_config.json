@@ -1,0 +1,68 @@
+[
+    {
+        "test_name": "EuroStatHealth_AlcoholConsumption_al1",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_al1e.csv,test_data/hlth_ehis_al1b.csv,test_data/hlth_ehis_al1c.csv,test_data/hlth_ehis_al1i.csv,test_data/hlth_ehis_al1u.csv,test_data/hlth_ehis_de10.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,alcohol_pvmap.csv,alcohol_consumption_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "alcohol_statvar_remap.csv",
+            "output_path": "output/eurostat_population_alcoholconsumption"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "al1_observations",
+                "output_file": "output/eurostat_population_alcoholconsumption.csv",
+                "expected_output_file": "test_data/eurostat_population_alcoholconsumption_output.csv"
+            },
+            {
+                "output_name": "al1_tmcf",
+                "output_file": "output/eurostat_population_alcoholconsumption.tmcf",
+                "expected_output_file": "test_data/eurostat_population_alcoholconsumption_output.tmcf"
+            }
+        ]
+    },
+    {
+        "test_name": "EuroStatHealth_AlcoholConsumption_al2",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_al2e.csv,test_data/hlth_ehis_al2i.csv,test_data/hlth_ehis_al2u.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,hazardous_alcohol_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "alcohol_statvar_remap.csv",
+            "output_path": "output/eurostat_population_alcoholconsumption_al2"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "al2_observations",
+                "output_file": "output/eurostat_population_alcoholconsumption_al2.csv",
+                "expected_output_file": "test_data/eurostat_population_alcoholconsumption_al2_output.csv"
+            },
+            {
+                "output_name": "al2_tmcf",
+                "output_file": "output/eurostat_population_alcoholconsumption_al2.tmcf",
+                "expected_output_file": "test_data/eurostat_population_alcoholconsumption_al2_output.tmcf"
+            }
+        ]
+    },
+    {
+        "test_name": "EuroStatHealth_AlcoholConsumption_al3",
+        "statvar_processor_args": {
+            "input_data": "test_data/hlth_ehis_al3e.csv,test_data/hlth_ehis_al3i.csv,test_data/hlth_ehis_al3u.csv,test_data/hlth_ehis_de6.csv",
+            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,alcohol_pvmap.csv,binge_drinking_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "config_file": "../eurostat_statvar_processor_config.csv",
+            "statvar_dcid_remap_csv": "alcohol_statvar_remap.csv",
+            "output_path": "output/eurostat_population_alcoholconsumption_al3"
+        },
+        "statvar_processor_outputs": [
+            {
+                "output_name": "al3_observations",
+                "output_file": "output/eurostat_population_alcoholconsumption_al3.csv",
+                "expected_output_file": "test_data/eurostat_population_alcoholconsumption_al3_output.csv"
+            },
+            {
+                "output_name": "al3_tmcf",
+                "output_file": "output/eurostat_population_alcoholconsumption_al3.tmcf",
+                "expected_output_file": "test_data/eurostat_population_alcoholconsumption_al3_output.tmcf"
+            }
+        ]
+    }
+]

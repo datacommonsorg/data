@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_date_freshness",
+      "description": "Asserts active Physical Activity StatVars have data through at least 2019 and historical EU28 (2014) and de9 2008 cohorts retain their expected latest year",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MaxDate FROM stats",
+        "condition": "CASE WHEN regexp_matches(StatVar, '^Percent_((LessThanPrimary|UpperSecondary|Tertiary)Education.*_)?PhysicalActivity_In_') THEN MaxDate >= '2008' WHEN regexp_matches(StatVar, 'EU28') THEN MaxDate >= '2014' ELSE MaxDate >= '2019' END"
+      }
+    }
+  ]
+}
