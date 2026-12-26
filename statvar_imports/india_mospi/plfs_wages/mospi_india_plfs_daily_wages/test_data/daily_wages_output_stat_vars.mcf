@@ -1,0 +1,74 @@
+Node: dcid:Mean_WagesDaily_Person_Female_WorkerOtherThanPublicWorkerOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Female
+occupation: dcid:WorkerOtherThanPublicWorker
+
+Node: dcid:Mean_WagesDaily_Person_Female_WorkerOtherThanPublicWorkerOccupation_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Female
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesDaily_Person_Female_WorkerOtherThanPublicWorkerOccupation_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Female
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Mean_WagesDaily_Person_Male_WorkerOtherThanPublicWorkerOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Male
+occupation: dcid:WorkerOtherThanPublicWorker
+
+Node: dcid:Mean_WagesDaily_Person_Male_WorkerOtherThanPublicWorkerOccupation_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Male
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesDaily_Person_Male_WorkerOtherThanPublicWorkerOccupation_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+gender: dcid:Male
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Mean_WagesDaily_Person_WorkerOtherThanPublicWorkerOccupation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+occupation: dcid:WorkerOtherThanPublicWorker
+
+Node: dcid:Mean_WagesDaily_Person_WorkerOtherThanPublicWorkerOccupation_Rural
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesDaily_Person_WorkerOtherThanPublicWorkerOccupation_Urban
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:wagesDaily
+statType: dcid:meanValue
+occupation: dcid:WorkerOtherThanPublicWorker
+placeOfResidenceClassification: dcid:Urban

@@ -8,7 +8,7 @@ licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 sourceDataUrl: "https://storage.googleapis.com/datacommons_public/source_csv/sustainability_financial_incentives/2025_06_16/financial_incentives_prod_data.textproto"
 sourceReleaseFrequency: "P1M"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "0 06 * * 3"
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/google_sustainability_financial_incentives"
 url: "https://www.google.com"

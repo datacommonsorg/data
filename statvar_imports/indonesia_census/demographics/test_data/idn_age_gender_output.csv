@@ -17,3 +17,6 @@ dcid:country/IDN,2023,137909400,dcid:Count_Person_Female
 dcid:country/IDN,2023,11432300,dcid:Count_Person_0To4Years_Male
 dcid:country/IDN,2023,10984000,dcid:Count_Person_0To4Years_Female
 dcid:country/IDN,2023,22416300,dcid:Count_Person_0To4Years
+dcid:wikidataId/Q5779,2023,11500,dcid:Count_Person_0To4Years_Male
+dcid:wikidataId/Q5779,2023,11000,dcid:Count_Person_0To4Years_Female
+dcid:wikidataId/Q5779,2023,22500,dcid:Count_Person_0To4Years

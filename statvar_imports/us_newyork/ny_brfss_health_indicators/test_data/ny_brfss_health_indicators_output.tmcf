@@ -1,0 +1,7 @@
+Node: E:ny_brfss_health_indicators_output->E0
+observationAbout: C:ny_brfss_health_indicators_output->observationAbout
+observationDate: C:ny_brfss_health_indicators_output->observationDate
+value: C:ny_brfss_health_indicators_output->value
+variableMeasured: C:ny_brfss_health_indicators_output->variableMeasured
+unit: Percent
+typeOf: dcs:StatVarObservation

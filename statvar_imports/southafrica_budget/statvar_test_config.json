@@ -1,0 +1,92 @@
+[
+  {
+    "test_name": "Test_SouthAfrica_Budget_classic",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/classic_input.csv",
+      "pv_map": "southafrica_budget_pvmap.csv",
+      "config_file": "southafrica_budget_metadata.csv",
+      "output_path": "output/classic_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Budget_classic_output_csv",
+        "output_file": "output/classic_output.csv",
+        "expected_output_file": "test_data/classic_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Budget_classic_output_tmcf",
+        "output_file": "output/classic_output.tmcf",
+        "expected_output_file": "test_data/classic_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Budget_classic_output_stat_vars",
+        "output_file": "output/classic_output_stat_vars.mcf",
+        "expected_output_file": "test_data/classic_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthAfrica_Budget_exchange_2023",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/exchange_2023_input.csv",
+      "pv_map": "southafrica_budget_pvmap.csv",
+      "config_file": "southafrica_budget_metadata.csv",
+      "output_path": "output/exchange_2023_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Budget_exchange_2023_output_csv",
+        "output_file": "output/exchange_2023_output.csv",
+        "expected_output_file": "test_data/exchange_2023_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Budget_exchange_2023_output_tmcf",
+        "output_file": "output/exchange_2023_output.tmcf",
+        "expected_output_file": "test_data/exchange_2023_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Budget_exchange_2023_output_stat_vars",
+        "output_file": "output/exchange_2023_output_stat_vars.mcf",
+        "expected_output_file": "test_data/exchange_2023_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthAfrica_Budget_tshwane_2023",
+    "statvar_processor_args": {
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/tshwane_2023_input.csv",
+      "pv_map": "southafrica_budget_pvmap.csv",
+      "config_file": "southafrica_budget_metadata.csv",
+      "output_path": "output/tshwane_2023_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthAfrica_Budget_tshwane_2023_output_csv",
+        "output_file": "output/tshwane_2023_output.csv",
+        "expected_output_file": "test_data/tshwane_2023_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthAfrica_Budget_tshwane_2023_output_tmcf",
+        "output_file": "output/tshwane_2023_output.tmcf",
+        "expected_output_file": "test_data/tshwane_2023_output.tmcf"
+      },
+      {
+        "output_name": "SouthAfrica_Budget_tshwane_2023_output_stat_vars",
+        "output_file": "output/tshwane_2023_output_stat_vars.mcf",
+        "expected_output_file": "test_data/tshwane_2023_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
