@@ -67,7 +67,6 @@
 "1","[ThousandBarrelsPerDay]","[]","1973-01","eia/TOTAL.PAAJP.M","[]","[]"
 "1","[TrillionBtu]","[]","1973-01","eia/TOTAL.JFACB.M","[]","[]"
 "1","[ThousandBarrelsPerDay]","[]","1949","eia/TOTAL.RFEXP.A","[]","[]"
-"1","[MillionBtuPerShortTon]","[]","1949","eia/TOTAL.CLKCK.A","[]","[]"
 "1","[TrillionBtu]","[]","1973-01","eia/TOTAL.BMICB.M","[]","[]"
 "1","[ThousandsOfRegisteredVehicles]","[]","2012","eia/TOTAL.HGVHN.A","[]","[]"
 "1","[MillionMetricTonsOfCarbonDioxide]","[]","1981-01","eia/TOTAL.EMTCE.M","[]","[]"
