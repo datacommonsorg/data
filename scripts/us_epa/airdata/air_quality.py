@@ -41,7 +41,7 @@ def _define_flags() -> None:
                          'Process data starting from this year.')
     flags.DEFINE_integer(
         'data_end_year', int(os.getenv('END_YEAR', 0)),
-        'Process data upto this year. Defaults to the previous calendar year.')
+        'Process data up to this year. Defaults to the current calendar year.')
 
 
 # AQS parameter codes: https://aqs.epa.gov/aqsweb/documents/codetables/parameters.html
@@ -329,7 +329,7 @@ def main(argv):
         raise app.UsageError(f'Too many command-line arguments: {argv[1:]}')
 
     start_year = _FLAGS.data_start_year
-    end_year = _FLAGS.data_end_year or (datetime.now().year - 1)
+    end_year = _FLAGS.data_end_year or datetime.now().year
     logging.info(f'Processing from {start_year} upto {end_year}')
 
     csv_file = os.path.join(_SCRIPT_DIR, 'EPA_AirQuality.csv')
@@ -361,6 +361,7 @@ def main(argv):
                 logging.info(f'Processing {filename} from {url}')
                 try:
                     response = session.get(url, timeout=120)
+                    logging.info(f'GET {url} -> HTTP {response.status_code}')
                     response.raise_for_status()
                 except requests.exceptions.HTTPError as e:
                     if e.response is not None and e.response.status_code == 404:
