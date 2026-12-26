@@ -43,40 +43,50 @@ sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
+                 'util'))
 
 _DEFAULT_LLM_PROMPT = os.path.join(_SCRIPT_DIR, 'llm_pvmap_prompt.txt')
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('google_api_key', '', 'Google API key for generative AI')
-flags.DEFINE_string('llm_pvmap_input', '',
-                    'Input file with srings to be mapped to property values')
-flags.DEFINE_string('llm_pvmap_output', '', 'Output file with generated pvmap')
-flags.DEFINE_string('llm_model', 'gemini-2.0-flash', 'Model to use with LLM.')
-flags.DEFINE_string('llm_sample_pvmap', 'sample_pvmap.csv',
-                    'File with example property:value mappings.')
-flags.DEFINE_string(
-    'llm_sample_data', '',
-    'File with sample CSV data with columns headers and strings to be mapped to PVs.'
-)
-flags.DEFINE_string('llm_sample_statvars', 'sample_statvars.mcf',
-                    'MCF file with example statvars.')
-flags.DEFINE_string('llm_data_context', '',
-                    'Text file with description of the data strings.')
-flags.DEFINE_string('llm_pvmap_prompt', _DEFAULT_LLM_PROMPT,
-                    'Text file with the LLM prompt to generate PVMap.')
-flags.DEFINE_string('llm_request', '',
-                    'Output text file with copy prompt sent to LLM.')
-flags.DEFINE_string('llm_response', '', 'Output text file with LLM response.')
 
-import config_flags
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('google_api_key', '',
+                        'Google API key for generative AI')
+    flags.DEFINE_string(
+        'llm_pvmap_input', '',
+        'Input file with strings to be mapped to property values')
+    flags.DEFINE_string('llm_pvmap_output', '',
+                        'Output file with generated pvmap')
+    flags.DEFINE_string('llm_sample_pvmap', 'sample_pvmap.csv',
+                        'File with example property:value mappings.')
+    flags.DEFINE_string(
+        'llm_sample_data', '',
+        'File with sample CSV data with columns headers and strings '
+        'to be mapped to PVs.')
+    flags.DEFINE_string('llm_sample_statvars', 'sample_statvars.mcf',
+                        'MCF file with example statvars.')
+    flags.DEFINE_string('llm_data_context', '',
+                        'Text file with description of the data strings.')
+    flags.DEFINE_string('llm_pvmap_prompt', _DEFAULT_LLM_PROMPT,
+                        'Text file with the LLM prompt to generate PVMap.')
+    flags.DEFINE_string('llm_request', '',
+                        'Output text file with copy prompt sent to LLM.')
+    flags.DEFINE_string('llm_response', '',
+                        'Output text file with LLM response.')
+    flags.DEFINE_string('genai_model', 'gemini-2.0-flash',
+                        'Model to use with LLM.')
+    flags.DEFINE_boolean('genai_dry_run', False,
+                         'Do not query the LLM, but only log the input query.')
+
+
 from config_map import ConfigMap
 from counters import Counters
 import data_sampler
 import file_util
 from genai_helper import GenAIHelper
-from genai_helper import get_genai_helper_config_from_flags
 import mcf_file_util
 import process_http_server
 import property_value_mapper
@@ -340,21 +350,6 @@ def get_nodes_from_pv_string(sv_name_pvs: str,
     return nodes
 
 
-def get_llm_config_from_flags() -> dict:
-    config = get_genai_helper_config_from_flags()
-    config.update({
-        'google_api_key': _FLAGS.google_api_key,
-        'sample_pvmap': _FLAGS.llm_sample_pvmap,
-        'sample_statvars': _FLAGS.llm_sample_statvars,
-        'sample_data': _FLAGS.llm_sample_data,
-        'context': _FLAGS.llm_data_context,
-        'llm_pvmap_prompt': _FLAGS.llm_pvmap_prompt,
-        'llm_request': _FLAGS.llm_request,
-        'llm_response': _FLAGS.llm_response,
-    })
-    return config
-
-
 def llm_generate_pvmap(pvmap: dict,
                        output_file: str,
                        config: ConfigMap = None,
@@ -390,11 +385,23 @@ def main(_):
     logging.set_verbosity(1)
 
     counters = Counters()
-    config = ConfigMap(get_llm_config_from_flags())
+    config = ConfigMap({
+        'llm_model': _FLAGS.genai_model,
+        'llm_dry_run': _FLAGS.genai_dry_run,
+        'google_api_key': _FLAGS.google_api_key,
+        'sample_pvmap': _FLAGS.llm_sample_pvmap,
+        'sample_statvars': _FLAGS.llm_sample_statvars,
+        'sample_data': _FLAGS.llm_sample_data,
+        'context': _FLAGS.llm_data_context,
+        'llm_pvmap_prompt': _FLAGS.llm_pvmap_prompt,
+        'llm_request': _FLAGS.llm_request,
+        'llm_response': _FLAGS.llm_response,
+    })
     input_pvmap = property_value_mapper.load_pv_map(_FLAGS.llm_pvmap_input)
     llm_generate_pvmap(input_pvmap, _FLAGS.llm_pvmap_output, config, counters)
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
