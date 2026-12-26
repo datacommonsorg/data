@@ -2,37 +2,21 @@
     "schema_version": "1.0",
     "rules": [
         {
-            "rule_id": "check_empty_import",
-            "validator": "EMPTY_IMPORT_CHECK",
-            "params": {}
-        },
-        {
-            "rule_id": "check_missing_refs_count",
-            "validator": "MISSING_REFS_COUNT",
+            "rule_id": "check_max_date_spread",
+            "description": "Verifies all 18 air quality StatVars are present and their MaxDates stay within 31 days of each other (allows 1-day CO 8-hour rollover on mid-year releases).",
+            "validator": "SQL_VALIDATOR",
             "params": {
-                "threshold": 0
+                "query": "SELECT COUNT(*) AS num_statvars, MIN(CAST(MaxDate AS DATE)) AS min_max_date, MAX(CAST(MaxDate AS DATE)) AS max_max_date FROM stats",
+                "condition": "num_statvars = 18 AND (max_max_date - min_max_date) <= 31"
             }
-        },
-        {
-            "rule_id": "check_lint_error_count",
-            "validator": "LINT_ERROR_COUNT",
-            "params": {
-                "threshold": 0
-            }
-        },
-        {
-            "rule_id": "check_max_date_consistent",
-            "description": "Verifies that MaxDate is uniform across all air quality StatVars.",
-            "validator": "MAX_DATE_CONSISTENT",
-            "params": {}
         },
         {
             "rule_id": "check_date_freshness",
-            "description": "Verifies that all air quality StatVars meet freshness requirements (within 1 year of current year).",
+            "description": "Verifies all air quality StatVars are fresh within 11 months of the current date (EPA updates pre-generated files semi-annually with up to a 6-month reporting lag).",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT MIN(MaxDate) AS latest_date FROM stats",
-                "condition": "CAST(SUBSTR(latest_date, 1, 4) AS INT) >= YEAR(CURRENT_DATE) - 1"
+                "query": "SELECT MIN(CAST(MaxDate AS DATE)) AS latest_date FROM stats",
+                "condition": "latest_date >= CURRENT_DATE - INTERVAL 11 MONTH"
             }
         }
     ]

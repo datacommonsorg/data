@@ -64,9 +64,10 @@ This script generates:
 - `EPA_AirQuality_sites.mcf`: Dynamically extracted `AirQualitySite` schema nodes for all
   unique monitor stations encountered during processing.
 
-By default, the script processes data from 1980 up to the previous calendar year
-(`datetime.now().year - 1`). You can optionally specify `--data_start_year` and
-`--data_end_year` flags (or set `START_YEAR` and `END_YEAR` environment variables).
+By default, the script processes data from 1980 up to the current calendar year
+(`datetime.now().year`), skipping any unreleased year archives that return HTTP
+404. You can optionally specify `--data_start_year` and `--data_end_year` flags
+(or set `START_YEAR` and `END_YEAR` environment variables).
 
 ### County / CBSA Aggregates (`air_quality_aggregate.py`)
 To generate `EPA_AQI.csv` and `EPA_AQI.tmcf`, run:
