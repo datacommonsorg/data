@@ -52,10 +52,15 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
                  'util'))
 
-flags.DEFINE_string('input_nodes', '',
-                    'MCF file with nodes to generate schema for.')
-flags.DEFINE_string('schema_mcf', '', 'MCF file with nodes for existing schema')
-flags.DEFINE_string('generated_mcf', '', 'MCF file for new schema nodes.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_nodes', '',
+                        'MCF file with nodes to generate schema for.')
+    flags.DEFINE_string('schema_mcf', '',
+                        'MCF file with nodes for existing schema')
+    flags.DEFINE_string('generated_mcf', '', 'MCF file for new schema nodes.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -666,5 +671,6 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
