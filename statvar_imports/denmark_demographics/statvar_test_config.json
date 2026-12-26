@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_Denmark_Demographics_population_quarterly_region_time_marital_status",
+    "statvar_processor_args": {
+      "input_data": "test_data/population_quarterly_region_time_marital_status_input.csv",
+      "pv_map": "./population_quarterly_region_time_marital_status_pvmap.csv",
+      "config_file": "./denmark_demographics_metadata.csv",
+      "output_path": "output/population_quarterly_region_time_marital_status_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Denmark_Demographics_population_quarterly_region_time_marital_status_output_csv",
+        "output_file": "output/population_quarterly_region_time_marital_status_output.csv",
+        "expected_output_file": "test_data/population_quarterly_region_time_marital_status_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Denmark_Demographics_population_quarterly_region_time_marital_status_output_tmcf",
+        "output_file": "output/population_quarterly_region_time_marital_status_output.tmcf",
+        "expected_output_file": "test_data/population_quarterly_region_time_marital_status_output.tmcf"
+      },
+      {
+        "output_name": "Denmark_Demographics_population_quarterly_region_time_marital_status_output_stat_vars",
+        "output_file": "output/population_quarterly_region_time_marital_status_output_stat_vars.mcf",
+        "expected_output_file": "test_data/population_quarterly_region_time_marital_status_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Denmark_Demographics_population_sex_age_time",
+    "statvar_processor_args": {
+      "input_data": "test_data/population_sex_age_time_input.csv",
+      "pv_map": "./population_sex_age_time_pvmap.csv",
+      "config_file": "./denmark_demographics_metadata.csv",
+      "output_path": "output/population_sex_age_time_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Denmark_Demographics_population_sex_age_time_output_csv",
+        "output_file": "output/population_sex_age_time_output.csv",
+        "expected_output_file": "test_data/population_sex_age_time_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Denmark_Demographics_population_sex_age_time_output_tmcf",
+        "output_file": "output/population_sex_age_time_output.tmcf",
+        "expected_output_file": "test_data/population_sex_age_time_output.tmcf"
+      },
+      {
+        "output_name": "Denmark_Demographics_population_sex_age_time_output_stat_vars",
+        "output_file": "output/population_sex_age_time_output_stat_vars.mcf",
+        "expected_output_file": "test_data/population_sex_age_time_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+Node: E:investment_output->E0
+observationAbout: C:investment_output->observationAbout
+observationDate: C:investment_output->observationDate
+variableMeasured: C:investment_output->variableMeasured
+value: C:investment_output->value
+unit: C:investment_output->unit
+measurementMethod: C:investment_output->measurementMethod
+typeOf: dcs:StatVarObservation

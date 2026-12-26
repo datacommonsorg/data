@@ -1,0 +1,31 @@
+[
+  {
+    "test_name": "Test_NCSES_Median_Annual_Salary_Import",
+    "statvar_processor_args": {
+      "input_data": "test_data/ncses_median_annual_salary_input.xlsx",
+      "pv_map": "median_annual_salary_pvmap.csv",
+      "config_file": "median_annual_salary_metadata.csv",
+      "output_path": "output/ncses_median_annual_salary_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "NCSES_Median_Annual_Salary_Import_output_csv",
+        "output_file": "output/ncses_median_annual_salary_output.csv",
+        "expected_output_file": "test_data/ncses_median_annual_salary_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "NCSES_Median_Annual_Salary_Import_output_tmcf",
+        "output_file": "output/ncses_median_annual_salary_output.tmcf",
+        "expected_output_file": "test_data/ncses_median_annual_salary_output.tmcf"
+      },
+      {
+        "output_name": "NCSES_Median_Annual_Salary_Import_output_stat_vars",
+        "output_file": "output/ncses_median_annual_salary_output_stat_vars.mcf",
+        "expected_output_file": "test_data/ncses_median_annual_salary_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

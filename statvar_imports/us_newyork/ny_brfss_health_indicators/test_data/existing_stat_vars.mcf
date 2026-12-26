@@ -1,0 +1,19 @@
+Node: dcid:Percent_Person_18To64Years_Female_WithHealthInsurance
+typeOf: dcs:StatisticalVariable
+name: "Percent: 18 - 64 Years, Female, With Health Insurance"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18To64
+gender: dcid:Female
+healthInsurance: dcid:WithHealthInsurance
+
+Node: dcid:Percent_Person_Obesity
+typeOf: dcs:StatisticalVariable
+name: "Percentage of Adult Population That Is Obese"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthBehavior: dcid:Obesity
+

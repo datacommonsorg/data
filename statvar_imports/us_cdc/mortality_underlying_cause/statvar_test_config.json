@@ -1,0 +1,101 @@
+[
+  {
+    "test_name": "Test_CDC_Mortality_UnderlyingCause_country",
+    "statvar_processor_args": {
+      "input_data": "test_data/mortality_underlying_cause_country_input.csv",
+      "pv_map": "mortality_underlying_cause_pvmap.csv",
+      "config_file": "mortality_underlying_cause_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "mortality_underlying_cause_statvar_remap.csv",
+      "output_path": "output/mortality_underlying_cause_country_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_country_output_csv",
+        "output_file": "output/mortality_underlying_cause_country_output.csv",
+        "expected_output_file": "test_data/mortality_underlying_cause_country_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_country_output_tmcf",
+        "output_file": "output/mortality_underlying_cause_country_output.tmcf",
+        "expected_output_file": "test_data/mortality_underlying_cause_country_output.tmcf"
+      },
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_country_output_stat_vars",
+        "output_file": "output/mortality_underlying_cause_country_output_stat_vars.mcf",
+        "expected_output_file": "test_data/mortality_underlying_cause_country_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_CDC_Mortality_UnderlyingCause_state",
+    "statvar_processor_args": {
+      "input_data": "test_data/mortality_underlying_cause_state_input.csv",
+      "pv_map": "mortality_underlying_cause_pvmap.csv",
+      "config_file": "mortality_underlying_cause_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "mortality_underlying_cause_statvar_remap.csv",
+      "output_path": "output/mortality_underlying_cause_state_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_state_output_csv",
+        "output_file": "output/mortality_underlying_cause_state_output.csv",
+        "expected_output_file": "test_data/mortality_underlying_cause_state_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_state_output_tmcf",
+        "output_file": "output/mortality_underlying_cause_state_output.tmcf",
+        "expected_output_file": "test_data/mortality_underlying_cause_state_output.tmcf"
+      },
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_state_output_stat_vars",
+        "output_file": "output/mortality_underlying_cause_state_output_stat_vars.mcf",
+        "expected_output_file": "test_data/mortality_underlying_cause_state_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "error-process-format"
+    ]
+  },
+  {
+    "test_name": "Test_CDC_Mortality_UnderlyingCause_county",
+    "statvar_processor_args": {
+      "input_data": "test_data/mortality_underlying_cause_county_input.csv",
+      "pv_map": "mortality_underlying_cause_pvmap.csv",
+      "config_file": "mortality_underlying_cause_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "mortality_underlying_cause_statvar_remap.csv",
+      "output_path": "output/mortality_underlying_cause_county_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_county_output_csv",
+        "output_file": "output/mortality_underlying_cause_county_output.csv",
+        "expected_output_file": "test_data/mortality_underlying_cause_county_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_county_output_tmcf",
+        "output_file": "output/mortality_underlying_cause_county_output.tmcf",
+        "expected_output_file": "test_data/mortality_underlying_cause_county_output.tmcf"
+      },
+      {
+        "output_name": "CDC_Mortality_UnderlyingCause_county_output_stat_vars",
+        "output_file": "output/mortality_underlying_cause_county_output_stat_vars.mcf",
+        "expected_output_file": "test_data/mortality_underlying_cause_county_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "error-process-format"
+    ]
+  }
+]

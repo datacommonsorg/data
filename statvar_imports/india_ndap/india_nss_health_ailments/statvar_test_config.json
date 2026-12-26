@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_IndiaNSS_HealthAilments",
+    "statvar_processor_args": {
+      "input_data": "test_data/IndiaNSS_HealthAilments_input.csv",
+      "pv_map": "india_nss_health_ailments_pvmap.csv",
+      "places_resolved_csv": "india_nss_health_ailments_place_resolved.csv",
+      "config_file": "india_nss_health_ailments_metadata.csv",
+      "output_path": "output/IndiaNSS_HealthAilments_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "IndiaNSS_HealthAilments_output_csv",
+        "output_file": "output/IndiaNSS_HealthAilments_output.csv",
+        "expected_output_file": "test_data/IndiaNSS_HealthAilments_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "IndiaNSS_HealthAilments_output_tmcf",
+        "output_file": "output/IndiaNSS_HealthAilments_output.tmcf",
+        "expected_output_file": "test_data/IndiaNSS_HealthAilments_output.tmcf"
+      },
+      {
+        "output_name": "IndiaNSS_HealthAilments_output_stat_vars",
+        "output_file": "output/IndiaNSS_HealthAilments_output_stat_vars.mcf",
+        "expected_output_file": "test_data/IndiaNSS_HealthAilments_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

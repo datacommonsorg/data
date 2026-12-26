@@ -11,7 +11,7 @@ processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_bjs/nps"
 sourceDataUrl: "https://www.icpsr.umich.edu/web/NACJD/studies/38871"
 sourceReleaseFrequency: "P1Y"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 3 * * 0"
 url: "https://www.bjs.gov/index.cfm?ty=dcdetail&iid=269"
 description: "Data on the number of prisoners in state and federal prison facilities across the United States."
