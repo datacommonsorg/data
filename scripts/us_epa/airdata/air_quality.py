@@ -328,8 +328,9 @@ def main(argv):
     if len(argv) > 1:
         raise app.UsageError(f'Too many command-line arguments: {argv[1:]}')
 
+    current_year = datetime.now().year
     start_year = _FLAGS.data_start_year
-    end_year = _FLAGS.data_end_year or datetime.now().year
+    end_year = _FLAGS.data_end_year or current_year
     logging.info(f'Processing from {start_year} upto {end_year}')
 
     csv_file = os.path.join(_SCRIPT_DIR, 'EPA_AirQuality.csv')
@@ -364,7 +365,9 @@ def main(argv):
                     logging.info(f'GET {url} -> HTTP {response.status_code}')
                     response.raise_for_status()
                 except requests.exceptions.HTTPError as e:
-                    if e.response is not None and e.response.status_code == 404:
+                    if (e.response is not None and
+                            e.response.status_code == 404 and
+                            year >= current_year):
                         logging.warning(
                             f'Archive not found for {filename} (404), skipping: {e}'
                         )

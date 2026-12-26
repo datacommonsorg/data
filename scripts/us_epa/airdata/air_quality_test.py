@@ -920,6 +920,30 @@ class TestMainDownloadLoop(unittest.TestCase):
                     os.path.join(tmp_dir, 'EPA_AirQuality_sites.mcf.tmp')))
             mock_session.close.assert_called_once()
 
+    def test_main_propagates_404_for_historical_year(self):
+        fake_now = mock.Mock()
+        fake_now.now.return_value = datetime(2026, 12, 26)
+        fake_flags = mock.Mock(data_start_year=2020, data_end_year=2026)
+
+        mock_session = mock.Mock()
+        mock_session.get.return_value = self._make_response(404)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(air_quality, '_SCRIPT_DIR', tmp_dir), \
+                 mock.patch.object(air_quality, '_FLAGS', fake_flags), \
+                 mock.patch.object(air_quality, 'datetime', fake_now), \
+                 mock.patch.object(air_quality.requests, 'Session',
+                                   return_value=mock_session):
+                with self.assertRaises(requests.exceptions.HTTPError):
+                    air_quality.main(['air_quality.py'])
+
+            self.assertFalse(
+                os.path.exists(os.path.join(tmp_dir, 'EPA_AirQuality.csv.tmp')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(tmp_dir, 'EPA_AirQuality_sites.mcf.tmp')))
+            mock_session.close.assert_called_once()
+
 
 if __name__ == '__main__':
     unittest.main()
