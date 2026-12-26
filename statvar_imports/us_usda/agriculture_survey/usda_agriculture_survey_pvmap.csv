@@ -1,0 +1,7 @@
+#key,p1,v1,p2,v2
+domaincat_desc,DomainKind,UNMAPPED,RawDomain,{Data}
+state_fips_code,StateFips,{Data}
+county_code,CountyCode,{Data}
+year,observationDate,{Number}
+Value,ObsVal,{Number},observationAbout,dcid:geoId/{StateFips}{CountyCode}
+value,ObsVal,{Number},observationAbout,dcid:geoId/{StateFips}{CountyCode}
