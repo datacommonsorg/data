@@ -32,13 +32,13 @@ Imports U.S. federal, state, and territory hourly minimum wage rates (`MinimumWa
    - **New York:** Uses the `(remainder of the state)` figure (`$16.00` in `2026`, continuing `$15.00` in `2024`).
    - **New Jersey, Ohio, Montana, Oklahoma, and all single-rate states:** Uses the primary `Basic Minimum Rate (per hour)` figure (e.g., NJ `$15.92`, OH `$11.00`, MT `$10.85`, OK `$7.25`, GA `$5.15`, WY `$5.15`).
    - **No state minimum wage law (`AL`, `LA`, `MS`, `SC`, `TN`) & `American Samoa`:** Emits `...` (dropped by `stat_var_processor`).
-4. **Annual rollover retention (`post_2024_snapshots.csv`):** Because `/agencies/whd/minimum-wage/state` overwrites the current year in place each January (e.g., `2026` → `2027`), `post_2024_snapshots.csv` retains prior post-2024 rows whenever `/history` has not yet caught up. Year precedence is: `/history` > live `/minimum-wage/state` > `post_2024_snapshots.csv`.
+4. **Automatic annual rollover retention (`previous_final_data.csv` + `post_2024_snapshots.csv`):** Because `/agencies/whd/minimum-wage/state` overwrites the current year in place each January (e.g., `2026` → `2027` → `2028`), `usa_dol_wages_download_script.py` best-effort downloads the prior accepted `final_data.csv` from `gs://datcom-prod-imports/statvar_imports/usa_dol/minimum_wage/USA_DOL_Wages/latest_version.txt` to `source_files/previous_final_data.csv`, and `preprocess.py` carries forward all post-history years (`> max_history_year`) automatically across rollovers with zero manual commits. `post_2024_snapshots.csv` remains checked in as the `2026` seed and deterministic offline fallback. Year precedence is: `/history` > live `/minimum-wage/state` > prior GCS `final_data.csv` > `post_2024_snapshots.csv`.
 
 ## Important Files
 
-- `usa_dol_wages_download_script.py` — Downloads raw unmodified HTML pages to `source_files/history.html` and `source_files/state_minimum_wage.html`.
-- `preprocess.py` — Parses raw HTML, cleans numeric cells, merges `post_2024_snapshots.csv` and live current-year rates, and writes `input_files/final_data.csv`.
-- `post_2024_snapshots.csv` — Retained post-2024 annual snapshot(s) preventing year loss across January rollovers while `/history` lags.
+- `usa_dol_wages_download_script.py` — Downloads raw unmodified HTML pages to `source_files/history.html` and `source_files/state_minimum_wage.html`, plus best-effort prior accepted `source_files/previous_final_data.csv` from GCS.
+- `preprocess.py` — Parses raw HTML, cleans numeric cells, carries forward prior post-history years from `source_files/previous_final_data.csv` and `post_2024_snapshots.csv`, merges live current-year rates, and writes `input_files/final_data.csv`.
+- `post_2024_snapshots.csv` — Checked-in `2026` seed snapshot and deterministic offline fallback for rollover retention.
 - `us_dol_wages_pvmap.csv` — StatVar Processor PV map (`MinimumWage_Person`, `USDollarPerHour`, dynamic `{Number}` years, and place DCIDs).
 - `us_dol_wages_metadata.csv` — StatVar Processor config file.
 - `validation_config.json` — Annual freshness validation rule (`check_annual_freshness`).
@@ -78,4 +78,4 @@ PYTHON_REQUIREMENTS_INSTALLED=true ./run_tests.sh -l
 
 ## Refresh Procedure
 
-Automated weekly on Fridays at `09:30 UTC` (`cron_schedule: "30 09 * * 5"`). When DOL rolls `/agencies/whd/minimum-wage/state` to a new calendar year before updating `/history`, verify the prior year is recorded in `post_2024_snapshots.csv` so no historical observations are deleted.
+Automated weekly on Fridays at `09:30 UTC` (`cron_schedule: "30 09 * * 5"`). When DOL rolls `/agencies/whd/minimum-wage/state` to a new calendar year before updating `/history`, `usa_dol_wages_download_script.py` and `preprocess.py` automatically carry forward all prior post-history years from the previous accepted GCS version (`latest_version.txt` → `source_files/input_files/final_data.csv`) so no historical observations are deleted. If DOL later updates `/history` to cover earlier years, `/history` automatically takes precedence.

@@ -55,6 +55,7 @@ class PreprocessTest(unittest.TestCase):
         df = preprocess.parse_history_html(html)
 
         self.assertEqual(list(df.index), ['1968 (a)', '1972', '2023', '2024'])
+        self.assertEqual(df.columns[0], 'Federal (FLSA)')
         self.assertEqual(df.loc['1972', 'Federal (FLSA)'], '1.60')
         self.assertEqual(df.loc['1968 (a)', 'Federal (FLSA)'], '$1.15 & $1.60')
         self.assertEqual(df.loc['1968 (a)', 'California'], '1.65')
@@ -70,23 +71,45 @@ class PreprocessTest(unittest.TestCase):
         <html><body>
         <table>
           <tr><th>State or other<br/>jurisdiction</th><th>2023</th></tr>
+          <tr><td>Federal (FLSA)</td><td>7.25</td></tr>
+          <tr><td>Washington</td><td>15.74</td></tr>
           <tr><td>California</td><td>15.50</td></tr>
           <tr><td>Guam</td><td>9.25</td></tr>
         </table>
         <table>
           <tr><th>State or other<br/>jurisdiction</th><th>2024</th></tr>
+          <tr><td>Federal (FLSA)</td><td>7.25</td></tr>
           <tr><td>California</td><td>16.00</td></tr>
+          <tr><td>Alabama</td><td>...</td></tr>
           <tr><td>MP</td><td>7.25</td></tr>
         </table>
         </body></html>
         """
         df = preprocess.parse_history_html(html)
 
-        self.assertEqual(list(df.columns), ['California', 'Guam', 'MP'])
+        # Explicitly non-alphabetical order: verifies outer merge preserves
+        # first-seen DOL jurisdiction order rather than sorting lexicographically.
+        self.assertEqual(
+            list(df.columns),
+            [
+                'Federal (FLSA)',
+                'Washington',
+                'California',
+                'Guam',
+                'Alabama',
+                'MP',
+            ],
+        )
+        self.assertEqual(df.loc['2023', 'Federal (FLSA)'], '7.25')
+        self.assertEqual(df.loc['2024', 'Federal (FLSA)'], '7.25')
+        self.assertEqual(df.loc['2023', 'Washington'], '15.74')
+        self.assertEqual(df.loc['2024', 'Washington'], '...')
         self.assertEqual(df.loc['2023', 'California'], '15.50')
         self.assertEqual(df.loc['2024', 'California'], '16.00')
         self.assertEqual(df.loc['2023', 'Guam'], '9.25')
         self.assertEqual(df.loc['2024', 'Guam'], '...')
+        self.assertEqual(df.loc['2023', 'Alabama'], '...')
+        self.assertEqual(df.loc['2024', 'Alabama'], '...')
         self.assertEqual(df.loc['2023', 'MP'], '...')
         self.assertEqual(df.loc['2024', 'MP'], '7.25')
 
@@ -196,6 +219,60 @@ class PreprocessTest(unittest.TestCase):
             self.assertEqual(row_2026['Oregon'], '15.55')
             self.assertEqual(row_2026['District of Columbia'], '18.40')
             self.assertEqual(row_2026['MP'], '7.25')
+
+    def test_end_to_end_preprocess_carries_forward_prior_gcs_year_on_2028_rollover(
+            self):
+        state_2028_html = (_TEST_DATA_DIR /
+                           'state_minimum_wage_fixture.html').read_text(
+                               encoding='utf-8').replace(
+                                   'Updated November 5, 2026',
+                                   'Updated January 1, 2028').replace(
+                                       'Basic Minimum Rate (per hour): $16.90',
+                                       'Basic Minimum Rate (per hour): $18.00')
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            state_path = tmp / 'state_2028.html'
+            state_path.write_text(state_2028_html, encoding='utf-8')
+
+            seed_csv = tmp / 'post_2024_snapshots.csv'
+            seed_csv.write_text(
+                'State or otherjurisdiction,Federal (FLSA),California,MP\n'
+                '2026,7.25,16.50,7.25\n',
+                encoding='utf-8',
+            )
+
+            prior_csv = tmp / 'previous_final_data.csv'
+            prior_csv.write_text(
+                'State or otherjurisdiction,Federal (FLSA),California,MP\n'
+                '2024,7.25,99.99,...\n'
+                '2026,7.25,16.90,7.25\n'
+                '2027,7.25,17.40,7.25\n',
+                encoding='utf-8',
+            )
+
+            out_csv = tmp / 'input_files' / 'final_data.csv'
+            df = preprocess.preprocess(
+                history_html_path=_TEST_DATA_DIR / 'history_fixture.html',
+                state_html_path=state_path,
+                output_csv_path=out_csv,
+                snapshot_csv_path=seed_csv,
+                prior_final_csv_path=prior_csv,
+                min_expected_rates=10,
+            )
+
+            self.assertEqual(
+                list(df.index),
+                ['1968 (a)', '1972', '2023', '2024', '2026', '2027', '2028'],
+            )
+            self.assertEqual(df.columns[0], 'Federal (FLSA)')
+            # /history wins for <= 2024 even if prior_csv had a different value.
+            self.assertEqual(df.loc['2024', 'California'], '16.00')
+            # Prior accepted GCS CSV overrides static seed for 2026 and carries
+            # forward 2027 automatically on 2028 rollover.
+            self.assertEqual(df.loc['2026', 'California'], '16.90')
+            self.assertEqual(df.loc['2027', 'California'], '17.40')
+            self.assertEqual(df.loc['2028', 'California'], '18.00')
+            self.assertEqual(df.loc['2027', 'MP'], '7.25')
 
 
 if __name__ == '__main__':

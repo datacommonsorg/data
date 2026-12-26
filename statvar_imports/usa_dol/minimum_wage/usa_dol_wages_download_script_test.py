@@ -29,6 +29,9 @@ class UsaDolWagesDownloadScriptTest(unittest.TestCase):
         history_bytes = (_TEST_DATA_DIR / 'history_fixture.html').read_bytes()
         state_bytes = (_TEST_DATA_DIR /
                        'state_minimum_wage_fixture.html').read_bytes()
+        prior_version = '2026_12_26T00_00_00_000000_08_00'
+        prior_csv = ('State or otherjurisdiction,Federal (FLSA),California\n'
+                     '2026,7.25,16.90\n')
 
         def fake_request(url, **kwargs):
             self.assertEqual(kwargs.get('method'), 'GET')
@@ -37,6 +40,11 @@ class UsaDolWagesDownloadScriptTest(unittest.TestCase):
                 return history_bytes
             if url == dl.STATE_CURRENT_URL:
                 return state_bytes
+            if url == f'{dl.DEFAULT_PRIOR_GCS_PREFIX}/latest_version.txt':
+                return f'{prior_version}\n'
+            if url == (f'{dl.DEFAULT_PRIOR_GCS_PREFIX}/{prior_version}/'
+                       'source_files/input_files/final_data.csv'):
+                return prior_csv
             raise AssertionError(f'Unexpected URL: {url}')
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -50,8 +58,59 @@ class UsaDolWagesDownloadScriptTest(unittest.TestCase):
             self.assertEqual(state_path, source_dir / dl.STATE_CURRENT_FILENAME)
             self.assertEqual(hist_path.read_bytes(), history_bytes)
             self.assertEqual(state_path.read_bytes(), state_bytes)
+            prior_path = source_dir / dl.PREVIOUS_FINAL_CSV_FILENAME
+            self.assertEqual(prior_path.read_text(encoding='utf-8'), prior_csv)
             self.assertFalse(
                 (source_dir / f'{dl.HISTORY_FILENAME}.tmp').exists())
+
+    def test_download_prior_final_csv_skips_when_prefix_empty(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_dir = Path(tmpdir) / 'source_files'
+            with mock.patch.object(dl.download_util, 'request_url') as mock_req:
+                result = dl.download_prior_final_csv(source_dir=source_dir,
+                                                     prior_gcs_prefix='')
+            self.assertIsNone(result)
+            mock_req.assert_not_called()
+
+    def test_download_prior_final_csv_ignores_invalid_version(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_dir = Path(tmpdir) / 'source_files'
+            with mock.patch.object(dl.download_util,
+                                   'request_url',
+                                   return_value='../unexpected/path'):
+                result = dl.download_prior_final_csv(source_dir=source_dir)
+            self.assertIsNone(result)
+            self.assertFalse(
+                (source_dir / dl.PREVIOUS_FINAL_CSV_FILENAME).exists())
+
+    def test_download_prior_final_csv_ignores_unexpected_csv_header(self):
+
+        def fake_request(url, **kwargs):
+            del kwargs
+            if url.endswith('/latest_version.txt'):
+                return '2026_12_26T00_00_00_000000_08_00'
+            return 'not_a_valid_header,col2\n1,2\n'
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_dir = Path(tmpdir) / 'source_files'
+            with mock.patch.object(dl.download_util,
+                                   'request_url',
+                                   side_effect=fake_request):
+                result = dl.download_prior_final_csv(source_dir=source_dir)
+            self.assertIsNone(result)
+            self.assertFalse(
+                (source_dir / dl.PREVIOUS_FINAL_CSV_FILENAME).exists())
+
+    def test_download_prior_final_csv_falls_back_on_gcs_error(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source_dir = Path(tmpdir) / 'source_files'
+            with mock.patch.object(dl.download_util,
+                                   'request_url',
+                                   side_effect=RuntimeError('GCS auth error')):
+                result = dl.download_prior_final_csv(source_dir=source_dir)
+            self.assertIsNone(result)
+            self.assertFalse(
+                (source_dir / dl.PREVIOUS_FINAL_CSV_FILENAME).exists())
 
     def test_download_page_raises_on_failed_http_request(self):
         with tempfile.TemporaryDirectory() as tmpdir:

@@ -22,9 +22,11 @@ Why preprocessing cannot be performed in stat_var_processor alone:
 2. Multi-rate state blocks (NY, OR, NJ, OH) require contextual label matching
    ("(remainder of the state)", "(standard state rate)") to match the historical
    series convention.
-3. Post-2024 annual rollover retention merges prior post-2024 snapshots so that
-   when DOL updates /minimum-wage/state to a new year (e.g., 2027), earlier
-   post-2024 years (e.g., 2026) are not deleted while /history remains unrevised.
+3. Post-2024 annual rollover retention automatically carries forward prior
+   accepted post-history rows from GCS (source_files/previous_final_data.csv,
+   seeded/backed up by post_2024_snapshots.csv) so that when DOL updates
+   /minimum-wage/state to a new year (e.g., 2027, 2028+), earlier post-2024
+   years are not deleted while /history remains unrevised.
 """
 
 import argparse
@@ -141,6 +143,8 @@ def parse_history_html(html_content: str) -> pd.DataFrame:
         raise ValueError('No <table> elements found in DOL history HTML.')
 
     merged_df: pd.DataFrame | None = None
+    seen_jurisdictions: list[str] = []
+    seen_set: set[str] = set()
     for idx, table in enumerate(tables):
         rows = []
         for tr in table.find_all('tr'):
@@ -158,6 +162,11 @@ def parse_history_html(html_content: str) -> pd.DataFrame:
                 f'History table {idx} missing {KEY_COLUMN!r}; got {headers!r}')
 
         table_df = pd.DataFrame(rows[1:], columns=headers)
+        for jurisdiction in table_df[KEY_COLUMN]:
+            if jurisdiction not in seen_set:
+                seen_set.add(jurisdiction)
+                seen_jurisdictions.append(jurisdiction)
+
         if merged_df is None:
             merged_df = table_df
         else:
@@ -173,7 +182,10 @@ def parse_history_html(html_content: str) -> pd.DataFrame:
         raise ValueError('Merged DOL history table is empty.')
 
     merged_df = merged_df.fillna('...')
-    merged_df = merged_df.set_index(KEY_COLUMN)
+    # Reindex explicitly: pandas outer merge sorts join keys lexicographically
+    # even with sort=False, which would otherwise move Federal (FLSA) out of
+    # column 1 and interleave territories alphabetically.
+    merged_df = merged_df.set_index(KEY_COLUMN).reindex(seen_jurisdictions)
     year_df = merged_df.transpose()
     year_df.index.name = KEY_COLUMN
 
@@ -266,8 +278,11 @@ def parse_state_minimum_wage_html(
     return effective_year, rates
 
 
-def load_snapshot_rows(snapshot_csv: Path) -> dict[int, dict[str, str]]:
-    """Loads retained post-2024 annual rows from a snapshot CSV if present."""
+def load_snapshot_rows(
+    snapshot_csv: Path,
+    min_year: int | None = None,
+) -> dict[int, dict[str, str]]:
+    """Loads retained annual rows from a snapshot or prior final CSV if present."""
     if not snapshot_csv.is_file():
         return {}
 
@@ -283,6 +298,8 @@ def load_snapshot_rows(snapshot_csv: Path) -> dict[int, dict[str, str]]:
             if not year_label:
                 continue
             year_int = _extract_year_int(year_label)
+            if min_year is not None and year_int < min_year:
+                continue
             snapshots[year_int] = {
                 k: clean_wage_value(v or '')
                 for k, v in row.items()
@@ -357,6 +374,7 @@ def preprocess(
     state_html_path: Path,
     output_csv_path: Path,
     snapshot_csv_path: Path | None = None,
+    prior_final_csv_path: Path | None = None,
     min_expected_rates: int = _MIN_EXPECTED_LIVE_RATES,
 ) -> pd.DataFrame:
     """Runs full preprocessing from raw HTML files to input_files/final_data.csv."""
@@ -373,14 +391,28 @@ def preprocess(
         state_html_path.read_text(encoding='utf-8', errors='replace'),
         min_expected_rates=min_expected_rates,
     )
-    snapshot_rows = (load_snapshot_rows(snapshot_csv_path)
-                     if snapshot_csv_path is not None else {})
+
+    max_history_year = max(
+        _extract_year_int(str(idx)) for idx in history_df.index)
+    min_retained_year = max_history_year + 1
+
+    seed_rows = (load_snapshot_rows(snapshot_csv_path,
+                                    min_year=min_retained_year)
+                 if snapshot_csv_path is not None else {})
+    prior_gcs_rows = (load_snapshot_rows(prior_final_csv_path,
+                                         min_year=min_retained_year)
+                      if prior_final_csv_path is not None else {})
+    # Precedence across retained sources: prior accepted GCS output overrides
+    # the checked-in seed snapshot, while /history and live /minimum-wage/state
+    # still take precedence over both in merge_datasets().
+    retained_rows = dict(seed_rows)
+    retained_rows.update(prior_gcs_rows)
 
     merged_df = merge_datasets(
         history_df=history_df,
         live_year=live_year,
         live_rates=live_rates,
-        snapshot_rows=snapshot_rows,
+        snapshot_rows=retained_rows,
     )
     _atomic_write_csv(merged_df, output_csv_path)
 
@@ -390,7 +422,9 @@ def preprocess(
         {
             'history_rows': len(history_df),
             'live_year': live_year,
-            'snapshot_years': sorted(snapshot_rows.keys()),
+            'snapshot_years': sorted(seed_rows.keys()),
+            'prior_gcs_years': sorted(prior_gcs_rows.keys()),
+            'retained_years': sorted(retained_rows.keys()),
             'output_rows': len(merged_df),
             'output_columns': len(merged_df.columns),
             'max_year': str(merged_df.index[-1]),
@@ -418,7 +452,14 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         '--snapshot_csv',
         type=Path,
         default=_SCRIPT_DIR / 'post_2024_snapshots.csv',
-        help='Optional CSV holding retained post-2024 annual snapshots.',
+        help='Optional CSV holding seed/fallback post-2024 annual snapshots.',
+    )
+    parser.add_argument(
+        '--prior_final_csv',
+        type=Path,
+        default=_SCRIPT_DIR / 'source_files' / 'previous_final_data.csv',
+        help='Optional prior accepted final_data.csv downloaded from GCS for '
+        'automatic post-history annual rollover retention.',
     )
     parser.add_argument(
         '--output_csv',
@@ -438,6 +479,7 @@ def main(argv: list[str] | None = None) -> None:
         state_html_path=args.state_html,
         output_csv_path=args.output_csv,
         snapshot_csv_path=args.snapshot_csv,
+        prior_final_csv_path=args.prior_final_csv,
     )
 
 
