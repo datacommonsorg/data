@@ -45,6 +45,9 @@ class PreprocessTest(unittest.TestCase):
         self.assertEqual(preprocess.clean_wage_value('4..65(g,,j)'),
                          '4..65(g,,j)')
         self.assertEqual(preprocess.clean_wage_value('1.25`'), '1.25`')
+        self.assertEqual(preprocess.clean_wage_value(''), '')
+        self.assertEqual(preprocess.clean_wage_value(None), '')
+        self.assertEqual(preprocess.clean_wage_value(float('nan')), '')
 
     def test_parse_history_html_cleans_and_transposes(self):
         html = (_TEST_DATA_DIR /
@@ -60,6 +63,32 @@ class PreprocessTest(unittest.TestCase):
         self.assertEqual(df.loc['2024', 'Minnesota'], '10.85')
         self.assertEqual(df.loc['2024', 'U.S. Virgin Islands'], '10.50')
         self.assertEqual(df.loc['2024', 'Alabama'], '...')
+
+    def test_parse_history_html_outer_join_preserves_partial_jurisdictions(
+            self):
+        html = """
+        <html><body>
+        <table>
+          <tr><th>State or other<br/>jurisdiction</th><th>2023</th></tr>
+          <tr><td>California</td><td>15.50</td></tr>
+          <tr><td>Guam</td><td>9.25</td></tr>
+        </table>
+        <table>
+          <tr><th>State or other<br/>jurisdiction</th><th>2024</th></tr>
+          <tr><td>California</td><td>16.00</td></tr>
+          <tr><td>MP</td><td>7.25</td></tr>
+        </table>
+        </body></html>
+        """
+        df = preprocess.parse_history_html(html)
+
+        self.assertEqual(list(df.columns), ['California', 'Guam', 'MP'])
+        self.assertEqual(df.loc['2023', 'California'], '15.50')
+        self.assertEqual(df.loc['2024', 'California'], '16.00')
+        self.assertEqual(df.loc['2023', 'Guam'], '9.25')
+        self.assertEqual(df.loc['2024', 'Guam'], '...')
+        self.assertEqual(df.loc['2023', 'MP'], '...')
+        self.assertEqual(df.loc['2024', 'MP'], '7.25')
 
     def test_parse_state_minimum_wage_html_handles_all_rate_rules(self):
         html = (_TEST_DATA_DIR /

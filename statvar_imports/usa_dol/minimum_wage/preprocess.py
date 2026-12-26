@@ -98,7 +98,9 @@ def clean_wage_value(raw_value: str) -> str:
     source typos ('4..65(g,,j)'), and placeholders ('...', 'NA') are returned
     unchanged so stat_var_processor handles them identically to baseline.
     """
-    text = (raw_value or '').strip()
+    if raw_value is None or pd.isna(raw_value):
+        return ''
+    text = str(raw_value).strip()
     if not text:
         return text
 
@@ -159,11 +161,18 @@ def parse_history_html(html_content: str) -> pd.DataFrame:
         if merged_df is None:
             merged_df = table_df
         else:
-            merged_df = pd.merge(merged_df, table_df, on=[KEY_COLUMN])
+            merged_df = pd.merge(
+                merged_df,
+                table_df,
+                on=[KEY_COLUMN],
+                how='outer',
+                sort=False,
+            )
 
     if merged_df is None or merged_df.empty:
         raise ValueError('Merged DOL history table is empty.')
 
+    merged_df = merged_df.fillna('...')
     merged_df = merged_df.set_index(KEY_COLUMN)
     year_df = merged_df.transpose()
     year_df.index.name = KEY_COLUMN
