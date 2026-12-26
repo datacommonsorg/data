@@ -1,0 +1,692 @@
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+
+Node: Count_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Count of live births"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+
+Node: Count_BirthEvent_LiveBirth_Mother15OrMoreYears
+typeOf: dcs:StatisticalVariable
+name: "Count of Birth Event: Live Birth, 15 Years or More"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersAge: Years15Onwards
+
+Node: Count_BirthEvent_LiveBirth_Mother14OrLessYears
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Age is 14 Or Less Years"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersAge: YearsUpto14
+
+Node: Count_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Age is 25 To 29 Years"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Birth Weight of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Interval Since Last Birth of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Interval Since Last Pregnancy Outcome Not Live Birth of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Lmp Gestational Age of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Oe Gestational Age of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Pre Pregnancy BMI of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_Mother25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Mean Prenatal Visit Count of Birth Event: Live Birth, 25 - 29 Years"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersAge: Years25To29
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Count_BirthEvent_LiveBirth_MotherDoctorateDegreeOrProfessionalSchoolDegree
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Education is Doctorate Degree& Professional School Degree"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersEducation: DoctorateDegree&ProfessionalSchoolDegree
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Count_BirthEvent_LiveBirth_MotherHispanicOrLatino
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Ethnicity is Hispanic Or Latino"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersEthnicity: HispanicOrLatino
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Count_BirthEvent_LiveBirth_MotherNowMarried
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Marital Status is Now Married"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersMaritalStatus: NowMarried
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Count_BirthEvent_LiveBirth_MotherNativityUnknownOrNotStated
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Nativity is CDC_ Nativity Unknown Or Not Stated"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersNativity: CDC_NativityUnknownOrNotStated
+
+Node: Count_BirthEvent_LiveBirth_MotherNative
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Nativity is USC_ Native"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersNativity: USC_Native
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherAsianOrPacificIslander
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Race is Asian Or Pacific Islander"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: AsianOrPacificIslander
+
+Node: Mean_LmpGestationalAge_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average LMP Gestational Age in weeks where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: lmpGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherAsianOrPacificIslander
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Race is Asian Or Pacific Islander"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: AsianOrPacificIslander
+
+Node: Mean_OeGestationalAge_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average OE Gestational Age in weeks where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: oeGestationalAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_PrePregnancyBMI_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average Pre pregnancy BMI where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: prePregnancyBMI
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_IntervalSinceLastBirth_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last live birth where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_IntervalSinceLastPregnancyOutcomeNotLiveBirth_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average interval in months since last pregnancy outcome not live birth where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: intervalSinceLastPregnancyOutcomeNotLiveBirth
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherAsianOrPacificIslander
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Race is Asian Or Pacific Islander"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: AsianOrPacificIslander
+
+Node: Mean_BirthWeight_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average live birth weight in grams where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: birthWeight
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherAsianOrPacificIslander
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Race is Asian Or Pacific Islander"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: AsianOrPacificIslander
+
+Node: Mean_MothersAge_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average mother's age in years where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Mean_PrenatalVisitCount_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Average prenatal vists where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: prenatalVisitCount
+statType: meanValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
+
+Node: Count_BirthEvent_LiveBirth_MotherAsianOrPacificIslander
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Race is Asian Or Pacific Islander"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersRace: AsianOrPacificIslander
+
+Node: Count_BirthEvent_LiveBirth_MotherWhiteAlone
+typeOf: dcs:StatisticalVariable
+name: "Count of live births where mothers Race is White Alone"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+medicalStatus: LiveBirth
+mothersRace: WhiteAlone
