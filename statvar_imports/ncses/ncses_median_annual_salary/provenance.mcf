@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalScienceFoundation
 isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.nsf.gov/public-access"
+url: "https://ncses.nsf.gov/surveys/national-survey-college-graduates"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf23306/assets/data-tables/nsf23306-data-tables-tables-excels.zip", "https://ncses.nsf.gov/pubs/nsf25322/assets/data-tables/nsf25322-data-tables-tables-excels.zip"
+descriptionUrl: "https://ncses.nsf.gov/surveys/national-survey-college-graduates/2023#technical-notes"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_median_annual_salary/20250709/input_files/"
+description: "National Center for Science and Engineering Statistics (NCSES) National Survey of College Graduates (NSCG) median annual salary of full-time employed college graduates by sex, major occupation, age, ethnicity, race, disability status, and citizenship status."
+citation: "National Center for Science and Engineering Statistics (NCSES), National Survey of College Graduates (NSCG), National Science Foundation, https://ncses.nsf.gov/surveys/national-survey-college-graduates"
+license: "https://www.nsf.gov/policies/digital"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ncses/ncses_median_annual_salary"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_median_annual_salary/input_files.zip"
-sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf23306#section13069"
-sourceReleaseFrequency: "P1Y"
-descriptionUrl: "https://www.nsf.gov/about"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 8 * * 0"
-url: "https://ncses.nsf.gov/pubs/nsf23306#section13069"
-description: "Median salary of full-time employed college graduates, by sex, major occupation, age, ethnicity, race, disability status, and citizenship status"
+sourceReleaseFrequency: "P2Y"

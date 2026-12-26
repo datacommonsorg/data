@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsOfficeForCivilRights
 isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsDepartmentOfEducationUrbanEducationDataCensus
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://civilrightsdata.ed.gov/data"
+url: "https://civilrightsdata.ed.gov/data"
+sourceDataUrl: "https://civilrightsdata.ed.gov/assets/ocr/docs/2020-21-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2021-22-crdc-data.zip"
+descriptionUrl: "https://ocrdata.ed.gov/about/crdc"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/covid_directional_indicators/input_files/"
+description: "Data from the COVID-19 Directional Indicators (DIND) survey collected by CRDC from public schools across the United States regarding mode and extent of instruction during the pandemic."
+citation: "Civil Rights Data Collection (CRDC), Office for Civil Rights, U.S. Department of Education, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/covid_directional_indicators/input_files"
-sourceDataUrl: "https://civilrightsdata.ed.gov/data"
-descriptionUrl: "https://civilrightsdata.ed.gov/assets/downloads/2021-22%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/downloads/2020-21%20Appendix%20Workbook.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/Appendix-C-LEAs-Identified-with-Post-Submission-Data-Quality-Checks.xlsx","https://civilrightsdata.ed.gov/assets/for-researchers/appendix/2015-16-data-notes-addendum.pdf"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_urban_school/covid_directional_indicators"
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 05 * * 5"
-url: "https://ocrdata.ed.gov/"
-description: "This data is from a COVID-19 Directional Indicators (DIND) survey, specifically collected from schools for all the 52 states."
-sourceReleaseFrequency: "P1Y"
+sourceReleaseFrequency: "P2Y"

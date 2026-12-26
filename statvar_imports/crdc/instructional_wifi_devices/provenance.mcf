@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/Crdc_instructional_wifi_devices
 isPartOf: dcid:dc/d/Crdc_instructional_wifi_devices_CrdcInstructionalWifiDevices
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://civilrightsdata.ed.gov/data"
+url: "https://civilrightsdata.ed.gov/data"
+sourceDataUrl: "https://civilrightsdata.ed.gov/assets/ocr/docs/2020-21-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2021-22-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip"
+descriptionUrl: "https://ocrdata.ed.gov/about/crdc"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/crdc/instructional_wifi_devices/latest/input_files/"
+description: "The Civil Rights Data Collection (CRDC) has released data concerning the total number of devices (computers, laptops, tablets, etc.) that can connect via Wi-Fi and are used by students for instructional purposes."
+citation: "Civil Rights Data Collection (CRDC), Office for Civil Rights, U.S. Department of Education, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/crdc/instructional_wifi_devices"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/crdc/instructional_wifi_devices/latest/input_files"
-sourceDataUrl: "https://civilrightsdata.ed.gov/data"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 0 * * 2"
-url: "https://civilrightsdata.ed.gov/data"
-description: "The Civil Rights Data Collection (CRDC) has released data concerning the total number of devices (computers, laptops, tablets, etc.) that can connect via Wi-Fi and are used by students for instructional purposes"
+sourceReleaseFrequency: "P2Y"

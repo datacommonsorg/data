@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp/?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/reg_eco10_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/gdp/latest/input_file/"
+description: "Gross domestic product (GDP) and GDP per inhabitant at current market prices across European countries and NUTS 1, NUTS 2, and NUTS 3 regions from Eurostat, measured in euros, national currency, and purchasing power standards (PPS)."
+citation: "Eurostat, Gross domestic product (GDP) at current market prices by NUTS 3 regions (nama_10r_3gdp), European Commission, https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en"
 license: "https://commission.europa.eu/legal-notice_en"
-licenseType: dcid:PublicDomain
+licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/gdp"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/gdp/latest/input_file"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp/?format=TSV&compressed=true"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 04 * * 2"
-url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en"
-description: "Gross Domestic Product (GDP) and economic output metrics for European regions."
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "2000"

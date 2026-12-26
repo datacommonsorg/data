@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+url: "https://ec.europa.eu/eurostat/databrowser/view/demo_r_find3/default/table?lang=en"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_find3/?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/demo_r_gind3_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/fertility/latest/input_file/"
+description: "Fertility indicators by country and NUTS 1, NUTS 2, and NUTS 3 regions from Eurostat, including total fertility rate and mean and median age of women at childbirth."
+citation: "Eurostat, Fertility indicators by NUTS 3 region (demo_r_find3), European Commission, https://ec.europa.eu/eurostat/databrowser/view/demo_r_find3/default/table?lang=en"
 license: "https://commission.europa.eu/legal-notice_en"
-licenseType: dcid:PublicDomain
+licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/fertility_rate_mother_age"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/fertility/latest/input_file/"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_find3/?format=TSV&compressed=true"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "00 04 * * 2"
-url: "https://ec.europa.eu/eurostat/databrowser/view/demo_r_find3/default/table?lang=en"
-description: "Fertility rates and related demographic indicators for European countries and regions."
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "2013"

@@ -3,16 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsCensusBureau
 isPartOf: dcid:dc/d/UsCensusBureau_PopulationEstimatesProgramPep
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.census.gov/about/policies/section-508.html"
-licenseType: dcid:PublicDomain
-processingMethod: dcid:CustomScript
+url: "https://www2.census.gov/programs-surveys/popest/datasets/"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/asrh/cc-est2025-alldata.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/asrh/sc-est2025-alldata6.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file01.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file02.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file03.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file04.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file05.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file06.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file07.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file08.csv", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file10.csv"
+descriptionUrl: "https://www.census.gov/programs-surveys/popest/technical-documentation/methodology.html"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_census/pep/population_estimates_by_asrh/20241020/input_files/"
-sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/"
-importedSourceReleaseDate: "2024-05-16"
-descriptionUrl: "https://www.census.gov/newsroom/blogs/random-samplings/2021/08/measuring-racial-ethnic-diversity-2020-census.html"
+description: "U.S. Census Bureau Population Estimates Program (PEP) annual population estimates categorized by age, sex, race, and Hispanic origin for national, state, and county levels."
+citation: "U.S. Census Bureau, Population Estimates Program (PEP), Intercensal and Vintage Estimates by Age, Sex, Race, and Hispanic Origin, https://www2.census.gov/programs-surveys/popest/datasets/"
+license: "https://www.census.gov/topics/research/research-transparency-public-access/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/pep/us_census_pep_asrh"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 05 * * 1"
-url: "https://www2.census.gov/programs-surveys/popest/tables"
-description: "The import has variables that are directly available from Census PEP source and aggregated for different year ranges"
+automaticRefreshSchedule: "0 05 * * 4"
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "1980"

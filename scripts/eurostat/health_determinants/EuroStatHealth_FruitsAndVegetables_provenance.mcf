@@ -3,14 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_EurostatHealth
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/web/main/data/database"
+url: "https://ec.europa.eu/eurostat/web/health/database"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1b?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1c?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1d?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1e?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1i?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1m?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv1u?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3b?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3c?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3d?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3e?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3i?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3m?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3u?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv7e?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv7i?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv7m?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_de7?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_de8?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv5e?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_det_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/health_determinants/fruits_vegetables/latest/input_files/"
+description: "Eurostat European Health Interview Survey (EHIS) health determinants data on daily and non-daily consumption of fruits, vegetables, and pure fruit or vegetable juices across European countries, disaggregated by sex, education, income, urbanisation, country of birth, and citizenship."
+citation: "Eurostat, European Health Interview Survey (EHIS) - Health Determinants: Fruits and Vegetables (hlth_det), European Commission, https://ec.europa.eu/eurostat/web/health/database"
 license: "https://commission.europa.eu/legal-notice_en"
 licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/health_determinants"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_fv3e?format=TSV&compressed=true"
-sourceReleaseFrequency: "P5Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 0 * * 3"
-url: "https://ec.europa.eu/eurostat/web/main/data/database"
-description: "Statistics gathered from the European Health Interview Survey (EHIS) related to the fruits and vegetables."
+sourceReleaseFrequency: "P5Y"
+earliestObservationDate: "2008"

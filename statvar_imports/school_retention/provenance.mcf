@@ -3,14 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsOfficeForCivilRights
 isPartOf: dcid:dc/d/UsOfficeForCivilRights_UsSchoolRetention
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://catalog.data.gov/dataset/civil-rights-data-collection-crdc"
-licenseType: dcid:CreativeCommonsAttributionLicense
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/school_retention"
-processingMethod: dcid:StatVarProcessor
+url: "https://civilrightsdata.ed.gov/data"
+sourceDataUrl: "https://civilrightsdata.ed.gov/assets/ocr/docs/2009-10-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2011-12-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2013-14-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2015-16-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2017-18-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2020-21-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2021-22-crdc-data.zip", "https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip"
+descriptionUrl: "https://ocrdata.ed.gov/about/crdc"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/us_education/us_urbaneducation_school/school_retention/latest/input_files/"
-sourceDataUrl: "https://ocrdata.ed.gov/data"
-sourceReleaseFrequency: "P1Y"
+description: "School-level student retention counts across US public schools from the Civil Rights Data Collection (CRDC), categorized by gender, race/ethnicity, disability status (IDEA and Section 504), Limited English Proficiency status, and juvenile justice facility status for Kindergarten through Grade 12."
+citation: "Civil Rights Data Collection (CRDC), Office for Civil Rights, U.S. Department of Education, https://civilrightsdata.ed.gov/data"
+license: "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/school_retention"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 9 * * 2"
-url: "https://ocrdata.ed.gov/data"
-description: "This data provides an overview of student retention rates, categorized by gender, race/ethnicity, disability status, and language fluency, specifically for School Grades 1 to 12"
+sourceReleaseFrequency: "P2Y"
