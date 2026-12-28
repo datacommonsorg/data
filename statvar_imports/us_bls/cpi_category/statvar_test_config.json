@@ -1,9 +1,6 @@
 [
   {
     "test_name": "Test_BLS_CPI_Category_CPI_U",
-    "expected_error_counters": [
-      "error-node-merge-conflict"
-    ],
     "statvar_processor_args": {
       "pv_map": "cpi_u_pvmap.csv",
       "config_file": "cpi_u_metadata.csv",
@@ -26,9 +23,6 @@
   },
   {
     "test_name": "Test_BLS_CPI_Category_CPI_W",
-    "expected_error_counters": [
-      "error-node-merge-conflict"
-    ],
     "statvar_processor_args": {
       "pv_map": "cpi_w_pvmap.csv",
       "config_file": "cpi_w_metadata.csv",
@@ -51,9 +45,6 @@
   },
   {
     "test_name": "Test_BLS_CPI_Category_C_CPI_U",
-    "expected_error_counters": [
-      "error-node-merge-conflict"
-    ],
     "statvar_processor_args": {
       "pv_map": "c_cpi_u_pvmap.csv",
       "config_file": "c_cpi_u_metadata.csv",
