@@ -232,7 +232,3 @@ single-line-exclusions = ["typing", "collections.abc"]
 # leaves these lines alone; wrapping them would make Ruff and yapf disagree on
 # where the closing parenthesis goes.
 split-on-trailing-comma = false
-
-[lint.pyflakes]
-# Modules imported only for their side effect of defining absl flags.
-allowed-unused-imports = ["config_flags"]
