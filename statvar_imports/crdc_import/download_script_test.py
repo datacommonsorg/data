@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for CRDC download_script.py."""
 
+import json
 import os
 import sys
 import tempfile
@@ -27,6 +28,8 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from statvar_imports.crdc_import import download_script
+from tools.import_validation.validator import ValidationStatus
+from tools.import_validation.validator import Validator
 
 
 class DownloadScriptTest(unittest.TestCase):
@@ -511,6 +514,130 @@ class DownloadScriptTest(unittest.TestCase):
             self.assertTrue(os.path.exists(sentinel))
             self.assertFalse(
                 any('.staging_' in name for name in os.listdir(tmpdir)))
+
+
+class ManifestAndValidationConfigTest(unittest.TestCase):
+    """Tests manifest references and custom date-freshness validation rules."""
+
+    def test_manifest_references_valid_scripts_and_validation_config(self):
+        manifest_path = os.path.join(_THIS_DIR, 'manifest.json')
+        with open(manifest_path, 'r', encoding='utf-8') as f:
+            manifest = json.load(f)
+
+        spec = manifest['import_specifications'][0]
+        self.assertEqual(spec['import_name'],
+                         'CRDC_Education_Discipline_Attendance')
+        self.assertEqual(spec['validation_config_file'],
+                         'validation_config.json')
+        self.assertTrue(
+            os.path.isfile(
+                os.path.join(_THIS_DIR, spec['validation_config_file'])))
+        for script_cmd in spec['scripts']:
+            script_rel = script_cmd.split()[0]
+            self.assertTrue(
+                os.path.isfile(os.path.join(_THIS_DIR, script_rel)),
+                msg=f'Missing script: {script_rel}',
+            )
+
+    def test_validation_config_rules(self):
+        cfg_path = os.path.join(_THIS_DIR, 'validation_config.json')
+        with open(cfg_path, 'r', encoding='utf-8') as f:
+            cfg = json.load(f)
+
+        rules = {r['rule_id']: r for r in cfg['rules']}
+        for default_rule in (
+                'check_deleted_records_percent',
+                'check_empty_import',
+                'check_missing_refs_count',
+                'check_lint_error_count',
+        ):
+            self.assertNotIn(default_rule, rules)
+        self.assertIn('check_valid_integer_dates', rules)
+        self.assertIn('check_latest_date_freshness', rules)
+
+        validator = Validator()
+        empty_differ = pd.DataFrame()
+        current_year = pd.Timestamp.now().year
+        fresh_year = str(max(2024, current_year - 2))
+
+        # 1. Valid input0 (Chronic Absenteeism, discontinued after 2021)
+        input0_df = pd.DataFrame({
+            'StatVar': [f'Count_Student_Absent_{i}' for i in range(40)],
+            'MinDate': ['2014'] * 38 + ['2018'] * 2,
+            'MaxDate': ['2014'] * 18 + ['2021'] * 22,
+        })
+        # 2. Valid input1 (Offenses)
+        input1_df = pd.DataFrame({
+            'StatVar': [f'Count_Student_Offense_{i}' for i in range(104)],
+            'MinDate': ['2018'] * 74 + ['2021'] * 16 + ['2024'] * 14,
+            'MaxDate': ['2018'] * 20 + ['2021'] * 7 + [fresh_year] * 77,
+        })
+        # 3. Valid input2 (Restraint and Seclusion)
+        input2_df = pd.DataFrame({
+            'StatVar': [f'Count_Student_Restraint_{i}' for i in range(459)],
+            'MinDate': ['2010'] * 213 + ['2014'] * 246,
+            'MaxDate': ['2010'] * 167 + ['2012'] * 46 + [fresh_year] * 246,
+        })
+
+        for valid_df in (input0_df, input1_df, input2_df):
+            for rule_id in ('check_valid_integer_dates',
+                            'check_latest_date_freshness'):
+                res = validator.validate_sql(valid_df, empty_differ,
+                                             rules[rule_id]['params'])
+                self.assertEqual(res.status,
+                                 ValidationStatus.PASSED,
+                                 msg=f'{rule_id}: {res.message}')
+
+        # Inverted or non-integer dates must fail check_valid_integer_dates.
+        for bad_df in (
+                pd.DataFrame({
+                    'StatVar': ['Count_Student_Bad'],
+                    'MinDate': ['2024'],
+                    'MaxDate': ['2021'],
+                }),
+                pd.DataFrame({
+                    'StatVar': ['Count_Student_NonInt'],
+                    'MinDate': ['2024-01'],
+                    'MaxDate': ['2024'],
+                }),
+        ):
+            res = validator.validate_sql(
+                bad_df, empty_differ,
+                rules['check_valid_integer_dates']['params'])
+            self.assertEqual(res.status, ValidationStatus.FAILED)
+
+        # Regressed/stale/dropped/empty inputs must fail check_latest_date_freshness.
+        bad_input0 = input0_df.copy()
+        bad_input0['MaxDate'] = '2014'
+
+        bad_input1_stale_2021 = input1_df.copy()
+        bad_input1_stale_2021['MinDate'] = '2018'
+        bad_input1_stale_2021['MaxDate'] = '2021'
+
+        bad_input2_stale_2021 = input2_df.copy()
+        bad_input2_stale_2021['MaxDate'] = '2021'
+
+        bad_input1_lag = input1_df.copy()
+        bad_input1_lag['MaxDate'] = str(current_year - 5)
+
+        bad_input1_drop = input1_df.copy()
+        bad_input1_drop['MaxDate'] = ['2024'] * 50 + [str(int(fresh_year) + 2)
+                                                     ] * 54
+
+        empty_stats = pd.DataFrame(columns=['StatVar', 'MinDate', 'MaxDate'])
+
+        for case_name, stale_df in (
+            ('bad_input0', bad_input0),
+            ('bad_input1_stale_2021', bad_input1_stale_2021),
+            ('bad_input2_stale_2021', bad_input2_stale_2021),
+            ('bad_input1_lag', bad_input1_lag),
+            ('bad_input1_drop', bad_input1_drop),
+            ('empty_stats', empty_stats),
+        ):
+            res = validator.validate_sql(
+                stale_df, empty_differ,
+                rules['check_latest_date_freshness']['params'])
+            self.assertEqual(res.status, ValidationStatus.FAILED, msg=case_name)
 
 
 if __name__ == '__main__':

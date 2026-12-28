@@ -52,6 +52,7 @@ Each category runs `../../tools/statvar_importer/stat_var_processor.py` with `--
 | `provenance.mcf` | Provenance node for `dc/base/CRDC_Education_Discipline_Attendance`. |
 | `pv_map/*_{pvmap,metadata}.csv` | SVP column mappings and configs for all three CRDC categories. |
 | `statvar_test_config.json` | SVP regression test configuration for `statvar_imports/statvar_imports_test.py`. |
+| `validation_config.json` | Import-specific date validity and freshness validation rules merged with global defaults. |
 | `test_data/` | Representative input slices, local `existing_stat_vars.mcf`, and expected SVP outputs (`svp_expected/`). |
 
 ---
@@ -67,6 +68,7 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --pv_map='pv_map/chronic_absenteeism_pvmap.csv' \
   --config_file='pv_map/chronic_absenteeism_metadata.csv' \
   --output_path='output_files/chronic_absenteeism_output' \
+  --output_counters='counters/chronic_absenteeism_counters.csv' \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
 
 python3 ../../tools/statvar_importer/stat_var_processor.py \
@@ -74,6 +76,7 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --pv_map='pv_map/offenses_pvmap.csv' \
   --config_file='pv_map/offenses_metadata.csv' \
   --output_path='output_files/offenses_output' \
+  --output_counters='counters/offenses_counters.csv' \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
 
 python3 ../../tools/statvar_importer/stat_var_processor.py \
@@ -81,6 +84,7 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --pv_map='pv_map/restraint_and_seclusion_pvmap.csv' \
   --config_file='pv_map/restraint_and_seclusion_metadata.csv' \
   --output_path='output_files/restraint_and_seclusion_output' \
+  --output_counters='counters/restraint_and_seclusion_counters.csv' \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
 ```
 

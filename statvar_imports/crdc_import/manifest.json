@@ -39,6 +39,7 @@
                 "input_files/restraint_and_seclusion/*.*",
                 "counters/*.csv"
             ],
+            "validation_config_file": "validation_config.json",
             "cron_schedule": "30 7 * * 3",
             "_comment": "Schedule: Weekly on Wednesday at 07:30 UTC",
             "resource_limits": {
