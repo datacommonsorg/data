@@ -1,0 +1,588 @@
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_ChemicalPetrochemicalIndustry
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Chemical Petrochemical Industry, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ChemicalPetrochemicalIndustry
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_ClimateTraceOtherChemicals
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherChemicals
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_ClimateTrace_OtherFossilFuelOperations
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Other Fossil Fuel Operations, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherFossilFuelOperations
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_ForestLandFire
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Forest Land Fire, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ForestLandFire
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_FuelCombustionForInternationalAviation
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Fuel Combustion for International Aviation, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionForInternationalAviation
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_FuelCombustionForRoadVehicles
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Fuel Combustion for Road Vehicles, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionForRoadVehicles
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_HeatPlants
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:HeatPlants
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_ManureLeftOnPasture
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ManureLeftOnPasture
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_OilAndGasTransport
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:OilAndGasTransport
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_RiceCultivation
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Rice Cultivation, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:RiceCultivation
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent100YearGlobalWarmingPotential_RockQuarry
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Rock Quarry, Carbon Dioxide Equivalent 100 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:RockQuarry
+emittedThing: dcid:CarbonDioxideEquivalent100YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_BiologicalTreatmentOfSolidWasteAndBiogenic
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Biological Treatment of Solid Waste And Biogenic, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:BiologicalTreatmentOfSolidWasteAndBiogenic
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_ClimateTraceOtherMiningQuarrying
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherMiningQuarrying
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_ClimateTrace_OtherAgriculturalSoilEmissions
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Other Agricultural Soil Emissions, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherAgriculturalSoilEmissions
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_ClimateTrace_OtherManufacturing
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Other Manufacturing, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherManufacturing
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_FuelCombustionForDomesticAviation
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Fuel Combustion for Domestic Aviation, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionForDomesticAviation
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_IronMining
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Iron Mining, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:IronMining
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_LimeProduction
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:LimeProduction
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_ManureAppliedToSoils
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ManureAppliedToSoils
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_MaritimeShipping
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Maritime Shipping, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:MaritimeShipping
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_NetForestEmissions
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Net Forest Emissions, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:NetForestEmissions
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_OilAndGasRefining
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Oil And Gas Refining, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:OilAndGasRefining
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_SolidWasteDisposal
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Solid Waste Disposal, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:SolidWasteDisposal
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxideEquivalent20YearGlobalWarmingPotential_WetlandFire
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Wetland Fire, Carbon Dioxide Equivalent 20 Year Global Warming Potential"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:WetlandFire
+emittedThing: dcid:CarbonDioxideEquivalent20YearGlobalWarmingPotential
+
+Node: dcid:Annual_Emissions_CarbonDioxide_AluminumProduction
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Aluminum Production, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:AluminumProduction
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_BauxiteMining
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Bauxite Mining, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:BauxiteMining
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_CementProduction
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Cement Production, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CementProduction
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_ClimateTraceChemicals
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_Chemicals
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_ClimateTraceOtherMetals
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherMetals
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_ClimateTrace_OtherTransportation
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Other Transportation, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherTransportation
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_CopperMining
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Copper Mining, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CopperMining
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_DomesticShipping
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:DomesticShipping
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_ElectricityGeneration
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Electricity Generation, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ElectricityGeneration
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_EmissionRemovals
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:EmissionRemovals
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_ForestClearing
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Forest Clearing, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ForestClearing
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_NetWetlandEmissions
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Net Wetland Emissions, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:NetWetlandEmissions
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_NonBroadcastingVessels
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:NonBroadcastingVessels
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_OilAndGasProduction
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Oil And Gas Production, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:OilAndGasProduction
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_OpenBurningWaste
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Open Burning Waste, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:OpenBurningWaste
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_PulpAndPaperManufacturing
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Pulp And Paper Manufacturing, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:PulpAndPaperManufacturing
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_SandQuarry
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Sand Quarry, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:SandQuarry
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_SteelManufacturing
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Steel Manufacturing, Carbon Dioxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:SteelManufacturing
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_CarbonDioxide_WaterReservoirs
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:WaterReservoirs
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Annual_Emissions_Methane_CoalMining
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Coal Mining, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CoalMining
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_CroplandFire
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Cropland Fire, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CroplandFire
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_EntericFermentation
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Enteric Fermentation, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:EntericFermentation
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_EntericFermentationOperation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:EntericFermentationOperation
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_EntericFermentationPasture
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:EntericFermentationPasture
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_FoodProcessingBeveragesTobaccoProduction
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FoodProcessingBeveragesTobaccoProduction
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_FuelCombustionForRailways
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Fuel Combustion for Railways, Methane"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionForRailways
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_InternationalShipping
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:InternationalShipping
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_ManureManagementOperation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ManureManagementOperation
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_Methane_TextileLeatherApparel
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:TextileLeatherApparel
+emittedThing: dcid:Methane
+
+Node: dcid:Annual_Emissions_NitrousOxide_ClimateTrace_OtherEnergyUse
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Other Energy Use, Nitrous Oxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ClimateTrace_OtherEnergyUse
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_CropResidues
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:CropResidues
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_FuelCombustionForRoadVehicles
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Fuel Combustion for Road Vehicles, Nitrous Oxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:FuelCombustionForRoadVehicles
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_GlassProduction
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:GlassProduction
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_ManureManagement
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Manure Management, Nitrous Oxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:ManureManagement
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_SolidFuelTransformation
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Solid Fuel Transformation, Nitrous Oxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:SolidFuelTransformation
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_SyntheticFertilizerApplication
+typeOf: dcid:StatisticalVariable
+name: "Annual Amount of Emissions: Synthetic Fertilizer Application, Nitrous Oxide"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:SyntheticFertilizerApplication
+emittedThing: dcid:NitrousOxide
+
+Node: dcid:Annual_Emissions_NitrousOxide_WoodProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+emissionSource: dcid:WoodProducts
+emittedThing: dcid:NitrousOxide
+
