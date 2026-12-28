@@ -6,13 +6,13 @@ uses only the standard library (with no third-party Python dependencies).
 `./run_tests.sh -l` runs these checks along with ruff and yapf. In CI, it runs
 in the lint step of [cloudbuild.py.yaml](../../cloudbuild.py.yaml).
 
-| Check | Script | Mode |
-|---|---|---|
-| absl flags registered on import | [absl_flags_lint.py](absl_flags_lint.py) | Blocking |
-| Provenance MCF validation & manifest parity | [provenance_mcf_lint.py](provenance_mcf_lint.py) | Blocking |
-| Code complexity report | [complexity_lint.py](complexity_lint.py) | Informational |
+| # | Check | Script | Mode |
+|---:|---|---|---|
+| 1 | [absl flags registered on import](#1-absl-flags-registered-on-import) | [absl_flags_lint.py](absl_flags_lint.py) | Blocking |
+| 2 | [Provenance MCF validation & manifest parity](#2-provenance-mcf-validation--manifest-parity) | [provenance_mcf_lint.py](provenance_mcf_lint.py) | Blocking |
+| 3 | [Code complexity report](#3-code-complexity-report) | [complexity_lint.py](complexity_lint.py) | Informational |
 
-## absl flags registered on import
+## 1. absl flags registered on import
 
 absl keeps one flag registry per process. If a file defines a flag at module
 level, the flag is registered as soon as the file is imported, for example by a
@@ -101,7 +101,7 @@ python3 tools/lint/absl_flags_lint.py
 python3 tools/lint/absl_flags_lint.py path/to/script.py path/to/folder
 ```
 
-## Provenance MCF validation & manifest parity
+## 2. Provenance MCF validation & manifest parity
 
 Each automated import folder in this repository defines its dataset attribution and refresh metadata in `provenance.mcf` (or `<ImportName>_provenance.mcf`) and wires it into `manifest.json` under `import_inputs[*].node_mcf`.
 
@@ -128,7 +128,7 @@ python3 tools/lint/provenance_mcf_lint.py
 python3 tools/lint/provenance_mcf_lint.py statvar_imports/usa_dol/minimum_wage
 ```
 
-## Code complexity report
+## 3. Code complexity report
 
 Reports lexical code complexity across repository source files (`.py`, `.go`,
 `.sh`, `.R`, `.r`, `.tf`) using [`scc`](https://github.com/boyter/scc).
