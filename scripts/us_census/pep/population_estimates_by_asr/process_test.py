@@ -246,7 +246,6 @@ class TestPreprocess(unittest.TestCase):
             'YEAR': 3,
             'AGEGRP': 1,
         })
-        os.makedirs(raw_data_folder, exist_ok=True)
         with tempfile.TemporaryDirectory() as tmp_dir:
             csv_path = os.path.join(tmp_dir, 'cc_test.csv')
             pd.DataFrame([row]).to_csv(csv_path, index=False)
