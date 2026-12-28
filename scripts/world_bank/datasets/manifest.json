@@ -13,7 +13,10 @@
             ],
             "cleanup_gcs_volume_mount": false,
             "source_files": [
-                "gcs_output/input_files/*.csv"
+                "gcs_output/input_files/*.csv",
+                "gcs_output/input_files/*.xls",
+                "gcs_output/input_files/*.xlsx",
+                "gcs_output/config.json"
             ],
             "import_inputs": [
                 {
@@ -26,8 +29,8 @@
                     "cleaned_csv": "gcs_output/output/bq-results-20250423.csv"
                 }
             ],
-            "cron_schedule": "30 4 * * 6",
-            "_comment": "Schedule: Weekly on Saturday at 04:30 UTC",
+            "cron_schedule": "30 4 * * 3",
+            "_comment": "Schedule: Weekly on Wednesday at 04:30 UTC",
             "validation_config_file": "validation_config.json",
             "resource_limits": {
                 "cpu": 16,
