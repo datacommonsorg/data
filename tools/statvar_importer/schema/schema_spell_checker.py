@@ -29,7 +29,6 @@ from absl import logging
 from spellchecker import SpellChecker
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-logging.info(f'DELETE ME: file: {__file__}, dir: {_SCRIPT_DIR}')
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
@@ -39,14 +38,19 @@ sys.path.append(
 
 _DEFAULT_ALLOWLIST = os.path.join(_SCRIPT_DIR, 'words_allowlist.txt')
 
-flags.DEFINE_string('spell_input_mcf', '',
-                    'MCF file with nodes to generate schema for.')
-flags.DEFINE_string('spell_error_output', '', 'File with list of spell errors')
-flags.DEFINE_string('spell_allowlist', _DEFAULT_ALLOWLIST,
-                    'File with words to be allowed')
-flags.DEFINE_string('spell_config', '', 'File with words to be allowed')
-flags.DEFINE_bool('spell_check_text_only', False,
-                  'if True, spell check quoted text values only.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('spell_input_mcf', '',
+                        'MCF file with nodes to spell check.')
+    flags.DEFINE_string('spell_error_output', '',
+                        'File with list of spell errors')
+    flags.DEFINE_string('spell_allowlist', _DEFAULT_ALLOWLIST,
+                        'File with words to be allowed')
+    flags.DEFINE_string('spell_config', '', 'File with config parameters.')
+    flags.DEFINE_bool('spell_check_text_only', False,
+                      'if True, spell check quoted text values only.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -362,16 +366,11 @@ def get_spell_checker(config: ConfigMap = None,
 
 
 def get_default_spell_config() -> dict:
-    """Returns the config for spell checker from flags."""
-    configs = {}
-    if _FLAGS.spell_allowlist:
-        configs['spell_allowlist'] = _FLAGS.spell_allowlist
-    if _FLAGS.spell_error_output:
-        configs['spell_check_output'] = _FLAGS.spell_error_output
-    if _FLAGS.spell_check_text_only:
-        configs['spell_check_text_only'] = _FLAGS.spell_check_text_only
-    configs['spell_check_ignore_props'] = _DEFAULT_IGNORE_SPELL_PROPS
-    return configs
+    """Returns the default config for spell checker."""
+    return {
+        'spell_allowlist': _DEFAULT_ALLOWLIST,
+        'spell_check_ignore_props': set(_DEFAULT_IGNORE_SPELL_PROPS),
+    }
 
 
 def main(_):
@@ -391,10 +390,20 @@ def main(_):
     config = ConfigMap()
     config.add_configs(
         config_flags.init_config_from_flags(_FLAGS.spell_config).get_configs())
-    config.add_configs(get_default_spell_config())
+    spell_config = {
+        'spell_check_ignore_props': set(_DEFAULT_IGNORE_SPELL_PROPS),
+    }
+    if _FLAGS.spell_allowlist:
+        spell_config['spell_allowlist'] = _FLAGS.spell_allowlist
+    if _FLAGS.spell_error_output:
+        spell_config['spell_check_output'] = _FLAGS.spell_error_output
+    if _FLAGS.spell_check_text_only:
+        spell_config['spell_check_text_only'] = _FLAGS.spell_check_text_only
+    config.add_configs(spell_config)
     spell_check_mcf(_FLAGS.spell_input_mcf, config)
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

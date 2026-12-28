@@ -425,6 +425,67 @@ class TestStatVarProcessor(unittest.TestCase):
         self.assertIn(redaction.REDACTED, logs.output[0])
         self.assertNotIn('test-proc-secret-1234', logs.output[0])
 
+    def test_resolved_template_replaces_unresolved_row_pv(self):
+        # Use a >50-char resolved name so a duplicated value exceeds the
+        # 100-char deduplication cutoff in normalize_value().
+        long_suffix = (
+            'Population Count Across Regional Administrative Subdivisions')
+        cases = [
+            ('template_before_var', 'Metric,Label,Place,Year,Value\n',
+             'POP,Total,country/USA,2022,100\n'),
+            ('var_before_template', 'Label,Metric,Place,Year,Value\n',
+             'Total,POP,country/USA,2022,100\n'),
+        ]
+        for case_name, header, data_row in cases:
+            with self.subTest(
+                    case=case_name), tempfile.TemporaryDirectory() as tmpdir:
+                input_csv = os.path.join(tmpdir, 'input.csv')
+                pvmap_csv = os.path.join(tmpdir, 'pvmap.csv')
+                output_prefix = os.path.join(tmpdir, 'output')
+
+                with open(input_csv, 'w', encoding='utf-8') as f:
+                    f.write(header)
+                    f.write(data_row)
+
+                with open(pvmap_csv, 'w', encoding='utf-8') as f:
+                    f.write('key,property,value,p2,v2,p3,v3\n')
+                    f.write(f'POP,populationType,Person,measuredProperty,count,'
+                            f'name,"{{Label}} {long_suffix}"\n')
+                    f.write('Label,Label,{Data}\n')
+                    f.write('Place,observationAbout,{Data}\n')
+                    f.write('Year,observationDate,{Data}\n')
+                    f.write('Value,value,{Number}\n')
+
+                process(
+                    data_processor_class=None,
+                    input_data=[input_csv],
+                    output_path=output_prefix,
+                    config={
+                        'header_rows': 1,
+                        'multi_value_properties': ['name'],
+                        'reconcile_nodes': False,
+                        'recon_lookup_api': False,
+                        'resolve_places': False,
+                        'place_resolver_local_only': True,
+                        'schemaless_statvar_comment_undefined_pvs': False,
+                        'pv_map_drop_undefined_nodes': False,
+                        'output_only_new_statvars': False,
+                        'generate_schema_mcf': False,
+                        'check_url': False,
+                        'parallelism': 0,
+                    },
+                    pv_map_files=[pvmap_csv],
+                )
+
+                statvars = {
+                    k: v for k, v in stat_var_processor.load_mcf_nodes(
+                        f'{output_prefix}_stat_vars.mcf',
+                        normalize=False).items() if k
+                }
+                self.assertEqual(len(statvars), 1)
+                sv = next(iter(statvars.values()))
+                self.assertEqual(sv.get('name'), f'"Total {long_suffix}"')
+
 
 if __name__ == '__main__':
     app.run()
