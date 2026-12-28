@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Compiles extract_properties.json from google3 seeds, curated_ids.csv, and Wikidata."""
+"""Compiles extract_properties.json from core seeds, curated_ids.csv, and Wikidata."""
 
 import csv
 import json
@@ -302,7 +302,7 @@ def compile_property_config(
 def _define_flags():
     flags.DEFINE_string(
         'curated_ids_csv', '',
-        'Path to google3 datacommons/import/otherids/wikidata_ids/curated_ids.csv.'
+        'Path to curated_ids.csv mapping Wikidata properties to Data Commons IDs.'
     )
     flags.DEFINE_string(
         'output_json',

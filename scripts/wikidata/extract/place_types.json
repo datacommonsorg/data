@@ -1,5 +1,5 @@
 {
-  "description": "Curated P31 base place types and exclusion list for Stage 1 Wikidata extraction (seeded from google3/datacommons/mcf/wikidata/magic_query.sql).",
+  "description": "Curated P31 base place types and exclusion list for Stage 1 Wikidata extraction.",
   "base_types": {
     "Q5107": "Continent",
     "Q6256": "Country",

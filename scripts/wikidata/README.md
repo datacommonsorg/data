@@ -1,6 +1,6 @@
 # Wikidata Unified Place & Population Refresh (`scripts/wikidata/`)
 
-This directory implements the unified, dump-based Wikidata refresh pipeline for Data Commons. It replaces legacy google3/Hume-dependent refreshes with a self-contained, cache-aware multi-stage pipeline that runs on Cloud Batch or locally.
+This directory implements the unified, dump-based Wikidata refresh pipeline for Data Commons. It provides a self-contained, cache-aware multi-stage pipeline that runs on Cloud Batch or locally.
 
 ## Architecture & Stage Flow
 
