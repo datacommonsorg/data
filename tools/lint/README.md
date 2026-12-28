@@ -105,14 +105,24 @@ python3 tools/lint/absl_flags_lint.py path/to/script.py path/to/folder
 Reports lexical code complexity across repository source files (`.py`, `.go`,
 `.sh`, `.R`, `.r`, `.tf`) using [`scc`](https://github.com/boyter/scc).
 
-This check currently runs in **informational** (non-blocking) mode and prints:
+This check currently runs in **informational** (non-blocking) mode and prints
+three Markdown-formatted tables:
 
-- Per-language totals (`Files`, `Lines`, `Code`, `Complexity`, `Cognitive`, and
-  `Cplx/100LoC` as a rate per 100 lines of code).
-- Python non-test complexity threshold buckets (`>300`, `>200`, `>150`, `>100`),
-  shown when Python files are present.
-- The top N most complex files (default `15`, excluding test files matching
-  `*_test.py`, `test_*.py`, and `*_test.go`).
+- **Summary by language:** Per-language totals (`Files`, `Code Lines`,
+  `Total Complexity`, `Cognitive`, and `Complexity / 100 Lines`), including test
+  files.
+- **Python complexity distribution:** Non-overlapping file counts across five
+  severity bands for non-test Python files (shown when Python files are
+  present):
+  - `> 300`: `Critical`
+  - `201 - 300`: `Very High`
+  - `151 - 200`: `High`
+  - `101 - 150`: `Elevated`
+  - `<= 100`: `OK`
+- **Top N most complex files:** Ranked worst offenders (default `15`, excluding
+  test files matching `*_test.py`, `test_*.py`, and `*_test.go`) with their
+  `Level`, `Complexity`, `Cognitive`, `Code Lines`, `Complexity / 100 Lines`,
+  and full untruncated `File` path.
 
 Generated protobuf files (`*_pb2.py`) and non-source or fixture directories
 (`.git`, `.env`, `.venv`, `venv`, `node_modules`, `__pycache__`, `.ruff_cache`,

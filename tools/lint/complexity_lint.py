@@ -14,11 +14,14 @@
 """Reports lexical code complexity across the repo using `scc`.
 
 This check runs in Phase 1 informational mode (always exits 0 on success). It
-invokes `scc` once in JSON mode and summarizes:
-  - Per-language file counts, lines, code lines, Complexity, Cognitive
-    complexity, and Cplx/100LoC.
-  - Python non-test threshold buckets (>300, >200, >150, >100).
-  - The top N most complex files (excluding test files by default).
+invokes `scc` once in JSON mode and prints three Markdown-formatted tables:
+  - Summary by language (Files, Code Lines, Total Complexity, Cognitive,
+    Complexity / 100 Lines).
+  - Python non-test complexity distribution across five non-overlapping severity
+    bands (Critical > 300, Very High 201-300, High 151-200, Elevated 101-150,
+    OK <= 100).
+  - Top N most complex files (excluding test files by default) with severity
+    levels and full untruncated paths.
 
 Metrics are lexical, file-level estimates computed by `scc` (branching
 complexity and indentation-weighted cognitive complexity), not AST-based
@@ -64,7 +67,6 @@ EXCLUDED_DIRS: tuple[str, ...] = (
     'testdata',
 )
 
-PYTHON_COMPLEXITY_THRESHOLDS: tuple[int, ...] = (300, 200, 150, 100)
 DEFAULT_TOP = 15
 
 EXIT_OK = 0
@@ -78,25 +80,50 @@ _ANSI_RESET = '\x1b[0m'
 _STYLE_BOLD = '1'
 _STYLE_DIM = '2'
 _STYLE_RED_BOLD = '1;31'
+_STYLE_RED = '31'
 _STYLE_YELLOW = '33'
+_STYLE_CYAN = '36'
 _STYLE_GREEN = '32'
 
-_MAX_TOP_DIVIDER_WIDTH = 100
 _METRIC_KEYS: tuple[str, ...] = ('Lines', 'Code', 'Complexity', 'Cognitive')
 
 _LEADING_DOT_SLASH_RE = re.compile(r'^(?:\./)+')
 _PYTHON_TEST_RE = re.compile(r'(?:^|/)(?:test_[^/]*\.py|[^/]*_test\.py)$')
 _ANY_TEST_RE = re.compile(r'(?:^|/)(?:test_[^/]*\.py|[^/]*_test\.(?:py|go))$')
 
-_SCOPE_LABELS: Mapping[bool, str] = {
-    True: 'including tests',
-    False: 'excluding tests',
+_TOP_SCOPE_LABELS: Mapping[bool, str] = {
+    True: 'INCLUDING TEST FILES',
+    False: 'EXCLUDING TEST FILES',
+}
+
+_FILE_NOUNS: Mapping[bool, str] = {
+    True: 'FILE',
+    False: 'FILES',
 }
 
 _ALIGN_CELL: Mapping[Align, Callable[[str, str], str]] = {
     'left': lambda styled, pad: styled + pad,
     'right': lambda styled, pad: pad + styled,
 }
+
+
+@dataclass(frozen=True, slots=True)
+class ComplexityBand:
+    """Definition of one non-overlapping complexity severity band."""
+
+    label: str
+    range_label: str
+    min_exclusive: int | None
+    style: str
+
+
+COMPLEXITY_BANDS: tuple[ComplexityBand, ...] = (
+    ComplexityBand('Critical', '> 300', 300, _STYLE_RED_BOLD),
+    ComplexityBand('Very High', '201 - 300', 200, _STYLE_RED),
+    ComplexityBand('High', '151 - 200', 150, _STYLE_YELLOW),
+    ComplexityBand('Elevated', '101 - 150', 100, _STYLE_CYAN),
+    ComplexityBand('OK', '<= 100', None, _STYLE_GREEN),
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,10 +151,10 @@ class LanguageSummary:
 
 
 @dataclass(frozen=True, slots=True)
-class ThresholdBucket:
-    """Count of Python non-test files strictly exceeding a complexity threshold."""
+class BandCount:
+    """Count of non-test Python files in one non-overlapping complexity band."""
 
-    threshold: int
+    band: ComplexityBand
     count: int
 
 
@@ -137,7 +164,7 @@ class ComplexityReport:
 
     languages: tuple[LanguageSummary, ...]
     total: LanguageSummary
-    python_buckets: tuple[ThresholdBucket, ...]
+    python_distribution: tuple[BandCount, ...]
     python_non_test_files: int
     top_offenders: tuple[FileMetrics, ...]
     total_files: int
@@ -229,6 +256,18 @@ def complexity_per_100_loc(complexity: int, code: int) -> float:
     return (complexity * 100.0) / code
 
 
+def _classify_band(complexity: int) -> ComplexityBand:
+    for band in COMPLEXITY_BANDS:
+        if band.min_exclusive is None or complexity > band.min_exclusive:
+            return band
+    return COMPLEXITY_BANDS[-1]
+
+
+def complexity_level(complexity: int) -> str:
+    """Returns the severity level label for a file's complexity score."""
+    return _classify_band(complexity).label
+
+
 def _require_int(value: object, location: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f'missing or non-integer metrics for {location!r}')
@@ -306,20 +345,17 @@ def summarize_languages(
     return tuple(summaries), LanguageSummary('Total', *grand)
 
 
-def compute_python_buckets(
-    files: Sequence[FileMetrics],
-    thresholds: Sequence[int] = PYTHON_COMPLEXITY_THRESHOLDS,
-) -> tuple[tuple[ThresholdBucket, ...], int]:
-    """Computes cumulative complexity threshold counts for non-test Python files."""
-    py_non_test = tuple(
-        f for f in files
-        if f.language == 'Python' and not is_python_test_file(f.location))
-    buckets = tuple(
-        ThresholdBucket(
-            threshold=threshold,
-            count=sum(f.complexity > threshold for f in py_non_test),
-        ) for threshold in thresholds)
-    return buckets, len(py_non_test)
+def compute_python_distribution(
+    files: Sequence[FileMetrics],) -> tuple[tuple[BandCount, ...], int]:
+    """Counts non-test Python files across non-overlapping complexity bands."""
+    counts = {band.label: 0 for band in COMPLEXITY_BANDS}
+    total = 0
+    for item in files:
+        if item.language == 'Python' and not is_python_test_file(item.location):
+            counts[_classify_band(item.complexity).label] += 1
+            total += 1
+    return tuple(
+        BandCount(band, counts[band.label]) for band in COMPLEXITY_BANDS), total
 
 
 def select_top_offenders(
@@ -347,14 +383,15 @@ def build_report(
 ) -> ComplexityReport:
     """Builds the complete immutable ComplexityReport from parsed file metrics."""
     languages, total = summarize_languages(files)
-    python_buckets, python_non_test_files = compute_python_buckets(files)
+    python_distribution, python_non_test_files = compute_python_distribution(
+        files)
     top_offenders = select_top_offenders(files,
                                          top=top,
                                          include_tests=include_tests)
     return ComplexityReport(
         languages=languages,
         total=total,
-        python_buckets=python_buckets,
+        python_distribution=python_distribution,
         python_non_test_files=python_non_test_files,
         top_offenders=top_offenders,
         total_files=total.files,
@@ -388,67 +425,57 @@ def _style(text: str, code: str, *, use_color: bool) -> str:
     return text
 
 
-def _complexity_style(complexity: int) -> str:
-    if complexity > 300:
-        return _STYLE_RED_BOLD
-    if complexity > 150:
-        return _STYLE_YELLOW
-    return _STYLE_GREEN
-
-
-def _bucket_style(threshold: int, count: int) -> str:
-    if count == 0:
-        return _STYLE_GREEN
-    if threshold >= 300:
-        return _STYLE_RED_BOLD
-    if threshold >= 150:
-        return _STYLE_YELLOW
-    return ''
-
-
-def _format_row(
+def _format_markdown_row(
     cells: Sequence[tuple[str, str]],
     widths: Sequence[int],
     alignments: Sequence[Align],
     *,
     use_color: bool,
 ) -> str:
+    pipe = _style('|', _STYLE_DIM, use_color=use_color)
     parts = [
         _ALIGN_CELL[align](
             _style(text, code, use_color=use_color),
             ' ' * (width - len(text)),
         ) for (text, code), width, align in zip(cells, widths, alignments)
     ]
-    return '  '.join(parts).rstrip()
+    return f'{pipe} ' + f' {pipe} '.join(parts) + f' {pipe}'
 
 
-def _render_table(
-    headers: Sequence[str],
-    rows: Sequence[Sequence[tuple[str, str]]],
-    alignments: Sequence[Align],
-    *,
-    use_color: bool,
-    footer_rows: Sequence[Sequence[tuple[str, str]]] = (),
-    max_divider_width: int = sys.maxsize,
+def _render_markdown_section(
+        title: str,
+        headers: Sequence[str],
+        rows: Sequence[Sequence[tuple[str, str]]],
+        alignments: Sequence[Align],
+        *,
+        use_color: bool,
+        footer_rows: Sequence[Sequence[tuple[str, str]]] = (),
 ) -> list[str]:
     header_cells = tuple(zip(headers, itertools.repeat(_STYLE_BOLD)))
     widths = tuple(
         max(len(cell[0])
             for cell in col)
         for col in zip(header_cells, *rows, *footer_rows))
-    gap = 2 * (len(widths) - 1)
-    max_width = sum(widths) + gap
-    header_width = sum(widths[:-1]) + gap + len(headers[-1])
-    divider_width = max(header_width, min(max_width, max_divider_width))
-    divider = _style('-' * divider_width, _STYLE_DIM, use_color=use_color)
+    table_width = sum(widths) + 3 * len(widths) + 1
+    rule = _style('=' * max(len(title), table_width),
+                  _STYLE_DIM,
+                  use_color=use_color)
+    sep_plain = '|' + '|'.join('-' * (w + 2) for w in widths) + '|'
+    sep = _style(sep_plain, _STYLE_DIM, use_color=use_color)
 
-    fmt = partial(_format_row,
+    fmt = partial(_format_markdown_row,
                   widths=widths,
                   alignments=alignments,
                   use_color=use_color)
-    lines = [fmt(header_cells), divider, *map(fmt, rows)]
+    lines = [
+        _style(title, _STYLE_BOLD, use_color=use_color),
+        rule,
+        fmt(header_cells),
+        sep,
+        *map(fmt, rows),
+    ]
     if footer_rows:
-        lines.extend([divider, *map(fmt, footer_rows)])
+        lines.extend([sep, *map(fmt, footer_rows)])
     return lines
 
 
@@ -458,7 +485,6 @@ def _summary_cells(summary: LanguageSummary,
     return (
         (summary.language, style),
         (f'{summary.files:,}', style),
-        (f'{summary.lines:,}', style),
         (f'{summary.code:,}', style),
         (f'{summary.complexity:,}', style),
         (f'{summary.cognitive:,}', style),
@@ -471,53 +497,55 @@ def _format_language_table(
     *,
     use_color: bool,
 ) -> list[str]:
-    return _render_table(
-        ('Language', 'Files', 'Lines', 'Code', 'Complexity', 'Cognitive',
-         'Cplx/100LoC'),
+    return _render_markdown_section(
+        'SUMMARY BY LANGUAGE (INCLUDING TEST FILES):',
+        ('Language', 'Files', 'Code Lines', 'Total Complexity', 'Cognitive',
+         'Complexity / 100 Lines'),
         list(map(partial(_summary_cells, style=''), report.languages)),
-        ('left', 'right', 'right', 'right', 'right', 'right', 'right'),
+        ('left', 'right', 'right', 'right', 'right', 'right'),
         use_color=use_color,
         footer_rows=(_summary_cells(report.total, _STYLE_BOLD),),
     )
 
 
-def _format_bucket(bucket: ThresholdBucket, *, use_color: bool) -> str:
-    return _style(
-        f'>{bucket.threshold}: {bucket.count:,}',
-        _bucket_style(bucket.threshold, bucket.count),
-        use_color=use_color,
+def _band_cells(item: BandCount) -> tuple[tuple[str, str], ...]:
+    return (
+        (item.band.range_label, item.band.style),
+        (item.band.label, item.band.style),
+        (f'{item.count:,}', ''),
     )
 
 
-def _format_python_buckets(
+def _format_python_distribution(
     report: ComplexityReport,
     *,
     use_color: bool,
-) -> str:
-    label = _style(
-        f'Python non-test complexity thresholds '
-        f'({report.python_non_test_files:,} files):',
-        _STYLE_BOLD,
+) -> list[str]:
+    noun = _FILE_NOUNS[report.python_non_test_files == 1]
+    title = (f'PYTHON COMPLEXITY DISTRIBUTION '
+             f'({report.python_non_test_files:,} {noun}, '
+             'EXCLUDING TEST FILES):')
+    return _render_markdown_section(
+        title,
+        ('Complexity', 'Level', 'Files'),
+        list(map(_band_cells, report.python_distribution)),
+        ('left', 'left', 'right'),
         use_color=use_color,
     )
-    sep = f' {_style("|", _STYLE_DIM, use_color=use_color)} '
-    items = sep.join(
-        map(partial(_format_bucket, use_color=use_color),
-            report.python_buckets))
-    return f'{label} {items}'
 
 
 def _offender_cells(
         ranked_item: tuple[int, FileMetrics]) -> tuple[tuple[str, str], ...]:
     rank, item = ranked_item
+    band = _classify_band(item.complexity)
     rate = complexity_per_100_loc(item.complexity, item.code)
     return (
         (str(rank), _STYLE_DIM),
-        (f'{item.complexity:,}', _complexity_style(item.complexity)),
+        (band.label, band.style),
+        (f'{item.complexity:,}', band.style),
         (f'{item.cognitive:,}', ''),
         (f'{item.code:,}', ''),
         (f'{rate:.1f}', ''),
-        (item.language, ''),
         (item.location, ''),
     )
 
@@ -529,31 +557,27 @@ def _format_top_offenders(
 ) -> list[str]:
     if report.top_limit <= 0:
         return []
-    scope = _SCOPE_LABELS[report.include_tests]
+    scope = _TOP_SCOPE_LABELS[report.include_tests]
     if not report.top_offenders:
         return [
             _style(
-                f'No files matched for top offenders ({scope}; '
+                f'No files matched for top offenders ({scope.lower()}; '
                 'pass --include-tests to include test files).',
                 _STYLE_DIM,
                 use_color=use_color,
             )
         ]
 
-    heading = _style(
-        f'Top {len(report.top_offenders)} most complex files ({scope}):',
-        _STYLE_BOLD,
-        use_color=use_color,
-    )
-    table = _render_table(
-        ('Rank', 'Complexity', 'Cognitive', 'Code', 'Cplx/100LoC', 'Language',
-         'File'),
+    title = (f'TOP {len(report.top_offenders)} MOST COMPLEX FILES '
+             f'({scope}):')
+    return _render_markdown_section(
+        title,
+        ('#', 'Level', 'Complexity', 'Cognitive', 'Code Lines',
+         'Complexity / 100 Lines', 'File'),
         list(map(_offender_cells, enumerate(report.top_offenders, start=1))),
-        ('right', 'right', 'right', 'right', 'right', 'left', 'left'),
+        ('right', 'left', 'right', 'right', 'right', 'right', 'left'),
         use_color=use_color,
-        max_divider_width=_MAX_TOP_DIVIDER_WIDTH,
     )
-    return [heading, *table]
 
 
 def format_report(
@@ -565,9 +589,9 @@ def format_report(
     """Formats a ComplexityReport as plain text or ANSI-styled text."""
     lines: list[str] = [
         _style(
-            'Note: Informational lexical estimate via scc (file-level '
-            'complexity + indentation-weighted cognitive; not AST '
-            'per-function McCabe).',
+            'Informational only — file-level branch counts (Complexity) and '
+            'nesting-weighted scores (Cognitive) via scc. '
+            'See tools/lint/README.md.',
             _STYLE_DIM,
             use_color=use_color,
         )
@@ -586,7 +610,7 @@ def format_report(
     lines.extend(_format_language_table(report, use_color=use_color))
     if any(lang.language == 'Python' for lang in report.languages):
         lines.append('')
-        lines.append(_format_python_buckets(report, use_color=use_color))
+        lines.extend(_format_python_distribution(report, use_color=use_color))
 
     top_lines = _format_top_offenders(report, use_color=use_color)
     if top_lines:

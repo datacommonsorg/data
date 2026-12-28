@@ -275,6 +275,23 @@ class AggregationAndRankingTest(unittest.TestCase):
         self.assertAlmostEqual(complexity_lint.complexity_per_100_loc(25, 200),
                                12.5)
 
+    def test_complexity_level_classifies_all_band_boundaries(self):
+        cases = [
+            (0, 'OK'),
+            (100, 'OK'),
+            (101, 'Elevated'),
+            (150, 'Elevated'),
+            (151, 'High'),
+            (200, 'High'),
+            (201, 'Very High'),
+            (300, 'Very High'),
+            (301, 'Critical'),
+        ]
+        for score, expected in cases:
+            with self.subTest(score=score):
+                self.assertEqual(complexity_lint.complexity_level(score),
+                                 expected)
+
     def test_test_file_detection_matches_python_and_go_conventions(self):
         self.assertTrue(complexity_lint.is_test_file('tools/lint/foo_test.py'))
         self.assertTrue(complexity_lint.is_test_file('tools/lint/test_foo.py'))
@@ -283,9 +300,10 @@ class AggregationAndRankingTest(unittest.TestCase):
         self.assertFalse(complexity_lint.is_test_file('tools/test_helper.sh'))
         self.assertFalse(complexity_lint.is_test_file('test_dir/runner.py'))
 
-    def test_python_threshold_buckets_exclude_tests_and_use_strict_gt(self):
+    def test_python_distribution_partitions_non_test_files_and_sums_to_total(
+            self):
         files = (
-            # Boundary values: only strictly greater than threshold counts.
+            _metric('p0.py', complexity=0),
             _metric('p100.py', complexity=100),
             _metric('p101.py', complexity=101),
             _metric('p150.py', complexity=150),
@@ -294,23 +312,27 @@ class AggregationAndRankingTest(unittest.TestCase):
             _metric('p201.py', complexity=201),
             _metric('p300.py', complexity=300),
             _metric('p301.py', complexity=301),
-            # Excluded from Python non-test buckets: tests and other languages.
+            # Excluded from Python non-test distribution: tests & other langs.
             _metric('huge_test.py', complexity=900),
             _metric('test_huge.py', complexity=800),
             _metric('huge.go', language='Go', complexity=700),
         )
 
-        buckets, non_test_count = complexity_lint.compute_python_buckets(files)
+        distribution, non_test_count = (
+            complexity_lint.compute_python_distribution(files))
 
-        self.assertEqual(non_test_count, 8)
+        self.assertEqual(non_test_count, 9)
+        self.assertEqual(sum(bc.count for bc in distribution), non_test_count)
         self.assertEqual(
-            buckets,
-            (
-                complexity_lint.ThresholdBucket(threshold=300, count=1),
-                complexity_lint.ThresholdBucket(threshold=200, count=3),
-                complexity_lint.ThresholdBucket(threshold=150, count=5),
-                complexity_lint.ThresholdBucket(threshold=100, count=7),
-            ),
+            [(bc.band.range_label, bc.band.label, bc.count)
+             for bc in distribution],
+            [
+                ('> 300', 'Critical', 1),
+                ('201 - 300', 'Very High', 2),
+                ('151 - 200', 'High', 2),
+                ('101 - 150', 'Elevated', 2),
+                ('<= 100', 'OK', 2),
+            ],
         )
 
     def test_top_offenders_tie_breaking_and_include_tests_toggle(self):
@@ -410,7 +432,7 @@ class ColorModeTest(unittest.TestCase):
 
 class FormatReportTest(unittest.TestCase):
 
-    def test_renders_rows_buckets_severity_colors_and_matches_plain(self):
+    def test_renders_markdown_tables_severity_colors_and_matches_plain(self):
         long_path = (
             'scripts/very_deep_nested_directory/sub_package/'
             'really_long_import_processor_module_name_that_must_not_truncate.py'
@@ -421,11 +443,21 @@ class FormatReportTest(unittest.TestCase):
                     code=700,
                     complexity=350,
                     cognitive=1200),
-            _metric('util/medium.py',
+            _metric('util/very_high.py',
+                    lines=500,
+                    code=400,
+                    complexity=250,
+                    cognitive=600),
+            _metric('util/high.py',
                     lines=400,
                     code=300,
                     complexity=180,
                     cognitive=420),
+            _metric('util/elevated.py',
+                    lines=250,
+                    code=200,
+                    complexity=120,
+                    cognitive=210),
             _metric('util/small.py',
                     lines=120,
                     code=100,
@@ -448,27 +480,97 @@ class FormatReportTest(unittest.TestCase):
                                                 use_color=True)
 
         self.assertNotIn('\x1b', plain)
+        self.assertNotIn('\t', plain)
         self.assertNotIn('%', plain)
         self.assertEqual(_ANSI_RE.sub('', colored), plain)
 
-        # Verify rendered language rows, buckets, and untruncated path.
-        self.assertRegex(plain,
-                         r'Python\s+3\s+1,420\s+1,100\s+570\s+1,700\s+51\.8')
-        self.assertRegex(plain, r'Go\s+1\s+10\s+0\s+0\s+0\s+0\.0')
-        self.assertRegex(plain,
-                         r'Total\s+4\s+1,430\s+1,100\s+570\s+1,700\s+51\.8')
+        # Header note and all three section titles with colons.
         self.assertIn(
-            'Python non-test complexity thresholds (3 files): '
-            '>300: 1 | >200: 1 | >150: 2 | >100: 2',
+            'Informational only — file-level branch counts (Complexity) and '
+            'nesting-weighted scores (Cognitive) via scc. '
+            'See tools/lint/README.md.',
             plain,
         )
-        self.assertIn(long_path, plain)
-        self.assertIn('Checked 4 files (0.4s).', plain)
+        self.assertIn('SUMMARY BY LANGUAGE (INCLUDING TEST FILES):', plain)
+        self.assertIn(
+            'PYTHON COMPLEXITY DISTRIBUTION (5 FILES, EXCLUDING TEST FILES):',
+            plain,
+        )
+        self.assertIn('TOP 6 MOST COMPLEX FILES (EXCLUDING TEST FILES):', plain)
 
-        # Verify ANSI severity colors on >300 (bold red), >150 (yellow), <=150 (green).
+        # Verify aligned Markdown rows in Table 1, Table 2, and Table 3.
+        self.assertRegex(
+            plain,
+            r'\| Python\s+\|\s+5 \|\s+1,700 \|\s+940 \|\s+2,510 \|\s+55\.3 \|',
+        )
+        self.assertRegex(
+            plain,
+            r'\| Go\s+\|\s+1 \|\s+0 \|\s+0 \|\s+0 \|\s+0\.0 \|',
+        )
+        self.assertRegex(
+            plain,
+            r'\| Total\s+\|\s+6 \|\s+1,700 \|\s+940 \|\s+2,510 \|\s+55\.3 \|',
+        )
+        self.assertIn('| > 300      | Critical  |     1 |', plain)
+        self.assertIn('| 201 - 300  | Very High |     1 |', plain)
+        self.assertIn('| 151 - 200  | High      |     1 |', plain)
+        self.assertIn('| 101 - 150  | Elevated  |     1 |', plain)
+        self.assertIn('| <= 100     | OK        |     1 |', plain)
+        self.assertIn(long_path, plain)
+        self.assertIn('Checked 6 files (0.4s).', plain)
+
+        # Verify every Markdown table block has equal line lengths across rows.
+        table_blocks = []
+        current = []
+        for line in plain.splitlines():
+            if line.startswith('|'):
+                current.append(line)
+            elif current:
+                table_blocks.append(current)
+                current = []
+        if current:
+            table_blocks.append(current)
+        self.assertEqual(len(table_blocks), 3)
+        for block in table_blocks:
+            self.assertEqual(len({len(row) for row in block}), 1)
+
+        # Verify ANSI severity colors across all five levels.
+        self.assertIn('\x1b[1;31mCritical\x1b[0m', colored)
         self.assertIn('\x1b[1;31m350\x1b[0m', colored)
+        self.assertIn('\x1b[31mVery High\x1b[0m', colored)
+        self.assertIn('\x1b[31m250\x1b[0m', colored)
+        self.assertIn('\x1b[33mHigh\x1b[0m', colored)
         self.assertIn('\x1b[33m180\x1b[0m', colored)
+        self.assertIn('\x1b[36mElevated\x1b[0m', colored)
+        self.assertIn('\x1b[36m120\x1b[0m', colored)
+        self.assertIn('\x1b[32mOK\x1b[0m', colored)
         self.assertIn('\x1b[32m40\x1b[0m', colored)
+
+    def test_uses_singular_file_noun_in_distribution_title_for_one_file(self):
+        report = complexity_lint.build_report(
+            (_metric('pkg/only.py', complexity=20),), top=5)
+
+        plain = complexity_lint.format_report(report,
+                                              elapsed_s=0.1,
+                                              use_color=False)
+
+        self.assertIn(
+            'PYTHON COMPLEXITY DISTRIBUTION (1 FILE, EXCLUDING TEST FILES):',
+            plain,
+        )
+
+    def test_include_tests_updates_top_offenders_heading(self):
+        report = complexity_lint.build_report(
+            (_metric('pkg/a_test.py', complexity=80),),
+            top=5,
+            include_tests=True,
+        )
+
+        plain = complexity_lint.format_report(report,
+                                              elapsed_s=0.1,
+                                              use_color=False)
+
+        self.assertIn('TOP 1 MOST COMPLEX FILES (INCLUDING TEST FILES):', plain)
 
     def test_formats_empty_report_cleanly(self):
         report = complexity_lint.build_report((), top=15)
@@ -498,7 +600,8 @@ class FormatReportTest(unittest.TestCase):
 
         self.assertIn(
             'No files matched for top offenders '
-            '(excluding tests; pass --include-tests to include test files).',
+            '(excluding test files; pass --include-tests to include test '
+            'files).',
             plain,
         )
 
@@ -510,10 +613,10 @@ class FormatReportTest(unittest.TestCase):
                                               elapsed_s=0.1,
                                               use_color=False)
 
-        self.assertNotIn('most complex files', plain)
+        self.assertNotIn('MOST COMPLEX FILES', plain)
         self.assertNotIn('No files matched for top offenders', plain)
 
-    def test_non_python_only_report_omits_python_threshold_buckets(self):
+    def test_non_python_only_report_omits_python_distribution_table(self):
         report = complexity_lint.build_report(
             (_metric('util/main.go', language='Go', complexity=40),), top=5)
 
@@ -521,7 +624,7 @@ class FormatReportTest(unittest.TestCase):
                                               elapsed_s=0.1,
                                               use_color=False)
 
-        self.assertNotIn('Python non-test complexity thresholds', plain)
+        self.assertNotIn('PYTHON COMPLEXITY DISTRIBUTION', plain)
         self.assertIn('util/main.go', plain)
 
     def test_footer_formats_large_file_count_with_commas(self):
