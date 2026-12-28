@@ -68,6 +68,7 @@ EXCLUDED_DIRS: tuple[str, ...] = (
 )
 
 DEFAULT_TOP = 15
+SCC_TIMEOUT_SECONDS = 120
 
 EXIT_OK = 0
 EXIT_SCC_ERROR = 2
@@ -622,7 +623,12 @@ def format_report(
     return '\n'.join(lines)
 
 
-def run_scc(targets: Sequence[str], scc_bin: str = 'scc') -> SccResult:
+def run_scc(
+    targets: Sequence[str],
+    scc_bin: str = 'scc',
+    *,
+    timeout_s: float = SCC_TIMEOUT_SECONDS,
+) -> SccResult:
     """Invokes the `scc` CLI binary and returns an explicit result union."""
     try:
         proc = subprocess.run(
@@ -630,10 +636,16 @@ def run_scc(targets: Sequence[str], scc_bin: str = 'scc') -> SccResult:
             capture_output=True,
             text=True,
             check=False,
+            timeout=timeout_s,
         )
     except FileNotFoundError:
         return SccMissing(scc_bin=scc_bin)
-    except OSError as exc:
+    except subprocess.TimeoutExpired:
+        return SccFailed(
+            returncode=-1,
+            stderr=f'scc timed out after {timeout_s:g}s',
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
         return SccFailed(returncode=-1, stderr=str(exc))
 
     if proc.returncode != 0:

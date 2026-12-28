@@ -713,6 +713,25 @@ class RunShellTest(unittest.TestCase):
         self.assertIn('exit code 3', stderr.getvalue())
         self.assertIn('boom from scc', stderr.getvalue())
 
+    def test_run_scc_returns_failed_on_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            slow_scc = os.path.join(tmp_dir, 'slow_scc')
+            with open(slow_scc, 'w', encoding='utf-8') as f:
+                f.write('#!/bin/sh\nexec sleep 5\n')
+            os.chmod(slow_scc, os.stat(slow_scc).st_mode | stat.S_IEXEC)
+
+            result = complexity_lint.run_scc(['.'],
+                                             scc_bin=slow_scc,
+                                             timeout_s=0.05)
+
+        self.assertEqual(
+            result,
+            complexity_lint.SccFailed(
+                returncode=-1,
+                stderr='scc timed out after 0.05s',
+            ),
+        )
+
     def test_returns_2_when_scc_emits_invalid_json(self):
         stdout = io.StringIO()
         stderr = io.StringIO()
