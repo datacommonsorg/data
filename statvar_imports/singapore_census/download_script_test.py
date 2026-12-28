@@ -19,6 +19,9 @@ import tempfile
 import unittest
 from unittest import mock
 
+from absl import app
+from absl import flags
+
 from statvar_imports.singapore_census import download_script
 
 _TEST_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -282,6 +285,29 @@ class DownloadScriptTest(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(RuntimeError, 'ended early'):
                     download_script.download_table('M810011', tmp_dir)
+
+    def test_main_uses_absl_flags(self):
+        flag_values = flags.FlagValues()
+        download_script._define_flags(flag_values)
+        flag_values([
+            'download_script.py',
+            '--raw_dir=/tmp/custom_raw',
+            '--tables=M810001,M810011',
+        ])
+        with mock.patch.object(download_script, 'FLAGS', flag_values), \
+             mock.patch.object(download_script.log_util, 'configure_logging'), \
+             mock.patch.object(download_script,
+                               'download_all_tables') as mock_download:
+            download_script.main(['download_script.py'])
+
+        mock_download.assert_called_once_with(
+            raw_dir='/tmp/custom_raw',
+            table_ids=['M810001', 'M810011'],
+        )
+
+    def test_main_rejects_extra_positional_args(self):
+        with self.assertRaises(app.UsageError):
+            download_script.main(['download_script.py', 'unexpected'])
 
 
 if __name__ == '__main__':

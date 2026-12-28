@@ -18,6 +18,10 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
+
+from absl import app
+from absl import flags
 
 from statvar_imports.singapore_census import preprocess
 
@@ -343,6 +347,31 @@ class PreprocessTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,
                                             'non-empty Data.records.row'):
                     preprocess.preprocess_table('M810001', tmp_dir, out_csv)
+
+    def test_main_uses_absl_flags(self):
+        flag_values = flags.FlagValues()
+        preprocess._define_flags(flag_values)
+        flag_values([
+            'preprocess.py',
+            '--raw_dir=/tmp/custom_raw',
+            '--output_dir=/tmp/custom_out',
+            '--tables=M810001,M810121',
+        ])
+        with mock.patch.object(preprocess, 'FLAGS', flag_values), \
+             mock.patch.object(preprocess.log_util, 'configure_logging'), \
+             mock.patch.object(preprocess,
+                               'preprocess_all_tables') as mock_preprocess:
+            preprocess.main(['preprocess.py'])
+
+        mock_preprocess.assert_called_once_with(
+            raw_dir='/tmp/custom_raw',
+            output_dir='/tmp/custom_out',
+            table_ids=['M810001', 'M810121'],
+        )
+
+    def test_main_rejects_extra_positional_args(self):
+        with self.assertRaises(app.UsageError):
+            preprocess.main(['preprocess.py', 'unexpected'])
 
 
 if __name__ == '__main__':

@@ -24,7 +24,6 @@ Preprocessing is required outside stat_var_processor because:
    "Malays (Number)") preserved per section rather than collapsed.
 """
 
-import argparse
 from datetime import datetime
 import glob
 import json
@@ -33,6 +32,8 @@ import sys
 import tempfile
 from typing import Any
 
+from absl import app
+from absl import flags
 import pandas as pd
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +43,30 @@ if REPO_ROOT not in sys.path:
 
 from statvar_imports.singapore_census.download_script import TABLE_ID_CONFIGS
 from util import log_util
+
+FLAGS = flags.FLAGS
+
+
+def _define_flags(flag_values: flags.FlagValues = FLAGS) -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'raw_dir',
+        os.path.join(SCRIPT_DIR, 'input_files', 'raw'),
+        'Directory containing raw SingStat JSON files.',
+        flag_values=flag_values,
+    )
+    flags.DEFINE_string(
+        'output_dir',
+        os.path.join(SCRIPT_DIR, 'input_files'),
+        'Directory to write processed wide CSV files.',
+        flag_values=flag_values,
+    )
+    flags.DEFINE_list(
+        'tables',
+        None,
+        'Optional comma-separated list of SingStat table IDs to preprocess.',
+        flag_values=flag_values,
+    )
 
 
 def series_no_sort_key(series_no: str) -> tuple[tuple[int, int | str], ...]:
@@ -235,33 +260,19 @@ def preprocess_all_tables(
     return summaries
 
 
-def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        description='Preprocess raw paginated SingStat JSONs into wide CSVs.')
-    parser.add_argument(
-        '--raw_dir',
-        default=os.path.join(SCRIPT_DIR, 'input_files', 'raw'),
-        help='Directory containing raw SingStat JSON files.',
-    )
-    parser.add_argument(
-        '--output_dir',
-        default=os.path.join(SCRIPT_DIR, 'input_files'),
-        help='Directory to write processed wide CSV files.',
-    )
-    parser.add_argument(
-        '--tables',
-        nargs='*',
-        default=None,
-        help='Optional subset of SingStat table IDs to preprocess.',
-    )
-    args = parser.parse_args(argv)
+def main(argv: list[str]) -> None:
+    if len(argv) > 1:
+        raise app.UsageError('Too many command-line arguments.')
     log_util.configure_logging(enable_cloud_logging=True)
+    table_ids = [t.strip() for t in FLAGS.tables if t.strip()
+                ] if FLAGS.tables else None
     preprocess_all_tables(
-        raw_dir=args.raw_dir,
-        output_dir=args.output_dir,
-        table_ids=args.tables,
+        raw_dir=FLAGS.raw_dir,
+        output_dir=FLAGS.output_dir,
+        table_ids=table_ids,
     )
 
 
 if __name__ == '__main__':
-    main()
+    _define_flags()
+    app.run(main)
