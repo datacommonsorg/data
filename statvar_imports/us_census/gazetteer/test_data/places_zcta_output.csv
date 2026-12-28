@@ -1,0 +1,3 @@
+dcid,typeOf,name,geoId,usCensusGeoId,ansiCode,censusAreaDescriptionCode,censusFunctionalStatusCode,containedInPlace,overlapsWith,landArea,waterArea,latitude,longitude,location,lowestGrade,highestGrade,combinedStatisticalAreaCode,statisticalAreaType
+zip/00601,dcs:CensusZipCodeTabulationArea,\"00601\",\"zip/00601\",\"860Z200US00601\",,,,,,\"[SquareMeter 166744424]\",\"[SquareMeter 795116]\",\"18.180621\",\"-66.749931\",\"[LatLong 18.180621 -66.749931]\",,,,
+zip/33101,dcs:CensusZipCodeTabulationArea,\"33101\",\"zip/33101\",\"860Z200US33101\",,,,,,\"[SquareMeter 35050]\",\"[SquareMeter 0]\",\"25.779764\",\"-80.198763\",\"[LatLong 25.779764 -80.198763]\",,,,

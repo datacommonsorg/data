@@ -1,0 +1,4 @@
+dcid,typeOf,name,geoId,usCensusGeoId,ansiCode,censusAreaDescriptionCode,censusFunctionalStatusCode,containedInPlace,overlapsWith,landArea,waterArea,latitude,longitude,location,lowestGrade,highestGrade,combinedStatisticalAreaCode,statisticalAreaType
+geoId/01001020100,dcs:CensusTract,,\"01001020100\",\"1400000US01001020100\",,,,dcid:geoId/01,,\"[SquareMeter 9825304]\",\"[SquareMeter 28435]\",\"32.4868562\",\"-86.4908795\",\"[LatLong 32.4868562 -86.4908795]\",,,,
+geoId/02016000100,dcs:CensusTract,,\"02016000100\",\"1400000US02016000100\",,,,dcid:geoId/02,,\"[SquareMeter 8542089758]\",\"[SquareMeter 22093792306]\",\"51.948964\",\"+179.6211882\",\"[LatLong 51.948964 +179.6211882]\",,,,
+geoId/12001000201,dcs:CensusTract,,\"12001000201\",\"1400000US12001000201\",,,,dcid:geoId/12,,\"[SquareMeter 1238507]\",\"[SquareMeter 0]\",\"29.6545414\",\"-82.333741\",\"[LatLong 29.6545414 -82.333741]\",,,,

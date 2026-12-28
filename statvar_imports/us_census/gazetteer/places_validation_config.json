@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_deleted_entity_count",
+      "description": "Require zero deleted Place entities across refreshes.",
+      "validator": "DELETED_ENTITY_COUNT",
+      "params": {
+        "threshold": 0
+      }
+    },
+    {
+      "rule_id": "check_golden_places",
+      "description": "Verify representative Place entities across all 12 Gazetteer geography types remain present in Place CSV output.",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_places.csv",
+        "input_files": "../../../../artifacts/USCensusGazetteer_Places/output/gazetteer_places.csv"
+      }
+    }
+  ]
+}

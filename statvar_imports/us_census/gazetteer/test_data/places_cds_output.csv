@@ -1,0 +1,4 @@
+dcid,typeOf,name,geoId,usCensusGeoId,ansiCode,censusAreaDescriptionCode,censusFunctionalStatusCode,containedInPlace,overlapsWith,landArea,waterArea,latitude,longitude,location,lowestGrade,highestGrade,combinedStatisticalAreaCode,statisticalAreaType
+geoId/0101,dcs:CongressionalDistrict,,\"0101\",\"5001900US0101\",,,,dcid:geoId/01,,\"[SquareMeter 12154551080]\",\"[SquareMeter 2259534687]\",\"30.490348\",\"-87.870915\",\"[LatLong 30.490348 -87.870915]\",,,,
+geoId/0200,dcs:CongressionalDistrict,,\"0200\",\"5001900US0200\",,,,dcid:geoId/02,,\"[SquareMeter 1479942808337]\",\"[SquareMeter 244276695297]\",\"63.346982\",\"-152.838566\",\"[LatLong 63.346982 -152.838566]\",,,,
+geoId/1222,dcs:CongressionalDistrict,,\"1222\",\"5001900US1222\",,,,dcid:geoId/12,,\"[SquareMeter 12853275543]\",\"[SquareMeter 1786694184]\",\"26.362444\",\"-81.028067\",\"[LatLong 26.362444 -81.028067]\",,,,

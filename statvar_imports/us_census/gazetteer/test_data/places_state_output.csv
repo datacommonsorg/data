@@ -1,0 +1,4 @@
+dcid,typeOf,name,geoId,usCensusGeoId,ansiCode,censusAreaDescriptionCode,censusFunctionalStatusCode,containedInPlace,overlapsWith,landArea,waterArea,latitude,longitude,location,lowestGrade,highestGrade,combinedStatisticalAreaCode,statisticalAreaType
+geoId/01,dcs:State,\"Alabama\",\"01\",\"0400000US01\",,,,dcid:country/USA,,\"[SquareMeter 131187053413]\",\"[SquareMeter 4580104668]\",\"32.739579\",\"-86.843447\",\"[LatLong 32.739579 -86.843447]\",,,,
+geoId/02,dcs:State,\"Alaska\",\"02\",\"0400000US02\",,,,dcid:country/USA,,\"[SquareMeter 1479942808337]\",\"[SquareMeter 244276695297]\",\"63.346982\",\"-152.838566\",\"[LatLong 63.346982 -152.838566]\",,,,
+geoId/12,dcs:State,\"Florida\",\"12\",\"0400000US12\",,,,dcid:country/USA,,\"[SquareMeter 138974016116]\",\"[SquareMeter 45960279352]\",\"28.394257\",\"-82.517371\",\"[LatLong 28.394257 -82.517371]\",,,,

@@ -7,14 +7,14 @@
       "input_data": "test_data/2026_Gaz_state_national_input.txt",
       "output_path": "output/places_state_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_state_output_stat_vars",
-        "output_file": "output/places_state_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_state_output_stat_vars.mcf"
+        "output_name": "places_state_output_csv",
+        "output_file": "output/places_state_output.csv",
+        "expected_output_file": "test_data/places_state_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -26,14 +26,14 @@
       "input_data": "test_data/2026_Gaz_counties_national_input.txt",
       "output_path": "output/places_counties_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_counties_output_stat_vars",
-        "output_file": "output/places_counties_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_counties_output_stat_vars.mcf"
+        "output_name": "places_counties_output_csv",
+        "output_file": "output/places_counties_output.csv",
+        "expected_output_file": "test_data/places_counties_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -45,14 +45,14 @@
       "input_data": "test_data/2026_Gaz_cousubs_national_input.txt",
       "output_path": "output/places_cousubs_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_cousubs_output_stat_vars",
-        "output_file": "output/places_cousubs_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_cousubs_output_stat_vars.mcf"
+        "output_name": "places_cousubs_output_csv",
+        "output_file": "output/places_cousubs_output.csv",
+        "expected_output_file": "test_data/places_cousubs_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -64,14 +64,14 @@
       "input_data": "test_data/2026_Gaz_place_national_input.txt",
       "output_path": "output/places_place_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_place_output_stat_vars",
-        "output_file": "output/places_place_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_place_output_stat_vars.mcf"
+        "output_name": "places_place_output_csv",
+        "output_file": "output/places_place_output.csv",
+        "expected_output_file": "test_data/places_place_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -83,14 +83,14 @@
       "input_data": "test_data/2026_Gaz_tracts_national_input.txt",
       "output_path": "output/places_tracts_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_tracts_output_stat_vars",
-        "output_file": "output/places_tracts_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_tracts_output_stat_vars.mcf"
+        "output_name": "places_tracts_output_csv",
+        "output_file": "output/places_tracts_output.csv",
+        "expected_output_file": "test_data/places_tracts_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -102,14 +102,14 @@
       "input_data": "test_data/2026_Gaz_120CDs_national_input.txt",
       "output_path": "output/places_cds_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_cds_output_stat_vars",
-        "output_file": "output/places_cds_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_cds_output_stat_vars.mcf"
+        "output_name": "places_cds_output_csv",
+        "output_file": "output/places_cds_output.csv",
+        "expected_output_file": "test_data/places_cds_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -121,14 +121,14 @@
       "input_data": "test_data/2026_Gaz_cbsa_national_input.txt",
       "output_path": "output/places_cbsa_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_cbsa_output_stat_vars",
-        "output_file": "output/places_cbsa_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_cbsa_output_stat_vars.mcf"
+        "output_name": "places_cbsa_output_csv",
+        "output_file": "output/places_cbsa_output.csv",
+        "expected_output_file": "test_data/places_cbsa_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -140,14 +140,14 @@
       "input_data": "test_data/2026_Gaz_elsd_national_input.txt",
       "output_path": "output/places_elsd_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_elsd_output_stat_vars",
-        "output_file": "output/places_elsd_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_elsd_output_stat_vars.mcf"
+        "output_name": "places_elsd_output_csv",
+        "output_file": "output/places_elsd_output.csv",
+        "expected_output_file": "test_data/places_elsd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -159,14 +159,14 @@
       "input_data": "test_data/2026_Gaz_scsd_national_input.txt",
       "output_path": "output/places_scsd_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_scsd_output_stat_vars",
-        "output_file": "output/places_scsd_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_scsd_output_stat_vars.mcf"
+        "output_name": "places_scsd_output_csv",
+        "output_file": "output/places_scsd_output.csv",
+        "expected_output_file": "test_data/places_scsd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -178,14 +178,14 @@
       "input_data": "test_data/2026_Gaz_unsd_national_input.txt",
       "output_path": "output/places_unsd_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_unsd_output_stat_vars",
-        "output_file": "output/places_unsd_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_unsd_output_stat_vars.mcf"
+        "output_name": "places_unsd_output_csv",
+        "output_file": "output/places_unsd_output.csv",
+        "expected_output_file": "test_data/places_unsd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -197,14 +197,14 @@
       "input_data": "test_data/2026_Gaz_sdadm_national_input.txt",
       "output_path": "output/places_sdadm_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_sdadm_output_stat_vars",
-        "output_file": "output/places_sdadm_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_sdadm_output_stat_vars.mcf"
+        "output_name": "places_sdadm_output_csv",
+        "output_file": "output/places_sdadm_output.csv",
+        "expected_output_file": "test_data/places_sdadm_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
@@ -216,14 +216,14 @@
       "input_data": "test_data/2026_Gaz_zcta_national_input.txt",
       "output_path": "output/places_zcta_output"
     },
-    "expected_error_counters": [
-      "dropped-svobs-unresolved-place"
-    ],
     "statvar_processor_outputs": [
       {
-        "output_name": "places_zcta_output_stat_vars",
-        "output_file": "output/places_zcta_output_stat_vars.mcf",
-        "expected_output_file": "test_data/places_zcta_output_stat_vars.mcf"
+        "output_name": "places_zcta_output_csv",
+        "output_file": "output/places_zcta_output.csv",
+        "expected_output_file": "test_data/places_zcta_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
       }
     ]
   },
