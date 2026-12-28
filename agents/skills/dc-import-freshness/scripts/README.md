@@ -16,19 +16,11 @@ Run scripts via `./agents/common/run_python.sh` from the repository root.
 
 ## Shared Repository Utilities to Reuse
 
-Before adding a new script here, check whether an existing utility in `util/`
-or `tools/` already solves the task:
+Before adding a new script here, check whether an existing utility already
+solves the task:
 
-| Utility | Purpose |
-|---|---|
-| `util/download_util.py` / `util/download_util_script.py` | HTTP/HTTPS and `gs://` downloads with retries, caching, timeouts, and `.gz`/`.zip` extraction. |
-| `util/file_util.py` / `util/gcs_file.py` | Reading/writing local and GCS files. |
-| `util/file_dict_io/` | Streaming structured records (CSV, TSV, JSON, JSONL, MCF, Avro, sharded files). |
-| `util/redaction/` | Scrubbing API keys, tokens, and credentials from logs, URLs, and outputs. |
-| `util/mcf_dict_util.py` | Reading and inspecting MCF files. |
-| `util/extract_source_dataset_provenance.py` | Extracting the `Provenance` → `Dataset` → `Source` hierarchy (requires `DC_API_KEY`). |
-| `tools/download_utils/requests_wrappers.py` | Reusable `requests` HTTP wrappers. |
-| `tools/import_differ/` | Comparing import outputs across runs (`import_differ.py`, `bigquery_differ.py`). |
+- [`util/README.md`](../../../../util/README.md) — shared `util/` libraries.
+- [`tools/README.md`](../../../../tools/README.md) — shared `tools/` utilities.
 
 ## Running Tests
 

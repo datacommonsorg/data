@@ -13,7 +13,9 @@
 # limitations under the License.
 """Unit tests for probe_source_url.py."""
 
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
 import unittest
 from unittest import mock
@@ -68,6 +70,45 @@ class ProbeSourceUrlTest(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError):
                     probe_source_url._open(opener, request, 5)
             self.assertEqual(opener.open.call_count, calls)
+
+    def test_logs_error_and_records_status_on_redirect(self):
+        old_url = 'https://old.example.org/data.csv'
+        new_url = 'https://new.example.org/data.csv'
+        resp = mock.MagicMock()
+        resp.__enter__.return_value = resp
+        resp.getcode.return_value = 200
+        resp.headers = {'Content-Type': 'text/csv'}
+        resp.read.return_value = b'col1,col2\n1,2\n'
+        resp.geturl.return_value = new_url
+
+        def fake_build_opener(handler):
+            opener = mock.Mock()
+
+            def fake_open(req, timeout):
+                del timeout
+                handler.redirect_request(req, None, 302, 'Found', {}, new_url)
+                return resp
+
+            opener.open.side_effect = fake_open
+            return opener
+
+        stderr_buf = io.StringIO()
+        with (
+                mock.patch.object(probe_source_url, '_check_public_host'),
+                mock.patch.object(urllib.request,
+                                  'build_opener',
+                                  side_effect=fake_build_opener),
+                contextlib.redirect_stderr(stderr_buf),
+        ):
+            result = probe_source_url.probe(old_url, 5.0)
+
+        self.assertEqual(result['http_status'], 200)
+        self.assertEqual(result['redirect_status'], 302)
+        self.assertEqual(result['final_url'], new_url)
+        self.assertIsNone(result['error'])
+        self.assertIn('ERROR:', stderr_buf.getvalue())
+        self.assertIn('HTTP 302', stderr_buf.getvalue())
+        self.assertIn(new_url, stderr_buf.getvalue())
 
 
 if __name__ == '__main__':

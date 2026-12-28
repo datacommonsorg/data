@@ -90,10 +90,28 @@ def _check_public_host(url: str) -> None:
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Verifies redirect targets stay on public hosts before following them."""
 
+    def __init__(self) -> None:
+        super().__init__()
+        self.redirects: list[tuple[int, str]] = []
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         resolved = urllib.parse.urljoin(req.full_url, newurl)
         _check_public_host(resolved)
+        self.redirects.append((code, resolved))
         return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
+def _record_redirect(result: dict[str, object], url: str, final_url: str | None,
+                     redirects: list[tuple[int, str]]) -> None:
+    """Records redirect status and logs an error to stderr when redirected."""
+    if redirects and final_url and final_url != url:
+        code = redirects[0][0]
+        result['redirect_status'] = code
+        print(
+            f'ERROR: {url} redirected (HTTP {code}) to {final_url}; '
+            'update metadata to the redirected URL.',
+            file=sys.stderr,
+        )
 
 
 def _expects_data_payload(url: str) -> bool:
@@ -118,6 +136,7 @@ def probe(url: str, timeout: float) -> dict[str, object]:
         'input_url': url,
         'final_url': None,
         'http_status': None,
+        'redirect_status': None,
         'content_type': None,
         'content_length': None,
         'last_modified': None,
@@ -126,9 +145,10 @@ def probe(url: str, timeout: float) -> dict[str, object]:
         'sample_preview': '',
         'error': None,
     }
+    redirect_handler = _SafeRedirectHandler()
     try:
         _check_public_host(url)
-        opener = urllib.request.build_opener(_SafeRedirectHandler())
+        opener = urllib.request.build_opener(redirect_handler)
         req = urllib.request.Request(
             url,
             method='GET',
@@ -146,6 +166,7 @@ def probe(url: str, timeout: float) -> dict[str, object]:
     except urllib.error.HTTPError as exc:
         result['http_status'] = exc.code
         result['final_url'] = exc.geturl()
+        _record_redirect(result, url, exc.geturl(), redirect_handler.redirects)
         result['content_type'] = (exc.headers.get('Content-Type')
                                   if exc.headers else None)
         result['error'] = f'HTTP {exc.code}: {exc.reason}'
@@ -171,6 +192,7 @@ def probe(url: str, timeout: float) -> dict[str, object]:
                                    _expects_data_payload(final_url))
     soft_404 = bool(phrase_hit or ext_mismatch or len(body) == 0)
 
+    _record_redirect(result, url, final_url, redirect_handler.redirects)
     result.update({
         'final_url': final_url,
         'http_status': status,
