@@ -15,5 +15,5 @@ dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/sta
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdBasedKgResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 4 * * 6"
+automaticRefreshSchedule: "0 4 1 * *"
 sourceReleaseFrequency: "P3M"

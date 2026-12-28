@@ -12,7 +12,6 @@ output_only_new_statvars,False
 # Schema generation (schema_generator.get_schema_nodes) calls dc_api_get_node_property_values() per shard and cannot run offline; genmcf + check_missing_refs_count catches any undefined references.
 generate_schema_mcf,False
 check_url,False
-# All observationAbout values are already canonical dcid: values built by the PV maps; clear inherited Batch API keys so setup_config() keeps resolve_places disabled.
-resolve_places,False
+# All observationAbout values are already canonical dcid: values built by the PV maps; clear inherited Batch API keys so setup_config() keeps default resolve_places=False.
 dc_api_key,
 maps_api_key,

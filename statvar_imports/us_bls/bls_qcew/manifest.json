@@ -35,8 +35,8 @@
                 "memory": 512,
                 "disk": 1024
             },
-            "cron_schedule": "0 4 * * 6",
-            "_comment": "Schedule: Weekly on Saturday at 04:00 UTC. Downloads 2026+ only; 1990-2025 are preserved in GCS historic/ (ingest_historic_data defaults to true).",
+            "cron_schedule": "0 4 1 * *",
+            "_comment": "Schedule: Monthly on the 1st at 04:00 UTC (BLS publishes quarterly). Downloads 2026+ only; 1990-2025 are preserved in GCS historic/ (ingest_historic_data defaults to true).",
             "validation_config_file": "validation_config.json"
         }
     ]

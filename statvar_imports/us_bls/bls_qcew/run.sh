@@ -266,10 +266,10 @@ process_shard() {
   local start_sec=$SECONDS
 
   # Offline processor flags (reconcile_nodes, recon_lookup_api,
-  # output_only_new_statvars, generate_schema_mcf, check_url, resolve_places,
-  # and empty dc_api_key/maps_api_key) are configured in CONFIG_FILE
-  # (qcew_common_metadata.csv) so run.sh and statvar_test_config.json exercise
-  # the exact same processor mode.
+  # output_only_new_statvars, generate_schema_mcf, check_url, and empty
+  # dc_api_key/maps_api_key to keep default resolve_places=False) are configured
+  # in CONFIG_FILE (qcew_common_metadata.csv) so run.sh and
+  # statvar_test_config.json exercise the exact same processor mode.
   local sv_args=()
   if [[ -n "${LOCAL_STATVAR_MCF}" ]]; then
     sv_args+=("--existing_statvar_mcf=${LOCAL_STATVAR_MCF}")

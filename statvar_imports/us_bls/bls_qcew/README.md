@@ -50,9 +50,10 @@ is preserved as frozen resolved MCF in storage:
   `validation_config.json` inspect only `input0/`, a missing `historic/` folder
   does not fail the job on its own.
 - Note that `historic/` is copied server-side on every scheduled run (~487 GiB
-  across 1,081 `nodes.mcf` shards for 1990–2025). The default `cron_schedule` in
-  `manifest.json` is weekly (`0 4 * * 6`, Saturday 04:00 UTC); adjust to a less
-  frequent schedule if storage/copy cost becomes an issue.
+  across 1,081 `nodes.mcf` shards for 1990–2025). The `cron_schedule` in
+  `manifest.json` is monthly (`0 4 1 * *`, 1st of each month at 04:00 UTC) to
+  limit recurring compute and storage churn for BLS's quarterly (`P3M`) release
+  cadence.
 
 ## Prerequisites
 
@@ -148,10 +149,11 @@ bash run.sh
      passing `qcew_common_pvmap.csv` with the frequency-specific PV map and
      writing per-shard counters to `counters/<stem>_counters.csv`. Offline
      flags (`reconcile_nodes`, `recon_lookup_api`, `output_only_new_statvars`,
-     `generate_schema_mcf`, `check_url`, `resolve_places`, and empty
-     `dc_api_key`/`maps_api_key`) are configured in `qcew_common_metadata.csv`
-     so parallel workers do not rate-limit the Data Commons API and
-     `statvar_test_config.json` exercises the same processor mode.
+     `generate_schema_mcf`, `check_url`, and empty `dc_api_key`/`maps_api_key`
+     so `setup_config()` keeps default `resolve_places=False`) are configured
+     in `qcew_common_metadata.csv` so parallel workers do not rate-limit the
+     Data Commons API and `statvar_test_config.json` exercises the same
+     processor mode.
      `generate_schema_mcf` stays disabled because
      `schema_generator.get_schema_nodes()` queries the DC API per shard;
      `genmcf` `check_missing_refs_count` catches any undefined NAICS or schema
@@ -227,7 +229,7 @@ python3 statvar_imports/statvar_imports_test.py \
 
 ## Refresh Procedure
 
-The import runs automatically via `manifest.json` (`cron_schedule: "0 4 * * 6"`).
+The import runs automatically via `manifest.json` (`cron_schedule: "0 4 1 * *"`).
 When a run introduces new StatVars (written to `output/bls_qcew_stat_vars.mcf`),
 add persistent definitions (with sentence-cased `name`) to the Data Commons
 schema (`bls_qcew_stat_vars.mcf`) and refresh
