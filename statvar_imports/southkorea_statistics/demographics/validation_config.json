@@ -1,0 +1,28 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_consistent",
+            "description": "Verifies all StatVars within each demographics input share the same latest year.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Verifies all demographics StatVars stay within KOSIS's annual Population and Housing Census release lag (year Y-1 publishes in late July/early August of year Y; requires >= current year - 1 from September onward and >= current year - 2 during January-August).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "TRY_CAST(MaxDate AS INTEGER) >= CASE WHEN EXTRACT(MONTH FROM CURRENT_DATE) >= 9 THEN EXTRACT(YEAR FROM CURRENT_DATE) - 1 ELSE EXTRACT(YEAR FROM CURRENT_DATE) - 2 END"
+            }
+        },
+        {
+            "rule_id": "check_non_negative_values",
+            "description": "Verifies all population, household, housing unit, and density StatVars are non-negative.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        }
+    ]
+}

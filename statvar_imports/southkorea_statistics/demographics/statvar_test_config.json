@@ -1,0 +1,51 @@
+[
+  {
+    "test_name": "southkorea_demographics_population",
+    "statvar_processor_args": {
+      "pv_map": "population_pvmap.csv",
+      "config_file": "population_metadata.csv",
+      "places_resolved_csv": "population_places_resolved_csv.csv",
+      "input_data": "test_data/population_input.csv",
+      "output_path": "output/population_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "population_output_csv",
+        "output_file": "output/population_output.csv",
+        "expected_output_file": "test_data/population_output.csv"
+      },
+      {
+        "output_name": "population_output_tmcf",
+        "output_file": "output/population_output.tmcf",
+        "expected_output_file": "test_data/population_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "southkorea_demographics_population_density",
+    "statvar_processor_args": {
+      "pv_map": "population_density_pvmap.csv",
+      "config_file": "population_density_metadata.csv",
+      "places_resolved_csv": "population_density_places_resolved_csv.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/population_density_2023_2025_input.csv",
+      "output_path": "output/population_density_output"
+    },
+    "expected_error_counters": [
+      "error_generating_statvar_dcid_measurementDenominator",
+      "error-statvar-missing-property"
+    ],
+    "statvar_processor_outputs": [
+      {
+        "output_name": "population_density_output_csv",
+        "output_file": "output/population_density_output.csv",
+        "expected_output_file": "test_data/population_density_output.csv"
+      },
+      {
+        "output_name": "population_density_output_tmcf",
+        "output_file": "output/population_density_output.tmcf",
+        "expected_output_file": "test_data/population_density_output.tmcf"
+      }
+    ]
+  }
+]

@@ -6,11 +6,11 @@
                 "support@datacommons.org"
             ],
             "provenance_url": "https://kosis.kr/eng/statisticsList/statisticsListIndex.do",
-            "provenance_description": "This data is from the South Korea Statistics Agency (KOSA), that describes about the demographic statistics of South Korea",
+            "provenance_description": "Annual population census and demographic statistics for South Korea published by the Ministry of Data and Statistics via the Korean Statistical Information Service (KOSIS), covering population by sex and nativity, households, housing units, and population density across national and subnational administrative divisions.",
             "scripts": [
-                "../run.sh gs://unresolved_mcf/country/southkorea/demographics/source_files/",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_data.csv --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_density_data.csv --pv_map=population_density_pvmap.csv --config_file=population_density_metadata.csv --places_resolved_csv=population_density_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_density"
+                "download.py --output_dir=source_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_census_*.csv --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population --output_counters=counters/population_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_density_*.csv --pv_map=population_density_pvmap.csv --config_file=population_density_metadata.csv --places_resolved_csv=population_density_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_density --output_counters=counters/population_density_counters.csv"
             ],
             "import_inputs": [
                 {
@@ -20,14 +20,18 @@
                 },
                 {
                     "template_mcf": "output/population_density.tmcf",
-                    "cleaned_csv": "output/population_density.csv"
+                    "cleaned_csv": "output/population_density.csv",
+                    "node_mcf": "output/population_density_stat_vars*.mcf"
                 }
             ],
-            "cron_schedule": "30 8 * * 0",
-            "_comment": "Schedule: Weekly on Sunday at 08:30 UTC",
             "source_files": [
-                "source_files/*.csv"
-            ]
+                "source_files/*.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "30 8 * * 0",
+            "_comment": "Schedule: Weekly on Sunday at 08:30 UTC"
         }
     ]
 }

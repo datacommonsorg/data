@@ -4,9 +4,9 @@ This project is designed to process and import various statistics from South Kor
 1. Import Overview
 This project imports data from the National Statistical Office of South Korea (KOSIS).
 
-`Source URL:` https://www.google.com/search?q=https://kosis.kr/eng/index/indexList.do
+`Source URL:` https://kosis.kr/eng/statisticsList/statisticsListIndex.do
 
-`Import Type:` Manual Download.
+`Import Type:` Automated KOSIS download (`demographics`, `education`, `health` via shared `kosis_download.py`); semi-automated GCS copy (`employment` via `run.sh`).
 
 `Source Data Availability:` Varies by dataset. Data is collected from various years and is updated regularly.
 
@@ -33,9 +33,7 @@ A manual download of the raw data is required.
 The data is processed using the stat_var_processor.py script, which is the same process used for the OECD template, to transform it into the final CSV and TMCF formats.
 
 3. Autorefresh Type
-This project is semi - automated.
-The files are downloaded manually and uploaded in the Google Cloud Bucket and run.sh script downloads it.
-The downloaded files are then processed to get the desired output.
+`demographics`, `education`, and `health` are fully automated via each directory's `download.py` (backed by `kosis_download.py`). `employment` remains semi-automated and copies staged CSVs from GCS via `run.sh`. See each subdirectory's `README.md` for exact commands.
 
 4. Script Execution Details
 

@@ -1,6 +1,6 @@
 parameter,value
 url,https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DA11_2015_1%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1IN1502%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26
-description,This data provides population and housing statistics for various administrative divisions from 2015 to 2025
+description,This data provides population and housing statistics for various administrative divisions from 2015 onward (DT_1IN1502 levels 1 and 2).
 process,
 #place_type,"Country,AdministrativeArea1,AdministrativeArea2"
 #places_within,country/KOR
@@ -11,3 +11,5 @@ comments,
 output_columns,"observationAbout, observationDate, value, variableMeasured,unit, scalingFactor"
 mapped_columns,2
 header_rows,1
+# Resolve synthetic kosis_<code> keys strictly from population_places_resolved_csv.csv without external API lookups or rewriting the CSV.
+place_resolver_local_only,True

@@ -1,0 +1,46 @@
+[
+  {
+    "test_name": "southkorea_health_vital_stats",
+    "statvar_processor_args": {
+      "pv_map": "health_pvmap.csv",
+      "config_file": "health_metadata.csv",
+      "places_resolved_csv": "health_places_resolved_csv.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/health_2004_2008_input.csv,test_data/health_2024_2025_input.csv",
+      "output_path": "output/health_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "health_output_csv",
+        "output_file": "output/health_output.csv",
+        "expected_output_file": "test_data/health_output.csv"
+      },
+      {
+        "output_name": "health_output_tmcf",
+        "output_file": "output/health_output.tmcf",
+        "expected_output_file": "test_data/health_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "southkorea_health_diseasereport",
+    "statvar_processor_args": {
+      "pv_map": "diseasereport_pvmap.csv",
+      "config_file": "diseasereport_metadata.csv",
+      "input_data": "test_data/diseasereport_legacy_2014_input.csv,test_data/diseasereport_kdca_2025_input.csv",
+      "output_path": "output/diseasereport_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "diseasereport_output_csv",
+        "output_file": "output/diseasereport_output.csv",
+        "expected_output_file": "test_data/diseasereport_output.csv"
+      },
+      {
+        "output_name": "diseasereport_output_tmcf",
+        "output_file": "output/diseasereport_output.tmcf",
+        "expected_output_file": "test_data/diseasereport_output.tmcf"
+      }
+    ]
+  }
+]

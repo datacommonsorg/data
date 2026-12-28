@@ -1,0 +1,22 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_active_statvars_freshness",
+            "description": "Verifies active vital statistics (DT_1B8000K, published each September) and active KDCA infectious disease StatVars (DT_117052_A003, published each July) stay within their annual publication lag (>= current year - 1 from October onward and >= current year - 2 during January-September), while legacy-only DT_117N_A00406 diseases retain their last published year (2010, 2015, or 2019).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "CASE WHEN regexp_matches(StatVar, '_Condition(Babesiosis|Cryptosporidiosis|Leishmaniasis|Schistosomiasis)$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2010 WHEN regexp_matches(StatVar, '_Condition(HepatitisB|HepatitisBPerinatal)$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2015 WHEN regexp_matches(StatVar, '_Condition(AIDS|Tuberculosis|ViralHemorrhagicFever)$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2019 ELSE TRY_CAST(MaxDate AS INTEGER) >= CASE WHEN EXTRACT(MONTH FROM CURRENT_DATE) >= 10 THEN EXTRACT(YEAR FROM CURRENT_DATE) - 1 ELSE EXTRACT(YEAR FROM CURRENT_DATE) - 2 END END"
+            }
+        },
+        {
+            "rule_id": "check_non_negative_counts",
+            "description": "Verifies all vital statistics and infectious disease count StatVars have non-negative values.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+Node: Count_Person_PerArea
+typeOf: dcs:StatisticalVariable
+name: "Population Density"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: area

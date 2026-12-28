@@ -6,28 +6,35 @@
                 "support@datacommons.org"
             ],
             "provenance_url": "https://kosis.kr/eng/statisticsList/statisticsListIndex.do",
-            "provenance_description": "This data is from the South Korea Statistics Agency (KOSA), that describes about the health statistics of South Korea",
+            "provenance_description": "Annual vital statistics (live births, deaths, marriages, and divorces) from the Ministry of Data and Statistics and notifiable infectious disease case counts by age and sex from the Korea Disease Control and Prevention Agency (KDCA), published via the Korean Statistical Information Service (KOSIS) for South Korea across national and subnational levels.",
             "scripts": [
-                "../run.sh gs://unresolved_mcf/country/southkorea/health/source_files/",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/health_data.csv --pv_map=health_pvmap.csv --config_file=health_metadata.csv --places_resolved_csv=health_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/health",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/diseasereport_data.csv --pv_map=diseasereport_pvmap.csv --config_file=diseasereport_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/diseasereport"
+                "download.py --output_dir=source_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/health_*.csv --pv_map=health_pvmap.csv --config_file=health_metadata.csv --places_resolved_csv=health_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/health --output_counters=counters/health_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/diseasereport_*.csv --pv_map=diseasereport_pvmap.csv --config_file=diseasereport_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/diseasereport --output_counters=counters/diseasereport_counters.csv"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output/health.tmcf",
                     "cleaned_csv": "output/health.csv",
-                    "node_mcf": "provenance.mcf"
+                    "node_mcf": [
+                        "output/health_*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/diseasereport.tmcf",
-                    "cleaned_csv": "output/diseasereport.csv"
+                    "cleaned_csv": "output/diseasereport.csv",
+                    "node_mcf": "output/diseasereport_*.mcf"
                 }
             ],
-            "cron_schedule": "0 9 * * 3",
-            "_comment": "Schedule: Weekly on Wednesday at 09:00 UTC",
             "source_files": [
-                "source_files/*.csv"
-            ]
+                "source_files/*.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 9 * * 3",
+            "_comment": "Schedule: Weekly on Wednesday at 09:00 UTC"
         }
     ]
 }

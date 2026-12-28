@@ -50,13 +50,15 @@ end year).
 
 ## Important Files
 
-- `download.py`: Credential-free KOSIS downloader using a persistent
-  `requests.Session` across `statHtml.do` -> `statHtmlContent.do` ->
-  `treeInfo.do` (when needed for full classification trees) -> `downGrid.do` ->
-  `downNormal.do`. Saves raw, unmodified UTF-8 CSV exports in `<= 5`-year chunks
-  (default 4 years to stay under KOSIS's per-export column/cell limit on High
-  School) as `source_files/<table_name>_<start_year>_<end_year>.csv`.
-- `download_test.py`: Unit tests for `download.py` (HTML/year discovery, tree
+- `download.py`: Credential-free KOSIS downloader (delegating the shared
+  `requests.Session` workflow to `../kosis_download.py`) across `statHtml.do` ->
+  `statHtmlContent.do` -> `treeInfo.do` (when needed for full classification
+  trees) -> `downGrid.do` -> `downNormal.do`. Saves raw, unmodified UTF-8 CSV
+  exports in `<= 5`-year chunks (default 4 years to stay under KOSIS's
+  per-export column/cell limit on High School) as
+  `source_files/<table_name>_<start_year>_<end_year>.csv`.
+- `download_test.py` and `../kosis_download_test.py`: Unit tests for the
+  education table specs and shared KOSIS downloader (HTML/year discovery, tree
   expansion, chunking, CSV validation, retries/backoff, redaction, atomic writes,
   and stale-chunk cleanup).
 - `*_pvmap.csv` and `places_resolved.csv`: StatVar Processor PV maps and

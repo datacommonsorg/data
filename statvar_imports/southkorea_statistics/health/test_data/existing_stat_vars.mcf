@@ -1,0 +1,30 @@
+Node: Count_BirthEvent
+typeOf: dcs:StatisticalVariable
+name: "Count of Birth Event"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Death
+typeOf: dcs:StatisticalVariable
+name: "Number of Deaths"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Person_Married
+typeOf: dcs:StatisticalVariable
+name: "Population: Married"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+maritalStatus: Married
+
+Node: Count_Person_Divorced
+typeOf: dcs:StatisticalVariable
+name: "Divorced Population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15Onwards
+maritalStatus: Divorced
