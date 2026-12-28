@@ -1,0 +1,8 @@
+Node: E:argentina_census_output->E0
+observationDate: C:argentina_census_output->observationDate
+observationAbout: C:argentina_census_output->observationAbout
+variableMeasured: C:argentina_census_output->variableMeasured
+value: C:argentina_census_output->value
+unit: C:argentina_census_output->unit
+scalingFactor: C:argentina_census_output->scalingFactor
+typeOf: dcs:StatVarObservation
