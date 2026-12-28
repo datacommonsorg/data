@@ -526,7 +526,8 @@ def request_with_retry(
                 )
             raise
 
-    redirect_note = _format_redirect_note(safe_url, last_url_fields)
+    redirect_note = ('' if isinstance(last_error, _TransientKosisError) else
+                     _format_redirect_note(safe_url, last_url_fields))
     safe_error = redaction.redact_text(str(last_error))
     raise KosisDownloadError(
         f'Exhausted {max_retries} attempts for {method_upper} '
@@ -955,14 +956,15 @@ def _needs_tree_info(
     selections: Mapping[str, ClassSelection],
     tbl_id: str,
 ) -> bool:
+    needs_tree = False
     for cid in metadata.class_ids:
         selection = selections.get(cid)
         default_codes = metadata.default_class_codes.get(cid, ())
         if selection is not None and selection.codes:
             if any(code not in default_codes for code in selection.codes):
-                return True
+                needs_tree = True
         elif selection is not None and selection.required_levels():
-            for lvl in selection.required_levels():
+            for lvl in sorted(selection.required_levels()):
                 if (cid, lvl) not in metadata.class_level_counts:
                     raise KosisDownloadError(
                         f'Table {tbl_id}: missing classLvlObj count for '
@@ -971,15 +973,15 @@ def _needs_tree_info(
                 present = len(
                     metadata.default_class_by_level.get((cid, lvl), ()))
                 if present < expected or (expected == 0 and present == 0):
-                    return True
+                    needs_tree = True
         else:
             if cid not in metadata.class_level_totals:
                 raise KosisDownloadError(
                     f'Table {tbl_id}: missing classLvlObj total for '
                     f'classification {cid!r}.')
             if len(default_codes) < metadata.class_level_totals[cid]:
-                return True
-    return False
+                needs_tree = True
+    return needs_tree
 
 
 def _resolve_class_codes(
@@ -1098,8 +1100,7 @@ def _download_chunk_bytes(
     file_token = (grid_payload.get('file')
                   if isinstance(grid_payload, Mapping) else None)
     if not isinstance(file_token, str) or not file_token.strip():
-        payload_for_log = (redaction.redact_dict(dict(grid_payload)) if
-                           isinstance(grid_payload, Mapping) else grid_payload)
+        payload_for_log = redaction.redact_dict(grid_payload)
         safe_payload = redaction.redact_text(repr(payload_for_log))
         if len(safe_payload) > _MAX_ERROR_PAYLOAD_CHARS:
             safe_payload = (

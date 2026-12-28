@@ -713,6 +713,27 @@ class KosisDownloadTest(unittest.TestCase):
             )
         self.assertNotIn('finalsecret', str(ctx.exception))
         self.assertNotIn('hopsecret', str(ctx.exception))
+        self.assertEqual(str(ctx.exception).count('final_url='), 1)
+        self.assertEqual(str(ctx.exception).count('redirects='), 1)
+
+        # Retryable transport error still appends redacted redirect details once.
+        session.request.side_effect = [
+            requests.exceptions.ChunkedEncodingError('dropped',
+                                                     response=err_resp)
+        ]
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'final_url=https://kosis.kr/maint') as ctx:
+            kosis_download.request_with_retry(
+                session,
+                'GET',
+                kosis_download.STAT_HTML_URL,
+                max_retries=1,
+                retry_delay=0,
+            )
+        self.assertNotIn('finalsecret', str(ctx.exception))
+        self.assertNotIn('hopsecret', str(ctx.exception))
+        self.assertEqual(str(ctx.exception).count('final_url='), 1)
+        self.assertEqual(str(ctx.exception).count('redirects='), 1)
 
     def test_download_table_expands_tree_preserves_bytes_and_prunes_stale(
             self) -> None:
@@ -1025,28 +1046,33 @@ class KosisDownloadTest(unittest.TestCase):
     def test_download_table_redacts_and_truncates_missing_file_payload(
             self) -> None:
         spec = _edu_spec(start_year=2026)
-        payload = {
-            'api_key': 'supersecret',
+        dict_payload = {
+            'api_key': 'supersecret123',
             'detail': 'https://kosis.kr/err?token=toksecret ' + ('x' * 1000),
         }
-        session = mock.MagicMock(spec=requests.Session)
-        session.request.side_effect = [
-            _make_response(200, text='landing'),
-            _make_response(200, text=_sample_content_html([2026], acd_total=2)),
-            _make_response(200, text=json.dumps(payload)),
-        ]
-        with tempfile.TemporaryDirectory() as tmpdir:
-            with self.assertRaisesRegex(kosis_download.KosisDownloadError,
-                                        'missing "file" token') as ctx:
-                kosis_download.download_table(spec,
-                                              tmpdir,
-                                              session=session,
-                                              retry_delay=0)
-        msg = str(ctx.exception)
-        self.assertNotIn('supersecret', msg)
-        self.assertNotIn('toksecret', msg)
-        self.assertIn('...(truncated)', msg)
-        self.assertLess(len(msg), 700)
+        for payload in (dict_payload, [dict_payload]):
+            with self.subTest(payload_type=type(payload).__name__):
+                session = mock.MagicMock(spec=requests.Session)
+                session.request.side_effect = [
+                    _make_response(200, text='landing'),
+                    _make_response(200,
+                                   text=_sample_content_html([2026],
+                                                             acd_total=2)),
+                    _make_response(200, text=json.dumps(payload)),
+                ]
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    with self.assertRaisesRegex(
+                            kosis_download.KosisDownloadError,
+                            'missing "file" token') as ctx:
+                        kosis_download.download_table(spec,
+                                                      tmpdir,
+                                                      session=session,
+                                                      retry_delay=0)
+                msg = str(ctx.exception)
+                self.assertNotIn('supersecret123', msg)
+                self.assertNotIn('toksecret', msg)
+                self.assertIn('...(truncated)', msg)
+                self.assertLess(len(msg), 700)
 
     def test_download_table_rejects_missing_required_level_count(self) -> None:
         spec = kosis_download.TableSpec(
@@ -1073,6 +1099,55 @@ class KosisDownloadTest(unittest.TestCase):
                                               tmpdir,
                                               session=session,
                                               retry_delay=0)
+
+        # Still validates later levels and classifications when an earlier
+        # level or classification already requires treeInfo.do.
+        for label, selections, acd_total in (
+            (
+                'earlier_level_incomplete',
+                (('ACD01', kosis_download.ClassSelection(levels=(1, 2, 3))),),
+                5,
+            ),
+            (
+                'earlier_class_needs_tree',
+                (
+                    ('STCODE_11',
+                     kosis_download.ClassSelection(codes=('MISSING_CODE',))),
+                    ('ACD01', kosis_download.ClassSelection(levels=(1, 3))),
+                ),
+                2,
+            ),
+        ):
+            with self.subTest(case=label):
+                case_spec = kosis_download.TableSpec(
+                    name='kindergarten',
+                    tbl_id='DT_1963003_001',
+                    org_id='334',
+                    view_code='MT_ETITLE',
+                    list_id='H1_2',
+                    start_year=2026,
+                    header_rows=3,
+                    expected_leading_headers=('By province(1)',
+                                              'Classification(1)'),
+                    class_selections=selections,
+                )
+                case_session = mock.MagicMock(spec=requests.Session)
+                case_session.request.side_effect = [
+                    _make_response(200, text='landing'),
+                    _make_response(200,
+                                   text=_sample_content_html(
+                                       [2026], acd_total=acd_total)),
+                ]
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    with self.assertRaisesRegex(
+                            kosis_download.KosisDownloadError,
+                            r"missing classLvlObj count for \('ACD01', level 3\)"
+                    ):
+                        kosis_download.download_table(case_spec,
+                                                      tmpdir,
+                                                      session=case_session,
+                                                      retry_delay=0)
+                self.assertEqual(case_session.request.call_count, 2)
 
     def test_download_table_validates_options_before_http_and_closes_session(
             self) -> None:
