@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDCMortality
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_WonderCompressedMortality
+url: "https://wonder.cdc.gov/ucd-icd10-expanded.html"
+sourceDataUrl: "https://wonder.cdc.gov/ucd-icd10-expanded.html","https://wonder.cdc.gov/cmf-icd10.html"
+descriptionUrl: "https://wonder.cdc.gov/wonder/help/ucd-expanded.html","https://wonder.cdc.gov/wonder/help/cmf.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/unresolved_mcf/cdc/wonder/cdc_mortality/input_files"
+description: "County-level mortality death counts by ICD-10 chapter, ten-year age group, and sex across all US counties from CDC WONDER."
+citation: "Centers for Disease Control and Prevention (CDC), National Center for Health Statistics (NCHS). Underlying Cause of Death and Compressed Mortality on CDC WONDER Online Database."
+license: "https://wonder.cdc.gov/datause.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/blob/master/statvar_imports/us_cdc/cdc_mortality/README.md"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 6"
+sourceReleaseFrequency: "P1Y"

@@ -30,6 +30,6 @@ python3 stat_var_processor.py  --input_data='../../statvar_imports/doctoratedegr
 Example
 
 Processing
-python3 stat_var_processor.py --input_data='../../statvar_imports/doctoratedegreeemployment/test_data/sample_input.csv' --pv_map='../../statvar_imports/doctoratedegreeemployment/pv_map.csv' --config='../../statvar_imports/doctoratedegreeemployment/metadata.csv' --output_path='../../statvar_imports/doctoratedegreeemployment/test_data/sample_output'
+python3 stat_var_processor.py --input_data='../../statvar_imports/doctoratedegreeemployment/test_data/doctoratedegreeemployment_input.csv' --pv_map='../../statvar_imports/doctoratedegreeemployment/pv_map.csv' --config='../../statvar_imports/doctoratedegreeemployment/metadata.csv' --output_path='../../statvar_imports/doctoratedegreeemployment/test_data/doctoratedegreeemployment_output'
 
 
