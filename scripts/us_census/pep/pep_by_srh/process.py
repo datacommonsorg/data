@@ -1331,9 +1331,10 @@ def _consolidate_state_files():
                              value_name='OBSERVATION')
                 df.replace({"SV": STAT_VAR_COL_MAPPING}, inplace=True)
                 df["SV"] = 'dcid:' + df["SV"]
-                df.insert(3, 'MEASUREMENT_METHOD', 'dcs:CensusPEPSurvey', True)
+                df.insert(3, 'MEASUREMENT_METHOD',
+                          'dcs:dcAggregate/CensusPEPSurvey', True)
                 df["MEASUREMENT_METHOD"] = df.apply(
-                    lambda r: _calculate_asis_measure_method(r.YEAR, r.SV),
+                    lambda r: _calculate_agg_measure_method(r.YEAR, r.SV),
                     axis=1)
 
                 # Writing to temp file (appending)

@@ -392,12 +392,12 @@ value: C:postprocess->{}
                 if cols.lower().endswith('male'):
                     mmethod = "dcAggregate/CensusPEPSurvey_PartialAggregate"
                 else:
-                    mmethod = "CensusPEPSurvey_RaceUpto1999"
+                    mmethod = "dcAggregate/CensusPEPSurvey_RaceUpto1999"
             elif tmcfflag == Outputfiles.StateCountyAfter2000.value:
                 if cols.lower().endswith('male'):
                     mmethod = "dcAggregate/CensusPEPSurvey_PartialAggregate"
                 else:
-                    mmethod = "CensusPEPSurvey_Race2000Onwards"
+                    mmethod = "dcAggregate/CensusPEPSurvey_Race2000Onwards"
             else:
                 if cols.lower().endswith('male'):
                     mmethod = "dcAggregate/CensusPEPSurvey_PartialAggregate"

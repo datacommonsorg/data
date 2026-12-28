@@ -691,7 +691,7 @@ def _county_1970_1980(file_path: str) -> pd.DataFrame:
             .stack(0).reset_index()
         df[['geo_ID', 'Year']] = df['geo_ID'].str.split('-', expand=True)
         df = df.drop(columns=['level_0'])
-        df['Measurement_Method'] = 'CensusPEPSurvey'
+        df['Measurement_Method'] = 'dcAggregate/CensusPEPSurvey'
         return df
     except Exception as e:
         logging.fatal(f"Error processing the file {file_path}: {e}")
@@ -740,7 +740,7 @@ def _county_1980_1990(file_path: str) -> pd.DataFrame:
             .stack(0).reset_index()
         df[['geo_ID', 'Year']] = df['geo_ID'].str.split('-', expand=True)
         df = df.drop(columns=['level_0'])
-        df['Measurement_Method'] = 'CensusPEPSurvey'
+        df['Measurement_Method'] = 'dcAggregate/CensusPEPSurvey'
         return df
     except Exception as e:
         logging.fatal(f"Error processing the file {file_path}: {e}")
@@ -790,7 +790,7 @@ def _county_1990_2000(file_path: str) -> pd.DataFrame:
         df_state = df_state.groupby(['Year', 'geo_ID']).sum().reset_index()
         df = pd.concat([df_state, df], ignore_index=True)
         df['Measurement_Method'] = np.where(
-            df['geo_ID'].str.len() > 10, 'CensusPEPSurvey',
+            df['geo_ID'].str.len() > 10, 'dcAggregate/CensusPEPSurvey',
             'dcAggregate/CensusPEPSurvey_PartialAggregate')
         return df
     except Exception as e:

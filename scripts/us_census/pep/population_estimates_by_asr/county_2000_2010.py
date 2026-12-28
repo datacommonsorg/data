@@ -94,9 +94,9 @@ def county2000(output_folder: str):
             ])
             df['WhiteAloneAgg'] = df['WA_MALE'].astype(int)+\
                 df['WA_FEMALE'].astype(int)
-            df['BlackOrAfricanAmericanAlone'] = df['BA_MALE'].astype(int)+\
+            df['BlackOrAfricanAmericanAloneAgg'] = df['BA_MALE'].astype(int)+\
                 df['BA_FEMALE'].astype(int)
-            df['AmericanIndianAndAlaskaNativeAlone'] = df['IA_MALE']\
+            df['AmericanIndianAndAlaskaNativeAloneAgg'] = df['IA_MALE']\
                 .astype(int)+df['IA_FEMALE'].astype(int)
             df['AsianAloneAgg'] = df['AA_MALE'].astype(int)+\
                 df['AA_FEMALE'].astype(int)
