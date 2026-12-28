@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_statistics_poland",
+    "statvar_processor_args": {
+      "input_data": "test_data/StatisticsPoland_input.csv",
+      "pv_map": "StatisticsPoland_pvmap.csv",
+      "config_file": "StatisticsPoland_metadata.csv",
+      "output_path": "output/StatisticsPoland_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "statistics_poland_output_csv",
+        "output_file": "output/StatisticsPoland_output.csv",
+        "expected_output_file": "test_data/StatisticsPoland_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "statistics_poland_output_tmcf",
+        "output_file": "output/StatisticsPoland_output.tmcf",
+        "expected_output_file": "test_data/StatisticsPoland_output.tmcf"
+      },
+      {
+        "output_name": "statistics_poland_output_stat_vars",
+        "output_file": "output/StatisticsPoland_output_stat_vars.mcf",
+        "expected_output_file": "test_data/StatisticsPoland_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

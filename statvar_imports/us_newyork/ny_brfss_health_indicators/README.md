@@ -82,9 +82,9 @@ This script verifies property-value mapping against the test data fixtures:
 **Usage**:
 ```bash
 python3 ../../../tools/statvar_importer/stat_var_processor.py \
-  --input_data="test_data/sample_input.csv" \
+  --input_data="test_data/ny_brfss_health_indicators_input.csv" \
   --pv_map=ny_brfss_health_indicators_pv_map.csv \
   --config_file=ny_brfss_health_indicators_metadata.csv \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
-  --output_path=test_data/sample_expected_output
+  --output_path=test_data/ny_brfss_health_indicators_output
 ```
