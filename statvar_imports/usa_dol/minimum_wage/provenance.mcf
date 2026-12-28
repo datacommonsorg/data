@@ -3,7 +3,7 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsDepartmentOfLaborDol
 isPartOf: dcid:dc/d/UsDepartmentOfLaborDol_UsaMinimumWages
 provenanceCategory: dcid:StatisticsProvenance
-license: "hhttps://www.dol.gov/general/privacynotice"
+license: "https://www.dol.gov/general/privacynotice"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/usa_dol/minimum_wage"
