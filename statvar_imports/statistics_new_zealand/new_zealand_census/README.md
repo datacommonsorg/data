@@ -77,7 +77,6 @@ and access to `www.stats.govt.nz` (and GCS for `--existing_statvar_mcf`).
      --input_data=staged_inputs/nz_national_summary.csv \
      --pv_map=national_pvmap.csv \
      --config_file=national_metadata.csv \
-     --statvar_dcid_remap_csv=nzl_demographics_statvar_remap.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=output_files/nzl_national_output \
      --output_counters=counters/national_counters.txt
@@ -100,7 +99,6 @@ and access to `www.stats.govt.nz` (and GCS for `--existing_statvar_mcf`).
 - `national_pvmap.csv` / `national_metadata.csv` — Year-dynamic National PVMap and config.
 - `subnational_pvmap.csv` / `subnational_metadata.csv` — Year-dynamic Subnational PVMap and config.
 - `subnational_places_resolved_csv.csv` — Reviewed place-name to Wikidata DCID mapping (82 places).
-- `nzl_demographics_statvar_remap.csv` — Remaps generated StatVar DCIDs (`Count_Death`, `MedianMothersAge_BirthEvent`).
 - `validation_config.json` — Automated freshness validation rules (`SQL_VALIDATOR`).
 - `provenance.mcf` — Provenance node linked in `manifest.json`.
 - `manifest.json` — Import automation specification.

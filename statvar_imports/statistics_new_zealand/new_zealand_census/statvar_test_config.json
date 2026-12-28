@@ -5,7 +5,6 @@
       "input_data": "test_data/nz_national_svp_input.csv",
       "pv_map": "national_pvmap.csv",
       "config_file": "national_metadata.csv",
-      "statvar_dcid_remap_csv": "nzl_demographics_statvar_remap.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "output_path": "output/nzl_national_output"
     },
