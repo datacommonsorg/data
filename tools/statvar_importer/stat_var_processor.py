@@ -91,13 +91,14 @@ from schema_generator import generate_statvar_name
 from schema_reconciler import SchemaReconciler
 from schema_resolver import SchemaResolver
 from statvar_dcid_generator import get_statvar_dcid
-from utils import capitalize_first_char
-from utils import get_observation_date_format
-from utils import get_observation_period_for_date
-from utils import is_place_dcid
-from utils import prepare_input_data
-from utils import pvs_has_any_prop
-from utils import str_from_number
+
+from tools.statvar_importer.utils import capitalize_first_char
+from tools.statvar_importer.utils import get_observation_date_format
+from tools.statvar_importer.utils import get_observation_period_for_date
+from tools.statvar_importer.utils import is_place_dcid
+from tools.statvar_importer.utils import prepare_input_data
+from tools.statvar_importer.utils import pvs_has_any_prop
+from tools.statvar_importer.utils import str_from_number
 
 _FLAGS = flags.FLAGS
 
