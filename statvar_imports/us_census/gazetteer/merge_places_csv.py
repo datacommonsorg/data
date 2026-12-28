@@ -218,6 +218,10 @@ def merge_places_csv(
                 doublequote=False,
                 escapechar='\\',
             )
+            if reader.fieldnames:
+                reader.fieldnames = [
+                    name.strip() if name else '' for name in reader.fieldnames
+                ]
             if not reader.fieldnames:
                 raise ValueError(f'Empty CSV header in {csv_path}')
             if 'dcid' not in reader.fieldnames:

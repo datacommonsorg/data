@@ -107,6 +107,10 @@ def collect_unique_places(input_csv: str, place_column: str) -> Set[str]:
             doublequote=False,
             escapechar='\\',
         )
+        if reader.fieldnames:
+            reader.fieldnames = [
+                name.strip() if name else '' for name in reader.fieldnames
+            ]
         if not reader.fieldnames:
             raise ValueError(f'Empty CSV header in {input_csv}')
         if place_column not in reader.fieldnames:
@@ -277,6 +281,10 @@ def filter_csv_by_defined_places(
                 doublequote=False,
                 escapechar='\\',
             )
+            if reader.fieldnames:
+                reader.fieldnames = [
+                    name.strip() if name else '' for name in reader.fieldnames
+                ]
             fieldnames = list(reader.fieldnames or [])
             with open(tmp_out, 'w', encoding='utf-8', newline='') as out_fp:
                 writer = csv.DictWriter(
