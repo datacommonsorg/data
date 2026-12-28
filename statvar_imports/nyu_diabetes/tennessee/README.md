@@ -16,6 +16,8 @@
 
 ## NYU_Tennessee_Diabetes Import
 
+> **[Archived — 2026-12-28]** This import is archived and no longer automatically refreshed. The upstream Tennessee Department of Health county-level diabetes mortality Excel endpoints (`tn.gov`) stopped publishing new annual files after 2022 and now return HTTP 404. Historical 2019–2022 data remains live in Data Commons. Archived source files and metadata are preserved at `https://console.cloud.google.com/storage/browser/datacommons_public/import/archive/statvar_imports/nyu_diabetes/tennessee/NYU_Tennessee_Diabetes/2026_12_28/source_files`.
+
 This import utilizes official mortality data from the Tennessee Department of Health, detailing county-level death statistics.
 
 -----
@@ -50,16 +52,7 @@ All downloaded files will be stored in the directory `input_files`.
 
 ### Autorefresh type
 
-**Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`).** Scheduled runs execute `python3 download.py`, which first attempts to fetch data directly from TN.gov using a programmatic year URL template; if TN.gov is unreachable or blocks Cloud Batch requests (e.g., AWS WAF 403 Forbidden), it falls back to downloading staged files from `gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/`.
-
-**Manual Staging Steps**:
-1. When a new annual TN.gov release is published (or when TN.gov returns 403 Forbidden from Cloud Batch), manually download `Diabetes_County_<YYYY>.xlsx` from TN.gov in a local browser.
-2. Upload the workbook to GCS so scheduled fallback runs ingest the new year:
-   ```bash
-   gcloud storage cp Diabetes_County_<YYYY>.xlsx \
-     gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/
-   ```
-   Manual local execution can also force GCS mode directly by passing `--download_source=gcs`.
+**Archived (`dcid:NoAutomaticRefresh`).** Automated refreshes are disabled (`disable_import_workflow: true`, `cron_schedule` removed) because the Tennessee Department of Health stopped publishing annual `Diabetes_County_YYYY.xlsx` workbooks after 2022. Previously, this import ran as semi-automated (`dcid:GCPCloudRunSemiAutomaticRefresh`) using `python3 download.py` with a fallback to staged workbooks in `gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/`.
 
 -----
 
