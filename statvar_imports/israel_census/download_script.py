@@ -50,27 +50,30 @@ CBS_RAW_SERIES_FILES = {
 
 CBS_SERIES_MIN_ANNUAL_ROWS: dict[str, dict[str, int]] = {
     CBS_SERIES_POPULATION_PATH_ID: {
-        '3700': 75,
-        '3701': 75,
-        '3702': 40,
-        '3703': 29,
-        '3704': 29,
+        '3700': 77,
+        '3701': 77,
+        '3702': 45,
+        '3703': 31,
+        '3704': 31,
     },
     CBS_SERIES_VITAL_STATS_PATH_ID: {
-        '3729': 28,
-        '3747': 28,
+        '3729': 29,
+        '3747': 29,
         '3751': 28,
         '3752': 28,
-        '3755': 15,
-        '3759': 28,
-        '3762': 28,
+        '3755': 28,
+        '3759': 29,
+        '3762': 29,
     },
     CBS_SERIES_CAUSE_OF_DEATH_PATH_ID: {
+        # 70001 has 71 historical rows (1950-2022 excluding 2019 and one
+        # missing year); the other 11 Jewish-and-Others series have 72 rows.
+        '70001': 71,
         **{
-            str(sid): 70 for sid in (*range(70001, 70007), *range(70008, 70014))
+            str(sid): 72 for sid in (*range(70002, 70007), *range(70008, 70014))
         },
         **{
-            str(sid): 50 for sid in (*range(70015, 70021), *range(70022, 70028))
+            str(sid): 52 for sid in (*range(70015, 70021), *range(70022, 70028))
         },
         # 24 is the exact historical floor (1998-2022 excluding empty 2019)
         # for the 12 Arab cause-of-death series.
@@ -78,6 +81,46 @@ CBS_SERIES_MIN_ANNUAL_ROWS: dict[str, dict[str, int]] = {
             str(sid): 24 for sid in (*range(70136, 70142), *range(70143, 70149))
         },
     },
+}
+
+CBS_SERIES_REQUIRED_EARLIEST_YEARS: dict[str, dict[str, str]] = {
+    CBS_SERIES_POPULATION_PATH_ID: {
+        '3700': '1949',
+        '3701': '1949',
+        '3702': '1949',
+        '3703': '1995',
+        '3704': '1995',
+    },
+    CBS_SERIES_VITAL_STATS_PATH_ID: {
+        '3729': '1996',
+        '3747': '1996',
+        '3751': '1996',
+        '3752': '1996',
+        '3755': '1996',
+        '3759': '1996',
+        '3762': '1996',
+    },
+    CBS_SERIES_CAUSE_OF_DEATH_PATH_ID: {
+        **{
+            str(sid): '1950' for sid in (*range(70001, 70007), *range(
+                                             70008, 70014))
+        },
+        **{
+            str(sid): '1970' for sid in (*range(70015, 70021), *range(
+                                             70022, 70028))
+        },
+        **{
+            str(sid): '1998' for sid in (*range(70136, 70142), *range(
+                                             70143, 70149))
+        },
+    },
+}
+
+CBS_SERIES_YEAR_PARITY_PAIRS: dict[str, tuple[tuple[str, str], ...]] = {
+    CBS_SERIES_POPULATION_PATH_ID: (
+        ('3700', '3701'),
+        ('3703', '3704'),
+    ),
 }
 
 _CBS_SERIES_MIN_UNIQUE_IDS = {
@@ -250,6 +293,19 @@ def _is_subannual_period(time_period: str) -> bool:
             time_period[4] == '-' and time_period[5:] != '01')
 
 
+def _effective_annual_years(
+    sid: str,
+    explicit_by_sid: dict[str, set[str]],
+    blank_by_sid: dict[str, set[str]],
+    subannual_blank_sids: set[str],
+) -> set[str]:
+    """Returns distinct annual years for sid, excluding blank-unit rows if sid has sub-annual periods."""
+    years = set(explicit_by_sid.get(sid, ()))
+    if sid not in subannual_blank_sids:
+        years |= blank_by_sid.get(sid, set())
+    return years
+
+
 def _effective_annual_count(
     sid: str,
     explicit_by_sid: dict[str, set[str]],
@@ -257,10 +313,62 @@ def _effective_annual_count(
     subannual_blank_sids: set[str],
 ) -> int:
     """Counts distinct annual years for sid, excluding blank-unit rows if sid has sub-annual periods."""
-    years = set(explicit_by_sid.get(sid, ()))
-    if sid not in subannual_blank_sids:
-        years |= blank_by_sid.get(sid, set())
-    return len(years)
+    return len(
+        _effective_annual_years(sid, explicit_by_sid, blank_by_sid,
+                                subannual_blank_sids))
+
+
+def _find_incomplete_annual_rows(
+    req_annual_rows: dict[str, int],
+    explicit_by_sid: dict[str, set[str]],
+    blank_by_sid: dict[str, set[str]],
+    subannual_blank_sids: set[str],
+) -> dict[str, tuple[int, int]]:
+    """Returns {sid: (actual_count, min_required)} for series below their annual row floor."""
+    incomplete: dict[str, tuple[int, int]] = {}
+    for sid, req_cnt in req_annual_rows.items():
+        actual_cnt = _effective_annual_count(sid, explicit_by_sid, blank_by_sid,
+                                             subannual_blank_sids)
+        if actual_cnt < req_cnt:
+            incomplete[sid] = (actual_cnt, req_cnt)
+    return incomplete
+
+
+def _find_missing_earliest_years(
+    req_earliest_years: dict[str, str],
+    explicit_by_sid: dict[str, set[str]],
+    blank_by_sid: dict[str, set[str]],
+    subannual_blank_sids: set[str],
+) -> dict[str, tuple[str | None, str]]:
+    """Returns {sid: (actual_earliest, required_year)} when required_year is absent."""
+    missing: dict[str, tuple[str | None, str]] = {}
+    for sid, req_year in req_earliest_years.items():
+        years = _effective_annual_years(sid, explicit_by_sid, blank_by_sid,
+                                        subannual_blank_sids)
+        if req_year not in years:
+            missing[sid] = (min(years) if years else None, req_year)
+    return missing
+
+
+def _find_parity_mismatches(
+    parity_pairs: tuple[tuple[str, str], ...],
+    explicit_by_sid: dict[str, set[str]],
+    blank_by_sid: dict[str, set[str]],
+    subannual_blank_sids: set[str],
+) -> dict[tuple[str, str], dict[str, list[str]]]:
+    """Returns mismatched year sets for required paired CBS series."""
+    mismatches: dict[tuple[str, str], dict[str, list[str]]] = {}
+    for sid_a, sid_b in parity_pairs:
+        years_a = _effective_annual_years(sid_a, explicit_by_sid, blank_by_sid,
+                                          subannual_blank_sids)
+        years_b = _effective_annual_years(sid_b, explicit_by_sid, blank_by_sid,
+                                          subannual_blank_sids)
+        if not years_a or years_a != years_b:
+            mismatches[(sid_a, sid_b)] = {
+                f'only_{sid_a}': sorted(years_a - years_b),
+                f'only_{sid_b}': sorted(years_b - years_a),
+            }
+    return mismatches
 
 
 def _is_valid_numeric_obs(val: str) -> bool:
@@ -358,6 +466,8 @@ def fetch_cbs_series_raw_csv(
     page_size: int = 100,
     min_unique_series: int | None = None,
     min_annual_rows: dict[str, int] | None = None,
+    required_earliest_years: dict[str, str] | None = None,
+    paired_series_year_parity: tuple[tuple[str, str], ...] | None = None,
     max_pages: int = 50,
     retry_delay: float | None = None,
 ) -> int:
@@ -367,6 +477,12 @@ def fetch_cbs_series_raw_csv(
                     _CBS_SERIES_MIN_UNIQUE_IDS.get(path_id, 1))
     req_annual_rows = (min_annual_rows if min_annual_rows is not None else
                        CBS_SERIES_MIN_ANNUAL_ROWS.get(path_id, {}))
+    req_earliest_years = (required_earliest_years
+                          if required_earliest_years is not None else
+                          CBS_SERIES_REQUIRED_EARLIEST_YEARS.get(path_id, {}))
+    req_parity_pairs = (paired_series_year_parity if paired_series_year_parity
+                        is not None else CBS_SERIES_YEAR_PARITY_PAIRS.get(
+                            path_id, ()))
     delay = (retry_delay if retry_delay is not None else
              (2.0 if session is None else 0.0))
 
@@ -378,8 +494,12 @@ def fetch_cbs_series_raw_csv(
     merged_header_names: list[str] = []
     merged_rows_by_key: dict[tuple[str, str, str], tuple[list[str], bool]] = {}
     incomplete_merged: dict[str, tuple[int, int]] = {}
+    missing_earliest_merged: dict[str, tuple[str | None, str]] = {}
+    parity_mismatches_merged: dict[tuple[str, str], dict[str, list[str]]] = {}
     completed_pages: set[int] = set()
     known_last_page: int | None = None
+    known_total_items: int | None = None
+    effective_min_unique = expected_min
     min_required_pages = 1
     saw_unbounded_end = False
     has_unclosed_unbounded_attempt = False
@@ -402,6 +522,7 @@ def fetch_cbs_series_raw_csv(
         attempt_subannual_blank_sids: set[str] = set()
         attempt_key_has_val: dict[tuple[str, str, str], bool] = {}
         attempt_last_page: int | None = None
+        attempt_total_items: int | None = None
         attempt_committed_unbounded = False
         attempt_complete = False
         page = 1
@@ -488,6 +609,7 @@ def fetch_cbs_series_raw_csv(
             obs_val_idx = col_index.get('obs_value')
             cur_idx = col_index.get('page_current_page')
             last_idx = col_index.get('page_last_page')
+            total_items_idx = col_index.get('page_total_items')
 
             def _cell(r: list[str], idx: int | None) -> str:
                 if idx is None or idx >= len(r):
@@ -505,12 +627,16 @@ def fetch_cbs_series_raw_csv(
             page_unkeyed_rows: list[list[str]] = []
             page_currents: set[int] = set()
             page_last_values: set[int] = set()
+            page_total_items_values: set[int] = set()
             saw_nonempty_cur = False
             saw_blank_cur = False
             saw_nonempty_last = False
             saw_blank_last = False
+            saw_nonempty_total_items = False
+            saw_blank_total_items = False
             invalid_page_current = False
             invalid_page_last = False
+            invalid_page_total_items = False
             for row in reader:
                 if not row or not any(cell.strip() for cell in row):
                     continue
@@ -520,6 +646,7 @@ def fetch_cbs_series_raw_csv(
                 obs_val = _cell(row, obs_val_idx)
                 cur_str = _cell(row, cur_idx)
                 last_str = _cell(row, last_idx)
+                total_items_str = _cell(row, total_items_idx)
                 if cur_idx is not None:
                     if cur_str:
                         saw_nonempty_cur = True
@@ -538,6 +665,16 @@ def fetch_cbs_series_raw_csv(
                             invalid_page_last = True
                     else:
                         saw_blank_last = True
+                if total_items_idx is not None:
+                    if total_items_str:
+                        saw_nonempty_total_items = True
+                        if (_is_ascii_digits(total_items_str) and
+                                int(total_items_str) >= 1):
+                            page_total_items_values.add(int(total_items_str))
+                        else:
+                            invalid_page_total_items = True
+                    else:
+                        saw_blank_total_items = True
                 if sid:
                     page_sids.add(sid)
                     row_key = (sid, t_name, t_period)
@@ -562,6 +699,9 @@ def fetch_cbs_series_raw_csv(
                 invalid_page_last = True
             if len(page_currents) > 1 or (saw_nonempty_cur and saw_blank_cur):
                 invalid_page_current = True
+            if len(page_total_items_values) > 1 or (saw_nonempty_total_items and
+                                                    saw_blank_total_items):
+                invalid_page_total_items = True
 
             if invalid_page_last:
                 logging.warning(
@@ -574,6 +714,14 @@ def fetch_cbs_series_raw_csv(
             if invalid_page_current:
                 logging.warning(
                     'Invalid or conflicting page_current_page for id=%s page=%d on attempt %d',
+                    path_id,
+                    page,
+                    attempt,
+                )
+                break
+            if invalid_page_total_items:
+                logging.warning(
+                    'Invalid or conflicting page_total_items for id=%s page=%d on attempt %d',
                     path_id,
                     page,
                     attempt,
@@ -593,6 +741,8 @@ def fetch_cbs_series_raw_csv(
                 iter(page_currents)) if has_page_current else page
             page_last = (next(iter(page_last_values))
                          if page_last_values else None)
+            page_total_items = (next(iter(page_total_items_values))
+                                if page_total_items_values else None)
             if has_page_current and page_current != page:
                 logging.warning(
                     'CBS Series CSV pagination mismatch for id=%s: requested page=%d got page_current_page=%d (attempt %d)',
@@ -634,6 +784,43 @@ def fetch_cbs_series_raw_csv(
                     attempt,
                 )
                 break
+            if (attempt_total_items is not None and
+                    page_total_items != attempt_total_items):
+                logging.warning(
+                    'CBS Series CSV page_total_items changed mid-attempt for id=%s: '
+                    'expected %d got %s on page=%d (attempt %d)',
+                    path_id,
+                    attempt_total_items,
+                    page_total_items,
+                    page,
+                    attempt,
+                )
+                break
+            if (page_total_items is not None and
+                    known_total_items is not None and
+                    page_total_items < known_total_items):
+                logging.warning(
+                    'CBS Series CSV page_total_items shrank below prior known_total_items '
+                    'for id=%s: got %d < %d on page=%d (attempt %d)',
+                    path_id,
+                    page_total_items,
+                    known_total_items,
+                    page,
+                    attempt,
+                )
+                break
+            if (page_total_items is not None and
+                    len(attempt_sids | page_sids) > page_total_items):
+                logging.warning(
+                    'CBS Series CSV returned %d unique series > page_total_items=%d '
+                    'for id=%s page=%d (attempt %d)',
+                    len(attempt_sids | page_sids),
+                    page_total_items,
+                    path_id,
+                    page,
+                    attempt,
+                )
+                break
             page_has_new_or_upgraded = any(
                 rk not in attempt_key_has_val or
                 (hv and not attempt_key_has_val[rk])
@@ -669,6 +856,21 @@ def fetch_cbs_series_raw_csv(
                 min_required_pages = max(min_required_pages, known_last_page)
             else:
                 attempt_committed_unbounded = True
+            if page_total_items is not None:
+                if attempt_total_items is None:
+                    attempt_total_items = page_total_items
+                known_total_items = (max(known_total_items, page_total_items)
+                                     if known_total_items is not None else
+                                     page_total_items)
+                if page_last == 1 and len(page_sids) < page_total_items:
+                    logging.warning(
+                        'CBS Series CSV returned %d unique series < page_total_items=%d '
+                        'on single-page response for id=%s (attempt %d)',
+                        len(page_sids),
+                        page_total_items,
+                        path_id,
+                        attempt,
+                    )
 
             attempt_sids.update(page_sids)
             unique_sids.update(page_sids)
@@ -784,18 +986,28 @@ def fetch_cbs_series_raw_csv(
         elif attempt_committed_unbounded:
             has_unclosed_unbounded_attempt = True
 
-        incomplete_attempt = {
-            sid:
-                (_effective_annual_count(sid, attempt_explicit_annual,
-                                         attempt_blank_annual,
-                                         attempt_subannual_blank_sids), req_cnt)
-            for sid, req_cnt in req_annual_rows.items()
-            if _effective_annual_count(sid, attempt_explicit_annual,
-                                       attempt_blank_annual,
-                                       attempt_subannual_blank_sids) < req_cnt
-        }
-        if (attempt_complete and len(attempt_sids) >= expected_min and
-                not incomplete_attempt):
+        effective_min_unique = max(expected_min, known_total_items or 0)
+        incomplete_attempt = _find_incomplete_annual_rows(
+            req_annual_rows,
+            attempt_explicit_annual,
+            attempt_blank_annual,
+            attempt_subannual_blank_sids,
+        )
+        missing_earliest_attempt = _find_missing_earliest_years(
+            req_earliest_years,
+            attempt_explicit_annual,
+            attempt_blank_annual,
+            attempt_subannual_blank_sids,
+        )
+        parity_mismatches_attempt = _find_parity_mismatches(
+            req_parity_pairs,
+            attempt_explicit_annual,
+            attempt_blank_annual,
+            attempt_subannual_blank_sids,
+        )
+        if (attempt_complete and len(attempt_sids) >= effective_min_unique and
+                not incomplete_attempt and not missing_earliest_attempt and
+                not parity_mismatches_attempt):
             if len(page_contents) == 1 and not attempt_had_key_upgrade:
                 raw_bytes = page_contents[0]
             elif attempt_headers_match and not attempt_had_key_upgrade:
@@ -806,15 +1018,24 @@ def fetch_cbs_series_raw_csv(
             _write_bytes_atomically(dest_path, raw_bytes)
             return len(raw_bytes)
 
-        incomplete_merged = {
-            sid: (_effective_annual_count(sid, explicit_annual_by_sid,
-                                          blank_annual_by_sid,
-                                          subannual_blank_sids), req_cnt)
-            for sid, req_cnt in req_annual_rows.items()
-            if _effective_annual_count(sid, explicit_annual_by_sid,
-                                       blank_annual_by_sid,
-                                       subannual_blank_sids) < req_cnt
-        }
+        incomplete_merged = _find_incomplete_annual_rows(
+            req_annual_rows,
+            explicit_annual_by_sid,
+            blank_annual_by_sid,
+            subannual_blank_sids,
+        )
+        missing_earliest_merged = _find_missing_earliest_years(
+            req_earliest_years,
+            explicit_annual_by_sid,
+            blank_annual_by_sid,
+            subannual_blank_sids,
+        )
+        parity_mismatches_merged = _find_parity_mismatches(
+            req_parity_pairs,
+            explicit_annual_by_sid,
+            blank_annual_by_sid,
+            subannual_blank_sids,
+        )
         target_last_page = max(known_last_page or 0, min_required_pages)
         effective_page_target = (
             known_last_page if (known_last_page is not None and
@@ -830,8 +1051,10 @@ def fetch_cbs_series_raw_csv(
         else:
             merged_pages_complete = (saw_unbounded_end and all(
                 p in completed_pages for p in range(1, target_last_page + 1)))
-        if (merged_pages_complete and len(unique_sids) >= expected_min and
-                not incomplete_merged):
+        if (merged_pages_complete and
+                len(unique_sids) >= effective_min_unique and
+                not incomplete_merged and not missing_earliest_merged and
+                not parity_mismatches_merged):
             raw_bytes = _serialize_csv_rows(
                 merged_header,
                 [row for row, _ in merged_rows_by_key.values()],
@@ -840,11 +1063,15 @@ def fetch_cbs_series_raw_csv(
             return len(raw_bytes)
 
         logging.warning(
-            'CBS Series CSV for id=%s returned %d/%d series (incomplete=%s, complete_pages=%s/%s) on attempt %d; retrying...',
+            'CBS Series CSV for id=%s returned %d/%d series '
+            '(incomplete=%s, missing_earliest=%s, parity_mismatches=%s, '
+            'complete_pages=%s/%s) on attempt %d; retrying...',
             path_id,
             len(unique_sids),
-            expected_min,
+            effective_min_unique,
             incomplete_merged,
+            missing_earliest_merged,
+            parity_mismatches_merged,
             sorted(completed_pages),
             effective_page_target,
             attempt,
@@ -852,12 +1079,15 @@ def fetch_cbs_series_raw_csv(
         if attempt < max_attempts and delay > 0:
             time.sleep(min(delay * (2**(attempt - 1)), 16.0))
 
-    reason = (f'returned only {len(unique_sids)}/{expected_min} series'
-              if len(unique_sids) < expected_min else
-              f'incomplete ({len(unique_sids)}/{expected_min} series)')
+    reason = (f'returned only {len(unique_sids)}/{effective_min_unique} series'
+              if len(unique_sids) < effective_min_unique else
+              f'incomplete ({len(unique_sids)}/{effective_min_unique} series)')
     raise RuntimeError(
         f'CBS Series CSV for id={path_id} {reason} '
-        f'(incomplete={incomplete_merged}, complete_pages={sorted(completed_pages)}/{effective_page_target}) '
+        f'(incomplete={incomplete_merged}, '
+        f'missing_earliest={missing_earliest_merged}, '
+        f'parity_mismatches={parity_mismatches_merged}, '
+        f'complete_pages={sorted(completed_pages)}/{effective_page_target}) '
         f'after {max_attempts} attempts') from last_err
 
 

@@ -14,6 +14,7 @@
 """Unit tests for preprocess.py."""
 
 import csv
+import datetime
 import filecmp
 import json
 import os
@@ -22,6 +23,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import duckdb
 import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1386,6 +1388,202 @@ class PreprocessTest(unittest.TestCase):
             set(preprocess.EXPECTED_MIN_DATA_ROWS_BY_TABLE),
             set(preprocess.EXPECTED_INPUT_TABLE_FILENAMES),
         )
+
+    def test_validation_config_sql_rules_and_min_date_anchors(self):
+        val_cfg_path = os.path.join(_SCRIPT_DIR, 'validation_config.json')
+        with open(val_cfg_path, 'r', encoding='utf-8') as fp:
+            val_cfg = json.load(fp)
+        sql_rules = {
+            r['rule_id']: r['params']
+            for r in val_cfg['rules']
+            if r.get('validator') == 'SQL_VALIDATOR'
+        }
+        self.assertEqual(
+            set(sql_rules.keys()),
+            {
+                'check_total_sv_count_no_nulls',
+                'check_active_time_series_sv_count',
+                'check_census_2008_and_historical_sv_count',
+                'check_active_time_series_freshness_and_bounds',
+                'check_census_2008_and_historical_bounds',
+            },
+        )
+
+        cur_year = datetime.date.today().year
+        pop_max = cur_year - 1
+        birth_max = cur_year - 2
+        cod_max = cur_year - 3
+
+        rows: list[dict[str, object]] = [
+            {
+                'StatVar': 'Count_Person',
+                'MinDate': 1949,
+                'MaxDate': pop_max,
+                'MinValue': 1173900.0,
+                'MaxValue': 10065500.0,
+                'NumPlaces': 19,
+            },
+            {
+                'StatVar': 'Count_Person_Judaism',
+                'MinDate': 1949,
+                'MaxDate': pop_max,
+                'MinValue': 1013900.0,
+                'MaxValue': 7212900.0,
+                'NumPlaces': 1,
+            },
+            {
+                'StatVar': 'Count_Person_Arab',
+                'MinDate': 1995,
+                'MaxDate': pop_max,
+                'MinValue': 1000000.0,
+                'MaxValue': 2111800.0,
+                'NumPlaces': 1,
+            },
+            {
+                'StatVar':
+                    'Count_Person_CBSIsraelNonJudaismOrNonArabChristianOrNoReligion',
+                'MinDate':
+                    1995,
+                'MaxDate':
+                    pop_max,
+                'MinValue':
+                    100000.0,
+                'MaxValue':
+                    500000.0,
+                'NumPlaces':
+                    1,
+            },
+            {
+                'StatVar': 'Count_Person_NonJudaism',
+                'MinDate': 1949,
+                'MaxDate': 1993,
+                'MinValue': 160000.0,
+                'MaxValue': 1000000.0,
+                'NumPlaces': 1,
+            },
+        ]
+        for sv in (
+                'Count_BirthEvent_LiveBirth_Arab',
+                'Count_BirthEvent_LiveBirth_CBSIsraelArabChristian',
+                'Count_BirthEvent_LiveBirth_CBSIsraelJudaismOrNonArabChristianOrNoReligion',
+        ):
+            rows.append({
+                'StatVar': sv,
+                'MinDate': 1996,
+                'MaxDate': birth_max,
+                'MinValue': 2000.0,
+                'MaxValue': 140000.0,
+                'NumPlaces': 1,
+            })
+        for sv in (
+                'Count_MortalityEvent_Arab',
+                'Count_MortalityEvent_CBSIsraelJudaismOrNonArabChristianOrNoReligion',
+                'Count_MortalityEvent_Infant_Arab',
+                'Count_MortalityEvent_Infant_CBSIsraelJudaismOrNonArabChristianOrNoReligion',
+        ):
+            rows.append({
+                'StatVar': sv,
+                'MinDate': 1996,
+                'MaxDate': pop_max,
+                'MinValue': 100.0,
+                'MaxValue': 45000.0,
+                'NumPlaces': 1,
+            })
+        causes = (
+            'CoronaryHeartDisease',
+            'MalignantNeoplasms',
+            'CerebrovascularDiseases',
+            'ExternalCausesOfDeath',
+            'Pneumonia',
+            'InfectiousDiseases',
+        )
+        for cause in causes:
+            for gender in ('Male', 'Female'):
+                for suffix, min_yr in (('_Judaism', 1950), ('', 1970), ('_Arab',
+                                                                        1998)):
+                    rows.append({
+                        'StatVar':
+                            f'Count_MortalityEvent_{cause}_{gender}{suffix}'
+                            f'_AsAFractionOf_Count_Person_{gender}{suffix}',
+                        'MinDate': min_yr,
+                        'MaxDate': cod_max,
+                        'MinValue': 5.0,
+                        'MaxValue': 120.0,
+                        'NumPlaces': 1,
+                    })
+        for idx in range(256):
+            rows.append({
+                'StatVar': f'Count_Person_Census2008Mock_{idx}',
+                'MinDate': 2008,
+                'MaxDate': 2008,
+                'MinValue': 10.0,
+                'MaxValue': 90.0,
+                'NumPlaces': 1,
+            })
+
+        def _failing_rows(df: pd.DataFrame, rule_id: str) -> pd.DataFrame:
+            params = sql_rules[rule_id]
+            con = duckdb.connect(database=':memory:', read_only=False)
+            con.register('stats', df)
+            return con.execute(f"""
+                WITH data_to_validate AS (
+                    {params['query']}
+                )
+                SELECT *
+                FROM data_to_validate
+                WHERE NOT ({params['condition']})
+                """).fetchdf()
+
+        baseline_df = pd.DataFrame(rows)
+        self.assertEqual(len(baseline_df), 304)
+        for rule_id in sql_rules:
+            self.assertTrue(
+                _failing_rows(baseline_df, rule_id).empty,
+                f'Expected {rule_id} to pass on baseline',
+            )
+
+        # Backfilling an earlier year (e.g. 1948) still passes.
+        backfill_df = baseline_df.copy()
+        backfill_df.loc[backfill_df['StatVar'] == 'Count_Person',
+                        'MinDate'] = 1948
+        self.assertTrue(
+            _failing_rows(
+                backfill_df,
+                'check_active_time_series_freshness_and_bounds').empty)
+
+        # Tail truncation on each active category fails the active SQL rule.
+        active_truncations = (
+            ('Count_Person', 1951),
+            ('Count_Person_Judaism', 1951),
+            ('Count_Person_Arab', 1996),
+            ('Count_BirthEvent_LiveBirth_Arab', 1997),
+            ('Count_MortalityEvent_Arab', 1997),
+            ('Count_MortalityEvent_CoronaryHeartDisease_Male_Judaism'
+             '_AsAFractionOf_Count_Person_Male_Judaism', 1951),
+            ('Count_MortalityEvent_CoronaryHeartDisease_Male'
+             '_AsAFractionOf_Count_Person_Male', 1971),
+            ('Count_MortalityEvent_CoronaryHeartDisease_Male_Arab'
+             '_AsAFractionOf_Count_Person_Male_Arab', 1999),
+        )
+        for sv, bad_min_date in active_truncations:
+            mutated = baseline_df.copy()
+            mutated.loc[mutated['StatVar'] == sv, 'MinDate'] = bad_min_date
+            failing = _failing_rows(
+                mutated, 'check_active_time_series_freshness_and_bounds')
+            self.assertEqual(list(failing['StatVar']), [sv])
+
+        # Tail truncation on Count_Person_NonJudaism and out-of-anchor MinDate
+        # (both 2007 and 2009) on 2008 Census fail the historical/census rule.
+        for sv, bad_min_date in (
+            ('Count_Person_NonJudaism', 1951),
+            ('Count_Person_Census2008Mock_0', 2007),
+            ('Count_Person_Census2008Mock_0', 2009),
+        ):
+            mutated = baseline_df.copy()
+            mutated.loc[mutated['StatVar'] == sv, 'MinDate'] = bad_min_date
+            failing = _failing_rows(mutated,
+                                    'check_census_2008_and_historical_bounds')
+            self.assertEqual(list(failing['StatVar']), [sv])
 
 
 if __name__ == '__main__':
