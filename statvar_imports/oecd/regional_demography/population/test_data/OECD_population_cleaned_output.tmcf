@@ -1,0 +1,8 @@
+Node: E:OECD_population_cleaned_output->E0
+observationAbout: C:OECD_population_cleaned_output->observationAbout
+observationDate: C:OECD_population_cleaned_output->observationDate
+variableMeasured: C:OECD_population_cleaned_output->variableMeasured
+value: C:OECD_population_cleaned_output->value
+measurementMethod: C:OECD_population_cleaned_output->measurementMethod
+observationPeriod: C:OECD_population_cleaned_output->observationPeriod
+typeOf: dcs:StatVarObservation

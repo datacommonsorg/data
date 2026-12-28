@@ -1,0 +1,8 @@
+Node: E:eta539_output->E0
+observationAbout: C:eta539_output->observationAbout
+observationDate: C:eta539_output->observationDate
+variableMeasured: C:eta539_output->variableMeasured
+value: C:eta539_output->value
+observationPeriod: C:eta539_output->observationPeriod
+measurementMethod: C:eta539_output->measurementMethod
+typeOf: dcs:StatVarObservation

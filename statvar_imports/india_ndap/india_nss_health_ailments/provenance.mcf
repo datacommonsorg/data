@@ -14,6 +14,6 @@ processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_ndap/india_nss_health_ailments"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdBasedKgResolution
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "0 10 * * 6"
 sourceReleaseFrequency: "P5Y"

@@ -1,7 +1,7 @@
 # US-EPA: National Air Pollutant Emissions Data
 
 ### Import Overview
-This dataset has Air Pollution Emission data for the County and Tribal geographic levels in the United States for the years 2008 to 2020.
+This dataset has Air Pollution Emission data for the County and Tribal geographic levels in the United States for the years 2008 to 2023.
 
 ### Download URL/source URL
 The data in zip formats are downloadable from https://www.epa.gov/air-emissions-inventories/national-emissions-inventory-nei.
@@ -20,7 +20,7 @@ EPA NEI data updates every three years
     Fully Autorefresh 
 
 ### Script Execution Details
-The below script will download the data.
+The below script will download the data (including extracting nested regional `.zip` archives in the 2023 NEI release).
 `python3 download.py`
 
 The below script will clean the data, Also generate final csv, mcf and tmcf files.
