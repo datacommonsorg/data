@@ -64,8 +64,8 @@ INNER JOIN `datcom-store.spanner_dc_graph_prod_DEFAULT.Node` n
   ON n.subject_id = e.object_id
 WHERE e.subject_id = "{prov_id}"
   AND e.predicate IN (
-    "url", "sourceDataUrl", "cachedSourceDataUrl", "automaticRefreshType",
-    "sourceReleaseFrequency", "nextSourceReleaseDate",
+    "url", "sourceDataUrl", "cachedSourceDataUrl", "descriptionUrl",
+    "automaticRefreshType", "sourceReleaseFrequency", "nextSourceReleaseDate",
     "importedSourceReleaseDate", "lastDataRefreshDate", "latestObservationDate"
   )
 ORDER BY e.predicate'

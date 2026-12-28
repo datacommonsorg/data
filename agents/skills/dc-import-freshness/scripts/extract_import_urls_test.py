@@ -65,6 +65,7 @@ class ExtractImportUrlsTest(unittest.TestCase):
                 'typeOf: dcid:Provenance\n'
                 'url: "https://data.agency.gov/portal"\n'
                 'sourceDataUrl: "https://data.agency.gov/2023/report_2023.xlsx"\n'
+                'descriptionUrl: "https://data.agency.gov/metadata"\n'
                 'license: "https://data.agency.gov/license"\n'
                 'licenseType: dcid:PublicDomain\n'
                 'sourceReleaseFrequency: "P1Y"\n'
@@ -91,6 +92,8 @@ class ExtractImportUrlsTest(unittest.TestCase):
             self.assertEqual(rec['metadata_end_dates'], ['2024'])
             self.assertEqual(
                 rec['provenance_mcf_fields'], {
+                    'descriptionUrl':
+                        'https://data.agency.gov/metadata',
                     'lastDataRefreshDate':
                         '2025-04-01',
                     'license':

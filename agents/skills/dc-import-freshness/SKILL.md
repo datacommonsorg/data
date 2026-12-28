@@ -92,9 +92,11 @@ disagree with the verified dates:
   --repo_root . --import_name '{import_name}'
 ```
 
-The script automatically parses `provenance.mcf` into `provenance_mcf_fields`.
-Read the import's `provenance.mcf` (when present), `README.md`, scripts, and
-external GCS configs (`gcloud storage cat gs://unresolved_mcf/...`).
+The script extracts literal URLs hardcoded in the import's scripts/configs
+(`code_http_urls`) and parses `provenance.mcf` into `provenance_mcf_fields`.
+Read `provenance.mcf` (when present), `README.md`, the download scripts (for
+URLs built dynamically or scraped at runtime), and external GCS configs
+(`gcloud storage cat gs://unresolved_mcf/...`).
 
 The import's own download script (listed under `scripts` in its
 `manifest.json`) should keep `sourceDataUrl` in step with the URL it fetches.
@@ -122,8 +124,9 @@ runtime URLs, and `URL Status` are recorded.
 
 Run the queries in [bq_queries.md](references/bq_queries.md), starting with
 "Latest dates in the graph", which returns the `{prov_id}` that others need. Its
-table says when each one applies. Compare the URLs stored in the graph against
-local `provenance.mcf` and flag outdated or wrong ones as `STALE_KG_METADATA`.
+table says when each one applies. Compare the URLs stored in the graph
+(including `descriptionUrl`, which links to the source's metadata) against local
+`provenance.mcf` and flag outdated or wrong ones as `STALE_KG_METADATA`.
 
 If "Latest dates in the graph" returns no rows, the graph has no dated data for
 this import. Check the name in `manifest.json`, then use the pipeline status to

@@ -22,6 +22,7 @@ look fresh, or a fresh one to look stale.
 | **Errors are hidden.** The script ignores a 404 or falls back to an old copy. | How the script handles failed downloads. |
 | **The search for new files runs only when old links fail.** | Whether new releases are found while old links still work. |
 | **A later step drops new years.** The download is fine, but a config, PVMap column or `end_date` stops at an earlier year, or a renamed file is filtered out. | `*_metadata.csv`, PVMap files, table configs and file name filters. |
+| **URLs are stored in code or determined at runtime.** A download script may hardcode URLs directly, build them from a template, or scrape a source listing page at runtime rather than listing them in `provenance.mcf` or a GCS config. | Check `code_http_urls` from Step 1, inspect any URL template, link regex, or page parser in the download script, and probe the resolved URL or listing page to confirm it selects the newest release. |
 | **There is no file URL to test.** The import uses an API or a Python library. | The dataset or indicator ID, and the source's own release page. |
 
 ## 3. Sources and Copies

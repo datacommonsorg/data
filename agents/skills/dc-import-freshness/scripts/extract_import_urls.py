@@ -40,6 +40,7 @@ _PROVENANCE_MCF_FIELDS = (
     'sourceDataUrl',
     'url',
     'cachedSourceDataUrl',
+    'descriptionUrl',
     'license',
     'licenseType',
     'licenseAttribution',
