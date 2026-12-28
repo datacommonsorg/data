@@ -205,10 +205,11 @@ class DownloadScriptTest(unittest.TestCase):
             with mock.patch.object(download_script.openpyxl,
                                    'load_workbook',
                                    return_value=mock_wb):
-                with self.assertRaisesRegex(ValueError,
-                                            'Table 9-26.*empty_rows\\.xlsx|empty_rows\\.xlsx.*Table 9-26'):
+                with self.assertRaises(ValueError) as ctx:
                     download_script.validate_xlsx_workbook(
                         xlsx_path, 'Table 9-26', 2017)
+            self.assertIn('Table 9-26', str(ctx.exception))
+            self.assertIn(xlsx_path, str(ctx.exception))
 
 
 if __name__ == '__main__':
