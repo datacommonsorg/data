@@ -246,11 +246,15 @@ def run_fetch_redirects(
         latest_snap = gcs_cache.find_latest_committed_snapshot(
             gcs_base_path, client=gcs_client)
         if latest_snap and latest_snap.get('snapshot_dir'):
-            dst_uri = gcs_cache.join_path(latest_snap['snapshot_dir'],
-                                          'redirects.csv')
-            if gcs_cache.is_gcs_path(dst_uri) or os.path.abspath(
-                    output_csv) != os.path.abspath(dst_uri):
-                gcs_cache.copy_file(output_csv, dst_uri, client=gcs_client)
+            for local_p, dst_name in (
+                (output_csv, 'redirects.csv'),
+                (counters_csv, 'redirects_counters.csv'),
+            ):
+                dst_uri = gcs_cache.join_path(latest_snap['snapshot_dir'],
+                                              dst_name)
+                if gcs_cache.is_gcs_path(dst_uri) or os.path.abspath(
+                        local_p) != os.path.abspath(dst_uri):
+                    gcs_cache.copy_file(local_p, dst_uri, client=gcs_client)
 
     logging.info('Wrote %s: %s', output_csv, counts)
     return counts

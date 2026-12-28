@@ -796,6 +796,13 @@ def run_download(
         counters.set_counter('bytes_written', stats['bytes_written'])
         if counters_csv:
             gcs_cache.export_counters_csv(counters, counters_csv)
+            if gcs_cache.is_gcs_path(gcs_base_path):
+                gcs_cache.copy_file(
+                    counters_csv,
+                    gcs_cache.join_path(gcs_base_path, 'raw_dumps', version,
+                                        os.path.basename(counters_csv)),
+                    client=gcs_client,
+                )
         logging.info('Committed %s in %.1fs (SHA1=%s).', meta_uri, elapsed,
                      stats['sha1'])
         return metadata

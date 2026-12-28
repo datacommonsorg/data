@@ -28,14 +28,27 @@ Stage 1b (extract/fetch_redirects.py)     --> snapshots/<YYYYMMDD>/redirects.csv
 | `places/` | Stage 2A (`WikidataPlaces` import): QID→DCID reconciliation, hierarchy cycle/root checks, and sharded place/i18n/external-ID MCF emission | [places/README.md](places/README.md) |
 | `population/` | Stage 2B (`WikidataPopulation` import): P1082 filtering/deduplication, offline outlier/hierarchy/cross-source validation, optional undefined-place filtering, and dynamic provenance | [population/README.md](population/README.md) |
 
-## GCS Directory Layout
+## Files Copied to GCS
 
-All intermediate artifacts live under a shared `--gcs_base_path` (default prod: `gs://datcom-prod-imports/scripts/wikidata`; test: `gs://datcom-import-test/scripts/wikidata`; or any local directory for offline runs):
+All source downloads, intermediate caches, counter CSVs, and audit artifacts are persisted to GCS under `--gcs_base_path` (prod: `gs://datcom-prod-imports/scripts/wikidata`; test: `gs://datcom-import-test/scripts/wikidata`; or a local directory for offline runs):
 
-- `raw_dumps/<YYYYMMDD>/`: immutable `wikidata-<YYYYMMDD>-all.json.bz2` + `metadata.json` (`COMMITTED` marker).
-- `baselines/`: `existing_places.csv`, `non_wikidata_pop_baseline.csv`, `baseline_counters.csv`.
-- `snapshots/<YYYYMMDD>/`: sharded `places_snapshot_00..15.jsonl.gz`, `seen_qids.txt`, `resolved_subtypes.json`, `redirects.csv`, `missing_types_audit.csv`, `property_audit.csv`, `counters.csv`, `redirects_counters.csv`, `snapshot_meta.json`.
-- `places/<YYYYMMDD>/`: `reconciled_places.jsonl.gz`, `qid_to_dcid.csv`, `collision_report.csv`, `hierarchy_audit.csv`, `counters.csv`, `reconcile_meta.json`.
+- `raw_dumps/<YYYYMMDD>/`:
+  - `wikidata-<YYYYMMDD>-all.json.bz2` (raw compressed Wikidata dump downloaded from Wikimedia)
+  - `metadata.json` (`COMMITTED` marker with URL, ETag, size, and verified SHA1)
+  - `download_counters.csv`
+- `baselines/`:
+  - `existing_places.csv` (exported from BigQuery prod Spanner mirror)
+  - `non_wikidata_pop_baseline.csv` (exported from BigQuery prod Spanner mirror)
+  - `baseline_counters.csv`
+- `snapshots/<YYYYMMDD>/`:
+  - `places_snapshot_00..15.jsonl.gz` (sharded place + multi-date statement snapshot)
+  - `seen_qids.txt`, `resolved_subtypes.json` (P279* SPARQL closure downloaded from Wikidata)
+  - `redirects.csv` (downloaded from Wikidata `wbgetentities` API), `redirects_counters.csv`
+  - `missing_types_audit.csv`, `property_audit.csv`, `counters.csv`, `snapshot_meta.json`
+- `places/<YYYYMMDD>/`:
+  - `reconciled_places.jsonl.gz`, `qid_to_dcid.csv`, `collision_report.csv`, `hierarchy_audit.csv`, `counters.csv`, `reconcile_meta.json`
+
+Each import's `manifest.json` also lists its stage counter CSVs, audit CSVs, configs, and TMCF/provenance files in `source_files` so Cloud Batch copies them into the versioned import folder on GCS alongside the final outputs.
 
 ## End-to-End Local Run Example
 
@@ -103,10 +116,6 @@ python3 scripts/wikidata/population/validate_anomalies.py \
   --output_dir="${BASE}/pop_out" \
   --skip_undefined_places=true
 ```
-
-## Counters & Audit Artifacts
-
-Every pipeline script uses `util/counters.py` (`Counters`) with `total` and `processed` counters so `processing_rate`, `process_elapsed_time`, and `process_remaining_time` are recorded and exported atomically via `gcs_cache.export_counters_csv()` (`file_util.file_write_csv_dict()`). All counter and audit CSVs are declared in each stage's `manifest.json` `source_files` so Cloud Batch preserves them in GCS.
 
 ## Running Unit Tests
 
