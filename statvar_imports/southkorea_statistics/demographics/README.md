@@ -108,8 +108,7 @@ level-3 `eup/myeon/dong` rows.
 - `validation_config.json`: Import-specific freshness, consistency, and
   non-negative value validation rules (merged with
   `tools/import_validation/validation_config.json`).
-- `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
-  configuration, representative raw-format fixtures, scoped
+- `test_data/`: Representative raw-format StatVar Processor fixtures, scoped
   `existing_stat_vars.mcf`, and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden
   outputs.
 
@@ -191,5 +190,4 @@ From the repository root (with `.env` activated):
 
 ```bash
 ./run_tests.sh -p statvar_imports/southkorea_statistics/
-python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/southkorea_statistics/demographics
 ```

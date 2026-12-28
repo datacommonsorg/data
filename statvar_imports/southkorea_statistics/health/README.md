@@ -131,11 +131,10 @@ statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
 - `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Health`).
 - `validation_config.json`: Import-specific freshness and non-negative value
   validation rules (merged with `tools/import_validation/validation_config.json`).
-- `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
-  configuration, representative raw-format fixtures (including scoped
-  `existing_stat_vars.mcf` covering both vital-statistics and disease-report
-  StatVars so DCIDs such as `Count_Death` resolve identically to production),
-  and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden outputs.
+- `test_data/`: Representative raw-format StatVar Processor fixtures (including
+  scoped `existing_stat_vars.mcf` covering both vital-statistics and
+  disease-report StatVars so DCIDs such as `Count_Death` resolve identically to
+  production), and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden outputs.
 
 ## Deferred Schema and Place-Mapping Follow-Ups
 
@@ -262,5 +261,4 @@ From the repository root (with `.env` activated):
 
 ```bash
 ./run_tests.sh -p statvar_imports/southkorea_statistics/
-python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/southkorea_statistics/health
 ```
