@@ -104,8 +104,8 @@ def validate_xlsx_workbook(file_path: str, expected_table_label: str,
             f"Workbook '{file_path}' has fewer than 2 rows; expected "
             f"'{expected_table_label}' metadata.")
 
-    table_cell = str(rows[0][0] or '').strip()
-    title_cell = str(rows[1][0] or '').strip()
+    table_cell = str((rows[0][0] if rows[0] else '') or '').strip()
+    title_cell = str((rows[1][0] if rows[1] else '') or '').strip()
     if table_cell != expected_table_label:
         raise ValueError(f"Unexpected table label in '{file_path}': expected "
                          f"'{expected_table_label}', got '{table_cell}'.")

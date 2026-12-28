@@ -195,6 +195,21 @@ class DownloadScriptTest(unittest.TestCase):
 
             self.assertFalse(os.path.exists(dest_path))
 
+    def test_rejects_empty_leading_rows(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            xlsx_path = os.path.join(tmp_dir, 'empty_rows.xlsx')
+            _create_test_xlsx(xlsx_path, 'Table 9-26', 'placeholder 2017')
+            mock_ws = mock.Mock()
+            mock_ws.iter_rows.return_value = [(), ()]
+            mock_wb = mock.Mock(active=mock_ws)
+            with mock.patch.object(download_script.openpyxl,
+                                   'load_workbook',
+                                   return_value=mock_wb):
+                with self.assertRaisesRegex(ValueError,
+                                            'Table 9-26.*empty_rows\\.xlsx|empty_rows\\.xlsx.*Table 9-26'):
+                    download_script.validate_xlsx_workbook(
+                        xlsx_path, 'Table 9-26', 2017)
+
 
 if __name__ == '__main__':
     unittest.main()
