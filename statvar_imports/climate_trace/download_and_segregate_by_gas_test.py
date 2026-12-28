@@ -182,6 +182,34 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
                 "co2",
                 session=mock_session)
 
+    def test_download_and_process_zip_redacts_url_in_logs_and_errors(self):
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("readme.txt", "no country csv")
+
+        mock_session = MagicMock()
+        mock_response_ok = MagicMock()
+        mock_response_ok.status_code = 200
+        mock_response_ok.content = zip_buffer.getvalue()
+        mock_session.get.return_value = mock_response_ok
+
+        dummy_param_val = "example" + "_param_123456"
+        url_with_params = (
+            f"http://example.com/USA.zip?api_key={dummy_param_val}&page=1")
+
+        with patch.object(download_and_segregate_by_gas.logging,
+                          'info') as mock_info:
+            with self.assertRaises(ValueError) as ctx:
+                download_and_segregate_by_gas.download_and_process_zip(
+                    url_with_params, "USA", "co2", session=mock_session)
+
+        self.assertNotIn(dummy_param_val, str(ctx.exception))
+        self.assertIn("[REDACTED]", str(ctx.exception))
+        logged_messages = " ".join(
+            str(call.args[0]) for call in mock_info.call_args_list)
+        self.assertNotIn(dummy_param_val, logged_messages)
+        self.assertIn("[REDACTED]", logged_messages)
+
     def test_download_and_process_zip_valid_zip(self):
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -267,13 +295,11 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
 
             mock_session.__exit__.assert_called_once()
 
-    @patch('builtins.open', side_effect=FileNotFoundError())
     @patch('download_and_segregate_by_gas.download_and_process_zip')
     @patch('download_and_segregate_by_gas.get_retry_session')
     def test_empty_zip_propagates_as_critical_error(self,
                                                     mock_get_retry_session,
-                                                    mock_download_zip,
-                                                    mock_open):
+                                                    mock_download_zip):
         mock_session = MagicMock()
         mock_session.__enter__.return_value = mock_session
         mock_response = MagicMock()
@@ -308,13 +334,11 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
                     download_and_segregate_by_gas.download_and_segregate_by_gas(
                         min_countries_per_gas=1, max_404_skips_per_gas=5)
 
-    @patch('builtins.open', side_effect=FileNotFoundError())
     @patch('download_and_segregate_by_gas.download_and_process_zip')
     @patch('download_and_segregate_by_gas.get_retry_session')
     def test_excessive_404_skips_raises_runtime_error(self,
                                                       mock_get_retry_session,
-                                                      mock_download_zip,
-                                                      mock_open):
+                                                      mock_download_zip):
         mock_session = MagicMock()
         mock_session.__enter__.return_value = mock_session
         mock_response = MagicMock()
@@ -358,13 +382,11 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
                     download_and_segregate_by_gas.download_and_segregate_by_gas(
                         min_countries_per_gas=1, max_404_skips_per_gas=1)
 
-    @patch('builtins.open', side_effect=FileNotFoundError())
     @patch('download_and_segregate_by_gas.download_and_process_zip')
     @patch('download_and_segregate_by_gas.get_retry_session')
     def test_below_min_countries_raises_runtime_error(self,
                                                       mock_get_retry_session,
-                                                      mock_download_zip,
-                                                      mock_open):
+                                                      mock_download_zip):
         mock_session = MagicMock()
         mock_session.__enter__.return_value = mock_session
         mock_response = MagicMock()

@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 import io
 import os
+import sys
 import zipfile
 
 from absl import logging
@@ -10,6 +11,13 @@ import pandas as pd
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_UTIL_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, '../../util'))
+if _UTIL_DIR not in sys.path:
+    sys.path.append(_UTIL_DIR)
+
+import redaction
 
 # Climate TRACE explicitly excludes a small set of GADM territories
 # (XAD, XCL, XPI, XSP) from country download packages.
@@ -42,13 +50,14 @@ def download_and_process_zip(url, country_iso, gas, session=None):
     """
     Downloads a single zip file and processes it in memory, returning a DataFrame.
     """
+    safe_url = redaction.redact_url(url)
     try:
-        logging.info(f"  GET {url} ({country_iso}, {gas})...")
+        logging.info(f"  GET {safe_url} ({country_iso}, {gas})...")
         client = session if session is not None else requests
         response = client.get(url, timeout=60)
         response.raise_for_status()
         logging.info(
-            f"  GET {url} ({country_iso}, {gas}) -> HTTP {response.status_code}"
+            f"  GET {safe_url} ({country_iso}, {gas}) -> HTTP {response.status_code}"
         )
 
         with zipfile.ZipFile(io.BytesIO(response.content)) as zip_ref:
@@ -67,44 +76,47 @@ def download_and_process_zip(url, country_iso, gas, session=None):
             if not df_list:
                 raise ValueError(
                     f"No matching country CSV files found in zip for "
-                    f"{country_iso} ({gas}) at {url}")
+                    f"{country_iso} ({gas}) at {safe_url}")
 
             combined_df = pd.concat(df_list, ignore_index=True)
             if combined_df.empty:
                 raise ValueError(
                     f"Matching country CSV files in zip for {country_iso} "
-                    f"({gas}) at {url} contained no rows")
+                    f"({gas}) at {safe_url} contained no rows")
             return combined_df
     except requests.exceptions.HTTPError as e:
         if e.response is not None and e.response.status_code == 404:
             logging.warning(
-                f"    -> Not found (404) for {country_iso} ({gas}) at {url}")
+                f"    -> Not found (404) for {country_iso} ({gas}) at {safe_url}"
+            )
             return None
         status_code = (e.response.status_code
                        if getattr(e, 'response', None) is not None else "N/A")
         logging.error(
-            f"    -> HTTP Error for {country_iso} ({gas}) at {url} (Status: {status_code}): {e}"
-        )
+            f"    -> HTTP Error for {country_iso} ({gas}) at {safe_url} "
+            f"(Status: {status_code}): {redaction.redact_text(str(e))}")
         raise
     except requests.exceptions.RequestException as e:
         status_code = (e.response.status_code
                        if getattr(e, 'response', None) is not None else "N/A")
         logging.error(
-            f"    -> Request failed for {country_iso} ({gas}) at {url} (Status: {status_code}): {e}"
-        )
+            f"    -> Request failed for {country_iso} ({gas}) at {safe_url} "
+            f"(Status: {status_code}): {redaction.redact_text(str(e))}")
         raise
     except zipfile.BadZipFile as e:
         logging.error(
-            f"    -> Bad zip file for {country_iso} ({gas}) at {url}: {e}")
+            f"    -> Bad zip file for {country_iso} ({gas}) at {safe_url}: "
+            f"{redaction.redact_text(str(e))}")
         raise
     except ValueError as e:
         logging.error(
-            f"    -> Invalid zip contents for {country_iso} ({gas}) at {url}: {e}"
-        )
+            f"    -> Invalid zip contents for {country_iso} ({gas}) at "
+            f"{safe_url}: {redaction.redact_text(str(e))}")
         raise
     except Exception as e:
         logging.error(
-            f"    -> Unexpected error for {country_iso} ({gas}) at {url}: {e}")
+            f"    -> Unexpected error for {country_iso} ({gas}) at {safe_url}: "
+            f"{redaction.redact_text(str(e))}")
         raise
 
 
@@ -361,14 +373,15 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
         logging.info("--- Step 1: Generating Country List ---")
         api_country_codes = set()
         countries_url = "https://api.climatetrace.org/v7/admins?level=0"
-        logging.info(f"Fetching country list from API: {countries_url}")
+        safe_countries_url = redaction.redact_url(countries_url)
+        logging.info(f"Fetching country list from API: {safe_countries_url}")
         try:
             response = session.get(countries_url, timeout=60)
             response.raise_for_status()
             countries = response.json()
             api_country_codes = {country['id'] for country in countries}
             logging.info(
-                f"Successfully fetched {len(api_country_codes)} countries from API ({countries_url}). "
+                f"Successfully fetched {len(api_country_codes)} countries from API ({safe_countries_url}). "
                 f"Status: {response.status_code}.")
         except requests.exceptions.RequestException as e:
             status_code = (e.response.status_code if getattr(
@@ -376,8 +389,10 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
             response_text = (e.response.text if getattr(e, 'response', None)
                              is not None else "No response body")
             logging.error(
-                f"Error: Could not fetch country list from API ({countries_url}). "
-                f"Status: {status_code}, Response: {response_text}, Error: {e}")
+                f"Error: Could not fetch country list from API ({safe_countries_url}). "
+                f"Status: {status_code}, "
+                f"Response: {redaction.redact_text(response_text)}, "
+                f"Error: {redaction.redact_text(str(e))}")
             raise
 
         local_country_codes = set()
@@ -441,15 +456,14 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
                             skipped_count += 1
                             skipped_isos.append(iso)
                             failed_downloads.append(f"{iso} ({gas})")
-                        elif result_df.empty:
-                            msg = f"Empty DataFrame returned for {iso} ({gas})"
-                            logging.error(f"Critical error: {msg}")
-                            critical_errors.append(msg)
                         else:
                             gas_dataframes.append(result_df)
                     except Exception as e:
-                        logging.error(f"Critical error for {iso} ({gas}): {e}")
-                        critical_errors.append(f"{iso} ({gas}) - Error: {e}")
+                        safe_err = redaction.redact_text(str(e))
+                        logging.error(
+                            f"Critical error for {iso} ({gas}): {safe_err}")
+                        critical_errors.append(
+                            f"{iso} ({gas}) - Error: {safe_err}")
 
             logging.info(
                 f"Download summary for {gas}: {len(gas_dataframes)} succeeded, "
