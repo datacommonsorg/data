@@ -11,6 +11,12 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+# Climate TRACE explicitly excludes a small set of GADM territories
+# (XAD, XCL, XPI, XSP) from country download packages.
+# Production currently downloads 250/251 countries (1 expected 404: XAD).
+MIN_COUNTRIES_PER_GAS = 240
+MAX_404_SKIPS_PER_GAS = 5
+
 
 def get_retry_session(retries=3, backoff_factor=1):
     """Creates a requests.Session with connection pooling and retry backoff."""
@@ -37,10 +43,13 @@ def download_and_process_zip(url, country_iso, gas, session=None):
     Downloads a single zip file and processes it in memory, returning a DataFrame.
     """
     try:
-        logging.info(f"  Downloading: {country_iso} for {gas}...")
+        logging.info(f"  GET {url} ({country_iso}, {gas})...")
         client = session if session is not None else requests
         response = client.get(url, timeout=60)
         response.raise_for_status()
+        logging.info(
+            f"  GET {url} ({country_iso}, {gas}) -> HTTP {response.status_code}"
+        )
 
         with zipfile.ZipFile(io.BytesIO(response.content)) as zip_ref:
             csv_files_info = [
@@ -55,13 +64,17 @@ def download_and_process_zip(url, country_iso, gas, session=None):
                     df = pd.read_csv(file_in_zip)
                     df_list.append(df)
 
-            if df_list:
-                return pd.concat(df_list, ignore_index=True)
-            else:
-                logging.warning(
-                    f"    -> No relevant CSV files found in zip for {country_iso} ({gas})"
-                )
-                return None
+            if not df_list:
+                raise ValueError(
+                    f"No matching country CSV files found in zip for "
+                    f"{country_iso} ({gas}) at {url}")
+
+            combined_df = pd.concat(df_list, ignore_index=True)
+            if combined_df.empty:
+                raise ValueError(
+                    f"Matching country CSV files in zip for {country_iso} "
+                    f"({gas}) at {url} contained no rows")
+            return combined_df
     except requests.exceptions.HTTPError as e:
         if e.response is not None and e.response.status_code == 404:
             logging.warning(
@@ -83,6 +96,11 @@ def download_and_process_zip(url, country_iso, gas, session=None):
     except zipfile.BadZipFile as e:
         logging.error(
             f"    -> Bad zip file for {country_iso} ({gas}) at {url}: {e}")
+        raise
+    except ValueError as e:
+        logging.error(
+            f"    -> Invalid zip contents for {country_iso} ({gas}) at {url}: {e}"
+        )
         raise
     except Exception as e:
         logging.error(
@@ -331,7 +349,8 @@ def generate_greenhousegas_input(co2e_100yr_df, output_dir):
         raise
 
 
-def download_and_segregate_by_gas():
+def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
+                                  max_404_skips_per_gas=MAX_404_SKIPS_PER_GAS):
     """
     Generates a fresh list of country download URLs and then downloads all
     data, saving a separate concatenated CSV for each gas.
@@ -402,6 +421,7 @@ def download_and_segregate_by_gas():
             gas_dataframes = []
             critical_errors = []
             skipped_count = 0
+            skipped_isos = []
             with ThreadPoolExecutor(max_workers=10) as executor:
                 future_to_iso = {
                     executor.submit(
@@ -417,18 +437,23 @@ def download_and_segregate_by_gas():
                     iso = future_to_iso[future]
                     try:
                         result_df = future.result()
-                        if result_df is not None and not result_df.empty:
-                            gas_dataframes.append(result_df)
-                        else:
+                        if result_df is None:
                             skipped_count += 1
+                            skipped_isos.append(iso)
                             failed_downloads.append(f"{iso} ({gas})")
+                        elif result_df.empty:
+                            msg = f"Empty DataFrame returned for {iso} ({gas})"
+                            logging.error(f"Critical error: {msg}")
+                            critical_errors.append(msg)
+                        else:
+                            gas_dataframes.append(result_df)
                     except Exception as e:
                         logging.error(f"Critical error for {iso} ({gas}): {e}")
                         critical_errors.append(f"{iso} ({gas}) - Error: {e}")
 
             logging.info(
                 f"Download summary for {gas}: {len(gas_dataframes)} succeeded, "
-                f"{skipped_count} skipped (404/empty), {len(critical_errors)} failed."
+                f"{skipped_count} skipped (404), {len(critical_errors)} failed."
             )
 
             if critical_errors:
@@ -440,6 +465,21 @@ def download_and_segregate_by_gas():
                     f"No data was downloaded for {gas}. The output file will not be created."
                 )
                 raise RuntimeError(f"No data was downloaded for gas: {gas}")
+
+            if skipped_count > max_404_skips_per_gas:
+                skipped_summary = ", ".join(sorted(skipped_isos))
+                msg = (f"Too many 404 skips for gas {gas}: {skipped_count} "
+                       f"exceeded maximum allowed ({max_404_skips_per_gas}). "
+                       f"Skipped countries: {skipped_summary}")
+                logging.error(msg)
+                raise RuntimeError(msg)
+
+            if len(gas_dataframes) < min_countries_per_gas:
+                msg = (f"Insufficient country data downloaded for gas {gas}: "
+                       f"{len(gas_dataframes)} countries succeeded, below "
+                       f"minimum required ({min_countries_per_gas}).")
+                logging.error(msg)
+                raise RuntimeError(msg)
 
             output_filename = os.path.join(output_dir,
                                            f"all_countries_{gas}.csv")
@@ -482,8 +522,8 @@ def download_and_segregate_by_gas():
     logging.info("--- All processing complete. ---")
     if failed_downloads:
         logging.warning(
-            f"The following {len(failed_downloads)} downloads were not found (404) "
-            "or contained no relevant CSV files:")
+            f"The following {len(failed_downloads)} downloads were not found (404):"
+        )
         for failure in sorted(failed_downloads):
             logging.warning(f"  - {failure}")
     else:

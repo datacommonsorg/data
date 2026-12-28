@@ -15,6 +15,14 @@
         "query": "SELECT StatVar, MaxDate FROM stats",
         "condition": "COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= YEAR(CURRENT_DATE) - 1"
       }
+    },
+    {
+      "rule_id": "check_num_places_count",
+      "description": "Verifies that every Climate TRACE StatVar covers at least 240 countries (production currently covers 250).",
+      "validator": "NUM_PLACES_COUNT",
+      "params": {
+        "minimum": 240
+      }
     }
   ]
 }
