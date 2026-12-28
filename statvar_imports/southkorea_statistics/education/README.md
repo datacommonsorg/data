@@ -73,7 +73,21 @@ end year).
     published.
 - `*_metadata.csv`: StatVar Processor configuration per school level.
 - `manifest.json`: Automated import specification (5 consolidated
-  `import_inputs`, one per school level).
+  `import_inputs`, one per school level). `input3` (`kindergarten`)
+  intentionally omits `node_mcf` (matching the prior manifest and
+  `demographics/manifest.json` `input0`): all 56 kindergarten StatVars already
+  exist in the Knowledge Graph (`dc/base/Schema`), and `stat_var_processor`
+  retains 2 existing nodes (`Count_Student_Kindergarten_PublicSchool` and
+  `Count_Student_Female_Kindergarten_PublicSchool`) under
+  `output_nodes_with_additions: True` because `dc/base/Schema` defines them with
+  `schoolType: PublicSchool` whereas `kindergarten_pvmap.csv` sets
+  `typeOfSchool: PublicSchool` (matching the other `PublicSchool` kindergarten
+  StatVars; 54 of 56 are dropped cleanly), and
+  also emits `kindergarten_stat_vars_schema.mcf` redefining core properties
+  `dcid:schoolGradeLevel` and `dcid:typeOfSchool`. Omitting
+  `output/kindergarten*.mcf` avoids ingesting those 4 conflicting schema nodes;
+  if a future change adds a new StatVar to `kindergarten_pvmap.csv`, declare it
+  in the schema (or re-evaluate `node_mcf`).
 - `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Education`).
 - `validation_config.json`: Import-specific freshness and non-negative value
   validation rules (merged with `tools/import_validation/validation_config.json`).

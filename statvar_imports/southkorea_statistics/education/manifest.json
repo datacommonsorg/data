@@ -36,8 +36,7 @@
                 },
                 {
                     "template_mcf": "output/kindergarten.tmcf",
-                    "cleaned_csv": "output/kindergarten.csv",
-                    "node_mcf": "output/kindergarten*.mcf"
+                    "cleaned_csv": "output/kindergarten.csv"
                 },
                 {
                     "template_mcf": "output/middle_school.tmcf",
