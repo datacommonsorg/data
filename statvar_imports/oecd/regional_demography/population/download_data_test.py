@@ -32,7 +32,7 @@ _VALID_CSV_CONTENT = (
     'AGE,Age,SEX,Sex,UNIT_MEASURE,Unit of measure,TIME_PERIOD,Time period,'
     'OBS_VALUE,Observation value,COUNTRY,Country,OBS_STATUS,'
     'Observation status,UNIT_MULT,Unit multiplier,DECIMALS,Decimals\n'
-    'DATAFLOW,OECD.CFE.EDS:DSD_REG_DEMO@DF_POP_5Y(2.0),Pop,I,A,Annual,TL3,'
+    'DATAFLOW,OECD.CFE.EDS:DSD_REG_DEMO@DF_POP_5Y(2.4),Pop,I,A,Annual,TL3,'
     'TL3,DE944,Osnabrueck,_Z,N/A,POP,Population,_T,Total,_T,Total,PS,'
     'Persons,2020,,165251,,DEU,Germany,A,Normal value,0,Units,0,Zero\n')
 
@@ -169,6 +169,13 @@ class DownloadDataTest(unittest.TestCase):
                     download_data.download_population(
                         tmp_dir, url='https://example.org/oecd.csv')
             self.assertFalse(os.path.exists(expected_path))
+
+    def test_default_url_omits_hardcoded_version(self):
+        self.assertIn(
+            'OECD.CFE.EDS,DSD_REG_DEMO@DF_POP_5Y/all',
+            download_data._DATA_URL,
+        )
+        self.assertNotIn(',2.0', download_data._DATA_URL)
 
 
 if __name__ == '__main__':
