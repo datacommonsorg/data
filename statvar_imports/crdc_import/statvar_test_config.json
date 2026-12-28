@@ -5,7 +5,7 @@
       "input_data": "test_data/input_files/chronic_absenteeism/crdc_2017-18_id_814_sch_chronic_absenteeism.csv",
       "pv_map": "pv_map/chronic_absenteeism_pvmap.csv",
       "config_file": "pv_map/chronic_absenteeism_metadata.csv",
-      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "existing_statvar_mcf": "test_data/existing_chronic_absenteeism_stat_vars.mcf",
       "output_path": "output/chronic_absenteeism_svp_output"
     },
     "expected_error_counters": ["error-process-format"],
@@ -30,10 +30,10 @@
   {
     "test_name": "Test_CRDC_offenses",
     "statvar_processor_args": {
-      "input_data": "test_data/input_files/offenses/*.csv",
+      "input_data": "test_data/input_files/offenses/*.*",
       "pv_map": "pv_map/offenses_pvmap.csv",
       "config_file": "pv_map/offenses_metadata.csv",
-      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "existing_statvar_mcf": "test_data/existing_offenses_stat_vars.mcf",
       "output_path": "output/offenses_svp_output"
     },
     "expected_error_counters": ["error-process-format"],
@@ -61,7 +61,7 @@
       "input_data": "test_data/input_files/restraint_and_seclusion/*.*",
       "pv_map": "pv_map/restraint_and_seclusion_pvmap.csv",
       "config_file": "pv_map/restraint_and_seclusion_metadata.csv",
-      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "existing_statvar_mcf": "test_data/existing_restraint_and_seclusion_stat_vars.mcf",
       "output_path": "output/restraint_and_seclusion_svp_output"
     },
     "expected_error_counters": ["error-process-format"],

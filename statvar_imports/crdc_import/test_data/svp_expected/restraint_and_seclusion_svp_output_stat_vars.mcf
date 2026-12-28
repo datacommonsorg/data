@@ -1,15 +1,3 @@
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_AmericanIndianOrAlaskaNative_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with american indian or alaska native with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:AmericanIndianOrAlaskaNative
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_AmericanIndianOrAlaskaNative_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for female with american indian or alaska native with physical restraint"
@@ -21,30 +9,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 race: dcid:AmericanIndianOrAlaskaNative
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_AmericanIndianOrAlaskaNative_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with american indian or alaska native with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:AmericanIndianOrAlaskaNative
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_Asian_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with asian with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:Asian
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_Asian_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -58,30 +22,6 @@ gender: dcid:Female
 race: dcid:Asian
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_Asian_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with asian with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:Asian
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_BlackOrAfricanAmericanAlone_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with black or african american alone with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:BlackOrAfricanAmericanAlone
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_BlackOrAfricanAmericanAlone_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for female with black or african american alone with physical restraint"
@@ -93,30 +33,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 race: dcid:BlackOrAfricanAmericanAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_BlackOrAfricanAmericanAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with black or african american alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:BlackOrAfricanAmericanAlone
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_HispanicOrLatino_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with hispanic or latino with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:HispanicOrLatino
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_HispanicOrLatino_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -130,41 +46,6 @@ gender: dcid:Female
 race: dcid:HispanicOrLatino
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_HispanicOrLatino_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with hispanic or latino with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:HispanicOrLatino
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_NativeHawaiianOrOtherPacificIslanderAlone_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with native hawaiian or other pacific islander alone with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_NativeHawaiianOrOtherPacificIslanderAlone_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for female with native hawaiian or other pacific islander alone with physical restraint"
@@ -177,18 +58,6 @@ gender: dcid:Female
 race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_NativeHawaiianOrOtherPacificIslanderAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with native hawaiian or other pacific islander alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for female with physical restraint"
@@ -199,29 +68,6 @@ educationProgram: dcid:IDEA
 educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_TwoOrMoreRaces_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with two or more races with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:TwoOrMoreRaces
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_TwoOrMoreRaces_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -235,30 +81,6 @@ gender: dcid:Female
 race: dcid:TwoOrMoreRaces
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_TwoOrMoreRaces_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with two or more races with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:TwoOrMoreRaces
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_White_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with white with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:White
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_White_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for female with white with physical restraint"
@@ -270,30 +92,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 race: dcid:White
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Female_White_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with white with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:White
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_LimitedEnglishProficiency_Female_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with limited english proficiency with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-englishProficiency: dcid:LimitedEnglishProficiency
-gender: dcid:Female
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_LimitedEnglishProficiency_Female_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -307,30 +105,6 @@ englishProficiency: dcid:LimitedEnglishProficiency
 gender: dcid:Female
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_LimitedEnglishProficiency_Female_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with limited english proficiency with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-englishProficiency: dcid:LimitedEnglishProficiency
-gender: dcid:Female
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_LimitedEnglishProficiency_Male_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with limited english proficiency with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-englishProficiency: dcid:LimitedEnglishProficiency
-gender: dcid:Male
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_LimitedEnglishProficiency_Male_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for female with limited english proficiency with physical restraint"
@@ -342,30 +116,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 englishProficiency: dcid:LimitedEnglishProficiency
 gender: dcid:Male
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_LimitedEnglishProficiency_Male_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for female with limited english proficiency with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-englishProficiency: dcid:LimitedEnglishProficiency
-gender: dcid:Male
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_AmericanIndianOrAlaskaNative_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with american indian or alaska native with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:AmericanIndianOrAlaskaNative
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_AmericanIndianOrAlaskaNative_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -379,30 +129,6 @@ gender: dcid:Male
 race: dcid:AmericanIndianOrAlaskaNative
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_AmericanIndianOrAlaskaNative_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with american indian or alaska native with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:AmericanIndianOrAlaskaNative
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_Asian_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with asian with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:Asian
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_Asian_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for male with asian with physical restraint"
@@ -414,30 +140,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 race: dcid:Asian
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_Asian_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with asian with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:Asian
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_BlackOrAfricanAmericanAlone_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with black or african american alone with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:BlackOrAfricanAmericanAlone
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_BlackOrAfricanAmericanAlone_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -451,30 +153,6 @@ gender: dcid:Male
 race: dcid:BlackOrAfricanAmericanAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_BlackOrAfricanAmericanAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with black or african american alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:BlackOrAfricanAmericanAlone
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_HispanicOrLatino_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with hispanic or latino with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:HispanicOrLatino
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_HispanicOrLatino_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for male with hispanic or latino with physical restraint"
@@ -486,41 +164,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 race: dcid:HispanicOrLatino
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_HispanicOrLatino_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with hispanic or latino with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:HispanicOrLatino
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_NativeHawaiianOrOtherPacificIslanderAlone_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with native hawaiian or other pacific islander alone with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_NativeHawaiianOrOtherPacificIslanderAlone_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -534,18 +177,6 @@ gender: dcid:Male
 race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_NativeHawaiianOrOtherPacificIslanderAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with native hawaiian or other pacific islander alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for male with physical restraint"
@@ -556,29 +187,6 @@ educationProgram: dcid:IDEA
 educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_TwoOrMoreRaces_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with two or more races with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:TwoOrMoreRaces
-restraintOrSeclusionType: dcid:MechanicalRestraint
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_TwoOrMoreRaces_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -592,30 +200,6 @@ gender: dcid:Male
 race: dcid:TwoOrMoreRaces
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_TwoOrMoreRaces_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with two or more races with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:TwoOrMoreRaces
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_White_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with white with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:White
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_White_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in IDEA for male with white with physical restraint"
@@ -627,18 +211,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 race: dcid:White
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_Male_White_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in IDEA for male with white with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:IDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:White
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_IDEA_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -694,18 +266,6 @@ gender: dcid:Female
 race: dcid:AmericanIndianOrAlaskaNative
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_AmericanIndianOrAlaskaNative_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with american indian or alaska native with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:AmericanIndianOrAlaskaNative
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_Asian_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for female with asian with mechanical restraint"
@@ -729,18 +289,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 race: dcid:Asian
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_Asian_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with asian with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:Asian
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_BlackOrAfricanAmericanAlone_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -766,18 +314,6 @@ gender: dcid:Female
 race: dcid:BlackOrAfricanAmericanAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_BlackOrAfricanAmericanAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with black or african american alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:BlackOrAfricanAmericanAlone
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_HispanicOrLatino_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for female with hispanic or latino with mechanical restraint"
@@ -801,18 +337,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 race: dcid:HispanicOrLatino
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_HispanicOrLatino_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with hispanic or latino with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:HispanicOrLatino
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -849,18 +373,6 @@ gender: dcid:Female
 race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_NativeHawaiianOrOtherPacificIslanderAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with native hawaiian or other pacific islander alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for female with physical restraint"
@@ -871,17 +383,6 @@ educationProgram: dcid:NonIDEA
 educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_TwoOrMoreRaces_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -907,18 +408,6 @@ gender: dcid:Female
 race: dcid:TwoOrMoreRaces
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_TwoOrMoreRaces_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with two or more races with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:TwoOrMoreRaces
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_White_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for female with white with mechanical restraint"
@@ -942,18 +431,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 race: dcid:White
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Female_White_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with white with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-race: dcid:White
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_LimitedEnglishProficiency_Female_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -979,18 +456,6 @@ englishProficiency: dcid:LimitedEnglishProficiency
 gender: dcid:Female
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_LimitedEnglishProficiency_Female_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with limited english proficiency with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-englishProficiency: dcid:LimitedEnglishProficiency
-gender: dcid:Female
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_LimitedEnglishProficiency_Male_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for female with limited english proficiency with mechanical restraint"
@@ -1014,18 +479,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 englishProficiency: dcid:LimitedEnglishProficiency
 gender: dcid:Male
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_LimitedEnglishProficiency_Male_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for female with limited english proficiency with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-englishProficiency: dcid:LimitedEnglishProficiency
-gender: dcid:Male
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_AmericanIndianOrAlaskaNative_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -1051,18 +504,6 @@ gender: dcid:Male
 race: dcid:AmericanIndianOrAlaskaNative
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_AmericanIndianOrAlaskaNative_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with American Indian or Alaska Native with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:AmericanIndianOrAlaskaNative
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_Asian_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for male with Asian with mechanical restraint"
@@ -1086,18 +527,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 race: dcid:Asian
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_Asian_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with Asian with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:Asian
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_BlackOrAfricanAmericanAlone_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -1123,18 +552,6 @@ gender: dcid:Male
 race: dcid:BlackOrAfricanAmericanAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_BlackOrAfricanAmericanAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with Black or African American alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:BlackOrAfricanAmericanAlone
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_HispanicOrLatino_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for male with Hispanic or Latino with mechanical restraint"
@@ -1158,18 +575,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 race: dcid:HispanicOrLatino
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_HispanicOrLatino_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with Hispanic or Latino with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:HispanicOrLatino
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -1206,18 +611,6 @@ gender: dcid:Male
 race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_NativeHawaiianOrOtherPacificIslanderAlone_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with Native Hawaiian or other Pacific Islander alone with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for male with physical restraint"
@@ -1228,17 +621,6 @@ educationProgram: dcid:NonIDEA
 educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_TwoOrMoreRaces_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
@@ -1264,18 +646,6 @@ gender: dcid:Male
 race: dcid:TwoOrMoreRaces
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_TwoOrMoreRaces_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with two or more races with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:TwoOrMoreRaces
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_White_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for male with white with mechanical restraint"
@@ -1300,18 +670,6 @@ gender: dcid:Male
 race: dcid:White
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Male_White_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for male with white with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-race: dcid:White
-restraintOrSeclusionType: dcid:Seclusion
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_MechanicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in NonIDEA for mechanical restraint"
@@ -1332,27 +690,6 @@ educationProgram: dcid:NonIDEA
 educationalInstitutionType: dcid:JuvenileJusticeFacility
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_NonIDEA_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in NonIDEA for strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:NonIDEA
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_Female_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in Section504Plan for female with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:Section504Plan
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_Female_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in Section504Plan for female with physical restraint"
@@ -1364,28 +701,6 @@ educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Female
 restraintOrSeclusionType: dcid:PhysicalRestraint
 
-Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_Female_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in Section504Plan for female with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:Section504Plan
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Female
-restraintOrSeclusionType: dcid:Seclusion
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_Male_MechanicalRestraint
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in Section504Plan for male with mechanical restraint"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:Section504Plan
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-restraintOrSeclusionType: dcid:MechanicalRestraint
-
 Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_Male_PhysicalRestraint
 typeOf: dcid:StatisticalVariable
 name: "Student enrolled in Section504Plan for male with physical restraint"
@@ -1396,17 +711,6 @@ educationProgram: dcid:Section504Plan
 educationalInstitutionType: dcid:JuvenileJusticeFacility
 gender: dcid:Male
 restraintOrSeclusionType: dcid:PhysicalRestraint
-
-Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_Male_Seclusion
-typeOf: dcid:StatisticalVariable
-name: "Student enrolled in Section504Plan for male with strangle"
-populationType: dcid:Student
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-educationProgram: dcid:Section504Plan
-educationalInstitutionType: dcid:JuvenileJusticeFacility
-gender: dcid:Male
-restraintOrSeclusionType: dcid:Seclusion
 
 Node: dcid:Count_Student_JuvenileJusticeFacility_Section504Plan_MechanicalRestraint
 typeOf: dcid:StatisticalVariable

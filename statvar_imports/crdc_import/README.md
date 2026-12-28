@@ -53,7 +53,7 @@ Each category runs `../../tools/statvar_importer/stat_var_processor.py` with `--
 | `pv_map/*_{pvmap,metadata}.csv` | SVP column mappings and configs for all three CRDC categories. |
 | `statvar_test_config.json` | SVP regression test configuration for `statvar_imports/statvar_imports_test.py`. |
 | `validation_config.json` | Import-specific date validity and freshness validation rules merged with global defaults. |
-| `test_data/` | Representative input slices, local `existing_stat_vars.mcf`, and expected SVP outputs (`svp_expected/`). |
+| `test_data/` | Representative input slices, local `existing_*_stat_vars.mcf` fixtures, and expected SVP outputs (`svp_expected/`). |
 
 ---
 
@@ -72,7 +72,7 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
 
 python3 ../../tools/statvar_importer/stat_var_processor.py \
-  --input_data='input_files/offenses/*.csv' \
+  --input_data='input_files/offenses/*.*' \
   --pv_map='pv_map/offenses_pvmap.csv' \
   --config_file='pv_map/offenses_metadata.csv' \
   --output_path='output_files/offenses_output' \
