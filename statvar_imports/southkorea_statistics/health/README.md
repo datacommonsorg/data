@@ -73,8 +73,9 @@ statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
   - `diseasereport_pvmap.csv` maps both English (`DT_117N_A00406`) and Korean
     (`DT_117052_A003`) headers, age bands, sex labels, and diseases in one pass
     into existing Knowledge Graph StatVars (`0` new StatVars). It ignores
-    `Sub Summary`, `소계`, the `미상` (unknown age) bucket, and `12` post-2020
-    KDCA diseases deferred pending schema additions (see below). It applies
+    `Sub Summary`, `소계`, the `미상` (unknown age) bucket, `12` post-2020
+    KDCA diseases, and the `2020+` Korean VRSA and SFTS rows (`14` `#ignore`
+    disease entries total, deferred pending schema additions; see below). It applies
     `#Filter,"Allow=gender != 'Male'"` on `Hepatitis B (HBsAg positive
     maternity)` to drop the `45` all-zero biologically invalid `Male` cells
     (`2011`–`2015`). Annual year keys currently run through `2030` (extend
@@ -133,13 +134,17 @@ statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
   `니파바이러스 감염증`, `E형간염`, `코로나바이러스감염증-19`, `엠폭스`,
   `매독(3기)`, and `매독(조기잠복)` are deferred pending separate schema
   enum/StatVar additions.
-- **VRSA and SFTS enum alignment:** `VRSA infection` /
-  `반코마이신내성황색포도알균(VRSA) 감염증` and
-  `Severe Fever with Thrombocytopenia Syndrome` / `중증열성혈소판감소증후군`
-  retain their existing `VancomycinIntermediateStaphylococcusAureus` and
-  `Thrombocytopenia` mappings to avoid minting new StatVars here; remapping them
-  to `VancomycinResistantStaphylococcusAureus` and a new SFTS enum is deferred
-  to a separate schema change.
+- **VRSA and SFTS enum alignment (`2020+` rows `#ignore`d):** The `2020+`
+  Korean rows `반코마이신내성황색포도알균(VRSA) 감염증` and
+  `중증열성혈소판감소증후군` are marked `#ignore` in `diseasereport_pvmap.csv`
+  so new VRSA and SFTS counts are not published under
+  `VancomycinIntermediateStaphylococcusAureus` (VISA) or `Thrombocytopenia`.
+  Legacy `2010`–`2019` English rows (`VRSA infection` and
+  `Severe Fever with Thrombocytopenia Syndrome`) keep their pre-existing
+  mappings to avoid deleting historical observations or deprecating existing
+  StatVars; mapping VRSA to `VancomycinResistantStaphylococcusAureus` and SFTS
+  to a dedicated SFTS enum (and StatVars) is deferred to a separate schema
+  change.
 - **3 pre-existing different-name same-DCID level-3 conflicts** (left unchanged;
   cause `96` dropped `error-mismatched-svobs` rows and drop the 4 existing
   StatVars from `output/health_stat_vars.mcf`, which is safely skipped by the
@@ -202,15 +207,17 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='sour
 and adds:
 
 - `check_active_statvars_freshness` (`SQL_VALIDATOR`): requires active vital
-  statistics and all `58` active KDCA disease StatVars (`1,566` StatVars) to
+  statistics and all `56` active KDCA disease series (`1,512` StatVars) to
   have `MaxDate >= current year - 1` from October onward and
   `>= current year - 2` during January–September (matching the July KDCA and
   September vital-statistics releases of year `Y-1`), while legacy-only
-  `DT_117N_A00406` diseases retain their last published year (`2010` for
-  Babesiosis, Cryptosporidiosis, Leishmaniasis, Schistosomiasis; `2015` for
-  Hepatitis B maternity and perinatal; `2019` for AIDS, Tuberculosis, and Viral
-  Hemorrhagic Fever). A blanket `MAX_DATE_CONSISTENT` rule is intentionally
-  omitted because of those archived series.
+  `DT_117N_A00406` diseases and the two deferred `2020+` series retain their
+  last published legacy year (`2010` for Babesiosis, Cryptosporidiosis,
+  Leishmaniasis, Schistosomiasis; `2015` for Hepatitis B maternity and
+  perinatal; `2019` for AIDS, Tuberculosis, Viral Hemorrhagic Fever, legacy
+  `VancomycinIntermediateStaphylococcusAureus`, and legacy `Thrombocytopenia`).
+  A blanket `MAX_DATE_CONSISTENT` rule is intentionally omitted because of those
+  archived and deferred series.
 - `check_non_negative_counts` (`MIN_VALUE_CHECK`): verifies all counts are
   `>= 0`.
 
