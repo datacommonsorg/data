@@ -7,7 +7,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, MaxDate FROM stats WHERE regexp_matches(StatVar, '^(Count_Person|GrowthRate_Count_Person|Median_Age_Person)')",
-                "condition": "TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= year(current_date) - 1"
+                "condition": "COALESCE(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= year(current_date) - 1, FALSE)"
             }
         },
         {
@@ -16,7 +16,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, MaxDate FROM stats WHERE StatVar IN ('Count_Death', 'Count_Death_Male', 'Count_Death_Female') OR regexp_matches(StatVar, '^Count_MortalityEvent_(Chinese|Indian|Malay|SGPOtherEthnicity)')",
-                "condition": "TRY_CAST(CAST(MaxDate AS VARCHAR) || '-01' AS DATE) >= current_date - INTERVAL 6 MONTH"
+                "condition": "COALESCE(TRY_CAST(CAST(MaxDate AS VARCHAR) || '-01' AS DATE) >= current_date - INTERVAL 6 MONTH, FALSE)"
             }
         },
         {
@@ -25,7 +25,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, MaxDate FROM stats WHERE regexp_matches(StatVar, '^(LifeExpectancy_|NaturalPopulationGrowth_|Count_MaternalMortalityEvent|Count_Death_|Count_MortalityEvent_)') AND NOT (StatVar IN ('Count_Death_Male', 'Count_Death_Female') OR regexp_matches(StatVar, '^Count_MortalityEvent_(Chinese|Indian|Malay|SGPOtherEthnicity)'))",
-                "condition": "TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= year(current_date) - 2"
+                "condition": "COALESCE(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= year(current_date) - 2, FALSE)"
             }
         },
         {
