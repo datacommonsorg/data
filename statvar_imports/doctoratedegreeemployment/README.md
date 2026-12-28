@@ -34,8 +34,8 @@ after the 2021 edition):
   `merged_cells` header propagation.
 - `manifest.json`: Cloud Batch auto-refresh manifest.
 - `provenance.mcf`: Provenance node metadata for `NCSES_DoctorateDegreeEmployment`.
-- `validation_config.json`: Validates 2019 data coverage and top-level `All
-  occupations` completeness.
+- `validation_config.json`: Validates that the latest observation year reaches
+  at least 2019.
 - `statvar_test_config.json` and `test_data/`: Hermetic StatVar processor
   regression fixtures covering both 2017 and 2019 Excel layouts.
 - `download_script_test.py`: Unit tests for workbook download and validation.
