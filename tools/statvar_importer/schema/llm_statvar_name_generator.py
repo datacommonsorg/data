@@ -36,35 +36,44 @@ sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(
-    os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
+                 'util'))
 
 _DEFAULT_LLM_NAME_PROMPT = os.path.join(_SCRIPT_DIR,
                                         'llm_statvar_name_prompt.txt')
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('llm_api_key', '', 'Google API key for generative AI')
-flags.DEFINE_string('llm_statvar_input', '',
-                    'Input MCF file with statvars with names to be added.')
-flags.DEFINE_string(
-    'llm_sample_statvar_names', '',
-    'MCF file with example statvars with names and descriptions.')
-flags.DEFINE_string('llm_statvar_output', '',
-                    'Output MCF file for statvars with names.')
-flags.DEFINE_string('llm_statvar_name_prompt', _DEFAULT_LLM_NAME_PROMPT,
-                    'Text file with the LLM prompt to generate StatVar names.')
-flags.DEFINE_string('llm_statvar_name_context', '',
-                    'Text file with the context to generate StatVar names.')
-flags.DEFINE_string('llm_name_request', '',
-                    'Output text file with copy prompt sent to LLM.')
-flags.DEFINE_string('llm_name_response', '',
-                    'Output text file with LLM response.')
 
-import config_flags
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('llm_api_key', '', 'Google API key for generative AI')
+    flags.DEFINE_string('llm_statvar_input', '',
+                        'Input MCF file with statvars with names to be added.')
+    flags.DEFINE_string(
+        'llm_sample_statvar_names', '',
+        'MCF file with example statvars with names and descriptions.')
+    flags.DEFINE_string('llm_statvar_output', '',
+                        'Output MCF file for statvars with names.')
+    flags.DEFINE_string(
+        'llm_statvar_name_prompt', _DEFAULT_LLM_NAME_PROMPT,
+        'Text file with the LLM prompt to generate StatVar names.')
+    flags.DEFINE_string(
+        'llm_statvar_name_context', '',
+        'Text file with the context to generate StatVar names.')
+    flags.DEFINE_string('llm_name_request', '',
+                        'Output text file with copy prompt sent to LLM.')
+    flags.DEFINE_string('llm_name_response', '',
+                        'Output text file with LLM response.')
+    flags.DEFINE_string('genai_model', 'gemini-2.0-flash',
+                        'Model to use with LLM.')
+    flags.DEFINE_boolean('genai_dry_run', False,
+                         'Do not query the LLM, but only log the input query.')
+
+
 from config_map import ConfigMap
 from counters import Counters
 import file_util
 from genai_helper import GenAIHelper
-from genai_helper import get_genai_helper_config_from_flags
 from genai_helper import read_text_file
 from genai_helper import write_text_to_file
 import mcf_file_util
@@ -199,19 +208,6 @@ def get_nodes_from_text(mcf: str) -> dict:
     return mcf_file_util.load_mcf_nodes(mcf_file)
 
 
-def get_name_config_from_flags() -> dict:
-    config = get_genai_helper_config_from_flags()
-    config.update({
-        'google_api_key': _FLAGS.llm_api_key,
-        'sample_statvars': _FLAGS.llm_sample_statvar_names,
-        'context': _FLAGS.llm_statvar_name_context,
-        'llm_name_prompt': _FLAGS.llm_statvar_name_prompt,
-        'llm_request': _FLAGS.llm_name_request,
-        'llm_response': _FLAGS.llm_name_response,
-    })
-    return config
-
-
 def llm_generate_names(nodes: dict,
                        output_file: str,
                        config: ConfigMap = None,
@@ -248,11 +244,21 @@ def main(_):
     logging.set_verbosity(1)
 
     counters = Counters()
-    config = ConfigMap(get_name_config_from_flags())
+    config = ConfigMap({
+        'llm_model': _FLAGS.genai_model,
+        'llm_dry_run': _FLAGS.genai_dry_run,
+        'google_api_key': _FLAGS.llm_api_key,
+        'sample_statvars': _FLAGS.llm_sample_statvar_names,
+        'context': _FLAGS.llm_statvar_name_context,
+        'llm_name_prompt': _FLAGS.llm_statvar_name_prompt,
+        'llm_request': _FLAGS.llm_name_request,
+        'llm_response': _FLAGS.llm_name_response,
+    })
     input_nodes = mcf_file_util.load_mcf_nodes(_FLAGS.llm_statvar_input)
     llm_generate_names(input_nodes, _FLAGS.llm_statvar_output, config, counters)
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
