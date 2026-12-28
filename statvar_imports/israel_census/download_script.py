@@ -116,9 +116,30 @@ CBS_SERIES_REQUIRED_EARLIEST_YEARS: dict[str, dict[str, str]] = {
     },
 }
 
+# Known historical CBS API year gaps excluded from contiguous-year checks
+# (CBS omits 2019 across all 36 cause-of-death series, which preprocess.py
+# restores via _CBS_2019_CAUSE_OF_DEATH_FALLBACK, and omits 2017 for 70001).
+CBS_SERIES_ALLOWED_YEAR_GAPS: dict[str, dict[str, frozenset[str]]] = {
+    CBS_SERIES_CAUSE_OF_DEATH_PATH_ID: {
+        '70001': frozenset({'2017', '2019'}),
+        **{
+            str(sid): frozenset({'2019'}) for sid in (
+                *range(70002, 70007),
+                *range(70008, 70014),
+                *range(70015, 70021),
+                *range(70022, 70028),
+                *range(70136, 70142),
+                *range(70143, 70149),
+            )
+        },
+    },
+}
+
 CBS_SERIES_YEAR_PARITY_PAIRS: dict[str, tuple[tuple[str, str], ...]] = {
     CBS_SERIES_POPULATION_PATH_ID: (
         ('3700', '3701'),
+        ('3700', '3702'),
+        ('3701', '3702'),
         ('3703', '3704'),
     ),
 }
@@ -350,23 +371,62 @@ def _find_missing_earliest_years(
     return missing
 
 
+def _find_missing_contiguous_years(
+    req_earliest_years: dict[str, str],
+    allowed_year_gaps: dict[str, frozenset[str]],
+    explicit_by_sid: dict[str, set[str]],
+    blank_by_sid: dict[str, set[str]],
+    subannual_blank_sids: set[str],
+) -> dict[str, list[str]]:
+    """Returns {sid: [missing_years]} for non-allowed gaps from required earliest year through max(years)."""
+    missing_gaps: dict[str, list[str]] = {}
+    for sid, req_earliest in req_earliest_years.items():
+        years = _effective_annual_years(sid, explicit_by_sid, blank_by_sid,
+                                        subannual_blank_sids)
+        if not years:
+            continue
+        start_year = int(req_earliest)
+        end_year = max(int(y) for y in years)
+        if end_year < start_year:
+            continue
+        allowed = allowed_year_gaps.get(sid, frozenset())
+        expected = {
+            str(y)
+            for y in range(start_year, end_year + 1)
+            if str(y) not in allowed
+        }
+        missing = sorted(expected - years)
+        if missing:
+            missing_gaps[sid] = missing
+    return missing_gaps
+
+
 def _find_parity_mismatches(
     parity_pairs: tuple[tuple[str, str], ...],
     explicit_by_sid: dict[str, set[str]],
     blank_by_sid: dict[str, set[str]],
     subannual_blank_sids: set[str],
 ) -> dict[tuple[str, str], dict[str, list[str]]]:
-    """Returns mismatched year sets for required paired CBS series."""
+    """Returns mismatched year sets through min(max(years_a), max(years_b)) for paired CBS series."""
     mismatches: dict[tuple[str, str], dict[str, list[str]]] = {}
     for sid_a, sid_b in parity_pairs:
         years_a = _effective_annual_years(sid_a, explicit_by_sid, blank_by_sid,
                                           subannual_blank_sids)
         years_b = _effective_annual_years(sid_b, explicit_by_sid, blank_by_sid,
                                           subannual_blank_sids)
-        if not years_a or years_a != years_b:
+        if not years_a or not years_b:
             mismatches[(sid_a, sid_b)] = {
                 f'only_{sid_a}': sorted(years_a - years_b),
                 f'only_{sid_b}': sorted(years_b - years_a),
+            }
+            continue
+        max_common_year = min(max(years_a), max(years_b))
+        shared_a = {y for y in years_a if y <= max_common_year}
+        shared_b = {y for y in years_b if y <= max_common_year}
+        if not shared_a or shared_a != shared_b:
+            mismatches[(sid_a, sid_b)] = {
+                f'only_{sid_a}': sorted(shared_a - shared_b),
+                f'only_{sid_b}': sorted(shared_b - shared_a),
             }
     return mismatches
 
@@ -467,6 +527,7 @@ def fetch_cbs_series_raw_csv(
     min_unique_series: int | None = None,
     min_annual_rows: dict[str, int] | None = None,
     required_earliest_years: dict[str, str] | None = None,
+    allowed_year_gaps: dict[str, frozenset[str]] | None = None,
     paired_series_year_parity: tuple[tuple[str, str], ...] | None = None,
     max_pages: int = 50,
     retry_delay: float | None = None,
@@ -480,9 +541,15 @@ def fetch_cbs_series_raw_csv(
     req_earliest_years = (required_earliest_years
                           if required_earliest_years is not None else
                           CBS_SERIES_REQUIRED_EARLIEST_YEARS.get(path_id, {}))
+    req_allowed_gaps = (allowed_year_gaps if allowed_year_gaps is not None else
+                        CBS_SERIES_ALLOWED_YEAR_GAPS.get(path_id, {}))
     req_parity_pairs = (paired_series_year_parity if paired_series_year_parity
                         is not None else CBS_SERIES_YEAR_PARITY_PAIRS.get(
                             path_id, ()))
+    # Only hard-gate on page_total_items when no explicit consumed-series
+    # requirements exist; otherwise gate on the required consumed series so
+    # flaky or retired unused CBS series cannot fail a complete import.
+    enforce_total_items = not req_annual_rows
     delay = (retry_delay if retry_delay is not None else
              (2.0 if session is None else 0.0))
 
@@ -495,6 +562,7 @@ def fetch_cbs_series_raw_csv(
     merged_rows_by_key: dict[tuple[str, str, str], tuple[list[str], bool]] = {}
     incomplete_merged: dict[str, tuple[int, int]] = {}
     missing_earliest_merged: dict[str, tuple[str | None, str]] = {}
+    missing_contiguous_merged: dict[str, list[str]] = {}
     parity_mismatches_merged: dict[tuple[str, str], dict[str, list[str]]] = {}
     completed_pages: set[int] = set()
     known_last_page: int | None = None
@@ -808,7 +876,8 @@ def fetch_cbs_series_raw_csv(
                     page,
                     attempt,
                 )
-                break
+                if enforce_total_items:
+                    break
             if (page_total_items is not None and
                     len(attempt_sids | page_sids) > page_total_items):
                 logging.warning(
@@ -986,7 +1055,8 @@ def fetch_cbs_series_raw_csv(
         elif attempt_committed_unbounded:
             has_unclosed_unbounded_attempt = True
 
-        effective_min_unique = max(expected_min, known_total_items or 0)
+        effective_min_unique = (max(expected_min, known_total_items or 0)
+                                if enforce_total_items else expected_min)
         incomplete_attempt = _find_incomplete_annual_rows(
             req_annual_rows,
             attempt_explicit_annual,
@@ -999,6 +1069,13 @@ def fetch_cbs_series_raw_csv(
             attempt_blank_annual,
             attempt_subannual_blank_sids,
         )
+        missing_contiguous_attempt = _find_missing_contiguous_years(
+            req_earliest_years,
+            req_allowed_gaps,
+            attempt_explicit_annual,
+            attempt_blank_annual,
+            attempt_subannual_blank_sids,
+        )
         parity_mismatches_attempt = _find_parity_mismatches(
             req_parity_pairs,
             attempt_explicit_annual,
@@ -1007,6 +1084,7 @@ def fetch_cbs_series_raw_csv(
         )
         if (attempt_complete and len(attempt_sids) >= effective_min_unique and
                 not incomplete_attempt and not missing_earliest_attempt and
+                not missing_contiguous_attempt and
                 not parity_mismatches_attempt):
             if len(page_contents) == 1 and not attempt_had_key_upgrade:
                 raw_bytes = page_contents[0]
@@ -1026,6 +1104,13 @@ def fetch_cbs_series_raw_csv(
         )
         missing_earliest_merged = _find_missing_earliest_years(
             req_earliest_years,
+            explicit_annual_by_sid,
+            blank_annual_by_sid,
+            subannual_blank_sids,
+        )
+        missing_contiguous_merged = _find_missing_contiguous_years(
+            req_earliest_years,
+            req_allowed_gaps,
             explicit_annual_by_sid,
             blank_annual_by_sid,
             subannual_blank_sids,
@@ -1054,7 +1139,7 @@ def fetch_cbs_series_raw_csv(
         if (merged_pages_complete and
                 len(unique_sids) >= effective_min_unique and
                 not incomplete_merged and not missing_earliest_merged and
-                not parity_mismatches_merged):
+                not missing_contiguous_merged and not parity_mismatches_merged):
             raw_bytes = _serialize_csv_rows(
                 merged_header,
                 [row for row, _ in merged_rows_by_key.values()],
@@ -1064,13 +1149,14 @@ def fetch_cbs_series_raw_csv(
 
         logging.warning(
             'CBS Series CSV for id=%s returned %d/%d series '
-            '(incomplete=%s, missing_earliest=%s, parity_mismatches=%s, '
-            'complete_pages=%s/%s) on attempt %d; retrying...',
+            '(incomplete=%s, missing_earliest=%s, missing_contiguous=%s, '
+            'parity_mismatches=%s, complete_pages=%s/%s) on attempt %d; retrying...',
             path_id,
             len(unique_sids),
             effective_min_unique,
             incomplete_merged,
             missing_earliest_merged,
+            missing_contiguous_merged,
             parity_mismatches_merged,
             sorted(completed_pages),
             effective_page_target,
@@ -1086,6 +1172,7 @@ def fetch_cbs_series_raw_csv(
         f'CBS Series CSV for id={path_id} {reason} '
         f'(incomplete={incomplete_merged}, '
         f'missing_earliest={missing_earliest_merged}, '
+        f'missing_contiguous={missing_contiguous_merged}, '
         f'parity_mismatches={parity_mismatches_merged}, '
         f'complete_pages={sorted(completed_pages)}/{effective_page_target}) '
         f'after {max_attempts} attempts') from last_err

@@ -298,6 +298,14 @@ class DownloadScriptTest(unittest.TestCase):
         self.assertEqual(cod_anchors['70136'], '1998')
         self.assertEqual(cod_anchors['70148'], '1998')
 
+        # Verify allowed historical gaps for 4,2,1 cause-of-death series.
+        cod_gaps = download_script.CBS_SERIES_ALLOWED_YEAR_GAPS[
+            download_script.CBS_SERIES_CAUSE_OF_DEATH_PATH_ID]
+        self.assertEqual(set(cod_gaps.keys()), expected_ids)
+        self.assertEqual(cod_gaps['70001'], frozenset({'2017', '2019'}))
+        for sid in expected_ids - {'70001'}:
+            self.assertEqual(cod_gaps[sid], frozenset({'2019'}))
+
     def test_fetch_cbs_series_raw_csv_rejected_pages_do_not_leak(self):
         hdr = (b'id,time_name,obs_time_period,obs_value,page_current_page,'
                b'page_last_page\n')
@@ -1548,9 +1556,125 @@ class DownloadScriptTest(unittest.TestCase):
             self.assertIn(b'3701,Year,1949-01,1013.9', written)
             self.assertIn(b'3701,Year,1951-01,1404.4', written)
 
+    def test_fetch_cbs_series_raw_csv_enforces_contiguous_years_and_allowed_gaps(
+            self):
+        hdr = b'id,time_name,obs_time_period,obs_value\n'
+
+        # Future 2026 interior drop: 3701 has 77 rows (1949, 1951..2026) so it
+        # satisfies min_annual_rows=77 and earliest='1949', yet is caught by the
+        # contiguous-year check and recovered on retry.
+        def _series_rows(sid: str, years: list[int]) -> bytes:
+            return ''.join(
+                f'{sid},Year,{yr}-01,{1000.0 + yr}\n'
+                for yr in sorted(years, reverse=True)).encode('utf-8')
+
+        years_missing_1950 = [1949, *range(1951, 2027)]
+        years_full_2026 = list(range(1949, 2027))
+        sess_pop = mock.MagicMock()
+        sess_pop.get.side_effect = [
+            mock.MagicMock(content=hdr +
+                           _series_rows('3701', years_missing_1950)),
+            mock.MagicMock(content=hdr + _series_rows('3701', years_full_2026)),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'contiguous_pop.csv')
+            download_script.fetch_cbs_series_raw_csv(
+                path_id='2,1,1,1',
+                dest_path=dest,
+                session=sess_pop,
+                min_unique_series=1,
+                min_annual_rows={'3701': 77},
+                required_earliest_years={'3701': '1949'},
+                paired_series_year_parity=(),
+            )
+            self.assertEqual(sess_pop.get.call_count, 2)
+            with open(dest, 'rb') as fp:
+                self.assertIn(b'3701,Year,1950-01,', fp.read())
+
+        # Persistent interior gap on 2,3,1 (3751 drops 2021 while meeting
+        # min_annual_rows=28 and earliest='1996') fails with missing_contiguous.
+        years_3751_gap = [*range(1996, 2021), *range(2022, 2026)]
+        sess_vital = mock.MagicMock()
+        sess_vital.get.return_value = mock.MagicMock(
+            content=hdr + _series_rows('3751', years_3751_gap))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'contiguous_vital.csv')
+            with self.assertRaisesRegex(
+                    RuntimeError,
+                    r"missing_contiguous=\{'3751': \['2021'\]\}",
+            ):
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='2,3,1',
+                    dest_path=dest,
+                    session=sess_vital,
+                    min_unique_series=1,
+                    min_annual_rows={'3751': 28},
+                    required_earliest_years={'3751': '1996'},
+                    paired_series_year_parity=(),
+                )
+            self.assertFalse(os.path.exists(dest))
+
+        # 4,2,1 allows known historical CBS gaps (2017 & 2019 for 70001; 2019
+        # for 70002), while rejecting any non-allowed gap (e.g. 2018 on 70001
+        # or 2017 on 70002) even when static row floors are met via 2023.
+        y70001_ok = [y for y in range(1950, 2023) if y not in (2017, 2019)]
+        y70002_ok = [y for y in range(1950, 2023) if y != 2019]
+        sess_cod_ok = mock.MagicMock()
+        sess_cod_ok.get.return_value = mock.MagicMock(
+            content=hdr + _series_rows('70001', y70001_ok) +
+            _series_rows('70002', y70002_ok))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            download_script.fetch_cbs_series_raw_csv(
+                path_id='4,2,1',
+                dest_path=os.path.join(tmp_dir, 'cod_ok.csv'),
+                session=sess_cod_ok,
+                min_unique_series=2,
+                min_annual_rows={
+                    '70001': 71,
+                    '70002': 72
+                },
+                required_earliest_years={
+                    '70001': '1950',
+                    '70002': '1950'
+                },
+                paired_series_year_parity=(),
+            )
+            self.assertEqual(sess_cod_ok.get.call_count, 1)
+
+        y70001_bad = [
+            y for y in range(1950, 2024) if y not in (2017, 2018, 2019)
+        ]
+        y70002_bad = [y for y in range(1950, 2024) if y not in (2017, 2019)]
+        sess_cod_bad = mock.MagicMock()
+        sess_cod_bad.get.return_value = mock.MagicMock(
+            content=hdr + _series_rows('70001', y70001_bad) +
+            _series_rows('70002', y70002_bad))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with self.assertRaisesRegex(
+                    RuntimeError,
+                    r"missing_contiguous=\{'70001': \['2018'\], "
+                    r"'70002': \['2017'\]\}",
+            ):
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='4,2,1',
+                    dest_path=os.path.join(tmp_dir, 'cod_bad.csv'),
+                    session=sess_cod_bad,
+                    min_unique_series=2,
+                    min_annual_rows={
+                        '70001': 71,
+                        '70002': 72
+                    },
+                    required_earliest_years={
+                        '70001': '1950',
+                        '70002': '1950'
+                    },
+                    paired_series_year_parity=(),
+                )
+
     def test_fetch_cbs_series_raw_csv_enforces_paired_series_year_parity(self):
         hdr = b'id,time_name,obs_time_period,obs_value\n'
-        # Missing middle year '1950' in 3701 while both have '1949' and '1951'.
+        # Missing middle year '1950' in 3701 while both have '1949' and '1951'
+        # (isolate parity by passing required_earliest_years={}).
         resp_mismatch = mock.MagicMock(content=hdr +
                                        b'3700,Year,1951-01,1577.8\n'
                                        b'3700,Year,1950-01,1370.1\n'
@@ -1575,24 +1699,45 @@ class DownloadScriptTest(unittest.TestCase):
                         '3700': 2,
                         '3701': 2
                     },
-                    required_earliest_years={
-                        '3700': '1949',
-                        '3701': '1949'
-                    },
+                    required_earliest_years={},
                     paired_series_year_parity=(('3700', '3701'),),
                 )
             self.assertEqual(sess.get.call_count, 3)
             self.assertFalse(os.path.exists(dest))
 
-        # Parity mismatch on ('3703', '3704') retries and recovers on attempt 2.
+        # Staggered annual CBS release: 3700 (and 3703) have 2026 before 3701
+        # (and 3704). Shared-range parity through min(max_a, max_b)=2025 passes.
+        staggered_csv = self._build_population_2_1_1_1_csv(
+            years_3700=range(1949, 2027),
+            years_3701=range(1949, 2026),
+            years_3703=range(1995, 2027),
+            years_3704=range(1995, 2026),
+        )
+        sess_staggered = mock.MagicMock()
+        sess_staggered.get.return_value = mock.MagicMock(content=staggered_csv)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'staggered_ok.csv')
+            download_script.fetch_cbs_series_raw_csv(
+                path_id='2,1,1,1',
+                dest_path=dest,
+                session=sess_staggered,
+            )
+            self.assertEqual(sess_staggered.get.call_count, 1)
+
+        # Shared-range parity on ('3703', '3704') catches historical drop and
+        # recovers on attempt 2.
         resp_pair_bad = mock.MagicMock(content=hdr +
                                        b'3703,Year,2025-01,7700.0\n'
+                                       b'3703,Year,1996-01,4600.0\n'
                                        b'3703,Year,1995-01,4500.0\n'
+                                       b'3704,Year,2025-01,2100.0\n'
                                        b'3704,Year,1995-01,1000.0\n')
         resp_pair_ok = mock.MagicMock(content=hdr +
                                       b'3703,Year,2025-01,7700.0\n'
+                                      b'3703,Year,1996-01,4600.0\n'
                                       b'3703,Year,1995-01,4500.0\n'
                                       b'3704,Year,2025-01,2100.0\n'
+                                      b'3704,Year,1996-01,1050.0\n'
                                       b'3704,Year,1995-01,1000.0\n')
         sess_retry = mock.MagicMock()
         sess_retry.get.side_effect = [resp_pair_bad, resp_pair_ok]
@@ -1608,6 +1753,26 @@ class DownloadScriptTest(unittest.TestCase):
                 paired_series_year_parity=(('3703', '3704'),),
             )
             self.assertEqual(sess_retry.get.call_count, 2)
+
+        # Production defaults enforce 3702 (1949-1993) parity against 3700/3701.
+        trunc_3702_csv = self._build_population_2_1_1_1_csv(
+            years_3700=range(1949, 2026),
+            years_3701=range(1949, 2026),
+            years_3702=range(1951, 1994),
+        )
+        sess_3702 = mock.MagicMock()
+        sess_3702.get.return_value = mock.MagicMock(content=trunc_3702_csv)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with self.assertRaisesRegex(
+                    RuntimeError,
+                    r"\('3700', '3702'\): \{'only_3700': \['1949', '1950'\], "
+                    r"'only_3702': \[\]\}",
+            ):
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='2,1,1,1',
+                    dest_path=os.path.join(tmp_dir, 'parity_3702.csv'),
+                    session=sess_3702,
+                )
 
         # Both paired series absent must NOT vacuously pass parity.
         resp_other_only = mock.MagicMock(content=hdr +
@@ -1631,12 +1796,39 @@ class DownloadScriptTest(unittest.TestCase):
         hdr = (b'id,time_name,obs_time_period,obs_value,page_current_page,'
                b'page_last_page,page_total_items\n')
 
-        # Single-page omission (like Live Probe 1: 11/13 series) retries even
-        # when min_unique_series=5 is met, and succeeds when attempt 2 returns 13.
-        partial_11 = self._build_population_2_1_1_1_csv(
+        # When req_annual_rows is set (production defaults for 2,1,1,1),
+        # dropping unused monthly series (11/13) logs a warning but succeeds on
+        # attempt 1 because all 5 consumed annual series are complete.
+        partial_unused_only = self._build_population_2_1_1_1_csv(
             years_3700=range(1949, 2026),
             years_3701=range(1949, 2026),
             extra_monthly_ids=('3711', '3712', '3763', '3764', '3765', '3771'),
+            page_total_items=13,
+        )
+        sess_unused = mock.MagicMock()
+        sess_unused.get.return_value = mock.MagicMock(
+            content=partial_unused_only)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'unused_omitted_ok.csv')
+            with mock.patch.object(download_script.logging,
+                                   'warning') as mock_warn:
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='2,1,1,1',
+                    dest_path=dest,
+                    session=sess_unused,
+                )
+            self.assertEqual(sess_unused.get.call_count, 1)
+            self.assertTrue(
+                any('page_total_items=13' in (c.args[0] % c.args[1:])
+                    for c in mock_warn.call_args_list))
+
+        # When req_annual_rows is set and a consumed series (3701) is dropped
+        # alongside an unused series (Live Probe 1: 11/13), it still retries.
+        dropped_3701_csv = self._build_population_2_1_1_1_csv(
+            years_3700=range(1949, 2026),
+            years_3701=range(0),
+            extra_monthly_ids=('3711', '3712', '3763', '3764', '3765', '3771',
+                               '3772'),
             page_total_items=13,
         )
         full_13 = self._build_population_2_1_1_1_csv(
@@ -1644,9 +1836,50 @@ class DownloadScriptTest(unittest.TestCase):
             years_3701=range(1949, 2026),
             page_total_items=13,
         )
+        sess_consumed_drop = mock.MagicMock()
+        sess_consumed_drop.get.side_effect = [
+            mock.MagicMock(content=dropped_3701_csv),
+            mock.MagicMock(content=full_13),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'consumed_drop_recover.csv')
+            download_script.fetch_cbs_series_raw_csv(
+                path_id='2,1,1,1',
+                dest_path=dest,
+                session=sess_consumed_drop,
+            )
+            self.assertEqual(sess_consumed_drop.get.call_count, 2)
+            with open(dest, 'rb') as fp:
+                self.assertEqual(fp.read(), full_13)
+
+        # Shrinking page_total_items across attempts (e.g. retired unused
+        # series 13 -> 12) does not abort recovery when req_annual_rows is set.
+        shrunk_complete_12 = self._build_population_2_1_1_1_csv(
+            years_3700=range(1949, 2026),
+            years_3701=range(1949, 2026),
+            extra_monthly_ids=('3711', '3712', '3763', '3764', '3765', '3771',
+                               '3772'),
+            page_total_items=12,
+        )
+        sess_retired_unused = mock.MagicMock()
+        sess_retired_unused.get.side_effect = [
+            mock.MagicMock(content=dropped_3701_csv),
+            mock.MagicMock(content=shrunk_complete_12),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest = os.path.join(tmp_dir, 'retired_unused_ok.csv')
+            download_script.fetch_cbs_series_raw_csv(
+                path_id='2,1,1,1',
+                dest_path=dest,
+                session=sess_retired_unused,
+            )
+            self.assertEqual(sess_retired_unused.get.call_count, 2)
+
+        # When req_annual_rows is empty, single-page omission retries and
+        # persistent omission fails with 11/13 count in RuntimeError.
         sess_retry = mock.MagicMock()
         sess_retry.get.side_effect = [
-            mock.MagicMock(content=partial_11),
+            mock.MagicMock(content=partial_unused_only),
             mock.MagicMock(content=full_13),
         ]
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -1655,14 +1888,16 @@ class DownloadScriptTest(unittest.TestCase):
                 path_id='2,1,1,1',
                 dest_path=dest,
                 session=sess_retry,
+                min_annual_rows={},
+                required_earliest_years={},
+                paired_series_year_parity=(),
             )
             self.assertEqual(sess_retry.get.call_count, 2)
             with open(dest, 'rb') as fp:
                 self.assertEqual(fp.read(), full_13)
 
-        # Persistent omission fails with 11/13 count in RuntimeError.
         sess_fail = mock.MagicMock()
-        sess_fail.get.return_value = mock.MagicMock(content=partial_11)
+        sess_fail.get.return_value = mock.MagicMock(content=partial_unused_only)
         with tempfile.TemporaryDirectory() as tmp_dir:
             dest = os.path.join(tmp_dir, 'total_items_fail.csv')
             with self.assertRaisesRegex(RuntimeError,
@@ -1671,6 +1906,9 @@ class DownloadScriptTest(unittest.TestCase):
                     path_id='2,1,1,1',
                     dest_path=dest,
                     session=sess_fail,
+                    min_annual_rows={},
+                    required_earliest_years={},
+                    paired_series_year_parity=(),
                 )
             self.assertEqual(sess_fail.get.call_count, 3)
             self.assertFalse(os.path.exists(dest))
@@ -1698,7 +1936,8 @@ class DownloadScriptTest(unittest.TestCase):
                         paired_series_year_parity=(),
                     )
 
-        # Shrinking page_total_items across attempts (3 -> 2) is rejected.
+        # Shrinking page_total_items across attempts (3 -> 2) is rejected when
+        # req_annual_rows is empty.
         a1_3 = mock.MagicMock(content=hdr + b'3700,Year,2024-01,100,1,1,3\n'
                               b'3701,Year,2024-01,90,1,1,3\n')
         a2_2 = mock.MagicMock(content=hdr + b'3700,Year,2024-01,100,1,1,2\n'
