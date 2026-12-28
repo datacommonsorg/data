@@ -24,3 +24,5 @@ country/USA,2024,19534,dcid:Count_MortalityEvent_Septicemia_Female,,
 country/USA,2024,11.4,dcid:Count_MortalityEvent_Septicemia_Female_AsAFractionOf_Count_Person_Female,CrudeRate,100000
 country/USA,2024,20523,dcid:Count_MortalityEvent_Septicemia_Male,,
 country/USA,2024,12.2,dcid:Count_MortalityEvent_Septicemia_Male_AsAFractionOf_Count_Person_Male,CrudeRate,100000
+country/USA,2024,15,dcid:Count_MortalityEvent_85OrMoreYears_OtherDisordersOfKidney,,
+country/USA,2024,0.2,dcid:Count_MortalityEvent_85OrMoreYears_OtherDisordersOfKidney_AsAFractionOf_Count_Person_85OrMoreYears,CrudeRate,100000
