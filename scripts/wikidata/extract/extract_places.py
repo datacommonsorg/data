@@ -882,6 +882,8 @@ def run_extract(
         min_parent_cnt=min_stratified_count,
         min_type_cnt=min_stratified_count,
     )
+    if counters.get_counter('total') <= 0:
+        counters.set_counter('total', counters.get_counter('total_scanned'))
     counters.set_counter('missing_types_count', n_missing_types)
     counters.set_counter('property_audit_count', n_prop_audit)
     gcs_cache.export_counters_csv(counters, counters_csv)

@@ -29,6 +29,12 @@ _REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+_UTIL_DIR = os.path.join(_REPO_ROOT, 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.insert(0, _UTIL_DIR)
+
+from counters import Counters
+
 from scripts.wikidata.common import gcs_cache
 
 WIKIDATA_API_URL = 'https://www.wikidata.org/w/api.php'
@@ -183,6 +189,10 @@ def run_fetch_redirects(
         )
 
     remaining = [q for q in missing if q not in already_done]
+    counters = Counters()
+    counters.set_counter('total', len(missing))
+    if already_done:
+        counters.add_counter('processed', len(already_done))
     total_batches = (len(remaining) + MAX_BATCH_SIZE - 1) // MAX_BATCH_SIZE
     t0 = time.time()
     try:
@@ -198,6 +208,7 @@ def run_fetch_redirects(
                 for q_old, q_new, status in rows:
                     writer.writerow([q_old, q_new, status])
                     counts[status] = counts.get(status, 0) + 1
+                counters.add_counter('processed', len(batch))
                 f.flush()
                 if b_idx == total_batches or b_idx % 50 == 0:
                     elapsed = max(0.001, time.time() - t0)
@@ -219,16 +230,17 @@ def run_fetch_redirects(
                 if sleep_sec > 0 and i + MAX_BATCH_SIZE < len(remaining):
                     time.sleep(sleep_sec)
         os.replace(tmp_csv, output_csv)
-    except Exception:
-        if os.path.exists(tmp_csv):
-            try:
-                os.remove(tmp_csv)
-            except OSError:
-                pass
-        raise
     finally:
         if owns_session:
             sess.close()
+
+    for status_key, status_val in counts.items():
+        counters.set_counter(f'redirects_{status_key}', status_val)
+    counters_csv = os.path.join(
+        os.path.dirname(os.path.abspath(output_csv)),
+        'redirects_counters.csv',
+    )
+    gcs_cache.export_counters_csv(counters, counters_csv)
 
     if gcs_base_path:
         latest_snap = gcs_cache.find_latest_committed_snapshot(

@@ -37,6 +37,12 @@ _REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..', '..'))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+_UTIL_DIR = os.path.join(_REPO_ROOT, 'util')
+if _UTIL_DIR not in sys.path:
+    sys.path.insert(0, _UTIL_DIR)
+
+from counters import Counters
+
 from scripts.wikidata.common import gcs_cache
 
 DEFAULT_ENTITIES_DIR_URL = 'https://dumps.wikimedia.org/wikidatawiki/entities/'
@@ -432,6 +438,7 @@ def download_dump_parallel(
     keep_parts: bool = False,
     session_factory=None,
     url_etags: Optional[Dict[str, str]] = None,
+    counters: Optional[Counters] = None,
 ) -> Dict[str, Any]:
     """Downloads byte-range parts in parallel across urls/mirrors and assembles with SHA1."""
     if total_bytes <= 0:
@@ -478,6 +485,9 @@ def download_dump_parallel(
             _, _, part_bytes = fut.result()
             parts_done += 1
             bytes_done += part_bytes
+            if counters is not None:
+                counters.add_counter('processed', part_bytes)
+                counters.add_counter('parts_downloaded', 1)
             now = time.time()
             if (parts_done == total_parts or parts_done % 10 == 0 or
                     now - last_log_t >= 30.0):
@@ -546,6 +556,7 @@ def stream_dump_with_resume(
     chunk_bytes: int = _CHUNK_BYTES,
     max_retries: int = _MAX_RETRIES,
     range_end: Optional[int] = None,
+    counters: Optional[Counters] = None,
 ) -> Dict[str, Any]:
     """Streams URL to out_stream using HTTP Range + If-Match resume, computing SHA1."""
     sha1 = hashlib.sha1()
@@ -588,6 +599,8 @@ def stream_dump_with_resume(
                     out_stream.write(chunk)
                     sha1.update(chunk)
                     bytes_written += len(chunk)
+                    if counters is not None:
+                        counters.add_counter('processed', len(chunk))
                     if range_end is not None and bytes_written >= range_end + 1:
                         break
                 break
@@ -622,8 +635,10 @@ def run_download(
     max_bytes: int = 0,
     session: Optional[requests.Session] = None,
     gcs_client=None,
+    counters_csv: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Downloads immutable Wikidata dump to versioned GCS unless a fresh cache exists."""
+    counters = Counters()
     owns_session = session is None
     sess = session or requests.Session()
     try:
@@ -637,6 +652,12 @@ def run_download(
                 client=gcs_client,
             )
             if cached:
+                cached_bytes = int(cached.get('byte_size', 0))
+                counters.set_counter('cache_hit', 1)
+                counters.set_counter('total', cached_bytes)
+                counters.set_counter('processed', cached_bytes)
+                if counters_csv:
+                    gcs_cache.export_counters_csv(counters, counters_csv)
                 logging.info('Stage 0 cache hit: reusing dump %s (%s).',
                              cached.get('dump_version'), cached.get('gcs_uri'))
                 return cached
@@ -648,6 +669,8 @@ def run_download(
                                        'metadata.json')
         target_bytes = min(info['byte_size'],
                            max_bytes) if max_bytes > 0 else info['byte_size']
+        counters.set_counter('cache_hit', 0)
+        counters.set_counter('total', target_bytes)
         use_parallel = num_workers > 1 and target_bytes > 0
 
         candidate_urls = [info['url']]
@@ -684,6 +707,7 @@ def run_download(
                         part_size_bytes=part_size_bytes,
                         num_workers=num_workers,
                         url_etags=url_etags,
+                        counters=counters,
                     )
                 parts_parent = _resolve_default_parts_parent(gcs_base_path)
                 with tempfile.TemporaryDirectory(prefix='wd_parts_',
@@ -697,6 +721,7 @@ def run_download(
                         part_size_bytes=part_size_bytes,
                         num_workers=num_workers,
                         url_etags=url_etags,
+                        counters=counters,
                     )
             return stream_dump_with_resume(
                 session=sess,
@@ -706,6 +731,7 @@ def run_download(
                 expected_bytes=target_bytes,
                 range_end=(target_bytes - 1) if
                 (max_bytes > 0 and target_bytes > 0) else None,
+                counters=counters,
             )
 
         blob = None
@@ -767,6 +793,9 @@ def run_download(
             'created_utc': datetime.now(timezone.utc).isoformat(),
         }
         gcs_cache.write_json_atomic(meta_uri, metadata, client=gcs_client)
+        counters.set_counter('bytes_written', stats['bytes_written'])
+        if counters_csv:
+            gcs_cache.export_counters_csv(counters, counters_csv)
         logging.info('Committed %s in %.1fs (SHA1=%s).', meta_uri, elapsed,
                      stats['sha1'])
         return metadata
@@ -802,6 +831,8 @@ def _define_flags():
         'max_bytes', 0,
         'Optional byte cap for partial-dump staging/benchmarks (0 = full dump).'
     )
+    flags.DEFINE_string('counters_csv', 'download_counters.csv',
+                        'Path to write Stage 0 download counters CSV.')
 
 
 def main(_):
@@ -816,6 +847,7 @@ def main(_):
         mirror_urls=FLAGS.mirror_urls,
         parts_staging_dir=FLAGS.parts_staging_dir or None,
         max_bytes=FLAGS.max_bytes,
+        counters_csv=FLAGS.counters_csv or None,
     )
 
 

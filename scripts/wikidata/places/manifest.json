@@ -29,7 +29,11 @@
         }
       ],
       "source_files": [
-        "provenance_static.mcf"
+        "provenance_static.mcf",
+        "reconcile_out/counters.csv",
+        "output/emit_counters.csv",
+        "reconcile_out/collision_report.csv",
+        "reconcile_out/hierarchy_audit.csv"
       ],
       "resource_limits": {
         "cpu": 8,

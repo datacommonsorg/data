@@ -15,7 +15,11 @@
       ],
       "source_files": [
         "place_types.json",
-        "extract_properties.json"
+        "extract_properties.json",
+        "download_counters.csv",
+        "baselines/baseline_counters.csv",
+        "snapshot_out/counters.csv",
+        "snapshot_out/redirects_counters.csv"
       ],
       "cron_schedule": "0 0 * * 0",
       "resource_limits": {

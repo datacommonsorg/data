@@ -393,8 +393,10 @@ def reconcile_places(
     # Build per-DCID reconciled records (merging multi-QID DCIDs deterministically).
     reconciled_by_dcid: Dict[str, Dict[str, Any]] = {}
     parent_graph: Dict[str, List[str]] = {}
+    counters.set_counter('total', len(snapshot_records))
 
     for rec in snapshot_records:
+        counters.add_counter('processed', 1)
         qid = rec['qid']
         resolved_qid = redirects.get(qid, qid)
         dcid = qid_to_dcid[resolved_qid]

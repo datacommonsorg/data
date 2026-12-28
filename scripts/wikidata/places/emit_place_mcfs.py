@@ -430,6 +430,9 @@ def emit_place_mcfs(
         'i18n_nodes': counters.get_counter('i18n_nodes'),
         'other_id_nodes': counters.get_counter('other_id_nodes'),
     }
+    counters.set_counter('total', counters.get_counter('processed'))
+    counters_csv = os.path.join(output_dir, 'emit_counters.csv')
+    gcs_cache.export_counters_csv(counters, counters_csv)
     logging.info(
         'emit_place_mcfs complete: %s (shards: geos=%d, i18n=%d, other_id=%d)',
         counts,
@@ -445,6 +448,7 @@ def emit_place_mcfs(
         'i18n_mcf_shards': i18n_shards,
         'other_id_mcf_shards': other_shards,
         'provenance_dynamic_mcf': prov_mcf,
+        'counters_csv': counters_csv,
         'counts': counts,
     }
 

@@ -14,7 +14,6 @@
 """Versioned GCS and local filesystem caching helpers for Wikidata pipelines."""
 
 from collections import OrderedDict
-import csv
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -140,19 +139,25 @@ def query_sparql_json(
 def export_counters_csv(
     counters: Counters,
     output_csv: str,
-    exclude_internal: bool = True,
+    exclude_internal: bool = False,
 ) -> None:
-    """Exports Counters key/value pairs atomically to a CSV file."""
+    """Exports Counters (including total/processed/rate) atomically via file_write_csv_dict."""
     os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
+    # Refresh periodic rate/memory/elapsed counters before snapshotting.
+    counters.print_counters()
     tmp_path = f'{output_csv}.tmp'
     raw = counters.get_counters()
-    with open(tmp_path, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f)
-        writer.writerow(['counter', 'count'])
-        for k in sorted(raw):
-            if exclude_internal and k in _INTERNAL_COUNTER_KEYS:
-                continue
-            writer.writerow([k, raw[k]])
+    rows_dict = OrderedDict()
+    for k in sorted(raw):
+        if exclude_internal and k in _INTERNAL_COUNTER_KEYS:
+            continue
+        rows_dict[k] = {'counter': k, 'count': raw[k]}
+    file_util.file_write_csv_dict(
+        rows_dict,
+        tmp_path,
+        columns=['counter', 'count'],
+        key_column_name=None,
+    )
     os.replace(tmp_path, output_csv)
 
 

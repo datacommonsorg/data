@@ -24,7 +24,12 @@
       "source_files": [
         "provenance_static.mcf",
         "wikidata_population.tmcf",
-        "golden_data/*.csv"
+        "golden_data/*.csv",
+        "pop_work/counters.csv",
+        "validation_counters.csv",
+        "pop_work/dropped_rows_audit.csv",
+        "anomalies_audit.csv",
+        "skipped_undefined_places.csv"
       ],
       "cron_schedule": "0 0 * * 1",
       "validation_config_file": "validation_config.json",

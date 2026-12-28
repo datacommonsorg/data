@@ -613,6 +613,7 @@ def validate_anomalies(
                 skipped_rows_count, skipped_places_count, skipped_places_csv)
 
     anomalies.sort()
+    counters.add_counter('processed', len(rows))
     counters.set_counter('output_rows', len(kept))
     counters.set_counter('anomalies_total', len(anomalies))
     counters.set_counter('skipped_undefined_places_rows', skipped_rows_count)
