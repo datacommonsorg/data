@@ -16,7 +16,10 @@
                 {
                     "template_mcf": "output/oecd_regional_education.tmcf",
                     "cleaned_csv": "output/oecd_regional_education.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "30 1 * * 2",

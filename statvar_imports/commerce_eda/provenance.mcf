@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Commerce_EDA
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCommerceDataHub
+isPartOf: dcid:dc/d/UsCommerceDataHub_EconomicDevelopmentAdministrationEda
+url: "https://www.eda.gov/"
+sourceDataUrl: "https://www.eda.gov/sites/default/files/2023-04/EDA-Investments-FY12-to-FY21.xlsx"
+descriptionUrl: "https://www.eda.gov/performance/data-disclaimer"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eda/latest/input_files/"
+description: "Economic Development Administration (EDA) annual reports and persistent poverty county indicators. Details investments by program type (Public Works, Economic Adjustment Assistance, Technical Assistance, Planning) and estimated job creation/private investment outcomes across US States and Territories."
+citation: "U.S. Economic Development Administration (EDA), Department of Commerce."
+license: "https://www.commerce.gov/about/policies"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/commerce_eda"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+sourceReleaseFrequency: "P1Y"

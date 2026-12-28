@@ -1,0 +1,16 @@
+Node: dcid:dc/base/Sweden_Census_Education
+typeOf: dcid:Provenance
+source: dcid:dc/s/StatisticsSweden
+isPartOf: dcid:dc/d/StatisticsSweden_SwedenCensus
+description: "Population 16-74 years of age by region, highest level of education, age and sex from Statistics Sweden (SCB)."
+earliestObservationDate: "1985"
+license: "https://www.scb.se/en/services/open-data-api/"
+licenseType: dcid:PublicDomain
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__UF__UF0506__UF0506B/Utbildning/table/tableViewLayout1/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/sweden_census/education/Sweden_Census_Education"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/sweden_census/education"
+sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__UF__UF0506__UF0506B/Utbildning/table/tableViewLayout1/"

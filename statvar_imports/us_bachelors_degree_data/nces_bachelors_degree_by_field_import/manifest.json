@@ -23,7 +23,10 @@
                 {
                     "template_mcf": "output_files/nces_female_output.tmcf",
                     "cleaned_csv": "output_files/nces_female_output.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output_files/nces_male_output.tmcf",

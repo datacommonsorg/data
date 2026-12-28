@@ -1,0 +1,14 @@
+Node: dcid:dc/base/Brazil_RuralDevelopmentProgram
+typeOf: dcid:Provenance
+source: dcid:dc/s/BrazilMinistryOfDevelopmentAndSocialAssistanceFamilyAndFightAgainstHunger
+isPartOf: dcid:dc/d/BrazilMinistryOfDevelopmentAndSocialAssistanceFamilyAndFightAgainstHunger_BrazilVisData3
+provenanceCategory: dcid:StatisticsProvenance
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/brazil_visdata/brazil_rural_development_program"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/brazil/VISDATA/Benefits_RuralDevelopmentProgram/latest/input_files"
+sourceDataUrl: "https://aplicacoes.cidadania.gov.br/vis/data3/data-explorer.php"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 5"
+url: "https://aplicacoes.cidadania.gov.br/vis/data3/data-explorer.php"
+description: "Different population benefiting from Rural Development Program."

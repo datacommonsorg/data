@@ -1,0 +1,7 @@
+Node: E:PRAMS_output->E0
+observationAbout: C:PRAMS_output->observationAbout
+observationDate: C:PRAMS_output->observationDate
+variableMeasured: C:PRAMS_output->variableMeasured
+value: C:PRAMS_output->value
+scalingFactor: C:PRAMS_output->scalingFactor
+typeOf: dcs:StatVarObservation

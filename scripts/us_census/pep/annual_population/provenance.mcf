@@ -1,0 +1,16 @@
+Node: dcid:dc/base/USCensusPEP_Annual_Population
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_PopulationEstimatesProgramPep
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.census.gov/about/policies/section-508.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/pep/annual_population"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_census/pep/annual_population/latest/input_files"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 10 * * 2"
+url: "https://www.census.gov/programs-surveys/popest.html"
+description: "Annual aggregate US population estimates produced by the Census Population Estimates Program."

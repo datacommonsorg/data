@@ -1,0 +1,8 @@
+Node: E:bls_laus_output->E0
+observationAbout: C:bls_laus_output->observationAbout
+observationDate: C:bls_laus_output->observationDate
+variableMeasured: C:bls_laus_output->variableMeasured
+value: C:bls_laus_output->value
+measurementMethod: C:bls_laus_output->measurementMethod
+observationPeriod: C:bls_laus_output->observationPeriod
+typeOf: dcs:StatVarObservation

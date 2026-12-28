@@ -74,11 +74,13 @@ This contains the following utilities to download data from URLS:
           # server_resp will be set to {'dcid': '123'} set earlier.
   '''
 
+from collections.abc import Mapping
 import contextlib
 import gzip
 import os
+import sys
 import time
-from typing import Union
+from typing import Any, Union
 import urllib.error
 
 from absl import logging
@@ -86,8 +88,25 @@ from google.cloud import storage
 import requests
 import requests_cache
 
+_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+if _MODULE_DIR not in sys.path:
+    sys.path.append(_MODULE_DIR)
+
+if __package__:
+    from . import redaction
+else:
+    import redaction
+
 # Response pre-filled for tests.
 _PREFILLED_RESPONSE = {}
+
+
+def _redact_params(params: Any) -> Any:
+    if isinstance(params, Mapping):
+        return redaction.redact_http_params(params)
+    if isinstance(params, str):
+        return redaction.redact_text(params)
+    return redaction.redact_dict(params)
 
 
 def request_url(url: str,
@@ -126,9 +145,13 @@ def request_url(url: str,
     if key in _PREFILLED_RESPONSE:
         return _PREFILLED_RESPONSE[key]
 
+    safe_url = redaction.redact_url(url)
+    safe_params = _redact_params(params)
+
     if url.startswith('gs:'):
         # Download GCS URL using Google Cloud Storage APIs.
-        logging.info(f'Downloading GCS file: {url} with params: {params}')
+        logging.info(
+            f'Downloading GCS file: {safe_url} with params: {safe_params}')
         return download_gcs_file(url=url, params=params)
     elif os.path.exists(url):
         # URL is a local file. Return its contents.
@@ -137,8 +160,8 @@ def request_url(url: str,
             return file.read()
 
     # Download URL
-    logging.info(
-        f'Downloading URL: {url} with params: {params}, method: {method}')
+    logging.info(f'Downloading URL: {safe_url} with params: {safe_params},'
+                 f' method: {method}')
     if not retries or retries <= 0:
         retries = 1
     # Setup scoped request cache (preferring DC_HTTP_CACHE_DIR if set).
@@ -154,16 +177,17 @@ def request_url(url: str,
                 cache_name = 'http_cache'
             cache_context = requests_cache.enabled(cache_name=cache_name,
                                                    expire_after=300)
-        logging.debug(f'Using requests_cache for URL {url}')
+        logging.debug(f'Using requests_cache for URL {safe_url}')
     else:
         cache_context = requests_cache.disabled()
-        logging.debug(f'Disabling requests_cache for URL {url}')
+        logging.debug(f'Disabling requests_cache for URL {safe_url}')
     with cache_context:
         for attempt in range(retries):
             try:
-                logging.debug(
-                    f'Downloading URL {url}, headers:{headers} params:{params}, {method} #{attempt}, retries={retries}'
-                )
+                logging.debug(f'Downloading URL {safe_url},'
+                              f' header_keys:{sorted(str(k) for k in headers)}'
+                              f' params:{safe_params}, {method} #{attempt},'
+                              f' retries={retries}')
                 if 'get' in method.lower():
                     response = requests.get(url,
                                             headers=headers,
@@ -174,8 +198,8 @@ def request_url(url: str,
                                              headers=headers,
                                              json=params,
                                              timeout=timeout)
-                logging.debug(
-                    f'Got API response {response} for {url}, {params}')
+                logging.debug(f'Got API response status={response.status_code}'
+                              f' for {safe_url}, {safe_params}')
                 if response.ok:
                     if 'json' in output.lower():
                         return response.json()
@@ -183,9 +207,11 @@ def request_url(url: str,
                         return response.text
                     else:
                         return response.content
+                safe_reason = redaction.redact_text(str(response.reason))
                 logging.warning(f'HTTP error status={response.status_code} '
-                                f'reason={response.reason!r} on attempt '
-                                f'{attempt + 1}/{retries} for {method} {url}')
+                                f'reason={safe_reason!r} on attempt '
+                                f'{attempt + 1}/{retries} for {method}'
+                                f' {safe_url}')
                 if (isinstance(response.status_code, int) and
                         400 <= response.status_code < 500 and
                         response.status_code not in (408, 429)):
@@ -198,11 +224,13 @@ def request_url(url: str,
                     urllib.error.HTTPError) as e:
                 logging.warning(
                     f'Request exception ({type(e).__name__}) on attempt '
-                    f'{attempt + 1}/{retries} for {method} {url}: {e}')
+                    f'{attempt + 1}/{retries} for {method} {safe_url}:'
+                    f' {redaction.redact_text(str(e))}')
 
             # retry in case of errors
             if attempt + 1 < retries:
-                logging.debug(f'Retrying URL {url} after {retry_secs} secs ...')
+                logging.debug(
+                    f'Retrying URL {safe_url} after {retry_secs} secs ...')
                 time.sleep(retry_secs)
     return None
 
@@ -247,7 +275,8 @@ def download_file_from_url(url: str,
                            retries: int = 3,
                            retry_secs: int = 5,
                            output_file: str = None,
-                           overwrite: bool = True) -> str:
+                           overwrite: bool = True,
+                           headers: dict | None = None) -> str:
     '''Download a URL and save it as output_file.
     If the url is compressed, the output_file is uncompressed.
 
@@ -262,12 +291,15 @@ def download_file_from_url(url: str,
         if not specified, the filename if picked from the url.
         if set to empty string '', the downloaded content is returned as a string.
       overwrite: If set to False, will not download url if the output_file exists.
+      headers: Optional dictionary of HTTP headers to send with the request.
 
     Returns:
       filename if the file is downloaded successfully.
     '''
     if params is None:
         params = {}
+    safe_url = redaction.redact_url(url)
+    safe_params = _redact_params(params)
     if output_file is None:
         # Get output file from the URL after stripping any params.
         url_path = url.split('?', maxsplit=1)[0].split('#', maxsplit=1)[0]
@@ -275,25 +307,28 @@ def download_file_from_url(url: str,
 
     if os.path.exists(output_file) and not overwrite:
         logging.debug(
-            f'Skipping download {url} for existing file: {output_file}')
+            f'Skipping download {safe_url} for existing file: {output_file}')
         return output_file
 
     content = request_url(url=url,
                           params=params,
                           method=method,
+                          headers=headers,
                           timeout=timeout,
                           retries=retries,
                           retry_secs=retry_secs,
                           output='bytes')
 
     if content is None:
-        logging.error(f'Failed to download {output_file} from {url}, {params}')
+        logging.error(
+            f'Failed to download {output_file} from {safe_url}, {safe_params}')
         return None
 
     if not output_file:
         return content
 
-    logging.info(f'Saving {len(content)} bytes from {url} into {output_file}')
+    logging.info(
+        f'Saving {len(content)} bytes from {safe_url} into {output_file}')
     os.makedirs(os.path.dirname(output_file), exist_ok=True)
     with open(output_file, 'wb') as fp:
         fp.write(content)
@@ -304,9 +339,8 @@ def download_file_from_url(url: str,
         # uncompress file.
         output_file = file_name
         uncompressed_content = gzip.decompress(content)
-        logging.info(
-            f'Saving uncompressed {len(uncompressed_content)} bytes from {url} into {output_file}'
-        )
+        logging.info(f'Saving uncompressed {len(uncompressed_content)} bytes'
+                     f' from {safe_url} into {output_file}')
         with open(output_file, 'wb') as fp:
             fp.write(uncompressed_content)
 

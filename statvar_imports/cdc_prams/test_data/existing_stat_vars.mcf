@@ -1,0 +1,1548 @@
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_AnyBreastfeedingAt8Weeks_8WeeksAfterPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Any Breastfeeding At 8 Weeks, 8 Weeks After Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+breastFeedingPractice: dcid:AnyBreastfeedingAt8Weeks
+timePeriodRelativeToPregnancy: dcid:8WeeksAfterPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_AnyPostpartumFamilyPlanning_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Any Postpartum Family Planning (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:AnyPostpartumFamilyPlanning
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_BabyMostOftenLaidOnBackToSleep_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Baby Most Often Laid on Back To Sleep (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+infantSleepPractice: dcid:BabyMostOftenLaidOnBackToSleep
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_EverBreastfed_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Ever Breastfed (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+breastFeedingPractice: dcid:EverBreastfed
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_FluShot_12MonthsBeforeBirth_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Flu Shot, 12 Months Before Birth (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:FluShot
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforeBirth
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_HealthCareVisit_12MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Health Care Visit, 12 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:HealthCareVisit
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_HeavyDrinking_3MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Heavy Drinking, 3 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:HeavyDrinking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_HookahUsage_Last2YearsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Hookah Usage, Last 2 Years Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:HookahUsage
+timePeriodRelativeToPregnancy: dcid:Last2YearsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_IntendedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Intended Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:IntendedPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_12MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Intimate Partner Violence by Current or Ex Partner or Current or Ex Husband, 12 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Intimate Partner Violence by Current or Ex Partner or Current or Ex Husband, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_LeastEffectiveContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Least Effective Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:LeastEffectiveContraceptiveMethods
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_LongActingReversibleContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Long Acting Reversible Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:LongActingReversibleContraceptiveMethods
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_MaleOrFemaleSterilization_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Male or Female Sterilization (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:MaleOrFemaleSterilization
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_MaternalCheckup_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Maternal Checkup, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:MaternalCheckup
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_MistimedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Mistimed Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:MistimedPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_ModeratelyEffectiveContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Moderately Effective Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:ModeratelyEffectiveContraceptiveMethods
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_MoreThan4TimesAWeek_MultivitaminUse_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: More Than 4 Times AWeek, Multivitamin Use (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthPreventionActionFrequency: dcid:MoreThan4TimesAWeek
+mothersHealthPrevention: dcid:MultivitaminUse
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_NoHealthInsurance_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: No Health Insurance, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_NoHealthInsurance_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: No Health Insurance (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:NoHealthInsurance
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_NoHealthInsurance_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: No Health Insurance, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Obesity_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Obesity (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Obesity
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Overweight_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Overweight (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Overweight
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_PrenatalCare_FirstTrimester_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Prenatal Care, First Trimester (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:PrenatalCare
+timePeriodRelativeToPregnancy: dcid:FirstTrimester
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_SelfReportedDepression_3MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Self Reported Depression, 3 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_SelfReportedDepression_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Self Reported Depression, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_SelfReportedDepression_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Self Reported Depression, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Smoking, 3 Months Before Pregnancy, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_ECigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Smoking, 3 Months Before Pregnancy, ECigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Smoking, Last 3 Months of Pregnancy, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_ECigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Smoking, Last 3 Months of Pregnancy, ECigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Smoking_Postpartum_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Smoking, Postpartum, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Postpartum
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_TeethCleanedByDentistOrHygienist_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Teeth Cleaned by Dentist or Hygienist, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:TeethCleanedByDentistOrHygienist
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_Underweight_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Underweight (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Underweight
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_UnsureIfWantedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Unsure If Wanted Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:UnsureIfWantedPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_UnwantedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: Unwanted Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:UnwantedPregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_WithMedicaid_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: With Medicaid, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_WithMedicaid_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: With Medicaid (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:WithMedicaid
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_WithMedicaid_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: With Medicaid, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: With Private Health Insurance, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: With Private Health Insurance (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:WithPrivateHealthInsurance
+
+Node: dcid:ConfidenceIntervalLowerLimit_Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Lower Limit Count of Live Birth Pregnancy Event: With Private Health Insurance, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalLowerLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_AnyBreastfeedingAt8Weeks_8WeeksAfterPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Any Breastfeeding At 8 Weeks, 8 Weeks After Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+breastFeedingPractice: dcid:AnyBreastfeedingAt8Weeks
+timePeriodRelativeToPregnancy: dcid:8WeeksAfterPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_AnyPostpartumFamilyPlanning_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Any Postpartum Family Planning (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:AnyPostpartumFamilyPlanning
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_BabyMostOftenLaidOnBackToSleep_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Baby Most Often Laid on Back To Sleep (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+infantSleepPractice: dcid:BabyMostOftenLaidOnBackToSleep
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_EverBreastfed_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Ever Breastfed (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+breastFeedingPractice: dcid:EverBreastfed
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_FluShot_12MonthsBeforeBirth_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Flu Shot, 12 Months Before Birth (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:FluShot
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforeBirth
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_HealthCareVisit_12MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Health Care Visit, 12 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:HealthCareVisit
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_HeavyDrinking_3MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Heavy Drinking, 3 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:HeavyDrinking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_HookahUsage_Last2YearsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Hookah Usage, Last 2 Years Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:HookahUsage
+timePeriodRelativeToPregnancy: dcid:Last2YearsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_IntendedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Intended Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:IntendedPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_12MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Intimate Partner Violence by Current or Ex Partner or Current or Ex Husband, 12 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Intimate Partner Violence by Current or Ex Partner or Current or Ex Husband, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_LeastEffectiveContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Least Effective Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:LeastEffectiveContraceptiveMethods
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_LongActingReversibleContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Long Acting Reversible Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:LongActingReversibleContraceptiveMethods
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_MaleOrFemaleSterilization_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Male or Female Sterilization (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:MaleOrFemaleSterilization
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_MaternalCheckup_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Maternal Checkup, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:MaternalCheckup
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_MistimedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Mistimed Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:MistimedPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_ModeratelyEffectiveContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Moderately Effective Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:ModeratelyEffectiveContraceptiveMethods
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_MoreThan4TimesAWeek_MultivitaminUse_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: More Than 4 Times AWeek, Multivitamin Use (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthPreventionActionFrequency: dcid:MoreThan4TimesAWeek
+mothersHealthPrevention: dcid:MultivitaminUse
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_NoHealthInsurance_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: No Health Insurance, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_NoHealthInsurance_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: No Health Insurance (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:NoHealthInsurance
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_NoHealthInsurance_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: No Health Insurance, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Obesity_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Obesity (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Obesity
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Overweight_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Overweight (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Overweight
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_PrenatalCare_FirstTrimester_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Prenatal Care, First Trimester (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:PrenatalCare
+timePeriodRelativeToPregnancy: dcid:FirstTrimester
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_SelfReportedDepression_3MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Self Reported Depression, 3 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_SelfReportedDepression_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Self Reported Depression, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_SelfReportedDepression_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Self Reported Depression, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Smoking, 3 Months Before Pregnancy, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_ECigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Smoking, 3 Months Before Pregnancy, ECigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Smoking, Last 3 Months of Pregnancy, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_ECigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Smoking, Last 3 Months of Pregnancy, ECigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Smoking_Postpartum_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Smoking, Postpartum, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Postpartum
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_TeethCleanedByDentistOrHygienist_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Teeth Cleaned by Dentist or Hygienist, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:TeethCleanedByDentistOrHygienist
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_Underweight_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Underweight (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Underweight
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_UnsureIfWantedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Unsure If Wanted Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:UnsureIfWantedPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_UnwantedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: Unwanted Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:UnwantedPregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_WithMedicaid_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: With Medicaid, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_WithMedicaid_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: With Medicaid (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:WithMedicaid
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_WithMedicaid_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: With Medicaid, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: With Private Health Insurance, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: With Private Health Insurance (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:WithPrivateHealthInsurance
+
+Node: dcid:ConfidenceIntervalUpperLimit_Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Confidence Interval Upper Limit Count of Live Birth Pregnancy Event: With Private Health Insurance, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:confidenceIntervalUpperLimit
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_AnyBreastfeedingAt8Weeks_8WeeksAfterPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Any Breastfeeding At 8 Weeks, 8 Weeks After Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+breastFeedingPractice: dcid:AnyBreastfeedingAt8Weeks
+timePeriodRelativeToPregnancy: dcid:8WeeksAfterPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_AnyPostpartumFamilyPlanning_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Any Postpartum Family Planning (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:AnyPostpartumFamilyPlanning
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_BabyMostOftenLaidOnBackToSleep_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Baby Most Often Laid on Back To Sleep (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+infantSleepPractice: dcid:BabyMostOftenLaidOnBackToSleep
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_EverBreastfed_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Ever Breastfed (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+breastFeedingPractice: dcid:EverBreastfed
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_FluShot_12MonthsBeforeBirth_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Flu Shot, 12 Months Before Birth (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:FluShot
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforeBirth
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_HealthCareVisit_12MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Health Care Visit, 12 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:HealthCareVisit
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_HeavyDrinking_3MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Heavy Drinking, 3 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:HeavyDrinking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_HookahUsage_Last2YearsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Hookah Usage, Last 2 Years Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:HookahUsage
+timePeriodRelativeToPregnancy: dcid:Last2YearsBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_IntendedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Intended Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:IntendedPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_12MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Intimate Partner Violence by Current or Ex Partner or Current or Ex Husband, 12 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Intimate Partner Violence by Current or Ex Partner or Current or Ex Husband, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_LeastEffectiveContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Least Effective Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:LeastEffectiveContraceptiveMethods
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_LongActingReversibleContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Long Acting Reversible Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:LongActingReversibleContraceptiveMethods
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_MaleOrFemaleSterilization_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Male or Female Sterilization (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:MaleOrFemaleSterilization
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_MaternalCheckup_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Maternal Checkup, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:MaternalCheckup
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_MistimedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Mistimed Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:MistimedPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_ModeratelyEffectiveContraceptiveMethods_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Moderately Effective Contraceptive Methods (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+postpartumFamilyPlanning: dcid:ModeratelyEffectiveContraceptiveMethods
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_MoreThan4TimesAWeek_MultivitaminUse_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: More Than 4 Times AWeek, Multivitamin Use (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthPreventionActionFrequency: dcid:MoreThan4TimesAWeek
+mothersHealthPrevention: dcid:MultivitaminUse
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_NoHealthInsurance_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: No Health Insurance, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_NoHealthInsurance_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: No Health Insurance (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:NoHealthInsurance
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_NoHealthInsurance_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: No Health Insurance, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Obesity_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Obesity (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Obesity
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Overweight_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Overweight (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Overweight
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_PrenatalCare_FirstTrimester_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Prenatal Care, First Trimester (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:PrenatalCare
+timePeriodRelativeToPregnancy: dcid:FirstTrimester
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_SelfReportedDepression_3MonthsBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Self Reported Depression, 3 Months Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_SelfReportedDepression_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Self Reported Depression, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_SelfReportedDepression_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Self Reported Depression, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Smoking, 3 Months Before Pregnancy, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_ECigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Smoking, 3 Months Before Pregnancy, ECigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Smoking, Last 3 Months of Pregnancy, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_ECigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Smoking, Last 3 Months of Pregnancy, ECigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Smoking_Postpartum_Cigarettes_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Smoking, Postpartum, Cigarettes (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Postpartum
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_TeethCleanedByDentistOrHygienist_DuringPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Teeth Cleaned by Dentist or Hygienist, During Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthPrevention: dcid:TeethCleanedByDentistOrHygienist
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_Underweight_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Underweight (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+mothersHealthBehavior: dcid:Underweight
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_UnsureIfWantedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Unsure If Wanted Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:UnsureIfWantedPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_UnwantedPregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: Unwanted Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+pregnancyIntention: dcid:UnwantedPregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_WithMedicaid_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: With Medicaid, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_WithMedicaid_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: With Medicaid (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:WithMedicaid
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_WithMedicaid_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: With Medicaid, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_1MonthBeforePregnancy_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: With Private Health Insurance, 1 Month Before Pregnancy (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: With Private Health Insurance (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusForPrenatalCare: dcid:WithPrivateHealthInsurance
+
+Node: dcid:Percent_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_Postpartum_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Live Birth Pregnancy Event: With Private Health Insurance, Postpartum (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+healthInsuranceStatusPostpartum: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_AnyBreastfeedingAt8Weeks_8WeeksAfterPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+breastFeedingPractice: dcid:AnyBreastfeedingAt8Weeks
+timePeriodRelativeToPregnancy: dcid:8WeeksAfterPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_AnyPostpartumFamilyPlanning
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+postpartumFamilyPlanning: dcid:AnyPostpartumFamilyPlanning
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_BabyMostOftenLaidOnBackToSleep
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+infantSleepPractice: dcid:BabyMostOftenLaidOnBackToSleep
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_EverBreastfed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+breastFeedingPractice: dcid:EverBreastfed
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_FluShot_12MonthsBeforeBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthPrevention: dcid:FluShot
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforeBirth
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_HealthCareVisit_12MonthsBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthPrevention: dcid:HealthCareVisit
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_HeavyDrinking_3MonthsBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:HeavyDrinking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_HookahUsage_Last2YearsBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:HookahUsage
+timePeriodRelativeToPregnancy: dcid:Last2YearsBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_IntendedPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+pregnancyIntention: dcid:IntendedPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_12MonthsBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:12MonthsBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband_DuringPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+intimatePartnerViolence: dcid:IntimatePartnerViolenceByCurrentOrExPartnerOrCurrentOrExHusband
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_LeastEffectiveContraceptiveMethods
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+postpartumFamilyPlanning: dcid:LeastEffectiveContraceptiveMethods
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_LongActingReversibleContraceptiveMethods
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+postpartumFamilyPlanning: dcid:LongActingReversibleContraceptiveMethods
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_MaleOrFemaleSterilization
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+postpartumFamilyPlanning: dcid:MaleOrFemaleSterilization
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_MaternalCheckup_Postpartum
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthPrevention: dcid:MaternalCheckup
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_MistimedPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+pregnancyIntention: dcid:MistimedPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_ModeratelyEffectiveContraceptiveMethods
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+postpartumFamilyPlanning: dcid:ModeratelyEffectiveContraceptiveMethods
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_MoreThan4TimesAWeek_MultivitaminUse
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthPreventionActionFrequency: dcid:MoreThan4TimesAWeek
+mothersHealthPrevention: dcid:MultivitaminUse
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_NoHealthInsurance
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusForPrenatalCare: dcid:NoHealthInsurance
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_NoHealthInsurance_1MonthBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_NoHealthInsurance_Postpartum
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusPostpartum: dcid:NoHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Obesity
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Obesity
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Overweight
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Overweight
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_PrenatalCare_FirstTrimester
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthPrevention: dcid:PrenatalCare
+timePeriodRelativeToPregnancy: dcid:FirstTrimester
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_SelfReportedDepression_3MonthsBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_SelfReportedDepression_DuringPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_SelfReportedDepression_Postpartum
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthCondition: dcid:CDC_SelfReportedDepression
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_Cigarettes
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Smoking_3MonthsBeforePregnancy_ECigarettes
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:3MonthsBeforePregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_Cigarettes
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Smoking_Last3MonthsOfPregnancy_ECigarettes
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Last3MonthsOfPregnancy
+tobaccoUsageType: dcid:ECigarettes
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Smoking_Postpartum_Cigarettes
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Smoking
+timePeriodRelativeToPregnancy: dcid:Postpartum
+tobaccoUsageType: dcid:Cigarettes
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_TeethCleanedByDentistOrHygienist_DuringPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthPrevention: dcid:TeethCleanedByDentistOrHygienist
+timePeriodRelativeToPregnancy: dcid:DuringPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_Underweight
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+mothersHealthBehavior: dcid:Underweight
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_UnsureIfWantedPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+pregnancyIntention: dcid:UnsureIfWantedPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_UnwantedPregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+pregnancyIntention: dcid:UnwantedPregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_WithMedicaid
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusForPrenatalCare: dcid:WithMedicaid
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_WithMedicaid_1MonthBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_WithMedicaid_Postpartum
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusPostpartum: dcid:WithMedicaid
+timePeriodRelativeToPregnancy: dcid:Postpartum
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_WithPrivateHealthInsurance
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusForPrenatalCare: dcid:WithPrivateHealthInsurance
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_1MonthBeforePregnancy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusOneMonthBeforePregnancy: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:1MonthBeforePregnancy
+
+Node: dcid:SampleSize_Count_LiveBirthPregnancyEvent_WithPrivateHealthInsurance_Postpartum
+typeOf: dcid:StatisticalVariable
+populationType: dcid:LiveBirthPregnancyEvent
+measuredProperty: dcid:count
+statType: dcid:sampleSize
+healthInsuranceStatusPostpartum: dcid:WithPrivateHealthInsurance
+timePeriodRelativeToPregnancy: dcid:Postpartum
+

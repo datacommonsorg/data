@@ -1,0 +1,17 @@
+Node: dcid:dc/base/NCSES_Demographics_SEH_Import
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalScienceFoundation
+isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.nsf.gov/public-access"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ncses/ncses_demographics_seh_import"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/ncses/ncses_demographics_seh/input_files.zip"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf25316"
+sourceReleaseFrequency: "P1Y"
+descriptionUrl: "https://www.nsf.gov/about"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 7 * * 6"
+url: "https://ncses.nsf.gov/pubs/nsf25316"
+description: "Demographic characteristics of graduate students, postdoctoral appointees, and doctorate-holding nonfaculty researchers in science, engineering, and health"

@@ -30,11 +30,15 @@ sys.path.append(
 from counters import Counters
 import file_util
 
-flags.DEFINE_string('input_json', '', 'JSON file to be converted into csv')
-flags.DEFINE_string('csv_output', '', 'Output CSV file')
-flags.DEFINE_list('csv_columns', [], 'List of columns')
-flags.DEFINE_list('exclude_columns', [],
-                  'Drop columns with the token in the list')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_json', '', 'JSON file to be converted into csv')
+    flags.DEFINE_string('csv_output', '', 'Output CSV file')
+    flags.DEFINE_list('csv_columns', [], 'List of columns')
+    flags.DEFINE_list('exclude_columns', [],
+                      'Drop columns with the token in the list')
+
 
 _FLAGS = flags.FLAGS
 
@@ -155,4 +159,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

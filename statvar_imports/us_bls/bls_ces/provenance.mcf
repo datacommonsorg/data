@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_CES
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_CurrentEmploymentStatisticsCes
+url: "https://www.bls.gov/webapps/legacy/cesbtab5.htm"
+sourceDataUrl: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+descriptionUrl: "https://www.bls.gov/web/empsit/cesprog.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bls/ces/latest/"
+description: "Monthly national industry estimates of nonfarm employment, hours, and earnings of workers on payrolls across major industry sectors and subsectors."
+citation: "U.S. Bureau of Labor Statistics, Current Employment Statistics (CES) Survey, Employment, Hours, and Earnings, U.S. Department of Labor."
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/bls_ces"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 1"
+sourceReleaseFrequency: "P1M"

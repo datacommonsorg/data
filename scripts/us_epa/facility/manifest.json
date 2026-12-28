@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/us_epa_facility.tmcf",
-                    "cleaned_csv": "output/us_epa_facility.csv"
+                    "cleaned_csv": "output/us_epa_facility.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 8 1,15 * *",

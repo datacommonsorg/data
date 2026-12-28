@@ -20,7 +20,10 @@
                 {
                     "template_mcf": "output_files/wb_subnational_output.tmcf",
                     "cleaned_csv": "output_files/wb_subnational_output.csv",
-                    "node_mcf": "output_files/*.mcf"
+                    "node_mcf": [
+                        "output_files/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 06 * * 6",

@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "Eurostats_NUTS2_Edat.tmcf",
-                    "cleaned_csv": "Eurostats_NUTS2_Edat.csv"
+                    "cleaned_csv": "Eurostats_NUTS2_Edat.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

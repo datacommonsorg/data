@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_inpe.tmcf",
-                    "cleaned_csv": "output_inpe.csv"
+                    "cleaned_csv": "output_inpe.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [
@@ -22,7 +23,10 @@
             ],
             "cron_schedule": "30 8 * * 4",
             "_comment": "Schedule: Weekly on Thursday at 08:30 UTC",
-            "cleanup_gcs_volume_mount": false
+            "cleanup_gcs_volume_mount": false,
+            "config_override": {
+                "disable_import_workflow": true
+            }
         }
     ]
 }

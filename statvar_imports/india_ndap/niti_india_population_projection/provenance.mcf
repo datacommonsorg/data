@@ -1,0 +1,16 @@
+Node: dcid:dc/base/NITIIndiaPopulationProjection
+typeOf: dcid:Provenance
+source: dcid:dc/s/NationalInstitutionForTransformingIndia
+isPartOf: dcid:dc/d/NationalInstitutionForTransformingIndia_NitiIndiaPopulationProjection
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://ndap.niti.gov.in/static/media/Gazette_Notification_OGDL.bce101da.pdf"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/datacommons_public/unresolved_mcf/india_ndap/india_population_projection/input_files/*.csv"
+sourceDataUrl: "https://ndap.niti.gov.in/dataset/7208, https://ndap.niti.gov.in/dataset/7209"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 3 * * 1"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_ndap/niti_india_population_projection"
+description: "Population projection at India state level."
+url: "https://ndap.niti.gov.in/dataset/7208","https://ndap.niti.gov.in/dataset/7209"

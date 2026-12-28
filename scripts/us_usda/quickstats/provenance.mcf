@@ -1,0 +1,16 @@
+Node: dcid:dc/base/USDA_AgricultureSurvey
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsDepartmentOfAgricultureUsda
+isPartOf: dcid:dc/d/UsDepartmentOfAgricultureUsda_AgriculturalSurvey
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.usda.gov/open"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_usda/quickstats"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_usda/ag_survey/latest/input_files"
+sourceDataUrl: "https://quickstats.nass.usda.gov/api/"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 10 * * 6"
+url: "https://quickstats.nass.usda.gov/"
+description: "Annual survey data tracking crop acreage, yields, livestock inventories, and agricultural economic indicators."

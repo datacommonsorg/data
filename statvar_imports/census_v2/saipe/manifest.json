@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/census_saipe_output.tmcf",
-                    "cleaned_csv": "output_files/census_saipe_output.csv"
+                    "cleaned_csv": "output_files/census_saipe_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

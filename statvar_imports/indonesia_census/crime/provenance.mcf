@@ -1,0 +1,15 @@
+Node: dcid:dc/base/Indonesia_Census_Crime
+typeOf: dcid:Provenance
+source: dcid:dc/s/TheCentralBureauOfStatisticsIndonesia
+isPartOf: dcid:dc/d/TheCentralBureauOfStatisticsIndonesia_IndonesiaCensus
+url: "https://www.bps.go.id/en/statistics-table/2/MTAxIzI=/number-of-crime-according-to-police-territorial-jurisdiction.html"
+descriptionUrl: "https://www.bps.go.id/en/statistics-table/2/MTAxIzI=/number-of-crime-according-to-police-territorial-jurisdiction.html"
+sourceDataUrl: "https://www.bps.go.id/en/statistics-table/2/MTAxIzI=/number-of-crime-according-to-police-territorial-jurisdiction.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/indonesia_census/crime/Indonesia_Census_Crime"
+description: "Badan Pusat Statistik (BPS - Statistics Indonesia) - Number Of Crime According To Police Territorial Jurisdiction."
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/indonesia_census/crime"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 1"
+sourceReleaseFrequency: "P1Y"

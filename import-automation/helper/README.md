@@ -13,9 +13,9 @@ cd import-automation/helper
 uv run pytest
 ```
 
-## Continuous Integration & Deployment (Cloud Build)
+## Continuous Integration (Cloud Build)
 
-To run the full CI/CD build, test, and deployment pipeline from the `data` repository root:
+To run unit tests and build/push the container image from the `data` repository root:
 
 ```bash
 gcloud builds submit . \
@@ -23,12 +23,12 @@ gcloud builds submit . \
   --project=datcom-ci
 ```
 
-To build and push a custom-tagged image without deploying:
+To build and push a custom-tagged image from `import-automation/helper`:
 
 ```bash
 cd import-automation/helper
 gcloud builds submit . \
   --config=cloudbuild.yaml \
   --project=datcom-ci \
-  --substitutions=_VERSION=dev-<your-name>,_DEPLOY_SERVICES=false
+  --substitutions=_VERSION=dev-<your-name>
 ```

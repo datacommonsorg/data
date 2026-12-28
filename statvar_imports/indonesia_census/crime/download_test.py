@@ -160,8 +160,18 @@ class DownloadTest(unittest.TestCase):
     def test_validate_jurisdictions(self):
         places_csv = os.path.join(_CODEDIR,
                                   'indonesia_crime_places_resolved.csv')
-        download.validate_jurisdictions(['ACEH', 'METRO JAYA', 'INDONESIA'],
-                                        places_csv)
+        download.validate_jurisdictions(
+            [
+                'ACEH',
+                'METRO JAYA',
+                'PAPUA BARAT DAYA',
+                'PAPUA TENGAH',
+                'PAPUA SELATAN',
+                'PAPUA PEGUNUNGAN',
+                'INDONESIA',
+            ],
+            places_csv,
+        )
         with self.assertRaises(RuntimeError):
             download.validate_jurisdictions(['ACEH', 'UNKNOWN_JURISDICTION'],
                                             places_csv)

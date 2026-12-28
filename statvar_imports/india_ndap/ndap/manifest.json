@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output/India_LifeExpectancy.tmcf",
                     "cleaned_csv": "output/India_LifeExpectancy.csv",
-                    "node_mcf": "output/*.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

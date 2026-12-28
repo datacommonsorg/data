@@ -26,7 +26,8 @@ To create a web form for any script with commandline args, use it as follows:
   _FLAGS = flags.FLAGS
 
   # FLAGs converted to HTML form inputs and passed to script invoked.
-  flags.DEFINE_string('input_file', '', 'File to process')
+  def _define_flags():
+      flags.DEFINE_string('input_file', '', 'File to process')
 
   ...
 
@@ -37,13 +38,24 @@ To create a web form for any script with commandline args, use it as follows:
       #   <Submit>
       # On Submit, this script is invoked without the http_port arg
       # with other args set from the form.
-      process_http_server.run_http_server(script=__file__)
+      server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+      form_fields = {
+          f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+      }
+      if process_http_server.run_http_server(
+              server_config=server_config,
+              script=__file__,
+              form_fields=form_fields,
+      ):
+          return
 
       # Run the process with command line parameters.
       MyProcess()
 
   if __name__ == '__main__':
-    app.run(main)
+      _define_flags()
+      process_http_server.define_http_server_flags()
+      app.run(main)
 
 
   Run it with commandline flags:
@@ -58,6 +70,7 @@ To create a web form for any script with commandline args, use it as follows:
 """
 
 import cgi
+import dataclasses
 from http import server
 import os
 import socket
@@ -72,19 +85,50 @@ from absl import logging
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_integer('http_port', 0, 'HTTP port to listen for URLs.')
-flags.DEFINE_integer(
-    'http_server_threads',
-    10,
-    'Number of http listener threads for simultaneous requests.',
-)
-flags.DEFINE_string('http_config', '',
-                    'File with configurations for the HTTP server.')
-flags.DEFINE_integer(
-    'http_server_timeout',
-    86400 * 365,
-    'Maximum duration in seconds to run the web server.',
-)
+_DEFAULT_HTTP_PORT = 0
+_DEFAULT_HTTP_SERVER_THREADS = 10
+_DEFAULT_HTTP_CONFIG = ''
+_DEFAULT_HTTP_SERVER_TIMEOUT = 86400 * 365
+
+
+def define_http_server_flags():
+    """Defines command-line flags for the HTTP server."""
+    flags.DEFINE_integer('http_port', _DEFAULT_HTTP_PORT,
+                         'HTTP port to listen for URLs.')
+    flags.DEFINE_integer(
+        'http_server_threads',
+        _DEFAULT_HTTP_SERVER_THREADS,
+        'Number of http listener threads for simultaneous requests.',
+    )
+    flags.DEFINE_string('http_config', _DEFAULT_HTTP_CONFIG,
+                        'File with configurations for the HTTP server.')
+    flags.DEFINE_integer(
+        'http_server_timeout',
+        _DEFAULT_HTTP_SERVER_TIMEOUT,
+        'Maximum duration in seconds to run the web server.',
+    )
+
+
+@dataclasses.dataclass
+class HttpServerConfig:
+    """Configuration for running the local HTTP server."""
+
+    port: int = _DEFAULT_HTTP_PORT
+    threads: int = _DEFAULT_HTTP_SERVER_THREADS
+    config_file: str = _DEFAULT_HTTP_CONFIG
+    timeout: int = _DEFAULT_HTTP_SERVER_TIMEOUT
+    config: dict | None = None
+
+    @classmethod
+    def from_flags(cls, flag_values: flags.FlagValues) -> 'HttpServerConfig':
+        """Builds an HttpServerConfig from parsed CLI flags."""
+        return cls(
+            port=flag_values.http_port,
+            threads=flag_values.http_server_threads,
+            config_file=flag_values.http_config,
+            timeout=flag_values.http_server_timeout,
+        )
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -94,6 +138,8 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPT_DIR)), 'util'))
 
 from config_map import ConfigMap
+import log_util
+import redaction
 
 # Config for HTTP Web Server.
 # Note: this is modified to the form required at run time.
@@ -127,7 +173,8 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
     def do_GET(self):
         """Returns a HTML form to the client."""
         # Send the HTML form
-        logging.info(f'HTTP GET: Generating form for config: {_HTTP_CONFIG}')
+        logging.info(f'HTTP GET: Generating form for config:'
+                     f' {redaction.redact_dict(_HTTP_CONFIG)}')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html')
         self.end_headers()
@@ -155,10 +202,10 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         # Add args from the form that can override this script's invoked args.
         for key, value in form_data.items():
             args.append(f'--{key}={value}')
-        cmd = ' '.join(args)
+        safe_cmd = ' '.join(redaction.redact_cli_args(args))
 
         # Fork a process to run the script with the args from the form
-        logging.info(f'Launching process: "{cmd}"')
+        logging.info(f'Launching process: "{safe_cmd}"')
         start_time = time.perf_counter()
         process = subprocess.Popen(
             args,
@@ -170,18 +217,26 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', 'text/plain')
         self.end_headers()
-        self.wfile.write(bytes(f'Running script: "{cmd}"\n\n', 'utf-8'))
-        for line in process.stdout:
-            logging.info(f'Process stdout: {line}')
-            self.wfile.write(bytes(line))
-        for line in process.stderr:
-            logging.info(f'Process stderr: {line}')
-            self.wfile.write(bytes(line))
+        self.wfile.write(bytes(f'Running script: "{safe_cmd}"\n\n', 'utf-8'))
+        if process.stdout:
+            for line in process.stdout:
+                decoded = (line.decode('utf-8', errors='replace') if isinstance(
+                    line, bytes) else str(line))
+                safe_line = redaction.redact_text(decoded)
+                logging.info(f'Process stdout: {safe_line.rstrip()}')
+                self.wfile.write(safe_line.encode('utf-8'))
+        if process.stderr:
+            for line in process.stderr:
+                decoded = (line.decode('utf-8', errors='replace') if isinstance(
+                    line, bytes) else str(line))
+                safe_line = redaction.redact_text(decoded)
+                logging.info(f'Process stderr: {safe_line.rstrip()}')
+                self.wfile.write(safe_line.encode('utf-8'))
 
         end_time = time.perf_counter()
         return_code = process.returncode
         end_msg = (
-            f'Completed script: "{cmd}", Return code: {return_code}, time:'
+            f'Completed script: "{safe_cmd}", Return code: {return_code}, time:'
             f' {end_time - start_time:.3f} secs.\n')
         self.wfile.write(bytes(end_msg, 'utf-8'))
         logging.info(end_msg)
@@ -248,7 +303,8 @@ class ProcessHandler(server.SimpleHTTPRequestHandler):
                 value = form.getvalue(param_name)
                 if value:
                     form_input[param_name] = value
-        logging.info(f'Got HTTP POST input: {form_input}')
+        logging.info(
+            f'Got HTTP POST input: {redaction.redact_dict(form_input)}')
         return form_input
 
 
@@ -326,60 +382,64 @@ def _get_form_config(config: dict = None) -> dict:
 
 
 def run_http_server(
-    http_port: int = 0,
+    server_config: HttpServerConfig,
     script: str = '',
-    module: str = '__main__',
-    config: dict | None = None,
+    form_fields: dict[str, str | None] | None = None,
 ):
     """Runs a HTTP server that accepts a form for the given config.
 
   This is a blocking call that doesn't return to the caller.
   """
-    if config is None:
-        config = {}
-    if http_port <= 0:
-        http_port = _FLAGS.http_port
-        if http_port <= 0:
-            return False
+    if server_config.port <= 0:
+        return False
+    config = {} if server_config.config is None else server_config.config
+    log_util.install_redacting_filter()
     global _HTTP_CONFIG
     if not config:
-        config = ConfigMap(_FLAGS.http_config).get_configs()
-    if http_port:
-        config['http_port'] = http_port
+        config = ConfigMap(server_config.config_file).get_configs()
+    if server_config.port:
+        config['http_port'] = server_config.port
     if script:
         config['script'] = script
 
-    # Add form inputs for all flags for the module.
-    if not module:
-        module = os.path.basename(sys.argv[0]).split('.py')[0]
-    logging.info(f'Getting flags for module: {module}')
+    # Add form inputs for fields passed by the caller.
     form_config = _get_form_config(config)
     form_inputs = form_config.get('form_input', [])
-    for flag in _FLAGS.get_flags_for_module(module):
-        if not flag.name.startswith('http'):
-            input_param = dict()
-            input_param['name'] = flag.name
-            input_param['description'] = flag.help
-            input_param['type'] = 'text'
-            form_inputs.append(input_param)
+    for name, description in (form_fields or {}).items():
+        if not name.startswith('http'):
+            form_inputs.append({
+                'name': name,
+                'description': description,
+                'type': 'text',
+            })
     form_config['form_input'] = form_inputs
 
-    logging.info(f'Starting HTTP server with config: {config}')
+    logging.info(f'Starting HTTP server with config:'
+                 f' {redaction.redact_dict(config)}')
 
     # TODO: find a way to pass config to handler.
     _HTTP_CONFIG = dict(config)
     httpd = ThreadedHTTPServer(
-        http_port=config.get('http_port', _FLAGS.http_port),
+        http_port=config.get('http_port', server_config.port),
         handler=ProcessHandler,
-        num_threads=config.get('http_threads', _FLAGS.http_server_threads),
+        num_threads=config.get('http_threads', server_config.threads),
     )
-    httpd.serve_forever(_FLAGS.http_server_timeout)
+    httpd.serve_forever(server_config.timeout)
     return True
 
 
 def main(_):
-    run_http_server()
+    log_util.install_redacting_filter()
+    server_config = HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module('__main__')
+    }
+    run_http_server(
+        server_config=server_config,
+        form_fields=form_fields,
+    )
 
 
 if __name__ == '__main__':
+    define_http_server_flags()
     app.run(main)

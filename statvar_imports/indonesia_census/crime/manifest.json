@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output_files/indonesia_crime_output.tmcf",
                     "cleaned_csv": "output_files/indonesia_crime_output.csv",
-                    "node_mcf": "output_files/*.mcf"
+                    "node_mcf": [
+                        "output_files/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "gpcc_spi.tmcf",
-                    "cleaned_csv": "output_files/*.csv"
+                    "cleaned_csv": "output_files/*.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "gpcc_spi_aggregation.tmcf",

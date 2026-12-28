@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Mongolia_Demographics
+typeOf: dcid:Provenance
+source: dcid:dc/s/MongolianStatisticalService
+isPartOf: dcid:dc/d/MongolianStatisticalService_MongoliaStatistics
+url: "https://www.1212.mn/en/statcate"
+sourceDataUrl: "https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_002V1.px","https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_033V1.px","https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_003V1.px","https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_027V1.px","https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_077V2.px","https://data.1212.mn/api/v1/en/NSO/Regional%20development/Population%20and%20household/DT_NSO_0300_004V1.px","https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_006V1.px"
+descriptionUrl: "https://www.1212.mn/en/statcate/table-view/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_002V1.px"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/mongolia/mongolia_demographics/latest/input_files/"
+description: "National Statistics Office of Mongolia (NSO) demographic and population statistics providing total population, mid-year population, household counts, age-sex distributions, marital status, and urban-rural breakdowns across Mongolia and its 21 Aimags (provinces)."
+citation: "National Statistics Office of Mongolia (NSO), 1212.mn Open Data."
+license: "https://www.1212.mn/en/terms_of_use"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mongolia_imports/mongolia_demographics"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 04 * * 6"
+sourceReleaseFrequency: "P1Y"

@@ -1,0 +1,17 @@
+Node: dcid:dc/base/EurostatData_LifeExpectancy
+typeOf: dcid:Provenance
+source: dcid:dc/s/EuropeanUnionEuEurostat
+isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+license: "https://commission.europa.eu/legal-notice_en"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/life_expectancy"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/life_expectancy/latest/input_file/"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_mlifexp/?format=TSV&compressed=true"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "00 05 * * 2"
+url: "https://ec.europa.eu/eurostat/databrowser/view/demo_r_mlifexp/default/table?lang=en"
+description: "Life expectancy at birth and different ages across European countries and regions."

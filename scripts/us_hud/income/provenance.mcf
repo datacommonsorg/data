@@ -1,0 +1,19 @@
+Node: dcid:dc/base/HUD_IncomeLimits
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsDepartmentOfHousingAndUrbanDevelopmentHud
+isPartOf: dcid:dc/d/UsDepartmentOfHousingAndUrbanDevelopmentHud_IncomeLimits
+url: "https://www.huduser.gov/portal/datasets/il.html"
+sourceDataUrl: "https://www.huduser.gov/portal/datasets/il/il06/Section8FY2006.xls","https://www.huduser.gov/portal/datasets/il/il07/Section8-rev.xls","https://www.huduser.gov/portal/datasets/il/il08/Section8_FY08.xls","https://www.huduser.gov/portal/datasets/il/il09/Section8.xls","https://www.huduser.gov/portal/datasets/il/il10/Section8.xls","https://www.huduser.gov/portal/datasets/il/il11/Section8_v3.xls","https://www.huduser.gov/portal/datasets/il/il12/Section8.xls","https://www.huduser.gov/portal/datasets/il/il13/Section8.xls","https://www.huduser.gov/portal/datasets/il/il14/Poverty.xls","https://www.huduser.gov/portal/datasets/il/il15/Section8_Rev.xlsx","https://www.huduser.gov/portal/datasets/il/il16/Section8-FY16.xlsx","https://www.huduser.gov/portal/datasets/il/il17/Section8-FY17.xlsx","https://www.huduser.gov/portal/datasets/il/il18/Section8-FY18.xlsx","https://www.huduser.gov/portal/datasets/il/il19/Section8-FY19.xlsx","https://www.huduser.gov/portal/datasets/il/il20/Section8-FY20.xlsx","https://www.huduser.gov/portal/datasets/il/il21/Section8-FY21.xlsx","https://www.huduser.gov/portal/datasets/il/il22/Section8-FY22.xlsx","https://www.huduser.gov/portal/datasets/il/il23/Section8-FY23.xlsx","https://www.huduser.gov/portal/datasets/il/il24/Section8-FY24.xlsx","https://www.huduser.gov/portal/datasets/il/il25/Section8-FY25.xlsx","https://www.huduser.gov/portal/datasets/il/il26/Section8-FY26.xlsx"
+descriptionUrl: "https://www.huduser.gov/portal/datasets/il/il26/IncomeLimitsMethodology-FY26.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/hud/income_limits/section_8/latest/"
+description: "US Department of Housing and Urban Development (HUD) Section 8 Income Limits dataset, providing annual 80th percentile (low-income) and derived 150th percentile median household income limits by household size (1 to 8 persons) across US states, counties, and county subdivisions."
+citation: "U.S. Department of Housing and Urban Development (HUD), Office of Policy Development and Research (PD&R)."
+license: "https://www.huduser.gov/portal/about/disclaimer.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_hud/income"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "15 23 * * 0"
+sourceReleaseFrequency: "P1Y"

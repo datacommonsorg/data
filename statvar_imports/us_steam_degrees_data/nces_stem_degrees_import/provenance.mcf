@@ -1,0 +1,19 @@
+Node: dcid:dc/base/NCES_STEM_Degrees_Import
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
+isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsStemDegreesData
+url: "https://nces.ed.gov/programs/digest/d24/tables/dt24_318.45.asp"
+sourceDataUrl: "https://nces.ed.gov/programs/digest/d24/tables/xls/tabn318.45.xlsx"
+descriptionUrl: "https://nces.ed.gov/programs/digest/d24/tables/dt24_318.45.asp"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/ncses/nces_stem_degrees_import/"
+description: "Science, technology, engineering, and mathematics (STEM) degrees and certificates conferred by postsecondary institutions, by race/ethnicity, sex, and degree level."
+citation: "National Center for Education Statistics (NCES), Institute of Education Sciences, U.S. Department of Education."
+license: "https://nces.ed.gov/about/public-access-research"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_steam_degrees_data/nces_stem_degrees_import"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 9 * * 3"
+sourceReleaseFrequency: "P1Y"

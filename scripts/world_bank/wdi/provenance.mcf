@@ -1,0 +1,17 @@
+Node: dcid:dc/base/WorldDevelopmentIndicators
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldBank
+isPartOf: dcid:dc/d/WorldBank_WorldDevelopmentIndicators
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://datacatalog.worldbank.org/search/dataset/0037712"
+license: "https://datacatalog.worldbank.org/search/dataset/0037712"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/world_bank/wdi"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/wdi/202410/"
+sourceDataUrl: "https://api.worldbank.org/v2/en/country/AFG?downloadformat=csv"
+sourceReleaseFrequency: "P1M"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 11 * * 2"
+url: "https://datatopics.worldbank.org/world-development-indicators/"
+description: "The primary World Bank collection of development indicators encompassing global economic and social data."

@@ -1,0 +1,4 @@
+Iteration|GeoId|Geography|CDP04_46est|CDP04_46moe|CDP04_46pct|CDP04_46pctmoe|CDP04_47est|CDP04_47moe|CDP04_47pct|CDP04_47pctmoe
+105|9700000US0622710|Los Angeles Unified School District, California|126360|2227|33.9|0.5|245925|2703|66.1|0.5
+105|9700000US0617190|Hillsborough City Elementary School District, California|795|104|91.4|4.9|75|43|8.6|4.9
+105|9700000US0200070|Aleutians East Borough School District, Alaska|75|31|68.2|18.5|35|24|31.8|18.5

@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/uae_population_output.tmcf",
-                    "cleaned_csv": "output/uae_population_output.csv"
+                    "cleaned_csv": "output/uae_population_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 05 * * 1"

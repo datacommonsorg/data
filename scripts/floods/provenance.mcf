@@ -1,0 +1,8 @@
+Node: dcid:dc/base/DynamicWorld_FloodEvents_AutoRefresh
+typeOf: dcid:Provenance
+url: "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1"
+description: "Flood events inferred from areas marked with high probability of water outside the permanent water bodies."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/floods"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 2 * * 4"

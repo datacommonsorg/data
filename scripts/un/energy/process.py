@@ -404,7 +404,7 @@ def _process_row(data_row: dict, sv_map: dict, row_map: dict, sv_obs: dict,
         return
 
     # Check for duplicate rows
-    row_key = f'{fuel}-{t_code}-{country_code}-{quantity}-{units}-{notes}'
+    row_key = f'{fuel}-{t_code}-{country_code}-{year}-{quantity}-{units}-{notes}'
     row_map[row_key] += 1
     if row_map[row_key] > 1:
         _add_error_counter('inputs_ignored_duplicate',

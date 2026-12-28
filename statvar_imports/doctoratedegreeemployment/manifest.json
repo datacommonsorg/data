@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/doctoratedegreeemployment.tmcf",
-                    "cleaned_csv": "output/doctoratedegreeemployment.csv"
+                    "cleaned_csv": "output/doctoratedegreeemployment.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

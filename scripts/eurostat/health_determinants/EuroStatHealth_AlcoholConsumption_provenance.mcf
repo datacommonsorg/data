@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EuroStatHealth_AlcoholConsumption
+typeOf: dcid:Provenance
+source: dcid:dc/s/EuropeanUnionEuEurostat
+isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_EurostatHealth
+url: "https://ec.europa.eu/eurostat/web/main/data/database"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al1e?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al1i?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al1u?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al3e?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al3i?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al3u?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al2e?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al2i?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al2u?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al1b?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_al1c?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_de10?format=TSV&compressed=true","https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_de6?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/web/health/database"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/health_determinants/alcohol_consumption/latest/input_files/"
+description: "European Health Interview Survey (EHIS) statistics on alcohol consumption habits across European nations from Eurostat. Measures include daily, weekly, monthly, and occasional alcohol drinking frequencies, binge drinking episodes, and hazardous alcohol consumption categorized by sex, age, educational attainment, income quintile, and urbanization degree."
+citation: "Eurostat, European Commission, Health determinants: Alcohol consumption (hlth_ehis_al), https://ec.europa.eu/eurostat/web/health/database"
+license: "https://commission.europa.eu/legal-notice_en"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/health_determinants"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 0 * * 4"
+sourceReleaseFrequency: "P5Y"

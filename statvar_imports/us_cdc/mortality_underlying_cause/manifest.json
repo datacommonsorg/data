@@ -15,7 +15,10 @@
                 {
                     "template_mcf": "output/mortality_underlying_cause.tmcf",
                     "cleaned_csv": "output/mortality_underlying_cause.csv",
-                    "node_mcf": "output/mortality_underlying_cause*_stat_vars.mcf"
+                    "node_mcf": [
+                        "output/mortality_underlying_cause*_stat_vars.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

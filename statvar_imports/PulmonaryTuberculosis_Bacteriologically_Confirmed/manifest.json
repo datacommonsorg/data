@@ -17,20 +17,25 @@
             "import_inputs": [
                 {
                     "template_mcf": "TB_Bacteriologically_Confirmed_output.tmcf",
-                    "cleaned_csv": "TB_Bacteriologically_Confirmed_output.csv"
+                    "cleaned_csv": "TB_Bacteriologically_Confirmed_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 11 * * 6",
             "_comment": "Schedule: Weekly on Saturday at 11:00 UTC",
-            "resource_limits": {"cpu": 4, "memory": 8, "disk":100}
+            "resource_limits": {
+                "cpu": 4,
+                "memory": 8,
+                "disk": 100
+            }
         }
     ],
     "config_override": {
-         "invoke_import_validation": true,
-         "invoke_import_tool": true,
-         "invoke_differ_tool": true,
-         "skip_input_upload": false,
-         "skip_gcs_upload": false,
-         "cleanup_gcs_volume_mount": false
+        "invoke_import_validation": true,
+        "invoke_import_tool": true,
+        "invoke_differ_tool": true,
+        "skip_input_upload": false,
+        "skip_gcs_upload": false,
+        "cleanup_gcs_volume_mount": false
     }
 }

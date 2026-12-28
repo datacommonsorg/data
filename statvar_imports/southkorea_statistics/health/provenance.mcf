@@ -1,0 +1,19 @@
+Node: dcid:dc/base/SouthKorea_Health
+typeOf: dcid:Provenance
+source: dcid:dc/s/SouthKoreaStatisticsAgencyKosa
+isPartOf: dcid:dc/d/SouthKoreaStatisticsAgencyKosa_SouthKoreaStatistics
+url: "https://kosis.kr/eng/statisticsList/statisticsListIndex.do"
+sourceDataUrl: "https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DF_24%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_117N_A00406%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D177%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26","https://kosis.kr/statHtml/statHtml.do?sso=ok&returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Flist_id%3DA2_6%26obj_var_id%3D%26seqNo%3D%26tblId%3DDT_1B8000K%26vw_cd%3DMT_ETITLE%26language%3Den%26orgId%3D101%26path%3D%252Feng%252FstatisticsList%252FstatisticsListIndex.do%26conn_path%3DMT_ETITLE%26itm_id%3D%26lang_mode%3Den%26scrId%3D%26"
+descriptionUrl: "https://kosis.kr/eng/statisticsList/statisticsListIndex.do"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/southkorea/health/input_files/"
+description: "Statistics from the South Korea Statistics Agency (KOSA / KOSIS) describing health and disease report statistics of South Korea across regional and national levels."
+citation: "Korean Statistical Information Service (KOSIS) / Statistics Korea (KOSTAT). Disease Report and General Health Indicators. https://kosis.kr/eng/statisticsList/statisticsListIndex.do"
+license: "https://kosis.kr/eng/aboutKosis/policyPublicData.do"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/southkorea_statistics/health"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 9 * * 3"
+sourceReleaseFrequency: "P1Y"

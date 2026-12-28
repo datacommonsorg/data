@@ -1,0 +1,19 @@
+Node: dcid:dc/base/MexicoCensus_Demographics
+typeOf: dcid:Provenance
+source: dcid:dc/s/MexicoNationalInstituteOfStatisticsAndGeographyInegi
+isPartOf: dcid:dc/d/MexicoNationalInstituteOfStatisticsAndGeographyInegi_MexicoCensus
+url: "https://www.inegi.org.mx/temas/"
+sourceDataUrl: "https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Migracion/Migracion_03","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Poblacion/Poblacion_03","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Natalidad/Natalidad_01","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Educacion/Educacion_01","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Educacion/Educacion_02","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Poblacion/Poblacion_04","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Poblacion/Poblacion_07","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Religion/Religion_01","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Religion/Religion_03","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Religion/Religion_02","https://www.inegi.org.mx/app/tabulados/pxwebapi/api/tabulado?lang=es&file=Poblacion/Poblacion_01","https://www.inegi.org.mx/app/tabulados/serviciocuadros/wsDataService.svc/listaindicadorbiinegi/446566|446713|446718/false/0700/es/json/2019/2026/0/0/3"
+descriptionUrl: "https://www.inegi.org.mx/temas/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/mexico_census/demographics/latest/input_files/"
+description: "Mexican demographics, population, migration, religion, literacy, and unemployment data from the National Institute of Statistics and Geography (INEGI) at country and state level."
+citation: "National Institute of Statistics and Geography (INEGI), https://www.inegi.org.mx/temas/"
+license: "https://en.www.inegi.org.mx/inegi/terminos.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/mexico_subnational_population_statistics/mexico_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 3"
+sourceReleaseFrequency: "P1Y"

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/Uganda_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpenDataForAfrica
+isPartOf: dcid:dc/d/OpenDataForAfrica_UgandaBureauOfStatisticsUbos
+name: "Uganda_Census"
+url: "https://uganda.opendataforafrica.org/"
+sourceDataUrl: "https://uganda.opendataforafrica.org/fidjrwf","https://uganda.opendataforafrica.org/ewvclpb","https://uganda.opendataforafrica.org/yvitjl","https://uganda.opendataforafrica.org/qiubrhc"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/opendataforafrica/uganda_census/input_files"
+description: "Uganda Demographics, Health and Education statistics from Uganda Bureau of Statistics (UBOS)."
+citation: "Uganda Bureau of Statistics (UBOS), Open Data for Africa."
+license: "https://uganda.opendataforafrica.org/dqgjtcb"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/uganda_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1Y"

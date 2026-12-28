@@ -1,0 +1,17 @@
+Node: dcid:dc/base/USMonthlyRetailSales
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_MonthlyRetailSalesUsCensus
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.census.gov/about/policies/open-gov/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/us_monthly_retail_sales"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_census/monthly_retail_sales/input_file/"
+sourceDataUrl: "https://www.census.gov/retail/mrts/www/mrtssales92-present.xlsx"
+sourceReleaseFrequency: "P1Y"
+descriptionUrl: "https://www.census.gov/retail/definitions.html"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+url: "https://www.census.gov/retail/index.html"
+description: "The Advance Monthly and Monthly Retail Trade Surveys (MARTS and MRTS), the Annual Retail Trade Survey (ARTS), and the Quarterly E-Commerce Report work together to produce the most comprehensive estimates available on retail economic activity in the United States."

@@ -1,0 +1,17 @@
+Node: dcid:dc/base/Zurich_Population
+typeOf: dcid:Provenance
+source: dcid:dc/s/StadtZurichOpenData
+isPartOf: dcid:dc/d/StadtZurichOpenData_ZurichPopulation
+name: "Zurich_Population"
+description: "Population of Zurich city contains structure and organization of the city administration."
+url: "https://data.stadt-zuerich.ch/dataset/bev_bestand_jahr_quartier_od3240"
+sourceDataUrl: "https://data.stadt-zuerich.ch/dataset/bev_bestand_jahr_quartier_od3240/download/BEV324OD3240.csv"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/zurich/latest/zurich_population"
+license: "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/rahmenbedingungen.html#nutzungsbedingungen"
+licenseType: dcid:CreativeCommons0
+processingMethod: dcid:StatVarProcessor
+provenanceCategory: dcid:StatisticsProvenance
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/zurich"
+automaticRefreshSchedule: "30 2 * * 1"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+sourceReleaseFrequency: "P1Y"

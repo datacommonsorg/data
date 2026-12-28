@@ -1,0 +1,17 @@
+Node: dcid:dc/base/US_CCD_Enrollment
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
+isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsStudentEnrollmentData
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://nces.ed.gov/programs/digest/d24/tables/dt24_203.65.asp"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/ccd/enrollment"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/ccd/enrollment/latest/input_files/"
+sourceDataUrl: "https://nces.ed.gov/programs/digest/d24/tables/dt24_203.65.asp"
+descriptionUrl: "https://nces.ed.gov/programs/digest/d24/tables/dt24_203.65.asp"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 5"
+url: "https://nces.ed.gov/programs/digest/d24/tables/dt24_203.65.asp"
+description: "Enrollment in public elementary and secondary schools, by level, grade, and race/ethnicity."
+sourceReleaseFrequency: "P1Y"

@@ -1,0 +1,92 @@
+{
+    "schema_version": "1.0",
+    "definitions": {
+        "scopes": {
+            "active_demographic_statvars": {
+                "variables": {
+                    "regex": [
+                        "^.*_(Male|Female|Asian|Black|HispanicOrLatino|White|AnyDisability|NoDisability)_.*$"
+                    ]
+                }
+            },
+            "percentage_statvars": {
+                "variables": {
+                    "regex": [
+                        "^.*_AsAFractionOf_.*$"
+                    ]
+                }
+            }
+        }
+    },
+    "rules": [
+        {
+            "rule_id": "check_active_max_date_consistent",
+            "description": "Checks that all 576 active Gender, Race/Ethnicity, and Disability StatVars (tested count, mean scale score, and proficiency levels 1-4 and 3+4) share the same latest assessment year.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "scope": "@active_demographic_statvars",
+            "params": {}
+        },
+        {
+            "rule_id": "check_active_max_date_freshness",
+            "description": "Verifies every active Gender, Race/Ethnicity, and Disability StatVar reaches at least the prior calendar year (safe before NYCPS's late-summer annual release) and all 576 active StatVars are present.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS active_svs, MIN(COALESCE(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER), 0)) AS min_max_year FROM stats WHERE regexp_matches(StatVar, '_(Male|Female|Asian|Black|HispanicOrLatino|White|AnyDisability|NoDisability)_')",
+                "condition": "active_svs >= 576 AND min_max_year >= YEAR(CURRENT_DATE) - 1"
+            }
+        },
+        {
+            "rule_id": "check_historical_statvar_coverage",
+            "description": "Verifies all 216 historical 2006-2012 ELL and unsliced StatVars remain present with data through at least 2012.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS hist_svs, MIN(COALESCE(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER), 0)) AS min_max_year FROM stats WHERE NOT regexp_matches(StatVar, '_(Male|Female|Asian|Black|HispanicOrLatino|White|AnyDisability|NoDisability)_')",
+                "condition": "hist_svs >= 216 AND min_max_year >= 2012"
+            }
+        },
+        {
+            "rule_id": "check_min_value",
+            "description": "Verifies all student counts, scale scores, and proficiency percentages are non-negative.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        },
+        {
+            "rule_id": "check_percentage_max_value",
+            "description": "Verifies all proficiency level percentages do not exceed 100.",
+            "validator": "MAX_VALUE_CHECK",
+            "scope": "@percentage_statvars",
+            "params": {
+                "maximum": 100
+            }
+        },
+        {
+            "rule_id": "check_active_num_places",
+            "description": "Verifies each active demographic StatVar covers at least 200 NYC schools/boroughs.",
+            "validator": "NUM_PLACES_COUNT",
+            "scope": "@active_demographic_statvars",
+            "params": {
+                "minimum": 200
+            }
+        },
+        {
+            "rule_id": "check_active_num_observations",
+            "description": "Verifies each active demographic StatVar has at least 2,000 observations across 2006-present.",
+            "validator": "NUM_OBSERVATIONS_CHECK",
+            "scope": "@active_demographic_statvars",
+            "params": {
+                "minimum": 2000
+            }
+        },
+        {
+            "rule_id": "check_statvar_and_obs_volume",
+            "description": "Verifies each subject (ELA or Math) produces all 792 expected StatVars and at least 5,000,000 observations.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS sv_count, COALESCE(SUM(NumObservations), 0) AS total_obs FROM stats",
+                "condition": "sv_count >= 792 AND total_obs >= 5000000"
+            }
+        }
+    ]
+}

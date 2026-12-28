@@ -17,7 +17,10 @@
                 {
                     "template_mcf": "gcs_output/output/county/pep_asrh_county.tmcf",
                     "cleaned_csv": "gcs_output/output/county/pep_asrh_county.csv",
-                    "node_mcf": "gcs_output/output/county/*.mcf"
+                    "node_mcf": [
+                        "gcs_output/output/county/*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "gcs_output/output/national/pep_asrh_national.tmcf",
@@ -35,7 +38,7 @@
                 "golden_data/*.csv",
                 "counters/*.csv"
             ],
-            "cron_schedule": "0 05 * * 1",
+            "cron_schedule": "0 05 * * 4",
             "validation_config_file": "validation_config.json",
             "resource_limits": {
                 "cpu": 16,

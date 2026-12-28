@@ -21,6 +21,8 @@ import sys
 import unittest
 from unittest import mock
 
+import requests
+
 # module_dir_ is the path to where this test is running from.
 module_dir_ = os.path.dirname(os.path.abspath(__file__))
 _SCRIPTS_DIR = os.path.abspath(os.path.join(module_dir_, '../../../'))
@@ -144,10 +146,10 @@ class TestPreprocess(unittest.TestCase):
         session = _create_retry_session()
         self.assertIn('DataCommonsImport',
                       session.headers.get('User-Agent', ''))
+        self.assertNotIn('Mozilla', session.headers.get('User-Agent', ''))
         adapter = session.get_adapter('https://www2.census.gov')
-        self.assertEqual(adapter.max_retries.total, 5)
-        self.assertIn(429, adapter.max_retries.status_forcelist)
-        self.assertIn(503, adapter.max_retries.status_forcelist)
+        self.assertEqual(adapter.max_retries.total, 0)
+        self.assertEqual(adapter._pool_maxsize, 1)
         session.close()
 
     def test_is_html_response_detects_waf_rejection(self):
@@ -166,7 +168,8 @@ class TestPreprocess(unittest.TestCase):
                          ) if process_module._FILES_TO_DOWNLOAD else []
         self.addCleanup(setattr, process_module, '_FILES_TO_DOWNLOAD',
                         orig_files)
-        mock_head.side_effect = Exception('Connection reset')
+        mock_head.side_effect = requests.exceptions.ConnectionError(
+            'Connection reset')
         add_future_year_urls()
         downloaded_urls = [
             item['download_path'] for item in process_module._FILES_TO_DOWNLOAD
@@ -174,6 +177,36 @@ class TestPreprocess(unittest.TestCase):
         self.assertEqual(len(downloaded_urls), 3)
         self.assertTrue(
             all(f'2020-{_BASELINE_YEAR}' in url for url in downloaded_urls))
+
+    def test_measurement_method_preserves_partial_aggregate_with_historic_before(
+            self):
+        """Regression test: country/USA 85+ Race rows keep PartialAggregate when pre-2010 is skipped."""
+        import pandas as pd
+        df = pd.DataFrame({
+            'Year': [2010, 2015, 2010],
+            'geo_ID': ['country/USA', 'country/USA', 'geoId/06'],
+            'SVs': [
+                'Count_Person_85OrMoreYears_WhiteAlone',
+                'Count_Person_85OrMoreYears_AsianAlone',
+                'Count_Person_85OrMoreYears_WhiteAlone',
+            ],
+            'Measurement_Method': [
+                'CensusPEPSurvey',
+                'CensusPEPSurvey',
+                'CensusPEPSurvey',
+            ],
+            'observation': [100, 200, 300],
+        })
+        result = process_module._measurement_method(df.copy(),
+                                                    historic_before=2010)
+        self.assertEqual(
+            result.loc[0, 'Measurement_Method'],
+            'dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards')
+        self.assertEqual(
+            result.loc[1, 'Measurement_Method'],
+            'dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards')
+        self.assertEqual(result.loc[2, 'Measurement_Method'],
+                         'CensusPEPSurvey_Race2000Onwards')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,15 @@
+Node: dcid:dc/base/FeedingAmerica_FoodInsecurity
+typeOf: dcid:Provenance
+source: dcid:dc/s/FeedingAmerica
+isPartOf: dcid:dc/d/FeedingAmerica_FeedingAmericaMapMealGap
+description: "Estimates of food insecurity by Feeding America at state, county, and congressional district level (Map the Meal Gap)."
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://map.feedingamerica.org/"
+sourceDataUrl: "https://map.feedingamerica.org/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/feeding_america/food_insecurity/FeedingAmerica_FoodInsecurity"
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/feeding_america/food_insecurity"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 09 1 * *"
+entityResolutionType: dcid:NoEntityResolution

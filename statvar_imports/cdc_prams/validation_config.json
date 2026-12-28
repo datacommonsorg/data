@@ -1,0 +1,20 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_prams_max_date_freshness",
+            "description": "Verify all CDC PRAMS StatVars have MaxDate of at least 2022 (latest published consolidated workbook 2016-2022).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "COALESCE(CAST(MaxDate AS INT) >= 2022, FALSE)"
+            }
+        },
+        {
+            "rule_id": "check_prams_max_date_consistent",
+            "description": "Verify all 168 CDC PRAMS StatVars share the same latest observation year.",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        }
+    ]
+}

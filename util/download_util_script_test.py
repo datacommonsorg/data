@@ -1,10 +1,12 @@
 import datetime
 import os
 import shutil
+import types
 import unittest
 from unittest import mock
 import zipfile
 
+from absl import flags
 import download_util_script
 from requests.exceptions import HTTPError
 
@@ -209,6 +211,98 @@ class DownloadFileTest(unittest.TestCase):
                              False) as zf:
             zf.writestr("test_file.txt", "test content")
         return zip_buffer.getvalue()
+
+
+class DownloadScriptHeadersTest(unittest.TestCase):
+
+    def _parse_cli_flags(self, argv: list[str]) -> flags.FlagValues:
+        local_flags = flags.FlagValues()
+        flag_proxy = types.SimpleNamespace(
+            DEFINE_string=lambda *a, **kw: flags.DEFINE_string(
+                *a, flag_values=local_flags, **kw),
+            DEFINE_bool=lambda *a, **kw: flags.DEFINE_bool(
+                *a, flag_values=local_flags, **kw),
+            DEFINE_integer=lambda *a, **kw: flags.DEFINE_integer(
+                *a, flag_values=local_flags, **kw),
+            DEFINE_multi_string=lambda *a, **kw: flags.DEFINE_multi_string(
+                *a, flag_values=local_flags, **kw),
+        )
+        with mock.patch.object(download_util_script, 'flags', flag_proxy):
+            download_util_script._define_flags()
+        local_flags(['download_util_script.py', *argv])
+        return local_flags
+
+    def test_parse_headers_empty_returns_none(self):
+        self.assertIsNone(download_util_script._parse_headers([]))
+
+    def test_parse_headers_valid_cases(self):
+        self.assertEqual(
+            download_util_script._parse_headers(['User-Agent: TestBot/1.0']),
+            {'User-Agent': 'TestBot/1.0'})
+        self.assertEqual(
+            download_util_script._parse_headers([
+                '  Referer :  https://example.com:8443/path?a=1  ',
+                'Accept: text/html;q=0.9',
+            ]), {
+                'Referer': 'https://example.com:8443/path?a=1',
+                'Accept': 'text/html;q=0.9',
+            })
+
+    def test_parse_headers_duplicate_last_wins(self):
+        self.assertEqual(
+            download_util_script._parse_headers([
+                'User-Agent: First/1.0',
+                'User-Agent: Second/2.0',
+            ]), {'User-Agent': 'Second/2.0'})
+
+    def test_parse_headers_invalid_raises_value_error(self):
+        for raw in ('MissingColon', '', ': value', '   : value'):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError):
+                    download_util_script._parse_headers([raw])
+
+    @mock.patch.object(download_util_script, 'download_file', return_value=True)
+    def test_main_passes_parsed_headers(self, mock_download):
+        parsed_flags = self._parse_cli_flags([
+            '--download_url=https://example.com/data.csv',
+            '--output_folder=out',
+            '--header=User-Agent: TestBot/1.0 (a, b)',
+            '--header=Accept: text/csv;q=0.9',
+        ])
+        with mock.patch.object(download_util_script, 'FLAGS', parsed_flags):
+            download_util_script.main(['download_util_script.py'])
+
+        mock_download.assert_called_once_with(
+            'https://example.com/data.csv', 'out', False, {
+                'User-Agent': 'TestBot/1.0 (a, b)',
+                'Accept': 'text/csv;q=0.9',
+            }, 3, 5, 2)
+
+    @mock.patch.object(download_util_script, 'download_file', return_value=True)
+    def test_main_passes_none_when_no_headers(self, mock_download):
+        parsed_flags = self._parse_cli_flags([
+            '--download_url=https://example.com/data.csv',
+            '--output_folder=out',
+        ])
+        with mock.patch.object(download_util_script, 'FLAGS', parsed_flags):
+            download_util_script.main(['download_util_script.py'])
+
+        mock_download.assert_called_once_with('https://example.com/data.csv',
+                                              'out', False, None, 3, 5, 2)
+
+    @mock.patch.object(download_util_script, 'download_file')
+    def test_main_exits_nonzero_on_invalid_header(self, mock_download):
+        parsed_flags = self._parse_cli_flags([
+            '--download_url=https://example.com/data.csv',
+            '--output_folder=out',
+            '--header=NoColon',
+        ])
+        with mock.patch.object(download_util_script, 'FLAGS', parsed_flags):
+            with self.assertRaises(SystemExit) as ctx:
+                download_util_script.main(['download_util_script.py'])
+
+        self.assertEqual(ctx.exception.code, 1)
+        mock_download.assert_not_called()
 
 
 if __name__ == '__main__':

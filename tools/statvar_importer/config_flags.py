@@ -31,6 +31,7 @@ sys.path.append(
 from config_map import ConfigMap
 import file_util
 from mcf_file_util import get_numeric_value
+import redaction
 
 _FLAGS = flags.FLAGS
 
@@ -528,6 +529,7 @@ def init_config_from_flags(filename: str = None) -> ConfigMap:
             update_config(file_config, config_dict)
     else:
         logging.error(f'Unknown config {filename}, ignored')
+    redaction.register_secrets_from_mapping(config_dict)
     _set_verbosity(config_dict)
     config = ConfigMap(config_dict=config_dict)
     return config
@@ -616,7 +618,8 @@ def get_value_type(value: str, default_value):
         return number > 0
     if value_type is dict or value_type is OrderedDict:
         if isinstance(value, str):
-            logging.info(f'Converting {value} to dict')
+            logging.info(
+                f'Converting {redaction.redact_config_string(value)} to dict')
             value = value.strip()
             if value and value[0] == '{':
                 value = _parse_dict(value)
@@ -636,5 +639,6 @@ def _parse_dict(dict_str: str) -> dict:
     try:
         return ast.literal_eval(dict_str)
     except (NameError, ValueError):
-        logging.error(f'Unable to parse dict {dict_str}')
+        logging.error(
+            f'Unable to parse dict {redaction.redact_config_string(dict_str)}')
     return {}

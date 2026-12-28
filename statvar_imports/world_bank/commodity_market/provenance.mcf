@@ -1,0 +1,17 @@
+Node: dcid:dc/base/WorldBank_CommodityMarket
+typeOf: dcid:Provenance
+source: dcid:dc/s/WorldBank
+isPartOf: dcid:dc/d/WorldBank_WorldBankCommodityMarkets
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.worldbank.org/en/about/legal/terms-and-conditions"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/commodity_market/input_file"
+sourceDataUrl: "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx","https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Annual.xlsx"
+sourceReleaseFrequency: "P1Y"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/world_bank/commodity_market"
+url: "https://www.worldbank.org/en/research/commodity-markets"
+descriptionUrl: "https://bit.ly/CMO-April-2025-Summary"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 5 * * 5"
+description: "World Bank Commodity Markets Annual And Monthly Data"

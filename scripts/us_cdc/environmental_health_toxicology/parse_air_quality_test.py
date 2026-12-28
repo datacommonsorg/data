@@ -93,6 +93,23 @@ TEST_DATA = [{
             os.path.join(TEST_DATA_DIR, "CDC_OzoneCounty", OUTPUT_DIR,
                          "OzoneCounty.csv"),
     }]
+}, {
+    "import_name":
+        "CDCPM25",
+    "shard_by_year":
+        True,
+    "input_dir":
+        os.path.join(TEST_DATA_DIR, "CDCPM25", INPUT_DIR),
+    "output_dir":
+        os.path.join(TEST_DATA_DIR, "CDCPM25", OUTPUT_DIR),
+    "expected_files": [
+        os.path.join(TEST_DATA_DIR, "CDCPM25", OUTPUT_FILES, f"CDCPM25_{i}.csv")
+        for i in range(4)
+    ],
+    "files": [{
+        "input_file_name": "CDCPM25_input_0.csv",
+        "output_file_name": "CDCPM25.csv"
+    }]
 }]
 
 
@@ -103,7 +120,7 @@ class TestParseAirQuality(unittest.TestCase):
 
     def test_clean_air_quality_data(self):
         """
-        Tests the clean_air_quality_data function for all the 4 imports.
+        Tests the clean_air_quality_data function for all configured imports.
         """
         for data in TEST_DATA:
             output_dir = data["output_dir"]
@@ -130,6 +147,118 @@ class TestParseAirQuality(unittest.TestCase):
                         expected_csv_data = expected_csv_file.read().strip()
 
                     self.assertEqual(expected_csv_data, actual_csv_data)
+
+    def test_cdcpm25_mismatched_five_digit_fips_cleans_temp_files(self):
+        import tempfile
+        from unittest import mock
+        try:
+            from . import parse_air_quality as paq
+        except ImportError:
+            import parse_air_quality as paq
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            in_dir = os.path.join(tmpdir, "in")
+            out_dir = os.path.join(tmpdir, "out")
+            os.makedirs(in_dir)
+            os.makedirs(out_dir)
+            bad_csv = os.path.join(in_dir, "CDCPM25_input_0.csv")
+            with open(bad_csv, "w", encoding="utf-8") as f:
+                f.write("year,date,statefips,countyfips,pm25_mean_pred\n"
+                        "2022,01JAN2022,6,48301,9.5\n")
+            cfg = [{
+                "import_name":
+                    "CDCPM25",
+                "shard_by_year":
+                    True,
+                "files": [{
+                    "input_file_name": "CDCPM25_input_0.csv",
+                    "output_file_name": "CDCPM25.csv",
+                }],
+            }]
+            with mock.patch.object(paq.logging,
+                                   "fatal",
+                                   side_effect=RuntimeError("fatal")):
+                with self.assertRaises(RuntimeError):
+                    clean_air_quality_data(cfg, "CDCPM25", in_dir, out_dir)
+            self.assertEqual(os.listdir(out_dir), [])
+
+    def test_cdcpm25_all_non_numeric_rows_raises_and_cleans_temp_files(self):
+        import tempfile
+        from unittest import mock
+        try:
+            from . import parse_air_quality as paq
+        except ImportError:
+            import parse_air_quality as paq
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            in_dir = os.path.join(tmpdir, "in")
+            out_dir = os.path.join(tmpdir, "out")
+            os.makedirs(in_dir)
+            os.makedirs(out_dir)
+            bad_csv = os.path.join(in_dir, "CDCPM25_input_0.csv")
+            with open(bad_csv, "w", encoding="utf-8") as f:
+                f.write("year,date,statefips,countyfips,pm25_mean_pred\n"
+                        "2022,01JAN2022,6,37,.\n")
+            cfg = [{
+                "import_name":
+                    "CDCPM25",
+                "shard_by_year":
+                    True,
+                "files": [{
+                    "input_file_name": "CDCPM25_input_0.csv",
+                    "output_file_name": "CDCPM25.csv",
+                }],
+            }]
+            with mock.patch.object(paq.logging,
+                                   "fatal",
+                                   side_effect=RuntimeError("fatal")):
+                with self.assertRaises(RuntimeError):
+                    clean_air_quality_data(cfg, "CDCPM25", in_dir, out_dir)
+            self.assertEqual(os.listdir(out_dir), [])
+
+    def test_cdcpm25_year_shard_boundaries_keep_all_rows(self):
+        import csv
+        import tempfile
+
+        years = [
+            2001, 2005, 2006, 2010, 2011, 2015, 2016, 2020, 2021, 2022, 2026
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            in_dir = os.path.join(tmpdir, "in")
+            out_dir = os.path.join(tmpdir, "out")
+            os.makedirs(in_dir)
+            os.makedirs(out_dir)
+            in_csv = os.path.join(in_dir, "CDCPM25_input_0.csv")
+            with open(in_csv, "w", encoding="utf-8") as f:
+                f.write("year,date,statefips,countyfips,pm25_mean_pred\n")
+                for y in years:
+                    f.write(f"{y},01JAN{y},6,37,10.0\n")
+            cfg = [{
+                "import_name":
+                    "CDCPM25",
+                "shard_by_year":
+                    True,
+                "files": [{
+                    "input_file_name": "CDCPM25_input_0.csv",
+                    "output_file_name": "CDCPM25.csv",
+                }],
+            }]
+            clean_air_quality_data(cfg, "CDCPM25", in_dir, out_dir)
+
+            expected_years = {
+                0: ["2001", "2005"],
+                1: ["2006", "2010"],
+                2: ["2011", "2015"],
+                3: ["2016", "2020", "2021", "2022", "2026"],
+            }
+            total_rows = 0
+            for idx, exp in expected_years.items():
+                shard_path = os.path.join(out_dir, f"CDCPM25_{idx}.csv")
+                with open(shard_path, encoding="utf-8") as sf:
+                    got = [row["year"] for row in csv.DictReader(sf)]
+                self.assertEqual(got, exp)
+                total_rows += len(got)
+            self.assertEqual(total_rows, len(years))
 
     def tearDown(self):
         for data in TEST_DATA:

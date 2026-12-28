@@ -1,0 +1,8 @@
+Node: dcid:dc/base/USGS_Earthquake
+typeOf: dcid:Provenance
+url: "https://www.usgs.gov/programs/earthquake-hazards/earthquakes"
+description: "USGS earthquake data for historical earthquake events globally."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_gs/earthquake"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 */3 * * *"

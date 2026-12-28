@@ -1,0 +1,16 @@
+Node: dcid:dc/base/FARS_CrashData
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalHighwayTrafficSafetyAdministrationNhtsa
+isPartOf: dcid:dc/d/UsNationalHighwayTrafficSafetyAdministrationNhtsa_FatalityAnalysisReportingSystemFarsCrashData
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.nhtsa.gov/about-nhtsa/terms-use"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_crash/fars_crashdata"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_crash/fars_crashdata/latest/input_files"
+sourceDataUrl: "https://www.nhtsa.gov/file-downloads?p=nhtsa/downloads/FARS/"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 2"
+url: "https://www.nhtsa.gov/file-downloads?p=nhtsa/downloads/FARS/"
+description: "Data on fatal motor vehicle crashes in the US."

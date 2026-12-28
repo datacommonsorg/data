@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/finland_census_output.tmcf",
-                    "cleaned_csv": "output_files/finland_census_output.csv"
+                    "cleaned_csv": "output_files/finland_census_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

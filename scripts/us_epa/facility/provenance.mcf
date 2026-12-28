@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EPA_GHGRPFacilities
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_GreenhouseGasReportingProgram
+url: "https://www.epa.gov/enviro/greenhouse-gas-overview"
+sourceDataUrl: "https://data.epa.gov/efservice/PUB_DIM_FACILITY/ROWS/0:100/CSV"
+descriptionUrl: "https://www.epa.gov/ghgreporting/ghgrp-reported-data"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/scripts/us_epa/facility/EPA_GHGRPFacilities/"
+description: "EPA facilities reporting data as part of the Greenhouse Gas Reporting Program (GHGRP)."
+citation: "U.S. Environmental Protection Agency (EPA), Greenhouse Gas Reporting Program (GHGRP). https://www.epa.gov/enviro/greenhouse-gas-overview"
+license: "https://edg.epa.gov/EPA_Data_License.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_epa/facility"
+provenanceCategory: dcid:PlaceProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 8 1,15 * *"
+sourceReleaseFrequency: "P1Y"

@@ -17,7 +17,10 @@
                 {
                     "template_mcf": "output/ground/india_wris_ground.tmcf",
                     "cleaned_csv": "output/ground/india_wris_ground.csv",
-                    "node_mcf": "output/ground/*.mcf"
+                    "node_mcf": [
+                        "output/ground/*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/retained/india_wris_ground_retained.tmcf",

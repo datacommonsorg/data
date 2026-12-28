@@ -24,6 +24,7 @@ Usage:
 """
 import hashlib
 import os
+import re
 from urllib.parse import urlparse
 
 from absl import app
@@ -44,6 +45,13 @@ def _define_flags() -> None:
 
 DEFAULT_CURATOR_DCID = "dcid:dc/cjj7vp"
 DC_BASE_PREFIX = "dc/base"
+
+
+def _format_mcf_string(value: str) -> str:
+    """Formats a value as a single-line, double-quoted MCF string literal."""
+    cleaned = re.sub(r"[\r\n]+", " ", value).strip()
+    escaped = cleaned.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
 
 
 def clean_id(name):
@@ -81,11 +89,12 @@ def convert_to_mcf(import_proto, dataset_to_source, test_time=15700000):
             16) & 0xffffffff
         mcf_lines.append(f"curator: dcid:dc/curator_{curator_hash}")
 
-    mcf_lines.append(f'dcid: "{dcid}"')
+    mcf_lines.append(f'dcid: {_format_mcf_string(dcid)}')
 
-    if import_proto.provenance_description:
+    if import_proto.provenance_description.strip():
         mcf_lines.append(
-            f'description: "{import_proto.provenance_description}"')
+            f'description: {_format_mcf_string(import_proto.provenance_description)}'
+        )
 
     # entityResolutionType
     res_type = "dcid:NoEntityResolution"
@@ -114,7 +123,7 @@ def convert_to_mcf(import_proto, dataset_to_source, test_time=15700000):
         mcf_lines.append(
             f"isPartOf: dcid:dc/d/{source_id}_{clean_dataset_name}")
 
-    mcf_lines.append(f'name: "{import_name}"')
+    mcf_lines.append(f'name: {_format_mcf_string(import_name)}')
     mcf_lines.append(f"provenance: dcid:{dcid}")
 
     # provenanceCategory
@@ -141,15 +150,18 @@ def convert_to_mcf(import_proto, dataset_to_source, test_time=15700000):
     if cat_dcid:
         mcf_lines.append(f"provenanceCategory: dcid:{cat_dcid}")
 
-    if import_proto.mcf_url:
-        mcf_lines.append(f'resolvedTextMcfUrl: "{import_proto.mcf_url[0]}"')
+    if import_proto.mcf_url and import_proto.mcf_url[0].strip():
+        mcf_lines.append(
+            f'resolvedTextMcfUrl: {_format_mcf_string(import_proto.mcf_url[0])}'
+        )
 
     if source_id:
         mcf_lines.append(f"source: dcid:dc/s/{source_id}")
     mcf_lines.append("typeOf: dcid:Provenance")
 
-    if import_proto.provenance_url:
-        mcf_lines.append(f'url: "{import_proto.provenance_url}"')
+    if import_proto.provenance_url.strip():
+        mcf_lines.append(
+            f'url: {_format_mcf_string(import_proto.provenance_url)}')
 
     return "\n".join(mcf_lines)
 
@@ -162,14 +174,14 @@ def convert_dataset_sources_to_mcf(dataset_sources):
         s_node_id = f"dcid:dc/s/{source_id}"
 
         s_props = {}
-        s_props['dcid'] = [f'"{s_node_id.split(":", 1)[1]}"']
-        s_props['name'] = [f'"{ds.name}"']
+        s_props['dcid'] = [_format_mcf_string(s_node_id.split(":", 1)[1])]
+        s_props['name'] = [_format_mcf_string(ds.name)]
 
-        if ds.url:
-            s_props['url'] = [f'"{ds.url}"']
-            domain = urlparse(ds.url).netloc
+        if ds.url.strip():
+            s_props['url'] = [_format_mcf_string(ds.url)]
+            domain = urlparse(ds.url.strip()).netloc
             if domain:
-                s_props['domain'] = [f'"{domain}"']
+                s_props['domain'] = [_format_mcf_string(domain)]
 
         s_props['provenance'] = [f'dcid:{DC_BASE_PREFIX}/GeneratedGraphs']
         s_props['typeOf'] = ['dcid:Source']
@@ -180,12 +192,12 @@ def convert_dataset_sources_to_mcf(dataset_sources):
             d_node_id = f"dcid:dc/d/{source_id}_{dataset_id}"
 
             d_props = {}
-            d_props['dcid'] = [f'"{d_node_id.split(":", 1)[1]}"']
+            d_props['dcid'] = [_format_mcf_string(d_node_id.split(":", 1)[1])]
             d_props['isPartOf'] = [f"dcid:dc/s/{source_id}"]
-            d_props['name'] = [f'"{d.name}"']
+            d_props['name'] = [_format_mcf_string(d.name)]
 
-            if d.url:
-                d_props['url'] = [f'"{d.url}"']
+            if d.url.strip():
+                d_props['url'] = [_format_mcf_string(d.url)]
 
             d_props['provenance'] = [f'dcid:{DC_BASE_PREFIX}/GeneratedGraphs']
             d_props['typeOf'] = ['dcid:Dataset']
@@ -216,25 +228,25 @@ def process_text(input_text, dataset_to_source=None):
     manifest = dc_manifest_pb2.DataCommonsManifest()
     try:
         text_format.Merge(input_text, manifest)
-        # Use getattr because 'import' is a Python keyword and cannot be accessed via dot notation.
-        imports = getattr(manifest, 'import', [])
-        dataset_sources = getattr(manifest, 'dataset_source', [])
-
-        if imports or dataset_sources:
-            out_mcf = []
-            if dataset_sources:
-                out_mcf.append(convert_dataset_sources_to_mcf(dataset_sources))
-            if imports:
-                for imp in imports:
-                    out_mcf.append(convert_to_mcf(imp, dataset_to_source))
-
-            return "\n\n".join(out_mcf)
-        else:
-            raise ValueError(
-                "No imports or dataset_sources found in the parsed manifest.")
     except Exception as e:
         raise ValueError(
             f"Failed to parse input as DataCommonsManifest: {e}") from e
+
+    # Use getattr because 'import' is a Python keyword and cannot be accessed via dot notation.
+    imports = getattr(manifest, 'import', [])
+    dataset_sources = getattr(manifest, 'dataset_source', [])
+
+    if not imports and not dataset_sources:
+        return ""
+
+    out_mcf = []
+    if dataset_sources:
+        out_mcf.append(convert_dataset_sources_to_mcf(dataset_sources))
+    if imports:
+        for imp in imports:
+            out_mcf.append(convert_to_mcf(imp, dataset_to_source))
+
+    return "\n\n".join(out_mcf)
 
 
 def extract_dataset_source_map(textproto_path):
@@ -280,6 +292,11 @@ def process_directory(path):
 
                 try:
                     out_mcf = process_text(input_text, dataset_to_source)
+                    if not out_mcf:
+                        print(
+                            f"Skipping {textproto_path} (no imports or dataset_sources)"
+                        )
+                        continue
                     with open(mcf_path, 'w') as f:
                         f.write(out_mcf + "\n")
                     print(f"Processed {textproto_path} -> {mcf_path}")

@@ -41,7 +41,10 @@
                 {
                     "template_mcf": "output/Mexico_Migration_output.tmcf",
                     "cleaned_csv": "output/Mexico_Migration_output.csv",
-                    "node_mcf": "output/Mexico_Migration_output*.mcf"
+                    "node_mcf": [
+                        "output/Mexico_Migration_output*.mcf",
+                        "MexicoCensus_Demographics_provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/Mexico_Avg_Annual_Growth_Rate_output.tmcf",
@@ -132,7 +135,10 @@
                 {
                     "template_mcf": "output/Mexico_Death_Diabetes_output.tmcf",
                     "cleaned_csv": "output/Mexico_Death_Diabetes_output.csv",
-                    "node_mcf": "output/Mexico_Death_Diabetes_output*.mcf"
+                    "node_mcf": [
+                        "output/Mexico_Death_Diabetes_output*.mcf",
+                        "MexicoCensus_Health_provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/Mexico_Deaths_Registered_output.tmcf",
@@ -188,7 +194,10 @@
                 {
                     "template_mcf": "output/Mexico_SchoolEnrollment_output.tmcf",
                     "cleaned_csv": "output/Mexico_SchoolEnrollment_output.csv",
-                    "node_mcf": "output/Mexico_SchoolEnrollment_output*.mcf"
+                    "node_mcf": [
+                        "output/Mexico_SchoolEnrollment_output*.mcf",
+                        "MexicoCensus_Education_provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/Mexico_Student_Teacher_Ratio_output.tmcf",

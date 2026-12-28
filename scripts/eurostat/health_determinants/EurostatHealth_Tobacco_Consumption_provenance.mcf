@@ -1,0 +1,16 @@
+Node: dcid:dc/base/EurostatHealth_Tobacco_Consumption
+typeOf: dcid:Provenance
+source: dcid:dc/s/EuropeanUnionEuEurostat
+isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_EurostatHealth
+provenanceCategory: dcid:StatisticsProvenance
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_det_esms.htm"
+license: "https://commission.europa.eu/legal-notice_en"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/health_determinants"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_sk1i?format=TSV&compressed=true"
+sourceReleaseFrequency: "P5Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 0 * * 3"
+url: "https://ec.europa.eu/eurostat/web/main/data/database"
+description: "Data on smoking prevalence and tobacco consumption habits across European countries."

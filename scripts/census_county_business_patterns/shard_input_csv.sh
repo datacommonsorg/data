@@ -165,8 +165,7 @@ process_shard() {
             --existing_statvar_mcf="$LOCAL_STATVAR_MCF" \
             --pv_map="censuscountybusinesspatterns_pvmap.csv" \
             --config_file="censuscountybusinesspatterns_metadata.csv" \
-            --output_path="$OUTPUT_FINAL_DIR/output_${prefix}" \
-            --counters_print_interval=-1 && \
+            --output_path="$OUTPUT_FINAL_DIR/output_${prefix}" && \
             [ -s "$OUTPUT_FINAL_DIR/output_${prefix}.csv" ] && \
             [ "$(wc -l < "$OUTPUT_FINAL_DIR/output_${prefix}.csv")" -gt 1 ]; then
             success=1

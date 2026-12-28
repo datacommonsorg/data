@@ -15,7 +15,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "StandardizedPrecipitationIndex.tmcf",
-                    "cleaned_csv": "output/CDC_StandardizedPrecipitationIndex_output.csv"
+                    "cleaned_csv": "output/CDC_StandardizedPrecipitationIndex_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

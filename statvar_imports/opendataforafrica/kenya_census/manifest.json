@@ -26,7 +26,10 @@
                 {
                     "template_mcf": "output/dlrrjxg.tmcf",
                     "cleaned_csv": "output/dlrrjxg.csv",
-                    "node_mcf": "output/dlrrjxg*.mcf"
+                    "node_mcf": [
+                        "output/dlrrjxg*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/egdxgkd.tmcf",

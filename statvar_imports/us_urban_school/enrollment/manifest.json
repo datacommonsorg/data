@@ -1,66 +1,74 @@
 {
-  "import_specifications": [
-    {
-      "import_name": "US_UrbanSchool_Enrollment",
-      "curator_emails": ["support@datacommons.org"],
-      "provenance_url": "https://civilrightsdata.ed.gov/data",
-      "provenance_description": "This import utilizes US Urban School Enrollment data for student enrollment counts, broken down by gender, race, Limited English Proficiency, and disability status (Section 504 and Individualized Education Program).",
-      "scripts": ["../download.py --data_type=enrollment","run.sh"],
-      "source_files": [
-        "input_files/*.xlsx",
-        "input_files/*.csv",
-        "counters/*.csv",
-        "validation_config.json"
-      ],
-      "import_inputs": [
+    "import_specifications": [
         {
-          "template_mcf": "output_files/enrollment_by_race_and_sex_2010_2014_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_race_and_sex_2010_2014_output.csv",
-          "node_mcf": "output_files/enrollment_by_race_and_sex_2010_2014_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_race_and_sex_2016_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_race_and_sex_2016_output.csv",
-          "node_mcf": "output_files/enrollment_by_race_and_sex_2016_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_race_and_sex_2018Onwards_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_race_and_sex_2018Onwards_output.csv",
-          "node_mcf": "output_files/enrollment_by_race_and_sex_2018Onwards_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_disability_and_sex_2010_2014_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_disability_and_sex_2010_2014_output.csv",
-          "node_mcf": "output_files/enrollment_by_disability_and_sex_2010_2014_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_disability_and_sex_2016_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_disability_and_sex_2016_output.csv",
-          "node_mcf": "output_files/enrollment_by_disability_and_sex_2016_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_disability_and_sex_2018Onwards_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_disability_and_sex_2018Onwards_output.csv",
-          "node_mcf": "output_files/enrollment_by_disability_and_sex_2018Onwards_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_lep_and_sex_2010_2014_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_lep_and_sex_2010_2014_output.csv",
-          "node_mcf": "output_files/enrollment_by_lep_and_sex_2010_2014_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_lep_and_sex_2016_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_lep_and_sex_2016_output.csv",
-          "node_mcf": "output_files/enrollment_by_lep_and_sex_2016_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/enrollment_by_lep_and_sex_2018Onwards_output.tmcf",
-          "cleaned_csv": "output_files/enrollment_by_lep_and_sex_2018Onwards_output.csv",
-          "node_mcf": "output_files/enrollment_by_lep_and_sex_2018Onwards_output*.mcf"
+            "import_name": "US_UrbanSchool_Enrollment",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://civilrightsdata.ed.gov/data",
+            "provenance_description": "This import utilizes US Urban School Enrollment data for student enrollment counts, broken down by gender, race, Limited English Proficiency, and disability status (Section 504 and Individualized Education Program).",
+            "scripts": [
+                "../download.py --data_type=enrollment",
+                "run.sh"
+            ],
+            "source_files": [
+                "input_files/*.xlsx",
+                "input_files/*.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output_files/enrollment_by_race_and_sex_2010_2014_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_race_and_sex_2010_2014_output.csv",
+                    "node_mcf": [
+                        "output_files/enrollment_by_race_and_sex_2010_2014_output*.mcf",
+                        "provenance.mcf"
+                    ]
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_race_and_sex_2016_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_race_and_sex_2016_output.csv",
+                    "node_mcf": "output_files/enrollment_by_race_and_sex_2016_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_race_and_sex_2018Onwards_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_race_and_sex_2018Onwards_output.csv",
+                    "node_mcf": "output_files/enrollment_by_race_and_sex_2018Onwards_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_disability_and_sex_2010_2014_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_disability_and_sex_2010_2014_output.csv",
+                    "node_mcf": "output_files/enrollment_by_disability_and_sex_2010_2014_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_disability_and_sex_2016_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_disability_and_sex_2016_output.csv",
+                    "node_mcf": "output_files/enrollment_by_disability_and_sex_2016_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_disability_and_sex_2018Onwards_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_disability_and_sex_2018Onwards_output.csv",
+                    "node_mcf": "output_files/enrollment_by_disability_and_sex_2018Onwards_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_lep_and_sex_2010_2014_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_lep_and_sex_2010_2014_output.csv",
+                    "node_mcf": "output_files/enrollment_by_lep_and_sex_2010_2014_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_lep_and_sex_2016_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_lep_and_sex_2016_output.csv",
+                    "node_mcf": "output_files/enrollment_by_lep_and_sex_2016_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/enrollment_by_lep_and_sex_2018Onwards_output.tmcf",
+                    "cleaned_csv": "output_files/enrollment_by_lep_and_sex_2018Onwards_output.csv",
+                    "node_mcf": "output_files/enrollment_by_lep_and_sex_2018Onwards_output*.mcf"
+                }
+            ],
+            "cron_schedule": "0 05 * * 5",
+            "validation_config_file": "validation_config.json"
         }
-      ],
-      "cron_schedule": "0 05 * * 5",
-      "validation_config_file": "validation_config.json"
-    }
-  ]
+    ]
 }

@@ -22,7 +22,10 @@
                 {
                     "template_mcf": "wir_2552_wiki/output/zurich_population_wir_2552_wiki.tmcf",
                     "cleaned_csv": "wir_2552_wiki/output/zurich_population_wir_2552_wiki.csv",
-                    "node_mcf": "wir_2552_wiki/output/*.mcf"
+                    "node_mcf": [
+                        "wir_2552_wiki/output/*.mcf",
+                        "Zurich_Population_Number_Of_Company_Workplace_Employees_provenance.mcf"
+                    ]
                 }
             ],
             "resource_limits": {
@@ -51,7 +54,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "bev_3903_age10_wiki/output/zurich_population_bev_3903_age10_wiki.tmcf",
-                    "cleaned_csv": "bev_3903_age10_wiki/output/zurich_population_bev_3903_age10_wiki.csv"
+                    "cleaned_csv": "bev_3903_age10_wiki/output/zurich_population_bev_3903_age10_wiki.csv",
+                    "node_mcf": "Zurich_Population_By_Age_provenance.mcf"
                 }
             ],
             "config_override": {
@@ -80,7 +84,10 @@
                 {
                     "template_mcf": "bev_3240_wiki/output/zurich_population_bev_3240_wiki.tmcf",
                     "cleaned_csv": "bev_3240_wiki/output/zurich_population_bev_3240_wiki.csv",
-                    "node_mcf": "bev_3240_wiki/output/*.mcf"
+                    "node_mcf": [
+                        "bev_3240_wiki/output/*.mcf",
+                        "Zurich_Population_provenance.mcf"
+                    ]
                 }
             ],
             "resource_limits": {
@@ -109,7 +116,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "bev_4031_hel_wiki/output/zurich_bev_4031_hel_wiki.tmcf",
-                    "cleaned_csv": "bev_4031_hel_wiki/output/zurich_bev_4031_hel_wiki.csv"
+                    "cleaned_csv": "bev_4031_hel_wiki/output/zurich_bev_4031_hel_wiki.csv",
+                    "node_mcf": "Zurich_Population_Number_Of_Birth_By_Origin_provenance.mcf"
                 }
             ],
             "config_override": {
@@ -135,7 +143,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "bev_4031_wiki/output/zurich_bev_4031_wiki.tmcf",
-                    "cleaned_csv": "bev_4031_wiki/output/zurich_bev_4031_wiki.csv"
+                    "cleaned_csv": "bev_4031_wiki/output/zurich_bev_4031_wiki.csv",
+                    "node_mcf": "Zurich_Population_Number_Of_Birth_provenance.mcf"
                 }
             ],
             "config_override": {
@@ -162,7 +171,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "bev_3903_hel_wiki/output/zurich_population_bev_3903_hel_wiki.tmcf",
-                    "cleaned_csv": "bev_3903_hel_wiki/output/zurich_population_bev_3903_hel_wiki.csv"
+                    "cleaned_csv": "bev_3903_hel_wiki/output/zurich_population_bev_3903_hel_wiki.csv",
+                    "node_mcf": "Zurich_Population_By_Origin_provenance.mcf"
                 }
             ],
             "config_override": {
@@ -188,7 +198,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "bev_4031_sex_wiki/output/zurich_bev_4031_sex_wiki.tmcf",
-                    "cleaned_csv": "bev_4031_sex_wiki/output/zurich_bev_4031_sex_wiki.csv"
+                    "cleaned_csv": "bev_4031_sex_wiki/output/zurich_bev_4031_sex_wiki.csv",
+                    "node_mcf": "Zurich_Population_Number_Of_Birth_By_Sex_provenance.mcf"
                 }
             ],
             "config_override": {
@@ -214,7 +225,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "bev_3903_sex_wiki/output/zurich_population_bev_3903_sex_wiki.tmcf",
-                    "cleaned_csv": "bev_3903_sex_wiki/output/zurich_population_bev_3903_sex_wiki.csv"
+                    "cleaned_csv": "bev_3903_sex_wiki/output/zurich_population_bev_3903_sex_wiki.csv",
+                    "node_mcf": "Zurich_Population_By_Sex_provenance.mcf"
                 }
             ],
             "config_override": {
@@ -243,7 +255,10 @@
                 {
                     "template_mcf": "bev_3903_all/output/zurich_population_bev_3903_wiki.tmcf",
                     "cleaned_csv": "bev_3903_all/output/zurich_population_bev_3903_wiki.csv",
-                    "node_mcf": "bev_3903_all/output/*.mcf"
+                    "node_mcf": [
+                        "bev_3903_all/output/*.mcf",
+                        "Zurich_Population_By_Age_Sex_Origin_provenance.mcf"
+                    ]
                 }
             ],
             "resource_limits": {
@@ -275,7 +290,10 @@
                 {
                     "template_mcf": "bev_4031_all/output/zurich_bev_4031_wiki.tmcf",
                     "cleaned_csv": "bev_4031_all/output/zurich_bev_4031_wiki.csv",
-                    "node_mcf": "bev_4031_all/output/*.mcf"
+                    "node_mcf": [
+                        "bev_4031_all/output/*.mcf",
+                        "Zurich_Population_Number_Of_Birth_By_Sex_Origin_provenance.mcf"
+                    ]
                 }
             ],
             "resource_limits": {

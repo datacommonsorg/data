@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CensusSAHIE
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_SmallAreaHealthInsuranceEstimatesSahie
+url: "https://www.census.gov/programs-surveys/sahie.html"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/"
+descriptionUrl: "https://www.census.gov/programs-surveys/sahie/technical-documentation/methodology/demographic-income-model.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/census_v2/sahie/sahie/latest/input_files/"
+description: "U.S. Census Bureau Small Area Health Insurance Estimates (SAHIE) program. Provides annual county-level and state-level estimates of health insurance coverage (insured and uninsured populations) by demographic categories (age, sex, and income/poverty ratios)."
+citation: "U.S. Census Bureau, Small Area Health Insurance Estimates (SAHIE)."
+license: "https://www.census.gov/topics/research/research-transparency-public-access/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/census_v2/sahie"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 11 * * 4"
+sourceReleaseFrequency: "P1Y"

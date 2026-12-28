@@ -20,7 +20,10 @@
                 {
                     "template_mcf": "output/output_age.tmcf",
                     "cleaned_csv": "output/output_*.csv",
-                    "node_mcf": "output/output_*.mcf"
+                    "node_mcf": [
+                        "output/output_*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

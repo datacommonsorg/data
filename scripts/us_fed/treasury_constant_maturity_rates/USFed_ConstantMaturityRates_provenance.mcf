@@ -1,0 +1,13 @@
+Node: dcid:dc/base/USFed_ConstantMaturityRates
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsFederalReserve
+isPartOf: dcid:dc/d/UsFederalReserve_TreasuryNominalAndInflation-indexedConstantMaturitySeries
+description: "U.S. Federal Reserve Constant Maturity Rates"
+earliestObservationDate: "1962-01-02"
+provenanceCategory: dcid:StatisticsProvenance
+sourceDataUrl: "https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H15"
+sourceReleaseFrequency: "P1D"
+url: "https://www.federalreserve.gov/releases/h15/"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "15 3 * * *"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_fed/treasury_constant_maturity_rates"

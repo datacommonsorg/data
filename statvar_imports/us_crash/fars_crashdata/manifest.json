@@ -20,7 +20,10 @@
                 {
                     "template_mcf": "crash_tmcf.tmcf",
                     "cleaned_csv": "gcs_output/output/*.csv",
-                    "node_mcf": "gcs_output/output/*.mcf"
+                    "node_mcf": [
+                        "gcs_output/output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 05 * * 2",

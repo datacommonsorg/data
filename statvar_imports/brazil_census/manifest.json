@@ -60,7 +60,10 @@
                         "brazil_education/history/brazil_education_historical.csv",
                         "brazil_education/brazil_education.csv"
                     ],
-                    "node_mcf": "brazil_education/*.mcf"
+                    "node_mcf": [
+                        "brazil_education/*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "brazil_literacy/brazil_literacy.tmcf",

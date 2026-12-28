@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/monthly_retail.tmcf",
-                    "cleaned_csv": "output/monthly_retail.csv"
+                    "cleaned_csv": "output/monthly_retail.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

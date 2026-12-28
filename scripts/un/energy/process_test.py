@@ -15,9 +15,11 @@
 Test UN energy data processing
 """
 
+import csv
 import filecmp
 import os
 import sys
+import tempfile
 import unittest
 
 # Allows the following module imports to work when running as a script
@@ -62,6 +64,32 @@ class TestUNEnergyProcess(unittest.TestCase):
         for output in ['.csv', '.mcf', '.tmcf']:
             self.assertTrue(
                 filecmp.cmp(test_output + output, expected_output + output))
+
+    def test_same_quantity_across_different_years_not_dropped(self):
+        """Rows with identical values in different years must not be dropped as duplicates."""
+        csv_content = (
+            '"Commodity Code","Country or Area Code","Country or Area",'
+            '"Transaction Code","Commodity - Transaction Code",'
+            '"Commodity - Transaction","Year","Unit","Quantity",'
+            '"Quantity Footnotes"\n'
+            '"AL","32","Argentina","01","AL01","Biogasoline - production",'
+            '"2024","Metric tons,  thousand","724",""\n'
+            '"AL","32","Argentina","01","AL01","Biogasoline - production",'
+            '"2023","Metric tons,  thousand","724",""\n'
+            '"AL","32","Argentina","01","AL01","Biogasoline - production",'
+            '"2023","Metric tons,  thousand","724",""\n')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            data_input = os.path.join(tmp_dir, 'input.csv')
+            with open(data_input, 'w', encoding='utf-8') as f:
+                f.write(csv_content)
+            test_output = os.path.join(tmp_dir, 'output')
+            counters = process.process([data_input], test_output, 10000)
+
+            self.assertEqual(counters['inputs_ignored_duplicate'], 1)
+            self.assertEqual(counters['output_csv_rows'], 2)
+            with open(test_output + '.csv', encoding='utf-8') as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual([r['Year'] for r in rows], ['2024', '2023'])
 
 
 if __name__ == '__main__':

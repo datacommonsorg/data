@@ -1,0 +1,19 @@
+Node: dcid:dc/base/OECD_Waste_Water_Treatment
+typeOf: dcid:Provenance
+source: dcid:dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd
+isPartOf: dcid:dc/d/OrganisationForEconomicCo-operationAndDevelopmentOecd_OecdWasteWaterTreatment
+url: "https://data-explorer.oecd.org/vis?lc=en&tm=DF_WATER_TREAT&pg=0&snb=1&vw=tb&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WATER_TREAT%40DF_WATER_TREAT&df[ag]=OECD.ENV.EPI&df[vs]=&pd=%2C&dq=.A..&to[TIME_PERIOD]=false&ly[cl]=TIME_PERIOD&ly[rs]=REF_AREA&ly[rw]=MEASURE"
+sourceDataUrl: "https://sdmx.oecd.org/public/rest/data/OECD.ENV.EPI,DSD_WATER_TREAT@DF_WATER_TREAT,/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+descriptionUrl: "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_WATER_TREAT%40DF_WATER_TREAT&df[ag]=OECD.ENV.EPI&dq=.A.."
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/oecd/oecd_wastewater_treatment/latest/input_files/input_files/"
+description: "Data on wastewater treatment from the OECD, measuring the percentage of national populations connected to public sewerage systems (with and without treatment, categorized by primary, secondary, and tertiary treatment levels) and independent wastewater treatment systems."
+citation: "OECD (2026), Wastewater Treatment, OECD Environment Statistics (database), https://data-explorer.oecd.org/"
+license: "https://www.oecd.org/en/about/terms-conditions.html"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/oecd/wastewater_treatment"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "30 8 * * 3"
+sourceReleaseFrequency: "P1Y"

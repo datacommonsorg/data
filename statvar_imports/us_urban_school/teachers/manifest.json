@@ -1,38 +1,45 @@
 {
-  "import_specifications": [
-    {
-      "import_name": "US_Urban_Schools_Teachers_And_Staff",
-      "curator_emails": ["support@datacommons.org"],
-      "provenance_url": "https://civilrightsdata.ed.gov/data",
-      "provenance_description": "This import contains US data on the number of FTE teachers and staff at each school.",
-      "scripts": ["../download.py --data_type=teachers","run.sh"],
-      "source_files": [
-        "input_files/*.xlsx",
-        "input_files/*.csv",
-        "counters/*.csv",
-        "validation_config.json"
-      ],
-      "import_inputs": [
+    "import_specifications": [
         {
-          "template_mcf": "output_files/teachers_and_staff_2010_2014_output.tmcf",
-          "cleaned_csv": "output_files/teachers_and_staff_2010_2014_output.csv",
-          "node_mcf": "output_files/teachers_and_staff_2010_2014_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/teachers_and_staff_2016_output.tmcf",
-          "cleaned_csv": "output_files/teachers_and_staff_2016_output.csv",
-          "node_mcf": "output_files/teachers_and_staff_2016_output*.mcf"
-        },
-        {
-          "template_mcf": "output_files/teachers_and_staff_2018Onwards_output.tmcf",
-          "cleaned_csv": "output_files/teachers_and_staff_2018Onwards_output.csv",
-          "node_mcf": "output_files/teachers_and_staff_2018Onwards_output*.mcf"
+            "import_name": "US_Urban_Schools_Teachers_And_Staff",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://civilrightsdata.ed.gov/data",
+            "provenance_description": "This import contains US data on the number of FTE teachers and staff at each school.",
+            "scripts": [
+                "../download.py --data_type=teachers",
+                "run.sh"
+            ],
+            "source_files": [
+                "input_files/*.xlsx",
+                "input_files/*.csv",
+                "counters/*.csv",
+                "validation_config.json"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output_files/teachers_and_staff_2010_2014_output.tmcf",
+                    "cleaned_csv": "output_files/teachers_and_staff_2010_2014_output.csv",
+                    "node_mcf": [
+                        "output_files/teachers_and_staff_2010_2014_output*.mcf",
+                        "provenance.mcf"
+                    ]
+                },
+                {
+                    "template_mcf": "output_files/teachers_and_staff_2016_output.tmcf",
+                    "cleaned_csv": "output_files/teachers_and_staff_2016_output.csv",
+                    "node_mcf": "output_files/teachers_and_staff_2016_output*.mcf"
+                },
+                {
+                    "template_mcf": "output_files/teachers_and_staff_2018Onwards_output.tmcf",
+                    "cleaned_csv": "output_files/teachers_and_staff_2018Onwards_output.csv",
+                    "node_mcf": "output_files/teachers_and_staff_2018Onwards_output*.mcf"
+                }
+            ],
+            "cron_schedule": "0 8 * * 2",
+            "_comment": "Schedule: Weekly on Tuesday at 08:00 UTC",
+            "validation_config_file": "validation_config.json"
         }
-      ],
-      "cron_schedule": "0 8 * * 2",
-      "_comment": "Schedule: Weekly on Tuesday at 08:00 UTC",
-      "validation_config_file": "validation_config.json"
-    }
-  ]
+    ]
 }
-

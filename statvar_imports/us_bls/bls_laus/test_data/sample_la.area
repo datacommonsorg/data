@@ -1,0 +1,8 @@
+area_type_code	area_code	area_text	display_level	selectable	sort_sequence
+A	ST0600000000000	California	0	T	1
+B	MT0110180000000	Abilene, TX Metropolitan Statistical Area	0	T	2
+C	DV0631084000000	Los Angeles-Long Beach-Glendale, CA Metropolitan Division	0	T	3
+F	CN0100100000000	Autauga County, AL	0	T	4
+G	CT0644000000000	Los Angeles city, CA	0	T	5
+G	CS0934250000000	Groton town, CT	0	T	6
+H	CT2507000000000	Boston city, MA	0	T	7

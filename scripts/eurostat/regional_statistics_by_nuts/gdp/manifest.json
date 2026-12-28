@@ -13,7 +13,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "eurostat_gdp.tmcf",
-                    "cleaned_csv": "eurostat_gdp.csv"
+                    "cleaned_csv": "eurostat_gdp.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/India_LifeExpectancy
+typeOf: dcid:Provenance
+source: dcid:dc/s/NationalInstitutionForTransformingIndia
+isPartOf: dcid:dc/d/NationalInstitutionForTransformingIndia_IndiaLifeExpectancyByState
+url: "https://ndap.niti.gov.in/"
+sourceDataUrl: "https://ndap.niti.gov.in/dataset/7375"
+descriptionUrl: "https://ndap.niti.gov.in/dataset/7375"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/india_ndap/ndap/latest/"
+description: "Life expectancy of a person in India based on gender at the state level, sourced from the National Data and Analytics Platform (NDAP) by NITI Aayog (based on Sample Registration System, SRS)."
+citation: "NITI Aayog (2026), National Data & Analytics Platform (NDAP) - Dataset 7375: Life Expectancy by State and Gender, https://ndap.niti.gov.in/dataset/7375"
+license: "https://ndap.niti.gov.in/static/media/Gazette_Notification_OGDL.bce101da.pdf"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_ndap/ndap"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 1 * * 2"
+sourceReleaseFrequency: "P1Y"

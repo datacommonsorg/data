@@ -1,0 +1,14 @@
+Node: dcid:dc/base/BIS_CentralBankPolicyRate
+typeOf: dcid:Provenance
+source: dcid:dc/s/BankForInternationalSettlementsBis
+isPartOf: dcid:dc/d/BankForInternationalSettlementsBis_CentralBankPolicyRate
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.bis.org/terms_statistics.htm"
+licenseType: dcid:BankForInternationalSettlementsLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/bis/bis_central_bank_policy_rate"
+sourceDataUrl: "https://data.bis.org/topics/CBPOL/data"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 05 * * 6"
+url: "https://data.bis.org/topics/CBPOL/data"
+description: "Bank for International Settlements (2025), Central bank policy rates, BIS WS_CBPOL 1.0 (data set)"

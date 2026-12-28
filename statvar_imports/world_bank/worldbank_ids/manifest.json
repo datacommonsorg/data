@@ -22,7 +22,10 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/currency/currency.tmcf",
-                    "node_mcf": "output/currency/*.mcf",
+                    "node_mcf": [
+                        "output/currency/*.mcf",
+                        "provenance.mcf"
+                    ],
                     "cleaned_csv": "output/currency/currency.csv"
                 },
                 {

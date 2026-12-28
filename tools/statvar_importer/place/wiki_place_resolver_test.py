@@ -16,6 +16,9 @@
 import os
 import sys
 import unittest
+from unittest import mock
+
+from absl import logging as absl_logging
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -28,6 +31,7 @@ sys.path.append(
 
 import download_util
 import file_util
+import redaction
 from wiki_place_resolver import WikiPlaceResolver
 
 _TEST_DIR = os.path.join(_SCRIPT_DIR, "test_data")
@@ -93,3 +97,24 @@ class WikiPlaceResolverTest(unittest.TestCase):
             }
         }
         self.assertEqual(expected_results, results)
+
+    def test_debug_search_url_log_redacts_api_key(self):
+        resolver = WikiPlaceResolver(
+            config_dict={
+                'custom_search_key': 'test-search-key',
+                'wiki_search_max_results': 1,
+                'log_every_n': 1,
+            })
+        prev_verbosity = absl_logging.get_verbosity()
+        self.addCleanup(absl_logging.set_verbosity, prev_verbosity)
+        absl_logging.set_verbosity(absl_logging.DEBUG)
+        with mock.patch.object(download_util,
+                               'request_url',
+                               return_value={'items': []}) as mock_req:
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                resolver.search_wiki_name('SamplePlace')
+
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
+        self.assertNotIn('test-search-key', all_logs)
+        self.assertIn('key=test-search-key', mock_req.call_args[0][0])

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_TotalEnergy
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/total-energy"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/TOTAL.zip"
+descriptionUrl: "https://www.eia.gov/totalenergy/data/monthly/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/total_energy/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) Total Energy dataset (Monthly Energy Review) providing comprehensive national aggregate statistics on total energy overview, primary energy production, consumption, trade (imports/exports), stocks, prices, and energy-related carbon dioxide emissions across all fuel sources and end-use sectors."
+citation: "U.S. Energy Information Administration (EIA), Monthly Energy Review (MER) / Total Energy Bulk Data (TOTAL), U.S. Department of Energy."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 0 * * 5"
+sourceReleaseFrequency: "P1M"

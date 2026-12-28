@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_active_statvars_freshness",
+      "description": "Active NOAA IBTrACS StatVars must stay within one year of the current year.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, TRY_CAST(substr(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) AS LatestYear FROM stats WHERE StatVar IN ('Count_CycloneEvent', 'Count_CycloneEvent_TropicalStorm', 'Location_CycloneEvent', 'DistanceToLand_CycloneEvent', 'WindSpeed_CycloneEvent', 'BarometricPressure_CycloneEvent', 'Classification_CycloneEvent')",
+        "condition": "LatestYear IS NOT NULL AND LatestYear >= EXTRACT(YEAR FROM CURRENT_DATE) - 1"
+      }
+    },
+    {
+      "rule_id": "check_numeric_statvars_non_negative",
+      "description": "Numeric cyclone count, wind speed, pressure, and distance-to-land StatVars must be non-negative.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, TRY_CAST(MinValue AS DOUBLE) AS MinNumValue FROM stats WHERE StatVar LIKE 'Count_CycloneEvent%' OR StatVar IN ('WindSpeed_CycloneEvent', 'BarometricPressure_CycloneEvent', 'DistanceToLand_CycloneEvent')",
+        "condition": "MinNumValue IS NOT NULL AND MinNumValue >= 0"
+      }
+    }
+  ]
+}

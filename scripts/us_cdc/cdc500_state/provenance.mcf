@@ -1,0 +1,19 @@
+Node: dcid:dc/base/CDC500_States
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
+isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_PlacesLocalDataForBetterHealth
+url: "https://www.cdc.gov/places/index.html"
+sourceDataUrl: "https://data.cdc.gov/api/views/eav7-hnsx/rows.csv?accessType=DOWNLOAD"
+descriptionUrl: "https://www.cdc.gov/places/measure-definitions/index.html"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/cdc/places/cdc_2024_release/raw_data/"
+description: "CDC PLACES state-level model-based chronic disease measures and health risk behavior estimates aggregated from city/place level data."
+citation: "Centers for Disease Control and Prevention (CDC), Division of Population Health, PLACES: Local Data for Better Health."
+license: "https://www.cdc.gov/other/agencymaterials.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/cdc500_state"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 1 * * 1"
+sourceReleaseFrequency: "P1Y"

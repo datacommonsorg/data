@@ -20,7 +20,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "common_tmcf.tmcf",
-                    "cleaned_csv": "output_path/*.csv"
+                    "cleaned_csv": "output_path/*.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "source_files": [

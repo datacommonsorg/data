@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_CES_State
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_CurrentEmploymentStatisticsCes
+url: "https://www.bls.gov/sae/overview.htm"
+sourceDataUrl: "https://download.bls.gov/pub/time.series/sm/"
+descriptionUrl: "https://www.bls.gov/sae/overview.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bls/ces/state/latest/input_files/"
+description: "State-level Current Employment Statistics (CES) detailing employment, hours, and earnings estimates across states and metropolitan areas."
+citation: "U.S. Bureau of Labor Statistics, State and Metro Area Employment, Hours, and Earnings, https://www.bls.gov/sae/"
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/bls_ces_state"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 3"
+sourceReleaseFrequency: "P1M"

@@ -1,0 +1,19 @@
+Node: dcid:dc/base/US_Federal_Rates
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsFederalReserve
+isPartOf: dcid:dc/d/UsFederalReserve_UsFederalReserveH15InterestRates
+url: "https://www.federalreserve.gov/releases/h15/"
+sourceDataUrl: "https://www.federalreserve.gov/DataDownload/Choose.aspx?rel=H15"
+descriptionUrl: "https://www.federalreserve.gov/releases/h15/about.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_fed/federal_funds/latest/input_files/"
+description: "Federal Reserve Selected Interest Rates (H.15). Includes daily, weekly, and monthly rates for Federal funds, commercial paper, treasury bills, treasury constant maturities, and corporate bonds."
+citation: "Board of Governors of the Federal Reserve System (US)."
+license: "https://www.federalreserve.gov/disclaimer.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_federal_reserve_h15_interest_rates/us_federal_rates"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 * * 6"
+sourceReleaseFrequency: "P1W"

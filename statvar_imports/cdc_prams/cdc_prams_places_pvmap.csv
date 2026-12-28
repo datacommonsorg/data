@@ -1,0 +1,66 @@
+#Key,Property1,Value1
+# National aggregates
+sites aggregated,observationAbout,country/USA
+all sites,observationAbout,country/USA
+# US States / District of Columbia / Cities / Territories
+alabama,observationAbout,geoId/01
+alaska,observationAbout,geoId/02
+arizona,observationAbout,geoId/04
+arkansas,observationAbout,geoId/05
+california,observationAbout,geoId/06
+colorado,observationAbout,geoId/08
+connecticut,observationAbout,geoId/09
+delaware,observationAbout,geoId/10
+district of columbia,observationAbout,geoId/11
+florida,observationAbout,geoId/12
+# georgia: US state chosen (the source lists US states)
+georgia,observationAbout,geoId/13
+#georgia,observationAbout,country/GEO
+hawaii,observationAbout,geoId/15
+idaho,observationAbout,geoId/16
+illinois,observationAbout,geoId/17
+indiana,observationAbout,geoId/18
+iowa,observationAbout,geoId/19
+kansas,observationAbout,geoId/20
+kentucky,observationAbout,geoId/21
+louisiana,observationAbout,geoId/22
+maine,observationAbout,geoId/23
+maryland,observationAbout,geoId/24
+massachusetts,observationAbout,geoId/25
+michigan,observationAbout,geoId/26
+minnesota,observationAbout,geoId/27
+mississippi,observationAbout,geoId/28
+missouri,observationAbout,geoId/29
+montana,observationAbout,geoId/30
+nebraska,observationAbout,geoId/31
+nevada,observationAbout,geoId/32
+new hampshire,observationAbout,geoId/33
+new jersey,observationAbout,geoId/34
+new mexico,observationAbout,geoId/35
+new york,observationAbout,geoId/36
+new york state,observationAbout,geoId/36
+new york city,observationAbout,geoId/3651000
+north carolina,observationAbout,geoId/37
+north dakota,observationAbout,geoId/38
+ohio,observationAbout,geoId/39
+oklahoma,observationAbout,geoId/40
+oregon,observationAbout,geoId/41
+pennsylvania,observationAbout,geoId/42
+rhode island,observationAbout,geoId/44
+south carolina,observationAbout,geoId/45
+south dakota,observationAbout,geoId/46
+tennessee,observationAbout,geoId/47
+texas,observationAbout,geoId/48
+utah,observationAbout,geoId/49
+vermont,observationAbout,geoId/50
+virginia,observationAbout,geoId/51
+washington,observationAbout,geoId/53
+west virginia,observationAbout,geoId/54
+wisconsin,observationAbout,geoId/55
+wyoming,observationAbout,geoId/56
+american samoa,observationAbout,geoId/60
+guam,observationAbout,geoId/66
+northern mariana islands,observationAbout,geoId/69
+puerto rico,observationAbout,geoId/72
+u s virgin islands,observationAbout,geoId/78
+us virgin islands,observationAbout,geoId/78

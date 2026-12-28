@@ -1,0 +1,19 @@
+Node: dcid:dc/base/EIA_Electricity
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsEnergyInformationAdministrationEia
+isPartOf: dcid:dc/d/UsEnergyInformationAdministrationEia_OpenData
+url: "https://www.eia.gov/opendata/browser/electricity"
+sourceDataUrl: "https://www.eia.gov/opendata/bulk/ELEC.zip"
+descriptionUrl: "https://www.eia.gov/electricity/data/browser/"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_eia/electricity/latest/input_files/"
+description: "U.S. Energy Information Administration (EIA) Electricity dataset providing national, state-level, and plant-level information on electricity net generation, total consumption, retail sales, revenue, average retail price, customer counts, fossil fuel stocks, and receipts across energy sources (coal, natural gas, petroleum, nuclear, renewables) and consuming sectors (residential, commercial, industrial, transportation, electric power)."
+citation: "U.S. Energy Information Administration (EIA), Open Data Bulk Data - Electricity Series (ELEC), U.S. Department of Energy."
+license: "https://www.eia.gov/about/copyrights_reuse.php"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_eia/opendata"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 4 * * 3"
+sourceReleaseFrequency: "P1M"

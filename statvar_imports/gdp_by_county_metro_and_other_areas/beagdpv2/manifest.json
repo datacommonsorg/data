@@ -17,7 +17,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/bea_gdp_output.tmcf",
-                    "cleaned_csv": "output_files/bea_gdp_output.csv"
+                    "cleaned_csv": "output_files/bea_gdp_output.csv",
+                    "node_mcf": "provenance.mcf"
                 }
             ],
             "cron_schedule": "0 07 * * 2"

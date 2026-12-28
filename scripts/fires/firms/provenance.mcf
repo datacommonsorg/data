@@ -1,0 +1,8 @@
+Node: dcid:dc/base/NASA_VIIRSActiveFiresEvents
+typeOf: dcid:Provenance
+url: "https://www.earthdata.nasa.gov/learn/find-data/near-real-time/firms/vnp14imgtdlnrt"
+description: "Active fire data across the world as detected by VIIRS onboard the Suomi NPP satellite at 375m resolution."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/fires/firms"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 1 * * 3"

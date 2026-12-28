@@ -1,0 +1,16 @@
+Node: dcid:dc/base/NCSES_DoctorateDegreeEmployment
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalScienceFoundation
+isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.nsf.gov/public-access"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/doctoratedegreeemployment"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf19304/data"
+sourceReleaseFrequency: "P1Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+descriptionUrl: "https://www.nsf.gov/about"
+automaticRefreshSchedule: "30 05 * * 1"
+url: "https://ncses.nsf.gov/pubs/nsf19304/data"
+description: "Science,engineering and health doctorate holders employed in universities and 4-year colleges by broad occupation,sex,race,ethnicity and tenure status"

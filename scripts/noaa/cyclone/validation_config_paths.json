@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_deleted_entity_count",
+      "description": "Ensure no CycloneEvent track path nodes are silently deleted across refreshes.",
+      "validator": "DELETED_ENTITY_COUNT",
+      "params": {
+        "threshold": 0
+      }
+    },
+    {
+      "rule_id": "check_golden_cyclone_paths",
+      "description": "Verify sample historical CycloneEvent track path nodes remain present in the generated genmcf output.",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "golden_files": "../../../../golden_data/golden_paths.mcf",
+        "input_files": "../genmcf/*.mcf"
+      }
+    }
+  ]
+}

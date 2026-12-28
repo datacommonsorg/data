@@ -1,0 +1,8 @@
+Node: dcid:dc/base/covid19IndiaMedicalTestsInData
+typeOf: dcid:Provenance
+url: "https://github.com/datameet/covid19"
+description: "Community collected, cleaned and organized COVID-19/India datasets, sourced from various government websites."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/covid19_india/medical_tests_in_data"
+provenanceCategory: dcid:StatisticsProvenance
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * *"

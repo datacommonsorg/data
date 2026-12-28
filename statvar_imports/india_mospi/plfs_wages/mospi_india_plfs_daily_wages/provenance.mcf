@@ -1,0 +1,16 @@
+Node: dcid:dc/base/MOSPI_IndiaPLFS_DailyWages
+typeOf: dcid:Provenance
+source: dcid:dc/s/IndiaMinistryOfStatisticsAndProgrammeImplementation
+isPartOf: dcid:dc/d/IndiaMinistryOfStatisticsAndProgrammeImplementation_PeriodicLabourForceSurvey
+url: "https://esankhyiki.mospi.gov.in/macroindicators?product=plfs"
+sourceDataUrl: "https://esankhyiki.mospi.gov.in/macroindicators?product=plfs"
+description: "Daily wage data from the Periodic Labour Force Survey published by India's Ministry of Statistics and Programme Implementation."
+license: "https://www.mospi.gov.in/copyright-policy"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/india_mospi/plfs_wages/mospi_india_plfs_daily_wages"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 3 * * 1"
+sourceReleaseFrequency: "P3M"

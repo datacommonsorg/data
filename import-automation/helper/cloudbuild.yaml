@@ -12,33 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Cloud Build configuration for building, testing, and deploying the
-# import-helper Cloud Run service.
+# Cloud Build configuration for unit-testing, building, and pushing the
+# import-helper container image.
 #
 # Usage from data repository root:
 #   gcloud builds submit . \
 #     --config=import-automation/helper/cloudbuild.yaml \
 #     --project=datcom-ci
 #
-# Usage from import-automation/helper/ directory (image build only):
+# Usage from import-automation/helper/ directory (custom tag):
 #   gcloud builds submit . \
 #     --config=cloudbuild.yaml \
 #     --project=datcom-ci \
-#     --substitutions=_VERSION=dev-test,_DEPLOY_SERVICES=false
+#     --substitutions=_VERSION=dev-test
 
 substitutions:
   _AR_REPO_URL: 'us-docker.pkg.dev/datcom-ci/gcr.io'
   _IMAGE_NAME: 'datacommons-import-helper'
   _TAG: 'latest'
   _VERSION: '${SHORT_SHA:-latest}'
-  _DEPLOY_SERVICES: 'true'
-  _LOCATION: 'us-central1'
-  _BQ_DATASET_ID: 'import_automation'
-  _AIRFLOW_WEB_SERVER_URL: 'https://030069cf9df9415bbd743bf7e18a6a65-dot-us-central1.composer.googleusercontent.com'
-  # Test environment (datcom-ci)
-  _TEST_PROJECT_ID: 'datcom-ci'
-  _TEST_PROJECT_NUMBER: '879489846695'
-  _TEST_GCS_BUCKET_ID: 'datcom-ci-test'
 
 steps:
   # 1. Run unit tests
@@ -79,25 +71,6 @@ steps:
         docker push "${_AR_REPO_URL}/${_IMAGE_NAME}:${_VERSION}"
         docker push "${_AR_REPO_URL}/${_IMAGE_NAME}:${_TAG}"
     waitFor: ['build-image']
-
-  # 4. Deploy to Test environment (datcom-ci)
-  - id: 'deploy-test'
-    name: 'gcr.io/cloud-builders/gcloud'
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - |
-        if [ "${_DEPLOY_SERVICES}" != "true" ]; then
-          echo "Skipping test deployment (_DEPLOY_SERVICES=${_DEPLOY_SERVICES})."
-          exit 0
-        fi
-        gcloud run deploy import-helper-service \
-          --image="${_AR_REPO_URL}/${_IMAGE_NAME}:${_VERSION}" \
-          --region="${_LOCATION}" \
-          --project="${_TEST_PROJECT_ID}" \
-          --no-allow-unauthenticated \
-          --set-env-vars="PROJECT_ID=${_TEST_PROJECT_ID},LOCATION=${_LOCATION},PROJECT_NUMBER=${_TEST_PROJECT_NUMBER},BQ_DATASET_ID=${_BQ_DATASET_ID},GCS_BUCKET_ID=${_TEST_GCS_BUCKET_ID},INGESTION_HELPER_SERVICE=ingestion-helper-service-staging,SPANNER_INGESTION_WORKFLOW_NAME=spanner-ingestion-workflow-staging,AIRFLOW_WEB_SERVER_URL=${_AIRFLOW_WEB_SERVER_URL}"
-    waitFor: ['push-image']
 
 images:
   - '${_AR_REPO_URL}/${_IMAGE_NAME}:${_VERSION}'

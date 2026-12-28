@@ -55,14 +55,20 @@ sys.path.append(os.path.join(os.path.dirname(_SCRIPTS_DIR), 'earthengine'))
 sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)), 'util'))
 
-flags.DEFINE_string(
-    'flood_pipeline_config',
-    os.path.join(_SCRIPTS_DIR, 'flood_events_pipeline_config.py'),
-    'Config for the pipeline as a py dictionary of json')
 
-flags.DEFINE_list(
-    'flood_pipeline_stages', [],
-    'List of stages in the flood events pipeline config to be run.')
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string(
+        'flood_pipeline_config',
+        os.path.join(_SCRIPTS_DIR, 'flood_events_pipeline_config.py'),
+        'Config for the pipeline as a py dictionary or json')
+    flags.DEFINE_list(
+        'flood_pipeline_stages', [],
+        'List of stages in the flood events pipeline config to be run.')
+    flags.DEFINE_string(
+        'start_date', '',
+        'Date from which image is to be loaded in YYYY-MM-DD format.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -79,4 +85,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

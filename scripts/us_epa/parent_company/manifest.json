@@ -16,7 +16,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "output/table/EpaParentCompanyTable.tmcf",
-                    "cleaned_csv": "output/table/EpaParentCompanyTable.csv"
+                    "cleaned_csv": "output/table/EpaParentCompanyTable.csv",
+                    "node_mcf": "EPA_ParentCompanies_provenance.mcf"
                 }
             ],
             "cron_schedule": "0 8 5,19 * *",
@@ -41,7 +42,10 @@
                 {
                     "template_mcf": "output/ownership/EpaParentCompanyOwnership.tmcf",
                     "cleaned_csv": "output/ownership/EpaParentCompanyOwnership.csv",
-                    "node_mcf": "output/table/*.mcf"
+                    "node_mcf": [
+                        "output/table/*.mcf",
+                        "EPA_GHGRP_ParentCompanies_Ownership_provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 8 8,22 * *",
@@ -67,7 +71,10 @@
                 {
                     "template_mcf": "output/svobs/SVObs.tmcf",
                     "cleaned_csv": "output/svobs/SVObs.csv",
-                    "node_mcf": "output/table/*.mcf"
+                    "node_mcf": [
+                        "output/table/*.mcf",
+                        "EPA_GHGRP_ParentCompanies_provenance.mcf"
+                    ]
                 }
             ],
             "cron_schedule": "0 8 10,24 * *",

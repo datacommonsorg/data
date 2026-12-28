@@ -57,3 +57,8 @@ It's a fully automated import, with autorefresh enabled.
 -   **Remove Statvar Remapping**: The script currently uses `pep_asrh_remap.csv` to remap statvar DCIDs. This step should be removed once the underlying schema cleanup is complete.
 -   **Variable change**: The variable "YEAR" is used in captial letter need to make it small letter
 -   **Resumable download**: Script should support resumable download
+
+## Download Resilience & Verification
+
+- **Live `2020+` downloads + `historic/` (`1980-2019`):** Pre-2020 data is served from the GCS `historic/` folder while `2020+` files are downloaded live using `scripts/us_census/pep/download_util.py` (TLS verification enabled, WAF HTTP 200 HTML detection, polite retries with retry-only `?_cb=` cache-busting, and all 10 national shards enqueued once shard `01` confirms the latest vintage).
+- **Combined `ImportDiffer` verification:** Verify `input*` + `historic/` parity against the previous prod baseline whenever updating the historic boundary.
