@@ -1,6 +1,7 @@
 from collections import Counter
 import csv
 import datetime
+import numbers
 import os
 import sys
 
@@ -69,84 +70,173 @@ def _load_place_mapping():
         logging.fatal(f"Error reading CSV {skip_places_csv}: {e}")
 
 
+def _format_excel_value(value) -> str:
+    """Formats an Excel cell value to match World Bank CSV string formatting."""
+    if value is None or pd.isna(value):
+        return ''
+    if isinstance(value, bool):
+        return str(value)
+    if isinstance(value, numbers.Integral):
+        return str(int(value))
+    if isinstance(value, numbers.Real):
+        float_val = float(value)
+        if float_val.is_integer():
+            return str(int(float_val))
+        return f'{float_val:.15g}'
+    return str(value).strip()
+
+
+def _format_header_cell(cell) -> str:
+    """Normalizes a CSV or Excel header cell for case-insensitive matching."""
+    if cell is None or pd.isna(cell):
+        return ''
+    if isinstance(cell, numbers.Integral) and not isinstance(cell, bool):
+        return str(int(cell))
+    if isinstance(cell, numbers.Real) and not isinstance(cell, bool):
+        float_val = float(cell)
+        if float_val.is_integer():
+            return str(int(float_val))
+    return str(cell).strip().lower()
+
+
+def _transform_worldbank_rows(header,
+                              data_rows,
+                              input_filename,
+                              writer,
+                              write_header=False) -> bool:
+    """Transforms parsed wide World Bank rows into long observation CSV rows."""
+    processed_rows = set()
+    try:
+        indicator_code_column_index = header.index('indicator code')
+        country_code_column_index = header.index('country code')
+        year_columns_start_index = None
+        for index, col in enumerate(header):
+            try:
+                year = int(col)
+                if 1960 <= year <= current_year:
+                    year_columns_start_index = index
+                    break
+            except ValueError:
+                pass
+    except ValueError:
+        logging.info(
+            "Error: Could not find required columns in header of '%s'.",
+            input_filename,
+        )
+        return False
+
+    if year_columns_start_index is None:
+        logging.info(
+            "Error: Could not find year columns in header of '%s'.",
+            input_filename,
+        )
+        return False
+
+    if write_header:
+        writer.writerow([
+            'indicatorcode', 'statvar', 'measurementmethod', 'observationabout',
+            'observationdate', 'observationvalue', 'unit'
+        ])
+
+    for row in data_rows:
+        if len(row) <= max(indicator_code_column_index,
+                           country_code_column_index):
+            continue
+        indicator_code = row[indicator_code_column_index].strip()
+        code_from_csv = row[country_code_column_index].strip()
+        if not indicator_code or not code_from_csv:
+            continue
+        raw_country_code = 'country/' + code_from_csv
+
+        if code_from_csv in IGNORE_DCIDS:
+            continue
+        if code_from_csv in DCID_MAP:
+            country_code = DCID_MAP[code_from_csv]
+        else:
+            country_code = raw_country_code
+
+        stat_var = 'worldBank/' + indicator_code.replace('.', '_')
+        unit_value = get_unit_by_indicator(indicator_code)
+        for j in range(year_columns_start_index, min(len(row), len(header))):
+            year = header[j]
+            value = row[j].strip()
+            if year and value:
+                duplicate_key = (indicator_code, stat_var, MEASUREMENT_METHOD,
+                                 country_code, year, unit_value)
+                if duplicate_key not in processed_rows:
+                    writer.writerow([
+                        indicator_code, stat_var, MEASUREMENT_METHOD,
+                        country_code, year, value, unit_value
+                    ])
+                    processed_rows.add(duplicate_key)
+
+    return write_header
+
+
 def transform_worldbank_csv(input_filename,
                             writer,
                             data_start_row=5,
                             write_header=False):
-    processed_rows = set()
     try:
         with open(input_filename, 'r', newline='', encoding='utf-8') as infile:
             reader = csv.reader(infile)
-
             header = None
-            indicator_code_column_index = None
-            country_code_column_index = None
-            year_columns_start_index = None
-
             for i, row in enumerate(reader):
                 if i == data_start_row - 1:
                     header = [col.strip().lower() for col in row]
-                    try:
-                        indicator_code_column_index = header.index(
-                            'indicator code')
-                        country_code_column_index = header.index('country code')
-                        for index, col in enumerate(header):
-                            try:
-                                year = int(col)
-                                if 1960 <= year <= current_year:
-                                    year_columns_start_index = index
-                                    break
-                            except ValueError:
-                                pass
-                    except ValueError:
-                        logging.info(
-                            f"Error: Could not find required columns in header of '{input_filename}'."
-                        )
-                        return
-                    if write_header:
-                        writer.writerow([
-                            'indicatorcode', 'statvar', 'measurementmethod',
-                            'observationabout', 'observationdate',
-                            'observationvalue', 'unit'
-                        ])
-                elif i >= data_start_row:
-                    if header and indicator_code_column_index is not None and \
-                            country_code_column_index is not None and year_columns_start_index is not None:
-                        indicator_code = row[indicator_code_column_index].strip(
-                        )
-                        code_from_csv = row[country_code_column_index]
-                        raw_country_code = "country/" + code_from_csv
+                    return _transform_worldbank_rows(
+                        header=header,
+                        data_rows=reader,
+                        input_filename=input_filename,
+                        writer=writer,
+                        write_header=write_header,
+                    )
+            return False
 
-                        if code_from_csv in IGNORE_DCIDS:
-                            continue
-                        if code_from_csv in DCID_MAP:
-                            country_code = DCID_MAP[code_from_csv]
-                        else:
-                            country_code = raw_country_code
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(
+            f"Input file '{input_filename}' not found.") from exc
+    except Exception as exc:
+        raise RuntimeError(
+            f"Error occurred processing '{input_filename}': {exc}") from exc
 
-                        stat_var = "worldBank/" + indicator_code.replace(
-                            '.', '_')
 
-                        unit_value = get_unit_by_indicator(indicator_code)
-                        for j in range(year_columns_start_index, len(row)):
-                            year = header[j]
-                            value = row[j].strip()
-                            if value:
-                                duplicate_key = (indicator_code, stat_var,
-                                                 MEASUREMENT_METHOD,
-                                                 country_code, year, unit_value)
-                                if duplicate_key not in processed_rows:
-                                    writer.writerow([
-                                        indicator_code, stat_var,
-                                        MEASUREMENT_METHOD, country_code, year,
-                                        value, unit_value
-                                    ])
-                                    processed_rows.add(duplicate_key)
+def transform_worldbank_excel(input_filename, writer, write_header=False):
+    """Transforms a raw World Bank Excel (.xls/.xlsx) Data sheet into CSV rows."""
+    try:
+        df = pd.read_excel(input_filename,
+                           sheet_name='Data',
+                           header=None,
+                           engine='calamine')
+    except ImportError:
+        df = pd.read_excel(input_filename, sheet_name='Data', header=None)
 
-    except FileNotFoundError:
-        logging.fatal(f"Error: Input file '{input_filename}' not found.")
-    except Exception as e:
-        logging.fatal(f"An error occurred processing '{input_filename}': {e}")
+    header = None
+    header_row_idx = None
+    for idx in range(len(df)):
+        row_header = [_format_header_cell(cell) for cell in df.iloc[idx]]
+        if 'indicator code' in row_header and 'country code' in row_header:
+            header = row_header
+            header_row_idx = idx
+            break
+
+    if header is None or header_row_idx is None:
+        logging.info(
+            "Error: Could not find required columns in Excel Data sheet of '%s'.",
+            input_filename,
+        )
+        return False
+
+    data_rows = ([_format_excel_value(cell)
+                  for cell in df.iloc[idx]]
+                 for idx in range(header_row_idx + 1, len(df)))
+    return _transform_worldbank_rows(
+        header=header,
+        data_rows=data_rows,
+        input_filename=input_filename,
+        writer=writer,
+        write_header=write_header,
+    )
 
 
 def get_unit_by_indicator(target_indicator_code):
@@ -180,24 +270,27 @@ def get_unit_by_indicator(target_indicator_code):
 
 def main(_):
     _load_place_mapping()
-    input_files = [
+    input_files = sorted(
         os.path.join(input_directory, f)
         for f in os.listdir(input_directory)
-        if f.endswith('.csv')
-    ]
+        if f.lower().endswith(('.csv', '.xls', '.xlsx')))
     try:
         os.makedirs(output, exist_ok=True)
         with open(output_file_path, 'w', newline='',
                   encoding='utf-8') as outfile:
             writer = csv.writer(outfile)
-            first_file_processed = False
+            header_written = False
 
             for input_file in input_files:
-                logging.info(f"Processing: {input_file}")
-                transform_worldbank_csv(input_file,
-                                        writer,
-                                        write_header=not first_file_processed)
-                first_file_processed = True
+                logging.info('Processing: %s', input_file)
+                if input_file.lower().endswith(('.xls', '.xlsx')):
+                    wrote_header = transform_worldbank_excel(
+                        input_file, writer, write_header=not header_written)
+                else:
+                    wrote_header = transform_worldbank_csv(
+                        input_file, writer, write_header=not header_written)
+                if wrote_header:
+                    header_written = True
 
         logging.info(
             f"\nSuccessfully processed {len(input_files)} files. Combined output written to '{output_file_path}'"
