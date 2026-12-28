@@ -1,4 +1,3 @@
-
 Node: dcid:Count_MortalityEvent_AccidentalDrowningAndSubmersion
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Accidental Drowning And Submersion"
@@ -103,13 +102,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:AlzheimersDisease
 
-Node: dcid:Count_MortalityEvent_Anemias
-typeOf: dcid:StatisticalVariable
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Anemias
-
 Node: dcid:Count_MortalityEvent_AorticAneurysmAndDissection
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Aortic Aneurysm And Dissection"
@@ -134,14 +126,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Assault(Homicide)ByDischargeOfFirearms
 
-Node: dcid:Count_MortalityEvent_Assault(Homicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Assault(Homicide)By Other And Unspecified Means And Their Sequelae"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Assault(Homicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
-
 Node: dcid:Count_MortalityEvent_Asthma
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Asthma"
@@ -157,14 +141,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Atherosclerosis
-
-Node: dcid:Count_MortalityEvent_AtheroscleroticCardiovascularDiseaseSoDescribed
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Atherosclerotic Cardiovascular Disease_So Described"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:AtheroscleroticCardiovascularDisease_SoDescribed
 
 Node: dcid:Count_MortalityEvent_BronchitisChronicAndUnspecified
 typeOf: dcid:StatisticalVariable
@@ -213,14 +189,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:CholelithiasisAndOtherDisordersOfGallbladder
 
-Node: dcid:Count_MortalityEvent_ChronicLiverDiseaseAndCirrhosis
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Chronic Liver Disease And Cirrhosis"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:ChronicLiverDiseaseAndCirrhosis
-
 Node: dcid:Count_MortalityEvent_ChronicLowerRespiratoryDiseases
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Chronic Lower Respiratory Diseases"
@@ -244,14 +212,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:CongenitalMalformations_DeformationsAndChromosomalAbnormalities
 
-Node: dcid:Count_MortalityEvent_DiabetesMellitus
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Diabetes Mellitus"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:DiabetesMellitus
-
 Node: dcid:Count_MortalityEvent_DiseasesOfHeart
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Diseases of Heart"
@@ -260,14 +220,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:DiseasesOfHeart
 
-Node: dcid:Count_MortalityEvent_Emphysema
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Emphysema"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Emphysema
-
 Node: dcid:Count_MortalityEvent_EnterocolitisDueToClostridiumDifficile
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Enterocolitis Due To Clostridium Difficile"
@@ -275,14 +227,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:EnterocolitisDueToClostridiumDifficile
-
-Node: dcid:Count_MortalityEvent_Essential(Primary)HypertensionAndHypertensiveRenalDisease
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Essential(Primary)Hypertension And Hypertensive Renal Disease"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Essential(Primary)HypertensionAndHypertensiveRenalDisease
 
 Node: dcid:Count_MortalityEvent_EventsOfUndeterminedIntent
 typeOf: dcid:StatisticalVariable
@@ -347,14 +291,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:HypertensiveHeartAndRenalDisease
 
-Node: dcid:Count_MortalityEvent_HypertensiveHeartDisease
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Hypertensive Heart Disease"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:HypertensiveHeartDisease
-
 Node: dcid:Count_MortalityEvent_InSituNeoplasmsBenignNeoplasmsAndNeoplasmsOfUncertainOrUnknownBehavior
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: in Situ Neoplasms_Benign Neoplasms And Neoplasms of Uncertain or Unknown Behavior"
@@ -387,14 +323,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:InfluenzaAndPneumonia
 
-Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm(Suicide)ByDischargeOfFirearms
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Intentional Self-Harm(Suicide)By Discharge of Firearms"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:IntentionalSelf-Harm(Suicide)ByDischargeOfFirearms
-
 Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm(Suicide)ByOtherAndUnspecifiedMeansAndTheirSequelae
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Intentional Self-Harm(Suicide)By Other And Unspecified Means And Their Sequelae"
@@ -410,14 +338,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:IschemicHeartDiseases
-
-Node: dcid:Count_MortalityEvent_LegalIntervention
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Legal Intervention"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:LegalIntervention
 
 Node: dcid:Count_MortalityEvent_Leukemia
 typeOf: dcid:StatisticalVariable
@@ -481,22 +401,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:MalignantNeoplasmOfLarynx
-
-Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfOvary
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Malignant Neoplasm of Ovary"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:MalignantNeoplasmOfOvary
-
-Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfPancreas
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Malignant Neoplasm of Pancreas"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:MalignantNeoplasmOfPancreas
 
 Node: dcid:Count_MortalityEvent_MalignantNeoplasmOfProstate
 typeOf: dcid:StatisticalVariable
@@ -562,14 +466,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:MalignantNeoplasmsOfLiverAndIntrahepaticBileDucts
 
-Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfLymphoidHematopoieticAndRelatedTissue
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Malignant Neoplasms of Lymphoid_Hematopoietic And Related Tissue"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:MalignantNeoplasmsOfLymphoid_HematopoieticAndRelatedTissue
-
 Node: dcid:Count_MortalityEvent_MalignantNeoplasmsOfMeningesBrainAndOtherPartsOfCentralNervousSystem
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: MalignantNeoplasmsOfMeninges,BrainAndOtherPartsOfCentralNervousSystem"
@@ -593,14 +489,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Malnutrition
-
-Node: dcid:Count_MortalityEvent_Meningitis
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Meningitis"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Meningitis
 
 Node: dcid:Count_MortalityEvent_MotorVehicleAccidents
 typeOf: dcid:StatisticalVariable
@@ -634,14 +522,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Non-HodgkinsLymphoma
 
-Node: dcid:Count_MortalityEvent_NontransportAccidents
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Nontransport Accidents"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:NontransportAccidents
-
 Node: dcid:Count_MortalityEvent_NutritionalDeficiencies
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Nutritional Deficiencies"
@@ -658,14 +538,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:OtherAcuteIschemicHeartDiseases
 
-Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedEventsOfUndeterminedIntentAndTheirSequelae
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Other And Unspecified Events of Undetermined Intent And Their Sequelae"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:OtherAndUnspecifiedEventsOfUndeterminedIntentAndTheirSequelae
-
 Node: dcid:Count_MortalityEvent_OtherAndUnspecifiedInfectiousAndParasiticDiseasesAndTheirSequelae
 typeOf: dcid:StatisticalVariable
 populationType: dcid:MortalityEvent
@@ -680,14 +552,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:OtherAndUnspecifiedNontransportAccidentsAndTheirSequelae
-
-Node: dcid:Count_MortalityEvent_OtherChronicLiverDiseaseAndCirrhosis
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Other Chronic Liver Disease And Cirrhosis"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:OtherChronicLiverDiseaseAndCirrhosis
 
 Node: dcid:Count_MortalityEvent_OtherChronicLowerRespiratoryDiseases
 typeOf: dcid:StatisticalVariable
@@ -785,14 +649,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:PepticUlcer
 
-Node: dcid:Count_MortalityEvent_Pneumonia
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Pneumonia"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Pneumonia
-
 Node: dcid:Count_MortalityEvent_PneumonitisDueToSolidsAndLiquids
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Pneumonitis Due To Solids And Liquids"
@@ -800,14 +656,6 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:PneumonitisDueToSolidsAndLiquids
-
-Node: dcid:Count_MortalityEvent_PregnancyChildbirthAndThePuerperium
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Pregnancy_Childbirth And The Puerperium"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Pregnancy_ChildbirthAndThePuerperium
 
 Node: dcid:Count_MortalityEvent_RenalFailure
 typeOf: dcid:StatisticalVariable
@@ -841,13 +689,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Suicide
 
-Node: dcid:Count_MortalityEvent_SymptomsSignsAndAbnormalClinicalAndLaboratoryFindingsNotElsewhereClassified
-typeOf: dcid:StatisticalVariable
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:Symptoms_SignsAndAbnormalClinicalAndLaboratoryFindings_NotElsewhereClassified
-
 Node: dcid:Count_MortalityEvent_TransportAccidents
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Transport Accidents"
@@ -864,14 +705,6 @@ measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Tuberculosis
 
-Node: dcid:Count_MortalityEvent_ViralHepatitis
-typeOf: dcid:StatisticalVariable
-name: "Count of Mortality Event: Viral Hepatitis"
-populationType: dcid:MortalityEvent
-measuredProperty: dcid:count
-statType: dcid:measuredValue
-causeOfDeath: dcid:ViralHepatitis
-
 Node: dcid:Count_MortalityEvent_WaterAirAndSpaceAndOtherAndUnspecifiedTransportAccidentsAndTheirSequelae
 typeOf: dcid:StatisticalVariable
 name: "Count of Mortality Event: Water_Air And Space_And Other And Unspecified Transport Accidents And Their Sequelae"
@@ -879,4 +712,3 @@ populationType: dcid:MortalityEvent
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 causeOfDeath: dcid:Water_AirAndSpace_AndOtherAndUnspecifiedTransportAccidentsAndTheirSequelae
-
