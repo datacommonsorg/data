@@ -103,7 +103,8 @@ Comparison against the previous production `Argentina_Census` manual import (`/c
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
    ```
 
-3. **Run unit tests:**
+3. **Run unit and regression tests:**
    ```bash
    python3 -m unittest discover -v -s statvar_imports/argentina_census -p "*_test.py"
+   python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/argentina_census
    ```

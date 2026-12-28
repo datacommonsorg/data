@@ -3,6 +3,6 @@ observationAbout: C:tshwane_2023_output->observationAbout
 observationDate: C:tshwane_2023_output->observationDate
 value: C:tshwane_2023_output->value
 variableMeasured: C:tshwane_2023_output->variableMeasured
-unit: ZAR
 typeOf: dcs:StatVarObservation
+unit: ZAR
 observationPeriod: P1Y
