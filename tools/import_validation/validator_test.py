@@ -1030,6 +1030,16 @@ class TestGoldensValidator(unittest.TestCase):
         self.assertEqual(result.status, ValidationStatus.CONFIG_ERROR)
         self.assertIn('golden_files', result.message)
 
+    def test_validate_goldens_missing_golden_file_returns_data_error(self):
+        params = {
+            'golden_files':
+                os.path.join(self.test_dir.name, 'does_not_exist.csv'),
+            'input_files':
+                self.input_file_match,
+        }
+        result = self.validator.validate_goldens(pd.DataFrame(), params)
+        self.assertEqual(result.status, ValidationStatus.DATA_ERROR)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,7 @@
+Node: dcid:MinimumWage_Person
+typeOf: dcid:StatisticalVariable
+name: "Minimum Wage"
+populationType: dcid:Person
+measuredProperty: dcid:minimumWage
+statType: dcid:measuredValue
+

@@ -1,0 +1,4 @@
+Node: E:cyclone_path->E0
+dcid: C:cyclone_path->SID
+typeOf: dcs:CycloneEvent
+geoJsonCoordinates: C:cyclone_path->geojson

@@ -2262,15 +2262,30 @@ class StatVarDataProcessor:
                     if (value is not None and
                             prop not in self._internal_reference_keys and
                             not self.get_reference_names(value)):
-                        pv_utils.add_key_value(
-                            prop,
-                            value,
-                            row_pvs,
-                            multi_value_keys=self._config.get(
-                                'multi_value_properties', {}),
-                            normalize=False)
+                        if self.get_reference_names(row_pvs.get(prop)):
+                            # Replace an unresolved template in row_pvs with its
+                            # resolved value instead of appending as multi-value.
+                            row_pvs[prop] = value
+                        else:
+                            pv_utils.add_key_value(
+                                prop,
+                                value,
+                                row_pvs,
+                                multi_value_keys=self._config.get(
+                                    'multi_value_properties', {}),
+                                normalize=False)
                 for prop, value in row_col_pvs.get(col_index, {}).items():
-                    if value is not None and prop not in self._internal_reference_keys:
+                    if (value is not None and
+                            prop not in self._internal_reference_keys):
+                        # Skip re-adding a raw template if this cell already
+                        # resolved the property (e.g., variable column appeared
+                        # before the template column).
+                        resolved_cell_val = cell_pvs.get(prop)
+                        if (self.get_reference_names(value) and
+                                resolved_cell_val is not None and
+                                not self.get_reference_names(resolved_cell_val)
+                           ):
+                            continue
                         pv_utils.add_key_value(
                             prop,
                             value,
@@ -3031,9 +3046,15 @@ def main(_):
 
     # Launch a web server with a form for commandline args
     # if the command line flag --http_port is set.
-    process_http_server.run_http_server(http_port=_FLAGS.http_port,
-                                        script=__file__,
-                                        module=config_flags)
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(config_flags)
+    }
+    process_http_server.run_http_server(
+        server_config=server_config,
+        script=__file__,
+        form_fields=form_fields,
+    )
     process(
         StatVarDataProcessor,
         input_data=_FLAGS.input_data,
@@ -3045,4 +3066,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    process_http_server.define_http_server_flags()
     app.run(main)

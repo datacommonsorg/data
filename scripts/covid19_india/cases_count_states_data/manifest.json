@@ -5,16 +5,15 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://github.com/datameet/covid19",
-            "provenance_description": "Community collected, cleaned and organized COVID-19/India datasets, sourced from various government websites.",
+            "provenance_url": "https://projects.datameet.org/covid19/",
+            "provenance_description": "[Archived] Source stopped publishing new data after 2022-10-21. DataMeet community collected, cleaned and organized COVID-19 India datasets, sourced from various government websites.",
             "scripts": [
                 "preprocess.py"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "COVID19_cases_indian_states.tmcf",
-                    "cleaned_csv": "COVID19_cases_indian_states.csv",
-                    "node_mcf": "provenance.mcf"
+                    "cleaned_csv": "COVID19_cases_indian_states.csv"
                 }
             ],
             "source_files": [
@@ -22,8 +21,7 @@
             ],
             "config_override": {
                 "disable_import_workflow": true
-            },
-            "cron_schedule": "0 5 * * *"
+            }
         }
     ]
 }

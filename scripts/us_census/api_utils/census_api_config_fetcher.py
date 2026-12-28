@@ -36,9 +36,12 @@ from tools.download_utils.requests_wrappers import request_url_json
 
 FLAGS = flags.FLAGS
 
-flags.DEFINE_boolean(
-    'force_fetch_config', False,
-    'Force download of config and list of required geos from API')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_boolean(
+        'force_fetch_config', False,
+        'Force download of config and list of required geos from API')
 
 
 def _generate_url_prefix(dataset: str, year: str = None) -> str:
@@ -972,4 +975,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
