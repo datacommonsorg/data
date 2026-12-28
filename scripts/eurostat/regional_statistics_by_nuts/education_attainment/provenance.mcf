@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+url: "https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_04/default/table?lang=en"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/edat_lfse_04/?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/edat1_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/education_attainment/latest/input_file/"
+description: "Population shares by educational attainment level (ISCED levels 0-2, 3-4, 3-8, and 5-8), age group (20-24, 25-34, 30-34, and 25-64 years), sex, and country or NUTS 1 and NUTS 2 regions from Eurostat."
+citation: "Eurostat, Population by educational attainment level, sex and NUTS 2 regions (%) (edat_lfse_04), European Commission, https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_04/default/table?lang=en"
 license: "https://commission.europa.eu/legal-notice_en"
-licenseType: dcid:PublicDomain
+licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/education_attainment"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/education_attainment/latest/input_file/"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/edat_lfse_04/?format=TSV&compressed=true"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 02 * * 2"
-url: "https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_04/default/table?lang=en"
-description: "Educational attainment levels of the population across European regions."
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "2000"

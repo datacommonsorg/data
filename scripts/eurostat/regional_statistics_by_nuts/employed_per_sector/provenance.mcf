@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3empers/default/table?lang=en"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers/?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/reg_eco10_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/employment_per_sector/latest/input_file/"
+description: "Employment by economic activity (NACE Rev. 2 sectors A to U) across European countries and NUTS 1, NUTS 2, and NUTS 3 regions from Eurostat."
+citation: "Eurostat, Employment by NUTS 3 regions (nama_10r_3empers), European Commission, https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3empers/default/table?lang=en"
 license: "https://commission.europa.eu/legal-notice_en"
-licenseType: dcid:PublicDomain
+licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/employed_per_sector"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/employment_per_sector/latest/input_file/"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers/?format=TSV&compressed=true"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 03 * * 2"
-url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3empers/default/table?lang=en"
-description: "Employment statistics categorized by economic sector and industry across European regions."
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "2000"

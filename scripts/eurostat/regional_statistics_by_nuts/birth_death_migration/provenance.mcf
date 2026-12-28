@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_RegionalStatisticsByNutsClassification
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Statistical_themes"
+url: "https://ec.europa.eu/eurostat/databrowser/view/demo_r_gind3/default/table?lang=en"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_gind3/?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/demo_r_gind3_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/demographic_balance_crude_rates/latest/input_file/"
+description: "Regional demographic balance and crude rates across European countries and NUTS 1, NUTS 2, and NUTS 3 regions from Eurostat, including January 1 population, live births, deaths, total population change, and crude birth, death, and growth rates."
+citation: "Eurostat, Demographic balance and crude rates by NUTS 3 region (demo_r_gind3), European Commission, https://ec.europa.eu/eurostat/databrowser/view/demo_r_gind3/default/table?lang=en"
 license: "https://commission.europa.eu/legal-notice_en"
-licenseType: dcid:PublicDomain
+licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/regional_statistics_by_nuts/birth_death_migration"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/demographic_balance_crude_rates/latest/input_file/"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_gind3/?format=TSV&compressed=true"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "00 02 * * 2"
-url: "https://ec.europa.eu/eurostat/databrowser/view/demo_r_gind3/default/table?lang=en"
-description: "Crude rates of population change, live births, and deaths across European statistical regions."
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "2000"

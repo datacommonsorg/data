@@ -3,14 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/EuropeanUnionEuEurostat
 isPartOf: dcid:dc/d/EuropeanUnionEuEurostat_EurostatHealth
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://ec.europa.eu/eurostat/web/health/database"
+url: "https://ec.europa.eu/eurostat/web/health/database"
+sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ss1e?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ss1u?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ic1e?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ic1u?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ss1b?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ss1c?format=TSV&compressed=true", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ss1d?format=TSV&compressed=true"
+descriptionUrl: "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_det_esms.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/eurostat/health_determinants/social_environment/latest/input_files/"
+description: "Eurostat European Health Interview Survey (EHIS) health determinants data on social environment, informal care provision, and perceived social support as population proportions across European countries, disaggregated by sex, education, urbanisation, country of birth, citizenship, and activity limitation."
+citation: "Eurostat, European Health Interview Survey (EHIS) - Health Determinants: Social Environment (hlth_det), European Commission, https://ec.europa.eu/eurostat/web/health/database"
 license: "https://commission.europa.eu/legal-notice_en"
 licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/eurostat/health_determinants"
-sourceDataUrl: "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_ss1e?format=TSV&compressed=true"
-sourceReleaseFrequency: "P5Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 1 * * 0"
-url: "https://ec.europa.eu/eurostat/web/main/data/database"
-description: "Statistics gathered from the European Health Interview Survey (EHIS) related to the social environment."
+sourceReleaseFrequency: "P5Y"
+earliestObservationDate: "2014"
