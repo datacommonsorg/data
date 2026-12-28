@@ -3,4 +3,5 @@ observationDate: C:common_output->observationDate
 observationAbout: C:common_output->observationAbout
 variableMeasured: C:common_output->variableMeasured
 value: C:common_output->value
+measurementMethod: C:common_output->measurementMethod
 typeOf: dcs:StatVarObservation
