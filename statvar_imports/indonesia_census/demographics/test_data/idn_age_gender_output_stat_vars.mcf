@@ -1,0 +1,68 @@
+Node: dcid:Count_Person_0To4Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+
+Node: dcid:Count_Person_0To4Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_0To4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_75OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 75 and Up"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 - Years]
+
+Node: dcid:Count_Person_75OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 75 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_75OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 75 Years or More, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 - Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+

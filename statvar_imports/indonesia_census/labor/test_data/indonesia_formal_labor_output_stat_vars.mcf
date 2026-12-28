@@ -1,0 +1,9 @@
+Node: dcid:Count_Person_FormalLabor_AsAFractionOf_Count_Person_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Percentage of formal labor in labor force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce
+employmentStatus: dcid:FormalLabor
+
