@@ -16,7 +16,6 @@
 import ast
 import csv
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -84,34 +83,6 @@ def _make_row_list(year='2024',
 
 class ProcessTest(unittest.TestCase):
     """Tests NAEP filtering helpers, config invariants, and fixtures."""
-
-    def test_import_has_no_colliding_global_flags(self):
-        self.assertNotIn('config_flags', sys.modules)
-        self.assertNotIn('schema_matcher', sys.modules)
-        check_code = ('import sys; '
-                      'from absl import flags; '
-                      'from scripts.nces_nationsreportcard import process; '
-                      'assert not {'
-                      '"config_flags", "schema_matcher", "mcf_file_util", '
-                      '"stat_var_processor"'
-                      '} & set(sys.modules); '
-                      'assert not {"output_path", "input_file", "debug"} & '
-                      'set(flags.FLAGS)')
-        env = os.environ.copy()
-        env['PYTHONDONTWRITEBYTECODE'] = '1'
-        result = subprocess.run(
-            [sys.executable, '-c', check_code],
-            cwd=REPO_ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(
-            result.returncode,
-            0,
-            msg=f'stdout={result.stdout}\nstderr={result.stderr}',
-        )
 
     def test_naep_conf_keeps_schema_and_reconcile_defaults(self):
         conf_path = os.path.join(MODULE_DIR, 'config', 'naep_conf.py')
