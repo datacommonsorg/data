@@ -19,6 +19,8 @@ import sys
 import unittest
 from unittest import mock
 
+from absl import flags
+
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, '../../..'))
 if _REPO_DIR not in sys.path:
@@ -45,6 +47,8 @@ class DemographicsDownloadTest(unittest.TestCase):
         self.assertEqual(census.row_axis, 'A,TIME')
         self.assertEqual(census.col_axis, 'ITEM')
         self.assertEqual(census.year_col_index, 1)
+        self.assertEqual(census.min_rows_per_year, 300)
+        self.assertEqual(census.min_data_cols, 20)
         selection = dict(census.class_selections)['A']
         self.assertEqual(
             kosis_download.apply_class_selection(
@@ -62,10 +66,13 @@ class DemographicsDownloadTest(unittest.TestCase):
         self.assertEqual(density.start_year, 2015)
         self.assertIsNone(density.fixed_end_year)
         self.assertIsNone(density.data_opt)
+        self.assertEqual(density.min_cols_per_year, 1)
+        self.assertEqual(density.min_data_rows, 18)
 
     def test_download_all_delegates_to_shared_helper(self) -> None:
         with mock.patch.object(kosis_download,
                                'download_all',
+                               autospec=True,
                                return_value=['pop.csv']) as mock_dl:
             result = download.download_all('/tmp/out',
                                            end_year=2025,
@@ -86,6 +93,36 @@ class DemographicsDownloadTest(unittest.TestCase):
     def test_main_rejects_positional_args(self) -> None:
         with self.assertRaises(download.app.UsageError):
             download.main(['download.py', 'extra'])
+
+    def test_main_configures_logging_and_runs_download_all(self) -> None:
+        fv = flags.FlagValues()
+        kosis_download.define_common_flags(
+            default_chunk_years=download.DEFAULT_CHUNK_YEARS, flag_values=fv)
+        fv([
+            'download.py', '--output_dir=out_rel', '--end_year=2025',
+            '--noenable_cloud_logging'
+        ])
+        with (
+                mock.patch.object(download, 'FLAGS', fv),
+                mock.patch.object(download.log_util,
+                                  'configure_logging',
+                                  autospec=True) as mock_cfg,
+                mock.patch.object(download, 'download_all', autospec=True) as
+                mock_dl,
+        ):
+            download.main(['download.py'])
+        mock_cfg.assert_called_once_with(False)
+        expected_dir = os.path.join(os.path.dirname(download.__file__),
+                                    'out_rel')
+        mock_dl.assert_called_once_with(
+            output_dir=os.path.abspath(expected_dir),
+            end_year=2025,
+            chunk_size=download.DEFAULT_CHUNK_YEARS,
+            timeout=kosis_download.DEFAULT_TIMEOUT_SECS,
+            max_retries=kosis_download.DEFAULT_MAX_RETRIES,
+            retry_delay=kosis_download.DEFAULT_RETRY_DELAY_SECS,
+            retry_backoff=kosis_download.DEFAULT_RETRY_BACKOFF,
+        )
 
 
 if __name__ == '__main__':

@@ -19,6 +19,11 @@
         "output_name": "health_output_tmcf",
         "output_file": "output/health_output.tmcf",
         "expected_output_file": "test_data/health_output.tmcf"
+      },
+      {
+        "output_name": "health_output_stat_vars",
+        "output_file": "output/health_output_stat_vars.mcf",
+        "expected_output_file": "test_data/health_output_stat_vars.mcf"
       }
     ]
   },
@@ -27,6 +32,7 @@
     "statvar_processor_args": {
       "pv_map": "diseasereport_pvmap.csv",
       "config_file": "diseasereport_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/diseasereport_legacy_2014_input.csv,test_data/diseasereport_kdca_2025_input.csv",
       "output_path": "output/diseasereport_output"
     },
@@ -40,6 +46,11 @@
         "output_name": "diseasereport_output_tmcf",
         "output_file": "output/diseasereport_output.tmcf",
         "expected_output_file": "test_data/diseasereport_output.tmcf"
+      },
+      {
+        "output_name": "diseasereport_output_stat_vars",
+        "output_file": "output/diseasereport_output_stat_vars.mcf",
+        "expected_output_file": "test_data/diseasereport_output_stat_vars.mcf"
       }
     ]
   }

@@ -5,6 +5,7 @@
       "pv_map": "population_pvmap.csv",
       "config_file": "population_metadata.csv",
       "places_resolved_csv": "population_places_resolved_csv.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "input_data": "test_data/population_input.csv",
       "output_path": "output/population_output"
     },
@@ -18,6 +19,11 @@
         "output_name": "population_output_tmcf",
         "output_file": "output/population_output.tmcf",
         "expected_output_file": "test_data/population_output.tmcf"
+      },
+      {
+        "output_name": "population_output_stat_vars",
+        "output_file": "output/population_output_stat_vars.mcf",
+        "expected_output_file": "test_data/population_output_stat_vars.mcf"
       }
     ]
   },
@@ -45,6 +51,11 @@
         "output_name": "population_density_output_tmcf",
         "output_file": "output/population_density_output.tmcf",
         "expected_output_file": "test_data/population_density_output.tmcf"
+      },
+      {
+        "output_name": "population_density_output_stat_vars",
+        "output_file": "output/population_density_output_stat_vars.mcf",
+        "expected_output_file": "test_data/population_density_output_stat_vars.mcf"
       }
     ]
   }

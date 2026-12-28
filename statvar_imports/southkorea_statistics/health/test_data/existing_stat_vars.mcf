@@ -12,13 +12,610 @@ populationType: MortalityEvent
 measuredProperty: count
 statType: measuredValue
 
-Node: Count_Person_Married
+Node: Count_MedicalConditionIncident_0To9Years_ConditionCholera
 typeOf: dcs:StatisticalVariable
-name: "Population: Married"
-populationType: Person
+name: "Number of people aged between 0 to 9 years affected by Cholera"
+populationType: MedicalConditionIncident
 measuredProperty: count
 statType: measuredValue
-maritalStatus: Married
+age: Years0To9
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_0To9Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged between 0 to 9 years affected by Hepatitis B"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_0To9Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged between 0 to 9 years affected by Measles"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_0To9Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged between 0 to 9 years affected by Cholera"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_0To9Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged between 0 to 9 years affected by Measles"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_0To9Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged between 0 to 9 years affected by Cholera"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_0To9Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged between 0 to 9 years affected by Measles"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_10To19Years_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged between 10 to 19 years affected by Cholera"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_10To19Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged between 10 to 19 years affected by Hepatitis B"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_10To19Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged between 10 to 19 years affected by Measles"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_10To19Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged between 10 to 19 years affected by Cholera"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_10To19Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged between 10 to 19 years affected by Measles"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_10To19Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged between 10 to 19 years affected by Cholera"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_10To19Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged between 10 to 19 years affected by Measles"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_20To29Years_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 20 to 29 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_20To29Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 20 to 29 years affected by Hepatitis B."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_20To29Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 20 to 29 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_20To29Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 20 to 29 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_20To29Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 20 to 29 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_20To29Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 20 to 29 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_20To29Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 20 to 29 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_30To39Years_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 30 to 39 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_30To39Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 30 to 39 years affected by Hepatitis B."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_30To39Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 30 to 39 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_30To39Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 30 to 39 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_30To39Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 30 to 39 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_30To39Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 30 to 39 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_30To39Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 30 to 39 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_40To49Years_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 40 to 49 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_40To49Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 40 to 49 years affected by Hepatitis B."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_40To49Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 40 to 49 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_40To49Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 40 to 49 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_40To49Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 40 to 49 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_40To49Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 40 to 49 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_40To49Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 40 to 49 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_50To59Years_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 50 to 59 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_50To59Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 50 to 59 years affected by Hepatitis B."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_50To59Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 50 to 59 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_50To59Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 50 to 59 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_50To59Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 50 to 59 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_50To59Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 50 to 59 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_50To59Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 50 to 59 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_60To69Years_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 60 to 69 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_60To69Years_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 60 to 69 years affected by Hepatitis B."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_60To69Years_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 60 to 69 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_60To69Years_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 60 to 69 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_60To69Years_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 60 to 69 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_60To69Years_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 60 to 69 years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_60To69Years_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 60 to 69 years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 70 or more years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 70 or more years affected by Hepatitis B."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of people aged 70 or more years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 70 or more years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of females aged 70 or more years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 70 or more years affected by Cholera."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_70OrMoreYears_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Number of males aged 70 or more years affected by Measles."
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+gender: Male
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Count of Cholera incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Hepatitis B"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Count of Measles incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_Female_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Count of Cholera, Female cholera incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+gender: Female
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Female, Hepatitis B"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_MedicalConditionIncident_Female_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Count of Female Measles incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+gender: Female
+medicalCondition: Measles
+
+Node: Count_MedicalConditionIncident_Male_ConditionCholera
+typeOf: dcs:StatisticalVariable
+name: "Count of Cholera, Male cholera incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+gender: Male
+medicalCondition: Cholera
+
+Node: Count_MedicalConditionIncident_Male_ConditionMeasles
+typeOf: dcs:StatisticalVariable
+name: "Count of Male Measles incidents"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+gender: Male
+medicalCondition: Measles
 
 Node: Count_Person_Divorced
 typeOf: dcs:StatisticalVariable
@@ -28,3 +625,91 @@ measuredProperty: count
 statType: measuredValue
 age: Years15Onwards
 maritalStatus: Divorced
+
+Node: Count_Person_Married
+typeOf: dcs:StatisticalVariable
+name: "Population: Married"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+maritalStatus: Married
+
+Node: Count_PregnantWoman_0To9Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 0 to 9 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years0To9
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_10To19Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 10 to 19 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years10To19
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_20To29Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 20 to 29 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years20To29
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_30To39Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 30 to 39 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years30To39
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_40To49Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 40 to 49 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years40To49
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_50To59Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 50 to 59 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years50To59
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_60To69Years_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 60 to 69 years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years60To69
+gender: Female
+medicalCondition: HepatitisB
+
+Node: Count_PregnantWoman_70OrMoreYears_Female_ConditionHepatitisB
+typeOf: dcs:StatisticalVariable
+name: "Number of pregnant women aged 70 or more years affected by Hepatitis B."
+populationType: PregnantWoman
+measuredProperty: count
+statType: measuredValue
+age: Years70Onwards
+gender: Female
+medicalCondition: HepatitisB

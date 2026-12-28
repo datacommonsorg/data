@@ -1,36 +1,11 @@
-A By administrative divisions,C By gender,13999001 Item,Y2025 2025,Y2024 2024
-00 Whole country,0 Total,T10 Live births,254341,238317
-00 Whole country,0 Total,T20 Deaths,362968,358569
-00 Whole country,0 Total,T30 Natural increase,-108627,-120252
-00 Whole country,0 Total,T40 Marriages(cases),240326,222412
-00 Whole country,0 Total,T50 Divorces(cases),88130,91151
-11020 Jung-gu,0 Total,T10 Live births,687,612
-11020 Jung-gu,0 Total,T20 Deaths,832,914
-11020 Jung-gu,0 Total,T30 Natural increase,-145,-302
-11020 Jung-gu,0 Total,T40 Marriages(cases),827,756
-11020 Jung-gu,0 Total,T50 Divorces(cases),186,181
-11060880 Jangan 2(i)-dong,0 Total,T10 Live births,144,177
-11060880 Jangan 2(i)-dong,0 Total,T20 Deaths,180,172
-11060880 Jangan 2(i)-dong,0 Total,T30 Natural increase,-36,5
-11060880 Jangan 2(i)-dong,0 Total,T40 Marriages(cases),148,103
-11060880 Jangan 2(i)-dong,0 Total,T50 Divorces(cases),52,61
-21010 Jung-gu,0 Total,T10 Live births,69,65
-21010 Jung-gu,0 Total,T20 Deaths,511,472
-21010 Jung-gu,0 Total,T30 Natural increase,-442,-407
-21010 Jung-gu,0 Total,T40 Marriages(cases),157,116
-21010 Jung-gu,0 Total,T50 Divorces(cases),78,83
-22010620 Daesin-dong,0 Total,T10 Live births,74,42
-22010620 Daesin-dong,0 Total,T20 Deaths,60,58
-22010620 Daesin-dong,0 Total,T30 Natural increase,14,-16
-22010620 Daesin-dong,0 Total,T40 Marriages(cases),53,46
-22010620 Daesin-dong,0 Total,T50 Divorces(cases),7,15
-22070710 Bon-dong,0 Total,T10 Live births,46,53
-22070710 Bon-dong,0 Total,T20 Deaths,119,122
-22070710 Bon-dong,0 Total,T30 Natural increase,-73,-69
-22070710 Bon-dong,0 Total,T40 Marriages(cases),57,53
-22070710 Bon-dong,0 Total,T50 Divorces(cases),26,19
-22520 Gunwi-gun,0 Total,T10 Live births,60,61
-22520 Gunwi-gun,0 Total,T20 Deaths,446,405
-22520 Gunwi-gun,0 Total,T30 Natural increase,-386,-344
-22520 Gunwi-gun,0 Total,T40 Marriages(cases),39,41
-22520 Gunwi-gun,0 Total,T50 Divorces(cases),29,40
+A By administrative divisions,C By gender,TIME Period,T10 Live births,T20 Deaths,T30 Natural increase,T40 Marriages(cases),T50 Divorces(cases)
+00 Whole country,0 Total,Y2025 2025,254341,362968,-108627,240326,88130
+00 Whole country,0 Total,Y2024 2024,238317,358569,-120252,222412,91151
+11 Seoul,0 Total,Y2025 2025,45516,52535,-7019,49374,11685
+11020 Jung-gu,0 Total,Y2025 2025,687,832,-145,827,186
+11060880 Jangan 2(i)-dong,0 Total,Y2025 2025,144,180,-36,148,52
+21010 Jung-gu,0 Total,Y2025 2025,69,511,-442,157,78
+22010620 Daesin-dong,0 Total,Y2025 2025,74,60,14,53,7
+22070710 Bon-dong,0 Total,Y2025 2025,46,119,-73,57,26
+22520 Gunwi-gun,0 Total,Y2025 2025,60,446,-386,39,29
+24 Gwangju,0 Total,Y2025 2025,6495,9180,-2685,5983,2150

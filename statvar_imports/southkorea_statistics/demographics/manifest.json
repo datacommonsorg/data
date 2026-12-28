@@ -21,12 +21,14 @@
                 {
                     "template_mcf": "output/population_density.tmcf",
                     "cleaned_csv": "output/population_density.csv",
-                    "node_mcf": "output/population_density_stat_vars*.mcf"
+                    "node_mcf": "output/population_density_*.mcf"
                 }
             ],
             "source_files": [
                 "source_files/*.csv",
                 "counters/*.csv",
+                "population_places_resolved_csv.csv",
+                "population_density_places_resolved_csv.csv",
                 "validation_config.json"
             ],
             "validation_config_file": "validation_config.json",

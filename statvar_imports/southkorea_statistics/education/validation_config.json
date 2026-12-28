@@ -3,11 +3,11 @@
     "rules": [
         {
             "rule_id": "check_active_statvars_freshness",
-            "description": "Verifies active KEDI education StatVars are within the 1-year annual publication lag (>= current year - 1; KEDI publishes each October), while discontinued/inactive series retain their last published year (2013 for all-male junior colleges; 2019 for kindergarten re-enrollments, middle/high school total faculty, and national all-female high schools).",
+            "description": "Verifies active KEDI education StatVars stay within their annual publication lag (KEDI publishes year Y each October; requires >= current year from December onward and >= current year - 1 during January-November), while discontinued/inactive series retain their last published year (2013 for all-male junior colleges; 2019 for kindergarten re-enrollments, middle/high school total faculty, and national all-female high schools). NULL or non-integer MaxDate values fail via COALESCE(..., 0).",
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT StatVar, MaxDate FROM stats",
-                "condition": "CASE WHEN regexp_matches(StatVar, '^Count_School_AllMale_JuniorCollege(_PrivateSchool)?$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2013 WHEN regexp_matches(StatVar, '^(Count_Faculty_(HighSchool|MiddleSchool)(_(National|Private|Public)School)?|Count_School_AllFemale_HighSchool_NationalSchool|Count_Student_(Female_)?ReEnrolledInSchool_Kindergarten(_(National|Private|Public)School)?)$') THEN TRY_CAST(MaxDate AS INTEGER) >= 2019 ELSE TRY_CAST(MaxDate AS INTEGER) >= EXTRACT(YEAR FROM CURRENT_DATE) - 1 END"
+                "condition": "COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= CASE WHEN regexp_matches(StatVar, '^Count_School_AllMale_JuniorCollege(_PrivateSchool)?$') THEN 2013 WHEN regexp_matches(StatVar, '^(Count_Faculty_(HighSchool|MiddleSchool)(_(National|Private|Public)School)?|Count_School_AllFemale_HighSchool_NationalSchool|Count_Student_(Female_)?ReEnrolledInSchool_Kindergarten(_(National|Private|Public)School)?)$') THEN 2019 WHEN EXTRACT(MONTH FROM CURRENT_DATE) >= 12 THEN EXTRACT(YEAR FROM CURRENT_DATE) ELSE EXTRACT(YEAR FROM CURRENT_DATE) - 1 END"
             }
         },
         {

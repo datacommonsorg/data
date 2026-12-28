@@ -1,16 +1,5 @@
-A By administrative divisions,C By gender,13999001 Item,Y2008 2008,Y2007 2007,Y2006 2006,Y2005 2005,Y2004 2004
-11060660 Jangan 2(i)-dong,0 Total,T10 Live births,246,194,201,119,49
-11060660 Jangan 2(i)-dong,0 Total,T20 Deaths,44,55,53,39,25
-11060660 Jangan 2(i)-dong,0 Total,T30 Natural increase,202,139,148,80,24
-11060660 Jangan 2(i)-dong,0 Total,T40 Marriages(cases),91,93,116,77,47
-11060660 Jangan 2(i)-dong,0 Total,T50 Divorces(cases),18,17,24,22,25
-11200580 Bon-dong,0 Total,T10 Live births,-,185,173,197,119
-11200580 Bon-dong,0 Total,T20 Deaths,-,69,49,54,51
-11200580 Bon-dong,0 Total,T30 Natural increase,-,116,124,143,68
-11200580 Bon-dong,0 Total,T40 Marriages(cases),-,121,109,131,133
-11200580 Bon-dong,0 Total,T50 Divorces(cases),-,36,36,38,31
-37310 Gunwi-gun,0 Total,T10 Live births,168,174,163,189,151
-37310 Gunwi-gun,0 Total,T20 Deaths,346,388,382,369,352
-37310 Gunwi-gun,0 Total,T30 Natural increase,-178,-214,-219,-180,-201
-37310 Gunwi-gun,0 Total,T40 Marriages(cases),95,124,141,141,131
-37310 Gunwi-gun,0 Total,T50 Divorces(cases),38,50,53,59,58
+A By administrative divisions,C By gender,TIME Period,T10 Live births,T20 Deaths,T30 Natural increase,T40 Marriages(cases),T50 Divorces(cases)
+11060660 Jangan 2(i)-dong,0 Total,Y2008 2008,246,44,202,91,18
+11200580 Bon-dong,0 Total,Y2007 2007,185,69,116,121,36
+22070710 Bon-dong,0 Total,Y2007 2007,194,66,128,115,42
+37310 Gunwi-gun,0 Total,Y2008 2008,168,346,-178,95,38

@@ -28,12 +28,16 @@ Why ``requests.Session`` is used instead of ``util/download_util.py`` or
      ``util/download_util_script.py`` only supports GET and HEAD requests.
 """
 
+import collections
 from collections.abc import Mapping, Sequence
 import csv
 import dataclasses
+import datetime
+from email import utils as email_utils
 from html.parser import HTMLParser
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -65,8 +69,11 @@ DEFAULT_TIMEOUT_SECS = 60
 DEFAULT_MAX_RETRIES = 4
 DEFAULT_RETRY_DELAY_SECS = 2.0
 DEFAULT_RETRY_BACKOFF = 2.0
+MAX_RETRY_AFTER_SECS = 120.0
+_MAX_ERROR_PAYLOAD_CHARS = 500
 
 _TRANSIENT_STATUS_CODES = frozenset({408, 429})
+_RETRY_AFTER_STATUS_CODES = frozenset({429, 503})
 _YEAR_RE = re.compile(r'^\d{4}$')
 _CDEN_YEAR_RE = re.compile(r'^Y(\d{4})\s+(\d{4})$')
 _DEFAULT_CLASS_ID_RE = re.compile(r'var\s+defaultClassId\s*=\s*"([^"]+)"')
@@ -117,6 +124,11 @@ class ClassSelection:
             raise ValueError(
                 'ClassSelection.codes cannot be combined with levels or '
                 'extra_level_prefixes.')
+        prefix_levels = [lvl for lvl, _ in self.extra_level_prefixes]
+        if len(prefix_levels) != len(set(prefix_levels)):
+            raise ValueError(
+                'ClassSelection.extra_level_prefixes contains duplicate level '
+                f'keys: {prefix_levels}.')
 
     def required_levels(self) -> set[int]:
         levels = set(self.levels)
@@ -146,6 +158,11 @@ class TableSpec:
     class_selections: tuple[tuple[str, ClassSelection], ...] = ()
     batch_class_id: str | None = None
     batch_size: int | None = None
+    min_cols_per_year: int = 1
+    min_rows_per_year: int = 1
+    min_total_rows_per_year: int | None = None
+    min_data_cols: int = 1
+    min_data_rows: int = 1
 
     def __post_init__(self) -> None:
         if not self.expected_leading_headers:
@@ -177,6 +194,37 @@ class TableSpec:
             raise ValueError(
                 f'Table {self.tbl_id}: batch_size must be >= 1, got '
                 f'{self.batch_size}.')
+        selection_cids = [cid for cid, _ in self.class_selections]
+        if len(selection_cids) != len(set(selection_cids)):
+            raise ValueError(
+                f'Table {self.tbl_id}: class_selections contains duplicate '
+                f'class_id keys: {selection_cids}.')
+        for field_name, value in (
+            ('min_cols_per_year', self.min_cols_per_year),
+            ('min_rows_per_year', self.min_rows_per_year),
+            ('min_data_cols', self.min_data_cols),
+            ('min_data_rows', self.min_data_rows),
+        ):
+            if value < 1:
+                raise ValueError(
+                    f'Table {self.tbl_id}: {field_name} must be >= 1, got '
+                    f'{value}.')
+        if self.year_col_index is not None and self.min_cols_per_year > 1:
+            raise ValueError(
+                f'Table {self.tbl_id}: min_cols_per_year applies only when '
+                'year_col_index is None.')
+        if self.year_col_index is None and self.min_rows_per_year > 1:
+            raise ValueError(f'Table {self.tbl_id}: min_rows_per_year requires '
+                             'year_col_index to be set.')
+        if self.min_total_rows_per_year is not None:
+            if self.year_col_index is None:
+                raise ValueError(
+                    f'Table {self.tbl_id}: min_total_rows_per_year requires '
+                    'year_col_index to be set.')
+            if self.min_total_rows_per_year < 1:
+                raise ValueError(
+                    f'Table {self.tbl_id}: min_total_rows_per_year must be '
+                    f'>= 1, got {self.min_total_rows_per_year}.')
 
 
 @dataclasses.dataclass(frozen=True)
@@ -267,6 +315,61 @@ def _redact_mapping(values: Mapping[str, Any] | None) -> dict[str, Any]:
     return dict(redacted) if isinstance(redacted, Mapping) else {}
 
 
+def _response_url_fields(response: requests.Response | None) -> dict[str, Any]:
+    """Returns redacted final URL and redirect chain URLs for ``response``."""
+    if response is None:
+        return {'final_url': None, 'redirect_urls': []}
+    raw_url = getattr(response, 'url', None)
+    final_url = (redaction.redact_url(raw_url)
+                 if isinstance(raw_url, str) and raw_url else None)
+    raw_history = getattr(response, 'history', None)
+    redirect_urls: list[str] = []
+    if isinstance(raw_history,
+                  Sequence) and not isinstance(raw_history, (str, bytes)):
+        for hop in raw_history:
+            hop_url = getattr(hop, 'url', None)
+            if isinstance(hop_url, str) and hop_url:
+                redirect_urls.append(redaction.redact_url(hop_url))
+    return {'final_url': final_url, 'redirect_urls': redirect_urls}
+
+
+def _format_redirect_note(safe_url: str, url_fields: Mapping[str, Any]) -> str:
+    final_url = url_fields.get('final_url')
+    redirect_urls = url_fields.get('redirect_urls') or []
+    if redirect_urls or (final_url and final_url != safe_url):
+        return f' (final_url={final_url}, redirects={redirect_urls})'
+    return ''
+
+
+def _parse_retry_after(response: requests.Response | None) -> float | None:
+    """Parses a bounded ``Retry-After`` delay (seconds) on HTTP 429 or 503."""
+    if response is None or response.status_code not in _RETRY_AFTER_STATUS_CODES:
+        return None
+    headers = getattr(response, 'headers', None)
+    if not isinstance(headers, Mapping):
+        return None
+    raw = headers.get('Retry-After')
+    if not isinstance(raw, str):
+        return None
+    value = raw.strip()
+    if not value:
+        return None
+    try:
+        delay = float(value)
+    except ValueError:
+        try:
+            retry_dt = email_utils.parsedate_to_datetime(value)
+        except (TypeError, ValueError, IndexError, OverflowError):
+            return None
+        if retry_dt.tzinfo is None:
+            retry_dt = retry_dt.replace(tzinfo=datetime.timezone.utc)
+        delay = (retry_dt -
+                 datetime.datetime.now(datetime.timezone.utc)).total_seconds()
+    if not math.isfinite(delay):
+        return None
+    return min(max(delay, 0.0), MAX_RETRY_AFTER_SECS)
+
+
 def _extract_year_token(cell: str) -> str | None:
     """Returns a 4-digit year from ``'2025'`` or ``dataOpt=cden`` ``'Y2025 2025'``."""
     stripped = cell.strip()
@@ -306,8 +409,10 @@ def request_with_retry(
     safe_body = _redact_mapping(data)
 
     last_error: Exception | None = None
+    last_url_fields: dict[str, Any] = {'final_url': None, 'redirect_urls': []}
     for attempt in range(1, max_retries + 1):
         status_code: int | None = None
+        response: requests.Response | None = None
         try:
             response = session.request(
                 method_upper,
@@ -317,17 +422,21 @@ def request_with_retry(
                 timeout=timeout,
             )
             status_code = response.status_code
+            url_fields = _response_url_fields(response)
+            last_url_fields = url_fields
             body_bytes = len(response.content)
             if _is_transient_status(status_code):
+                redirect_note = _format_redirect_note(safe_url, url_fields)
                 raise _TransientKosisError(
                     f'Transient HTTP {status_code} for {method_upper} '
-                    f'{safe_url}')
+                    f'{safe_url}{redirect_note}')
             if not response.ok:
                 log_util.log_struct(
                     'ERROR',
                     'KOSIS HTTP request failed with non-retryable status',
                     {
                         'url': safe_url,
+                        **url_fields,
                         'method': method_upper,
                         'query_params': safe_params,
                         'request_body': safe_body,
@@ -344,6 +453,7 @@ def request_with_retry(
                 'KOSIS HTTP request succeeded',
                 {
                     'url': safe_url,
+                    **url_fields,
                     'method': method_upper,
                     'query_params': safe_params,
                     'request_body': safe_body,
@@ -357,35 +467,56 @@ def request_with_retry(
             return response
         except _RETRYABLE_EXCEPTIONS as exc:
             last_error = exc
+            err_resp = (response if response is not None else getattr(
+                exc, 'response', None))
+            err_status = (status_code if status_code is not None else getattr(
+                err_resp, 'status_code', None))
+            err_url_fields = _response_url_fields(err_resp)
+            last_url_fields = err_url_fields
             will_retry = attempt < max_retries
+            retry_after = _parse_retry_after(err_resp) if will_retry else None
+            backoff_delay = (retry_delay * (retry_backoff**(attempt - 1)) if
+                             (will_retry and retry_delay > 0) else 0.0)
+            sleep_secs = (max(backoff_delay, retry_after)
+                          if retry_after is not None else backoff_delay)
+            log_labels: dict[str, Any] = {
+                'url': safe_url,
+                **err_url_fields,
+                'method': method_upper,
+                'query_params': safe_params,
+                'request_body': safe_body,
+                'status_code': err_status,
+                'status': 'retry' if will_retry else 'failure',
+                'attempt': attempt,
+                'max_retries': max_retries,
+                'error_type': type(exc).__name__,
+                'error': redaction.redact_text(str(exc)),
+            }
+            if retry_after is not None:
+                log_labels['retry_after_secs'] = retry_after
             log_util.log_struct(
                 'WARNING' if will_retry else 'ERROR',
                 'KOSIS HTTP request encountered transient error',
-                {
-                    'url': safe_url,
-                    'method': method_upper,
-                    'query_params': safe_params,
-                    'request_body': safe_body,
-                    'status_code': status_code,
-                    'status': 'retry' if will_retry else 'failure',
-                    'attempt': attempt,
-                    'max_retries': max_retries,
-                    'error_type': type(exc).__name__,
-                    'error': redaction.redact_text(str(exc)),
-                },
+                log_labels,
             )
-            if will_retry and retry_delay > 0:
-                time.sleep(retry_delay * (retry_backoff**(attempt - 1)))
+            if will_retry and sleep_secs > 0:
+                time.sleep(sleep_secs)
         except requests.exceptions.RequestException as exc:
             if not isinstance(exc, requests.exceptions.HTTPError):
+                err_resp = response if response is not None else exc.response
+                err_status = (status_code if status_code is not None else
+                              getattr(err_resp, 'status_code', None))
+                err_url_fields = _response_url_fields(err_resp)
                 log_util.log_struct(
                     'ERROR',
                     'KOSIS HTTP request failed with non-retryable error',
                     {
                         'url': safe_url,
+                        **err_url_fields,
                         'method': method_upper,
                         'query_params': safe_params,
                         'request_body': safe_body,
+                        'status_code': err_status,
                         'status': 'failure',
                         'attempt': attempt,
                         'max_retries': max_retries,
@@ -395,9 +526,11 @@ def request_with_retry(
                 )
             raise
 
+    redirect_note = _format_redirect_note(safe_url, last_url_fields)
+    safe_error = redaction.redact_text(str(last_error))
     raise KosisDownloadError(
-        f'Exhausted {max_retries} attempts for {method_upper} {safe_url}: '
-        f'{last_error}') from last_error
+        f'Exhausted {max_retries} attempts for {method_upper} '
+        f'{safe_url}{redirect_note}: {safe_error}') from last_error
 
 
 def parse_table_metadata(html_text: str, tbl_id: str) -> TableMetadata:
@@ -444,6 +577,10 @@ def parse_table_metadata(html_text: str, tbl_id: str) -> TableMetadata:
             raise KosisDownloadError(
                 f'Table {tbl_id}: malformed classLvlObj level {lvl_str!r} '
                 f'for {cid!r}.') from exc
+        if (cid, lvl) in class_level_counts:
+            raise KosisDownloadError(
+                f'Table {tbl_id}: duplicate classLvlObj entry for '
+                f'({cid!r}, level {lvl}).')
         cnt = int(cnt_str)
         class_level_counts[(cid, lvl)] = cnt
         class_level_totals[cid] = class_level_totals.get(cid, 0) + cnt
@@ -479,6 +616,14 @@ def parse_table_metadata(html_text: str, tbl_id: str) -> TableMetadata:
         raise KosisDownloadError(
             f'Table {tbl_id}: missing required metadata fields {missing} '
             f'in {STAT_HTML_CONTENT_URL} response.')
+
+    missing_class_levels = [
+        cid for cid in class_ids if cid not in class_level_totals
+    ]
+    if missing_class_levels:
+        raise KosisDownloadError(
+            f'Table {tbl_id}: missing classLvlObj counts for class_ids '
+            f'{missing_class_levels} in {STAT_HTML_CONTENT_URL} response.')
 
     if not default_period_years:
         default_period_years = [available_years[-1]]
@@ -526,30 +671,17 @@ def parse_tree_info_entries(
                 lvl_by_code.setdefault(code, int(lvl_str))
             resolved[cid] = [(lvl_by_code.get(code), code) for code in raw_codes
                             ]
-        expected = class_level_totals.get(cid, 0)
+        if cid not in class_level_totals:
+            raise KosisDownloadError(
+                f'Table {tbl_id}: missing classLvlObj total for classification '
+                f'{cid!r}.')
+        expected = class_level_totals[cid]
         if not resolved[cid] or len(resolved[cid]) < expected:
             raise KosisDownloadError(
                 f'Table {tbl_id}: classification {cid} returned '
                 f'{len(resolved[cid])} codes from {TREE_INFO_URL}, '
                 f'expected at least {expected}.')
     return resolved
-
-
-def parse_tree_info_codes(
-    tree_html: str,
-    class_ids: Sequence[str],
-    fallback_codes: Mapping[str, Sequence[str]],
-    class_level_totals: Mapping[str, int],
-    tbl_id: str,
-) -> dict[str, list[str]]:
-    """Parses full classification code lists from a KOSIS ``treeInfo.do`` body."""
-    fallback_entries = {
-        cid: [(None, code) for code in codes]
-        for cid, codes in fallback_codes.items()
-    }
-    entries = parse_tree_info_entries(tree_html, class_ids, fallback_entries,
-                                      class_level_totals, tbl_id)
-    return {cid: [code for _, code in items] for cid, items in entries.items()}
 
 
 def apply_class_selection(
@@ -559,6 +691,9 @@ def apply_class_selection(
     tbl_id: str,
 ) -> list[str]:
     """Filters ``(level, code)`` entries according to ``selection``."""
+    if not entries:
+        raise ValueError(
+            f'Table {tbl_id}: classification {cid} entries must be non-empty.')
     if selection is None:
         return [code for _, code in entries]
 
@@ -631,9 +766,11 @@ def validate_csv_bytes(
 ) -> tuple[int, int]:
     """Validates a raw KOSIS CSV export and returns ``(row_count, col_count)``.
 
-    Rejects empty payloads, HTML soft-error pages, invalid UTF-8, unexpected
-    header depth/labels, ragged rows, and missing requested years (which would
-    indicate silent truncation by KOSIS's export cell/column limit).
+    Rejects empty payloads, HTML soft-error pages, invalid UTF-8, malformed CSV
+    quoting (``strict=True``), unexpected header depth/labels, ragged rows,
+    missing requested years, and column/row counts below the configured floors
+    (which catch silent mid-year or trailing-row truncation by KOSIS's export
+    cell/column limit).
     """
     if not content:
         raise KosisDownloadError(
@@ -655,14 +792,21 @@ def validate_csv_bytes(
             f'Table {spec.tbl_id} ({expected_years}): received HTML error '
             f'body instead of CSV from {DOWN_NORMAL_URL}.')
 
-    rows = [row for row in csv.reader(io.StringIO(text)) if row]
+    try:
+        rows = [
+            row for row in csv.reader(io.StringIO(text), strict=True) if row
+        ]
+    except csv.Error as exc:
+        raise KosisDownloadError(
+            f'Table {spec.tbl_id} ({expected_years}): malformed CSV response: '
+            f'{redaction.redact_text(str(exc))}.') from exc
     if len(rows) <= spec.header_rows:
         raise KosisDownloadError(
             f'Table {spec.tbl_id} ({expected_years}): expected more than '
             f'{spec.header_rows} header rows, got {len(rows)}.')
 
     lead_count = len(spec.expected_leading_headers)
-    min_cols = lead_count + 1
+    min_cols = lead_count + spec.min_data_cols
     col_count = len(rows[0])
     if col_count < min_cols:
         raise KosisDownloadError(
@@ -691,26 +835,66 @@ def validate_csv_bytes(
                 f'Table {spec.tbl_id} ({expected_years}): ragged CSV row '
                 f'{row_idx} has {len(row)} columns, expected {col_count}.')
 
+    data_row_count = len(rows) - spec.header_rows
+    if data_row_count < spec.min_data_rows:
+        raise KosisDownloadError(
+            f'Table {spec.tbl_id} ({expected_years}): expected >= '
+            f'{spec.min_data_rows} data rows, got {data_row_count}.')
+
     if spec.year_col_index is None:
         year_cells = rows[0][lead_count:]
     else:
         year_cells = [
             row[spec.year_col_index] for row in rows[spec.header_rows:]
         ]
-    present_years = {
+    year_counts = collections.Counter(
         token for cell in year_cells
-        if (token := _extract_year_token(cell)) is not None
-    }
+        if (token := _extract_year_token(cell)) is not None)
     missing_years = [
-        str(year) for year in expected_years if str(year) not in present_years
+        str(year) for year in expected_years if str(year) not in year_counts
     ]
     if missing_years:
         raise KosisDownloadError(
             f'Table {spec.tbl_id} ({expected_years}): CSV export missing '
-            f'requested years {missing_years}; present={sorted(present_years)}.'
-        )
+            f'requested years {missing_years}; present={sorted(year_counts)}.')
+
+    if spec.year_col_index is None:
+        short_years = {
+            str(year): year_counts[str(year)]
+            for year in expected_years
+            if year_counts[str(year)] < spec.min_cols_per_year
+        }
+        if short_years:
+            raise KosisDownloadError(
+                f'Table {spec.tbl_id} ({expected_years}): CSV export has fewer '
+                f'than {spec.min_cols_per_year} columns for years '
+                f'{short_years} (possible mid-year truncation).')
+    else:
+        short_years = {
+            str(year): year_counts[str(year)]
+            for year in expected_years
+            if year_counts[str(year)] < spec.min_rows_per_year
+        }
+        if short_years:
+            raise KosisDownloadError(
+                f'Table {spec.tbl_id} ({expected_years}): CSV export has fewer '
+                f'than {spec.min_rows_per_year} rows for years '
+                f'{short_years} (possible trailing-row truncation).')
 
     return len(rows), col_count
+
+
+def _count_rows_by_year(content: bytes,
+                        spec: TableSpec) -> collections.Counter[str]:
+    """Counts data rows per year for an already-validated row-axis CSV."""
+    if spec.year_col_index is None:
+        raise ValueError(f'Table {spec.tbl_id}: _count_rows_by_year requires '
+                         'year_col_index to be set.')
+    text = content.decode('utf-8-sig')
+    rows = [row for row in csv.reader(io.StringIO(text), strict=True) if row]
+    return collections.Counter(
+        token for row in rows[spec.header_rows:]
+        if (token := _extract_year_token(row[spec.year_col_index])) is not None)
 
 
 def _build_export_form_data(
@@ -769,6 +953,7 @@ def _build_export_form_data(
 def _needs_tree_info(
     metadata: TableMetadata,
     selections: Mapping[str, ClassSelection],
+    tbl_id: str,
 ) -> bool:
     for cid in metadata.class_ids:
         selection = selections.get(cid)
@@ -778,13 +963,22 @@ def _needs_tree_info(
                 return True
         elif selection is not None and selection.required_levels():
             for lvl in selection.required_levels():
-                expected = metadata.class_level_counts.get((cid, lvl), 0)
+                if (cid, lvl) not in metadata.class_level_counts:
+                    raise KosisDownloadError(
+                        f'Table {tbl_id}: missing classLvlObj count for '
+                        f'({cid!r}, level {lvl}).')
+                expected = metadata.class_level_counts[(cid, lvl)]
                 present = len(
                     metadata.default_class_by_level.get((cid, lvl), ()))
                 if present < expected or (expected == 0 and present == 0):
                     return True
-        elif len(default_codes) < metadata.class_level_totals.get(cid, 0):
-            return True
+        else:
+            if cid not in metadata.class_level_totals:
+                raise KosisDownloadError(
+                    f'Table {tbl_id}: missing classLvlObj total for '
+                    f'classification {cid!r}.')
+            if len(default_codes) < metadata.class_level_totals[cid]:
+                return True
     return False
 
 
@@ -810,7 +1004,7 @@ def _resolve_class_codes(
         cid: list(metadata.default_class_entries.get(cid, ()))
         for cid in metadata.class_ids
     }
-    if _needs_tree_info(metadata, selections):
+    if _needs_tree_info(metadata, selections, spec.tbl_id):
         default_cls_arr = [{
             'objVarId': cid,
             'data': lvl_codes,
@@ -904,9 +1098,15 @@ def _download_chunk_bytes(
     file_token = (grid_payload.get('file')
                   if isinstance(grid_payload, Mapping) else None)
     if not isinstance(file_token, str) or not file_token.strip():
+        payload_for_log = (redaction.redact_dict(dict(grid_payload)) if
+                           isinstance(grid_payload, Mapping) else grid_payload)
+        safe_payload = redaction.redact_text(repr(payload_for_log))
+        if len(safe_payload) > _MAX_ERROR_PAYLOAD_CHARS:
+            safe_payload = (
+                f'{safe_payload[:_MAX_ERROR_PAYLOAD_CHARS]}...(truncated)')
         raise KosisDownloadError(
             f'Table {spec.tbl_id} ({list(years)}): {DOWN_GRID_URL} response '
-            f'missing "file" token: {grid_payload!r}.')
+            f'missing "file" token: {safe_payload}.')
 
     download_form = dict(export_form)
     download_form['file'] = file_token
@@ -927,6 +1127,9 @@ def _publish_table_chunks(
     staged_chunks: Sequence[tuple[str, bytes]],
 ) -> list[str]:
     """Atomically writes all chunks for one table and removes stale chunks."""
+    if not staged_chunks:
+        raise ValueError(
+            f'Table {table_name}: staged_chunks must be non-empty.')
     os.makedirs(output_dir, exist_ok=True)
     temp_paths: list[tuple[str, str]] = []
     try:
@@ -973,6 +1176,28 @@ def _publish_table_chunks(
     return published
 
 
+def _validate_year_options(
+    spec: TableSpec,
+    *,
+    end_year: int | None,
+    chunk_size: int,
+) -> int | None:
+    """Validates ``chunk_size`` and ``end_year`` and returns effective end year."""
+    if not 1 <= chunk_size <= MAX_CHUNK_YEARS:
+        raise ValueError(f'chunk_size must be between 1 and {MAX_CHUNK_YEARS}, '
+                         f'got {chunk_size}.')
+    effective_end_year = spec.fixed_end_year
+    if end_year is not None:
+        effective_end_year = (end_year if effective_end_year is None else min(
+            effective_end_year, end_year))
+    if (effective_end_year is not None and
+            effective_end_year < spec.start_year):
+        raise ValueError(
+            f'Table {spec.tbl_id}: end_year ({effective_end_year}) must be '
+            f'>= start_year ({spec.start_year}).')
+    return effective_end_year
+
+
 def download_table(
     spec: TableSpec,
     output_dir: str,
@@ -986,16 +1211,15 @@ def download_table(
     retry_backoff: float = DEFAULT_RETRY_BACKOFF,
 ) -> list[str]:
     """Downloads all year/class chunks for one KOSIS table as raw CSV files."""
+    effective_end_year = _validate_year_options(spec,
+                                                end_year=end_year,
+                                                chunk_size=chunk_size)
     request_kwargs = {
         'timeout': timeout,
         'max_retries': max_retries,
         'retry_delay': retry_delay,
         'retry_backoff': retry_backoff,
     }
-    effective_end_year = spec.fixed_end_year
-    if end_year is not None:
-        effective_end_year = (end_year if effective_end_year is None else min(
-            effective_end_year, end_year))
 
     server_type = 'service_en' if spec.language == 'en' else 'service'
     owns_session = session is None
@@ -1066,10 +1290,13 @@ def download_table(
 
         staged_chunks: list[tuple[str, bytes]] = []
         for years in chunks:
+            chunk_year_totals: collections.Counter[str] = collections.Counter()
             for suffix, batch_codes in batches:
                 content, row_count, col_count = _download_chunk_bytes(
                     active_session, spec, metadata, batch_codes, years,
                     request_kwargs)
+                if spec.min_total_rows_per_year is not None:
+                    chunk_year_totals.update(_count_rows_by_year(content, spec))
                 filename = f'{spec.name}_{years[0]}_{years[-1]}{suffix}.csv'
                 staged_chunks.append((filename, content))
                 log_util.log_struct(
@@ -1085,6 +1312,16 @@ def download_table(
                         'bytes': len(content),
                     },
                 )
+            if spec.min_total_rows_per_year is not None:
+                short_totals = {
+                    str(year): chunk_year_totals[str(year)] for year in years if
+                    chunk_year_totals[str(year)] < spec.min_total_rows_per_year
+                }
+                if short_totals:
+                    raise KosisDownloadError(
+                        f'Table {spec.tbl_id} ({years}): combined CSV batches '
+                        f'have fewer than {spec.min_total_rows_per_year} rows '
+                        f'for years {short_totals} (possible truncation).')
     finally:
         if owns_session:
             active_session.close()
@@ -1108,6 +1345,8 @@ def download_all(
     if not 1 <= chunk_size <= MAX_CHUNK_YEARS:
         raise ValueError(f'chunk_size must be between 1 and {MAX_CHUNK_YEARS}, '
                          f'got {chunk_size}.')
+    for spec in tables:
+        _validate_year_options(spec, end_year=end_year, chunk_size=chunk_size)
     written: list[str] = []
     for spec in tables:
         written.extend(
@@ -1141,13 +1380,17 @@ def resolve_output_dir(script_dir: str, raw_output_dir: str) -> str:
 
 
 def define_common_flags(
-    default_chunk_years: int = DEFAULT_CHUNK_YEARS,) -> None:
+    default_chunk_years: int = DEFAULT_CHUNK_YEARS,
+    flag_values: flags.FlagValues | None = None,
+) -> None:
     """Registers shared CLI flags; call only under ``if __name__ == '__main__'``."""
+    fv = flags.FLAGS if flag_values is None else flag_values
     flags.DEFINE_string(
         'output_dir',
         'source_files',
         'Directory for raw downloaded KOSIS CSV files (relative to the '
         'download script directory if not absolute).',
+        flag_values=fv,
     )
     flags.DEFINE_integer(
         'end_year',
@@ -1155,34 +1398,48 @@ def define_common_flags(
         'Optional inclusive maximum year to download. Defaults to the latest '
         'year published on KOSIS for each table (capped by fixed_end_year for '
         'archived tables).',
+        lower_bound=1900,
+        flag_values=fv,
     )
     flags.DEFINE_integer(
         'chunk_years',
         default_chunk_years,
         f'Number of years per KOSIS CSV export request (1..{MAX_CHUNK_YEARS}).',
+        lower_bound=1,
+        upper_bound=MAX_CHUNK_YEARS,
+        flag_values=fv,
     )
     flags.DEFINE_integer(
         'timeout_secs',
         DEFAULT_TIMEOUT_SECS,
         'Per-request HTTP timeout in seconds.',
+        lower_bound=1,
+        flag_values=fv,
     )
     flags.DEFINE_integer(
         'max_retries',
         DEFAULT_MAX_RETRIES,
         'Maximum attempts per HTTP request for transient failures.',
+        lower_bound=1,
+        flag_values=fv,
     )
     flags.DEFINE_float(
         'retry_delay_secs',
         DEFAULT_RETRY_DELAY_SECS,
         'Initial backoff delay in seconds between retries.',
+        lower_bound=0.0,
+        flag_values=fv,
     )
     flags.DEFINE_float(
         'retry_backoff',
         DEFAULT_RETRY_BACKOFF,
         'Exponential backoff multiplier between retries.',
+        lower_bound=1.0,
+        flag_values=fv,
     )
     flags.DEFINE_bool(
         'enable_cloud_logging',
         True,
         'Enable structured Google Cloud logging when running on GCP.',
+        flag_values=fv,
     )

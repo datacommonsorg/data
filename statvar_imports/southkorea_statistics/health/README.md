@@ -42,9 +42,9 @@ Seoul, Busan, Daegu, and Incheon; infectious disease counts cover `country/KOR`.
 
 | Dataset | KOSIS Table ID | `orgId` / View | Years | Export Options | Output Prefix |
 |---|---|---|---|---|---|
-| Vital Statistics | [`DT_1B8000K`](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000K&vw_cd=MT_ETITLE&list_id=A2_6&language=en&conn_path=MT_ETITLE) | `101` / `MT_ETITLE` | 2004+ | L1+L2 nationwide + L3 prefixes `11`/`21`/`22`/`23`, `C=0` (Total), `dataOpt=cden`, `rowAxis=A,C,ITEM`, `colAxis=TIME`, batches of `400` | `output/health` |
-| Infectious Diseases (legacy archive) | [`DT_117N_A00406`](https://kosis.kr/statHtml/statHtml.do?orgId=177&tblId=DT_117N_A00406&vw_cd=MT_ETITLE&list_id=F_24&language=en&conn_path=MT_ETITLE) | `177` / `MT_ETITLE` | 2010–2019 (`fixed_end_year=2019`) | Legacy Groups 1–4, English view | `output/diseasereport` |
-| Infectious Diseases (KDCA successor) | [`DT_117052_A003`](https://kosis.kr/statHtml/statHtml.do?orgId=177&tblId=DT_117052_A003&vw_cd=MT_ZTITLE&list_id=F_24&conn_path=MT_ZTITLE) | `177` / `MT_ZTITLE` | 2020+ | Classes 1–3, Korean-only view (`language=ko`) | `output/diseasereport` |
+| Vital Statistics | [`DT_1B8000K`](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000K&vw_cd=MT_ETITLE&list_id=A2_6&language=en&conn_path=MT_ETITLE) | `101` / `MT_ETITLE` | 2004+ | L1+L2 nationwide + L3 prefixes `11`/`21`/`22`/`23`, `C=0` (Total), `dataOpt=cden`, `rowAxis=A,C,TIME`, `colAxis=ITEM`, batches of `400` | `output/health` |
+| Infectious Diseases (legacy archive) | [`DT_117N_A00406`](https://kosis.kr/statHtml/statHtml.do?orgId=177&tblId=DT_117N_A00406&vw_cd=MT_ETITLE&list_id=F_24&language=en&conn_path=MT_ETITLE) | `177` / `MT_ETITLE` | 2010–2019 (`fixed_end_year=2019`) | Legacy Groups 1–4, English view, `rowAxis=15117ac0006,TIME`, `colAxis=1511713101268215C,A001` | `output/diseasereport` |
+| Infectious Diseases (KDCA successor) | [`DT_117052_A003`](https://kosis.kr/statHtml/statHtml.do?orgId=177&tblId=DT_117052_A003&vw_cd=MT_ZTITLE&list_id=F_24&conn_path=MT_ZTITLE) | `177` / `MT_ZTITLE` | 2020+ | Classes 1–3, Korean-only view (`language=ko`), `rowAxis=A,TIME`, `colAxis=B,C` | `output/diseasereport` |
 
 `download.py` preserves existing Knowledge Graph start years (`2004` for vital
 statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
@@ -65,21 +65,28 @@ statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
 - `health_pvmap.csv` and `diseasereport_pvmap.csv`: StatVar Processor PV maps.
   No separate preprocessing script is used:
   - `health_pvmap.csv` extracts the leading KOSIS administrative code into
-    `kosis_<code>` via `#Regex`, maps `T10`–`T50` (ignoring `T30 Natural
-    increase`, and keeping `T40 Marriages(cases)` / `T50 Divorces(cases)` mapped
-    to `Count_Person_Married` / `Count_Person_Divorced` to preserve existing
-    facets), and lists `Y2004 2004`–`Y2030 2030` year keys (extend before `2031`
-    data is published).
+    `kosis_<code>` via `#Regex`, extracts the 4-digit year dynamically from
+    `TIME Period` (`^Y(?P<observationDate>[0-9]{4}) (?P=observationDate)$`, with
+    no hardcoded future-year cutoff), and maps `T10`–`T50` (ignoring
+    `T30 Natural increase`, and keeping `T40 Marriages(cases)` /
+    `T50 Divorces(cases)` mapped to `Count_Person_Married` /
+    `Count_Person_Divorced` to preserve existing facets).
   - `diseasereport_pvmap.csv` maps both English (`DT_117N_A00406`) and Korean
     (`DT_117052_A003`) headers, age bands, sex labels, and diseases in one pass
-    into existing Knowledge Graph StatVars (`0` new StatVars). It ignores
+    into existing Knowledge Graph StatVars (`0` new StatVars), extracting the
+    4-digit year dynamically from `Period` and `시점` via `#Regex`
+    (`^(?P<observationDate>[0-9]{4})$`, with no hardcoded future-year cutoff).
+    Korean total labels `계` and `총계` set `measuredProperty,count` rather than
+    repeating `populationType,MedicalConditionIncident`. It ignores
     `Sub Summary`, `소계`, the `미상` (unknown age) bucket, `12` post-2020
     KDCA diseases, and the `2020+` Korean VRSA and SFTS rows (`14` `#ignore`
-    disease entries total, deferred pending schema additions; see below). It applies
-    `#Filter,"Allow=gender != 'Male'"` on `Hepatitis B (HBsAg positive
-    maternity)` to drop the `45` all-zero biologically invalid `Male` cells
-    (`2011`–`2015`). Annual year keys currently run through `2030` (extend
-    before `2031` data is published).
+    disease entries total, deferred pending schema additions; see below). It
+    applies `#Filter,"Allow=medicalCondition != 'HepatitisB'"` on the English
+    `Male` column (where `Hepatitis B (HBsAg positive maternity)` is the sole
+    row setting `medicalCondition=HepatitisB`, and `medicalCondition` is
+    required on every emitted observation) to drop the `45` all-zero
+    biologically invalid `Male` cells (`2011`–`2015`) without relying on a
+    missing `gender` variable on `Total`-sex cells.
 - `health_places_resolved_csv.csv`: Admin-code-keyed (`kosis_<code>`) place map
   (`962` codes -> `897` unique DCIDs):
   - `country/KOR` and all 17 `AdministrativeArea1` entities (including canonical
@@ -113,7 +120,9 @@ statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
   configs (`health_metadata.csv` sets `mapped_columns,3` and
   `place_resolver_local_only,True` so unmapped synthetic `kosis_<code>` keys are
   never sent to external APIs and the CSV is never rewritten in place;
-  `diseasereport_metadata.csv` sets
+  `diseasereport_metadata.csv` sets `header_rows,2`, `mapped_rows,2`,
+  `mapped_columns,3`, empty `word_delimiter,` (so filenames on deep paths cannot
+  substring-match PV map keys as file-level PVs), and
   `required_statvar_properties,"measuredProperty,populationType,medicalCondition"`
   so any newly added unmapped KDCA disease row cannot silently emit a
   disease-less `Count_MedicalConditionIncident` StatVar).
@@ -123,13 +132,17 @@ statistics, `2010` for infectious diseases), caps archived `DT_117N_A00406` at
 - `validation_config.json`: Import-specific freshness and non-negative value
   validation rules (merged with `tools/import_validation/validation_config.json`).
 - `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
-  configuration and representative raw-format fixtures (including
-  `existing_stat_vars.mcf` so `Count_Death` resolves identically to production).
+  configuration, representative raw-format fixtures (including scoped
+  `existing_stat_vars.mcf` covering both vital-statistics and disease-report
+  StatVars so DCIDs such as `Count_Death` resolve identically to production),
+  and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden outputs.
 
 ## Deferred Schema and Place-Mapping Follow-Ups
 
-- **12 post-2020 KDCA diseases (`#ignore` in `diseasereport_pvmap.csv`, 13 rows
-  since `엠폭스` appears in Classes 2 and 3):** `에볼라바이러스병`, `마버그열`,
+- **12 post-2020 KDCA diseases (12 `#ignore` entries in
+  `diseasereport_pvmap.csv` covering 13 distinct class-and-disease rows in
+  `DT_117052_A003` across 2020–2025, since `엠폭스` appears in both Class 2 and
+  Class 3):** `에볼라바이러스병`, `마버그열`,
   `라싸열`, `크리미안콩고출혈열`, `남아메리카출혈열`, `리프트밸리열`,
   `니파바이러스 감염증`, `E형간염`, `코로나바이러스감염증-19`, `엠폭스`,
   `매독(3기)`, and `매독(조기잠복)` are deferred pending separate schema
@@ -178,19 +191,26 @@ cd statvar_imports/southkorea_statistics/health
 ### Step 1: Download raw CSVs from KOSIS
 
 ```bash
-python3 download.py --output_dir=source_files
+python3 download.py --output_dir=source_files --noenable_cloud_logging
 ```
 
-Optional flags: `--end_year=<YYYY>`, `--chunk_years=<1..5>` (default `5`),
-`--timeout_secs`, `--max_retries`, `--retry_delay_secs`, `--retry_backoff`.
+Optional flags: `--end_year=<YYYY>` (`>= 1900`; must also be `>= 2020` when
+downloading all three tables because `DT_117052_A003` starts in `2020`),
+`--chunk_years=<1..5>` (default `5`), `--timeout_secs` (`>= 1`),
+`--max_retries` (`>= 1`), `--retry_delay_secs` (`>= 0`), `--retry_backoff`
+(`>= 1`), and `--enable_cloud_logging` (defaults to `True` for GCP runs; pass
+`--noenable_cloud_logging` locally without GCP credentials). Run
+`python3 download.py --help` to list all flags.
 
 **Download-time validation & file handling (outside `stat_var_processor`):**
 `download.py` does not modify, filter, or merge CSV contents. It validates each
 response before atomically publishing all chunks for a table (rejecting empty
-payloads, HTML soft-error pages, invalid UTF-8, unexpected header labels/depth,
-ragged rows, and missing requested years), and removes superseded
-`<table_name>_<YYYY>_<YYYY>[_p<NN>].csv` files only after all chunks for that
-table succeed.
+payloads, HTML soft-error pages, invalid UTF-8, malformed CSV quoting via
+`strict=True`, unexpected header labels/depth, ragged rows, missing requested
+years, and column/row counts below per-table truncation floors, including a
+combined-batch floor of `1,200` rows/year on `DT_1B8000K`), and removes
+superseded `<table_name>_<YYYY>_<YYYY>[_p<NN>].csv` files only after all chunks
+for that table succeed.
 
 ### Step 2: Process with StatVar Processor
 
@@ -208,9 +228,11 @@ and adds:
 
 - `check_active_statvars_freshness` (`SQL_VALIDATOR`): requires active vital
   statistics and all `56` active KDCA disease series (`1,512` StatVars) to
-  have `MaxDate >= current year - 1` from October onward and
-  `>= current year - 2` during January–September (matching the July KDCA and
-  September vital-statistics releases of year `Y-1`), while legacy-only
+  have `COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= current year - 1` from
+  November onward and `>= current year - 2` during January–October (matching
+  the July KDCA and late-September vital-statistics releases of year `Y-1` with
+  a buffer past late September, and failing closed on `NULL` or non-integer
+  `MaxDate` values), while legacy-only
   `DT_117N_A00406` diseases and the two deferred `2020+` series retain their
   last published legacy year (`2010` for Babesiosis, Cryptosporidiosis,
   Leishmaniasis, Schistosomiasis; `2015` for Hepatitis B maternity and

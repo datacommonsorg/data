@@ -94,16 +94,24 @@ level-3 `eup/myeon/dong` rows.
   `Count_Person_Native`) under `output_nodes_with_additions: True` because the
   live KG defines them with `placeOfBirth: ForeignBorn` or multi-valued
   `USC_ForeignBorn`/`USC_Native` (plus `age: Years5Onwards` on
-  `Count_Person_Native`). Keeping `output/population_stat_vars*.mcf` out of
-  `node_mcf` avoids re-ingesting conflicting core StatVar definitions; if a
-  future change adds a new StatVar to `population_pvmap.csv`, declare it in the
-  schema (or re-evaluate `node_mcf`).
+  `Count_Person_Native`). CSV `metadata.csv` cannot pass a dict
+  `statvar_diff_config` to override `output_nodes_with_additions`
+  (`tools/statvar_importer/config_flags.py`), and `output/population_*.mcf`
+  would also collide with `output/population_density_*.mcf` on `input1`.
+  Keeping `output/population_stat_vars*.mcf` out of `input0` `node_mcf` avoids
+  re-ingesting conflicting core StatVar definitions (while `input1` uses
+  `output/population_density_*.mcf`); if a future change adds a new StatVar to
+  `population_pvmap.csv`, declare it in the schema (or move `input0` to a
+  distinct output prefix once `statvar_diff_config` can suppress the 4 core
+  StatVars).
 - `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Demographics`).
 - `validation_config.json`: Import-specific freshness, consistency, and
   non-negative value validation rules (merged with
   `tools/import_validation/validation_config.json`).
 - `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
-  configuration and representative raw-format fixtures.
+  configuration, representative raw-format fixtures, scoped
+  `existing_stat_vars.mcf`, and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden
+  outputs.
 
 ## Prerequisites and Working Directory
 
@@ -126,19 +134,25 @@ cd statvar_imports/southkorea_statistics/demographics
 ### Step 1: Download raw CSVs from KOSIS
 
 ```bash
-python3 download.py --output_dir=source_files
+python3 download.py --output_dir=source_files --noenable_cloud_logging
 ```
 
-Optional flags: `--end_year=<YYYY>`, `--chunk_years=<1..5>` (default `4`),
-`--timeout_secs`, `--max_retries`, `--retry_delay_secs`, `--retry_backoff`.
+Optional flags: `--end_year=<YYYY>` (`>= 1900`; must be `>= 2015` when
+downloading both tables), `--chunk_years=<1..5>` (default
+`4`), `--timeout_secs` (`>= 1`), `--max_retries` (`>= 1`),
+`--retry_delay_secs` (`>= 0`), `--retry_backoff` (`>= 1`), and
+`--enable_cloud_logging` (defaults to `True` for GCP runs; pass
+`--noenable_cloud_logging` locally without GCP credentials). Run
+`python3 download.py --help` to list all flags.
 
 **Download-time validation & file handling (outside `stat_var_processor`):**
 `download.py` does not modify, filter, or merge CSV contents. It validates each
 response before atomically publishing all chunks for a table (rejecting empty
-payloads, HTML soft-error pages, invalid UTF-8, unexpected header labels/depth,
-ragged rows, and missing requested years), and removes superseded
-`<table_name>_<YYYY>_<YYYY>.csv` files only after all chunks for that table
-succeed.
+payloads, HTML soft-error pages, invalid UTF-8, malformed CSV quoting via
+`strict=True`, unexpected header labels/depth, ragged rows, missing requested
+years, and column/row counts below per-table truncation floors), and removes
+superseded `<table_name>_<YYYY>_<YYYY>.csv` files only after all chunks for that
+table succeed.
 
 ### Step 2: Process with StatVar Processor
 
@@ -157,9 +171,10 @@ and adds:
 - `check_max_date_consistent` (`MAX_DATE_CONSISTENT`): all StatVars in each
   input share the same latest year.
 - `check_max_date_freshness` (`SQL_VALIDATOR`): requires
-  `MaxDate >= current year - 1` from September onward and
-  `>= current year - 2` during January–August (matching KOSIS's late-July /
-  early-August annual release of year `Y-1`).
+  `COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= current year - 1` from
+  September onward and `>= current year - 2` during January–August (matching
+  KOSIS's late-July / early-August annual release of year `Y-1`, and failing
+  closed on `NULL` or non-integer `MaxDate` values).
 - `check_non_negative_values` (`MIN_VALUE_CHECK`): verifies all values are
   `>= 0`.
 

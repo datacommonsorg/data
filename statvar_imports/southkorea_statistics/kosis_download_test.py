@@ -14,6 +14,8 @@
 # limitations under the License.
 """Unit tests for shared KOSIS CSV export helper kosis_download.py."""
 
+import datetime
+from email import utils as email_utils
 import json
 import os
 import sys
@@ -21,6 +23,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from absl import flags
 import requests
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -37,12 +40,16 @@ def _make_response(
     content: bytes | None = None,
     text: str = '',
     headers: dict[str, str] | None = None,
+    url: str = kosis_download.STAT_HTML_URL,
+    history: list[requests.Response] | None = None,
 ) -> mock.MagicMock:
     resp = mock.MagicMock(spec=requests.Response)
     resp.status_code = status_code
     resp.ok = 200 <= status_code < 300
     resp.content = content if content is not None else text.encode('utf-8')
     resp.headers = headers if headers is not None else {}
+    resp.url = url
+    resp.history = list(history) if history is not None else []
     if not resp.ok:
         resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
             f'HTTP {status_code}', response=resp)
@@ -133,7 +140,8 @@ class KosisDownloadTest(unittest.TestCase):
     def setUp(self) -> None:
         super().setUp()
         self.log_patcher = mock.patch.object(kosis_download.log_util,
-                                             'log_struct')
+                                             'log_struct',
+                                             autospec=True)
         self.mock_log = self.log_patcher.start()
         self.addCleanup(self.log_patcher.stop)
 
@@ -187,6 +195,73 @@ class KosisDownloadTest(unittest.TestCase):
                 expected_leading_headers=('A',),
                 year_col_index=1,
             )
+        with self.assertRaisesRegex(ValueError, 'duplicate level'):
+            kosis_download.ClassSelection(extra_level_prefixes=((3, ('11',)),
+                                                                (3, ('21',))),)
+        with self.assertRaisesRegex(ValueError, 'duplicate class_id'):
+            kosis_download.TableSpec(
+                name='bad',
+                tbl_id='T',
+                org_id='101',
+                view_code='MT_ETITLE',
+                list_id='L',
+                start_year=2020,
+                header_rows=1,
+                expected_leading_headers=('A',),
+                class_selections=(
+                    ('A', kosis_download.ClassSelection(levels=(1,))),
+                    ('A', kosis_download.ClassSelection(levels=(2,))),
+                ),
+            )
+        with self.assertRaisesRegex(ValueError, 'min_cols_per_year'):
+            kosis_download.TableSpec(
+                name='bad',
+                tbl_id='T',
+                org_id='101',
+                view_code='MT_ETITLE',
+                list_id='L',
+                start_year=2020,
+                header_rows=1,
+                expected_leading_headers=('A', 'Period'),
+                year_col_index=1,
+                min_cols_per_year=2,
+            )
+        with self.assertRaisesRegex(ValueError, 'min_rows_per_year'):
+            kosis_download.TableSpec(
+                name='bad',
+                tbl_id='T',
+                org_id='101',
+                view_code='MT_ETITLE',
+                list_id='L',
+                start_year=2020,
+                header_rows=1,
+                expected_leading_headers=('A',),
+                min_rows_per_year=2,
+            )
+        with self.assertRaisesRegex(ValueError, 'min_total_rows_per_year'):
+            kosis_download.TableSpec(
+                name='bad',
+                tbl_id='T',
+                org_id='101',
+                view_code='MT_ETITLE',
+                list_id='L',
+                start_year=2020,
+                header_rows=1,
+                expected_leading_headers=('A',),
+                min_total_rows_per_year=10,
+            )
+        with self.assertRaisesRegex(ValueError, 'min_data_cols'):
+            kosis_download.TableSpec(
+                name='bad',
+                tbl_id='T',
+                org_id='101',
+                view_code='MT_ETITLE',
+                list_id='L',
+                start_year=2020,
+                header_rows=1,
+                expected_leading_headers=('A',),
+                min_data_cols=0,
+            )
 
     def test_parse_table_metadata_discovers_future_years_and_form(self) -> None:
         meta = kosis_download.parse_table_metadata(
@@ -226,40 +301,43 @@ class KosisDownloadTest(unittest.TestCase):
         with self.assertRaisesRegex(kosis_download.KosisDownloadError,
                                     'defaultTempClass'):
             kosis_download.parse_table_metadata(bad_html, 'DT_1963003_001')
+        missing_lvl_html = _sample_content_html().replace(
+            'classLvlObj.objVarId = "STCODE_12"; classLvlObj.lvl = "1"; '
+            'classLvlObj.lvlCnt = "1";',
+            '',
+        )
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'missing classLvlObj counts.*STCODE_12'):
+            kosis_download.parse_table_metadata(missing_lvl_html,
+                                                'DT_1963003_001')
+        dup_line = (
+            'classLvlObj.objVarId = "STCODE_11"; classLvlObj.lvl = "1"; '
+            'classLvlObj.lvlCnt = "1";')
+        dup_lvl_html = _sample_content_html().replace(
+            dup_line, f'{dup_line}\n{dup_line}')
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'duplicate classLvlObj'):
+            kosis_download.parse_table_metadata(dup_lvl_html, 'DT_1963003_001')
 
-    def test_parse_tree_info_codes_and_level_entries(self) -> None:
+    def test_parse_tree_info_entries_dedupes_and_uses_fallback(self) -> None:
         tree_html = """
         var tempClassArr = new Array;
         obj.lvlInfo = "1"; obj.value = "00"+"@"+"1";
         var tempClassArr = new Array();
-        obj.lvlInfo = "1"; obj.value = "1"+"@"+"1";
         var tempClassArr = new Array;
         obj.lvlInfo = "1"; obj.value = "A1"+"@"+"1";
         obj.lvlInfo = "2"; obj.value = "A2"+"@"+"2";
         obj.lvlInfo = "3"; obj.value = "A3"+"@"+"3";
         obj.lvlInfo = "2"; obj.value = "A2"+"@"+"2";
         """
-        resolved = kosis_download.parse_tree_info_codes(
-            tree_html,
-            ['STCODE_11', 'STCODE_12', 'ACD01'],
-            {
-                'STCODE_11': ['00'],
-                'STCODE_12': ['1'],
-                'ACD01': ['A1'],
-            },
-            {
-                'STCODE_11': 1,
-                'STCODE_12': 1,
-                'ACD01': 3,
-            },
-            'DT_1963003_001',
-        )
-        self.assertEqual(resolved['ACD01'], ['A1', 'A2', 'A3'])
-
         entries = kosis_download.parse_tree_info_entries(
             tree_html,
             ['STCODE_11', 'STCODE_12', 'ACD01'],
-            {},
+            {
+                'STCODE_11': [(1, '00')],
+                'STCODE_12': [(1, '1')],
+                'ACD01': [(1, 'A1')],
+            },
             {
                 'STCODE_11': 1,
                 'STCODE_12': 1,
@@ -267,22 +345,29 @@ class KosisDownloadTest(unittest.TestCase):
             },
             'DT_1963003_001',
         )
+        self.assertEqual(entries['STCODE_12'], [(1, '1')])
         self.assertEqual(entries['ACD01'], [(1, 'A1'), (2, 'A2'), (3, 'A3')])
 
-    def test_parse_tree_info_codes_rejects_incomplete_response(self) -> None:
+    def test_parse_tree_info_entries_rejects_incomplete_response(self) -> None:
         with self.assertRaisesRegex(kosis_download.KosisDownloadError,
                                     'tempClassArr'):
-            kosis_download.parse_tree_info_codes('<html>error</html>',
-                                                 ['STCODE_11'], {},
-                                                 {'STCODE_11': 1},
-                                                 'DT_1963003_001')
+            kosis_download.parse_tree_info_entries('<html>error</html>',
+                                                   ['STCODE_11'], {},
+                                                   {'STCODE_11': 1},
+                                                   'DT_1963003_001')
 
         short_tree = 'var tempClassArr = new Array; obj.value = "A1"+"@";'
         with self.assertRaisesRegex(kosis_download.KosisDownloadError,
                                     'expected at least 2'):
-            kosis_download.parse_tree_info_codes(short_tree, ['ACD01'],
-                                                 {'ACD01': ['A1']},
-                                                 {'ACD01': 2}, 'DT_1963003_001')
+            kosis_download.parse_tree_info_entries(short_tree, ['ACD01'],
+                                                   {'ACD01': [(1, 'A1')]},
+                                                   {'ACD01': 2},
+                                                   'DT_1963003_001')
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'missing classLvlObj total'):
+            kosis_download.parse_tree_info_entries(short_tree, ['ACD01'],
+                                                   {'ACD01': [(1, 'A1')]}, {},
+                                                   'DT_1963003_001')
 
     def test_apply_class_selection_levels_prefixes_and_codes(self) -> None:
         entries = [
@@ -314,6 +399,11 @@ class KosisDownloadTest(unittest.TestCase):
         with self.assertRaisesRegex(kosis_download.KosisDownloadError,
                                     'lvlInfo'):
             kosis_download.apply_class_selection([(None, '00')], sel, 'A', 'T')
+        with self.assertRaisesRegex(ValueError, 'non-empty'):
+            kosis_download.apply_class_selection([], None, 'A', 'T')
+        with self.assertRaisesRegex(ValueError, 'non-empty'):
+            kosis_download.apply_class_selection(
+                [], kosis_download.ClassSelection(), 'A', 'T')
 
     def test_select_and_chunk_years(self) -> None:
         chunks = kosis_download.select_and_chunk_years(
@@ -383,6 +473,72 @@ class KosisDownloadTest(unittest.TestCase):
         with self.assertRaisesRegex(kosis_download.KosisDownloadError,
                                     'more than 3 header rows'):
             kosis_download.validate_csv_bytes(header_only, spec, [2025])
+        bad_quote = _sample_csv_bytes([2025]) + b'"Busan"x,"Public",1\r\n'
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'malformed CSV'):
+            kosis_download.validate_csv_bytes(bad_quote, spec, [2025])
+
+    def test_validate_csv_bytes_enforces_truncation_floors(self) -> None:
+        col_spec = kosis_download.TableSpec(
+            name='kindergarten',
+            tbl_id='DT_1963003_001',
+            org_id='334',
+            view_code='MT_ETITLE',
+            list_id='H1_2',
+            start_year=2024,
+            header_rows=3,
+            expected_leading_headers=('By province(1)', 'Classification(1)'),
+            min_cols_per_year=2,
+            min_data_rows=2,
+        )
+        # 2025 has 3 columns (legitimate addition), 2024 has 2 columns.
+        ok_csv = _sample_csv_bytes([2025, 2025, 2025, 2024, 2024])
+        self.assertEqual(
+            kosis_download.validate_csv_bytes(ok_csv, col_spec, [2024, 2025]),
+            (5, 7),
+        )
+        # 2024 truncated mid-year to 1 column.
+        short_col_csv = _sample_csv_bytes([2025, 2025, 2024])
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'fewer than 2 columns'):
+            kosis_download.validate_csv_bytes(short_col_csv, col_spec,
+                                              [2024, 2025])
+        # Missing one data row (only 1 of 2 required).
+        one_row_csv = b'\r\n'.join(ok_csv.splitlines()[:4]) + b'\r\n'
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'expected >= 2 data rows'):
+            kosis_download.validate_csv_bytes(one_row_csv, col_spec,
+                                              [2024, 2025])
+
+        row_spec = kosis_download.TableSpec(
+            name='population_census',
+            tbl_id='DT_1IN1502',
+            org_id='101',
+            view_code='MT_ETITLE',
+            list_id='A11_2015_1',
+            start_year=2024,
+            header_rows=1,
+            expected_leading_headers=('A Div', 'TIME Period'),
+            data_opt='cden',
+            year_col_index=1,
+            min_rows_per_year=2,
+            min_data_cols=2,
+        )
+        truncated_rows = (b'"A Div","TIME Period","T100","T110"\r\n'
+                          b'"00 Whole","Y2025 2025",10,5\r\n'
+                          b'"00 Whole","Y2024 2024",9,4\r\n'
+                          b'"11 Seoul","Y2025 2025",2,1\r\n')
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'fewer than 2 rows'):
+            kosis_download.validate_csv_bytes(truncated_rows, row_spec,
+                                              [2024, 2025])
+        missing_data_col = (b'"A Div","TIME Period","T100"\r\n'
+                            b'"00 Whole","Y2025 2025",10\r\n'
+                            b'"11 Seoul","Y2025 2025",2\r\n')
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'expected >= 4 columns'):
+            kosis_download.validate_csv_bytes(missing_data_col, row_spec,
+                                              [2025])
 
     def test_validate_csv_bytes_supports_cden_and_row_axis_years(self) -> None:
         row_year_spec = kosis_download.TableSpec(
@@ -420,7 +576,8 @@ class KosisDownloadTest(unittest.TestCase):
             _make_response(429, text='slow down'),
             _make_response(200, text='ok'),
         ]
-        with mock.patch.object(kosis_download.time, 'sleep') as mock_sleep:
+        with mock.patch.object(kosis_download.time, 'sleep',
+                               autospec=True) as mock_sleep:
             resp = kosis_download.request_with_retry(
                 session,
                 'POST',
@@ -458,9 +615,10 @@ class KosisDownloadTest(unittest.TestCase):
 
     def test_request_with_retry_exhausts_retries(self) -> None:
         session = mock.MagicMock(spec=requests.Session)
-        session.request.side_effect = requests.exceptions.Timeout('timed out')
+        session.request.side_effect = requests.exceptions.Timeout(
+            'timed out fetching https://kosis.kr/x?token=topsecret')
         with self.assertRaisesRegex(kosis_download.KosisDownloadError,
-                                    'Exhausted 2 attempts'):
+                                    'Exhausted 2 attempts') as ctx:
             kosis_download.request_with_retry(
                 session,
                 'GET',
@@ -468,7 +626,93 @@ class KosisDownloadTest(unittest.TestCase):
                 max_retries=2,
                 retry_delay=0,
             )
+        self.assertNotIn('topsecret', str(ctx.exception))
         self.assertEqual(session.request.call_count, 2)
+
+    def test_request_with_retry_honors_bounded_retry_after(self) -> None:
+        future_dt = (datetime.datetime.now(datetime.timezone.utc) +
+                     datetime.timedelta(seconds=20))
+        http_date = email_utils.format_datetime(future_dt, usegmt=True)
+        session = mock.MagicMock(spec=requests.Session)
+        session.request.side_effect = [
+            _make_response(429, headers={'Retry-After': '7'}),
+            _make_response(503, headers={'Retry-After': '9999'}),
+            _make_response(503, headers={'Retry-After': http_date}),
+            _make_response(429, headers={'Retry-After': 'not-a-date'}),
+            _make_response(200, text='ok'),
+        ]
+        with mock.patch.object(kosis_download.time, 'sleep',
+                               autospec=True) as mock_sleep:
+            resp = kosis_download.request_with_retry(
+                session,
+                'GET',
+                kosis_download.STAT_HTML_URL,
+                max_retries=5,
+                retry_delay=1.0,
+                retry_backoff=2.0,
+            )
+        self.assertEqual(resp.status_code, 200)
+        sleeps = [c.args[0] for c in mock_sleep.call_args_list]
+        self.assertEqual(sleeps[0], 7.0)
+        self.assertEqual(sleeps[1], kosis_download.MAX_RETRY_AFTER_SECS)
+        self.assertGreater(sleeps[2], 10.0)
+        self.assertLessEqual(sleeps[2], 21.0)
+        self.assertEqual(sleeps[3], 8.0)
+
+    def test_request_with_retry_logs_redirects_and_non_http_error_status(
+            self) -> None:
+        hop = _make_response(302, url='https://kosis.kr/sso?token=hopsecret')
+        err_resp = _make_response(
+            502,
+            url='https://kosis.kr/maint?api_key=finalsecret',
+            history=[hop],
+        )
+        session = mock.MagicMock(spec=requests.Session)
+        session.request.side_effect = requests.exceptions.TooManyRedirects(
+            'loop', response=err_resp)
+        with self.assertRaises(requests.exceptions.TooManyRedirects):
+            kosis_download.request_with_retry(
+                session,
+                'GET',
+                kosis_download.STAT_HTML_URL,
+                max_retries=3,
+                retry_delay=0,
+            )
+        self.assertEqual(session.request.call_count, 1)
+        labels = self.mock_log.call_args.args[2]
+        self.assertEqual(labels['status_code'], 502)
+        self.assertIn('https://kosis.kr/maint', labels['final_url'])
+        self.assertNotIn('finalsecret', labels['final_url'])
+        self.assertEqual(len(labels['redirect_urls']), 1)
+        self.assertNotIn('hopsecret', labels['redirect_urls'][0])
+
+        session.request.side_effect = requests.exceptions.InvalidURL('bad')
+        with self.assertRaises(requests.exceptions.InvalidURL):
+            kosis_download.request_with_retry(
+                session,
+                'GET',
+                kosis_download.STAT_HTML_URL,
+                max_retries=2,
+                retry_delay=0,
+            )
+        labels_no_resp = self.mock_log.call_args.args[2]
+        self.assertIsNone(labels_no_resp['status_code'])
+        self.assertIsNone(labels_no_resp['final_url'])
+        self.assertEqual(labels_no_resp['redirect_urls'], [])
+
+        # Transient error includes redacted redirect details in raised error.
+        session.request.side_effect = [err_resp]
+        with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                    'final_url=https://kosis.kr/maint') as ctx:
+            kosis_download.request_with_retry(
+                session,
+                'GET',
+                kosis_download.STAT_HTML_URL,
+                max_retries=1,
+                retry_delay=0,
+            )
+        self.assertNotIn('finalsecret', str(ctx.exception))
+        self.assertNotIn('hopsecret', str(ctx.exception))
 
     def test_download_table_expands_tree_preserves_bytes_and_prunes_stale(
             self) -> None:
@@ -778,23 +1022,216 @@ class KosisDownloadTest(unittest.TestCase):
                                               session=session,
                                               retry_delay=0)
 
-    def test_download_all_validates_chunk_size_and_runs_all_tables(
+    def test_download_table_redacts_and_truncates_missing_file_payload(
+            self) -> None:
+        spec = _edu_spec(start_year=2026)
+        payload = {
+            'api_key': 'supersecret',
+            'detail': 'https://kosis.kr/err?token=toksecret ' + ('x' * 1000),
+        }
+        session = mock.MagicMock(spec=requests.Session)
+        session.request.side_effect = [
+            _make_response(200, text='landing'),
+            _make_response(200, text=_sample_content_html([2026], acd_total=2)),
+            _make_response(200, text=json.dumps(payload)),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                        'missing "file" token') as ctx:
+                kosis_download.download_table(spec,
+                                              tmpdir,
+                                              session=session,
+                                              retry_delay=0)
+        msg = str(ctx.exception)
+        self.assertNotIn('supersecret', msg)
+        self.assertNotIn('toksecret', msg)
+        self.assertIn('...(truncated)', msg)
+        self.assertLess(len(msg), 700)
+
+    def test_download_table_rejects_missing_required_level_count(self) -> None:
+        spec = kosis_download.TableSpec(
+            name='kindergarten',
+            tbl_id='DT_1963003_001',
+            org_id='334',
+            view_code='MT_ETITLE',
+            list_id='H1_2',
+            start_year=2026,
+            header_rows=3,
+            expected_leading_headers=('By province(1)', 'Classification(1)'),
+            class_selections=(('STCODE_11',
+                               kosis_download.ClassSelection(levels=(1, 2))),),
+        )
+        session = mock.MagicMock(spec=requests.Session)
+        session.request.side_effect = [
+            _make_response(200, text='landing'),
+            _make_response(200, text=_sample_content_html([2026], acd_total=2)),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                        'missing classLvlObj count'):
+                kosis_download.download_table(spec,
+                                              tmpdir,
+                                              session=session,
+                                              retry_delay=0)
+
+    def test_download_table_validates_options_before_http_and_closes_session(
+            self) -> None:
+        spec = _edu_spec(start_year=2024)
+        session = mock.MagicMock(spec=requests.Session)
+        with self.assertRaises(ValueError):
+            kosis_download.download_table(spec,
+                                          '/tmp/unused',
+                                          session=session,
+                                          end_year=2023)
+        with self.assertRaises(ValueError):
+            kosis_download.download_table(spec,
+                                          '/tmp/unused',
+                                          session=session,
+                                          chunk_size=0)
+        session.request.assert_not_called()
+
+        owned = mock.MagicMock(spec=requests.Session)
+        owned.request.side_effect = [
+            _make_response(200, text='landing'),
+            _make_response(200, text=_sample_content_html([2024], acd_total=2)),
+            _make_response(200, text=json.dumps({'file': 'k.csv'})),
+            _make_response(200, content=_sample_csv_bytes([2024])),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.object(kosis_download,
+                                   'create_session',
+                                   autospec=True,
+                                   return_value=owned):
+                kosis_download.download_table(spec, tmpdir, retry_delay=0)
+        owned.close.assert_called_once()
+
+    def test_download_table_enforces_min_total_rows_per_year(self) -> None:
+        html = """
+        <form id="ParamInfo"><input type="hidden" name="orgId" value="101"/></form>
+        <select id="selectStrtTimeY"><option value="2025">2025</option></select>
+        <script>
+          var defaultClassId = "A";
+          defaultTempClass.push("A^1#00");
+          defaultTempClass.push("A^1#11");
+          classLvlObj.objVarId = "A"; classLvlObj.lvl = "1"; classLvlObj.lvlCnt = "2";
+          obj.targetId = "ITM_ID"; obj.targetValue = "T10";
+          defaultRowList.push("A");
+          defaultColList.push("TIME");
+        </script>
+        """
+        spec = kosis_download.TableSpec(
+            name='health',
+            tbl_id='DT_1B8000K',
+            org_id='101',
+            view_code='MT_ETITLE',
+            list_id='A2_6',
+            start_year=2025,
+            header_rows=1,
+            expected_leading_headers=('A Div', 'TIME Period'),
+            data_opt='cden',
+            row_axis='A,TIME',
+            col_axis='ITEM',
+            year_col_index=1,
+            batch_class_id='A',
+            batch_size=1,
+            min_total_rows_per_year=3,
+        )
+        part_csv = (b'"A Div","TIME Period","T10"\r\n'
+                    b'"00 Whole","Y2025 2025",10\r\n')
+        session = mock.MagicMock(spec=requests.Session)
+        session.request.side_effect = [
+            _make_response(200, text='landing'),
+            _make_response(200, text=html),
+            _make_response(200, text=json.dumps({'file': 'p1.csv'})),
+            _make_response(200, content=part_csv),
+            _make_response(200, text=json.dumps({'file': 'p2.csv'})),
+            _make_response(200, content=part_csv),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.assertRaisesRegex(kosis_download.KosisDownloadError,
+                                        'combined CSV batches have fewer than'):
+                kosis_download.download_table(spec,
+                                              tmpdir,
+                                              session=session,
+                                              retry_delay=0)
+            self.assertEqual(os.listdir(tmpdir), [])
+
+    def test_publish_table_chunks_rejects_empty_and_cleans_temp_on_oserror(
+            self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            prior = os.path.join(tmpdir, 'kindergarten_2024_2024.csv')
+            with open(prior, 'wb') as f:
+                f.write(b'keep')
+            with self.assertRaisesRegex(ValueError, 'non-empty'):
+                kosis_download._publish_table_chunks(tmpdir, 'kindergarten', [])
+            self.assertEqual(os.listdir(tmpdir), ['kindergarten_2024_2024.csv'])
+
+            with mock.patch.object(kosis_download.os,
+                                   'replace',
+                                   autospec=True,
+                                   side_effect=OSError('disk full')):
+                with self.assertRaises(OSError):
+                    kosis_download._publish_table_chunks(
+                        tmpdir,
+                        'kindergarten',
+                        [('kindergarten_2025_2025.csv', b'new')],
+                    )
+            self.assertEqual(os.listdir(tmpdir), ['kindergarten_2024_2024.csv'])
+
+    def test_download_all_validates_options_up_front_and_runs_all_tables(
             self) -> None:
         specs = (_edu_spec(2024), _edu_spec(2025))
-        with self.assertRaises(ValueError):
-            kosis_download.download_all('/tmp/unused',
-                                        tables=specs,
-                                        import_label='test',
-                                        chunk_size=10)
         with mock.patch.object(kosis_download,
                                'download_table',
+                               autospec=True,
                                side_effect=[['a.csv'], ['b.csv',
                                                         'c.csv']]) as mock_dl:
+            with self.assertRaises(ValueError):
+                kosis_download.download_all('/tmp/unused',
+                                            tables=specs,
+                                            import_label='test',
+                                            chunk_size=10)
+            with self.assertRaisesRegex(ValueError, 'end_year'):
+                kosis_download.download_all('/tmp/unused',
+                                            tables=specs,
+                                            import_label='test',
+                                            end_year=2024)
+            mock_dl.assert_not_called()
+
             result = kosis_download.download_all('/tmp/out',
                                                  tables=specs,
                                                  import_label='test')
         self.assertEqual(result, ['a.csv', 'b.csv', 'c.csv'])
         self.assertEqual(mock_dl.call_count, 2)
+
+    def test_define_common_flags_defaults_and_bounds(self) -> None:
+        fv = flags.FlagValues()
+        kosis_download.define_common_flags(default_chunk_years=5,
+                                           flag_values=fv)
+        fv(['download.py'])
+        self.assertEqual(fv.output_dir, 'source_files')
+        self.assertIsNone(fv.end_year)
+        self.assertEqual(fv.chunk_years, 5)
+        self.assertEqual(fv.timeout_secs, kosis_download.DEFAULT_TIMEOUT_SECS)
+        self.assertEqual(fv.max_retries, kosis_download.DEFAULT_MAX_RETRIES)
+        self.assertEqual(fv.retry_delay_secs,
+                         kosis_download.DEFAULT_RETRY_DELAY_SECS)
+        self.assertEqual(fv.retry_backoff, kosis_download.DEFAULT_RETRY_BACKOFF)
+        self.assertTrue(fv.enable_cloud_logging)
+
+        for bad_arg in (
+                '--chunk_years=0',
+                '--chunk_years=6',
+                '--timeout_secs=0',
+                '--max_retries=0',
+                '--retry_delay_secs=-0.1',
+                '--retry_backoff=0.5',
+                '--end_year=1899',
+        ):
+            bad_fv = flags.FlagValues()
+            kosis_download.define_common_flags(flag_values=bad_fv)
+            with self.assertRaises(flags.IllegalFlagValueError, msg=bad_arg):
+                bad_fv(['download.py', bad_arg])
 
     def test_resolve_output_dir(self) -> None:
         self.assertEqual(

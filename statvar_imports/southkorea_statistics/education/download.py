@@ -58,8 +58,8 @@ DEFAULT_CHUNK_YEARS = 4
 _LEADING_HEADERS = ('By province(1)', 'Classification(1)')
 
 
-def _education_spec(name: str, tbl_id: str, start_year: int,
-                    header_rows: int) -> kosis_download.TableSpec:
+def _education_spec(name: str, tbl_id: str, start_year: int, header_rows: int,
+                    min_cols_per_year: int) -> kosis_download.TableSpec:
     return kosis_download.TableSpec(
         name=name,
         tbl_id=tbl_id,
@@ -69,17 +69,22 @@ def _education_spec(name: str, tbl_id: str, start_year: int,
         start_year=start_year,
         header_rows=header_rows,
         expected_leading_headers=_LEADING_HEADERS,
+        min_cols_per_year=min_cols_per_year,
+        # 18 divisions (Total + 17 Si/Do) x 4 classifications.
+        min_data_rows=72,
     )
 
 
 # start_year values preserve existing SouthKorea_Education KG coverage and
-# match each table's *_metadata.csv.
+# match each table's *_metadata.csv. min_cols_per_year is the minimum observed
+# across historical exports (allowing later column additions such as 2025+
+# Others/Classrooms_Other while catching mid-year truncation).
 TABLES: tuple[kosis_download.TableSpec, ...] = (
-    _education_spec('elementary_school', 'DT_1963003_002', 2011, 3),
-    _education_spec('high_school', 'DT_1963003_004', 2013, 5),
-    _education_spec('junior_college', 'DT_1963003_011', 2013, 4),
-    _education_spec('kindergarten', 'DT_1963003_001', 2014, 3),
-    _education_spec('middle_school', 'DT_1963003_003', 2013, 4),
+    _education_spec('elementary_school', 'DT_1963003_002', 2011, 3, 15),
+    _education_spec('high_school', 'DT_1963003_004', 2013, 5, 56),
+    _education_spec('junior_college', 'DT_1963003_011', 2013, 4, 29),
+    _education_spec('kindergarten', 'DT_1963003_001', 2014, 3, 17),
+    _education_spec('middle_school', 'DT_1963003_003', 2013, 4, 27),
 )
 
 
@@ -111,6 +116,7 @@ def download_all(
 def _define_flags() -> None:
     """Defines command-line flags for download.py."""
     kosis_download.define_common_flags(default_chunk_years=DEFAULT_CHUNK_YEARS)
+    flags.adopt_module_key_flags(kosis_download)
 
 
 def main(argv: Sequence[str]) -> None:

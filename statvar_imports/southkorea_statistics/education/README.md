@@ -71,7 +71,9 @@ end year).
     match KOSIS's upstream English label. The PV maps currently list annual
     year keys through `2030` and should be extended before `2031` data is
     published.
-- `*_metadata.csv`: StatVar Processor configuration per school level.
+- `*_metadata.csv`: StatVar Processor configuration per school level (each sets
+  empty `word_delimiter,` so year-stamped chunk filenames on deep paths cannot
+  substring-match year keys as file-level PVs, and omits static `end_date`).
 - `manifest.json`: Automated import specification (5 consolidated
   `import_inputs`, one per school level). `input3` (`kindergarten`)
   intentionally omits `node_mcf` (matching the prior manifest and
@@ -84,7 +86,9 @@ end year).
   `typeOfSchool: PublicSchool` (matching the other `PublicSchool` kindergarten
   StatVars; 54 of 56 are dropped cleanly), and
   also emits `kindergarten_stat_vars_schema.mcf` redefining core properties
-  `dcid:schoolGradeLevel` and `dcid:typeOfSchool`. Omitting
+  `dcid:schoolGradeLevel` and `dcid:typeOfSchool`. CSV `metadata.csv` cannot
+  pass a dict `statvar_diff_config` to override `output_nodes_with_additions`
+  (`tools/statvar_importer/config_flags.py`). Omitting
   `output/kindergarten*.mcf` avoids ingesting those 4 conflicting schema nodes;
   if a future change adds a new StatVar to `kindergarten_pvmap.csv`, declare it
   in the schema (or re-evaluate `node_mcf`).
@@ -92,7 +96,12 @@ end year).
 - `validation_config.json`: Import-specific freshness and non-negative value
   validation rules (merged with `tools/import_validation/validation_config.json`).
 - `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
-  configuration and sample fixtures.
+  configuration (7 entries, splitting high school and middle school into two
+  entries each to keep every golden CSV under 100 data rows while covering all
+  four school classifications), descending year-stamped 2024–2026 sample
+  fixtures covering the 2025+ `#ignore` columns, scoped
+  `existing_stat_vars.mcf`, and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden
+  outputs.
 
 ## Prerequisites and Working Directory
 
@@ -115,18 +124,24 @@ cd statvar_imports/southkorea_statistics/education
 ### Step 1: Download raw CSVs from KOSIS
 
 ```bash
-python3 download.py --output_dir=source_files
+python3 download.py --output_dir=source_files --noenable_cloud_logging
 ```
 
-Optional flags: `--end_year=<YYYY>` (defaults to latest published year),
-`--chunk_years=<1..5>` (default `4`), `--timeout_secs`, `--max_retries`,
-`--retry_delay_secs`, `--retry_backoff`.
+Optional flags: `--end_year=<YYYY>` (`>= 1900`, defaults to latest published
+year; must be `>= 2014` when downloading all five tables),
+`--chunk_years=<1..5>` (default `4`), `--timeout_secs` (`>= 1`),
+`--max_retries` (`>= 1`), `--retry_delay_secs` (`>= 0`), `--retry_backoff`
+(`>= 1`), and `--enable_cloud_logging` (defaults to `True` for GCP runs; pass
+`--noenable_cloud_logging` locally without GCP credentials). Run
+`python3 download.py --help` to list all flags.
 
 **Download-time validation & file handling (outside `stat_var_processor`):**
 `download.py` does not modify, filter, or merge CSV contents. It validates each
 response before atomically publishing all chunks for a table (rejecting empty
-payloads, HTML soft-error pages, invalid UTF-8, unexpected header labels/depth,
-ragged rows, and missing requested years), and removes superseded
+payloads, HTML soft-error pages, invalid UTF-8, malformed CSV quoting via
+`strict=True`, unexpected header labels/depth, ragged rows, missing requested
+years, and per-year column or data-row counts below each table's truncation
+floor), and removes superseded
 `<table_name>_<YYYY>_<YYYY>.csv` files from prior runs only after all chunks for
 that table succeed (preventing overlapping years when a new year expands the
 trailing chunk, e.g., `*_2025_2026.csv` -> `*_2025_2027.csv`).
@@ -151,8 +166,11 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='sour
 `DELETED_RECORDS_PERCENT <= 0.1%`, empty import, missing refs, and lint checks):
 
 - `check_active_statvars_freshness` (`SQL_VALIDATOR`): verifies active StatVars
-  have `MaxDate >= EXTRACT(YEAR FROM CURRENT_DATE) - 1` (allowing for KEDI's
-  annual October release), while the 19 discontinued/inactive series retain
+  have `COALESCE(TRY_CAST(MaxDate AS INTEGER), 0) >= current year` from
+  December onward and `>= current year - 1` during January–November (matching
+  KEDI's annual October release of year `Y` with a buffer past late October, and
+  failing closed on `NULL` or non-integer `MaxDate` values), while the 19
+  discontinued/inactive series retain
   their last published year (`2013` for all-male junior colleges; `2019` for
   kindergarten re-enrollments, middle/high school total faculty, and national
   all-female high schools).

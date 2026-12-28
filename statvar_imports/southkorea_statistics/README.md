@@ -28,7 +28,7 @@ metadata.csv: StatVar metadata file.
 places_resolved.csv: Place resolution file.
 
 Transformation pipeline:
-A manual download of the raw data is required.
+`demographics`, `education`, and `health` download raw CSVs directly from KOSIS using each directory's `download.py` (no manual download or separate preprocessing script). Only `employment` still requires manually staged CSVs in GCS.
 
 The data is processed using the stat_var_processor.py script, which is the same process used for the OECD template, to transform it into the final CSV and TMCF formats.
 
@@ -37,11 +37,13 @@ The data is processed using the stat_var_processor.py script, which is the same 
 
 4. Script Execution Details
 
-Script 1:
-../run.sh gs://<bucket name>/<folder path>/
+Script 1 (automated imports: `demographics`, `education`, `health`):
+python3 download.py --output_dir=source_files --noenable_cloud_logging
 
-example:
-../run.sh gs://unresolved_mcf/country/southkorea/demographics/source_files/
+(`--enable_cloud_logging` defaults to `True` for GCP runs; see each directory's `README.md` and `manifest.json` for exact commands.)
+
+Script 1 (semi-automated import: `employment` only):
+../run.sh gs://unresolved_mcf/country/southkorea/employment/source_files/
 
 Make sure to run from respective folder paths.
 
@@ -52,9 +54,9 @@ python3 stat_var_processor.py --input_data=source_files/raw_data.csv --pv_map=pv
 
 ## Education Data
 
-For processing education data use the below format (Place resolver is a seperate pvmap as we are using #Header in it, below example shows how to run from the present working directory)
+For processing education data use the below format (the place resolver is a separate pvmap as we are using `#Header` in it; the example below runs from `statvar_imports/southkorea_statistics/`):
 
-python3 ../../tools/statvar_importer/statvar_processor.py --input_data=education/input_file --pv_map='education/dataset_pvmap.csv,education.places_resolved.csv' --config_file=education/dataset_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_directory_path
+python3 ../../tools/statvar_importer/stat_var_processor.py --input_data='education/source_files/<dataset>_*.csv' --pv_map='education/<dataset>_pvmap.csv,education/places_resolved.csv' --config_file=education/<dataset>_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_directory_path
 
 **Note: For each import (e.g., demographics, health, education, and employment), be sure to use the corresponding data, pvmap, and metadata files located in their respective folders.**
 

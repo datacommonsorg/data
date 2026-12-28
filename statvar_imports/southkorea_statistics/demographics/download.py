@@ -78,6 +78,9 @@ TABLES: tuple[kosis_download.TableSpec, ...] = (
         col_axis='ITEM',
         year_col_index=1,
         class_selections=(('A', kosis_download.ClassSelection(levels=(1, 2))),),
+        # Live 2015-2025 exports have 324-327 rows/year and 20 item columns.
+        min_rows_per_year=300,
+        min_data_cols=20,
     ),
     kosis_download.TableSpec(
         name='population_density',
@@ -88,6 +91,8 @@ TABLES: tuple[kosis_download.TableSpec, ...] = (
         start_year=2015,
         header_rows=1,
         expected_leading_headers=('By administrative divisions',),
+        min_cols_per_year=1,
+        min_data_rows=18,
     ),
 )
 
@@ -120,6 +125,7 @@ def download_all(
 def _define_flags() -> None:
     """Defines command-line flags for download.py."""
     kosis_download.define_common_flags(default_chunk_years=DEFAULT_CHUNK_YEARS)
+    flags.adopt_module_key_flags(kosis_download)
 
 
 def main(argv: Sequence[str]) -> None:

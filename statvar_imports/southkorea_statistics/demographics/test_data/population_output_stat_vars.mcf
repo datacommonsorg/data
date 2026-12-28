@@ -1,0 +1,116 @@
+Node: dcid:Count_Household
+typeOf: dcid:StatisticalVariable
+name: "Households"
+populationType: dcid:Household
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Household_ForeignBorn
+typeOf: dcid:StatisticalVariable
+name: "Number of foreign-born households"
+populationType: dcid:Household
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Household_InstitutionalHousehold
+typeOf: dcid:StatisticalVariable
+name: "Number of institutional household"
+populationType: dcid:Household
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+householdType: dcid:InstitutionalHousehold
+
+Node: dcid:Count_HousingUnit
+typeOf: dcid:StatisticalVariable
+name: "Housing Units"
+populationType: dcid:HousingUnit
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_HousingUnit_ResidesInApartment
+typeOf: dcid:StatisticalVariable
+name: "Number of housing units in apartment"
+populationType: dcid:HousingUnit
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+residenceType: dcid:Apartment
+
+Node: dcid:Count_HousingUnit_ResidesInRowHouse
+typeOf: dcid:StatisticalVariable
+name: "Number of housing units in row house"
+populationType: dcid:HousingUnit
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+residenceType: dcid:RowHouse
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Female_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Female_Native
+typeOf: dcid:StatisticalVariable
+name: "Population: Female, Native"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Male_Native
+typeOf: dcid:StatisticalVariable
+name: "Population: Male, Native"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_Person_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:Native

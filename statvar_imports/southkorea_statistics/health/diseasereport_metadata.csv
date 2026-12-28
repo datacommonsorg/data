@@ -5,12 +5,13 @@ process,
 #place_type,"Country"
 #places_within,country/KOR
 start_date,2010
-end_date,2025
 release_frequency,P1Y
 comments,
 output_columns,"observationAbout, observationDate, value, variableMeasured,unit, scalingFactor"
-mapped_rows,3
-mapped_columns,2
-header_rows,3
+mapped_rows,2
+mapped_columns,3
+header_rows,2
 # Require medicalCondition so any newly added unmapped KDCA disease row cannot silently emit a disease-less Count_MedicalConditionIncident StatVar.
 required_statvar_properties,"measuredProperty,populationType,medicalCondition"
+# Disable substring PV matching so filenames on deep paths cannot match PV map keys as file-level PVs.
+word_delimiter,
