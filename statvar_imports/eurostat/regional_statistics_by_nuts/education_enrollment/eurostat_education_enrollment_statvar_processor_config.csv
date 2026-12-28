@@ -1,0 +1,9 @@
+parameter,value
+input_delimiter,tab
+word_delimiter,"[ ,]"
+header_rows,1
+mapped_columns,1
+number_separator,", bpedusrf"
+# All places resolve locally via Cell:1:1 NUTS rules and util/country_alpha2_pvmap.csv; disable external Maps/DC API place lookup.
+place_resolver_local_only,True
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,measurementMethod,#input"

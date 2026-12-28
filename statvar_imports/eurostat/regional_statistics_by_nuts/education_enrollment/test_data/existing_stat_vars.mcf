@@ -1,0 +1,31 @@
+Node: Count_Person_25To64Years_EnrolledInEducationOrTraining_AsAFractionOfCount_Person_25To64Years
+typeOf: dcs:StatisticalVariable
+name: "Population: 25 - 64 Years, Enrolled in Education or Training (As Fraction of Count Person 25 To 64 Years)"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person_25To64Years
+age: Years25To64
+enrollmentStatus: EnrolledInEducationOrTraining
+
+Node: Count_Person_25To64Years_EnrolledInEducationOrTraining_Female_AsAFractionOfCount_Person_25To64Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 25 - 64 Years, Enrolled in Education or Training, Female (As Fraction of Count Person 25 To 64 Years Female)"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person_25To64Years_Female
+age: Years25To64
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Female
+
+Node: Count_Person_25To64Years_EnrolledInEducationOrTraining_Male_AsAFractionOfCount_Person_25To64Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 25 - 64 Years, Enrolled in Education or Training, Male (As Fraction of Count Person 25 To 64 Years Male)"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person_25To64Years_Male
+age: Years25To64
+enrollmentStatus: EnrolledInEducationOrTraining
+gender: Male

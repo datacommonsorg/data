@@ -1,0 +1,30 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_goldens_summary_report",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        },
+        {
+            "rule_id": "Check_goldens_output_csv_state",
+            "description": "Verifies the generated output CSV data matches established critical golden records",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_observations.csv",
+                "input_files": "../../../../artifacts/EurostatData_Education_Enrollment/output/Eurostats_NUTS2_Enrollment.csv"
+            }
+        },
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Verify all 6 Eurostat education enrollment StatVars are present and have MaxDate within 2 years of the current year (annual publication lag).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(TRY_CAST(MaxDate AS INTEGER)) AS sv_count, MIN(TRY_CAST(MaxDate AS INTEGER)) AS min_max_year FROM stats",
+                "condition": "sv_count = 6 AND COALESCE(min_max_year >= year(current_date) - 2, FALSE)"
+            }
+        }
+    ]
+}
