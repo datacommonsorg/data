@@ -51,7 +51,7 @@ Run repository test and lint commands from the repository root.
 Runtime artifacts are written under
 `artifacts/OECDRegionalDemography_Population/` (gitignored):
 
-1. **Download raw CSV** (unchanged 2.14 GB source file saved under
+1. **Download raw CSV** (unchanged ~2.24 GB source file saved under
    `input_files/`):
 
    ```bash
@@ -65,7 +65,7 @@ Runtime artifacts are written under
    PATH="$(cd ../../../.. && pwd)/.env/bin:$PATH" bash run_stat_var_processor.sh
    ```
 
-   Because the raw CSV has ~7.79M rows (~4.33M kept observations),
+   Because the raw CSV has ~8.40M rows (~4.41M kept observations),
    `run_stat_var_processor.sh` caches `stat_vars.mcf` once, partitions the input
    by `REF_AREA` using `util/file_sharder.py` (`--records_per_shard=1400000`, 6
    shards), executes 6 parallel `stat_var_processor.py` workers (fits the
