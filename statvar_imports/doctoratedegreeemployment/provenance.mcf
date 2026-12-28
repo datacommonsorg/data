@@ -3,14 +3,16 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsNationalScienceFoundation
 isPartOf: dcid:dc/d/UsNationalScienceFoundation_NationalCenterForScienceAndEngineeringStatistics
 provenanceCategory: dcid:StatisticsProvenance
-license: "https://www.nsf.gov/public-access"
+url: "https://ncses.nsf.gov/pubs/nsf19304/data"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf19304/assets/data/tables/wmpd19-sr-tab09-026.xlsx"
+descriptionUrl: "https://ncses.nsf.gov/pubs/nsf19304/technical-notes"
+description: "National Center for Science and Engineering Statistics (NCSES) Survey of Doctorate Recipients data on science, engineering, and health doctorate holders employed in universities and four-year colleges by broad occupation, sex, race, ethnicity, and tenure status."
+citation: "National Center for Science and Engineering Statistics (NCSES), Women, Minorities, and Persons with Disabilities in Science and Engineering: 2019 (NSF 19-304), Table 9-26 (Survey of Doctorate Recipients), National Science Foundation, https://ncses.nsf.gov/pubs/nsf19304/data"
+license: "https://www.nsf.gov/policies/digital"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/doctoratedegreeemployment"
-sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf19304/data"
-sourceReleaseFrequency: "P1Y"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-descriptionUrl: "https://www.nsf.gov/about"
 automaticRefreshSchedule: "30 05 * * 1"
-url: "https://ncses.nsf.gov/pubs/nsf19304/data"
-description: "Science,engineering and health doctorate holders employed in universities and 4-year colleges by broad occupation,sex,race,ethnicity and tenure status"
+sourceReleaseFrequency: "P2Y"
