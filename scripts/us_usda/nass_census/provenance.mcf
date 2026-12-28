@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsDepartmentOfAgricultureUsda
 isPartOf: dcid:dc/d/UsDepartmentOfAgricultureUsda_CensusOfAgriculture
 provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.nass.usda.gov/publications/agcensus"
+sourceDataUrl: "https://www.nass.usda.gov/datasets"
+descriptionUrl: "https://www.nass.usda.gov/publications/agcensus/2022", "https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Full_Report/Volume_1,_Chapter_1_US/usappxb.pdf"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_usda/ag_census/20250117/input/"
+description: "U.S. Department of Agriculture (USDA) National Agricultural Statistics Service (NASS) Census of Agriculture data on land use, ownership, operator demographics, production practices, income, and expenditures collected every five years across US national, state, and county levels."
+citation: "U.S. Department of Agriculture (USDA) National Agricultural Statistics Service (NASS), Census of Agriculture, https://www.nass.usda.gov/publications/agcensus"
 license: "https://www.usda.gov/about-usda/policies-and-links"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_usda/nass_census"
-sourceDataUrl: "https://www.nass.usda.gov/datasets/"
-descriptionUrl: "https://www.nass.usda.gov/AgCensus/Report_Form_and_Instructions/2022_Report_Form/2022_Census_of_Agriculture_Report_Form_Guide.pdf"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_usda/ag_census/20250117/input"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 0 * * 5"
-url: "https://www.nass.usda.gov/AgCensus/"
-description: "Comprehensive statistics on US farms, ranches, and the people who operate them, published every five years."
 sourceReleaseFrequency: "P5Y"

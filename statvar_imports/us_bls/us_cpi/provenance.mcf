@@ -3,15 +3,17 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/UsBureauOfLaborStatisticsBls
 isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_ConsumerPriceIndex
 provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.bls.gov/cpi/"
+sourceDataUrl: "https://www.bls.gov/cpi/tables/supplemental-files/archive-2012.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2013.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2014.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2015.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2016.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2017.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2018.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2019.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2020.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2021.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2022.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2023.zip", "https://www.bls.gov/cpi/tables/supplemental-files/archive-2024.zip", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202501.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202502.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202503.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202504.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202505.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202506.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202507.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202508.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202509.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202511.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202512.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202601.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-u-202610.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202501.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202502.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202503.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202504.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202505.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202506.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202507.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202508.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202509.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202511.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202512.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202601.xlsx", "https://www.bls.gov/cpi/tables/supplemental-files/cpi-w-202610.xlsx"
+descriptionUrl: "https://www.bls.gov/cpi/overview.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bls/cpi/latest/input_files/"
+description: "U.S. Consumer Price Index (CPI) by consumer goods and services category from the Bureau of Labor Statistics (BLS) across national, Census region, Census division, and metropolitan area levels. Covers All Urban Consumers (CPI-U) and Urban Wage Earners and Clerical Workers (CPI-W) across detailed spending categories."
+citation: "U.S. Bureau of Labor Statistics, Consumer Price Index Supplemental Files, https://www.bls.gov/cpi/tables/supplemental-files/"
 license: "https://www.bls.gov/bls/linksite.htm"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/us_cpi"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_bls/cpi/latest/input_files/"
-sourceReleaseFrequency: "P1M"
-sourceDataUrl: "https://www.bls.gov/cpi/tables/supplemental-files/"
-descriptionUrl: "https://www.bls.gov/cpi/overview.htm"
-url: "https://www.bls.gov/cpi/"
+entityResolutionType: dcid:NoEntityResolution
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "30 3 * * 5"
-description: "USA Consumer Price Index by Consumer Goods Category from Bureau Of Labour Statistics by Country level."
+sourceReleaseFrequency: "P1M"
