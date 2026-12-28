@@ -17,6 +17,7 @@ We have a subdirectory for each imported Regional Demography dataset:
 
 - [deaths](deaths): Deaths by 5-year age groups,small regions TL3
 - [life_expectancy_and_mortality](life_expectancy_and_mortality): Life Expectancy and Mortality, large TL2 and small TL3 regions
+- [mortality](mortality): **[Archived]** Legacy Regional Demography mortality rates by age and sex (retired endpoint; historical data through 2022 remains live)
 - [pop_density](pop_density): Population density and area, large TL2 and small TL3 regions
 - [population](population): Population by 5-year age groups, large TL2 and small TL3 regions
 

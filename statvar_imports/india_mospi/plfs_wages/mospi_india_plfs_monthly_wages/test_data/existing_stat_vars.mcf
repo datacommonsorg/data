@@ -1,0 +1,74 @@
+Node: dcid:Mean_WagesMonthly_Worker
+typeOf: dcid:StatisticalVariable
+name: "Mean Monthly Wages"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+
+Node: dcid:Mean_WagesMonthly_Worker_Female
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Female"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Female
+
+Node: dcid:Mean_WagesMonthly_Worker_Male
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Male"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Male
+
+Node: dcid:Mean_WagesMonthly_Worker_Rural
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Rural"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesMonthly_Worker_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Female, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesMonthly_Worker_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Male, Rural"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Mean_WagesMonthly_Worker_Urban
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Urban"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Mean_WagesMonthly_Worker_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Female, Urban"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Mean_WagesMonthly_Worker_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Mean Wages Monthly: Male, Urban"
+populationType: dcid:Person
+measuredProperty: dcid:wagesMonthly
+statType: dcid:meanValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
