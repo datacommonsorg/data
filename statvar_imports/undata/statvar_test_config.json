@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_UNData",
+    "statvar_processor_args": {
+      "input_data": "test_data/UNData_input.csv",
+      "pv_map": "UNData_pvmap.csv",
+      "config_file": "UNData_metadata.csv",
+      "places_resolved_csv": "UNData_places_resolved_csv.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/UNData_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "UNData_output_csv",
+        "output_file": "output/UNData_output.csv",
+        "expected_output_file": "test_data/UNData_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "UNData_output_tmcf",
+        "output_file": "output/UNData_output.tmcf",
+        "expected_output_file": "test_data/UNData_output.tmcf"
+      },
+      {
+        "output_name": "UNData_output_stat_vars",
+        "output_file": "output/UNData_output_stat_vars.mcf",
+        "expected_output_file": "test_data/UNData_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

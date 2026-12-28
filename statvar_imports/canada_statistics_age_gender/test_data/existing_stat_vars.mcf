@@ -1,0 +1,510 @@
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_0To4Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+
+Node: dcid:Count_Person_0Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 0"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0
+
+Node: dcid:Count_Person_10To14Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 10 to 14 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+
+Node: dcid:Count_Person_10Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 10"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years10
+
+Node: dcid:Count_Person_11Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 11"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years11
+
+Node: dcid:Count_Person_12Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 12"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years12
+
+Node: dcid:Count_Person_13Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 13"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years13
+
+Node: dcid:Count_Person_14Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 14"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14
+
+Node: dcid:Count_Person_15To19Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 15 to 19 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+
+Node: dcid:Count_Person_15Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 15"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15
+
+Node: dcid:Count_Person_16Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 16"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years16
+
+Node: dcid:Count_Person_17Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 17"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years17
+
+Node: dcid:Count_Person_18Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 18"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years18
+
+Node: dcid:Count_Person_19Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 19"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years19
+
+Node: dcid:Count_Person_1Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 1"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years1
+
+Node: dcid:Count_Person_20To24Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 20 to 24 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+
+Node: dcid:Count_Person_20Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 20"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years20
+
+Node: dcid:Count_Person_21Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 21"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years21
+
+Node: dcid:Count_Person_22Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 22"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years22
+
+Node: dcid:Count_Person_23Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 23"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years23
+
+Node: dcid:Count_Person_24Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 24"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years24
+
+Node: dcid:Count_Person_25To29Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 29 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+
+Node: dcid:Count_Person_25Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 25"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years25
+
+Node: dcid:Count_Person_26Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 26"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years26
+
+Node: dcid:Count_Person_27Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 27"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years27
+
+Node: dcid:Count_Person_28Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 28"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years28
+
+Node: dcid:Count_Person_29Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 29"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years29
+
+Node: dcid:Count_Person_2Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 2"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years2
+
+Node: dcid:Count_Person_30To34Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 34"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+
+Node: dcid:Count_Person_30Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 30"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years30
+
+Node: dcid:Count_Person_31Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 31"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years31
+
+Node: dcid:Count_Person_32Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 32"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years32
+
+Node: dcid:Count_Person_33Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 33"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years33
+
+Node: dcid:Count_Person_34Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 34"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years34
+
+Node: dcid:Count_Person_35To39Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 35 to 39"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+
+Node: dcid:Count_Person_35Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 35"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years35
+
+Node: dcid:Count_Person_36Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 36"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years36
+
+Node: dcid:Count_Person_37Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 37"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years37
+
+Node: dcid:Count_Person_38Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 38"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years38
+
+Node: dcid:Count_Person_39Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 39"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years39
+
+Node: dcid:Count_Person_3Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 3"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years3
+
+Node: dcid:Count_Person_40To44Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 40 to 44"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+
+Node: dcid:Count_Person_40Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 40"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years40
+
+Node: dcid:Count_Person_41Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 41"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years41
+
+Node: dcid:Count_Person_42Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 42"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years42
+
+Node: dcid:Count_Person_43Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 43"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years43
+
+Node: dcid:Count_Person_44Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 44"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years44
+
+Node: dcid:Count_Person_45To49Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 45 to 49"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+
+Node: dcid:Count_Person_45Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 45"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years45
+
+Node: dcid:Count_Person_46Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 46"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years46
+
+Node: dcid:Count_Person_47Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 47"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years47
+
+Node: dcid:Count_Person_48Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 48"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years48
+
+Node: dcid:Count_Person_49Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 49"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years49
+
+Node: dcid:Count_Person_4Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 4"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years4
+
+Node: dcid:Count_Person_50To54Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 50 to 54"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+
+Node: dcid:Count_Person_50Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 50"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years50
+
+Node: dcid:Count_Person_51Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 51"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years51
+
+Node: dcid:Count_Person_5To9Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 5 to 9"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+
+Node: dcid:Count_Person_5Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 5"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years5
+
+Node: dcid:Count_Person_6Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 6"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years6
+
+Node: dcid:Count_Person_7Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 7"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years7
+
+Node: dcid:Count_Person_8Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 8"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years8
+
+Node: dcid:Count_Person_9Years
+typeOf: dcid:StatisticalVariable
+name: "Population: Years 9"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years9

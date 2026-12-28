@@ -1,0 +1,349 @@
+Node: dcid:Annual_Count_MedicalConditionIncident_AIDS_ConfirmedCase
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+alternateName: "AIDS Jumlah Kasus@id"
+incidentType: dcid:AIDS
+medicalStatus: dcid:ConfirmedCase
+
+Node: dcid:Annual_Count_MedicalConditionIncident_AIDS_NewlyConfirmedCase
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+alternateName: "AIDS Kasus Baru@id"
+incidentType: dcid:AIDS
+medicalStatus: dcid:NewlyConfirmedCase
+
+Node: dcid:Annual_Count_MedicalConditionIncident_AIDS_PatientDeceased
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+alternateName: "AIDS Meninggal@id"
+incidentType: dcid:AIDS
+medicalStatus: dcid:PatientDeceased
+
+Node: dcid:Annual_CumulativeCount_MedicalConditionIncident_AIDS_ConfirmedCase
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:cumulativeCount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+alternateName: "AIDS Kasus Kumulatif@id"
+incidentType: dcid:AIDS
+medicalStatus: dcid:ConfirmedCase
+
+Node: dcid:Annual_CumulativeCount_MedicalConditionIncident_AIDS_ConfirmedCase_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:cumulativeCount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+alternateName: "AIDS Angka Kumulatif Kasus@id"
+incidentType: dcid:AIDS
+medicalStatus: dcid:ConfirmedCase
+
+Node: dcid:Count_HealthEstablishment_GeneralHospitals
+typeOf: dcid:StatisticalVariable
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Total General Hospitals@id"
+healthEstablishmentType: dcid:GeneralHospitals
+
+Node: dcid:Count_HealthEstablishment_PublicHealthCenters
+typeOf: dcid:StatisticalVariable
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Total Public Health Centers@id"
+healthEstablishmentType: dcid:PublicHealthCenters
+
+Node: dcid:Count_HealthEstablishment_SpecialHospitals
+typeOf: dcid:StatisticalVariable
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+alternateName: "Total Special Hospitals@id"
+healthEstablishmentType: dcid:SpecialHospitals
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMalaria
+typeOf: dcid:StatisticalVariable
+name: "Count of Malaria incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalCondition: dcid:Malaria
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Malaria (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalCondition: dcid:Malaria
+
+Node: dcid:Count_MedicalConditionIncident_ConditionTuberculosis
+typeOf: dcid:StatisticalVariable
+name: "Count of Tuberculosis incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalCondition: dcid:Tuberculosis
+
+Node: dcid:Count_MedicalConditionIncident_ConditionTuberculosis_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Tuberculosis (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalCondition: dcid:Tuberculosis
+
+Node: dcid:Count_MortalityEvent_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+
+Node: dcid:Count_Person_15OrMoreYears_Smoking_AsFractionOf_Count_Person_15OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 15+ Years Old People Smoking"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15OrMoreYears
+age: dcid:Years15Onwards
+healthBehavior: dcid:Smoking
+
+Node: dcid:Count_Person_15To49Years_ContraceptionMethod_Female_Married_AsAFractionOf_Count_Person_15To49Year_Female_Married
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To49Year_Female_Married
+age: dcid:Years15To49
+alternateName: "Married Women Aged 15-49 Using Contraception@id"
+birthControlMethod: dcid:ContraceptionMethod
+gender: dcid:Female
+maritalStatus: dcid:Married
+
+Node: dcid:Count_Person_18OrMoreYears_Female_Obesity_AsAFractionOf_Count_Person_18OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 18 Years or More, Female, Obesity (As Fraction of Count Person 18 or More Years Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_18OrMoreYears_Female
+age: dcid:Years18Onwards
+gender: dcid:Female
+healthBehavior: dcid:Obesity
+
+Node: dcid:Count_Person_18OrMoreYears_Male_Obesity_AsAFractionOf_Count_Person_18OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 18 Years or More, Male, Obesity (As Fraction of Count Person 18 or More Years Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_18OrMoreYears_Male
+age: dcid:Years18Onwards
+gender: dcid:Male
+healthBehavior: dcid:Obesity
+
+Node: dcid:Count_Person_18OrMoreYears_Obesity_Rural_AsAFractionOf_Count_Person_18OrMoreYears_Rural
+typeOf: dcid:StatisticalVariable
+name: "Population: 18 Years or More, Obesity, Rural (As Fraction of Count Person 18 or More Years Rural)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_18OrMoreYears_Rural
+age: dcid:Years18Onwards
+healthBehavior: dcid:Obesity
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_18OrMoreYears_Obesity_Urban_AsAFractionOf_Count_Person_18OrMoreYears_Urban
+typeOf: dcid:StatisticalVariable
+name: "Population: 18 Years or More, Obesity, Urban (As Fraction of Count Person 18 or More Years Urban)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_18OrMoreYears_Urban
+age: dcid:Years18Onwards
+healthBehavior: dcid:Obesity
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Female_ConditionDiseasedPerson_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+alternateName: "Persentase di PEREMPUAN yang Melaporkan Masalah Kesehatan@id"
+gender: dcid:Female
+medicalCondition: dcid:DiseasedPerson
+
+Node: dcid:Count_Person_Female_ConditionDiseasedPerson_Rural_AsAFractionOf_Count_Person_Rural_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Rural_Female
+alternateName: "Persentase di PEREMPUAN Perdesaan yang Melaporkan Masalah Kesehatan@id"
+gender: dcid:Female
+medicalCondition: dcid:DiseasedPerson
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Female_ConditionDiseasedPerson_Urban_AsAFractionOf_Count_Person_Urban_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Urban_Female
+alternateName: "Persentase di PEREMPUAN Perkotaan yang Melaporkan Masalah Kesehatan@id"
+gender: dcid:Female
+medicalCondition: dcid:DiseasedPerson
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Male_ConditionDiseasedPerson_AsAFractionOf_Count_Person_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Male
+alternateName: "Persentase di LAKILAKI yang Melaporkan Masalah Kesehatan@id"
+gender: dcid:Male
+medicalCondition: dcid:DiseasedPerson
+
+Node: dcid:Count_Person_Male_ConditionDiseasedPerson_Rural_AsAFractionOf_Count_Person_Rural_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Rural_Male
+alternateName: "Persentase di LAKILAKI Perdesaan yang Melaporkan Masalah Kesehatan@id"
+gender: dcid:Male
+medicalCondition: dcid:DiseasedPerson
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Male_ConditionDiseasedPerson_Urban_AsAFractionOf_Count_Person_Urban_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Urban_Male
+alternateName: "Persentase di LAKILAKI Perkotaan yang Melaporkan Masalah Kesehatan@id"
+gender: dcid:Male
+medicalCondition: dcid:DiseasedPerson
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Percent_Person_Female_OutpatientTreatment_DoctorPracticeOrPolyclinic
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Poliklinik Praktek Dokter@id"
+gender: dcid:Female
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:DoctorPracticeOrPolyclinic
+
+Node: dcid:Percent_Person_Female_OutpatientTreatment_JointClinicOrDoctorPractice
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Klinik Bersama atau Praktek Dokter@id"
+gender: dcid:Female
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:JointClinicOrDoctorPractice
+
+Node: dcid:Percent_Person_Female_OutpatientTreatment_PracticeTraditionalOrAlternativeMedicine
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Mempraktikkan pengobatan tradisional atau alternatif@id"
+gender: dcid:Female
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:PracticeTraditionalOrAlternativeMedicine
+
+Node: dcid:Percent_Person_Female_OutpatientTreatment_VillageMaternityClinicOrIntegratedServiceOrMedicalCenter
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Klinik Bersalin Desa dan Pelayanan Terpadu dan Pusat Kesehatan@id"
+gender: dcid:Female
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:VillageMaternityClinicOrIntegratedServiceOrMedicalCenter
+
+Node: dcid:Percent_Person_Male_OutpatientTreatment_CommunityHealthCenter
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Pusat Kesehatan Masyarakat@id"
+gender: dcid:Male
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:CommunityHealthCenter
+
+Node: dcid:Percent_Person_Male_OutpatientTreatment_GovernmentHospital
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Rumah Sakit Pemerintah@id"
+gender: dcid:Male
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:GovernmentHospital
+
+Node: dcid:Percent_Person_Male_OutpatientTreatment_PracticingDoctorOrMidwife
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Praktik Dokter atau Bidan@id"
+gender: dcid:Male
+healthCareUtilization: dcid:OutpatientTreatment
+healthEstablishmentType: dcid:PracticingDoctorOrMidwife
+
+Node: dcid:Percent_Person_Obesity
+typeOf: dcid:StatisticalVariable
+name: "Percentage of Adult Population That Is Obese"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years18Onwards
+healthBehavior: dcid:Obesity
+
+Node: dcid:Percent_Person_UnmetNeedForHealthServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+alternateName: "Unmet Need of Health@id"
+healthCareAccessStatus: dcid:UnmetNeedForHealthServices

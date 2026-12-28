@@ -1,0 +1,26 @@
+[
+  {
+    "test_name": "Test_INPE_Fire",
+    "statvar_processor_args": {
+      "input_data": "test_data/inpe_fire_event_count_input.csv",
+      "pv_map": "pvmap.csv",
+      "places_resolved_csv": "places_resolved.csv    --config_file=metadata.csv",
+      "output_path": "output/inpe_fire_event_count_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "INPE_Fire_output_csv",
+        "output_file": "output/inpe_fire_event_count_output.csv",
+        "expected_output_file": "test_data/inpe_fire_event_count_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "INPE_Fire_output_tmcf",
+        "output_file": "output/inpe_fire_event_count_output.tmcf",
+        "expected_output_file": "test_data/inpe_fire_event_count_output.tmcf"
+      }
+    ]
+  }
+]

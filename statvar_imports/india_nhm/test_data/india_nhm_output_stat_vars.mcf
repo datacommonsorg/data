@@ -1,0 +1,56 @@
+Node: dcid:Count_BirthControlEvent_Vasectomy
+typeOf: dcid:StatisticalVariable
+name: "Number of Vasectomies Conducted"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_Vasectomy
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthControlEvent_Vasectomy_AsFractionOf_Count_BirthControlEvent_Sterlization
+typeOf: dcid:StatisticalVariable
+name: "Percent of Male Vasectomies to Total sterilisations"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthControlEvent_Vasectomy_AsFractionOf_Count_BirthControlEvent_Sterlization
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_BirthEvent_LiveBirth_AsFractionOf_Count_ChildDeliveryEvent
+typeOf: dcid:StatisticalVariable
+name: "Percent of total reported live births to total deliveries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_BirthEvent_LiveBirth_AsFractionOf_Count_ChildDeliveryEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_Infant
+typeOf: dcid:StatisticalVariable
+name: "Total number of infant deaths reported"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Death_Infant
+statType: dcid:measuredValue
+
+Node: dcid:Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent
+typeOf: dcid:StatisticalVariable
+name: "Percentage of safe deliveries to total reported deliveries"
+populationType: dcid:Person
+measuredProperty: dcid:Count_DeliveryEvent_Safe_AsFractionOf_Count_DeliveryEvent
+statType: dcid:measuredValue
+
+Node: dcid:Count_Outpatient_AYUSH
+typeOf: dcid:StatisticalVariable
+name: "Number of Outpatients treated by Ayurveda, Yoga & naturopathy, Unani, Siddha or Homeopathy (AYUSH)"
+populationType: dcid:Person
+measuredProperty: dcid:Count_Outpatient_AYUSH
+statType: dcid:measuredValue
+
+Node: dcid:Count_PregnancyEvent
+typeOf: dcid:StatisticalVariable
+name: "Number of annual pregnancies"
+populationType: dcid:Person
+measuredProperty: dcid:Count_PregnancyEvent
+statType: dcid:measuredValue
+
