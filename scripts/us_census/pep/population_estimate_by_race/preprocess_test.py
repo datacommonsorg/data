@@ -156,6 +156,33 @@ class TestPreprocess(unittest.TestCase):
         self.assertEqual(len(df), 2)
         self.assertEqual(df.iloc[0]['Area'], 'ALABAMA')
 
+    def test_clean_txt2_file_sets_dc_aggregate_measurement_method(self):
+        """Tests that _clean_txt2_file computed race sums emit dcAggregate."""
+        import pandas as pd
+        from us_census.pep.population_estimate_by_race.preprocess import _clean_txt2_file
+
+        cols = [str(i) for i in range(23)]
+        row = {c: '0' for c in cols}
+        row.update({
+            '1': '71995999',
+            '2': '1000',
+            '5': '300',
+            '6': '310',
+            '7': '100',
+            '8': '110',
+            '9': '20',
+            '10': '25',
+            '11': '60',
+            '12': '75',
+        })
+        df = _clean_txt2_file(pd.DataFrame([row]), 'sample_for.txt')
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df.iloc[0]['Total American Indian & Alaska Native'],
+                         45)
+        self.assertEqual(df.iloc[0]['Total Asian & Pacific Islander'], 135)
+        self.assertEqual(df.iloc[0]['Measurement_Method'],
+                         'dcAggregate/CensusPEPSurvey_RaceUpto1999')
+
 
 if __name__ == "__main__":
     unittest.main()

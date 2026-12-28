@@ -725,6 +725,7 @@ def _clean_txt2_file(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
         df['Total Black'] = df['7'] + df['8']
         df['Total American Indian & Alaska Native'] = df['9'] + df['10']
         df['Total Asian & Pacific Islander'] = df['11'] + df['12']
+        df['Measurement_Method'] = 'dcAggregate/CensusPEPSurvey_RaceUpto1999'
         df = df.drop([
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12",
             "13", "14", "15", "16", "17", "18", "19", "20", "21", "22"
@@ -788,16 +789,19 @@ def _transform_df(df: pd.DataFrame, file_path: str) -> pd.DataFrame:
 
         if 'Geographic Area' in df.columns:
             final_cols = [
-                col for col in df.columns if 'year' not in col.lower() and
-                'geographic area' not in col.lower()
+                col for col in df.columns
+                if col.lower() not in ('year', 'geographic area',
+                                       'measurement_method')
             ]
             missing_cols = ['Geographic Area', 'Year']
         else:
             final_cols = [
                 col for col in df.columns
-                if 'year' not in col.lower() and 'geo_id' not in col.lower()
+                if col.lower() not in ('year', 'geo_id', 'measurement_method')
             ]
             missing_cols = ['geo_ID', 'Year']
+        if 'Measurement_Method' in df.columns:
+            missing_cols = missing_cols + ['Measurement_Method']
 
         df = df[missing_cols + final_cols]
 
@@ -1035,6 +1039,8 @@ class CensusUSAPopulationByRace:
             df = _transform_df(df, file_path)
             if 'geo_ID' not in df.columns:
                 df = _add_geo_id(df)
+            if 'Measurement_Method' not in df.columns:
+                df['Measurement_Method'] = 'CensusPEPSurvey_RaceUpto1999'
             if self.df is None:
                 self.df = pd.DataFrame(columns=["Year","geo_ID",\
                     "Count_Person_USAllRaces","Count_Person_WhiteAlone",\
@@ -1053,39 +1059,46 @@ class CensusUSAPopulationByRace:
                     "Count_Person_NativeHawaiianAndOtherPacificIslanderAloneOr"+\
                     "InCombinationWithOneOrMoreOtherRaces",\
                     "Count_Person_AsianOrPacificIslander",\
-                    "Count_Person_TwoOrMoreRaces","Count_Person_NonWhite"])
+                    "Count_Person_TwoOrMoreRaces","Count_Person_NonWhite",\
+                    "Measurement_Method"])
                 self.df = pd.concat([self.df, df], ignore_index=True)
 
             else:
                 self.df = pd.concat([self.df, df], ignore_index=True)
             self.df['Year'] = pd.to_numeric(self.df['Year'])
             self.df = self.df.sort_values(by=['Year', 'geo_ID'], ascending=True)
-            self.df = self.df[["Year","geo_ID",
-                "Count_Person_WhiteAlone",\
-                "Count_Person_BlackOrAfricanAmericanAlone",\
-                "Count_Person_AmericanIndianAndAlaskaNativeAlone",\
-                "Count_Person_AsianAlone",\
-                "Count_Person_NativeHawaiianAndOtherPacificIslanderAlone",\
-                "Count_Person_WhiteAloneOrInCombinationWithOneOrMoreOtherRaces",\
-                "Count_Person_BlackOrAfricanAmericanAlone"+\
-                    "OrInCombinationWithOneOrMoreOtherRaces",\
-                "Count_Person_AmericanIndianAndAlaskaNativeAloneOr"+\
-                "InCombinationWithOneOrMoreOtherRaces",\
-                "Count_Person_AsianAloneOrInCombinationWithOneOrMoreOtherRaces",\
-                "Count_Person_NativeHawaiianAndOtherPacificIslanderAloneOr"+\
-                "InCombinationWithOneOrMoreOtherRaces",\
-                "Count_Person_AsianOrPacificIslander",\
-                "Count_Person_TwoOrMoreRaces","Count_Person_NonWhite"]]
+            base_cols = [
+                "Year",
+                "geo_ID",
+                "Count_Person_WhiteAlone",
+                "Count_Person_BlackOrAfricanAmericanAlone",
+                "Count_Person_AmericanIndianAndAlaskaNativeAlone",
+                "Count_Person_AsianAlone",
+                "Count_Person_NativeHawaiianAndOtherPacificIslanderAlone",
+                "Count_Person_WhiteAloneOrInCombinationWithOneOrMoreOtherRaces",
+                "Count_Person_BlackOrAfricanAmericanAlone" +
+                "OrInCombinationWithOneOrMoreOtherRaces",
+                "Count_Person_AmericanIndianAndAlaskaNativeAloneOr" +
+                "InCombinationWithOneOrMoreOtherRaces",
+                "Count_Person_AsianAloneOrInCombinationWithOneOrMoreOtherRaces",
+                "Count_Person_NativeHawaiianAndOtherPacificIslanderAloneOr" +
+                "InCombinationWithOneOrMoreOtherRaces",
+                "Count_Person_AsianOrPacificIslander",
+                "Count_Person_TwoOrMoreRaces",
+                "Count_Person_NonWhite",
+            ]
+            self.df = self.df[base_cols + ["Measurement_Method"]]
             df_before_2000 = self.df[self.df["Year"] < 2000]
             df_county_after_2000 = self.df[
                 (self.df["Year"] >= 2000) &
                 (self.df["geo_ID"] != "country/USA") &
-                (self.df["geo_ID"].str.len() > 9)].drop_duplicates(
+                (self.df["geo_ID"].str.len() > 9)][base_cols].drop_duplicates(
                     subset=['Year', 'geo_ID'], keep='last')
             df_national_state_2000 = self.df[(self.df["Year"] >= 2000) & (
                 (self.df["geo_ID"].str.len() <= 9) |
-                (self.df["geo_ID"] == "country/USA"))].drop_duplicates(
-                    subset=['Year', 'geo_ID'], keep='last')
+                (self.df["geo_ID"] == "country/USA")
+            )][base_cols].drop_duplicates(subset=['Year', 'geo_ID'],
+                                          keep='last')
             df_before_2000.to_csv(os.path.join(
                 self.cleaned_csv_file_path,
                 "USA_Population_Count_by_Race_before_2000.csv"),
@@ -1193,7 +1206,8 @@ class CensusUSAPopulationByRace:
         for col in df_cols:
             race = ""
             if col.lower() in [
-                    "geographic area", "year", "short_form", "geo_id"
+                    "geographic area", "year", "short_form", "geo_id",
+                    "measurement_method"
             ]:
                 continue
             race = _mcf_process(col)
@@ -1223,7 +1237,7 @@ class CensusUSAPopulationByRace:
             "Node: E:USA_Population_Count_by_Race->E{}\n"
             "typeOf: dcs:StatVarObservation\n"
             "variableMeasured: dcs:{}\n"
-            "measurementMethod: dcs:{}\n"
+            "measurementMethod: {}\n"
             "observationAbout: C:USA_Population_Count_by_Race->geo_ID\n"
             "observationDate: C:USA_Population_Count_by_Race->Year\n"
             "observationPeriod: \"P1Y\"\n"
@@ -1233,7 +1247,8 @@ class CensusUSAPopulationByRace:
         tmcf = ""
         for col in df_cols:
             if col.lower() in [
-                    "geographic area", "year", "short_form", "geo_id"
+                    "geographic area", "year", "short_form", "geo_id",
+                    "measurement_method"
             ]:
                 continue
             # Giving a different measurementMethod for the statistical Variables which are being.
@@ -1242,13 +1257,18 @@ class CensusUSAPopulationByRace:
                         "Count_Person_WhiteAlone",
                         "Count_Person_BlackOrAfricanAmericanAlone"
                 ]:
-                    measure = "dcAggregate/CensusPEPSurvey_PartialAggregate_RaceUpto1999"
+                    measure = "dcs:dcAggregate/CensusPEPSurvey_PartialAggregate_RaceUpto1999"
+                elif col in [
+                        "Count_Person_AmericanIndianAndAlaskaNativeAlone",
+                        "Count_Person_AsianOrPacificIslander"
+                ]:
+                    measure = "C:USA_Population_Count_by_Race->Measurement_Method"
                 else:
-                    measure = "CensusPEPSurvey_RaceUpto1999"
+                    measure = "dcs:CensusPEPSurvey_RaceUpto1999"
             elif name == "USA_Population_Count_by_Race_county_after_2000":
-                measure = "dcAggregate/CensusPEPSurvey_Race2000Onwards"
+                measure = "dcs:dcAggregate/CensusPEPSurvey_Race2000Onwards"
             elif name == "USA_Population_Count_by_Race_National_state_2000":
-                measure = "dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards"
+                measure = "dcs:dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards"
             tmcf = tmcf + tmcf_template.format(i, col, measure, col) + "\n"
             i = i + 1
 
