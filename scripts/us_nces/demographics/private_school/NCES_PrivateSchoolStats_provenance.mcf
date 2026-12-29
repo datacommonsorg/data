@@ -4,7 +4,7 @@ source: dcid:dc/s/UsNationalCenterForEducationStatisticsNces
 isPartOf: dcid:dc/d/UsNationalCenterForEducationStatisticsNces_UsPrivateSchoolData
 provenanceCategory: dcid:StatisticsProvenance
 url: "https://nces.ed.gov/surveys/pss/"
-sourceDataUrl: "https://nces.ed.gov/surveys/pss/pssdata.asp"
+sourceDataUrl: "https://nces.ed.gov/surveys/pss/pssdata.asp", "https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip"
 descriptionUrl: "https://nces.ed.gov/programs/coe/indicator/cgc/private-school-enrollment"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_nces/demographics/private_school/latest/input_files/"
 description: "Demographic, enrollment, and teacher statistics for private elementary and secondary schools in the United States, disaggregated by grade and race/ethnicity, from the NCES Private School Universe Survey (PSS)."

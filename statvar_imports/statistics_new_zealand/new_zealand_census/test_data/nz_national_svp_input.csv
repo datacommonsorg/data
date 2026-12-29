@@ -1,0 +1,73 @@
+indicator,year,value
+births and deaths__deaths,1991,26391
+births and deaths__deaths,2024,37722
+births and deaths__deaths,2025,37491
+births and deaths__infant deaths,1991,495
+births and deaths__infant deaths,2024,342
+births and deaths__infant deaths,2025,276
+births and deaths__live births,1991,59913
+births and deaths__live births,2024,58341
+births and deaths__live births,2025,57705
+births and deaths__natural increase births minus deaths,1991,33522
+births and deaths__natural increase births minus deaths,2024,20619
+births and deaths__natural increase births minus deaths,2025,20214
+fertility__median age of women having a baby years,1991,27.9
+fertility__median age of women having a baby years,2024,31.5
+fertility__median age of women having a baby years,2025,31.7
+fertility__total fertility rate births per woman,1991,2.09
+fertility__total fertility rate births per woman,2024,1.57
+fertility__total fertility rate births per woman,2025,1.55
+international travel and migration__migrant arrivals,1991,50578
+international travel and migration__migrant arrivals,2024,142430
+international travel and migration__migrant arrivals,2025,130028
+international travel and migration__migrant departures,1991,44181
+international travel and migration__migrant departures,2024,118683
+international travel and migration__migrant departures,2025,115923
+international travel and migration__net migration,1991,6397
+international travel and migration__net migration,2024,23747
+international travel and migration__net migration,2025,14105
+life expectancy at birth years__difference female minus male,1991,5.9
+life expectancy at birth years__difference female minus male,2023,3.4
+life expectancy at birth years__difference female minus male,2024,3.3
+life expectancy at birth years__females,1991,78.7
+life expectancy at birth years__females,2023,83.5
+life expectancy at birth years__females,2024,83.7
+life expectancy at birth years__males,1991,72.9
+life expectancy at birth years__males,2023,80.1
+life expectancy at birth years__males,2024,80.4
+marriages civil unions and divorces__divorces median age of female years,1991,36.1
+marriages civil unions and divorces__divorces median age of female years,2024,45.7
+marriages civil unions and divorces__divorces median age of female years,2025,45.5
+marriages civil unions and divorces__divorces median age of male years,1991,39
+marriages civil unions and divorces__divorces median age of male years,2024,48
+marriages civil unions and divorces__divorces median age of male years,2025,48.2
+marriages civil unions and divorces__marriages and civil unions median age of female years,1991,26.5
+marriages civil unions and divorces__marriages and civil unions median age of female years,2024,31.8
+marriages civil unions and divorces__marriages and civil unions median age of female years,2025,31.8
+marriages civil unions and divorces__marriages and civil unions median age of male years,1991,28.8
+marriages civil unions and divorces__marriages and civil unions median age of male years,2024,33.2
+marriages civil unions and divorces__marriages and civil unions median age of male years,2025,33.1
+marriages civil unions and divorces__number of divorces,1991,9150
+marriages civil unions and divorces__number of divorces,2024,7497
+marriages civil unions and divorces__number of divorces,2025,7887
+marriages civil unions and divorces__number of marriages and civil unions,1991,21840
+marriages civil unions and divorces__number of marriages and civil unions,2024,18033
+marriages civil unions and divorces__number of marriages and civil unions,2025,17481
+population__annual growth rate percent,1991,1.18
+population__annual growth rate percent,2024,0.85
+population__annual growth rate percent,2025,0.69
+population__estimated resident population as at 31 december,1991,3516000
+population__estimated resident population as at 31 december,2024,5307700
+population__estimated resident population as at 31 december,2025,5344500
+population__females,1991,1786000
+population__females,2024,2667900
+population__females,2025,2691700
+population__males,1991,1730000
+population__males,2024,2639800
+population__males,2025,2652800
+population__median age years,1991,31.5
+population__median age years,2024,38.1
+population__median age years,2025,38.4
+population__sex ratio males per 100 females,1991,96.9
+population__sex ratio males per 100 females,2024,99.014501
+population__sex ratio males per 100 females,2025,98.6

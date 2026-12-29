@@ -4,10 +4,10 @@ source: dcid:dc/s/UsDepartmentOfLaborDol
 isPartOf: dcid:dc/d/UsDepartmentOfLaborDol_UsaMinimumWages
 provenanceCategory: dcid:StatisticsProvenance
 url: "https://www.dol.gov/agencies/whd/minimum-wage"
-sourceDataUrl: "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+sourceDataUrl: "https://www.dol.gov/agencies/whd/state/minimum-wage/history", "https://www.dol.gov/agencies/whd/minimum-wage/state"
 descriptionUrl: "https://www.dol.gov/general/topic/wages"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_wages/latest/"
-description: "Historical statutory minimum wage rates for US states under state law and the federal minimum wage under the Fair Labor Standards Act (FLSA), published by the U.S. Department of Labor Wage and Hour Division."
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/source_csv/us_dol/wages/US_DOL_Wages.csv"
+description: "Historical and current statutory hourly minimum wage rates for the United States, states, District of Columbia, and U.S. territories under state law and the federal Fair Labor Standards Act (FLSA), published by the U.S. Department of Labor Wage and Hour Division."
 citation: "U.S. Department of Labor, Wage and Hour Division (WHD). Changes in Basic Minimum Wages in Non-Farm Employment Under State Law, https://www.dol.gov/agencies/whd/minimum-wage"
 license: "https://www.dol.gov/general/aboutdol/copyright"
 licenseType: dcid:PublicDomain

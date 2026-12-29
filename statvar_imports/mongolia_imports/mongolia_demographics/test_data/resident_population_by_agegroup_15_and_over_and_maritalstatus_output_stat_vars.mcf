@@ -1,0 +1,43 @@
+Node: dcid:Count_Person_15OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 15 Years or Older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+
+Node: dcid:Count_Person_15OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_15OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 Years or More, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_15OrMoreYears_NowMarried
+typeOf: dcid:StatisticalVariable
+name: "Population aged 15 or more years who are now married"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+maritalStatus: dcid:NowMarried
+
+Node: dcid:Count_Person_30To39Years_Female_DivorcedOrSeparated
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+maritalStatus: dcid:DivorcedOrSeparated

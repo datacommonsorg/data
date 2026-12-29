@@ -8,8 +8,6 @@ sourceDataUrl: "https://rwanda.opendataforafrica.org/edvtatd", "https://rwanda.o
 descriptionUrl: "https://statistics.gov.rw/"
 description: "Demographics, education, employment, occupation, economic sector, labor income, and consumer price index (CPI) data for Rwanda at national, provincial, and district levels from the Rwanda Open Data for Africa portal."
 citation: "National Institute of Statistics of Rwanda (NISR), Open Data for Africa, https://rwanda.opendataforafrica.org/"
-license: "https://rwanda.opendataforafrica.org/legal/termsofuse"
-licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/rwanda_census"
 entityResolutionType: dcid:NoEntityResolution
