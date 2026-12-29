@@ -1,0 +1,684 @@
+Node: dcid:Count_MedicalConditionIncident_0To9Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged between 0 to 9 years affected by Cholera"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_0To9Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged between 0 to 9 years affected by Hepatitis B"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_0To9Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged between 0 to 9 years affected by Measles"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_0To9Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged between 0 to 9 years affected by Cholera"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_0To9Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged between 0 to 9 years affected by Measles"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_0To9Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged between 0 to 9 years affected by Cholera"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_0To9Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged between 0 to 9 years affected by Measles"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged between 10 to 19 years affected by Cholera"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged between 10 to 19 years affected by Hepatitis B"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged between 10 to 19 years affected by Measles"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged between 10 to 19 years affected by Cholera"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged between 10 to 19 years affected by Measles"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged between 10 to 19 years affected by Cholera"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_10To19Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged between 10 to 19 years affected by Measles"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 20 to 29 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 20 to 29 years affected by Hepatitis B."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 20 to 29 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 20 to 29 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 20 to 29 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 20 to 29 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_20To29Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 20 to 29 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 30 to 39 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 30 to 39 years affected by Hepatitis B."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 30 to 39 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 30 to 39 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 30 to 39 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 30 to 39 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_30To39Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 30 to 39 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 40 to 49 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 40 to 49 years affected by Hepatitis B."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 40 to 49 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 40 to 49 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 40 to 49 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 40 to 49 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_40To49Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 40 to 49 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 50 to 59 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 50 to 59 years affected by Hepatitis B."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 50 to 59 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 50 to 59 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 50 to 59 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 50 to 59 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_50To59Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 50 to 59 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 60 to 69 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 60 to 69 years affected by Hepatitis B."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 60 to 69 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 60 to 69 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 60 to 69 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 60 to 69 years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_60To69Years_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 60 to 69 years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 70 or more years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 70 or more years affected by Hepatitis B."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of people aged 70 or more years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 70 or more years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of females aged 70 or more years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 70 or more years affected by Cholera."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_70OrMoreYears_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Number of males aged 70 or more years affected by Measles."
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Count of Cholera incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Hepatitis B"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Count of Measles incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_Female_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Count of Cholera, Female cholera incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Female, Hepatitis B"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_MedicalConditionIncident_Female_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Count of Female Measles incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_MedicalConditionIncident_Male_ConditionCholera
+typeOf: dcid:StatisticalVariable
+name: "Count of Cholera, Male cholera incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+medicalCondition: dcid:Cholera
+
+Node: dcid:Count_MedicalConditionIncident_Male_ConditionMeasles
+typeOf: dcid:StatisticalVariable
+name: "Count of Male Measles incidents"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+medicalCondition: dcid:Measles
+
+Node: dcid:Count_PregnantWoman_0To9Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 0 to 9 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_10To19Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 10 to 19 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_20To29Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 20 to 29 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_30To39Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 30 to 39 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_40To49Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 40 to 49 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 49 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_50To59Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 50 to 59 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_60To69Years_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 60 to 69 years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
+
+Node: dcid:Count_PregnantWoman_70OrMoreYears_Female_ConditionHepatitisB
+typeOf: dcid:StatisticalVariable
+name: "Number of pregnant women aged 70 or more years affected by Hepatitis B."
+populationType: dcid:PregnantWoman
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 - Years]
+gender: dcid:Female
+medicalCondition: dcid:HepatitisB
