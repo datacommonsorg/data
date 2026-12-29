@@ -24,7 +24,7 @@
             "description": "Verifies that prominent US county places across major agricultural states exist in the output CSV.",
             "validator": "GOLDENS_CHECK",
             "params": {
-                "golden_files": "../../../../golden_data/golden_places.csv",
+                "golden_files": "../../../../golden_data/golden_observations.csv",
                 "input_files": "../../../../output_files/ag.csv"
             }
         }

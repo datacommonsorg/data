@@ -28,7 +28,7 @@
 * `usda_agriculture_survey_short_desc_pvmap.csv` (`short_desc` namespace): Maps 146 normalized USDA `short_desc` strings to Data Commons `StatisticalVariable` properties, units (`dcs:*`), `observationPeriod: P1Y`, `#Filter_Domain`, `#Filter_County`, and `#Eval` `observationAbout` synthesis (`dcid:geoId/{StateFips}{CountyCode}` or `dcid:country/USA`).
 * `usda_agriculture_survey_domaincat_pvmap.csv` (`domaincat_desc` namespace): Maps `NOT SPECIFIED` plus the 13 `AREA OPERATED` (`Acre1000Onwards`, etc.) and `FARM SALES` (`USDollarUpto1000`, `USDollar100000Onwards`, etc.) brackets (`farmSize`, `valueOfSales`, and `DomainKind`) used by `#Filter_Domain`.
 * `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
-* `manifest.json`, `validation_config.json`, & `golden_data/golden_places.csv`: Auto-refresh schedule, execution commands, artifact retention globs, freshness/StatVar-count validation rules, and the `check_golden_places` (`GOLDENS_CHECK`) prominent county presence check.
+* `manifest.json`, `validation_config.json`, & `golden_data/golden_observations.csv`: Auto-refresh schedule, execution commands, artifact retention globs, freshness/StatVar-count validation rules, and the `check_golden_places` (`GOLDENS_CHECK`) prominent county presence check.
 * `provenance.mcf`: Data Commons `Provenance` node (`dcid:dc/base/USDA_AgricultureSurvey`) ingested via `manifest.json` (`import_inputs[0].node_mcf`).
 * `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv`, `test_data/existing_stat_vars.mcf`, and expected outputs `test_data/ag.csv` and `test_data/ag.tmcf`).
 
@@ -52,11 +52,11 @@
 
 ## 4. Verification Summary Against Production Baseline
 
-Verified end-to-end on full `2024–2026` raw QuickStats `SURVEY` datasets from production (`2026_12_12T02_33_55_123773_08_00`, `177` partition files, `92,153` raw rows):
+Verified end-to-end against the full `2024–2026` production baseline (`2026_12_19T02_32_53_947388_08_00`):
 
 | Metric | Production Baseline (`scripts/us_usda/quickstats`) | StatVar Processor (`statvar_imports/us_usda/agriculture_survey`) |
 | :--- | :--- | :--- |
-| **Total Observations (`2024–2026`)** | `26,342` (`2024`: `9,805`, `2025`: `11,230`, `2026`: `5,307`) | `26,342` (`0` added, `0` modified, `0` deleted) |
+| **Total Observations (`2024–2026`)** | `28,460` (`2024`: `9,805`, `2025`: `11,230`, `2026`: `7,425`) | `28,460` (`0` added, `0` modified, `0` deleted) |
 | **Active StatVars** | `29` | `29` (all matched in `stat_vars.mcf`) |
 | **Unique Places** | `2,958` US counties (`geoId/*`) | `2,958` US counties (`geoId/*`) |
 | **Observation Period** | `P1Y` | `P1Y` |
