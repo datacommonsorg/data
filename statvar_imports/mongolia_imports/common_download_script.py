@@ -140,7 +140,7 @@ HEALTH_TABLES = [{
         "live_births_by_month_region.csv"
 }, {
     "url":
-        "https://data.1212.mn/api/v1/en/NSO/Regional%20development/Health/DT_NSO_2100_005V3.px",
+        "https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Main%20indicators%20for%20Health%20sector/DT_NSO_2100_005V3.px",
     "filename":
         "number_of_hospital_beds_by_type.csv",
     "query": [{

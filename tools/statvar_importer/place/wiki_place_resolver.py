@@ -55,30 +55,27 @@ from absl import logging
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_list(
-    'wiki_place_input_csv',
-    '',
-    'Input csv with places to resolve under column "name".',
-)
-flags.DEFINE_string('wiki_place_output_csv', '', 'Output csv with place dcids.')
-flags.DEFINE_list('wiki_place_names', [], 'List of place names to resolve.')
-flags.DEFINE_string(
-    'wiki_place_config',
-    '',
-    'Config setting for place resolution as json or python dict.',
-)
-flags.DEFINE_list(
-    'wiki_place_properties',
-    '',
-    'List of wiki place property codes, such as P31',
-)
-flags.DEFINE_string(
-    'custom_search_key', os.environ.get('SEARCH_API_KEY', ''),
-    'API key for Google custom search API.'
-    'Get an API key at https://developers.google.com/custom-search/v1/introduction.'
-)
-flags.DEFINE_integer('wiki_place_pprof_port', 0,
-                     'HTTP port for running pprof server.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_list(
+        'wiki_place_input_csv',
+        '',
+        'Input csv with places to resolve under column "name".',
+    )
+    flags.DEFINE_string('wiki_place_output_csv', '',
+                        'Output csv with place dcids.')
+    flags.DEFINE_string(
+        'wiki_place_config',
+        '',
+        'Config setting for place resolution as json or python dict.',
+    )
+    flags.DEFINE_string(
+        'custom_search_key', os.environ.get('SEARCH_API_KEY', ''),
+        'API key for Google custom search API. '
+        'Get an API key at https://developers.google.com/custom-search/v1/introduction.'
+    )
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
@@ -468,6 +465,25 @@ def _update_node(pvs: dict, node: dict) -> dict:
     return node
 
 
+def run(
+    input_csv: list[str],
+    output_csv: str,
+    config_file: str,
+    custom_search_key: str,
+) -> None:
+    config = ConfigMap(config_file)
+    if custom_search_key:
+        config.set_config('custom_search_key', custom_search_key)
+    wiki_place_resolver = WikiPlaceResolver(config_dict=config.get_configs())
+    places = file_util.file_load_py_dict(input_csv)
+    logging.info(f'Looking up wiki properties for {len(places)}')
+    wiki_places = wiki_place_resolver.lookup_wiki_places(places)
+    if wiki_places:
+        if not output_csv:
+            output_csv = input_csv
+        file_util.file_write_py_dict(wiki_places, output_csv)
+
+
 def main(_):
     # Launch a web server if --http_port is set.
     server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
@@ -483,21 +499,15 @@ def main(_):
 
     logging.set_verbosity(2)
 
-    config = ConfigMap(_FLAGS.wiki_place_config)
-    if _FLAGS.custom_search_key:
-        config.set_config('custom_search_key', _FLAGS.custom_search_key)
-    wiki_place_resolver = WikiPlaceResolver(config_dict=config.get_configs())
-    input_csv = _FLAGS.wiki_place_input_csv
-    places = file_util.file_load_py_dict(input_csv)
-    logging.info(f'Looking up wiki properties for {len(places)}')
-    wiki_places = wiki_place_resolver.lookup_wiki_places(places)
-    if wiki_places:
-        output_csv = _FLAGS.wiki_place_output_csv
-        if not output_csv:
-            output_csv = input_csv
-        file_util.file_write_py_dict(wiki_places, output_csv)
+    run(
+        input_csv=_FLAGS.wiki_place_input_csv,
+        output_csv=_FLAGS.wiki_place_output_csv,
+        config_file=_FLAGS.wiki_place_config,
+        custom_search_key=_FLAGS.custom_search_key,
+    )
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

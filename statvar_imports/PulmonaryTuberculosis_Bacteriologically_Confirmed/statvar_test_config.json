@@ -1,0 +1,31 @@
+[
+  {
+    "test_name": "Test_WHO_TuberculosisBacteriologicallyConfirmed",
+    "statvar_processor_args": {
+      "input_data": "test_data/TB_Bacteriologically_Confirmed_input.csv",
+      "pv_map": "pulmonary_tb_bctpb_pvmap.csv",
+      "config_file": "pulmonary_tb_bctpb_metadata.csv",
+      "output_path": "output/TB_Bacteriologically_Confirmed_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "WHO_TuberculosisBacteriologicallyConfirmed_output_csv",
+        "output_file": "output/TB_Bacteriologically_Confirmed_output.csv",
+        "expected_output_file": "test_data/TB_Bacteriologically_Confirmed_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "WHO_TuberculosisBacteriologicallyConfirmed_output_tmcf",
+        "output_file": "output/TB_Bacteriologically_Confirmed_output.tmcf",
+        "expected_output_file": "test_data/TB_Bacteriologically_Confirmed_output.tmcf"
+      },
+      {
+        "output_name": "WHO_TuberculosisBacteriologicallyConfirmed_output_stat_vars",
+        "output_file": "output/TB_Bacteriologically_Confirmed_output_stat_vars.mcf",
+        "expected_output_file": "test_data/TB_Bacteriologically_Confirmed_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

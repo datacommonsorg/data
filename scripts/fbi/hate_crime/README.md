@@ -33,6 +33,20 @@ From the repository root:
 ./run_tests.sh -p scripts/fbi/hate_crime
 ```
 
+#### Golden Data & Annual Refresh Validation (`golden_data/`)
+`validation_config.json` enforces nine `GOLDENS_CHECK` rules using CSV fixtures under `golden_data/`:
+- `golden_summary_report_t1t10.csv` and `golden_summary_report_table11.csv`–`table14.csv` verify exact `StatVar`, `Units`, `MeasurementMethods`, `ScalingFactors`, `MinDate`, `observationPeriods`, and `NumPlaces` against `input0`–`input4` `genmcf/summary_report.csv`.
+- `golden_observations_table11.csv`–`table14.csv` verify expected `Geo` place coverage against `table11_output.csv`–`table14_output.csv`.
+
+**Important for future annual FBI releases (2026+):**
+- **Keep `NumPlaces` and add new data to the golden files rather than dropping columns.**
+- Tables 13–14 report city and law-enforcement agency participation, whose `NumPlaces` count legitimately grows with each annual FBI release (e.g., `4,096`/`4,045` → `4,877`/`4,826` on Table 13 and `10,131` → `10,675` on Table 14 for 2024–2025). Tables 11–12 can also grow when additional US territories begin reporting (e.g., Guam `geoId/66` added in 2024–2025, `52` → `53`), and new FBI offense/bias categories can introduce new StatVars (e.g., the 2025 `HumanTraffickingInvoluntaryServitude` split).
+- When a new annual release triggers `check_goldens_table11`–`table14` mismatches on `NumPlaces`:
+  1. Confirm via `differ_summary.json` and `genmcf/report.json` that there are no unintended deletions, missing references, or parser regressions.
+  2. Update `NumPlaces` and append any newly introduced StatVars in `golden_summary_report_t1t10.csv` and `golden_summary_report_table11.csv`–`table14.csv` from the verified `input0`–`input4` `genmcf/summary_report.csv` outputs.
+  3. Append any newly reporting states or territories to `golden_observations_table11.csv` and `golden_observations_table12.csv`.
+  4. Note: `manifest.json` `source_files` does not need to list `golden_data/*`; `import-automation/validator/staging.py` symlinks golden files directly from the repository.
+
 #### Combining Tables 1-10
 A shell script, `run.sh`, is provided to combine the cleaned CSV outputs from `table1/` through `table10/` into a single file: `tables1-10/t1tot10_combined.csv`. It also copies the TMCF file from `table1/` to serve as the template for the combined data, as these tables represent a single logical dataset in the manifest.
 
