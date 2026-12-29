@@ -1,7 +1,7 @@
-Node: dcid:Count_BirthEvent_LiveBirth
+Node: dcid:Count_Mother_LiveBirth
 typeOf: dcid:StatisticalVariable
-populationType: dcid:BirthEvent
+name: "Count of mothers with live birth"
+populationType: dcid:Mother
 measuredProperty: dcid:count
 statType: dcid:measuredValue
 medicalStatus: dcid:LiveBirth
-
