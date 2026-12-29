@@ -1,0 +1,34 @@
+STATISTIC,STATISTIC Label,TLIST(A1),Year,C03171V03833,Area of Residence,C02478V03901,ICD 10 Diagnostic Group,UNIT,VALUE
+VSD24,Deaths from External Causes,2019,2019,060,Longford,V01X59,V01-X59 Accidents,Number,7
+VSD24,Deaths from External Causes,2019,2019,060,Longford,V01Y98,V01-Y98 External causes of death,Number,7
+VSD24,Deaths from External Causes,2019,2019,060,Longford,X60X84,X60-X84 Intentional self-harm,Number,
+VSD24,Deaths from External Causes,2019,2019,060,Longford,X85Y09,X85-Y09 Assault,Number,
+VSD24,Deaths from External Causes,2019,2019,060,Longford,Y10Y34,Y10-Y34 Events of undetermined intent,Number,
+VSD24,Deaths from External Causes,2019,2019,060,Longford,Y35Y98,Y35-Y98 Other external causes,Number,
+VSD24,Deaths from External Causes,2019,2019,-,State,V01X59,V01-X59 Accidents,Number,890
+VSD24,Deaths from External Causes,2019,2019,-,State,V01Y98,V01-Y98 External causes of death,Number,1324
+VSD24,Deaths from External Causes,2019,2019,-,State,X60X84,X60-X84 Intentional self-harm,Number,390
+VSD24,Deaths from External Causes,2019,2019,-,State,X85Y09,X85-Y09 Assault,Number,13
+VSD24,Deaths from External Causes,2019,2019,-,State,Y10Y34,Y10-Y34 Events of undetermined intent,Number,18
+VSD24,Deaths from External Causes,2019,2019,-,State,Y35Y98,Y35-Y98 Other external causes,Number,13
+VSA101C01,Deaths from External Causes,2020,2020,2ae19629-1434-13a3-e055-000000000001,Cork City,V01Y98,V01-Y98 External causes of death,Number,66
+VSA101C01,Deaths from External Causes,2020,2020,IE0,State,V01Y98,V01-Y98 External causes of death,Number,1692
+VSA101C01,Deaths from External Causes,2024,2024,2ae19629-1434-13a3-e055-000000000001,Cork City,V01Y98,V01-Y98 External causes of death,Number,99
+VSD51C01,Deaths from External Causes,2024,2024,-,State,V01X59,V01-X59 Accidents,Number,1125
+VSA101C01,Deaths from External Causes,2024,2024,IE0,State,V01Y98,V01-Y98 External causes of death,Number,1875
+VSD51C01,Deaths from External Causes,2024,2024,-,State,X60X84,X60-X84 Intentional self-harm,Number,351
+VSD51C01,Deaths from External Causes,2024,2024,-,State,X85Y09,X85-Y09 Assault,Number,21
+VSD51C01,Deaths from External Causes,2024,2024,-,State,Y10Y34,Y10-Y34 Events of undetermined intent,Number,2
+VSD51C01,Deaths from External Causes,2024,2024,-,State,Y35Y98,Y35-Y98 Other external causes,Number,64
+VSD54C01,Deaths from External Causes,2025,2025,2ae19629-1434-13a3-e055-000000000001,Cork City,V01Y98,V01-Y98 External causes of death,Number,98
+VSD54C01,Deaths from External Causes,2025,2025,2ae19629-14a3-13a3-e055-000000000001,Cork County,V01Y98,V01-Y98 External causes of death,Number,111
+VSD54C01,Deaths from External Causes,2025,2025,2ae19629-149f-13a3-e055-000000000001,Dún Laoghaire-Rathdown,V01Y98,V01-Y98 External causes of death,Number,69
+VSD54C01,Deaths from External Causes,2025,2025,2ae19629-148f-13a3-e055-000000000001,Limerick County,V01Y98,V01-Y98 External causes of death,Number,74
+VSD54C01,Deaths from External Causes,2025,2025,2ae19629-1493-13a3-e055-000000000001,Mayo,V01Y98,V01-Y98 External causes of death,Number,45
+VSD51C01,Deaths from External Causes,2025,2025,-,State,V01X59,V01-X59 Accidents,Number,1070
+VSD54C01,Deaths from External Causes,2025,2025,IE0,State,V01Y98,V01-Y98 External causes of death,Number,1515
+VSD51C01,Deaths from External Causes,2025,2025,-,State,X60X84,X60-X84 Intentional self-harm,Number,370
+VSD51C01,Deaths from External Causes,2025,2025,-,State,X85Y09,X85-Y09 Assault,Number,24
+VSD51C01,Deaths from External Causes,2025,2025,-,State,Y10Y34,Y10-Y34 Events of undetermined intent,Number,3
+VSD51C01,Deaths from External Causes,2025,2025,-,State,Y35Y98,Y35-Y98 Other external causes,Number,48
+VSD54C01,Deaths from External Causes,2025,2025,2ae19629-149a-13a3-e055-000000000001,Waterford County,V01Y98,V01-Y98 External causes of death,Number,59

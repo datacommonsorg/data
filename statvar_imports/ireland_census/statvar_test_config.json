@@ -1,0 +1,54 @@
+[
+  {
+    "test_name": "Test_Ireland_Census_Employment",
+    "statvar_processor_args": {
+      "input_data": "test_data/population_by_employment_input.csv",
+      "pv_map": "irl_aa1_aa2_employment_pvmap.csv",
+      "config_file": "irl_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "places_resolved_csv": "places_resolver.csv",
+      "output_path": "output_files/irl_aa1_aa2_employment_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "irl_aa1_aa2_employment_output_csv",
+        "output_file": "output_files/irl_aa1_aa2_employment_output.csv",
+        "expected_output_file": "test_data/irl_aa1_aa2_employment_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "irl_aa1_aa2_employment_output_tmcf",
+        "output_file": "output_files/irl_aa1_aa2_employment_output.tmcf",
+        "expected_output_file": "test_data/irl_aa1_aa2_employment_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Ireland_Census_ExternalCauseOfDeath",
+    "statvar_processor_args": {
+      "input_data": "test_data/deaths_from_external_causes_input.csv",
+      "pv_map": "irl_causeofdeath_pvmap.csv",
+      "config_file": "irl_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "places_resolved_csv": "places_resolver.csv",
+      "output_path": "output_files/irl_external_cause_of_death_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "irl_external_cause_of_death_output_csv",
+        "output_file": "output_files/irl_external_cause_of_death_output.csv",
+        "expected_output_file": "test_data/irl_external_cause_of_death_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "irl_external_cause_of_death_output_tmcf",
+        "output_file": "output_files/irl_external_cause_of_death_output.tmcf",
+        "expected_output_file": "test_data/irl_external_cause_of_death_output.tmcf"
+      }
+    ]
+  }
+]
