@@ -31,7 +31,7 @@ This import ingests Eurostat regional employment counts by NACE Rev. 2 economic 
 - `employed_per_sector_statvar_processor_config.csv` — StatVar Processor config (`input_delimiter,tab`, `header_rows,1`, `mapped_columns,1`, `word_delimiter,"[,]"`, `number_separator,", bdeup:"`, `output_precision_digits,15`, and `output_columns`).
 - `provenance.mcf` — Provenance metadata node (`dc/base/EurostatData_Employment_Per_Sector`).
 - `validation_config.json` — Date freshness `SQL_VALIDATOR` rule verifying all 15 StatVars have `MaxDate` within 3 years of the current year.
-- `statvar_test_config.json` & `test_data/` — Hermetic StatVar Processor regression fixtures covering all 15 StatVars, all place tiers, ignored rows, and Eurostat observation flags.
+- `statvar_test_config.json` & `test_data/` — Hermetic StatVar Processor regression fixtures covering all 15 StatVars, all place tiers, ignored rows, and observed Eurostat flags (`:`, `: @C`, `b`, `d`, `e`, `p`).
 
 ## Download and Processing Steps
 
@@ -62,7 +62,7 @@ All data transformation is performed directly by `stat_var_processor` with no cu
 
 ## Notes on Processing and Validation
 
-- **Eurostat observation flags:** Non-numeric markers (`:`, `: @C`) are ignored; inline numeric flags (`b`, `d`, `e`, `u`, `p`) are stripped via `number_separator,", bdeup:"` and values are imported directly (matching the prior pipeline).
+- **Eurostat observation flags:** Non-numeric markers (`:`, `: @C`) are ignored; inline numeric flags (`b`, `d`, `e`, `p`, plus `u` retained defensively to match the prior pipeline) are stripped via `number_separator,", bdeup:"` and values are imported directly.
 - **Precision:** `output_precision_digits,15` preserves exact IEEE-754 float64 parity against the pre-migration baseline on observations with floating-point multiplication tails.
 - **Validation:** In addition to the repository's global default validation rules, `validation_config.json` enforces that all 15 StatVars are present with valid non-null `MaxDate` values within 3 years of the current calendar year.
 - **Historical Data (`historic/` prefix cutover):** Earlier 1995–1999 records dropped upstream live in GCS under `gs://<bucket>/statvar_imports/eurostat/regional_statistics_by_nuts/employed_per_sector/EurostatData_Employment_Per_Sector/historic/` and are copied into each new version folder by the executor. Before the first dev or prod run under `statvar_imports/`, copy the legacy `scripts/eurostat/regional_statistics_by_nuts/employed_per_sector/EurostatData_Employment_Per_Sector/historic/` folder (and latest version) to the `statvar_imports/` prefix and verify `import_stats.historic_data_size > 0` in `import_summary.json`.
