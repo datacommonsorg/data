@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_NCSES_DoctorateDegreeEmployment",
+    "statvar_processor_args": {
+      "input_data": "test_data/doctoratedegreeemployment_input.csv",
+      "pv_map": "pv_map.csv",
+      "config_file": "metadata.csv",
+      "output_path": "output/doctoratedegreeemployment_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "NCSES_DoctorateDegreeEmployment_output_csv",
+        "output_file": "output/doctoratedegreeemployment_output.csv",
+        "expected_output_file": "test_data/doctoratedegreeemployment_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "NCSES_DoctorateDegreeEmployment_output_tmcf",
+        "output_file": "output/doctoratedegreeemployment_output.tmcf",
+        "expected_output_file": "test_data/doctoratedegreeemployment_output.tmcf"
+      },
+      {
+        "output_name": "NCSES_DoctorateDegreeEmployment_output_stat_vars",
+        "output_file": "output/doctoratedegreeemployment_output_stat_vars.mcf",
+        "expected_output_file": "test_data/doctoratedegreeemployment_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

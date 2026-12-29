@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_BLS_LAUS",
+    "statvar_processor_args": {
+      "pv_map": "bls_laus_pvmap.csv",
+      "config_file": "bls_laus_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/bls_laus_input.csv",
+      "output_path": "output/bls_laus_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "BLS_LAUS_output_csv",
+        "output_file": "output/bls_laus_output.csv",
+        "expected_output_file": "test_data/bls_laus_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "BLS_LAUS_output_tmcf",
+        "output_file": "output/bls_laus_output.tmcf",
+        "expected_output_file": "test_data/bls_laus_output.tmcf"
+      },
+      {
+        "output_name": "BLS_LAUS_output_stat_vars",
+        "output_file": "output/bls_laus_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bls_laus_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

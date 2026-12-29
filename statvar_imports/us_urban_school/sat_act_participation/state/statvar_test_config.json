@@ -1,0 +1,52 @@
+[
+  {
+    "test_name": "Test_US_SAT_ACT_Participation_state_CRDC_CSV",
+    "statvar_processor_args": {
+      "pv_map": "config/SATorACT_Participation_pvmap.csv",
+      "config_file": "config/SATorACT_Participation_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/crdc_state_sample_input.csv",
+      "output_path": "output/crdc_state_sample_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "crdc_state_sample_output_csv",
+        "output_file": "output/crdc_state_sample_output.csv",
+        "expected_output_file": "test_data/crdc_state_sample_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "crdc_state_sample_output_tmcf",
+        "output_file": "output/crdc_state_sample_output.tmcf",
+        "expected_output_file": "test_data/crdc_state_sample_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_US_SAT_ACT_Participation_state_Legacy_Excel",
+    "statvar_processor_args": {
+      "pv_map": "config/SATorACT_Participation_pvmap.csv",
+      "config_file": "config/SATorACT_Participation_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/sample_input.xlsx",
+      "output_path": "output/output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "legacy_excel_output_csv",
+        "output_file": "output/output.csv",
+        "expected_output_file": "test_data/output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "legacy_excel_output_tmcf",
+        "output_file": "output/output.tmcf",
+        "expected_output_file": "test_data/output.tmcf"
+      }
+    ]
+  }
+]

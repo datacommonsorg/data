@@ -34,7 +34,7 @@ steps:
   args:
     - -c
     - |
-      ./run_tests.sh -l
+      ./tools/lint/install_scc_ci.sh && ./run_tests.sh -l
 
 # TODO(rsned): Uncomment once the existing source files are updated to pass lint.
 #- id: python_lint
