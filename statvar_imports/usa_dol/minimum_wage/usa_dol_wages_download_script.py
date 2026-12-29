@@ -28,6 +28,9 @@ import re
 import sys
 
 from absl import logging
+from google.api_core.exceptions import GoogleAPIError
+from google.auth.exceptions import GoogleAuthError
+import requests
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPT_DIR.parents[2]
@@ -59,6 +62,7 @@ _SOFT_404_MARKERS = (
     'the requested page could not be found',
 )
 _SAFE_VERSION_RE = re.compile(r'^[A-Za-z0-9._-]+$')
+_PRIOR_GCS_ERRORS = (GoogleAPIError, GoogleAuthError, requests.RequestException)
 
 
 def _validate_html_payload(content: bytes, url: str,
@@ -165,12 +169,14 @@ def download_prior_final_csv(
     commits. Falls back cleanly to None when offline or inaccessible so
     post_2024_snapshots.csv remains a deterministic fallback.
     """
+    dest_path = source_dir / PREVIOUS_FINAL_CSV_FILENAME
     prefix = (prior_gcs_prefix or '').rstrip('/')
     if not prefix:
+        dest_path.unlink(missing_ok=True)
         return None
 
     version_uri = f'{prefix}/latest_version.txt'
-    dest_path = source_dir / PREVIOUS_FINAL_CSV_FILENAME
+    active_uri = version_uri
     try:
         raw_version = download_util.request_url(url=version_uri,
                                                 method='GET',
@@ -182,6 +188,7 @@ def download_prior_final_csv(
                 'Prior GCS latest_version.txt unavailable; skipping carry-forward',
                 {'url': version_uri},
             )
+            dest_path.unlink(missing_ok=True)
             return None
         version = (raw_version.decode('utf-8', errors='replace') if isinstance(
             raw_version, bytes) else str(raw_version)).strip()
@@ -194,56 +201,67 @@ def download_prior_final_csv(
                     'version': version,
                 },
             )
+            dest_path.unlink(missing_ok=True)
             return None
 
         prior_csv_uri = (
             f'{prefix}/{version}/source_files/input_files/final_data.csv')
+        active_uri = prior_csv_uri
         raw_csv = download_util.request_url(url=prior_csv_uri,
                                             method='GET',
                                             output='text',
                                             use_cache=False)
-        if not raw_csv:
-            log_util.log_struct(
-                'WARNING',
-                'Prior GCS final_data.csv unavailable; skipping carry-forward',
-                {'url': prior_csv_uri},
-            )
-            return None
-
-        csv_text = (raw_csv.decode('utf-8', errors='replace') if isinstance(
-            raw_csv, bytes) else str(raw_csv))
-        lines = csv_text.splitlines()
-        if not lines or _EXPECTED_CSV_HEADER not in lines[0]:
-            log_util.log_struct(
-                'WARNING',
-                'Ignoring prior GCS final_data.csv with unexpected header',
-                {'url': prior_csv_uri},
-            )
-            return None
-
-        csv_bytes = csv_text.encode('utf-8')
-        _atomic_write_bytes(dest_path, csv_bytes)
-        log_util.log_struct(
-            'INFO',
-            'Downloaded prior accepted final_data.csv for rollover retention',
-            {
-                'url': prior_csv_uri,
-                'prior_version': version,
-                'bytes': len(csv_bytes),
-                'output_file': str(dest_path),
-            },
+    except _PRIOR_GCS_ERRORS as exc:
+        logging.warning(
+            'Could not fetch prior GCS file %s; using local fallback',
+            active_uri,
+            exc_info=True,
         )
-        return dest_path
-    except Exception as exc:  # pylint: disable=broad-except
         log_util.log_struct(
             'WARNING',
             'Could not fetch prior GCS final_data.csv; using local fallback',
             {
-                'url': version_uri,
+                'url': active_uri,
                 'error': f'{type(exc).__name__}: {exc}',
             },
         )
+        dest_path.unlink(missing_ok=True)
         return None
+
+    if not raw_csv:
+        log_util.log_struct(
+            'WARNING',
+            'Prior GCS final_data.csv unavailable; skipping carry-forward',
+            {'url': prior_csv_uri},
+        )
+        dest_path.unlink(missing_ok=True)
+        return None
+
+    csv_text = (raw_csv.decode('utf-8', errors='replace') if isinstance(
+        raw_csv, bytes) else str(raw_csv))
+    lines = csv_text.splitlines()
+    if not lines or _EXPECTED_CSV_HEADER not in lines[0]:
+        log_util.log_struct(
+            'WARNING',
+            'Ignoring prior GCS final_data.csv with unexpected header',
+            {'url': prior_csv_uri},
+        )
+        dest_path.unlink(missing_ok=True)
+        return None
+
+    csv_bytes = csv_text.encode('utf-8')
+    _atomic_write_bytes(dest_path, csv_bytes)
+    log_util.log_struct(
+        'INFO',
+        'Downloaded prior accepted final_data.csv for rollover retention',
+        {
+            'url': prior_csv_uri,
+            'prior_version': version,
+            'bytes': len(csv_bytes),
+            'output_file': str(dest_path),
+        },
+    )
+    return dest_path
 
 
 def download_all(
