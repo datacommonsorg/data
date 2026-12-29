@@ -31,19 +31,25 @@ feedback because the pandas filter is minimal).
 import csv
 import os
 from pathlib import Path
+import sys
 from typing import Dict, Mapping, Optional, Sequence, Tuple
-from urllib import parse as urllib_parse
 
 from absl import app
 from absl import flags
-from absl import logging
 from curl_cffi import requests as curl_requests
 import pandas as pd
 from retry import retry
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(1, _REPO_ROOT)
+
+from util import log_util
+from util import redaction
+
 _FLAGS = flags.FLAGS
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_RAW_DIR = os.path.join(SCRIPT_DIR, 'input_files', 'raw')
 DEFAULT_STAGED_FILE = os.path.join(SCRIPT_DIR, 'input_files', 'staged',
                                    'bls_cps_input.csv')
@@ -100,6 +106,12 @@ def _define_flags() -> None:
         DEFAULT_STAGED_FILE,
         'Path to the filtered staged CSV file for stat_var_processor.py.',
     )
+    flags.DEFINE_boolean(
+        'skip_download',
+        False,
+        'If true, skip downloading and filter the existing raw file in '
+        '--raw_dir.',
+    )
 
 
 def _close_response(response: object) -> None:
@@ -113,18 +125,6 @@ def _cleanup_file(filepath: str) -> None:
     """Remove a temporary file if it exists."""
     if os.path.exists(filepath):
         os.remove(filepath)
-
-
-def _redact_url_for_log(url: str) -> str:
-    """Redact query string values before logging a URL."""
-    parsed = urllib_parse.urlsplit(url)
-    if not parsed.query:
-        return url
-    redacted_pairs = [(key, '<redacted>') for key, _ in urllib_parse.parse_qsl(
-        parsed.query, keep_blank_values=True)]
-    redacted_query = urllib_parse.urlencode(redacted_pairs)
-    return urllib_parse.urlunsplit(
-        (parsed.scheme, parsed.netloc, parsed.path, redacted_query, ''))
 
 
 def _get_header_ci(headers: Optional[Mapping[str, str]],
@@ -157,9 +157,16 @@ def _validate_response_headers(response: object, log_url: str) -> Optional[int]:
             if expected_length >= 0:
                 return expected_length
         except ValueError:
-            logging.warning(
-                'Ignoring non-numeric Content-Length header %r from %s',
-                raw_length, log_url)
+            log_util.log_struct(
+                'WARNING',
+                f'Ignoring non-numeric Content-Length header {raw_length!r} '
+                f'from {log_url}',
+                {
+                    'event': 'invalid_content_length',
+                    'url': log_url,
+                    'raw_content_length': raw_length,
+                },
+            )
     return None
 
 
@@ -265,7 +272,7 @@ def download_bls_cps_file(
     Path(raw_dir).mkdir(parents=True, exist_ok=True)
     dest_path = os.path.join(raw_dir, filename)
     tmp_path = f'{dest_path}.tmp'
-    log_url = _redact_url_for_log(source_url)
+    log_url = redaction.redact_url(source_url)
 
     attempt = 0
     last_status: Optional[int] = None
@@ -292,14 +299,20 @@ def download_bls_cps_file(
         response = None
         committed = False
         try:
-            logging.info(
-                'Download attempt %d/%d: GET %s (params=None, body=None, '
-                'impersonate=%s, timeout=%ds)',
-                attempt,
-                max_attempts,
-                log_url,
-                DOWNLOAD_IMPERSONATE,
-                timeout_secs,
+            log_util.log_struct(
+                'INFO',
+                f'Download attempt {attempt}/{max_attempts}: GET {log_url} '
+                f'(impersonate={DOWNLOAD_IMPERSONATE}, '
+                f'timeout={timeout_secs}s)',
+                {
+                    'event': 'download_attempt',
+                    'method': 'GET',
+                    'url': log_url,
+                    'attempt': attempt,
+                    'max_attempts': max_attempts,
+                    'impersonate': DOWNLOAD_IMPERSONATE,
+                    'timeout_secs': timeout_secs,
+                },
             )
             response = active_session.get(
                 source_url,
@@ -313,13 +326,21 @@ def download_bls_cps_file(
                 msg = (f'HTTP {status_code} downloading GET {log_url} '
                        f'(attempt {attempt}/{max_attempts})')
                 if status_code not in RETRYABLE_STATUS_CODES:
-                    logging.error(
-                        'Download status=FAILED: GET %s (params=None, '
-                        'body=None, status=%d, attempt=%d/%d, retryable=False)',
-                        log_url,
-                        status_code,
-                        attempt,
-                        max_attempts,
+                    log_util.log_struct(
+                        'ERROR',
+                        f'Download status=FAILED: GET {log_url} '
+                        f'(status={status_code}, '
+                        f'attempt={attempt}/{max_attempts}, retryable=False)',
+                        {
+                            'event': 'download_failed',
+                            'status': 'FAILED',
+                            'method': 'GET',
+                            'url': log_url,
+                            'status_code': status_code,
+                            'attempt': attempt,
+                            'max_attempts': max_attempts,
+                            'retryable': False,
+                        },
                     )
                     raise PermanentDownloadError(msg)
                 raise _RetryableDownloadError(msg)
@@ -342,13 +363,19 @@ def download_bls_cps_file(
             _validate_raw_tsv(tmp_path, log_url)
             os.replace(tmp_path, dest_path)
             committed = True
-            logging.info(
-                'Download status=SUCCESS: GET %s -> %s (params=None, '
-                'body=None, status=%d, bytes=%d)',
-                log_url,
-                dest_path,
-                status_code,
-                bytes_written,
+            log_util.log_struct(
+                'INFO',
+                f'Download status=SUCCESS: GET {log_url} -> {dest_path} '
+                f'(status={status_code}, bytes={bytes_written})',
+                {
+                    'event': 'download_complete',
+                    'status': 'SUCCESS',
+                    'method': 'GET',
+                    'url': log_url,
+                    'dest_path': dest_path,
+                    'status_code': status_code,
+                    'bytes': bytes_written,
+                },
             )
             return dest_path
 
@@ -356,14 +383,21 @@ def download_bls_cps_file(
             raise
         except (OSError, ValueError, curl_requests.RequestsError) as exc:
             if attempt < max_attempts:
-                logging.warning(
-                    'Download status=RETRY: GET %s (params=None, body=None, '
-                    'status=%s, attempt=%d/%d) failed with %s',
-                    log_url,
-                    last_status,
-                    attempt,
-                    max_attempts,
-                    exc,
+                log_util.log_struct(
+                    'WARNING',
+                    f'Download status=RETRY: GET {log_url} '
+                    f'(status={last_status}, '
+                    f'attempt={attempt}/{max_attempts}) failed with {exc}',
+                    {
+                        'event': 'download_retry',
+                        'status': 'RETRY',
+                        'method': 'GET',
+                        'url': log_url,
+                        'status_code': last_status,
+                        'attempt': attempt,
+                        'max_attempts': max_attempts,
+                        'error': str(exc),
+                    },
                 )
             if isinstance(exc, _RetryableDownloadError):
                 raise
@@ -377,13 +411,19 @@ def download_bls_cps_file(
     try:
         return _attempt_download()
     except _RetryableDownloadError as exc:
-        logging.error(
-            'Download status=FAILED: GET %s (params=None, body=None, '
-            'status=%s) exhausted %d attempts: %s',
-            log_url,
-            last_status,
-            max_attempts,
-            exc,
+        log_util.log_struct(
+            'ERROR',
+            f'Download status=FAILED: GET {log_url} (status={last_status}) '
+            f'exhausted {max_attempts} attempts: {exc}',
+            {
+                'event': 'download_failed',
+                'status': 'FAILED',
+                'method': 'GET',
+                'url': log_url,
+                'status_code': last_status,
+                'max_attempts': max_attempts,
+                'error': str(exc),
+            },
         )
         raise RuntimeError(
             f'Failed to download GET {log_url} after {max_attempts} '
@@ -508,14 +548,22 @@ def filter_bls_cps_file(
         raise
 
     placeholder_rows = int((result['value'] == '-').sum())
-    logging.info(
-        'Filter complete: scanned=%d raw rows, matched=%d staged rows '
-        '(including %d "-" placeholder rows), series_counts=%s -> %s',
-        total_rows,
-        len(result),
-        placeholder_rows,
-        dict(sorted(series_counts.items())),
-        output_file,
+    sorted_series_counts = dict(sorted(series_counts.items()))
+    log_util.log_struct(
+        'INFO',
+        f'Filter complete: scanned={total_rows} raw rows, '
+        f'matched={len(result)} staged rows (including {placeholder_rows} '
+        f'"-" placeholder rows), series_counts={sorted_series_counts} -> '
+        f'{output_file}',
+        {
+            'event': 'filter_complete',
+            'raw_file': raw_file,
+            'output_file': output_file,
+            'total_rows': total_rows,
+            'matched_rows': len(result),
+            'placeholder_rows': placeholder_rows,
+            'series_counts': sorted_series_counts,
+        },
     )
     return {
         'total_rows': total_rows,
@@ -526,10 +574,23 @@ def filter_bls_cps_file(
 
 def main(argv: Sequence[str]) -> None:
     del argv
-    raw_path = download_bls_cps_file(
-        raw_dir=_FLAGS.raw_dir,
-        source_url=_FLAGS.source_url,
-    )
+    log_util.configure_logging(enable_cloud_logging=True)
+    log_util.install_redacting_filter()
+    if _FLAGS.skip_download:
+        raw_path = os.path.join(_FLAGS.raw_dir, RAW_FILENAME)
+        log_util.log_struct(
+            'INFO',
+            f'Skipping download; reusing existing raw file {raw_path}',
+            {
+                'event': 'download_skipped',
+                'raw_file': raw_path,
+            },
+        )
+    else:
+        raw_path = download_bls_cps_file(
+            raw_dir=_FLAGS.raw_dir,
+            source_url=_FLAGS.source_url,
+        )
     filter_bls_cps_file(
         raw_file=raw_path,
         output_file=_FLAGS.staged_file,

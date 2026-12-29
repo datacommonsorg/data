@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_CPS
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_LaborForceStatisticsFromTheCurrentPopulationSurveyCps
+url: "https://www.bls.gov/cps/"
+sourceDataUrl: "https://download.bls.gov/pub/time.series/ln/ln.data.1.AllData"
+descriptionUrl: "https://www.bls.gov/cps/definitions.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/us_bls/bls_cps/BLS_CPS"
+description: "Current Population Survey (CPS) labor force statistics, including national monthly and quarterly employment, unemployment, labor force, and unemployment rate estimates in the US."
+citation: "U.S. Bureau of Labor Statistics, Labor Force Statistics from the Current Population Survey (CPS), https://www.bls.gov/cps/"
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/bls_cps"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 16 * * 5"
+sourceReleaseFrequency: "P1M"

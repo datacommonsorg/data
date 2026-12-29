@@ -352,16 +352,138 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(session.get.call_count, 2)
         self.assertEqual(mock_sleep.call_count, 1)
 
-    def test_redact_url_for_log_strips_query_values(self):
-        self.assertEqual(
-            download._redact_url_for_log(
-                'https://example.test/file?api_key=secret&foo=bar'),
-            'https://example.test/file?api_key=%3Credacted%3E&foo=%3Credacted%3E',
+    def test_download_redacts_userinfo_and_sensitive_query_params_in_logs(self):
+        session = mock.MagicMock()
+        session.get.return_value = _FakeResponse(404, b'Not Found')
+        secret_url = ('https://user:supersecret@example.test/ln.data.1.AllData'
+                      '?api_key=mysecret&foo=bar')
+
+        with mock.patch.object(download.log_util,
+                               'log_struct') as mock_log_struct:
+            with self.assertRaises(download.PermanentDownloadError) as ctx:
+                download.download_bls_cps_file(
+                    raw_dir=self.temp_dir.name,
+                    source_url=secret_url,
+                    session=session,
+                    max_attempts=1,
+                    retry_delay_secs=0,
+                )
+
+        expected_redacted = ('https://[REDACTED]@example.test/ln.data.1.AllData'
+                             '?api_key=[REDACTED]&foo=bar')
+        self.assertIn(expected_redacted, str(ctx.exception))
+        self.assertNotIn('supersecret', str(ctx.exception))
+        self.assertNotIn('mysecret', str(ctx.exception))
+        self.assertGreaterEqual(mock_log_struct.call_count, 2)
+        for call in mock_log_struct.call_args_list:
+            level, message, labels = call.args
+            self.assertIn(level, ('INFO', 'ERROR'))
+            self.assertNotIn('supersecret', message)
+            self.assertNotIn('mysecret', message)
+            self.assertEqual(labels['url'], expected_redacted)
+
+    def test_download_emits_structured_logs_on_success_and_invalid_length(self):
+        session = mock.MagicMock()
+        session.get.return_value = _FakeResponse(
+            200,
+            self.sample_bytes,
+            headers={
+                'Content-Type': 'text/plain',
+                'Content-Length': 'not-a-number',
+            },
         )
+
+        with mock.patch.object(download.log_util,
+                               'log_struct') as mock_log_struct:
+            dest = download.download_bls_cps_file(
+                raw_dir=self.temp_dir.name,
+                source_url='https://example.test/ln.data.1.AllData',
+                session=session,
+                retry_delay_secs=0,
+            )
+
+        self.assertTrue(os.path.exists(dest))
+        events = [
+            call.args[2]['event'] for call in mock_log_struct.call_args_list
+        ]
         self.assertEqual(
-            download._redact_url_for_log('https://example.test/file'),
-            'https://example.test/file',
+            events,
+            ['download_attempt', 'invalid_content_length', 'download_complete'],
         )
+
+
+class MainTest(unittest.TestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+
+    def test_main_configures_logging_and_downloads_then_filters(self):
+        raw_path = os.path.join(self.temp_dir.name, download.RAW_FILENAME)
+        staged_path = os.path.join(self.temp_dir.name, 'staged.csv')
+        fake_flags = mock.MagicMock(
+            raw_dir=self.temp_dir.name,
+            source_url='https://example.test/ln.data.1.AllData',
+            staged_file=staged_path,
+            skip_download=False,
+        )
+
+        with (
+                mock.patch.object(download, '_FLAGS', fake_flags),
+                mock.patch.object(download.log_util,
+                                  'configure_logging') as mock_cfg,
+                mock.patch.object(download.log_util,
+                                  'install_redacting_filter') as mock_redact,
+                mock.patch.object(download,
+                                  'download_bls_cps_file',
+                                  return_value=raw_path) as mock_dl,
+                mock.patch.object(download, 'filter_bls_cps_file') as
+                mock_filter,
+        ):
+            download.main(['download.py'])
+
+        mock_cfg.assert_called_once_with(enable_cloud_logging=True)
+        mock_redact.assert_called_once_with()
+        mock_dl.assert_called_once_with(
+            raw_dir=self.temp_dir.name,
+            source_url='https://example.test/ln.data.1.AllData',
+        )
+        mock_filter.assert_called_once_with(raw_file=raw_path,
+                                            output_file=staged_path)
+
+    def test_main_skip_download_reuses_existing_raw_file(self):
+        raw_path = os.path.join(self.temp_dir.name, download.RAW_FILENAME)
+        staged_path = os.path.join(self.temp_dir.name, 'staged.csv')
+        fake_flags = mock.MagicMock(
+            raw_dir=self.temp_dir.name,
+            source_url='https://example.test/ln.data.1.AllData',
+            staged_file=staged_path,
+            skip_download=True,
+        )
+
+        with (
+                mock.patch.object(download, '_FLAGS', fake_flags),
+                mock.patch.object(download.log_util,
+                                  'configure_logging') as mock_cfg,
+                mock.patch.object(download.log_util,
+                                  'install_redacting_filter') as mock_redact,
+                mock.patch.object(download.log_util,
+                                  'log_struct') as mock_log_struct,
+                mock.patch.object(download, 'download_bls_cps_file') as mock_dl,
+                mock.patch.object(download, 'filter_bls_cps_file') as
+                mock_filter,
+        ):
+            download.main(['download.py'])
+
+        mock_cfg.assert_called_once_with(enable_cloud_logging=True)
+        mock_redact.assert_called_once_with()
+        mock_dl.assert_not_called()
+        mock_log_struct.assert_called_once()
+        self.assertEqual(mock_log_struct.call_args.args[2]['event'],
+                         'download_skipped')
+        mock_filter.assert_called_once_with(raw_file=raw_path,
+                                            output_file=staged_path)
 
 
 class FilterTest(unittest.TestCase):

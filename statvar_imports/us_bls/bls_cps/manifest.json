@@ -14,7 +14,10 @@
             "import_inputs": [
                 {
                     "template_mcf": "output_files/bls_cps.tmcf",
-                    "node_mcf": "output_files/*.mcf",
+                    "node_mcf": [
+                        "provenance.mcf",
+                        "output_files/*.mcf"
+                    ],
                     "cleaned_csv": "output_files/bls_cps.csv"
                 }
             ],

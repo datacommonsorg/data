@@ -53,6 +53,12 @@ All commands below assume the working directory is `statvar_imports/us_bls/bls_c
      `input_files/staged/bls_cps_input.csv` atomically. (`stat_var_processor.py`
      supports enumerated denylisting via `#IgnoreRow`, not an allowlist
      pre-filter across hundreds of thousands of arbitrary unmapped series IDs.)
+   - Uses `util/log_util.py` (`configure_logging`, `install_redacting_filter`,
+     `log_struct`) and `util/redaction/` (`redact_url`) for structured logging
+     and credential-safe URL redaction.
+   - Supports `--skip_download` to re-run `filter_bls_cps_file` locally against
+     an already-downloaded `input_files/raw/ln.data.1.AllData` without
+     re-downloading from BLS.
    - Fails fast if any of the 8 expected series is absent or if a target row is
      malformed. Preserves `"-"` missing-value placeholders verbatim so
      `stat_var_processor.py` drops non-numeric values without converting them to
@@ -75,6 +81,8 @@ From `statvar_imports/us_bls/bls_cps/`:
 
 ```bash
 ../../../.env/bin/python download.py
+# Or re-run filtering only against an existing input_files/raw/ln.data.1.AllData:
+../../../.env/bin/python download.py --skip_download
 ../../../.env/bin/python ../../../tools/statvar_importer/stat_var_processor.py \
   --input_data=input_files/staged/bls_cps_input.csv \
   --pv_map=bls_cps_pvmap.csv \
@@ -88,15 +96,21 @@ From `statvar_imports/us_bls/bls_cps/`:
 
 - `download.py`: Downloads unmodified `ln.data.1.AllData` with `curl_cffi` and
   exponential backoff (`@retry`), then filters to the 8 `LNS*` series with
-  chunked `pandas`.
+  chunked `pandas` (supports `--skip_download` for local filter-only reruns).
 - `bls_cps_pvmap.csv`: PV map for series, periods, dates, place, and scaling.
 - `bls_cps_metadata.csv`: Non-default `stat_var_processor.py` configuration.
+- `provenance.mcf`: Provenance metadata node (`dc/base/BLS_CPS`) included in
+  `manifest.json` `import_inputs.node_mcf`.
 - `manifest.json`: Auto-refresh import specification (`BLS_CPS`).
 - `validation_config.json`: Custom consistency, freshness, coverage, and value
   bounds validation rules.
-- `download_test.py`: Unit tests for download and pandas filtering logic.
-- `test_data/`: Small raw sample, staged input, and expected
-  `stat_var_processor` CSV and TMCF outputs.
+- `statvar_test_config.json`: Hermetic `stat_var_processor.py` regression test
+  configuration for `statvar_imports/statvar_imports_test.py`.
+- `download_test.py`: Unit tests for download, structured logging/redaction,
+  `--skip_download`, and pandas filtering logic.
+- `test_data/`: Small raw sample, staged input, minimal local
+  `existing_stat_vars.mcf`, and expected `stat_var_processor` CSV and TMCF
+  outputs.
 
 ## Testing
 
@@ -104,6 +118,7 @@ From the repository root:
 
 ```bash
 ./run_tests.sh -p statvar_imports/us_bls/bls_cps
+.env/bin/python statvar_imports/statvar_imports_test.py --test_root=statvar_imports/us_bls/bls_cps
 ./run_tests.sh -l
 ```
 
