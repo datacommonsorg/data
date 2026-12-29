@@ -422,6 +422,131 @@ class PreprocessTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unmapped CSO council"):
             preprocess._normalize_council_place_name("Atlantis County Council")
 
+    def test_invalid_or_empty_council_name_raises(self):
+        for bad_value in (None, "", "   ", float("nan")):
+            with self.assertRaisesRegex(ValueError,
+                                        "Invalid or empty CSO council"):
+                preprocess._normalize_council_place_name(bad_value)
+
+    def test_empty_cna22_archive_raises(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            in_dir = os.path.join(tmpdir, "input_files")
+            staged_dir = os.path.join(tmpdir, "staged_inputs")
+            os.makedirs(in_dir)
+            pd.DataFrame(columns=preprocess._EMPLOYMENT_COLUMNS).to_csv(
+                os.path.join(in_dir, "population_by_employment_cna22.csv"),
+                index=False)
+            pd.DataFrame([
+                {
+                    "STATISTIC": "FY047AC01",
+                    "Statistic Label": "Population Aged 15 Years and Over",
+                    "TLIST(A1)": "2022",
+                    "Census Year": "2022",
+                    "C03789V04537": "IE0",
+                    "Administrative Counties": "Ireland",
+                    "C02199V02655": "-",
+                    "Sex": "Both sexes",
+                    "C02704V03272": "201",
+                    "Principal Economic Status": "Persons at work",
+                    "C02076V03371": "-",
+                    "Age Group": "All ages",
+                    "UNIT": "Number",
+                    "VALUE": "2320297",
+                },
+            ]).to_csv(os.path.join(in_dir,
+                                   "population_by_employment_fy047a.csv"),
+                      index=False)
+            with self.assertRaisesRegex(ValueError,
+                                        "Historical employment archive"):
+                preprocess.preprocess_employment(input_dir=in_dir,
+                                                 staged_dir=staged_dir)
+
+    def test_empty_vsd24_archive_raises(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            in_dir = os.path.join(tmpdir, "input_files")
+            staged_dir = os.path.join(tmpdir, "staged_inputs")
+            os.makedirs(in_dir)
+            pd.DataFrame(columns=preprocess._EXTERNAL_CAUSES_COLUMNS).to_csv(
+                os.path.join(in_dir, "deaths_from_external_causes_vsd24.csv"),
+                index=False)
+            pd.DataFrame([
+                {
+                    "STATISTIC":
+                        "VSA101C01",
+                    "Statistic Label":
+                        "Deaths occuring",
+                    "TLIST(A1)":
+                        "2024",
+                    "Year":
+                        "2024",
+                    "C03789V04537":
+                        "IE0",
+                    "Area of Residence":
+                        "Ireland",
+                    "C02199V02655":
+                        "-",
+                    "Sex":
+                        "Both sexes",
+                    "C02478V04618":
+                        "V00Y98",
+                    "Cause of Death":
+                        "V00-Y98 External causes of injury and poisoning",
+                    "UNIT":
+                        "Number",
+                    "VALUE":
+                        "1875",
+                },
+            ]).to_csv(os.path.join(in_dir,
+                                   "deaths_from_external_causes_vsa101.csv"),
+                      index=False)
+            pd.DataFrame([
+                {
+                    "STATISTIC":
+                        "VSD54C01",
+                    "Statistic Label":
+                        "Deaths Registered",
+                    "TLIST(A1)":
+                        "2025",
+                    "Year":
+                        "2025",
+                    "C02478V03001":
+                        "80042",
+                    "Cause of Death":
+                        "External causes of injury and poisoning (V01-Y89)",
+                    "C03789V04537":
+                        "IE0",
+                    "County of Residence of Deceased":
+                        "Ireland",
+                    "UNIT":
+                        "Number",
+                    "VALUE":
+                        "1515",
+                },
+            ]).to_csv(os.path.join(in_dir,
+                                   "deaths_from_external_causes_vsd54.csv"),
+                      index=False)
+            pd.DataFrame([
+                {
+                    "STATISTIC": "VSD51C01",
+                    "Statistic Label": "Deaths Registered",
+                    "TLIST(A1)": "2025",
+                    "Year": "2025",
+                    "C02478V03001": "80042",
+                    "Cause of Death": "Accidents (V01-X59)",
+                    "C02199V02655": "-",
+                    "Sex": "Both sexes",
+                    "C02076V02508": "-",
+                    "Age Group": "All ages",
+                    "UNIT": "Number",
+                    "VALUE": "1070",
+                },
+            ]).to_csv(os.path.join(in_dir,
+                                   "deaths_from_external_causes_vsd51.csv"),
+                      index=False)
+            with self.assertRaisesRegex(ValueError, "VSD24=0"):
+                preprocess.preprocess_external_causes(input_dir=in_dir,
+                                                      staged_dir=staged_dir)
+
 
 if __name__ == "__main__":
     unittest.main()

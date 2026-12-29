@@ -148,6 +148,9 @@ def _write_csv_atomic(df: pd.DataFrame, output_path: str) -> None:
 
 def _normalize_council_place_name(raw_name: str) -> str:
     """Normalizes CSO council place names (including multi-space typos)."""
+    if not isinstance(raw_name, str) or not raw_name.strip():
+        raise ValueError(
+            f"Invalid or empty CSO council place name: {raw_name!r}")
     cleaned = re.sub(r"\s+", " ", raw_name.strip())
     if cleaned not in _COUNCIL_TO_PLACE_NAME:
         raise ValueError(f"Unmapped CSO council place name: {raw_name!r} "
@@ -180,6 +183,9 @@ def preprocess_employment(input_dir: str = INPUT_DIR,
     dst_path = os.path.join(staged_dir, "population_by_employment.csv")
 
     cna22 = pd.read_csv(cna22_path, dtype=str, keep_default_na=False)
+    if cna22.empty:
+        raise ValueError(
+            f"Historical employment archive {cna22_path} is empty.")
     fy047a = pd.read_csv(fy047a_path, dtype=str, keep_default_na=False)
 
     fy047a_filtered = fy047a[
@@ -342,11 +348,13 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
         priority=4,
     )
 
-    if vsa101_norm.empty or vsd54_norm.empty or vsd51_norm.empty:
+    if (vsd24_norm.empty or vsa101_norm.empty or vsd54_norm.empty or
+            vsd51_norm.empty):
         raise ValueError(
-            "Expected non-empty external cause rows from VSA101, VSD54, and "
-            f"VSD51; got counts VSA101={len(vsa101_norm)}, "
-            f"VSD54={len(vsd54_norm)}, VSD51={len(vsd51_norm)}.")
+            "Expected non-empty external cause rows from VSD24, VSA101, VSD54, "
+            f"and VSD51; got counts VSD24={len(vsd24_norm)}, "
+            f"VSA101={len(vsa101_norm)}, VSD54={len(vsd54_norm)}, "
+            f"VSD51={len(vsd51_norm)}.")
 
     merged = pd.concat([vsd24_norm, vsa101_norm, vsd54_norm, vsd51_norm],
                        ignore_index=True)
