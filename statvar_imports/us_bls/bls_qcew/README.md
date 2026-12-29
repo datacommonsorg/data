@@ -168,9 +168,11 @@ bash run.sh
      a present frequency is empty.
    - Keeps non-empty per-shard CSVs separate in `output/` for parallel `genmcf`,
      verifies identical CSV headers and normalized TMCFs across all shards,
-     writes `output/bls_qcew.tmcf`, and merges/deduplicates any new StatVar MCF
-     nodes (excluding DCIDs already in `EXISTING_STATVAR_MCF`) into
-     `output/bls_qcew_stat_vars.mcf`.
+     writes `output/bls_qcew.tmcf`, and merges/filters any new StatVar MCF
+     nodes via `mcf_file_util.py` (`--append_values=False`) and `mcf_filter.py`
+     (`--ignore_existing_nodes=False`, excluding DCIDs already in
+     `EXISTING_STATVAR_MCF`) into `output/bls_qcew_stat_vars.mcf` (omitting the
+     file if empty).
    - Atomically swaps the staged directory into `output/`.
 
 ### Known PV Map Parity Notes (from 2026-08-07 refresh)

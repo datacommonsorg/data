@@ -415,62 +415,69 @@ if (( ${#annual_csvs[@]} > 0 && annual_published == 0 )); then
 fi
 
 merge_mcf_files() {
-  local input_glob="$1"
+  local input_dir="$1"
   local output_mcf="$2"
   local exclude_mcfs="${3:-}"
-  # Merge MCF files via mcf_file_util while dropping comment-only header blocks
-  # (which otherwise serialize as empty `Node: l:<file>/<md5>` nodes) and any
-  # StatVars already present in the preloaded existing_statvar_mcf files.
-  "${PYTHON_BIN}" -c '
-import glob, sys
-sys.path.insert(0, sys.argv[1])
-import mcf_file_util
 
-input_files = sorted(glob.glob(sys.argv[2]))
-output_mcf = sys.argv[3]
-exclude_arg = sys.argv[4]
+  local shard_mcfs=("${input_dir}"/*_stat_vars.mcf)
+  if (( ${#shard_mcfs[@]} == 0 )); then
+    return 0
+  fi
 
-existing_dcids = set()
-if exclude_arg:
-    for path in exclude_arg.split(","):
-        path = path.strip()
-        if not path:
-            continue
-        for dcid in mcf_file_util.load_mcf_nodes(path).keys():
-            if dcid:
-                existing_dcids.add(mcf_file_util.strip_namespace(dcid))
+  local clean_dir="${TMP_OUTPUT_DIR}/shards_clean"
+  mkdir -p "${clean_dir}"
+  local cleaned_count=0
+  local shard_mcf clean_mcf
+  for shard_mcf in "${shard_mcfs[@]}"; do
+    clean_mcf="${clean_dir}/$(basename "${shard_mcf}")"
+    # Strip comment lines before loading so comment-only header blocks do not
+    # serialize as empty `Node: l:<file>/<md5>` entries in mcf_file_util.py.
+    LC_ALL=C grep -v '^[[:space:]]*#' "${shard_mcf}" > "${clean_mcf}" || true
+    if LC_ALL=C grep -qE '^[[:space:]]*(Node|dcid):' "${clean_mcf}"; then
+      (( cleaned_count++ )) || true
+    else
+      rm -f "${clean_mcf}"
+    fi
+  done
 
-merged = {}
-for path in input_files:
-    nodes = mcf_file_util.load_mcf_nodes(path)
-    for key, pvs in nodes.items():
-        if not key or ("Node" not in pvs and "dcid" not in pvs):
-            continue
-        bare = mcf_file_util.strip_namespace(key)
-        if bare in existing_dcids:
-            continue
-        if key not in merged:
-            merged[key] = pvs
+  if (( cleaned_count == 0 )); then
+    echo "No StatVar MCF nodes found across ${input_dir}."
+    return 0
+  fi
 
-if merged:
-    mcf_file_util.write_mcf_nodes(
-        [merged], output_mcf, mode="w", ignore_comments=True, sort=True)
-    print(f"Merged {len(merged)} new MCF node(s) into {output_mcf}.")
-else:
-    print(f"No new MCF nodes to write for {sys.argv[2]}.")
-' "${REPO_ROOT}/tools/statvar_importer" "${input_glob}" "${output_mcf}" "${exclude_mcfs}"
+  local merged_mcf="${TMP_OUTPUT_DIR}/merged_stat_vars.mcf"
+  "${PYTHON_BIN}" "${REPO_ROOT}/tools/statvar_importer/mcf_file_util.py" \
+    --input_mcf="${clean_dir}/*_stat_vars.mcf" \
+    --output_mcf="${merged_mcf}" \
+    --append_values=False
+
+  if [[ -n "${exclude_mcfs}" ]]; then
+    "${PYTHON_BIN}" "${REPO_ROOT}/tools/statvar_importer/mcf_filter.py" \
+      --input_mcf="${merged_mcf}" \
+      --ignore_mcf="${exclude_mcfs}" \
+      --ignore_existing_nodes=False \
+      --output_mcf="${output_mcf}"
+  else
+    cp "${merged_mcf}" "${output_mcf}"
+  fi
+
+  if [[ ! -s "${output_mcf}" ]]; then
+    rm -f "${output_mcf}"
+    echo "No new MCF nodes to write for ${output_mcf}."
+  else
+    local node_count
+    node_count="$(LC_ALL=C grep -cE '^[[:space:]]*(Node|dcid):' "${output_mcf}" || true)"
+    echo "Merged ${node_count} new MCF node(s) into ${output_mcf}."
+  fi
 }
 
 # generate_schema_mcf is disabled in qcew_common_metadata.csv because
 # schema_generator.get_schema_nodes() queries the DC API per shard; any
 # undefined NAICS or schema references fail validation via genmcf
 # check_missing_refs_count.
-statvar_mcfs=("${TMP_OUTPUT_DIR}/shards"/*_stat_vars.mcf)
-if (( ${#statvar_mcfs[@]} > 0 )); then
-  merge_mcf_files "${TMP_OUTPUT_DIR}/shards/*_stat_vars.mcf" \
-    "${stage_dir}/bls_qcew_stat_vars.mcf" \
-    "${LOCAL_STATVAR_MCF}"
-fi
+merge_mcf_files "${TMP_OUTPUT_DIR}/shards" \
+  "${stage_dir}/bls_qcew_stat_vars.mcf" \
+  "${LOCAL_STATVAR_MCF}"
 
 # Atomically swap the staged output directory into OUTPUT_DIR.
 backup_dir=""
