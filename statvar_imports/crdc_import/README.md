@@ -53,7 +53,7 @@ Each category runs `../../tools/statvar_importer/stat_var_processor.py` with `--
 | `pv_map/*_{pvmap,metadata}.csv` | SVP column mappings and configs for all three CRDC categories. |
 | `statvar_test_config.json` | SVP regression test configuration for `statvar_imports/statvar_imports_test.py`. |
 | `validation_config.json` | Import-specific date validity and freshness validation rules merged with global defaults. |
-| `test_data/` | Symmetric test fixtures under `input_files/<category>/`, `expected_output/<category>/`, and `existing_stat_vars/`. |
+| `test_data/` | Flat test fixtures: `<category>_*_input.csv`, `<category>_svp_output.{csv,tmcf,_stat_vars.mcf}`, and `existing_<category>_stat_vars.mcf`. |
 
 ---
 
