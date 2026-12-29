@@ -1,0 +1,187 @@
+[
+  {
+    "test_name": "Test_Mongolia_Education_StudentsOfUniversitiesAndCollegesByProfessionalField",
+    "statvar_processor_args": {
+      "input_data": "test_data/students_of_universities_and_colleges_by_professional_field_input.csv",
+      "pv_map": "students_of_universities_and_colleges_by_professional_field_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/students_of_universities_and_colleges_by_professional_field_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "students_of_universities_and_colleges_by_professional_field_output_csv",
+        "output_file": "output/students_of_universities_and_colleges_by_professional_field_output.csv",
+        "expected_output_file": "test_data/students_of_universities_and_colleges_by_professional_field_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "students_of_universities_and_colleges_by_professional_field_output_tmcf",
+        "output_file": "output/students_of_universities_and_colleges_by_professional_field_output.tmcf",
+        "expected_output_file": "test_data/students_of_universities_and_colleges_by_professional_field_output.tmcf"
+      },
+      {
+        "output_name": "students_of_universities_and_colleges_by_professional_field_output_stat_vars",
+        "output_file": "output/students_of_universities_and_colleges_by_professional_field_output_stat_vars.mcf",
+        "expected_output_file": "test_data/students_of_universities_and_colleges_by_professional_field_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Education_StudentsInTertiaryEducationalInstitutionsBySexAndEducationalDegree",
+    "statvar_processor_args": {
+      "input_data": "test_data/students_in_teritary_educational_institutions_by_sex_and_educational_degree_input.csv",
+      "pv_map": "students_in_teritary_educational_institutions_by_sex_and_educational_degree_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "students_in_teritary_educational_institutions_by_sex_and_educational_degree_output_csv",
+        "output_file": "output/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output.csv",
+        "expected_output_file": "test_data/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "students_in_teritary_educational_institutions_by_sex_and_educational_degree_output_tmcf",
+        "output_file": "output/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output.tmcf",
+        "expected_output_file": "test_data/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output.tmcf"
+      },
+      {
+        "output_name": "students_in_teritary_educational_institutions_by_sex_and_educational_degree_output_stat_vars",
+        "output_file": "output/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output_stat_vars.mcf",
+        "expected_output_file": "test_data/students_in_teritary_educational_institutions_by_sex_and_educational_degree_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Education_NumberOfStudentsInUniversitiesAndCollegesByRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_students_in_universities_and_colleges_by_region_input.csv",
+      "pv_map": "number_of_students_in_universities_and_colleges_by_region_pvmap.csv",
+      "config_file": "number_of_students_in_universities_and_colleges_by_region_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_students_in_universities_and_colleges_by_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_students_in_universities_and_colleges_by_region_output_csv",
+        "output_file": "output/number_of_students_in_universities_and_colleges_by_region_output.csv",
+        "expected_output_file": "test_data/number_of_students_in_universities_and_colleges_by_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_students_in_universities_and_colleges_by_region_output_tmcf",
+        "output_file": "output/number_of_students_in_universities_and_colleges_by_region_output.tmcf",
+        "expected_output_file": "test_data/number_of_students_in_universities_and_colleges_by_region_output.tmcf"
+      },
+      {
+        "output_name": "number_of_students_in_universities_and_colleges_by_region_output_stat_vars",
+        "output_file": "output/number_of_students_in_universities_and_colleges_by_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_students_in_universities_and_colleges_by_region_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Education_NumberOfKindergartensByRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_kindergartens_by_region_input.csv",
+      "pv_map": "number_of_kindergartens_by_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_kindergartens_by_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_kindergartens_by_region_output_csv",
+        "output_file": "output/number_of_kindergartens_by_region_output.csv",
+        "expected_output_file": "test_data/number_of_kindergartens_by_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_kindergartens_by_region_output_tmcf",
+        "output_file": "output/number_of_kindergartens_by_region_output.tmcf",
+        "expected_output_file": "test_data/number_of_kindergartens_by_region_output.tmcf"
+      },
+      {
+        "output_name": "number_of_kindergartens_by_region_output_stat_vars",
+        "output_file": "output/number_of_kindergartens_by_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_kindergartens_by_region_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Education_NumberOfFullTimeTeachersInUniversitiesAndCollegesBySex",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_full_time_teachers_in_universities_and_colleges_by_sex_input.csv",
+      "pv_map": "number_of_full_time_teachers_in_universities_and_colleges_by_sex_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_full_time_teachers_in_universities_and_colleges_by_sex_output_csv",
+        "output_file": "output/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output.csv",
+        "expected_output_file": "test_data/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_full_time_teachers_in_universities_and_colleges_by_sex_output_tmcf",
+        "output_file": "output/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output.tmcf",
+        "expected_output_file": "test_data/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output.tmcf"
+      },
+      {
+        "output_name": "number_of_full_time_teachers_in_universities_and_colleges_by_sex_output_stat_vars",
+        "output_file": "output/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_full_time_teachers_in_universities_and_colleges_by_sex_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Education_GraduatesOfUniversitiesAndCollegesByProfessionalField",
+    "statvar_processor_args": {
+      "input_data": "test_data/graduates_of_universities_and_colleges_by_professional_field_input.csv",
+      "pv_map": "graduates_of_universities_and_colleges_by_professional_field_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/graduates_of_universities_and_colleges_by_professional_field_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "graduates_of_universities_and_colleges_by_professional_field_output_csv",
+        "output_file": "output/graduates_of_universities_and_colleges_by_professional_field_output.csv",
+        "expected_output_file": "test_data/graduates_of_universities_and_colleges_by_professional_field_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "graduates_of_universities_and_colleges_by_professional_field_output_tmcf",
+        "output_file": "output/graduates_of_universities_and_colleges_by_professional_field_output.tmcf",
+        "expected_output_file": "test_data/graduates_of_universities_and_colleges_by_professional_field_output.tmcf"
+      },
+      {
+        "output_name": "graduates_of_universities_and_colleges_by_professional_field_output_stat_vars",
+        "output_file": "output/graduates_of_universities_and_colleges_by_professional_field_output_stat_vars.mcf",
+        "expected_output_file": "test_data/graduates_of_universities_and_colleges_by_professional_field_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

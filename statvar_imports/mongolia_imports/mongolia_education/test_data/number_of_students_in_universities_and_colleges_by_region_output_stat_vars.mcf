@@ -1,0 +1,8 @@
+Node: dcid:Count_Student_Male_UniversityEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of male student with university education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:UniversityEducation

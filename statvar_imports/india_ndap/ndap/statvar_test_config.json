@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_India_LifeExpectancy",
+    "statvar_processor_args": {
+      "input_data": "test_data/India_LifeExpectancy_input.csv",
+      "pv_map": "India_LifeExpectancy_pvmap.csv",
+      "config_file": "India_LifeExpectancy_metadata.csv",
+      "output_path": "output/India_LifeExpectancy_output",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "India_LifeExpectancy_output_csv",
+        "output_file": "output/India_LifeExpectancy_output.csv",
+        "expected_output_file": "test_data/India_LifeExpectancy_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "India_LifeExpectancy_output_tmcf",
+        "output_file": "output/India_LifeExpectancy_output.tmcf",
+        "expected_output_file": "test_data/India_LifeExpectancy_output.tmcf"
+      },
+      {
+        "output_name": "India_LifeExpectancy_output_stat_vars",
+        "output_file": "output/India_LifeExpectancy_output_stat_vars.mcf",
+        "expected_output_file": "test_data/India_LifeExpectancy_output_stat_vars.mcf"
+      }
+    ]
+  }
+]
