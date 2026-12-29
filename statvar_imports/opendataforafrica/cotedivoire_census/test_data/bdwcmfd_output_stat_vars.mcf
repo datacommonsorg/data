@@ -1,0 +1,63 @@
+Node: dcid:Count_Death_AsAFractionOfCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Deaths Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+
+Node: dcid:Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 5 Years or More (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: dcid:Years5Onwards
+
+Node: dcid:Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Infant deaths as a fraction of live births"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+ageGroupClassification: dcid:Infant
+
+Node: dcid:GrowthRate_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Population growth rate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:growthRate
+
+Node: dcid:LifeExpectancy_Person
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:MeanMothersAge_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Mean Mother's Age at Birth"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:mothersAge
+statType: dcid:meanValue
+

@@ -1,0 +1,247 @@
+Node: dcid:IndustrialProductionIndex_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Industrial production index for economic activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_AutomotiveVehicleProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing of automotive vehicles"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:AutomotiveVehicleProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ChemicalProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing chemical products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ChemicalProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ClothingArticlesProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacture of clothing articles"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ClothingArticlesProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_DrinkProduction
+typeOf: dcid:StatisticalVariable
+name: "Drink production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:DrinkProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ElectricalEquipmentProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing electrical equipment"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ElectricalEquipmentProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_EnergyProduction
+typeOf: dcid:StatisticalVariable
+name: "Production and distribution of electricity and gas"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:EnergyProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ExtractionIndustrySupportActivity
+typeOf: dcid:StatisticalVariable
+name: "Support activities for extractive industries"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ExtractionIndustrySupportActivity
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_FoodProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing of food products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:FoodProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_FurnitureProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing furniture and mattresses"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:FurnitureProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_HydrocarbonExtraction
+typeOf: dcid:StatisticalVariable
+name: "Hydrocarbon extraction"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:HydrocarbonExtraction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_LeatherProduction
+typeOf: dcid:StatisticalVariable
+name: "Leather work manufacturing items of travel and shoes"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:LeatherProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MachineryAndEquipmentRepairAndInstallation
+typeOf: dcid:StatisticalVariable
+name: "Repair and installation of professional machinery and equipment"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MachineryAndEquipmentRepairAndInstallation
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MetalOreExtraction
+typeOf: dcid:StatisticalVariable
+name: "Extraction of metal ores"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MetalOreExtraction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MetalWorkProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacture of metal works"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MetalWorkProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_Metallurgy
+typeOf: dcid:StatisticalVariable
+name: "Metallurgy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:Metallurgy
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MineralProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing mineral materials"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MineralProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OilRefiningAndCoking
+typeOf: dcid:StatisticalVariable
+name: "Oil refining, coking"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OilRefiningAndCoking
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OtherEquipmentTransportation
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing other equipment transportation"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OtherEquipmentTransportation
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OtherExtractionActivities
+typeOf: dcid:StatisticalVariable
+name: "Other extractive activities"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OtherExtractionActivities
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OtherProduction
+typeOf: dcid:StatisticalVariable
+name: "Other manufacturing industries"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OtherProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_PaperAndCardBoardProduction
+typeOf: dcid:StatisticalVariable
+name: "Paper and cardboard manufacturing"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:PaperAndCardBoardProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_PharmaceuticalProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing pharmaceutical products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:PharmaceuticalProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_PrintAndReproductionRecordings
+typeOf: dcid:StatisticalVariable
+name: "Printing and reproduction recordings"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:PrintAndReproductionRecordings
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_RubberAndPlasticProduction
+typeOf: dcid:StatisticalVariable
+name: "Rubber and plastic working"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:RubberAndPlasticProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_TextileProduction
+typeOf: dcid:StatisticalVariable
+name: "Textile manufacturing activities"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:TextileProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_TobaccoProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacture of tobacco products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:TobaccoProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WasteManagement
+typeOf: dcid:StatisticalVariable
+name: "Collection, treatment and disposal of waste recovery"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WasteManagement
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WastewaterTreatment
+typeOf: dcid:StatisticalVariable
+name: "Collection and treatment of wastewater"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WastewaterTreatment
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WaterDistribution
+typeOf: dcid:StatisticalVariable
+name: "Water catchment, treatment and distribution"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WaterDistribution
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WoodProduction
+typeOf: dcid:StatisticalVariable
+name: "Wood working and manufacturing of wooden articles excluding furniture"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WoodProduction
+

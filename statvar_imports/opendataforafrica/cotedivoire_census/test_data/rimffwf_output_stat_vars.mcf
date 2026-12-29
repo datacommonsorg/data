@@ -1,0 +1,78 @@
+Node: dcid:Count_Teacher_CivilServantVacancyProfessor
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers who are civil servant vacancy professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:CivilServantVacancyProfessor
+
+Node: dcid:Count_Teacher_CivilServantVacancyProfessor_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of female teachers who are civil servant vacancy professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:CivilServantVacancyProfessor
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_CivilServantVacancyProfessor_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of male teachers who are civil servant vacancy professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:CivilServantVacancyProfessor
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_NonCivilServantVacancyProfessor
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers who are non civil servant vacancy professor"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:NonCivilServantVacancyProfessor
+
+Node: dcid:Count_Teacher_NonCivilServantVacancyProfessor_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of female teachers who are non civil servant vacancy professor"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:NonCivilServantVacancyProfessor
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_NonCivilServantVacancyProfessor_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of male teachers who are non civil servant vacancy professor"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:NonCivilServantVacancyProfessor
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_PermanentProfessor
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers who are permanent professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:PermanentProfessor
+
+Node: dcid:Count_Teacher_PermanentProfessor_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of female teachers who are permanent professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:PermanentProfessor
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_PermanentProfessor_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of male teachers who are permanent professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:PermanentProfessor
+gender: dcid:Male
+

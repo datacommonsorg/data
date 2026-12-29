@@ -1,0 +1,65 @@
+Node: dcid:AmountOutstanding_Debt
+typeOf: dcid:StatisticalVariable
+name: "Amount outstanding debt"
+populationType: dcid:Debt
+measuredProperty: dcid:amountOutstanding
+statType: dcid:measuredValue
+
+Node: dcid:Amount_Debt
+typeOf: dcid:StatisticalVariable
+name: "Amount of Debt"
+populationType: dcid:Debt
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+
+Node: dcid:Amount_EconomicActivity_ExpenditureActivity_AsAFractionOf_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Expenditure Activity (As Fraction of Amount Economic Activity Gross Domestic Production)"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_GrossDomesticProduction
+activitySource: dcid:ExpenditureActivity
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product per capita"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Exports_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Amount of exports"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+statType: dcid:measuredValue
+
+Node: dcid:Imports_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Amount of imports"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+statType: dcid:measuredValue
+
+Node: dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Growth Rate Amount of Economic Activity (Real Value): Gross Domestic Production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction
+

@@ -1,0 +1,903 @@
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Amount_FarmInventory_Grain
+typeOf: dcid:StatisticalVariable
+name: "Amount of Farm Inventory: Grain"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:Grain
+
+Node: dcid:Amount_FarmInventory_OatsForGrain
+typeOf: dcid:StatisticalVariable
+name: "Oats Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:OatsForGrain
+
+Node: dcid:Amount_FarmInventory_Rapeseed
+typeOf: dcid:StatisticalVariable
+name: "Amount of Farm Inventory: Rapeseed"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:Rapeseed
+
+Node: dcid:Amount_FarmInventory_WheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Wheat Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:WheatForGrain
+
+Node: dcid:Count_Death_0To1Years
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 1 Years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 1 Years]
+
+Node: dcid:Count_Death_0To1Years_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 1 Years (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: [0 1 Years]
+
+Node: dcid:Count_Death_0To27Day
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 27 Day"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 27 Day]
+
+Node: dcid:Count_Death_0To27Day_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 27 Day (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: [0 27 Day]
+
+Node: dcid:Count_Death_1To11Month
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 11 Month"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 11 Month]
+
+Node: dcid:Count_Death_1To11Month_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 11 Month (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: [1 11 Month]
+
+Node: dcid:LifeExpectancy_Person_0Years
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 0"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [0 Years]
+
+Node: dcid:LifeExpectancy_Person_0Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 0, Female"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [0 Years]
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_0Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 0, Male"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [0 Years]
+gender: dcid:Male
+
+Node: dcid:LifeExpectancy_Person_110OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: 110 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [110 - Years]
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_1Years
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 1"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [1 Years]
+
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_85To89Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 89 Years]
+
+Node: dcid:Count_Death_85To89Years_AsAFractionOf_Count_Person_85To89Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85To89Years
+age: [85 89 Years]
+
+Node: dcid:Count_Death_85To89Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 89 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_85To89Years_Female_AsAFractionOf_Count_Person_85To89Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85To89Years_Female
+age: [85 89 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_90OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 90 Years or More"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [90 - Years]
+
+Node: dcid:Count_Death_90OrMoreYears_AsAFractionOf_Count_Person_90OrMoreYears
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_90OrMoreYears
+age: [90 - Years]
+
+Node: dcid:Count_Death_90OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 90 Years or More, Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [90 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_90OrMoreYears_Female_AsAFractionOf_Count_Person_90OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_90OrMoreYears_Female
+age: [90 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_AsAFractionOfCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Deaths Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+
+Node: dcid:Count_Death_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Death_Female_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Female (As Fraction of Count Person Female)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+gender: dcid:Female
+
+Node: dcid:Count_Person_15OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 15 Years or Older"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+
+Node: dcid:Count_Person_15OrMoreYears_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_15OrMoreYears_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_15OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 Years or More, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 - Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_15To19Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 15 to 19 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+
+Node: dcid:Count_Person_15To19Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_15To19Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_15To19Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_20To24Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 20 to 24 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+
+Node: dcid:Count_Person_20To24Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_20To24Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_20To24Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To29Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 29 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+
+Node: dcid:Count_Person_25To29Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 25 - 29 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_25To29Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 25 - 29 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_25To29Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 25 - 29 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_30To34Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 34"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+
+Node: dcid:Count_Person_30To34Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 30 - 34 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_30To34Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 30 - 34 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_30To34Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 30 - 34 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_35To39Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 35 to 39"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+
+Node: dcid:Count_Person_35To39Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 39 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_35To39Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 39 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_35To39Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 39 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_40To44Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 40 to 44"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+
+Node: dcid:Count_Person_40To44Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 40 - 44 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_40To44Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 40 - 44 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_40To44Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 40 - 44 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_45To49Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 45 to 49"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+
+Node: dcid:Count_Person_45To49Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 45 - 49 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_45To49Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 45 - 49 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_45To49Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 45 - 49 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_50To54Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 50 to 54"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+
+Node: dcid:Count_Person_50To54Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 54 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_50To54Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 54 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_50To54Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 54 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_55To59Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 55 to 59"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 59 Years]
+
+Node: dcid:Count_Person_55To59Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 59 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 59 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_55To59Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 59 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 59 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_55To59Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 59 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 59 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_60To64Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 60 to 64"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+
+Node: dcid:Count_Person_60To64Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 60 - 64 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_60To64Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 60 - 64 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_60To64Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 60 - 64 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_65To69Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 65 to 69"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 69 Years]
+
+Node: dcid:Count_Person_65To69Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 - 69 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 69 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_65To69Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 - 69 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 69 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_65To69Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 - 69 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 69 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_70To74Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 70 to 74"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 74 Years]
+
+Node: dcid:Count_Person_70To74Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 70 - 74 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 74 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_70To74Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 70 - 74 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 74 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_70To74Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 70 - 74 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 74 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_75To79Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 75 to 79"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+
+Node: dcid:Count_Person_75To79Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 75 - 79 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_75To79Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 75 - 79 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_75To79Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 75 - 79 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_80To84Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 80 - 84 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+
+Node: dcid:Count_Person_80To84Years_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 80 - 84 Years, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_80To84Years_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 80 - 84 Years, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_80To84Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 80 - 84 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 84 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_85OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+
+Node: dcid:Count_Person_85OrMoreYears_Female_LivingTogetherOrDivorced
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More, Female, Living Together & Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+gender: dcid:Female
+maritalStatus: dcid:Divorced__LivingTogether
+
+Node: dcid:Count_Person_85OrMoreYears_Female_MarriedOrLivingTogether
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More, Female, Married & Living Together"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+gender: dcid:Female
+maritalStatus: dcid:LivingTogether__Married
+
+Node: dcid:Count_Person_85OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 85 Years or More, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 - Years]
+gender: dcid:Male
+
+Node: dcid:Count_Student_Male_PreKindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Pre Kindergarten, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:PreKindergarten
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male_SchoolGrade13_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, School Grade 13, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade13
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male_SchoolGrade1_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, School Grade 1, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade1
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_PreKindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Pre Kindergarten, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:PreKindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_SchoolGrade13_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: School Grade 13, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SchoolGrade13
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_SchoolGrade1_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: School Grade 1, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SchoolGrade1
+schoolType: dcid:PublicSchool
+
+Node: dcid:UnemploymentRate_Person_15OrMoreYears_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment Rate: 15 Years or More, in Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 - Years]
+employmentStatus: dcid:InLaborForce

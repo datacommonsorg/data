@@ -1,0 +1,40 @@
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_AgriculturalSupportActivities
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Support activities to agriculture on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:AgriculturalSupportActivities
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_Agriculture
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Growing of crops on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:Agriculture
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_AgricultureForestryFishingSector
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Agriculture forestry and fishing on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:AgricultureForestryFishingSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_AnimalProduction
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Animal production on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:AnimalProduction
+

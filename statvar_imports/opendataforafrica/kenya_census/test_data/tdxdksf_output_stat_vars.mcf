@@ -1,0 +1,9 @@
+Node: dcid:Mean_AssessmentScore_Student_English_EnglishLanguage
+typeOf: dcid:StatisticalVariable
+name: "Mean assessment score of students in english language"
+populationType: dcid:Student
+measuredProperty: dcid:assessmentScore
+statType: dcid:meanValue
+schoolSubject: dcid:English
+subjectType: dcid:EnglishLanguage
+

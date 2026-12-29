@@ -1,0 +1,74 @@
+Node: dcid:Count_Student_Male_PreKindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Pre Kindergarten, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:PreKindergarten
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male_SchoolGrade13_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, School Grade 13, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade13
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male_SchoolGrade1_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, School Grade 1, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade1
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_PreKindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Pre Kindergarten, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:PreKindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_SchoolGrade13_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: School Grade 13, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SchoolGrade13
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_SchoolGrade1_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: School Grade 1, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SchoolGrade1
+schoolType: dcid:PublicSchool
+

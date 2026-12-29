@@ -1,0 +1,47 @@
+Node: dcid:Count_Household
+typeOf: dcid:StatisticalVariable
+name: "Households"
+populationType: dcid:Household
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_AsAFractionOf_Count_Household
+typeOf: dcid:StatisticalVariable
+name: "Population (As Fraction of Count Household)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Household
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Male_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Male count as a fraction of female count"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+gender: dcid:Male
+

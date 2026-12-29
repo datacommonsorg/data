@@ -1,0 +1,252 @@
+[
+  {
+    "test_name": "Test_canada_statistics_can_population",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_population_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_population_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "7",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_population_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_population_output_csv",
+        "output_file": "output/can_population_output.csv",
+        "expected_output_file": "test_data/can_population_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_population_output_tmcf",
+        "output_file": "output/can_population_output.tmcf",
+        "expected_output_file": "test_data/can_population_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_population_output_stat_vars",
+        "output_file": "output/can_population_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_population_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_agri_producer_deliveries_major_grains",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_agri_producer_deliveries_major_grains_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_agri_producer_deliveries_major_grains_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "11",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_agri_producer_deliveries_major_grains_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_agri_producer_deliveries_major_grains_output_csv",
+        "output_file": "output/can_agri_producer_deliveries_major_grains_output.csv",
+        "expected_output_file": "test_data/can_agri_producer_deliveries_major_grains_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_agri_producer_deliveries_major_grains_output_tmcf",
+        "output_file": "output/can_agri_producer_deliveries_major_grains_output.tmcf",
+        "expected_output_file": "test_data/can_agri_producer_deliveries_major_grains_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_agri_producer_deliveries_major_grains_output_stat_vars",
+        "output_file": "output/can_agri_producer_deliveries_major_grains_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_agri_producer_deliveries_major_grains_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_infant_mortality",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_infant_mortality_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_infant_mortality_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "12",
+      "statvar_dcid_remap_csv": "config_files/can_sv_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_infant_mortality_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_infant_mortality_output_csv",
+        "output_file": "output/can_infant_mortality_output.csv",
+        "expected_output_file": "test_data/can_infant_mortality_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_infant_mortality_output_tmcf",
+        "output_file": "output/can_infant_mortality_output.tmcf",
+        "expected_output_file": "test_data/can_infant_mortality_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_infant_mortality_output_stat_vars",
+        "output_file": "output/can_infant_mortality_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_infant_mortality_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_life_expectancy",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_life_expectancy_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_life_expectancy_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "13",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_life_expectancy_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_life_expectancy_output_csv",
+        "output_file": "output/can_life_expectancy_output.csv",
+        "expected_output_file": "test_data/can_life_expectancy_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_life_expectancy_output_tmcf",
+        "output_file": "output/can_life_expectancy_output.tmcf",
+        "expected_output_file": "test_data/can_life_expectancy_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_life_expectancy_output_stat_vars",
+        "output_file": "output/can_life_expectancy_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_life_expectancy_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_mortality_rate",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_mortality_rate_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_mortality_rate_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "13",
+      "statvar_dcid_remap_csv": "config_files/can_sv_remap.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_mortality_rate_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_mortality_rate_output_csv",
+        "output_file": "output/can_mortality_rate_output.csv",
+        "expected_output_file": "test_data/can_mortality_rate_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_mortality_rate_output_tmcf",
+        "output_file": "output/can_mortality_rate_output.tmcf",
+        "expected_output_file": "test_data/can_mortality_rate_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_mortality_rate_output_stat_vars",
+        "output_file": "output/can_mortality_rate_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_mortality_rate_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_pop_age_gender",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_pop_age_gender_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_pop_age_gender_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "37",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_pop_age_gender_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_pop_age_gender_output_csv",
+        "output_file": "output/can_pop_age_gender_output.csv",
+        "expected_output_file": "test_data/can_pop_age_gender_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_pop_age_gender_output_tmcf",
+        "output_file": "output/can_pop_age_gender_output.tmcf",
+        "expected_output_file": "test_data/can_pop_age_gender_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_pop_age_gender_output_stat_vars",
+        "output_file": "output/can_pop_age_gender_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_pop_age_gender_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_public_school_enrollment",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_public_school_enrollment_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_public_school_enrollment_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "12",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_public_school_enrollment_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_public_school_enrollment_output_csv",
+        "output_file": "output/can_public_school_enrollment_output.csv",
+        "expected_output_file": "test_data/can_public_school_enrollment_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_public_school_enrollment_output_tmcf",
+        "output_file": "output/can_public_school_enrollment_output.tmcf",
+        "expected_output_file": "test_data/can_public_school_enrollment_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_public_school_enrollment_output_stat_vars",
+        "output_file": "output/can_public_school_enrollment_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_public_school_enrollment_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_canada_statistics_can_unemployment_rate_above15",
+    "statvar_processor_args": {
+      "input_data": "test_data/can_unemployment_rate_above15_input.csv",
+      "pv_map": "GEO:config_files/can_places_pvmap.csv,config_files/can_unemployment_rate_above15_pvmap.csv",
+      "config_file": "config_files/common_metadata.csv",
+      "input_columns": "13",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/can_unemployment_rate_above15_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "canada_statistics_can_unemployment_rate_above15_output_csv",
+        "output_file": "output/can_unemployment_rate_above15_output.csv",
+        "expected_output_file": "test_data/can_unemployment_rate_above15_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "canada_statistics_can_unemployment_rate_above15_output_tmcf",
+        "output_file": "output/can_unemployment_rate_above15_output.tmcf",
+        "expected_output_file": "test_data/can_unemployment_rate_above15_output.tmcf"
+      },
+      {
+        "output_name": "canada_statistics_can_unemployment_rate_above15_output_stat_vars",
+        "output_file": "output/can_unemployment_rate_above15_output_stat_vars.mcf",
+        "expected_output_file": "test_data/can_unemployment_rate_above15_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

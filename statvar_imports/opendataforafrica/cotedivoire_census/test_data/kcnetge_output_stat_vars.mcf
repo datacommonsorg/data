@@ -1,0 +1,77 @@
+Node: dcid:Count_Teacher_ContractTeacher
+typeOf: dcid:StatisticalVariable
+name: "Number of contract teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:ContractTeacher
+
+Node: dcid:Count_Teacher_ContractTeacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of female contract teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:ContractTeacher
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_ContractTeacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male contract teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:ContractTeacher
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Teacher_HighSchool_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of female high school teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:HighSchool
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_HighSchool_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male high school teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:HighSchool
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_UniversityAndCollegeTeacher
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: University And College Teacher"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:UniversityAndCollegeTeacher
+
+Node: dcid:Count_Teacher_UniversityAndCollegeTeacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of female university and college teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_UniversityAndCollegeTeacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male university and college teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+

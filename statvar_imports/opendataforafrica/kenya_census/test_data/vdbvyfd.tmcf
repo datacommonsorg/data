@@ -1,9 +1,9 @@
-Node: E:-vdbvyfd->E0
-observationAbout: C:-vdbvyfd->observationAbout
-observationDate: C:-vdbvyfd->observationDate
-variableMeasured: C:-vdbvyfd->variableMeasured
-value: C:-vdbvyfd->value
-unit: C:-vdbvyfd->unit
-scalingFactor: C:-vdbvyfd->scalingFactor
-observationPeriod: C:-vdbvyfd->observationPeriod
+Node: E:vdbvyfd_output->E0
+observationAbout: C:vdbvyfd_output->observationAbout
+observationDate: C:vdbvyfd_output->observationDate
+variableMeasured: C:vdbvyfd_output->variableMeasured
+value: C:vdbvyfd_output->value
+unit: C:vdbvyfd_output->unit
+scalingFactor: C:vdbvyfd_output->scalingFactor
+observationPeriod: C:vdbvyfd_output->observationPeriod
 typeOf: dcs:StatVarObservation

@@ -1,0 +1,43 @@
+Node: dcid:LifeExpectancy_Person_0Years
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 0"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [0 Years]
+
+Node: dcid:LifeExpectancy_Person_0Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 0, Female"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [0 Years]
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_0Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 0, Male"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [0 Years]
+gender: dcid:Male
+
+Node: dcid:LifeExpectancy_Person_110OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: 110 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [110 - Years]
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_1Years
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy: Years 1"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+age: [1 Years]
+

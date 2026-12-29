@@ -1,0 +1,32 @@
+Node: dcid:Amount_FarmInventory_Grain
+typeOf: dcid:StatisticalVariable
+name: "Amount of Farm Inventory: Grain"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:Grain
+
+Node: dcid:Amount_FarmInventory_OatsForGrain
+typeOf: dcid:StatisticalVariable
+name: "Oats Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:OatsForGrain
+
+Node: dcid:Amount_FarmInventory_Rapeseed
+typeOf: dcid:StatisticalVariable
+name: "Amount of Farm Inventory: Rapeseed"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:Rapeseed
+
+Node: dcid:Amount_FarmInventory_WheatForGrain
+typeOf: dcid:StatisticalVariable
+name: "Wheat Grown"
+populationType: dcid:FarmInventory
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+farmInventoryType: dcid:WheatForGrain
+

@@ -1,0 +1,48 @@
+Node: dcid:Count_ClassRoom_LowerSecondary
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room: Lower Secondary"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:LowerSecondary
+
+Node: dcid:Count_ClassRoom_UpperSecondaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room: Upper Secondary Education"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:UpperSecondaryEducation
+
+Node: dcid:Count_Student_LowerSecondary
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Lower Secondary"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:LowerSecondary
+
+Node: dcid:Count_Student_UpperSecondaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Upper Secondary Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:UpperSecondaryEducation
+
+Node: dcid:Count_Teacher_LowerSecondary
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Lower Secondary"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:LowerSecondary
+
+Node: dcid:Count_Teacher_UpperSecondaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Upper Secondary Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:UpperSecondaryEducation
+

@@ -1,0 +1,8 @@
+Node: dcid:Count_BirthEvent_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Male"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+

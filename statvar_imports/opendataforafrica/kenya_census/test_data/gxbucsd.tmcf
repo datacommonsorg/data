@@ -1,9 +1,9 @@
-Node: E:-gxbucsd->E0
-observationAbout: C:-gxbucsd->observationAbout
-observationDate: C:-gxbucsd->observationDate
-variableMeasured: C:-gxbucsd->variableMeasured
-value: C:-gxbucsd->value
-unit: C:-gxbucsd->unit
-scalingFactor: C:-gxbucsd->scalingFactor
-observationPeriod: C:-gxbucsd->observationPeriod
+Node: E:gxbucsd_output->E0
+observationAbout: C:gxbucsd_output->observationAbout
+observationDate: C:gxbucsd_output->observationDate
+variableMeasured: C:gxbucsd_output->variableMeasured
+value: C:gxbucsd_output->value
+unit: C:gxbucsd_output->unit
+scalingFactor: C:gxbucsd_output->scalingFactor
+observationPeriod: C:gxbucsd_output->observationPeriod
 typeOf: dcs:StatVarObservation

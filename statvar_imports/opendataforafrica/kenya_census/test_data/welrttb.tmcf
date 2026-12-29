@@ -1,9 +1,9 @@
-Node: E:-welrttb->E0
-observationAbout: C:-welrttb->observationAbout
-observationDate: C:-welrttb->observationDate
-variableMeasured: C:-welrttb->variableMeasured
-value: C:-welrttb->value
-unit: C:-welrttb->unit
-scalingFactor: C:-welrttb->scalingFactor
-observationPeriod: C:-welrttb->observationPeriod
+Node: E:welrttb_output->E0
+observationAbout: C:welrttb_output->observationAbout
+observationDate: C:welrttb_output->observationDate
+variableMeasured: C:welrttb_output->variableMeasured
+value: C:welrttb_output->value
+unit: C:welrttb_output->unit
+scalingFactor: C:welrttb_output->scalingFactor
+observationPeriod: C:welrttb_output->observationPeriod
 typeOf: dcs:StatVarObservation

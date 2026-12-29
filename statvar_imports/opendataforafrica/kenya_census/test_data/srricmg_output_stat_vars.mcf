@@ -1,0 +1,40 @@
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_GovernmentFinalConsumption
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on "government final consumption expenditure""
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:GovernmentFinalConsumption
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_GrossFixedCapitalFormation
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on gross fixed capital formation"
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:GrossFixedCapitalFormation
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_NonProfitInstitutionsServingHouseholds
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on "final consumption expenditure by NPISH1""
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:NonProfitInstitutionsServingHouseholds
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_PrivateFinalConsumption
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on "private final consumption expenditure""
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:PrivateFinalConsumption
+

@@ -1,0 +1,98 @@
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death_85To89Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 89 Years]
+
+Node: dcid:Count_Death_85To89Years_AsAFractionOf_Count_Person_85To89Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85To89Years
+age: [85 89 Years]
+
+Node: dcid:Count_Death_85To89Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [85 89 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_85To89Years_Female_AsAFractionOf_Count_Person_85To89Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_85To89Years_Female
+age: [85 89 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_90OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 90 Years or More"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [90 - Years]
+
+Node: dcid:Count_Death_90OrMoreYears_AsAFractionOf_Count_Person_90OrMoreYears
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_90OrMoreYears
+age: [90 - Years]
+
+Node: dcid:Count_Death_90OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 90 Years or More, Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [90 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_90OrMoreYears_Female_AsAFractionOf_Count_Person_90OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_90OrMoreYears_Female
+age: [90 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Death_AsAFractionOfCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Deaths Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+
+Node: dcid:Count_Death_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Female"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Death_Female_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: Female (As Fraction of Count Person Female)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+gender: dcid:Female
+

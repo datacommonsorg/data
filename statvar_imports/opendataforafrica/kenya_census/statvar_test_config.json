@@ -1,0 +1,366 @@
+[
+  {
+    "test_name": "Test_kenya_census_dlrrjxg",
+    "statvar_processor_args": {
+      "input_data": "test_data/dlrrjxg_input.csv",
+      "pv_map": "dlrrjxg_pvmap.csv",
+      "config_file": "dlrrjxg_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/dlrrjxg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_dlrrjxg_output_csv",
+        "output_file": "output/dlrrjxg_output.csv",
+        "expected_output_file": "test_data/dlrrjxg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_dlrrjxg_output_tmcf",
+        "output_file": "output/dlrrjxg_output.tmcf",
+        "expected_output_file": "test_data/dlrrjxg.tmcf"
+      },
+      {
+        "output_name": "kenya_census_dlrrjxg_output_stat_vars",
+        "output_file": "output/dlrrjxg_output_stat_vars.mcf",
+        "expected_output_file": "test_data/dlrrjxg_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_egdxgkd",
+    "statvar_processor_args": {
+      "input_data": "test_data/egdxgkd_input.csv",
+      "pv_map": "egdxgkd_pvmap.csv",
+      "config_file": "egdxgkd_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/egdxgkd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_egdxgkd_output_csv",
+        "output_file": "output/egdxgkd_output.csv",
+        "expected_output_file": "test_data/egdxgkd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_egdxgkd_output_tmcf",
+        "output_file": "output/egdxgkd_output.tmcf",
+        "expected_output_file": "test_data/egdxgkd.tmcf"
+      },
+      {
+        "output_name": "kenya_census_egdxgkd_output_stat_vars",
+        "output_file": "output/egdxgkd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/egdxgkd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_emxkej",
+    "statvar_processor_args": {
+      "input_data": "test_data/emxkej_input.csv",
+      "pv_map": "emxkej_pvmap.csv",
+      "config_file": "emxkej_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/emxkej_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_emxkej_output_csv",
+        "output_file": "output/emxkej_output.csv",
+        "expected_output_file": "test_data/emxkej_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_emxkej_output_tmcf",
+        "output_file": "output/emxkej_output.tmcf",
+        "expected_output_file": "test_data/emxkej.tmcf"
+      },
+      {
+        "output_name": "kenya_census_emxkej_output_stat_vars",
+        "output_file": "output/emxkej_output_stat_vars.mcf",
+        "expected_output_file": "test_data/emxkej_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_fwjfdnc",
+    "statvar_processor_args": {
+      "input_data": "test_data/fwjfdnc_input.csv",
+      "pv_map": "fwjfdnc_pvmap.csv",
+      "config_file": "fwjfdnc_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/fwjfdnc_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_fwjfdnc_output_csv",
+        "output_file": "output/fwjfdnc_output.csv",
+        "expected_output_file": "test_data/fwjfdnc_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_fwjfdnc_output_tmcf",
+        "output_file": "output/fwjfdnc_output.tmcf",
+        "expected_output_file": "test_data/fwjfdnc.tmcf"
+      },
+      {
+        "output_name": "kenya_census_fwjfdnc_output_stat_vars",
+        "output_file": "output/fwjfdnc_output_stat_vars.mcf",
+        "expected_output_file": "test_data/fwjfdnc_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_gxbucsd",
+    "statvar_processor_args": {
+      "input_data": "test_data/gxbucsd_input.csv",
+      "pv_map": "gxbucsd_pvmap.csv",
+      "config_file": "gxbucsd_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/gxbucsd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_gxbucsd_output_csv",
+        "output_file": "output/gxbucsd_output.csv",
+        "expected_output_file": "test_data/gxbucsd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_gxbucsd_output_tmcf",
+        "output_file": "output/gxbucsd_output.tmcf",
+        "expected_output_file": "test_data/gxbucsd.tmcf"
+      },
+      {
+        "output_name": "kenya_census_gxbucsd_output_stat_vars",
+        "output_file": "output/gxbucsd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/gxbucsd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_ixdvqrf",
+    "statvar_processor_args": {
+      "input_data": "test_data/ixdvqrf_input.csv",
+      "pv_map": "ixdvqrf_pvmap.csv",
+      "config_file": "ixdvqrf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/ixdvqrf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_ixdvqrf_output_csv",
+        "output_file": "output/ixdvqrf_output.csv",
+        "expected_output_file": "test_data/ixdvqrf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_ixdvqrf_output_tmcf",
+        "output_file": "output/ixdvqrf_output.tmcf",
+        "expected_output_file": "test_data/ixdvqrf.tmcf"
+      },
+      {
+        "output_name": "kenya_census_ixdvqrf_output_stat_vars",
+        "output_file": "output/ixdvqrf_output_stat_vars.mcf",
+        "expected_output_file": "test_data/ixdvqrf_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_rsfzlbg",
+    "statvar_processor_args": {
+      "input_data": "test_data/rsfzlbg_input.csv",
+      "pv_map": "rsfzlbg_pvmap.csv",
+      "config_file": "rsfzlbg_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/rsfzlbg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_rsfzlbg_output_csv",
+        "output_file": "output/rsfzlbg_output.csv",
+        "expected_output_file": "test_data/rsfzlbg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_rsfzlbg_output_tmcf",
+        "output_file": "output/rsfzlbg_output.tmcf",
+        "expected_output_file": "test_data/rsfzlbg.tmcf"
+      },
+      {
+        "output_name": "kenya_census_rsfzlbg_output_stat_vars",
+        "output_file": "output/rsfzlbg_output_stat_vars.mcf",
+        "expected_output_file": "test_data/rsfzlbg_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_srricmg",
+    "statvar_processor_args": {
+      "input_data": "test_data/srricmg_input.csv",
+      "pv_map": "srricmg_pvmap.csv",
+      "config_file": "srricmg_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/srricmg_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_srricmg_output_csv",
+        "output_file": "output/srricmg_output.csv",
+        "expected_output_file": "test_data/srricmg_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_srricmg_output_tmcf",
+        "output_file": "output/srricmg_output.tmcf",
+        "expected_output_file": "test_data/srricmg.tmcf"
+      },
+      {
+        "output_name": "kenya_census_srricmg_output_stat_vars",
+        "output_file": "output/srricmg_output_stat_vars.mcf",
+        "expected_output_file": "test_data/srricmg_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_tdxdksf",
+    "statvar_processor_args": {
+      "input_data": "test_data/tdxdksf_input.csv",
+      "pv_map": "tdxdksf_pvmap.csv",
+      "config_file": "tdxdksf_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/tdxdksf_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_tdxdksf_output_csv",
+        "output_file": "output/tdxdksf_output.csv",
+        "expected_output_file": "test_data/tdxdksf_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_tdxdksf_output_tmcf",
+        "output_file": "output/tdxdksf_output.tmcf",
+        "expected_output_file": "test_data/tdxdksf.tmcf"
+      },
+      {
+        "output_name": "kenya_census_tdxdksf_output_stat_vars",
+        "output_file": "output/tdxdksf_output_stat_vars.mcf",
+        "expected_output_file": "test_data/tdxdksf_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_vdbvyfd",
+    "statvar_processor_args": {
+      "input_data": "test_data/vdbvyfd_input.csv",
+      "pv_map": "vdbvyfd_pvmap.csv",
+      "config_file": "vdbvyfd_metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/vdbvyfd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_vdbvyfd_output_csv",
+        "output_file": "output/vdbvyfd_output.csv",
+        "expected_output_file": "test_data/vdbvyfd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_vdbvyfd_output_tmcf",
+        "output_file": "output/vdbvyfd_output.tmcf",
+        "expected_output_file": "test_data/vdbvyfd.tmcf"
+      },
+      {
+        "output_name": "kenya_census_vdbvyfd_output_stat_vars",
+        "output_file": "output/vdbvyfd_output_stat_vars.mcf",
+        "expected_output_file": "test_data/vdbvyfd_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_welrttb",
+    "statvar_processor_args": {
+      "input_data": "test_data/welrttb_input.csv",
+      "pv_map": "welrttb_pvmap.csv",
+      "config_file": "welrttb_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/welrttb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_welrttb_output_csv",
+        "output_file": "output/welrttb_output.csv",
+        "expected_output_file": "test_data/welrttb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_welrttb_output_tmcf",
+        "output_file": "output/welrttb_output.tmcf",
+        "expected_output_file": "test_data/welrttb.tmcf"
+      },
+      {
+        "output_name": "kenya_census_welrttb_output_stat_vars",
+        "output_file": "output/welrttb_output_stat_vars.mcf",
+        "expected_output_file": "test_data/welrttb_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_kenya_census_xszlbb",
+    "statvar_processor_args": {
+      "input_data": "test_data/xszlbb_input.csv",
+      "pv_map": "xszlbb_pvmap.csv",
+      "config_file": "xszlbb_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/xszlbb_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "kenya_census_xszlbb_output_csv",
+        "output_file": "output/xszlbb_output.csv",
+        "expected_output_file": "test_data/xszlbb_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "kenya_census_xszlbb_output_tmcf",
+        "output_file": "output/xszlbb_output.tmcf",
+        "expected_output_file": "test_data/xszlbb.tmcf"
+      },
+      {
+        "output_name": "kenya_census_xszlbb_output_stat_vars",
+        "output_file": "output/xszlbb_output_stat_vars.mcf",
+        "expected_output_file": "test_data/xszlbb_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

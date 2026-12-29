@@ -1,0 +1,537 @@
+Node: dcid:Count_Death_0To1Years
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 1 Years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To1
+
+Node: dcid:Count_Death_1To4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 4 Years, Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+gender: dcid:Male
+
+Node: dcid:Count_MortalityEvent_Years0To1_Female
+typeOf: dcid:StatisticalVariable
+name: "Deaths of females aged 0 to 1 years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To1
+gender: dcid:Female
+
+Node: dcid:Count_MortalityEvent_Years0To1_Male
+typeOf: dcid:StatisticalVariable
+name: "Deaths of males aged 0 to 1 years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To1
+gender: dcid:Male
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_ExcellentPerformance
+typeOf: dcid:StatisticalVariable
+name: "Number of male students with excellent performance in KCSE"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:ExcellentPerformance
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_OutstandingPerformance
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:OutstandingPerformance
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_SolidPerformance
+typeOf: dcid:StatisticalVariable
+name: "Number of male students with solid performance in KCSE"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:SolidPerformance
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_SuperiorPerformance
+typeOf: dcid:StatisticalVariable
+name: "Number of male students with superior performance in KCSE"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:SuperiorPerformance
+
+Node: dcid:Count_Person_0To4Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_0To4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_10To14Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 10 - 14 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_15To19Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 15 - 19 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_20To24Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 20 - 24 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To29Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 25 - 29 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_30To34Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 30 - 34 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_35To39Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 35 - 39 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_40To44Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 40 - 44 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_45To49Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 45 - 49 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_50To54Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 50 - 54 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_55To59Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 55 - 59 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 59 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_5To9Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 5 - 9 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_5To9Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: 5 - 9 Years, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_60To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 60 - 64 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_65To69Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 65 - 69 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 69 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_70To74Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 70 - 74 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 74 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_75To79Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 75 - 79 Years, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_80OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: 80 Years or More, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 - Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Intersex
+typeOf: dcid:StatisticalVariable
+name: "Number of intersex people"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Intersex
+
+Node: dcid:Count_Person_Intersex_Rural
+typeOf: dcid:StatisticalVariable
+name: "Number of intersex people in rural areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Intersex
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Intersex_Urban
+typeOf: dcid:StatisticalVariable
+name: "Number of intersex people in urban areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Intersex
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Rural
+typeOf: dcid:StatisticalVariable
+name: "Population Living in Rural Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Rural_Female
+typeOf: dcid:StatisticalVariable
+name: "Total rural female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Rural_Male
+typeOf: dcid:StatisticalVariable
+name: "Total rural male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Urban
+typeOf: dcid:StatisticalVariable
+name: "Population Living in Urban Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Urban_Female
+typeOf: dcid:StatisticalVariable
+name: "Total urban female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Person_Urban_Male
+typeOf: dcid:StatisticalVariable
+name: "Total urban male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Student_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Primary School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Student_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in secondary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SecondarySchool
+
+Node: dcid:Count_BirthEvent_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event: Male"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_MaternalMortalityEvent
+typeOf: dcid:StatisticalVariable
+name: "Number of maternal deaths"
+populationType: dcid:MaternalMortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_GovernmentFinalConsumption
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on "government final consumption expenditure""
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:GovernmentFinalConsumption
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_GrossFixedCapitalFormation
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on gross fixed capital formation"
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:GrossFixedCapitalFormation
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_NonProfitInstitutionsServingHouseholds
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on "final consumption expenditure by NPISH1""
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:NonProfitInstitutionsServingHouseholds
+
+Node: dcid:Nominal_Amount_ExpenditureActivity_GrossDomesticProduction_PrivateFinalConsumption
+typeOf: dcid:StatisticalVariable
+name: "Expenditure on the Gross Domestic Product, current Price on "private final consumption expenditure""
+populationType: dcid:ExpenditureActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+expenditureType: dcid:PrivateFinalConsumption
+
+Node: dcid:Mean_AssessmentScore_Student_English_EnglishLanguage
+typeOf: dcid:StatisticalVariable
+name: "Mean assessment score of students in english language"
+populationType: dcid:Student
+measuredProperty: dcid:assessmentScore
+statType: dcid:meanValue
+schoolSubject: dcid:English
+subjectType: dcid:EnglishLanguage
+
+Node: dcid:Count_Student_AdultEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Adult Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:AdultEducation
+
+Node: dcid:Count_Student_Female_AdultEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, Adult Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:AdultEducation
+
+Node: dcid:Count_Student_Male_AdultEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Adult Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:AdultEducation
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_CandidatePresent_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+candidatesStatus: dcid:CandidatePresent
+gender: dcid:Male
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_Female_Registered
+typeOf: dcid:StatisticalVariable
+name: "Number of registered female students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+gender: dcid:Female
+registrationStatus: dcid:Registered
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_Male_Registered
+typeOf: dcid:StatisticalVariable
+name: "Number of registered male students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+gender: dcid:Male
+registrationStatus: dcid:Registered
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_Registered
+typeOf: dcid:StatisticalVariable
+name: "Number of registered students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+registrationStatus: dcid:Registered
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_AgriculturalSupportActivities
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Support activities to agriculture on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:AgriculturalSupportActivities
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_Agriculture
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Growing of crops on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:Agriculture
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_AgricultureForestryFishingSector
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Agriculture forestry and fishing on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:AgricultureForestryFishingSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossDomesticProduction_AnimalProduction
+typeOf: dcid:StatisticalVariable
+name: "Gross Domestic Product by Animal production on current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+economicSector: dcid:AnimalProduction

@@ -1,0 +1,39 @@
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_ExcellentPerformance
+typeOf: dcid:StatisticalVariable
+name: "Number of male students with excellent performance in KCSE"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:ExcellentPerformance
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_OutstandingPerformance
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:OutstandingPerformance
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_SolidPerformance
+typeOf: dcid:StatisticalVariable
+name: "Number of male students with solid performance in KCSE"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:SolidPerformance
+
+Node: dcid:Count_Student_KenyaCertificateSecondaryEducation_Male_SuperiorPerformance
+typeOf: dcid:StatisticalVariable
+name: "Number of male students with superior performance in KCSE"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificateSecondaryEducation
+gender: dcid:Male
+performanceLevel: dcid:SuperiorPerformance
+

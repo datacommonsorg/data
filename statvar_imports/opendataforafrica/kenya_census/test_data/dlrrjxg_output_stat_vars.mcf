@@ -1,0 +1,35 @@
+Node: dcid:Count_Death_0To1Years
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 1 Years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To1
+
+Node: dcid:Count_Death_1To4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 4 Years, Male"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 4 Years]
+gender: dcid:Male
+
+Node: dcid:Count_MortalityEvent_Years0To1_Female
+typeOf: dcid:StatisticalVariable
+name: "Deaths of females aged 0 to 1 years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To1
+gender: dcid:Female
+
+Node: dcid:Count_MortalityEvent_Years0To1_Male
+typeOf: dcid:StatisticalVariable
+name: "Deaths of males aged 0 to 1 years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0To1
+gender: dcid:Male
+

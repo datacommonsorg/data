@@ -1,9 +1,9 @@
-Node: E:-egdxgkd->E0
-observationAbout: C:-egdxgkd->observationAbout
-observationDate: C:-egdxgkd->observationDate
-variableMeasured: C:-egdxgkd->variableMeasured
-value: C:-egdxgkd->value
-unit: C:-egdxgkd->unit
-scalingFactor: C:-egdxgkd->scalingFactor
-observationPeriod: C:-egdxgkd->observationPeriod
+Node: E:egdxgkd_output->E0
+observationAbout: C:egdxgkd_output->observationAbout
+observationDate: C:egdxgkd_output->observationDate
+variableMeasured: C:egdxgkd_output->variableMeasured
+value: C:egdxgkd_output->value
+unit: C:egdxgkd_output->unit
+scalingFactor: C:egdxgkd_output->scalingFactor
+observationPeriod: C:egdxgkd_output->observationPeriod
 typeOf: dcs:StatVarObservation

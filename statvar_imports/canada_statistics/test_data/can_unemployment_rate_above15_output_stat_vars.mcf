@@ -1,0 +1,9 @@
+Node: dcid:UnemploymentRate_Person_15OrMoreYears_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Unemployment Rate: 15 Years or More, in Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 - Years]
+employmentStatus: dcid:InLaborForce
+

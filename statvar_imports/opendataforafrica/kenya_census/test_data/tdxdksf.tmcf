@@ -1,9 +1,9 @@
-Node: E:tdxdksf->E0
-observationAbout: C:tdxdksf->observationAbout
-observationDate: C:tdxdksf->observationDate
-variableMeasured: C:tdxdksf->variableMeasured
-value: C:tdxdksf->value
-unit: C:tdxdksf->unit
-scalingFactor: C:tdxdksf->scalingFactor
-observationPeriod: C:tdxdksf->observationPeriod
+Node: E:tdxdksf_output->E0
+observationAbout: C:tdxdksf_output->observationAbout
+observationDate: C:tdxdksf_output->observationDate
+variableMeasured: C:tdxdksf_output->variableMeasured
+value: C:tdxdksf_output->value
+unit: C:tdxdksf_output->unit
+scalingFactor: C:tdxdksf_output->scalingFactor
+observationPeriod: C:tdxdksf_output->observationPeriod
 typeOf: dcs:StatVarObservation

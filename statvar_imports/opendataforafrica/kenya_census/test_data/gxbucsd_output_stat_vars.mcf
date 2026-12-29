@@ -1,0 +1,16 @@
+Node: dcid:Count_Student_PrimarySchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Primary School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:PrimarySchool
+
+Node: dcid:Count_Student_SecondarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students in secondary school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:SecondarySchool
+

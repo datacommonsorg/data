@@ -1,0 +1,164 @@
+Node: dcid:Count_BirthEvent_HealthPersonnel_AsAFractionOf_Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Births attended by skilled health personnel (%)"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent
+birthConductedBy: dcid:HealthPersonnel
+
+Node: dcid:Count_HealthEstablishment
+typeOf: dcid:StatisticalVariable
+name: "Count of Health Establishment"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_HealthEstablishment_Clinic
+typeOf: dcid:StatisticalVariable
+name: "Number of clinic"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:Clinic
+
+Node: dcid:Count_HealthEstablishment_CorporateMedicalCenter
+typeOf: dcid:StatisticalVariable
+name: "Number of corporate medical centers"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:CorporateMedicalCenter
+
+Node: dcid:Count_HealthEstablishment_Hospital
+typeOf: dcid:StatisticalVariable
+name: "Count of Health Establishment: Hospital"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:Hospital
+
+Node: dcid:Count_HealthEstablishment_MaternityServiceCenter
+typeOf: dcid:StatisticalVariable
+name: "Number of maternity service centers"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:MaternityServiceCenter
+
+Node: dcid:Count_HealthEstablishment_Polyclinic
+typeOf: dcid:StatisticalVariable
+name: "Number of polyclinic"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:Polyclinic
+
+Node: dcid:Count_HealthEstablishment_PrivatelyOwnedEstablishment_Pharmacy
+typeOf: dcid:StatisticalVariable
+name: "Number of privately owned pharmacies"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PrivatelyOwned
+healthEstablishmentType: dcid:Pharmacy
+
+Node: dcid:Count_HealthEstablishment_PubliclyOwnedEstablishment_Pharmacy
+typeOf: dcid:StatisticalVariable
+name: "Number of publicly owned pharmacies"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PubliclyOwned
+healthEstablishmentType: dcid:Pharmacy
+
+Node: dcid:Count_HealthEstablishment_RegionalHospital
+typeOf: dcid:StatisticalVariable
+name: "Number of regional hospitals"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:RegionalHospital
+
+Node: dcid:Count_HealthEstablishment_UniversityHospital
+typeOf: dcid:StatisticalVariable
+name: "Number of university hospitals"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:UniversityHospital
+
+Node: dcid:Count_HealthEstablishment_UrbanCommunityHealthCenter
+typeOf: dcid:StatisticalVariable
+name: "Number of urban community health centers"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:UrbanCommunityHealthCenter
+
+Node: dcid:Count_HealthcareWorker_Doctor
+typeOf: dcid:StatisticalVariable
+name: "Number of doctors"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Doctor
+
+Node: dcid:Count_HealthcareWorker_LaboratoryTechnician
+typeOf: dcid:StatisticalVariable
+name: "Number of laboratory technicians"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:LaboratoryTechnician
+
+Node: dcid:Count_HealthcareWorker_Midwife
+typeOf: dcid:StatisticalVariable
+name: "Number of midwives"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Midwife
+
+Node: dcid:Count_HealthcareWorker_Nurse
+typeOf: dcid:StatisticalVariable
+name: "Number of nurses"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Nurse
+
+Node: dcid:Count_HealthcareWorker_Pharmacist
+typeOf: dcid:StatisticalVariable
+name: "Count of healthcare workers who are pharmacists"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Pharmacist
+
+Node: dcid:Count_HospitalBed
+typeOf: dcid:StatisticalVariable
+name: "Count of hospital beds"
+populationType: dcid:HospitalBed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Malaria (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalCondition: dcid:Malaria
+
+Node: dcid:Count_Person_VaccineAdministered_BCG_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Percentage of people vaccinated with BCG vaccine"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+vaccineStatus: dcid:VaccineAdministered
+vaccineType: dcid:BCG
+

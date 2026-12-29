@@ -1,9 +1,9 @@
-Node: E:-rsfzlbg->E0
-observationAbout: C:-rsfzlbg->observationAbout
-observationDate: C:-rsfzlbg->observationDate
-variableMeasured: C:-rsfzlbg->variableMeasured
-value: C:-rsfzlbg->value
-unit: C:-rsfzlbg->unit
-scalingFactor: C:-rsfzlbg->scalingFactor
-observationPeriod: C:-rsfzlbg->observationPeriod
+Node: E:rsfzlbg_output->E0
+observationAbout: C:rsfzlbg_output->observationAbout
+observationDate: C:rsfzlbg_output->observationDate
+variableMeasured: C:rsfzlbg_output->variableMeasured
+value: C:rsfzlbg_output->value
+unit: C:rsfzlbg_output->unit
+scalingFactor: C:rsfzlbg_output->scalingFactor
+observationPeriod: C:rsfzlbg_output->observationPeriod
 typeOf: dcs:StatVarObservation

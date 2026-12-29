@@ -1,0 +1,119 @@
+Node: dcid:TurnoverIndex_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Turnover index of economic activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+
+Node: dcid:TurnoverIndex_EconomicActivity_RetailTrade
+typeOf: dcid:StatisticalVariable
+name: "Retail"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:RetailTrade
+
+Node: dcid:TurnoverIndex_EconomicActivity_RetailTradeNonSpecializedStore
+typeOf: dcid:StatisticalVariable
+name: "Retail trade in non-specialized stores"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:RetailTradeNonSpecializedStore
+
+Node: dcid:TurnoverIndex_EconomicActivity_RetailTradeSpecializedStore
+typeOf: dcid:StatisticalVariable
+name: "Retail trade in specialized stores"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:RetailTradeSpecializedStore
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleAccessoriesTrade
+typeOf: dcid:StatisticalVariable
+name: "Trade in spare parts and automobile accessories"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleAccessoriesTrade
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleCommerceRepair
+typeOf: dcid:StatisticalVariable
+name: "Automobile and motorcycle trade and repair"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleCommerceRepair
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleMaintenanceAndRepair
+typeOf: dcid:StatisticalVariable
+name: "Maintenance and repair of motor vehicles"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleMaintenanceAndRepair
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleTrade
+typeOf: dcid:StatisticalVariable
+name: "Motor vehicle trade"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleTrade
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleTradeRepair
+typeOf: dcid:StatisticalVariable
+name: "Motorcycle sales and repairs"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleTradeRepair
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeAndIntermediateActivity
+typeOf: dcid:StatisticalVariable
+name: "Wholesale trade and intermediary activities"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeAndIntermediateActivity
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeMachineryEquipmentSupplies
+typeOf: dcid:StatisticalVariable
+name: "Wholesale of machinery, equipment and supplies"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeMachineryEquipmentSupplies
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeNonConsumerGoods
+typeOf: dcid:StatisticalVariable
+name: "Wholesale of non-food consumer goods"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeNonConsumerGoods
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeNonSpecializedStores
+typeOf: dcid:StatisticalVariable
+name: "Non-specialized wholesale"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeNonSpecializedStores
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholesaleTradeAgriculturalFoodBeveragesTobacco
+typeOf: dcid:StatisticalVariable
+name: "Wholesale trade of raw agricultural products, live animals, food products, beverages and tobacco"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholesaleTradeAgriculturalFoodBeveragesTobacco
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholesaleTradeNonAgriculturalIntermediateProduct
+typeOf: dcid:StatisticalVariable
+name: "Wholesale trade of non-agricultural intermediate products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholesaleTradeNonAgriculturalIntermediateProduct
+

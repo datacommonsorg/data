@@ -1,9 +1,9 @@
-Node: E:-emxkej->E0
-observationAbout: C:-emxkej->observationAbout
-observationDate: C:-emxkej->observationDate
-variableMeasured: C:-emxkej->variableMeasured
-value: C:-emxkej->value
-unit: C:-emxkej->unit
-scalingFactor: C:-emxkej->scalingFactor
-observationPeriod: C:-emxkej->observationPeriod
+Node: E:emxkej_output->E0
+observationAbout: C:emxkej_output->observationAbout
+observationDate: C:emxkej_output->observationDate
+variableMeasured: C:emxkej_output->variableMeasured
+value: C:emxkej_output->value
+unit: C:emxkej_output->unit
+scalingFactor: C:emxkej_output->scalingFactor
+observationPeriod: C:emxkej_output->observationPeriod
 typeOf: dcs:StatVarObservation

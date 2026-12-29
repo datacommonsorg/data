@@ -1,9 +1,9 @@
-Node: E:-ixdvqrf->E0
-observationAbout: C:-ixdvqrf->observationAbout
-observationDate: C:-ixdvqrf->observationDate
-variableMeasured: C:-ixdvqrf->variableMeasured
-value: C:-ixdvqrf->value
-unit: C:-ixdvqrf->unit
-scalingFactor: C:-ixdvqrf->scalingFactor
-observationPeriod: C:-ixdvqrf->observationPeriod
+Node: E:ixdvqrf_output->E0
+observationAbout: C:ixdvqrf_output->observationAbout
+observationDate: C:ixdvqrf_output->observationDate
+variableMeasured: C:ixdvqrf_output->variableMeasured
+value: C:ixdvqrf_output->value
+unit: C:ixdvqrf_output->unit
+scalingFactor: C:ixdvqrf_output->scalingFactor
+observationPeriod: C:ixdvqrf_output->observationPeriod
 typeOf: dcs:StatVarObservation

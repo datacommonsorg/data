@@ -1,9 +1,9 @@
-Node: E:-srricmg->E0
-observationAbout: C:-srricmg->observationAbout
-observationDate: C:-srricmg->observationDate
-variableMeasured: C:-srricmg->variableMeasured
-value: C:-srricmg->value
-unit: C:-srricmg->unit
-scalingFactor: C:-srricmg->scalingFactor
-observationPeriod: C:-srricmg->observationPeriod
+Node: E:srricmg_output->E0
+observationAbout: C:srricmg_output->observationAbout
+observationDate: C:srricmg_output->observationDate
+variableMeasured: C:srricmg_output->variableMeasured
+value: C:srricmg_output->value
+unit: C:srricmg_output->unit
+scalingFactor: C:srricmg_output->scalingFactor
+observationPeriod: C:srricmg_output->observationPeriod
 typeOf: dcs:StatVarObservation

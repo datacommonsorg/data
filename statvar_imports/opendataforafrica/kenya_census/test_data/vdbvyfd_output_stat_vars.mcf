@@ -1,0 +1,26 @@
+Node: dcid:Count_Student_AdultEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Adult Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:AdultEducation
+
+Node: dcid:Count_Student_Female_AdultEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, Adult Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:AdultEducation
+
+Node: dcid:Count_Student_Male_AdultEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Adult Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:AdultEducation
+

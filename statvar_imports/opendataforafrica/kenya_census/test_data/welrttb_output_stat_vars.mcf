@@ -1,0 +1,39 @@
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_CandidatePresent_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+candidatesStatus: dcid:CandidatePresent
+gender: dcid:Male
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_Female_Registered
+typeOf: dcid:StatisticalVariable
+name: "Number of registered female students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+gender: dcid:Female
+registrationStatus: dcid:Registered
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_Male_Registered
+typeOf: dcid:StatisticalVariable
+name: "Number of registered male students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+gender: dcid:Male
+registrationStatus: dcid:Registered
+
+Node: dcid:Count_Person_KenyaCertificatePrimaryEducation_Registered
+typeOf: dcid:StatisticalVariable
+name: "Number of registered students in kenya certificate primary education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:KenyaCertificatePrimaryEducation
+registrationStatus: dcid:Registered
+

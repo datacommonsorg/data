@@ -1,0 +1,51 @@
+Node: dcid:Count_Death_0To1Years
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 1 Years"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 1 Years]
+
+Node: dcid:Count_Death_0To1Years_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 1 Years (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: [0 1 Years]
+
+Node: dcid:Count_Death_0To27Day
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 27 Day"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 27 Day]
+
+Node: dcid:Count_Death_0To27Day_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 0 - 27 Day (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: [0 27 Day]
+
+Node: dcid:Count_Death_1To11Month
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 11 Month"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [1 11 Month]
+
+Node: dcid:Count_Death_1To11Month_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 1 - 11 Month (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: [1 11 Month]
+

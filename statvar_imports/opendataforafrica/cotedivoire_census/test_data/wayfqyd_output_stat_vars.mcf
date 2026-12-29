@@ -1,0 +1,196 @@
+Node: dcid:Count_ClassRoom
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_ClassRoom_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of classrooms in private schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of classrooms in public schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School
+typeOf: dcid:StatisticalVariable
+name: "Count of School"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_School_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of private schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of public schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student
+typeOf: dcid:StatisticalVariable
+name: "Count of Student"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Student_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Student_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students in private schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Student_Male_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of male students in private school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Male_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Private School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Teacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers in private school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers in public schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_Male_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of male teachers in private school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Male_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of male teachers in public schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in private school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in public schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+

@@ -1,0 +1,1239 @@
+Node: dcid:AmountOutstanding_Debt
+typeOf: dcid:StatisticalVariable
+name: "Amount outstanding debt"
+populationType: dcid:Debt
+measuredProperty: dcid:amountOutstanding
+statType: dcid:measuredValue
+
+Node: dcid:Amount_Debt
+typeOf: dcid:StatisticalVariable
+name: "Amount of Debt"
+populationType: dcid:Debt
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+
+Node: dcid:Amount_EconomicActivity_ExpenditureActivity_AsAFractionOf_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Expenditure Activity (As Fraction of Amount Economic Activity Gross Domestic Production)"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_GrossDomesticProduction
+activitySource: dcid:ExpenditureActivity
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product per capita"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Exports_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Amount of exports"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+statType: dcid:measuredValue
+
+Node: dcid:Imports_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Amount of imports"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+statType: dcid:measuredValue
+
+Node: dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Growth Rate Amount of Economic Activity (Real Value): Gross Domestic Production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Count_BirthEvent_HealthPersonnel_AsAFractionOf_Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Births attended by skilled health personnel (%)"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent
+birthConductedBy: dcid:HealthPersonnel
+
+Node: dcid:Count_HealthEstablishment
+typeOf: dcid:StatisticalVariable
+name: "Count of Health Establishment"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_HealthEstablishment_Clinic
+typeOf: dcid:StatisticalVariable
+name: "Number of clinic"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:Clinic
+
+Node: dcid:Count_HealthEstablishment_CorporateMedicalCenter
+typeOf: dcid:StatisticalVariable
+name: "Number of corporate medical centers"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:CorporateMedicalCenter
+
+Node: dcid:Count_HealthEstablishment_Hospital
+typeOf: dcid:StatisticalVariable
+name: "Count of Health Establishment: Hospital"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:Hospital
+
+Node: dcid:Count_HealthEstablishment_MaternityServiceCenter
+typeOf: dcid:StatisticalVariable
+name: "Number of maternity service centers"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:MaternityServiceCenter
+
+Node: dcid:Count_HealthEstablishment_Polyclinic
+typeOf: dcid:StatisticalVariable
+name: "Number of polyclinic"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:Polyclinic
+
+Node: dcid:Count_HealthEstablishment_PrivatelyOwnedEstablishment_Pharmacy
+typeOf: dcid:StatisticalVariable
+name: "Number of privately owned pharmacies"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PrivatelyOwned
+healthEstablishmentType: dcid:Pharmacy
+
+Node: dcid:Count_HealthEstablishment_PubliclyOwnedEstablishment_Pharmacy
+typeOf: dcid:StatisticalVariable
+name: "Number of publicly owned pharmacies"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+establishmentOwnership: dcid:PubliclyOwned
+healthEstablishmentType: dcid:Pharmacy
+
+Node: dcid:Count_HealthEstablishment_RegionalHospital
+typeOf: dcid:StatisticalVariable
+name: "Number of regional hospitals"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:RegionalHospital
+
+Node: dcid:Count_HealthEstablishment_UniversityHospital
+typeOf: dcid:StatisticalVariable
+name: "Number of university hospitals"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:UniversityHospital
+
+Node: dcid:Count_HealthEstablishment_UrbanCommunityHealthCenter
+typeOf: dcid:StatisticalVariable
+name: "Number of urban community health centers"
+populationType: dcid:HealthEstablishment
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthEstablishmentType: dcid:UrbanCommunityHealthCenter
+
+Node: dcid:Count_HealthcareWorker_Doctor
+typeOf: dcid:StatisticalVariable
+name: "Number of doctors"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Doctor
+
+Node: dcid:Count_HealthcareWorker_LaboratoryTechnician
+typeOf: dcid:StatisticalVariable
+name: "Number of laboratory technicians"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:LaboratoryTechnician
+
+Node: dcid:Count_HealthcareWorker_Midwife
+typeOf: dcid:StatisticalVariable
+name: "Number of midwives"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Midwife
+
+Node: dcid:Count_HealthcareWorker_Nurse
+typeOf: dcid:StatisticalVariable
+name: "Number of nurses"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Nurse
+
+Node: dcid:Count_HealthcareWorker_Pharmacist
+typeOf: dcid:StatisticalVariable
+name: "Count of healthcare workers who are pharmacists"
+populationType: dcid:HealthcareWorker
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthcareWorkerType: dcid:Pharmacist
+
+Node: dcid:Count_HospitalBed
+typeOf: dcid:StatisticalVariable
+name: "Count of hospital beds"
+populationType: dcid:HospitalBed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Count of Medical Condition Incident: Malaria (Per Capita)"
+populationType: dcid:MedicalConditionIncident
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalCondition: dcid:Malaria
+
+Node: dcid:Count_Person_VaccineAdministered_BCG_AsAFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Percentage of people vaccinated with BCG vaccine"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+vaccineStatus: dcid:VaccineAdministered
+vaccineType: dcid:BCG
+
+Node: dcid:Count_Death_AsAFractionOfCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Deaths Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+
+Node: dcid:Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of Mortality Event: 5 Years or More (As Fraction of Count Birth Event Live Birth)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: dcid:Years5Onwards
+
+Node: dcid:Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Infant deaths as a fraction of live births"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+ageGroupClassification: dcid:Infant
+
+Node: dcid:GrowthRate_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Population growth rate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:growthRate
+
+Node: dcid:LifeExpectancy_Person
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:MeanMothersAge_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Mean Mother's Age at Birth"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:mothersAge
+statType: dcid:meanValue
+
+Node: dcid:Count_Household
+typeOf: dcid:StatisticalVariable
+name: "Households"
+populationType: dcid:Household
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_AsAFractionOf_Count_Household
+typeOf: dcid:StatisticalVariable
+name: "Population (As Fraction of Count Household)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Household
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Male_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Male count as a fraction of female count"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+gender: dcid:Male
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Industrial production index for economic activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_AutomotiveVehicleProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing of automotive vehicles"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:AutomotiveVehicleProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ChemicalProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing chemical products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ChemicalProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ClothingArticlesProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacture of clothing articles"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ClothingArticlesProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_DrinkProduction
+typeOf: dcid:StatisticalVariable
+name: "Drink production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:DrinkProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ElectricalEquipmentProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing electrical equipment"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ElectricalEquipmentProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_EnergyProduction
+typeOf: dcid:StatisticalVariable
+name: "Production and distribution of electricity and gas"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:EnergyProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_ExtractionIndustrySupportActivity
+typeOf: dcid:StatisticalVariable
+name: "Support activities for extractive industries"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:ExtractionIndustrySupportActivity
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_FoodProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing of food products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:FoodProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_FurnitureProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing furniture and mattresses"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:FurnitureProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_HydrocarbonExtraction
+typeOf: dcid:StatisticalVariable
+name: "Hydrocarbon extraction"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:HydrocarbonExtraction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_LeatherProduction
+typeOf: dcid:StatisticalVariable
+name: "Leather work manufacturing items of travel and shoes"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:LeatherProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MachineryAndEquipmentRepairAndInstallation
+typeOf: dcid:StatisticalVariable
+name: "Repair and installation of professional machinery and equipment"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MachineryAndEquipmentRepairAndInstallation
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MetalOreExtraction
+typeOf: dcid:StatisticalVariable
+name: "Extraction of metal ores"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MetalOreExtraction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MetalWorkProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacture of metal works"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MetalWorkProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_Metallurgy
+typeOf: dcid:StatisticalVariable
+name: "Metallurgy"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:Metallurgy
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_MineralProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing mineral materials"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:MineralProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OilRefiningAndCoking
+typeOf: dcid:StatisticalVariable
+name: "Oil refining, coking"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OilRefiningAndCoking
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OtherEquipmentTransportation
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing other equipment transportation"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OtherEquipmentTransportation
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OtherExtractionActivities
+typeOf: dcid:StatisticalVariable
+name: "Other extractive activities"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OtherExtractionActivities
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_OtherProduction
+typeOf: dcid:StatisticalVariable
+name: "Other manufacturing industries"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:OtherProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_PaperAndCardBoardProduction
+typeOf: dcid:StatisticalVariable
+name: "Paper and cardboard manufacturing"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:PaperAndCardBoardProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_PharmaceuticalProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacturing pharmaceutical products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:PharmaceuticalProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_PrintAndReproductionRecordings
+typeOf: dcid:StatisticalVariable
+name: "Printing and reproduction recordings"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:PrintAndReproductionRecordings
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_RubberAndPlasticProduction
+typeOf: dcid:StatisticalVariable
+name: "Rubber and plastic working"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:RubberAndPlasticProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_TextileProduction
+typeOf: dcid:StatisticalVariable
+name: "Textile manufacturing activities"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:TextileProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_TobaccoProduction
+typeOf: dcid:StatisticalVariable
+name: "Manufacture of tobacco products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:TobaccoProduction
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WasteManagement
+typeOf: dcid:StatisticalVariable
+name: "Collection, treatment and disposal of waste recovery"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WasteManagement
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WastewaterTreatment
+typeOf: dcid:StatisticalVariable
+name: "Collection and treatment of wastewater"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WastewaterTreatment
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WaterDistribution
+typeOf: dcid:StatisticalVariable
+name: "Water catchment, treatment and distribution"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WaterDistribution
+
+Node: dcid:IndustrialProductionIndex_EconomicActivity_WoodProduction
+typeOf: dcid:StatisticalVariable
+name: "Wood working and manufacturing of wooden articles excluding furniture"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:industrialProductionIndex
+statType: dcid:measuredValue
+industrialProductionType: dcid:WoodProduction
+
+Node: dcid:Count_Teacher_ContractTeacher
+typeOf: dcid:StatisticalVariable
+name: "Number of contract teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:ContractTeacher
+
+Node: dcid:Count_Teacher_ContractTeacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of female contract teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:ContractTeacher
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_ContractTeacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male contract teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:ContractTeacher
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Teacher_HighSchool_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of female high school teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:HighSchool
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_HighSchool_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male high school teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:HighSchool
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_UniversityAndCollegeTeacher
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: University And College Teacher"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:UniversityAndCollegeTeacher
+
+Node: dcid:Count_Teacher_UniversityAndCollegeTeacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Number of female university and college teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_UniversityAndCollegeTeacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of male university and college teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:UniversityAndCollegeTeacher
+gender: dcid:Male
+
+Node: dcid:TurnoverIndex_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Turnover index of economic activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+
+Node: dcid:TurnoverIndex_EconomicActivity_RetailTrade
+typeOf: dcid:StatisticalVariable
+name: "Retail"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:RetailTrade
+
+Node: dcid:TurnoverIndex_EconomicActivity_RetailTradeNonSpecializedStore
+typeOf: dcid:StatisticalVariable
+name: "Retail trade in non-specialized stores"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:RetailTradeNonSpecializedStore
+
+Node: dcid:TurnoverIndex_EconomicActivity_RetailTradeSpecializedStore
+typeOf: dcid:StatisticalVariable
+name: "Retail trade in specialized stores"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:RetailTradeSpecializedStore
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleAccessoriesTrade
+typeOf: dcid:StatisticalVariable
+name: "Trade in spare parts and automobile accessories"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleAccessoriesTrade
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleCommerceRepair
+typeOf: dcid:StatisticalVariable
+name: "Automobile and motorcycle trade and repair"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleCommerceRepair
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleMaintenanceAndRepair
+typeOf: dcid:StatisticalVariable
+name: "Maintenance and repair of motor vehicles"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleMaintenanceAndRepair
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleTrade
+typeOf: dcid:StatisticalVariable
+name: "Motor vehicle trade"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleTrade
+
+Node: dcid:TurnoverIndex_EconomicActivity_VehicleTradeRepair
+typeOf: dcid:StatisticalVariable
+name: "Motorcycle sales and repairs"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:VehicleTradeRepair
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeAndIntermediateActivity
+typeOf: dcid:StatisticalVariable
+name: "Wholesale trade and intermediary activities"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeAndIntermediateActivity
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeMachineryEquipmentSupplies
+typeOf: dcid:StatisticalVariable
+name: "Wholesale of machinery, equipment and supplies"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeMachineryEquipmentSupplies
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeNonConsumerGoods
+typeOf: dcid:StatisticalVariable
+name: "Wholesale of non-food consumer goods"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeNonConsumerGoods
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholeSaleTradeNonSpecializedStores
+typeOf: dcid:StatisticalVariable
+name: "Non-specialized wholesale"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholeSaleTradeNonSpecializedStores
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholesaleTradeAgriculturalFoodBeveragesTobacco
+typeOf: dcid:StatisticalVariable
+name: "Wholesale trade of raw agricultural products, live animals, food products, beverages and tobacco"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholesaleTradeAgriculturalFoodBeveragesTobacco
+
+Node: dcid:TurnoverIndex_EconomicActivity_WholesaleTradeNonAgriculturalIntermediateProduct
+typeOf: dcid:StatisticalVariable
+name: "Wholesale trade of non-agricultural intermediate products"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:turnoverIndex
+statType: dcid:measuredValue
+economicSector: dcid:WholesaleTradeNonAgriculturalIntermediateProduct
+
+Node: dcid:Count_Teacher_CivilServantVacancyProfessor
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers who are civil servant vacancy professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:CivilServantVacancyProfessor
+
+Node: dcid:Count_Teacher_CivilServantVacancyProfessor_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of female teachers who are civil servant vacancy professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:CivilServantVacancyProfessor
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_CivilServantVacancyProfessor_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of male teachers who are civil servant vacancy professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:CivilServantVacancyProfessor
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_NonCivilServantVacancyProfessor
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers who are non civil servant vacancy professor"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:NonCivilServantVacancyProfessor
+
+Node: dcid:Count_Teacher_NonCivilServantVacancyProfessor_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of female teachers who are non civil servant vacancy professor"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:NonCivilServantVacancyProfessor
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_NonCivilServantVacancyProfessor_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of male teachers who are non civil servant vacancy professor"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:NonCivilServantVacancyProfessor
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_PermanentProfessor
+typeOf: dcid:StatisticalVariable
+name: "Count of teachers who are permanent professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:PermanentProfessor
+
+Node: dcid:Count_Teacher_PermanentProfessor_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of female teachers who are permanent professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:PermanentProfessor
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_PermanentProfessor_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of male teachers who are permanent professors"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+facultyType: dcid:PermanentProfessor
+gender: dcid:Male
+
+Node: dcid:Count_ClassRoom_LowerSecondary
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room: Lower Secondary"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:LowerSecondary
+
+Node: dcid:Count_ClassRoom_UpperSecondaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room: Upper Secondary Education"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:UpperSecondaryEducation
+
+Node: dcid:Count_Student_LowerSecondary
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Lower Secondary"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:LowerSecondary
+
+Node: dcid:Count_Student_UpperSecondaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Upper Secondary Education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:UpperSecondaryEducation
+
+Node: dcid:Count_Teacher_LowerSecondary
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Lower Secondary"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:LowerSecondary
+
+Node: dcid:Count_Teacher_UpperSecondaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Upper Secondary Education"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:UpperSecondaryEducation
+
+Node: dcid:Count_ClassRoom
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_ClassRoom_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of classrooms in private schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of classrooms in public schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School
+typeOf: dcid:StatisticalVariable
+name: "Count of School"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_School_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of private schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of public schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student
+typeOf: dcid:StatisticalVariable
+name: "Count of Student"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Student_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Student_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students in private schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Student_Male_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of male students in private school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Male_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Male, Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolType: dcid:PublicSchool
+
+Node: dcid:Count_Student_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Private School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Public School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Teacher_Female
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Female"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers in private school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers in public schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Male
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Male"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Teacher_Male_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of male teachers in private school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Male_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of male teachers in public schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in private school"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers in public schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Person_0To4Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+
+Node: dcid:Count_Person_10To14Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 10 to 14 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+
+Node: dcid:Count_Person_15To19Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 15 to 19 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [15 19 Years]
+
+Node: dcid:Count_Person_20To24Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 20 to 24 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 24 Years]
+
+Node: dcid:Count_Person_25To29Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 29 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [25 29 Years]
+
+Node: dcid:Count_Person_30To34Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 25 to 34"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 34 Years]
+
+Node: dcid:Count_Person_35To39Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 35 to 39"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [35 39 Years]
+
+Node: dcid:Count_Person_40To44Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 40 to 44"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [40 44 Years]
+
+Node: dcid:Count_Person_45To49Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 45 to 49"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [45 49 Years]
+
+Node: dcid:Count_Person_50To54Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 50 to 54"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 54 Years]
+
+Node: dcid:Count_Person_55To59Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 55 to 59"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [55 59 Years]
+
+Node: dcid:Count_Person_5To9Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 5 to 9"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
+
+Node: dcid:Count_Person_60To64Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 60 to 64"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 64 Years]
+
+Node: dcid:Count_Person_65To69Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 65 to 69"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [65 69 Years]
+
+Node: dcid:Count_Person_70To74Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 70 to 74"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 74 Years]
+
+Node: dcid:Count_Person_75To79Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 75 to 79"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [75 79 Years]
+
+Node: dcid:Count_Person_80OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 80 and Up"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 - Years]
