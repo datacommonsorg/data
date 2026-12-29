@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_CDC_Mortality_UnderlyingCause_County",
+    "expected_error_counters": [
+      "error-process-format"
+    ],
+    "statvar_processor_args": {
+      "input_data": "test_data/underlyingcauseofdeath_county_input.csv",
+      "pv_map": "county_mortality_pvmap.csv",
+      "config_file": "county_mortality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/underlyingcauseofdeath_county"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "underlyingcauseofdeath_county_csv",
+        "output_file": "output/underlyingcauseofdeath_county.csv",
+        "expected_output_file": "test_data/underlyingcauseofdeath_county.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "underlyingcauseofdeath_county_tmcf",
+        "output_file": "output/underlyingcauseofdeath_county.tmcf",
+        "expected_output_file": "test_data/underlyingcauseofdeath_county.tmcf"
+      },
+      {
+        "output_name": "underlyingcauseofdeath_county_stat_vars",
+        "output_file": "output/underlyingcauseofdeath_county_stat_vars.mcf",
+        "expected_output_file": "test_data/underlyingcauseofdeath_county_stat_vars.mcf"
+      }
+    ]
+  }
+]
