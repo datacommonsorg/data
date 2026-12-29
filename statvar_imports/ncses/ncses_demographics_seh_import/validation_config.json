@@ -1,0 +1,36 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_consistent",
+            "description": "Ensures all Count StatVars share the same latest observation year (excludes the single NHPI Percent StatVar suppressed after 2021).",
+            "validator": "MAX_DATE_CONSISTENT",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        "^(dcid:)?Count_"
+                    ]
+                }
+            },
+            "params": {}
+        },
+        {
+            "rule_id": "check_date_freshness",
+            "description": "Verifies all Count StatVars meet annual GSS freshness within publication lag (up to 2 years, safe in early calendar months before the annual release).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats WHERE regexp_matches(StatVar, '^(dcid:)?Count_')",
+                "condition": "MaxDate IS NOT NULL AND CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INT) >= YEAR(CURRENT_DATE) - 2"
+            }
+        },
+        {
+            "rule_id": "check_percent_date_freshness",
+            "description": "Verifies at least 120 Percent StatVars meet annual GSS freshness within publication lag (allowing small suppressed NHPI/AIAN cells).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) AS fresh_percent_count FROM stats WHERE regexp_matches(StatVar, '^(dcid:)?Percent_') AND MaxDate IS NOT NULL AND CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INT) >= YEAR(CURRENT_DATE) - 2",
+                "condition": "fresh_percent_count >= 120"
+            }
+        }
+    ]
+}
