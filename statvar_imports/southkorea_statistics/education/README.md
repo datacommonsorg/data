@@ -76,22 +76,38 @@ end year).
   substring-match year keys as file-level PVs, and omits static `end_date`).
 - `manifest.json`: Automated import specification (5 consolidated
   `import_inputs`, one per school level). `input3` (`kindergarten`)
-  intentionally omits `node_mcf` (matching the prior manifest and
-  `demographics/manifest.json` `input0`): all 56 kindergarten StatVars already
-  exist in the Knowledge Graph (`dc/base/Schema`), and `stat_var_processor`
-  retains 2 existing nodes (`Count_Student_Kindergarten_PublicSchool` and
-  `Count_Student_Female_Kindergarten_PublicSchool`) under
-  `output_nodes_with_additions: True` because `dc/base/Schema` defines them with
-  `schoolType: PublicSchool` whereas `kindergarten_pvmap.csv` sets
+  intentionally omits `node_mcf` for now (matching the prior manifest;
+  `provenance.mcf` is declared on `input0`, and `demographics/manifest.json`
+  `input0` similarly keeps `provenance.mcf` while omitting its generated MCFs).
+  All 56 kindergarten StatVars already exist in the Knowledge Graph
+  (`dc/base/Schema`). Although `tools/statvar_importer/config_flags.py`
+  defaults top-level `output_nodes_with_additions` to `False`,
+  `write_statvars_mcf` in `tools/statvar_importer/stat_var_processor.py` does
+  not read that key when calling `drop_existing_mcf_nodes`
+  (`tools/statvar_importer/mcf_filter.py`); instead it falls back to an inline
+  `statvar_diff_config` dict with `'output_nodes_with_additions': True`.
+  Because `statvar_diff_config` has no default or CLI flag in `config_flags.py`,
+  `set_config_value` leaves a CSV `metadata.csv` value as a raw string rather
+  than parsing it into a dict. `drop_existing_mcf_nodes` queries the live Data
+  Commons API rather than `--existing_statvar_mcf`: although
+  `test_data/existing_stat_vars.mcf` (sliced from
+  `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf`) carries both
+  `schoolType: PublicSchool` and `typeOfSchool: PublicSchool` on
+  `Count_Student_Kindergarten_PublicSchool` and
+  `Count_Student_Female_Kindergarten_PublicSchool`, the live API returns only
+  `schoolType: dcid:PublicSchool`, whereas `kindergarten_pvmap.csv` sets
   `typeOfSchool: PublicSchool` (matching the other `PublicSchool` kindergarten
-  StatVars; 54 of 56 are dropped cleanly), and
-  also emits `kindergarten_stat_vars_schema.mcf` redefining core properties
-  `dcid:schoolGradeLevel` and `dcid:typeOfSchool`. CSV `metadata.csv` cannot
-  pass a dict `statvar_diff_config` to override `output_nodes_with_additions`
-  (`tools/statvar_importer/config_flags.py`). Omitting
-  `output/kindergarten*.mcf` avoids ingesting those 4 conflicting schema nodes;
-  if a future change adds a new StatVar to `kindergarten_pvmap.csv`, declare it
-  in the schema (or re-evaluate `node_mcf`).
+  StatVars). As a result, 54 of 56 StatVars are dropped and those 2 are retained
+  into `output/kindergarten_stat_vars.mcf` (`input-nodes-with-additions=2`),
+  which also skips the early empty return in `write_statvars_mcf` and emits
+  `output/kindergarten_stat_vars_schema.mcf` redefining 2 core properties
+  (`dcid:schoolGradeLevel` and `dcid:typeOfSchool`). Omitting
+  `output/kindergarten*.mcf` avoids ingesting those 4 conflicting schema nodes.
+  Follow-up: set `"node_mcf": "output/kindergarten*.mcf"` on `input3` once a
+  separate `tools/statvar_importer` change stops `write_statvars_mcf` from
+  re-emitting those 2 existing nodes (which also stops
+  `kindergarten_stat_vars_schema.mcf`); until then, declare any new StatVar
+  added to `kindergarten_pvmap.csv` in the schema.
 - `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Education`).
 - `validation_config.json`: Import-specific freshness and non-negative value
   validation rules (merged with `tools/import_validation/validation_config.json`).

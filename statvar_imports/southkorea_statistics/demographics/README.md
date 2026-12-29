@@ -37,7 +37,7 @@ residence type.
 
 | Dataset | KOSIS Table ID | Start Year | Export Options | Output Prefix |
 |---|---|---:|---|---|
-| Population, Households & Housing Units | [`DT_1IN1502`](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1IN1502&vw_cd=MT_ETITLE&list_id=A11_2015_1&language=en&conn_path=MT_ETITLE) | 2015 | Levels 1 & 2 only, `dataOpt=cden`, `rowAxis=A,TIME`, `colAxis=ITEM` | `output/population` |
+| Population, Households & Housing Units | [`DT_1IN1502`](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1IN1502&vw_cd=MT_ETITLE&list_id=A11_2015_1&language=en&conn_path=MT_ETITLE) | 2015 | Levels 1 & 2 only, `dataOpt=cden`, `rowAxis=A,TIME`, `colAxis=ITEM` | `output/population_census` |
 | Population Density | [`DT_1B08024`](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B08024&vw_cd=MT_ETITLE&list_id=A1_13&language=en&conn_path=MT_ETITLE) | 2015 | All 18 level-1 divisions, default `dataOpt=en` | `output/population_density` |
 
 `download.py` preserves the existing Knowledge Graph start year (`2015`) and
@@ -85,25 +85,38 @@ level-3 `eup/myeon/dong` rows.
   `population_density_metadata.csv` sets empty `word_delimiter,` so
   year-stamped chunk filenames on deep paths cannot substring-match `2015`–`2030`
   keys as file-level PVs).
-- `manifest.json`: Automated import specification (`input0` `population`,
-  `input1` `population_density`). `input0` intentionally keeps
-  `"node_mcf": "provenance.mcf"` (omitting `output/population_stat_vars*.mcf`):
-  all 15 StatVars already exist in the Knowledge Graph, and `stat_var_processor`
-  retains 4 existing core nodes (`Count_Person_ForeignBorn`,
-  `Count_Person_Female_ForeignBorn`, `Count_Person_Male_ForeignBorn`,
-  `Count_Person_Native`) under `output_nodes_with_additions: True` because the
-  live KG defines them with `placeOfBirth: ForeignBorn` or multi-valued
-  `USC_ForeignBorn`/`USC_Native` (plus `age: Years5Onwards` on
-  `Count_Person_Native`). CSV `metadata.csv` cannot pass a dict
-  `statvar_diff_config` to override `output_nodes_with_additions`
-  (`tools/statvar_importer/config_flags.py`), and `output/population_*.mcf`
-  would also collide with `output/population_density_*.mcf` on `input1`.
-  Keeping `output/population_stat_vars*.mcf` out of `input0` `node_mcf` avoids
-  re-ingesting conflicting core StatVar definitions (while `input1` uses
-  `output/population_density_*.mcf`); if a future change adds a new StatVar to
-  `population_pvmap.csv`, declare it in the schema (or move `input0` to a
-  distinct output prefix once `statvar_diff_config` can suppress the 4 core
-  StatVars).
+- `manifest.json`: Automated import specification (`input0` `population_census`,
+  `input1` `population_density`). `input0` uses the distinct output prefix
+  `output/population_census` so `output/population_census_*.mcf` will not
+  collide with `output/population_density_*.mcf` on `input1`, and intentionally
+  keeps `"node_mcf": "provenance.mcf"` (omitting
+  `output/population_census_*.mcf`) for now. All 15 StatVars already exist in
+  the Knowledge Graph. Although `tools/statvar_importer/config_flags.py`
+  defaults top-level `output_nodes_with_additions` to `False`,
+  `write_statvars_mcf` in `tools/statvar_importer/stat_var_processor.py` does
+  not read that key when calling `drop_existing_mcf_nodes` (which queries the
+  live Data Commons API); instead it falls back to an inline
+  `statvar_diff_config` dict with `'output_nodes_with_additions': True`.
+  Because `statvar_diff_config` has no default or CLI flag in `config_flags.py`,
+  `set_config_value` leaves a CSV `metadata.csv` value as a raw string rather
+  than parsing it into a dict. Against the live API, 11 of 15 StatVars match
+  cleanly and 4 have diffs: 3 are retained into
+  `output/population_census_stat_vars.mcf` (`input-nodes-with-additions=3`)
+  because `nativity` is modified relative to the live API's multi-valued
+  entries (`Count_Person_Native` has `nativity: dcid:Native,dcid:USC_Native`
+  plus `age: dcid:Years5Onwards`; `Count_Person_Male_ForeignBorn` and
+  `Count_Person_Female_ForeignBorn` have
+  `nativity: dcid:ForeignBorn,dcid:USC_ForeignBorn`), while
+  `Count_Person_ForeignBorn` is dropped (`error-input-ignore-node-diff=1`, 12 of
+  15 dropped total) because the live API only adds
+  `placeOfBirth: dcid:ForeignBorn` with `nativity: dcid:ForeignBorn` unchanged.
+  Keeping `output/population_census_*.mcf` out of `input0` `node_mcf` avoids
+  re-ingesting those 3 existing core StatVar definitions (while `input1` uses
+  `output/population_density_*.mcf`). Follow-up: switch `input0` `node_mcf` to
+  `["output/population_census_*.mcf", "provenance.mcf"]` once a separate
+  `tools/statvar_importer` change stops `write_statvars_mcf` from re-emitting
+  those existing nodes; until then, declare any new StatVar added to
+  `population_pvmap.csv` in the schema.
 - `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Demographics`).
 - `validation_config.json`: Import-specific freshness, consistency, and
   non-negative value validation rules (merged with
@@ -157,7 +170,7 @@ table succeed.
 ### Step 2: Process with StatVar Processor
 
 ```bash
-python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/population_census_*.csv' --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population --output_counters=counters/population_counters.csv
+python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/population_census_*.csv' --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_census --output_counters=counters/population_counters.csv
 
 python3 ../../../tools/statvar_importer/stat_var_processor.py --input_data='source_files/population_density_*.csv' --pv_map=population_density_pvmap.csv --config_file=population_density_metadata.csv --places_resolved_csv=population_density_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_density --output_counters=counters/population_density_counters.csv
 ```

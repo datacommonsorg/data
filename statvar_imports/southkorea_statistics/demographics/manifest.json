@@ -9,13 +9,13 @@
             "provenance_description": "Annual population census and demographic statistics for South Korea published by the Ministry of Data and Statistics via the Korean Statistical Information Service (KOSIS), covering population by sex and nativity, households, housing units, and population density across national and subnational administrative divisions.",
             "scripts": [
                 "download.py --output_dir=source_files",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_census_*.csv --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population --output_counters=counters/population_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_census_*.csv --pv_map=population_pvmap.csv --config_file=population_metadata.csv --places_resolved_csv=population_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_census --output_counters=counters/population_counters.csv",
                 "../../../tools/statvar_importer/stat_var_processor.py --input_data=source_files/population_density_*.csv --pv_map=population_density_pvmap.csv --config_file=population_density_metadata.csv --places_resolved_csv=population_density_places_resolved_csv.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/population_density --output_counters=counters/population_density_counters.csv"
             ],
             "import_inputs": [
                 {
-                    "template_mcf": "output/population.tmcf",
-                    "cleaned_csv": "output/population.csv",
+                    "template_mcf": "output/population_census.tmcf",
+                    "cleaned_csv": "output/population_census.csv",
                     "node_mcf": "provenance.mcf"
                 },
                 {
