@@ -130,6 +130,7 @@ sys.modules['airflow.providers.google.cloud.hooks'] = MagicMock()
 sys.modules['airflow.providers.google.cloud.hooks.cloud_build'] = MagicMock()
 sys.modules['airflow.providers.google.cloud.hooks.gcs'] = MagicMock()
 sys.modules['airflow.providers.google.cloud.hooks.cloud_batch'] = MagicMock()
+sys.modules['airflow.providers.google.cloud.hooks.workflows'] = MagicMock()
 sys.modules['airflow.providers.google.cloud.sensors'] = MagicMock()
 mock_wf_sensor_mod = MagicMock()
 mock_wf_sensor_mod.WorkflowExecutionSensor = MockBaseSensorOperator
@@ -881,6 +882,124 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
             'dag_run': cda_run,
         })
         self.assertTrue(cda_cfg['skipDeleteData'])
+
+    def _trigger(self, env_suffix, variables, **cfg):
+        """Triggers a load with the given Airflow variables set."""
+        cfg = {
+            'projectId': 'datcom-import-automation-prod',
+            'region': 'us-central1',
+            'helperUrlFn': lambda service, suffix: f'https://{service}{suffix}',
+            'ingestionHelperService': 'ingestion-helper-service',
+            'spannerWorkflowName': 'spanner-ingestion-workflow',
+            **cfg,
+        }
+        entry = {
+            'importName': 'TestImport',
+            'latestVersion': 'gs://bucket/TestImport/v1/*.mcf*',
+        }
+        with patch('import_automation_workflow.get_config_var',
+                   side_effect=lambda key, default='': variables.get(
+                       key, default)):
+            return import_automation_workflow.trigger_environment_ingestion(
+                cfg, env_suffix, import_entry=entry)
+
+    @patch('import_automation_workflow._make_http_post')
+    @patch('import_automation_workflow.WorkflowsHook')
+    def test_dcp_imports_start_the_dcp_workflow(self, mock_hook, mock_post):
+        create = mock_hook.return_value.create_execution
+        for env_suffix, variable, project in (
+            ('-staging', 'DCP_IMPORTS_STAGING', 'datcom-dcp-staging'),
+            ('', 'DCP_IMPORTS_PROD', 'datcom-dcp-prod'),
+        ):
+            for value in ('TestImport', 'Other, scripts/test:TestImport', '*'):
+                with self.subTest(env_suffix=env_suffix, value=value):
+                    name = (f'projects/{project}/locations/us-central1/'
+                            'workflows/main-dc-ingestion-workflow/'
+                            'executions/exec-1')
+                    create.return_value.name = name
+
+                    res = self._trigger(env_suffix, {variable: value})
+
+                    self.assertEqual(
+                        res, {
+                            'status': 'SUBMITTED',
+                            'executionName': name,
+                            'projectId': project,
+                            'location': 'us-central1',
+                            'workflowId': 'main-dc-ingestion-workflow',
+                            'executionId': 'exec-1',
+                        })
+                    kwargs = create.call_args.kwargs
+                    self.assertEqual(kwargs['project_id'], project)
+                    self.assertEqual(kwargs['workflow_id'],
+                                     'main-dc-ingestion-workflow')
+                    self.assertEqual(
+                        json.loads(kwargs['execution']['argument']), {
+                            'importList': [{
+                                'importName':
+                                    'TestImport',
+                                'latestVersion':
+                                    'gs://bucket/TestImport/v1/*.mcf*',
+                            }],
+                            'forceIngestion': False,
+                            'skipDelete': False,
+                        })
+        mock_post.assert_not_called()
+
+    @patch('import_automation_workflow._make_http_post')
+    @patch('import_automation_workflow.WorkflowsHook')
+    def test_dcp_workflow_gets_run_options(self, mock_hook, mock_post):
+        create = mock_hook.return_value.create_execution
+        create.return_value.name = 'projects/p/locations/l/workflows/w/executions/e'
+
+        self._trigger('-staging', {
+            'DCP_IMPORTS_STAGING': '*',
+            'DCP_PROJECT_STAGING': 'my-test-project',
+        },
+                      forceIngestion=True,
+                      skipDeleteData=True,
+                      dryRunIngestion=True)
+
+        kwargs = create.call_args.kwargs
+        self.assertEqual(kwargs['project_id'], 'my-test-project')
+        argument = json.loads(kwargs['execution']['argument'])
+        self.assertTrue(argument['forceIngestion'])
+        self.assertTrue(argument['skipDelete'])
+        self.assertEqual(argument['mode'], 'DRY_RUN')
+        mock_post.assert_not_called()
+
+    @patch('import_automation_workflow._make_http_post')
+    @patch('import_automation_workflow.WorkflowsHook')
+    def test_other_imports_keep_using_the_helper(self, mock_hook, mock_post):
+        mock_post.return_value = {
+            'status':
+                'SUBMITTED',
+            'executionName':
+                'projects/p/locations/us-central1/workflows/spanner-ingestion-workflow/executions/exec-1',
+        }
+        for env_suffix, variables in (
+            ('-staging', {}),
+            ('-staging', {
+                'DCP_IMPORTS_STAGING': 'OtherImport,TestImport2'
+            }),
+            ('-staging', {
+                'DCP_IMPORTS_PROD': '*'
+            }),
+            ('', {
+                'DCP_IMPORTS_STAGING': '*'
+            }),
+        ):
+            with self.subTest(env_suffix=env_suffix, variables=variables):
+                mock_post.reset_mock()
+                res = self._trigger(env_suffix, variables)
+                self.assertEqual(
+                    mock_post.call_args[0][0],
+                    f'https://ingestion-helper-service{env_suffix}/imports/ingest'
+                )
+                self.assertEqual(res['workflowId'],
+                                 'spanner-ingestion-workflow')
+                self.assertEqual(res['executionId'], 'exec-1')
+        mock_hook.return_value.create_execution.assert_not_called()
 
     def test_disable_import_workflow_pauses_dag(self):
         active_dag = import_automation_workflow.build_dag(
