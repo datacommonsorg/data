@@ -1,0 +1,3 @@
+#key,property-1,value-1,property-2,value-2
+DEFAULT_PV,observationAbout,country/USA,measurementMethod,dcAggregate/BLSSeasonallyUnadjusted
+c19,#ignore,True,,

@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Tests for repository path handling in run_import.sh."""
+"""Tests for helper functions in run_import.sh."""
 
 import json
 import os
@@ -199,6 +199,81 @@ class RunImportTest(unittest.TestCase):
                     self.assertEqual(res.returncode, 1)
                     self.assertIn('-repo requires a valid directory',
                                   res.stderr)
+
+    def _run_batch_job_name(
+        self,
+        import_name: str,
+        user: str,
+        timestamp: str = '20261217-115228',
+    ) -> str:
+        script = ('source "$1"\n'
+                  'IMPORT_NAME="$2"\n'
+                  'USER="$3"\n'
+                  'FIXED_TS="$4"\n'
+                  'GCP_PROJECT="test-project"\n'
+                  'REGION="us-central1"\n'
+                  'echo_log() { :; }\n'
+                  'date() { [[ "$1" == "+%Y%m%d-%H%M%S" ]] || return 1; '
+                  'echo "$FIXED_TS"; }\n'
+                  'get_cloud_batch_config() { echo "/dev/null"; }\n'
+                  'run_cmd() {\n'
+                  '  if [[ "$1" == "gcloud" && "$2" == "batch" && '
+                  '"$3" == "jobs" && "$4" == "submit" ]]; then\n'
+                  '    echo "$5"\n'
+                  '  fi\n'
+                  '}\n'
+                  'run_import_batch\n')
+        res = subprocess.run(
+            [
+                'bash',
+                '-c',
+                script,
+                '_',
+                str(_RUN_IMPORT_SH),
+                import_name,
+                user,
+                timestamp,
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return res.stdout.strip()
+
+    def test_run_import_batch_job_name_truncation(self):
+        cases = [
+            (
+                'short_name_unchanged',
+                'BLS_JOLTS',
+                'rohitrkumar',
+                'bls-jolts-rohitrkumar-20261217-115228',
+            ),
+            (
+                'exact_60_unchanged',
+                'A' * 32,
+                'rohitrkumar',
+                'a' * 32 + '-rohitrkumar-20261217-115228',
+            ),
+            (
+                'long_name_preserves_user_and_timestamp',
+                'OECDRegionalDemography_PopulationDensity',
+                'rohitrkumar',
+                'oecdregionaldemography-populatio-rohitrkumar-20261217-115228',
+            ),
+            (
+                'trailing_hyphen_on_cut_stripped',
+                'A' * 31 + '_Suffix',
+                'rohitrkumar',
+                'a' * 31 + '-rohitrkumar-20261217-115228',
+            ),
+        ]
+        for name, import_name, user, expected in cases:
+            with self.subTest(name=name):
+                job_name = self._run_batch_job_name(import_name, user)
+                self.assertEqual(job_name, expected)
+                self.assertLessEqual(len(job_name), 60)
+                self.assertRegex(job_name, r'^[a-z][a-z0-9-]*[a-z0-9]$')
 
 
 if __name__ == '__main__':

@@ -16,12 +16,12 @@ This Python Script Load the datasets, cleans it
 and generates cleaned CSV, MCF, TMCF file.
 """
 
+import datetime
 import json
 import os
 import shutil
 import sys
 import tempfile
-import time
 
 from absl import app
 from absl import flags
@@ -30,9 +30,6 @@ from google.cloud import storage  # GCS Client
 import numpy as np
 import pandas as pd
 import requests
-from requests.adapters import HTTPAdapter
-from retry import retry
-from urllib3.util.retry import Retry
 
 _FLAGS = flags.FLAGS
 
@@ -40,12 +37,20 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _INPUT_FILE_PATH = os.path.join(_MODULE_DIR, 'input_files')
 _INPUT_URL_JSON = "input_url.json"
 _FILES_TO_DOWNLOAD = None
-_GCS_FOLDER_PERSISTENT_PATH = os.path.join(
-    _MODULE_DIR, 'gcs_folder/us_pep_sex_source_files')
-_TTL_DAYS = 30  # Time-to-live for downloaded files in days
 
-sys.path.insert(1, os.path.join(_MODULE_DIR, '../../../../'))
+_REPO_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '../../../../'))
+_SCRIPTS_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '../../../'))
+for _path_entry in (_SCRIPTS_DIR, _REPO_ROOT):
+    if _path_entry not in sys.path:
+        sys.path.insert(0, _path_entry)
 # pylint: disable=wrong-import-position
+from us_census.pep.download_util import TransientDownloadError
+from us_census.pep.download_util import create_retry_session as _create_retry_session
+from us_census.pep.download_util import download_with_retry
+from us_census.pep.download_util import head_with_html_retry as _head_with_html_retry
+from us_census.pep.download_util import is_historic_census_url
+from us_census.pep.download_util import is_html_response as _is_html_response
+
 import util.alpha2_to_dcid as alpha2todcid
 import util.name_to_alpha2 as statetoshortform
 
@@ -64,6 +69,10 @@ def _define_flags():
                         'Path to the configuration file in the GCS bucket.')
     flags.DEFINE_string("input_path", default_input_path,
                         "Import Data File's List")
+    flags.DEFINE_integer(
+        'historic_before', 0,
+        'Skip downloading frozen Census URLs with start_year < historic_before '
+        '(already frozen in GCS historic/).')
 
 
 _MCF_TEMPLATE = ("Node: dcid:{pv1}\n"
@@ -1134,42 +1143,20 @@ def fetch_skip_urls_from_gcs(GCS_BUCKET_NAME: str,
     return skip_urls
 
 
-def _create_retry_session() -> requests.Session:
-    """Creates a requests Session configured with retry and backoff for transient errors."""
-    session = requests.Session()
-    session.headers.update({'User-Agent': 'Mozilla/5.0'})
-    retries = Retry(
-        total=5,
-        backoff_factor=2,
-        status_forcelist=[408, 429, 500, 502, 503, 504, 520],
-        allowed_methods=["HEAD", "GET"],
-        respect_retry_after_header=True,
-    )
-    adapter = HTTPAdapter(max_retries=retries)
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
-    return session
-
-
-@retry(tries=3, delay=2, backoff=2, exceptions=(ValueError,))
-def _head_with_html_retry(session: requests.Session,
-                          url: str,
-                          timeout: int = 15) -> requests.Response:
-    """Performs a HEAD request and retries if HTTP 200 returns an HTML error page."""
-    response = session.head(url, allow_redirects=True, timeout=timeout)
-    content_type = response.headers.get('Content-Type', '')
-    if response.status_code == 200 and 'html' in content_type.lower():
-        raise ValueError(f"Server returned HTTP 200 HTML response for {url}")
-    return response
-
-
 def is_valid_url(session: requests.Session, url: str) -> bool:
+    """Returns True if url responds with HTTP 200 and non-HTML content."""
     try:
         with session.get(url, stream=True, timeout=20) as response:
             if response.status_code != 200:
                 return False
-            content_type = response.headers.get("Content-Type", "")
-            if "html" in content_type.lower():
+            if _is_html_response(response):
+                return False
+            first_chunk = b''
+            for chunk in response.iter_content(chunk_size=512):
+                if chunk:
+                    first_chunk = chunk[:512]
+                    break
+            if not first_chunk or _is_html_response(response, first_chunk):
                 return False
             return True
     except Exception as e:
@@ -1178,20 +1165,6 @@ def is_valid_url(session: requests.Session, url: str) -> bool:
 
 
 _BASELINE_YEAR = 2025
-
-
-def _retain_cached_if_exists(url_to_check: str):
-    """If a cached file exists in persistent storage for url_to_check, retain it in _FILES_TO_DOWNLOAD."""
-    file_name = url_to_check.split('/')[-1]
-    cached_file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH, file_name)
-    if os.path.isfile(cached_file_path):
-        logging.warning(
-            f"HEAD probe failed for {url_to_check}, but cached copy exists at {cached_file_path}; retaining in download list."
-        )
-        _FILES_TO_DOWNLOAD.append({
-            "download_path": url_to_check,
-            "is_historical": False
-        })
 
 
 def add_future_year_urls():
@@ -1205,138 +1178,126 @@ def add_future_year_urls():
     # Initialize the list to store files to download
     _FILES_TO_DOWNLOAD = []
 
-    # Use a retry-enabled requests session for connection pooling and 429/5xx backoff
+    # Use a polite single-layer retry session
     session = _create_retry_session()
-    with open(os.path.join(_MODULE_DIR, 'input_url.json'), 'r') as input_file:
-        _FILES_TO_DOWNLOAD = json.load(input_file)
+    try:
+        with open(os.path.join(_MODULE_DIR, 'input_url.json'),
+                  'r') as input_file:
+            _FILES_TO_DOWNLOAD = json.load(input_file)
 
-    GCS_BUCKET_NAME, GCS_SKIP_FILE_PATH = extract_gcs_info()
-    # Read URLs from the GCS-hosted config file
+        GCS_BUCKET_NAME, GCS_SKIP_FILE_PATH = extract_gcs_info()
+        # Fetch skip urls from GCS
+        skip_urls = fetch_skip_urls_from_gcs(GCS_BUCKET_NAME,
+                                             GCS_SKIP_FILE_PATH)
 
-    # Fetch skip urls from GCS
-    skip_urls = fetch_skip_urls_from_gcs(GCS_BUCKET_NAME, GCS_SKIP_FILE_PATH)
+        logging.info(f"Fetched {len(skip_urls)} URLs to skip from GCS.")
+        logging.info(f"Urls fetched from the json to skip: {skip_urls}")
 
-    logging.info(f"Fetched {len(skip_urls)} URLs to skip from GCS.")
-    logging.info(f"Urls fetched from the json to skip: {skip_urls}")
+        # Filter based on skip list + live URL check
+        _FILES_TO_DOWNLOAD = [
+            url for url in _FILES_TO_DOWNLOAD
+            if (url["download_path"] not in skip_urls  # not suspicious, keep it
+                or (url["download_path"] in skip_urls and is_valid_url(
+                    session, url["download_path"]))  # suspicious, passes check
+               )
+        ]
+        for item in _FILES_TO_DOWNLOAD:
+            item["is_historical"] = True
 
-    #Filter based on skip list + live URL check
-    _FILES_TO_DOWNLOAD = [
-        url for url in _FILES_TO_DOWNLOAD
-        if (url["download_path"] not in skip_urls  # not suspicious, keep it
-            or (url["download_path"] in skip_urls and is_valid_url(
-                session, url["download_path"]))  # suspicious, but passes check
-           )
-    ]
-    for item in _FILES_TO_DOWNLOAD:
-        item["is_historical"] = True
+        logging.info(
+            f"Historical urls fetched from input_json: {_FILES_TO_DOWNLOAD}")
 
-    logging.info(
-        f"Historical urls fetched from input_json: {_FILES_TO_DOWNLOAD}")
+        # List of URLs with placeholders for {YEAR} and {i}
+        urls_to_scan = [
+            "https://www2.census.gov/programs-surveys/popest/datasets/2020-{YEAR}/national/asrh/nc-est{YEAR}-agesex-res.csv",  # No {i}
+            "https://www2.census.gov/programs-surveys/popest/tables/2020-{YEAR}/state/asrh/sc-est{YEAR}-syasex-{i}.xlsx",  # Contains {i}
+            "https://www2.census.gov/programs-surveys/popest/datasets/2020-{YEAR}/counties/asrh/cc-est{YEAR}-agesex-all.csv",  # No {i}
+            "https://www2.census.gov/programs-surveys/popest/tables/2020-{YEAR}/state/detail/sc-est{YEAR}-agesex-{i}.xlsx"  # Contains {i}
+        ]
 
-    # List of URLs with placeholders for {YEAR} and {i}
-    urls_to_scan = [
-        "https://www2.census.gov/programs-surveys/popest/datasets/2020-{YEAR}/national/asrh/nc-est{YEAR}-agesex-res.csv",  # No {i}
-        "https://www2.census.gov/programs-surveys/popest/tables/2020-{YEAR}/state/asrh/sc-est{YEAR}-syasex-{i}.xlsx",  # Contains {i}
-        "https://www2.census.gov/programs-surveys/popest/datasets/2020-{YEAR}/counties/asrh/cc-est{YEAR}-agesex-all.csv",  # No {i}
-        "https://www2.census.gov/programs-surveys/popest/tables/2020-{YEAR}/state/detail/sc-est{YEAR}-agesex-{i}.xlsx"  # Contains {i}
-    ]
+        downloaded_year_urls = set()
+        selected_year = None
+        max_future_year = min(2030, datetime.date.today().year + 1)
 
-    # A set to track downloaded URLs for unique {YEAR} and URLs without {i}
-    downloaded_year_urls = set()
-    selected_year = None
-
-    # Loop through years in reverse order from 2030 down to _BASELINE_YEAR
-    for future_year in range(2030, _BASELINE_YEAR - 1, -1):
-        # We check the National CSV first. If it's 404, the whole year is skipped.
-        gatekeeper_url = urls_to_scan[0].format(YEAR=future_year)
-        try:
-            response = _head_with_html_retry(session,
-                                             gatekeeper_url,
-                                             timeout=15)
-            time.sleep(0.2)
-            content_type = response.headers.get('Content-Type', '')
-            if response.status_code != 200 or 'html' in content_type.lower():
-                logging.info(
-                    f"Skipping year {future_year}: National file not found or is HTML (status code: {response.status_code})."
+        # Loop through years in reverse order from newest plausible year down to _BASELINE_YEAR
+        for future_year in range(max_future_year, _BASELINE_YEAR - 1, -1):
+            gatekeeper_url = urls_to_scan[0].format(YEAR=future_year)
+            try:
+                response = _head_with_html_retry(session,
+                                                 gatekeeper_url,
+                                                 timeout=15)
+                if response.status_code != 200 or _is_html_response(response):
+                    logging.info(
+                        f"Skipping year {future_year}: National file not found or is HTML (status code: {response.status_code})."
+                    )
+                    continue
+                selected_year = future_year
+                break
+            except (requests.exceptions.RequestException,
+                    TransientDownloadError, ValueError) as e:
+                logging.warning(
+                    f"Skipping year {future_year} due to an error checking the gatekeeper URL: {e}"
                 )
                 continue
-            selected_year = future_year
-            break
-        except (requests.exceptions.RequestException, ValueError) as e:
+
+        if selected_year is None:
             logging.warning(
-                f"Skipping year {future_year} due to an error checking the gatekeeper URL: {e}"
+                f"No gatekeeper URL confirmed via HEAD probe; falling back to baseline year {_BASELINE_YEAR}."
             )
-            continue
+            selected_year = _BASELINE_YEAR
 
-    if selected_year is None:
-        logging.warning(
-            f"No gatekeeper URL confirmed via HEAD probe; falling back to baseline year {_BASELINE_YEAR}."
-        )
-        selected_year = _BASELINE_YEAR
+        YEAR = selected_year
+        # Loop through URLs for the selected vintage year. Once the gatekeeper
+        # confirms the vintage, skip only confirmed 404s (unused FIPS codes) and
+        # fail loudly on transient WAF/network errors so active files are never
+        # silently dropped.
+        for url in urls_to_scan:
+            if "{i}" in url:
+                for i in range(1, 57):
+                    formatted_i = f"{i:02}"
+                    url_to_check = url.format(YEAR=YEAR, i=formatted_i)
+                    logging.info(f"checking url: {url_to_check}")
 
-    YEAR = selected_year
-    # Loop through URLs for the selected vintage year
-    for url in urls_to_scan:
-        if "{i}" in url:  # This URL contains the {i} variable, so we loop through i from 01 to 56
-            for i in range(1, 57):  # Loop i from 01 to 56
-                formatted_i = f"{i:02}"  # Ensure i is always 2 digits (01, 02, ..., 56)
-                url_to_check = url.format(YEAR=YEAR, i=formatted_i)
-                logging.info(f"checking url: {url_to_check}")
-
-                try:
-                    # HEAD calls only fetch headers and should complete quickly.
                     check_url = _head_with_html_retry(session,
                                                       url_to_check,
                                                       timeout=15)
-                    time.sleep(0.1)
-                    content_type = check_url.headers.get('Content-Type', '')
-                    if check_url.status_code == 200 and 'html' not in content_type.lower(
-                    ):
+                    if check_url.status_code == 404:
+                        logging.info(
+                            f"Skipping unused FIPS URL (404): {url_to_check}")
+                        continue
+                    if check_url.status_code == 200 and not _is_html_response(
+                            check_url):
                         _FILES_TO_DOWNLOAD.append({
                             "download_path": url_to_check,
                             "is_historical": False
                         })
                     else:
-                        _retain_cached_if_exists(url_to_check)
+                        raise TransientDownloadError(
+                            f"Unexpected HEAD response (status={check_url.status_code}) "
+                            f"for active state URL: {url_to_check}")
 
-                except (requests.exceptions.RequestException, ValueError) as e:
-                    logging.error(
-                        f"URL is not accessible {url_to_check} due to {e}")
-                    _retain_cached_if_exists(url_to_check)
+            else:
+                url_to_check = url.format(YEAR=YEAR)
+                logging.info(f"checking url: {url_to_check}")
+                if url_to_check in downloaded_year_urls:
+                    continue
 
-        else:  # This URL does not contain {i}, so we only need to process it once per year
-            url_to_check = url.format(YEAR=YEAR)
-            logging.info(f"checking url: {url_to_check}")
-            # If the URL has already been processed for this year, skip it
-            if url_to_check in downloaded_year_urls:
-                continue  # Skip this URL if it's already processed
-
-            try:
-                # HEAD calls only fetch headers and should complete quickly.
                 check_url = _head_with_html_retry(session,
                                                   url_to_check,
                                                   timeout=15)
-                time.sleep(0.1)
-                content_type = check_url.headers.get('Content-Type', '')
-                if check_url.status_code == 200 and 'html' not in content_type.lower(
-                ):
+                if check_url.status_code == 200 and not _is_html_response(
+                        check_url):
                     _FILES_TO_DOWNLOAD.append({
                         "download_path": url_to_check,
                         "is_historical": False
                     })
-                    downloaded_year_urls.add(
-                        url_to_check)  # Mark this URL as processed
-
+                    downloaded_year_urls.add(url_to_check)
                 else:
-                    logging.error(
-                        f"URL returned status code {check_url.status_code}: {url_to_check}"
-                    )
-                    _retain_cached_if_exists(url_to_check)
-
-            except (requests.exceptions.RequestException, ValueError) as e:
-                logging.error(
-                    f"URL is not accessible {url_to_check} due to {e}")
-                _retain_cached_if_exists(url_to_check)
+                    raise TransientDownloadError(
+                        f"Unexpected HEAD response (status={check_url.status_code}) "
+                        f"for active county URL: {url_to_check}")
+    finally:
+        session.close()
 
 
 def _get_target_file_name(file_to_download: dict) -> str:
@@ -1347,134 +1308,76 @@ def _get_target_file_name(file_to_download: dict) -> str:
     return file_to_download['download_path'].split('/')[-1]
 
 
-def cleanup():
-    """Delete unreferenced or expired files in gcs_folder after downloads complete."""
-    if not os.path.exists(_GCS_FOLDER_PERSISTENT_PATH):
-        return
-    active_files = set()
-    if _FILES_TO_DOWNLOAD:
-        active_files = {
-            _get_target_file_name(item) for item in _FILES_TO_DOWNLOAD
-        }
-    for file_name in os.listdir(_GCS_FOLDER_PERSISTENT_PATH):
-        file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH, file_name)
-        if os.path.isfile(file_path):
-            file_age = (time.time() - os.path.getmtime(file_path)) / (24 * 3600)
-            if file_age > _TTL_DAYS and file_name not in active_files:
-                logging.info(f"Cleaning up old file: {file_name}")
-                os.remove(file_path)
+def _download_single_file(
+    session: requests.Session,
+    url: str,
+    max_attempts: int = None,
+    expected_min_bytes: int = None,
+) -> str:
+    """Downloads a single URL to a temporary file via shared download_util."""
+    tmp_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp_file:
+            tmp_file_path = tmp_file.name
+        download_with_retry(
+            session,
+            url,
+            tmp_file_path,
+            timeout=120,
+            max_attempts=max_attempts,
+            expected_min_bytes=expected_min_bytes,
+        )
+        return tmp_file_path
+    except Exception:
+        if tmp_file_path and os.path.exists(tmp_file_path):
+            try:
+                os.remove(tmp_file_path)
+            except OSError:
+                pass
+        raise
 
 
-@retry(tries=3, delay=3, backoff=2, exceptions=(ValueError,))
-def _download_single_file(session: requests.Session, url: str) -> str:
-    """Downloads a single URL to a temporary file, retrying on HTML error responses."""
-    with session.get(url, stream=True, timeout=120) as response:
-        response.raise_for_status()
-        content_type = response.headers.get('Content-Type', '')
-        if 'html' in content_type.lower():
-            raise ValueError(f"Server returned HTML error page for URL: {url}")
-
-        tmp_file_path = None
-        try:
-            with tempfile.NamedTemporaryFile(delete=False) as tmp_file:
-                tmp_file_path = tmp_file.name
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        tmp_file.write(chunk)
-            return tmp_file_path
-        except Exception:
-            if tmp_file_path and os.path.exists(tmp_file_path):
-                try:
-                    os.remove(tmp_file_path)
-                except OSError:
-                    pass
-            raise
-
-
-def download_files():
+def download_files(historic_before: int = 0):
     """
-    Download files from URLs listed in _FILES_TO_DOWNLOAD.
-    Skips URLs listed in skip_url.json from GCS.
+    Download files from URLs listed in _FILES_TO_DOWNLOAD directly to _INPUT_FILE_PATH.
     """
     global _FILES_TO_DOWNLOAD
     session = _create_retry_session()
 
-    # Ensure the directory exists (it shouldn't "expect" it to be there)
-    os.makedirs(_GCS_FOLDER_PERSISTENT_PATH, exist_ok=True)
     os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
 
-    # Get set of already downloaded files
-    downloaded_files = set(os.listdir(_GCS_FOLDER_PERSISTENT_PATH))
-
-    for file_to_download in _FILES_TO_DOWNLOAD:
-        url = file_to_download['download_path']
-        file_name_to_save = _get_target_file_name(file_to_download)
-        cached_file_path = os.path.join(_GCS_FOLDER_PERSISTENT_PATH,
-                                        file_name_to_save)
-        is_historical = file_to_download.get('is_historical', False)
-
-        # Reuse cached file if it exists (historical files never expire; dynamic files use _TTL_DAYS)
-        if file_name_to_save in downloaded_files and os.path.isfile(
-                cached_file_path):
-            if is_historical:
+    try:
+        for file_to_download in _FILES_TO_DOWNLOAD:
+            url = file_to_download['download_path']
+            if is_historic_census_url(url, historic_before=historic_before):
                 logging.info(
-                    f"Skipping download, using immutable historical cached file: {file_name_to_save}"
+                    f"Skipping frozen pre-{historic_before} URL (served from historic/): {url}"
                 )
-                shutil.copy(cached_file_path,
-                            os.path.join(_INPUT_FILE_PATH, file_name_to_save))
                 file_to_download['is_downloaded'] = True
                 continue
-            file_age = (time.time() -
-                        os.path.getmtime(cached_file_path)) / (24 * 3600)
-            if file_age <= _TTL_DAYS:
-                logging.info(
-                    f"Skipping download, using cached file: {file_name_to_save}"
-                )
-                shutil.copy(cached_file_path,
-                            os.path.join(_INPUT_FILE_PATH, file_name_to_save))
-                file_to_download['is_downloaded'] = True
-                continue
-            logging.info(
-                f"Cached file {file_name_to_save} expired (age: {file_age:.1f} days); refreshing."
-            )
+            file_name_to_save = _get_target_file_name(file_to_download)
+            dest_path = os.path.join(_INPUT_FILE_PATH, file_name_to_save)
 
-        tmp_file_path = None
-        try:
-            tmp_file_path = _download_single_file(session, url)
-
-            # Copy to local destination
-            shutil.copy(tmp_file_path,
-                        os.path.join(_INPUT_FILE_PATH, file_name_to_save))
-
-            # Move to gcs destination (optimized from shutil.copy + os.remove)
-            shutil.move(tmp_file_path, cached_file_path)
             tmp_file_path = None
-            downloaded_files.add(file_name_to_save)
-
-            file_to_download['is_downloaded'] = True
-            logging.info(f"Downloaded file: {url}")
-
-        except Exception as e:
-            if tmp_file_path and os.path.exists(tmp_file_path):
-                try:
-                    os.remove(tmp_file_path)
-                except OSError:
-                    pass
-            if os.path.isfile(cached_file_path):
-                logging.warning(
-                    f"Failed to refresh {url} after retries ({e}); falling back to cached file: {file_name_to_save}"
-                )
-                os.utime(cached_file_path, None)
-                shutil.copy(cached_file_path,
-                            os.path.join(_INPUT_FILE_PATH, file_name_to_save))
+            try:
+                tmp_file_path = _download_single_file(session, url)
+                shutil.move(tmp_file_path, dest_path)
+                tmp_file_path = None
                 file_to_download['is_downloaded'] = True
-                continue
-            file_to_download['is_downloaded'] = False
-            logging.error(f"Error downloading {url}: {e}")
-            raise
-        time.sleep(0.5)
+                logging.info(f"Downloaded file: {url}")
+            except Exception as e:
+                if tmp_file_path and os.path.exists(tmp_file_path):
+                    try:
+                        os.remove(tmp_file_path)
+                    except OSError:
+                        pass
+                file_to_download['is_downloaded'] = False
+                logging.error(f"Error downloading {url}: {e}")
+                raise
 
-    return True
+        return True
+    finally:
+        session.close()
 
 
 def main(_):
@@ -1495,8 +1398,6 @@ def main(_):
         os.makedirs(data_file_path, exist_ok=True)
     if not (os.path.exists(_INPUT_FILE_PATH)):
         os.makedirs(_INPUT_FILE_PATH, exist_ok=True)
-    if not (os.path.exists(_GCS_FOLDER_PERSISTENT_PATH)):
-        os.makedirs(_GCS_FOLDER_PERSISTENT_PATH, exist_ok=True)
 
     cleaned_csv_path = data_file_path + os.sep + csv_name
     mcf_path = data_file_path + os.sep + mcf_name
@@ -1513,15 +1414,12 @@ def main(_):
             return
         # download & process
         add_future_year_urls()
-        download_status = download_files()
-        cleanup()
+        download_status = download_files(historic_before=_FLAGS.historic_before)
     if download_status and (mode == "" or mode == "process"):
         try:
             loader = PopulationEstimateBySex(_INPUT_FILE_PATH, cleaned_csv_path,
                                              mcf_path, tmcf_path)
             loader.process()
-
-            # The persistent folder is intentionally kept to allow for TTL caching.
         except Exception as e:
             logging.fatal(f"The processing is failed due to the error: {e}")
 

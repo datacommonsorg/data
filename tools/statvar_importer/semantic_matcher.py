@@ -25,23 +25,29 @@ from absl import logging
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
-_DATA_DIR = _SCRIPT_DIR.split('/data', 1)[0]
-sys.path.append(os.path.join(_DATA_DIR, 'data', 'util'))
+_REPO_ROOT = os.path.dirname(os.path.dirname(_SCRIPT_DIR))
+sys.path.append(os.path.join(_REPO_ROOT, 'util'))
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_string('semantic_matcher_corpus', '',
-                    'Corpus file with key, value')
-flags.DEFINE_string('semantic_matcher_cache',
-                    'sample_schema_embeddings-all-MiniLM-L6-v2.pkl',
-                    'Cache pickle file with corpus text and embeddings')
-flags.DEFINE_string('semantic_matcher_input', '',
-                    'Input file with lookup queries.')
-flags.DEFINE_string('semantic_matcher_output', '',
-                    'Output file with results per query.')
-flags.DEFINE_string('semantic_matcher_model', 'all-MiniLM-L6-v2',
-                    'Output file with results per query.')
-flags.DEFINE_bool('semantic_matcher_debug', False, 'Enable debug logs.')
+_DEFAULT_MODEL = 'all-MiniLM-L6-v2'
+_DEFAULT_CACHE = 'sample_schema_embeddings-all-MiniLM-L6-v2.pkl'
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('semantic_matcher_corpus', '',
+                        'Corpus file with key, value')
+    flags.DEFINE_string('semantic_matcher_cache', _DEFAULT_CACHE,
+                        'Cache pickle file with corpus text and embeddings')
+    flags.DEFINE_string('semantic_matcher_input', '',
+                        'Input file with lookup queries.')
+    flags.DEFINE_string('semantic_matcher_output', '',
+                        'Output file with results per query.')
+    flags.DEFINE_string('semantic_matcher_model', _DEFAULT_MODEL,
+                        'SentenceTransformer embeddings model name.')
+    flags.DEFINE_bool('semantic_matcher_debug', False, 'Enable debug logs.')
+
 
 from config_map import ConfigMap
 from counters import Counters
@@ -256,12 +262,9 @@ class SemanticMatcher:
 
 def get_semantic_matcher_default_config() -> dict:
     """Get default config for semantic_matcher."""
-    # Use default values of flags for tests
-    if not _FLAGS.is_parsed():
-        _FLAGS.mark_as_parsed()
     return {
-        'embeddings_model': _FLAGS.semantic_matcher_model,
-        'semantic_matcher_cache': _FLAGS.semantic_matcher_cache,
+        'embeddings_model': _DEFAULT_MODEL,
+        'semantic_matcher_cache': _DEFAULT_CACHE,
     }
 
 
@@ -318,18 +321,33 @@ def semantic_matcher_lookup(corpus_file: str,
 
 def main(_):
     # Launch a web server if --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
+    if process_http_server.run_http_server(
+            server_config=server_config,
+            script=__file__,
+            form_fields=form_fields,
+    ):
         return
 
     if _FLAGS.semantic_matcher_debug:
         logging.set_verbosity(2)
 
+    config = ConfigMap({
+        'embeddings_model': _FLAGS.semantic_matcher_model,
+        'semantic_matcher_cache': _FLAGS.semantic_matcher_cache,
+    })
     semantic_matcher_lookup(
         _FLAGS.semantic_matcher_corpus,
         _FLAGS.semantic_matcher_input,
         _FLAGS.semantic_matcher_output,
+        config=config,
     )
 
 
 if __name__ == '__main__':
+    _define_flags()
+    process_http_server.define_http_server_flags()
     app.run(main)

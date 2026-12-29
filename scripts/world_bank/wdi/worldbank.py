@@ -15,6 +15,7 @@
     indicator codes provided by the indicatorSchemaFile flag for all years
     and for all countries provided in WorldBankCountries.csv. """
 
+from collections.abc import Mapping
 import io
 import itertools
 import os
@@ -212,6 +213,25 @@ RESOLUTION_TO_EXISTING_DCID = {
 }
 
 
+def _tidy_worldbank_df(df):
+    """Reshapes a wide World Bank DataFrame into numeric observations."""
+    if df is None or df.empty:
+        return pd.DataFrame(columns=[
+            'CountryName', 'CountryCode', 'IndicatorName', 'IndicatorCode',
+            'year', 'Value'
+        ])
+    df = df.rename(columns=WORLDBANK_COL_REMAP)
+    df = df.set_index(
+        ['CountryName', 'CountryCode', 'IndicatorName', 'IndicatorCode'])
+    df = df.stack()
+    df.index = df.index.rename('year', level=4)
+    df.name = "Value"
+    df = df.reset_index()
+
+    df['Value'] = pd.to_numeric(df['Value'], errors='coerce')
+    return df.dropna(subset=['Value'])
+
+
 def read_worldbank(iso3166alpha3, mode):
     """ Fetches and tidies all ~1500 World Bank indicators
         for a given ISO 3166 alpha 3 code.
@@ -248,55 +268,84 @@ def read_worldbank(iso3166alpha3, mode):
             logging.fatal('Failed to retrieve %s', iso3166alpha3)
 
         myzipfile = zipfile.ZipFile(io.BytesIO(r.content))
-        file_to_open = next(
-            (f for f in myzipfile.namelist() if f.startswith("API")), None)
+        # Require _DS2_ (World Development Indicators); World Bank's CSV
+        # endpoint occasionally serves non-WDI archives (e.g., _DS6_ Debt
+        # Statistics), which must fall back to the Excel endpoint.
+        file_to_open = next((f for f in myzipfile.namelist()
+                             if f.startswith("API") and "_DS2_" in f), None)
 
-        df = None
+        raw_df = None
         # Check if CSV exists in the ZIP
         if file_to_open:
             line_match = re.compile(r"\"([^\"]*)\"")
             for line in myzipfile.open(file_to_open).readlines():
                 cols = line_match.findall(line.decode("utf-8"))
                 if len(cols) > 2:
-                    if df is None:
-                        df = pd.DataFrame(columns=cols)
+                    if raw_df is None:
+                        raw_df = pd.DataFrame(columns=cols)
                     else:
-                        df = pd.concat(
-                            [df, pd.DataFrame([cols], columns=df.columns)],
-                            ignore_index=True)
+                        raw_df = pd.concat([
+                            raw_df,
+                            pd.DataFrame([cols], columns=raw_df.columns)
+                        ],
+                                           ignore_index=True)
 
-        # 2. FALLBACK: Download Excel ZIP if CSV was missing or invalid
-        if df is None:
-            logging.info('API file not in CSV zip. Trying Excel zip for %s',
-                         iso3166alpha3)
+        df = _tidy_worldbank_df(raw_df)
+
+        # 2. FALLBACK: Download Excel if WDI (_DS2_) CSV was missing or had no
+        # numeric observations.
+        source_url = csv_url
+        source_status = r.status_code
+        if df.empty:
+            if file_to_open is None:
+                logging.info(
+                    'WDI (_DS2_) API file not in CSV zip (files=%s). '
+                    'Trying Excel for %s', myzipfile.namelist(), iso3166alpha3)
+            else:
+                logging.info(
+                    'WDI (_DS2_) API CSV %s had no numeric observations. '
+                    'Trying Excel for %s', file_to_open, iso3166alpha3)
             excel_url = f"http://api.worldbank.org/v2/en/country/{iso3166alpha3}?downloadformat=excel"
             r_ex = retry_call(requests.get,
                               fargs=[excel_url],
                               tries=3,
                               delay=20,
                               backoff=1.5)
+            source_url = excel_url
+            source_status = r_ex.status_code
 
-            if r_ex.status_code == 200:
-                # The Excel "ZIP" usually contains an .xls file.
-                # World Bank sometimes sends the .xls directly or inside a zip.
-                # This logic handles the Excel stream directly:
-                df = pd.read_excel(io.BytesIO(r_ex.content),
-                                   sheet_name=0,
-                                   skiprows=3)
-            else:
-                logging.warning('Failed to find data in any format for %s',
-                                iso3166alpha3)
-                return None
-        df = df.rename(columns=WORLDBANK_COL_REMAP)
-        df = df.set_index(
-            ['CountryName', 'CountryCode', 'IndicatorName', 'IndicatorCode'])
-        df = df.stack()
-        df.index = df.index.rename('year', level=4)
-        df.name = "Value"
-        df = df.reset_index()
+            if r_ex.status_code != 200:
+                raise RuntimeError(
+                    f'Failed to retrieve WDI data for {iso3166alpha3}: '
+                    f'Excel fallback {excel_url} returned HTTP '
+                    f'{r_ex.status_code} (row_count=0)')
 
-        df['Value'] = pd.to_numeric(df['Value'], errors='coerce')
-        df = df.dropna(subset=['Value'])
+            headers = getattr(r_ex, 'headers', None)
+            content_disposition = ''
+            if isinstance(headers, Mapping):
+                content_disposition = str(
+                    headers.get('Content-Disposition') or
+                    headers.get('content-disposition') or '')
+            if ('filename=' in content_disposition and
+                    '_DS2_' not in content_disposition):
+                raise RuntimeError(
+                    f'Non-WDI Excel fallback returned for {iso3166alpha3} '
+                    f'from {excel_url} '
+                    f'(Content-Disposition={content_disposition!r}, '
+                    f'HTTP {r_ex.status_code}, row_count=0)')
+
+            # The Excel "ZIP" usually contains an .xls file.
+            # World Bank sometimes sends the .xls directly or inside a zip.
+            # This logic handles the Excel stream directly:
+            raw_ex_df = pd.read_excel(io.BytesIO(r_ex.content),
+                                      sheet_name=0,
+                                      skiprows=3)
+            df = _tidy_worldbank_df(raw_ex_df)
+
+        if df.empty:
+            raise RuntimeError(
+                f'No numeric WDI observations found for {iso3166alpha3} from '
+                f'{source_url} (HTTP {source_status}, row_count=0)')
 
         # Save preprocessed version
         out_path = os.path.join(_MODULE_DIR, 'preprocessed_source_csv',
@@ -425,12 +474,18 @@ def download_indicator_data(worldbank_countries, indicator_codes, mode):
     for country_code in worldbank_countries['ISO3166Alpha3']:
         country_df = read_worldbank(country_code, mode)
 
-        if country_df is None:
-            continue
+        if country_df is None or country_df.empty:
+            raise RuntimeError(
+                f'No WDI data returned for country {country_code}')
 
         # Remove unneccessary indicators.
         country_df = country_df[country_df['IndicatorCode'].isin(
-            indicators_to_keep)]
+            indicators_to_keep)].copy()
+        if country_df.empty:
+            raise RuntimeError(
+                f'No configured WDI indicators found for country '
+                f'{country_code} (matched 0 of {len(indicators_to_keep)} '
+                f'configured indicators)')
         # Map country codes to ISO.
         country_df['ISO3166Alpha3'] = country_code
         # Add new row to main datframe.

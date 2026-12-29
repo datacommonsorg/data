@@ -1,0 +1,114 @@
+Node: dcid:Count_School_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of School: Kindergarten"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_BachelorOfArtsMajor_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelor's degree in arts major and enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:ArtsMajor
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_BachelorOfEducationMajor_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelor's degree in education major and enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:EducationMajor
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_BachelorOfHumanityAndArts_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelor's degree in humanity and arts and enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:HumanityAndArts
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_BachelorsDegree_Female_TertiaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of female student with bachelors degree and tertiary education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:BachelorsDegree
+gender: dcid:Female
+schoolGradeLevel: dcid:TertiaryEducation
+
+Node: dcid:Count_Student_BachelorsDegree_TertiaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelors degree and tertiary education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:BachelorsDegree
+schoolGradeLevel: dcid:TertiaryEducation
+
+Node: dcid:Count_Student_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_Female_TertiaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of female student with tertiary education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:TertiaryEducation
+
+Node: dcid:Count_Student_Male_UniversityEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of male student with university education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolGradeLevel: dcid:UniversityEducation
+
+Node: dcid:Count_Student_TertiaryEducation
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:TertiaryEducation
+
+Node: dcid:Count_Student_UpperDiploma_Female_TertiaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of female student with upper diploma and tertiary education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:UpperDiploma
+gender: dcid:Female
+schoolGradeLevel: dcid:TertiaryEducation
+
+Node: dcid:Count_Student_UpperDiploma_TertiaryEducation
+typeOf: dcid:StatisticalVariable
+name: "Count of student with upper diploma and tertiary education"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+enrollmentLevel: dcid:UpperDiploma
+schoolGradeLevel: dcid:TertiaryEducation
+
+Node: dcid:Count_Teacher_FullTimeEmployee_UniversityAndCollegeTeacher
+typeOf: dcid:StatisticalVariable
+name: "Count of teacher with full time employee and University and college teacher"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:FullTimeEmployee
+facultyType: dcid:UniversityAndCollegeTeacher

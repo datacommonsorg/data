@@ -1,0 +1,11 @@
+parameter,value
+import_name,US_ITA_Economic_Activity
+url,https://www.trade.gov/report/tradestats-express-national-and-state-trade-data
+description,"Annual US goods exports, imports, trade balance, and two-way trade by partner country and NAICS-3 product category from US ITA TradeStats Express"
+release_frequency,annual
+start_date,2009
+process,"Download partner-country trade CSVs from ITA TradeStats Express via download.py, then run stat_var_processor.py with shared PVMaps and statvar_remap.csv"
+header_rows,1
+mapped_columns,4
+recon_property,variableMeasured
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,#input"

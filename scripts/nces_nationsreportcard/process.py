@@ -34,8 +34,16 @@ MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(MODULE_DIR, '..', '..'))
 if REPO_ROOT not in sys.path:
     sys.path.insert(1, REPO_ROOT)
+sys.path.append(os.path.join(REPO_ROOT, 'tools', 'statvar_importer'))
+sys.path.append(os.path.join(REPO_ROOT, 'util'))
 
 # pylint:disable=wrong-import-position,import-error
+import config_flags
+from dc_api_wrapper import dc_api_get_node_property_values
+from mcf_file_util import get_numeric_value
+from stat_var_processor import StatVarDataProcessor
+from stat_var_processor import process
+
 from scripts.nces_nationsreportcard.config.conf import denominator_ignore_prop
 
 # pylint:enable=wrong-import-position,import-error
@@ -59,8 +67,6 @@ PERCENT_PROPERTY_NODE = ('\nNode: dcid:percent\n'
                          'typeOf: schema:Property\n'
                          'name: "percent"\n'
                          'domainIncludes: dcs:Student\n')
-
-_PROCESSOR_RUNTIME: Optional[tuple] = None
 
 
 def strip_mcf_namespace(value: str) -> str:
@@ -206,10 +212,6 @@ def should_emit_percent_student_domain(
     if override is not None:
         return bool(override)
     if lookup_fn is None:
-        _ensure_processor_paths()
-        # pylint:disable=import-outside-toplevel,import-error
-        from dc_api_wrapper import dc_api_get_node_property_values
-        # pylint:enable=import-outside-toplevel,import-error
         lookup_fn = dc_api_get_node_property_values
     try:
         response = lookup_fn(['percent'], config) or {}
@@ -242,247 +244,205 @@ def append_percent_domain_includes(
     return True
 
 
-def _ensure_processor_paths() -> None:
-    """Adds StatVar importer and util directories to sys.path lazily."""
-    for path in (
-            os.path.join(REPO_ROOT, 'tools', 'statvar_importer'),
-            os.path.join(REPO_ROOT, 'util'),
-    ):
-        if path not in sys.path:
-            sys.path.insert(1, path)
+class NaepEduPerformance(StatVarDataProcessor):
+    """Custom StatVarDataProcessor for NCES Nation's Report Card (NAEP)."""
 
+    _import_name = 'naep'
+    input_path = os.path.join(MODULE_DIR, 'input_files')
 
-def _load_processor_runtime() -> tuple:
-    """Lazily imports StatVarDataProcessor and defines NaepEduPerformance.
+    def __init__(self,
+                 pv_mapper=None,
+                 config_dict: dict = None,
+                 counters_dict: dict = None):
+        super().__init__(pv_mapper=pv_mapper,
+                         config_dict=config_dict,
+                         counters_dict=counters_dict)
+        self._header_map = None
+        self._fast_cols = None
+        self._sv_template_cache = {}
+        self._place_cache = {}
+        self._date_cache = {}
+        self._denom_dcid_cache = {}
 
-    Keeping `stat_var_processor` and `mcf_file_util` imports out of module import
-    time prevents global absl.flags (`--output_path`, `--input_file`, `--debug`)
-    from colliding across unrelated test modules during `unittest discover`.
-    """
-    global _PROCESSOR_RUNTIME  # pylint:disable=global-statement
-    if _PROCESSOR_RUNTIME is not None:
-        return _PROCESSOR_RUNTIME
+    def init_file_state(self, filename: str):
+        super().init_file_state(filename)
+        self._header_map = None
+        self._fast_cols = None
 
-    _ensure_processor_paths()
-    # pylint:disable=import-outside-toplevel,import-error,too-few-public-methods,protected-access
-    from mcf_file_util import get_numeric_value
-    from stat_var_processor import StatVarDataProcessor
-    from stat_var_processor import process
+    def preprocess_row(self, row: list, row_index: int) -> list:
+        """Filters suppressed and redundant rows on uncached path."""
+        if row_index > 1 and self._fast_cols is None:
+            if should_drop_naep_row(row, self._header_map):
+                return []
+        return row
 
-    class NaepEduPerformance(StatVarDataProcessor):
-        """Custom StatVarDataProcessor for NCES Nation's Report Card (NAEP)."""
+    def process_row(self, row: list, row_index: int):
+        """Processes a CSV row with exact StatVar PV memoization."""
+        if row_index == 1:
+            self._header_map = {col.strip(): idx for idx, col in enumerate(row)}
+            if (_REQUIRED_FAST_COLS.issubset(self._header_map.keys()) and
+                    self._config.get('enable_naep_fast_path', True)):
+                hm = self._header_map
+                req_indices = [hm[c] for c in _REQUIRED_FAST_COLS]
+                self._fast_cols = (
+                    hm['year'],
+                    hm['CohortLabel'],
+                    hm['stattype'],
+                    hm['subject'],
+                    hm['scale'],
+                    hm['jurisdiction'],
+                    hm.get('variable'),
+                    hm['varValueLabel'],
+                    hm['value'],
+                    hm.get('isStatDisplayable'),
+                    max(req_indices),
+                )
+            super().process_row(row, row_index)
+            return
 
-        _import_name = 'naep'
-        input_path = os.path.join(MODULE_DIR, 'input_files')
+        if self._fast_cols is None:
+            super().process_row(row, row_index)
+            return
 
-        def __init__(self,
-                     pv_mapper=None,
-                     config_dict: dict = None,
-                     counters_dict: dict = None):
-            super().__init__(pv_mapper=pv_mapper,
-                             config_dict=config_dict,
-                             counters_dict=counters_dict)
-            self._header_map = None
-            self._fast_cols = None
-            self._sv_template_cache = {}
-            self._place_cache = {}
-            self._date_cache = {}
-            self._denom_dcid_cache = {}
+        (idx_year, idx_cohort, idx_stat, idx_subj, idx_scale, idx_juris,
+         idx_var, idx_var_label, idx_val, idx_disp, max_req) = self._fast_cols
+        if len(row) <= max_req:
+            super().process_row(row, row_index)
+            return
 
-        def init_file_state(self, filename: str):
-            super().init_file_state(filename)
-            self._header_map = None
-            self._fast_cols = None
-
-        def preprocess_row(self, row: list, row_index: int) -> list:
-            """Filters suppressed and redundant rows on uncached path."""
-            if row_index > 1 and self._fast_cols is None:
-                if should_drop_naep_row(row, self._header_map):
-                    return []
-            return row
-
-        def process_row(self, row: list, row_index: int):
-            """Processes a CSV row with exact StatVar PV memoization."""
-            if row_index == 1:
-                self._header_map = {
-                    col.strip(): idx for idx, col in enumerate(row)
-                }
-                if (_REQUIRED_FAST_COLS.issubset(self._header_map.keys()) and
-                        self._config.get('enable_naep_fast_path', True)):
-                    hm = self._header_map
-                    req_indices = [hm[c] for c in _REQUIRED_FAST_COLS]
-                    self._fast_cols = (
-                        hm['year'],
-                        hm['CohortLabel'],
-                        hm['stattype'],
-                        hm['subject'],
-                        hm['scale'],
-                        hm['jurisdiction'],
-                        hm.get('variable'),
-                        hm['varValueLabel'],
-                        hm['value'],
-                        hm.get('isStatDisplayable'),
-                        max(req_indices),
-                    )
-                super().process_row(row, row_index)
-                return
-
-            if self._fast_cols is None:
-                super().process_row(row, row_index)
-                return
-
-            (idx_year, idx_cohort, idx_stat, idx_subj, idx_scale, idx_juris,
-             idx_var, idx_var_label, idx_val, idx_disp,
-             max_req) = self._fast_cols
-            if len(row) <= max_req:
-                super().process_row(row, row_index)
-                return
-
-            val_str = row[idx_val].strip()
-            if val_str in _SUPPRESSED_VALUES or (idx_disp is not None and
-                                                 idx_disp < len(row) and
-                                                 row[idx_disp].strip() == '0'):
-                self._counters.add_counter('input-rows-ignored-preprocess', 1,
-                                           self.get_current_filename())
-                return
-
-            jurisdiction = row[idx_juris].strip()
-            stattype = row[idx_stat].strip()
-            variable = (row[idx_var].strip()
-                        if idx_var is not None and idx_var < len(row) else '')
-            if is_redundant_naep_row(jurisdiction, variable, stattype):
-                self._counters.add_counter('input-rows-ignored-preprocess', 1,
-                                           self.get_current_filename())
-                return
-
-            sv_cache_key = (
-                row[idx_cohort].strip(),
-                stattype,
-                row[idx_subj].strip(),
-                row[idx_scale].strip(),
-                jurisdiction if jurisdiction in _SECTOR_JURISDICTIONS else '',
-                row[idx_var_label].strip(),
-            )
-            template = self._sv_template_cache.get(sv_cache_key)
-            if template is None:
-                obs_map = self._statvars_map._statvar_obs_map
-                prev_len = len(obs_map)
-                super().process_row(row, row_index)
-                if len(obs_map) > prev_len:
-                    added = next(reversed(obs_map.values()))
-                    self._sv_template_cache[sv_cache_key] = dict(added)
-                    self._place_cache[jurisdiction] = added['observationAbout']
-                    self._date_cache[row[idx_year].strip()] = (
-                        added['observationDate'])
-                return
-
-            place_dcid = self._place_cache.get(jurisdiction)
-            if place_dcid is None:
-                place_pvs = self.resolve_value_references(
-                    self._pv_mapper.get_all_pvs_for_value(
-                        jurisdiction, 'jurisdiction') or [])
-                if not place_pvs or not self.resolve_svobs_place(place_pvs):
-                    super().process_row(row, row_index)
-                    return
-                place_dcid = place_pvs['observationAbout']
-                self._place_cache[jurisdiction] = place_dcid
-
-            year_raw = row[idx_year].strip()
-            obs_date = self._date_cache.get(year_raw)
-            if obs_date is None:
-                year_num = get_numeric_value(year_raw)
-                if year_num is None:
-                    super().process_row(row, row_index)
-                    return
-                date_pvs = {'observationDate': str(year_num)}
-                if not self.resolve_svobs_date(date_pvs):
-                    super().process_row(row, row_index)
-                    return
-                obs_date = date_pvs['observationDate']
-                self._date_cache[year_raw] = obs_date
-
-            num_val = get_numeric_value(val_str)
-            if num_val is None:
-                super().process_row(row, row_index)
-                return
-
-            input_ref_col = self._config.get('input_reference_column', '#input')
-            svobs_pvs = dict(template)
-            svobs_pvs['observationDate'] = obs_date
-            svobs_pvs['observationAbout'] = place_dcid
-            svobs_pvs['value'] = str(num_val)
-            svobs_pvs[input_ref_col] = (
-                f'{self._context.get("__FILE__")}:{row_index}:{idx_val + 1}')
-
-            statvar_dcid = strip_mcf_namespace(svobs_pvs['variableMeasured'])
-            if not self._statvars_map.add_statvar_obs(svobs_pvs):
-                self._counters.add_counter('dropped-svobs-invalid', 1,
-                                           statvar_dcid)
-                self._counters.add_counter('input-rows-processed', 1,
-                                           self.get_current_filename())
-                return
-
-            self._counters.add_counter('generated-statvars', 1, statvar_dcid)
-            self._counters.add_counter('generated-svobs', 1, statvar_dcid)
-            self._counters.add_counter(
-                'generated-svobs-' + self.get_current_filename(), 1)
-            self._section_svobs += 1
-            self._counters.add_counter('input-data-rows', 1,
+        val_str = row[idx_val].strip()
+        if val_str in _SUPPRESSED_VALUES or (idx_disp is not None and
+                                             idx_disp < len(row) and
+                                             row[idx_disp].strip() == '0'):
+            self._counters.add_counter('input-rows-ignored-preprocess', 1,
                                        self.get_current_filename())
+            return
+
+        jurisdiction = row[idx_juris].strip()
+        stattype = row[idx_stat].strip()
+        variable = (row[idx_var].strip()
+                    if idx_var is not None and idx_var < len(row) else '')
+        if is_redundant_naep_row(jurisdiction, variable, stattype):
+            self._counters.add_counter('input-rows-ignored-preprocess', 1,
+                                       self.get_current_filename())
+            return
+
+        sv_cache_key = (
+            row[idx_cohort].strip(),
+            stattype,
+            row[idx_subj].strip(),
+            row[idx_scale].strip(),
+            jurisdiction if jurisdiction in _SECTOR_JURISDICTIONS else '',
+            row[idx_var_label].strip(),
+        )
+        template = self._sv_template_cache.get(sv_cache_key)
+        if template is None:
+            obs_map = self._statvars_map._statvar_obs_map
+            prev_len = len(obs_map)
+            super().process_row(row, row_index)
+            if len(obs_map) > prev_len:
+                added = next(reversed(obs_map.values()))
+                self._sv_template_cache[sv_cache_key] = dict(added)
+                self._place_cache[jurisdiction] = added['observationAbout']
+                self._date_cache[row[idx_year].strip()] = (
+                    added['observationDate'])
+            return
+
+        place_dcid = self._place_cache.get(jurisdiction)
+        if place_dcid is None:
+            place_pvs = self.resolve_value_references(
+                self._pv_mapper.get_all_pvs_for_value(jurisdiction,
+                                                      'jurisdiction') or [])
+            if not place_pvs or not self.resolve_svobs_place(place_pvs):
+                super().process_row(row, row_index)
+                return
+            place_dcid = place_pvs['observationAbout']
+            self._place_cache[jurisdiction] = place_dcid
+
+        year_raw = row[idx_year].strip()
+        obs_date = self._date_cache.get(year_raw)
+        if obs_date is None:
+            year_num = get_numeric_value(year_raw)
+            if year_num is None:
+                super().process_row(row, row_index)
+                return
+            date_pvs = {'observationDate': str(year_num)}
+            if not self.resolve_svobs_date(date_pvs):
+                super().process_row(row, row_index)
+                return
+            obs_date = date_pvs['observationDate']
+            self._date_cache[year_raw] = obs_date
+
+        num_val = get_numeric_value(val_str)
+        if num_val is None:
+            super().process_row(row, row_index)
+            return
+
+        input_ref_col = self._config.get('input_reference_column', '#input')
+        svobs_pvs = dict(template)
+        svobs_pvs['observationDate'] = obs_date
+        svobs_pvs['observationAbout'] = place_dcid
+        svobs_pvs['value'] = str(num_val)
+        svobs_pvs[input_ref_col] = (
+            f'{self._context.get("__FILE__")}:{row_index}:{idx_val + 1}')
+
+        statvar_dcid = strip_mcf_namespace(svobs_pvs['variableMeasured'])
+        if not self._statvars_map.add_statvar_obs(svobs_pvs):
+            self._counters.add_counter('dropped-svobs-invalid', 1, statvar_dcid)
             self._counters.add_counter('input-rows-processed', 1,
                                        self.get_current_filename())
+            return
 
-        def preprocess_stat_var_obs_pvs(self, pvs: dict) -> list:
-            """Filters suppressed/redundant PVs and registers denominator SVs."""
-            if 'value' not in pvs:
-                return [pvs]
-            if should_ignore_naep_pvs(pvs):
-                pvs['#ignore'] = True
-                return [pvs]
+        self._counters.add_counter('generated-statvars', 1, statvar_dcid)
+        self._counters.add_counter('generated-svobs', 1, statvar_dcid)
+        self._counters.add_counter(
+            'generated-svobs-' + self.get_current_filename(), 1)
+        self._section_svobs += 1
+        self._counters.add_counter('input-data-rows', 1,
+                                   self.get_current_filename())
+        self._counters.add_counter('input-rows-processed', 1,
+                                   self.get_current_filename())
 
-            denom_pvs = build_denominator_pvs(
-                pvs,
-                self._config.get('default_svobs_pvs', {}),
-                self._internal_reference_keys,
-                self._config.get('schemaless', False),
-            )
-            if denom_pvs:
-                denom_cache_key = tuple(sorted(denom_pvs.items()))
-                denominator_dcid = self._denom_dcid_cache.get(denom_cache_key)
-                if not denominator_dcid:
-                    denominator_dcid = self.process_stat_var_pvs(denom_pvs)
-                    if not denominator_dcid:
-                        raise RuntimeError(
-                            'Failed to register measurementDenominator StatVar:'
-                            f' {denom_pvs}')
-                    denominator_dcid = strip_mcf_namespace(denominator_dcid)
-                    self._denom_dcid_cache[denom_cache_key] = denominator_dcid
-                pvs['measurementDenominator'] = f'dcid:{denominator_dcid}'
+    def preprocess_stat_var_obs_pvs(self, pvs: dict) -> list:
+        """Filters suppressed/redundant PVs and registers denominator SVs."""
+        if 'value' not in pvs:
+            return [pvs]
+        if should_ignore_naep_pvs(pvs):
+            pvs['#ignore'] = True
             return [pvs]
 
-        def write_outputs(self, output_path: str):
-            """Writes outputs and optionally appends percent domainIncludes."""
-            super().write_outputs(output_path)
-            if not self._config.get('generate_statvar_mcf', True):
-                return
-            statvar_mcf_file = self._config.get('output_statvar_mcf',
-                                                f'{output_path}_stat_vars.mcf')
-            append_percent_domain_includes(statvar_mcf_file,
-                                           self._config.get_configs())
+        denom_pvs = build_denominator_pvs(
+            pvs,
+            self._config.get('default_svobs_pvs', {}),
+            self._internal_reference_keys,
+            self._config.get('schemaless', False),
+        )
+        if denom_pvs:
+            denom_cache_key = tuple(sorted(denom_pvs.items()))
+            denominator_dcid = self._denom_dcid_cache.get(denom_cache_key)
+            if not denominator_dcid:
+                denominator_dcid = self.process_stat_var_pvs(denom_pvs)
+                if not denominator_dcid:
+                    raise RuntimeError(
+                        'Failed to register measurementDenominator StatVar:'
+                        f' {denom_pvs}')
+                denominator_dcid = strip_mcf_namespace(denominator_dcid)
+                self._denom_dcid_cache[denom_cache_key] = denominator_dcid
+            pvs['measurementDenominator'] = f'dcid:{denominator_dcid}'
+        return [pvs]
 
-    # pylint:enable=import-outside-toplevel,import-error,too-few-public-methods,protected-access
-    _PROCESSOR_RUNTIME = (NaepEduPerformance, process)
-    return _PROCESSOR_RUNTIME
-
-
-def get_naep_processor_class():
-    """Returns the lazily loaded NaepEduPerformance processor subclass."""
-    naep_cls, _ = _load_processor_runtime()
-    return naep_cls
+    def write_outputs(self, output_path: str):
+        """Writes outputs and optionally appends percent domainIncludes."""
+        super().write_outputs(output_path)
+        if not self._config.get('generate_statvar_mcf', True):
+            return
+        statvar_mcf_file = self._config.get('output_statvar_mcf',
+                                            f'{output_path}_stat_vars.mcf')
+        append_percent_domain_includes(statvar_mcf_file,
+                                       self._config.get_configs())
 
 
 def main(_):
-    naep_cls, process_fn = _load_processor_runtime()
     default_input_files = [os.path.join(MODULE_DIR, 'input_files', '*.csv')]
     default_output_path = os.path.join(MODULE_DIR, 'output', 'naep_performance')
     default_conf_path = os.path.join(MODULE_DIR, 'config')
@@ -496,12 +456,13 @@ def main(_):
     output_path = _FLAGS.output_path or default_output_path
     config_file = _FLAGS.config_file or default_config_file
     pv_map = _FLAGS.pv_map or default_pv_map
+    config = config_flags.init_config_from_flags(config_file)
 
-    success = process_fn(
-        data_processor_class=naep_cls,
+    success = process(
+        data_processor_class=NaepEduPerformance,
         input_data=input_data,
         output_path=output_path,
-        config=config_file,
+        config=config,
         pv_map_files=pv_map,
         parallelism=_FLAGS.parallelism,
     )
@@ -512,5 +473,5 @@ def main(_):
 
 
 if __name__ == '__main__':
-    _load_processor_runtime()
+    config_flags.define_config_flags()
     app.run(main)

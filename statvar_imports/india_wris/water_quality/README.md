@@ -5,7 +5,7 @@
 - **Import Name**: `IndiaWRISWaterQuality`
 - **Source**: [India Water Resources Information System (WRIS)](https://indiawris.gov.in/wris/#/DataDownload)
 - **Publisher**: National Water Informatics Centre (NWIC), Ministry of Jal Shakti (aggregating Central Ground Water Board (CGWB) and Central Water Commission (CWC) monitoring stations)
-- **Import Mode**: **Semi-Automated** (`cron_schedule: "0 4 * * 1"` — weekly Monday 04:00 UTC). Because `indiawris.gov.in` is geo-fenced to Indian IP addresses and gated by interactive CAPTCHA and email export, raw source CSVs are manually staged to `gs://unresolved_mcf/india_wris/water_quality/input_files/` and downloaded unchanged by `download.py`.
+- **Import Mode**: **Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`, `cron_schedule: "0 4 * * 1"` — weekly Monday 04:00 UTC). Because `indiawris.gov.in` is geo-fenced to Indian IP addresses and gated by interactive CAPTCHA and email export, raw source CSVs are manually staged to `gs://unresolved_mcf/india_wris/water_quality/input_files/` and downloaded unchanged by `download.py`.
 - **Processing**: Exclusively via `tools/statvar_importer/stat_var_processor.py` (no custom Python transformation scripts).
 - **Datasets & Observation Coverage**:
   - **Ground Water Quality (`groundWater.csv`)**: `2000-05` to `2023-04` (`P1Y` observation period across 27 chemical and trace-element parameters).

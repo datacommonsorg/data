@@ -9,24 +9,35 @@
             "provenance_description": "Official public data from the NYC Department of Education, including student performance (test scores, graduation rates), school quality metrics, and student demographics across all five boroughs",
             "scripts": [
                 "download.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/english/*.csv --pv_map=NY_common_pvmap_english.csv --config_file=NY_common_metadata.csv --places_resolved_csv=place_resolver.csv --output_path=output/english",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/maths/*.csv --pv_map=NY_common_pvmap_math.csv --config_file=NY_common_metadata.csv --places_resolved_csv=place_resolver.csv --output_path=output/math"
+                "preprocess.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/english/*.csv --pv_map=NY_common_pvmap.csv,NY_english_pvmap.csv --config_file=NY_common_metadata.csv --places_resolved_csv=place_resolver.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/english --output_counters=counters/english_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/maths/*.csv --pv_map=NY_common_pvmap.csv,NY_math_pvmap.csv --config_file=NY_common_metadata.csv --places_resolved_csv=place_resolver.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output/math --output_counters=counters/math_counters.csv"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output/english.tmcf",
                     "cleaned_csv": "output/english.csv",
-                    "node_mcf": "provenance.mcf"
+                    "node_mcf": [
+                        "output/english*.mcf",
+                        "provenance.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "output/math.tmcf",
-                    "cleaned_csv": "output/math.csv"
+                    "cleaned_csv": "output/math.csv",
+                    "node_mcf": "output/math*.mcf"
                 }
             ],
             "source_files": [
+                "raw_source_files/*",
+                "metadata/*",
                 "input_files/english/*",
-                "input_files/maths/*"
+                "input_files/maths/*",
+                "counters/*.csv",
+                "config.json",
+                "validation_config.json"
             ],
+            "validation_config_file": "validation_config.json",
             "cron_schedule": "30 8 * * 5",
             "_comment": "Schedule: Weekly on Friday at 08:30 UTC"
         }

@@ -243,6 +243,29 @@ class CommonDownloadScriptTest(unittest.TestCase):
         self.assertNotIn('511', query[0]['selection']['values'])
         self.assertNotIn('6', query[0]['selection']['values'])
 
+    def test_hospital_beds_uses_primary_health_sector_url(self):
+        """Verifies hospital beds table uses primary Health sector endpoint."""
+        target_table = [
+            t for t in common_download_script.HEALTH_TABLES
+            if t['filename'] == 'number_of_hospital_beds_by_type.csv'
+        ][0]
+        self.assertEqual(
+            target_table['url'],
+            'https://data.1212.mn/api/v1/en/NSO/'
+            'Education%2C%20health/Main%20indicators%20for%20Health%20sector/'
+            'DT_NSO_2100_005V3.px',
+        )
+        self.assertEqual(
+            target_table['query'],
+            [{
+                'code': 'Бүс',
+                'selection': {
+                    'filter': 'item',
+                    'values': ['0']
+                }
+            }],
+        )
+
     @mock.patch('common_download_script.fetch_and_save_data')
     @mock.patch('os.makedirs')
     def test_download_datasets_filters_by_domain(self, mock_makedirs,

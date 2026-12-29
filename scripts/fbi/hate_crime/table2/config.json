@@ -68,7 +68,11 @@
         },
         "human trafficking, commercial sex acts": {
             "crimeType": "HumanTrafficking_CommercialSexActs"
-        },        "other crimes against person": {
+        },
+        "human trafficking, involuntary servitude": {
+            "crimeType": "HumanTrafficking_InvoluntaryServitude"
+        },
+        "other crimes against person": {
             "crimeType": "UCR_OtherCrimesAgainstPerson"
         },
         "other crimes against property": {

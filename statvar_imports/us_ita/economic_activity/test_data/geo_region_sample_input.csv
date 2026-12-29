@@ -1,0 +1,35 @@
+Product,Flow,Country,Product Classification,Unit,Year,Value
+0--All Merchandise,Exports,World,NAICS - 3,Millions of USD,2009,1056042.963028
+0--All Merchandise,Exports,World,NAICS - 3,Millions of USD,2025,2179891.445119
+111--Agricultural Products,Exports,Africa,NAICS - 3,Millions of USD,2009,2672.203562
+111--Agricultural Products,Exports,Africa,NAICS - 3,Millions of USD,2025,3914.589223
+323--Printed Matter & Related Products,Exports,Asia,NAICS - 3,Millions of USD,2009,802.684355
+323--Printed Matter & Related Products,Exports,Asia,NAICS - 3,Millions of USD,2025,691.868474
+910--Waste And Scrap,Exports,Caribbean,NAICS - 3,Millions of USD,2009,18.986473
+910--Waste And Scrap,Exports,Caribbean,NAICS - 3,Millions of USD,2025,16.772933
+0--All Merchandise,Imports,Central America,NAICS - 3,Millions of USD,2009,15914.545015
+0--All Merchandise,Imports,Central America,NAICS - 3,Millions of USD,2025,32533.079728
+920--Used Or Second-Hand Merchandise,Imports,Europe,NAICS - 3,Millions of USD,2009,4475.45632
+920--Used Or Second-Hand Merchandise,Imports,Europe,NAICS - 3,Millions of USD,2011,6106.947201
+930--Used Or Second-Hand Merchandise,Imports,Europe,NAICS - 3,Millions of USD,2012,7311.704794
+930--Used Or Second-Hand Merchandise,Imports,Europe,NAICS - 3,Millions of USD,2025,12825.77305
+980--Goods Returned (Exports for Canada Only),Imports,Middle East,NAICS - 3,Millions of USD,2009,1030.394663
+980--Goods Returned (Exports for Canada Only),Imports,Middle East,NAICS - 3,Millions of USD,2025,3714.901132
+0--All Merchandise,Trade Balance,North Africa,NAICS - 3,Millions of USD,2009,-6329.649584
+0--All Merchandise,Trade Balance,North Africa,NAICS - 3,Millions of USD,2025,8172.179972
+115--Products Supporting Agriculture And Forestry,Trade Balance,North America,NAICS - 3,Millions of USD,2022,-5.339252
+115--Products Supporting Agriculture And Forestry,Trade Balance,North America,NAICS - 3,Millions of USD,2025,-12.864319
+"335--Electrical Equipment, Appliances & Components",Trade Balance,Oceania and Australia,NAICS - 3,Millions of USD,2009,508.639064
+"335--Electrical Equipment, Appliances & Components",Trade Balance,Oceania and Australia,NAICS - 3,Millions of USD,2025,1403.582096
+990--Other Special Classification Provisions,Trade Balance,World,NAICS - 3,Millions of USD,2009,10237.752809
+990--Other Special Classification Provisions,Trade Balance,World,NAICS - 3,Millions of USD,2025,30006.362701
+0--All Merchandise,Two-Way Trade,South America,NAICS - 3,Millions of USD,2009,151732.675778
+0--All Merchandise,Two-Way Trade,South America,NAICS - 3,Millions of USD,2025,251961.80408
+910--Waste And Scrap,Two-Way Trade,Sub-Saharan Africa,NAICS - 3,Millions of USD,2009,74.309551
+910--Waste And Scrap,Two-Way Trade,Sub-Saharan Africa,NAICS - 3,Millions of USD,2025,66.331111
+920--Used Or Second-Hand Merchandise,Two-Way Trade,Middle East,NAICS - 3,Millions of USD,2009,233.953539
+920--Used Or Second-Hand Merchandise,Two-Way Trade,Middle East,NAICS - 3,Millions of USD,2011,265.098966
+930--Used Or Second-Hand Merchandise,Two-Way Trade,Middle East,NAICS - 3,Millions of USD,2012,2629.385069
+930--Used Or Second-Hand Merchandise,Two-Way Trade,Middle East,NAICS - 3,Millions of USD,2025,3694.870045
+990--Other Special Classification Provisions,Two-Way Trade,World,NAICS - 3,Millions of USD,2009,55329.555043
+990--Other Special Classification Provisions,Two-Way Trade,World,NAICS - 3,Millions of USD,2025,105008.320463

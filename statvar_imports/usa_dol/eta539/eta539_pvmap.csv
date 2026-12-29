@@ -1,0 +1,15 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4,property-5,value-5,property-6,value-6,property-7,value-7,property-8,value-8
+DEFAULT_PV,measurementMethod,BLSSeasonallyUnadjusted,,,,,,,,,,,,,,
+rptdate,observationDate,{Data},,,,,,,,,,,,,,
+c3,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,StateUnemploymentInsurance,claimType,"InitialClaimExcludingIntrastateTransitional,",observationPeriod,P1W,#Aggregate,sum,,
+c4,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,UCFENoStateUnemploymentInsurance,claimType,"InitialClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c5,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,UCXOnly,claimType,"InitialClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c6,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,ShortTimeCompensation,claimType,"InitialClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c7,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,ShortTimeCompensation,claimType,"InitialClaim,",measurementQualifier,ScaledForPartTimeUnemploymentBenefits,observationPeriod,P1W,#Aggregate,sum
+c8,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,StateUnemploymentInsurance,claimType,"ContinuedClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c9,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,UCFENoStateUnemploymentInsurance,claimType,"ContinuedClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c10,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,UCXOnly,claimType,"ContinuedClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c11,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,ShortTimeCompensation,claimType,"ContinuedClaim,",observationPeriod,P1W,#Aggregate,sum,,
+c12,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,ShortTimeCompensation,claimType,"ContinuedClaim,",measurementQualifier,ScaledForPartTimeUnemploymentBenefits,observationPeriod,P1W,#Aggregate,sum
+c17,value,{Number},populationType,UnemploymentInsuranceClaim,measuredProperty,count,benefitProgram,StateUnemploymentInsuranceOrShortTimeCompensation,claimType,ContinuedClaim,measurementQualifier,MovingAverage1WeekWindow,observationPeriod,P13W,#Aggregate,sum
+c19,value,{Number},populationType,Person,measuredProperty,insuredUnemploymentRate,unemploymentInsuranceStatus,WithCoveredEmployment,measurementQualifier,MovingAverage1WeekWindow,observationPeriod,P13W,,,,

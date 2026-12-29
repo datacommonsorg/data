@@ -13,10 +13,13 @@ jpn_gender_age_total_population.csv,observationAbout,00000
 2060000010,#ignore,True,observationDate,2060
 年齢不詳,#IgnoreRow,True
 （再掲）年齢不詳,#IgnoreRow,True
+年齢「不詳」,#IgnoreRow,True
 100歳以上,#IgnoreRow,True
 （再掲）100歳以上,#IgnoreRow,True
 ０～４歳,age,[0 4 Years]
+0～4歳,age,[0 4 Years]
 ５～９歳,age,[5 9 Years]
+5～9歳,age,[5 9 Years]
 10～14歳,age,[10 14 Years]
 15～19歳,age,[15 19 Years]
 20～24歳,age,[20 24 Years]
@@ -33,6 +36,7 @@ jpn_gender_age_total_population.csv,observationAbout,00000
 75～79歳,age,[75 79 Years]
 80～84歳,age,[80 84 Years]
 85歳以上,age,[85 - Years]
+（再掲）85歳以上,age,[85 - Years]
 85～89歳,age,[85 89 Years]
 90～94歳,age,[90 94 Years]
 95～99歳,age,[95 99 Years]
@@ -427,6 +431,8 @@ I9108_自殺者数【人】,populationType,MortalityEvent,measuredProperty,count
 2060100000,observationDate,2060
 全国_時系列 コード,observationAbout,{Data}
 全国，都道府県，市区町村 コード,observationAbout,{Data}
+全国～人口50万以上の市 コード,observationAbout,{Data}
+全国、都道府県、市区町村（2000年市区町村含む） コード,observationAbout,{Data}
 地域 コード,observationAbout,{Data}
 地域1980 コード,observationAbout,{Data}
 地域1985 コード,observationAbout,{Data}
