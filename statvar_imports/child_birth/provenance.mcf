@@ -4,7 +4,7 @@ source: dcid:dc/s/UsCentersForDiseaseControlAndPreventionCdc
 isPartOf: dcid:dc/d/UsCentersForDiseaseControlAndPreventionCdc_StateAndNationalProvisionalBirthCounts
 provenanceCategory: dcid:StatisticsProvenance
 descriptionUrl: "https://www.cdc.gov/nchs/nvss/vsrr/provisional-tables.htm"
-sourceDataUrl: "https://data.cdc.gov/api/views/hmz2-vwda/rows.csv?accessType=DOWNLOAD"
+sourceDataUrl: "https://data.cdc.gov/api/v3/views/hmz2-vwda/export.csv"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/usa_child_birth/input_files/"
 sourceReleaseFrequency: "P1Y"
 processingMethod: dcid:StatVarProcessor

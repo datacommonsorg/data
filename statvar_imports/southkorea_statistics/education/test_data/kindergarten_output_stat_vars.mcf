@@ -1,0 +1,460 @@
+Node: dcid:Count_ClassRoom_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of Class Room: Kindergarten"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_ClassRoom_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at national kindergartens"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_ClassRoom_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at private kindergartens"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at public kindergartens"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at national kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at private kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at public kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at national kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at private kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at public kindergartens"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of School: Kindergarten"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_School_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of national kindergartens"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of private kindergartens"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of public kindergartens"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of students with kindergarten educational attainment"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment at national kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment at private kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment at public kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with kindergarten educational attainment at national kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with kindergarten educational attainment at private kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with kindergarten educational attainment at public kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in kindergarten"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in national kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in private kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in public kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in kindergarten"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in national kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in private kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in public kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, Kindergarten"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_Female_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at national kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at private kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Kindergarten"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students at national kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students at private kindergartens"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Teacher_Female_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at national kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Female_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at private kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at public kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of Teacher: Kindergarten"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Teacher_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at national kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at private kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at public kindergartens"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool

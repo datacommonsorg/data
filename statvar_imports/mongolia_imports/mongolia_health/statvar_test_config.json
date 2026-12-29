@@ -1,0 +1,207 @@
+[
+  {
+    "test_name": "Test_Mongolia_Health_DeathsByMonthAndRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/deaths_by_month_and_region_input.csv",
+      "pv_map": "deaths_by_month_and_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/deaths_by_month_and_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "deaths_by_month_and_region_output_csv",
+        "output_file": "output/deaths_by_month_and_region_output.csv",
+        "expected_output_file": "test_data/deaths_by_month_and_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "deaths_by_month_and_region_output_tmcf",
+        "output_file": "output/deaths_by_month_and_region_output.tmcf",
+        "expected_output_file": "test_data/deaths_by_month_and_region_output.tmcf"
+      },
+      {
+        "output_name": "deaths_by_month_and_region_output_stat_vars",
+        "output_file": "output/deaths_by_month_and_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/deaths_by_month_and_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Health_InfantMortalityPer1000LiveBirthsByMonthRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/infant_mortality_per_1000_live_births_by_month_region_input.csv",
+      "pv_map": "infant_mortality_per_1000_live_births_by_month_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/infant_mortality_per_1000_live_births_by_month_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "infant_mortality_per_1000_live_births_by_month_region_output_csv",
+        "output_file": "output/infant_mortality_per_1000_live_births_by_month_region_output.csv",
+        "expected_output_file": "test_data/infant_mortality_per_1000_live_births_by_month_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "infant_mortality_per_1000_live_births_by_month_region_output_tmcf",
+        "output_file": "output/infant_mortality_per_1000_live_births_by_month_region_output.tmcf",
+        "expected_output_file": "test_data/infant_mortality_per_1000_live_births_by_month_region_output.tmcf"
+      },
+      {
+        "output_name": "infant_mortality_per_1000_live_births_by_month_region_output_stat_vars",
+        "output_file": "output/infant_mortality_per_1000_live_births_by_month_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/infant_mortality_per_1000_live_births_by_month_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Health_LiveBirthsByMonthRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/live_births_by_month_region_input.csv",
+      "pv_map": "live_births_by_month_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/live_births_by_month_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "live_births_by_month_region_output_csv",
+        "output_file": "output/live_births_by_month_region_output.csv",
+        "expected_output_file": "test_data/live_births_by_month_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "live_births_by_month_region_output_tmcf",
+        "output_file": "output/live_births_by_month_region_output.tmcf",
+        "expected_output_file": "test_data/live_births_by_month_region_output.tmcf"
+      },
+      {
+        "output_name": "live_births_by_month_region_output_stat_vars",
+        "output_file": "output/live_births_by_month_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/live_births_by_month_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Health_NumberOfAbortionsByRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_abortions_by_region_input.csv",
+      "pv_map": "number_of_abortions_by_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_abortions_by_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_abortions_by_region_output_csv",
+        "output_file": "output/number_of_abortions_by_region_output.csv",
+        "expected_output_file": "test_data/number_of_abortions_by_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_abortions_by_region_output_tmcf",
+        "output_file": "output/number_of_abortions_by_region_output.tmcf",
+        "expected_output_file": "test_data/number_of_abortions_by_region_output.tmcf"
+      },
+      {
+        "output_name": "number_of_abortions_by_region_output_stat_vars",
+        "output_file": "output/number_of_abortions_by_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_abortions_by_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Health_NumberOfHospitalBedsByType",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_hospital_beds_by_type_input.csv",
+      "pv_map": "number_of_hospital_beds_by_type_pvmap.csv",
+      "config_file": "number_of_hospital_beds_by_type_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_hospital_beds_by_type_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_hospital_beds_by_type_output_csv",
+        "output_file": "output/number_of_hospital_beds_by_type_output.csv",
+        "expected_output_file": "test_data/number_of_hospital_beds_by_type_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_hospital_beds_by_type_output_tmcf",
+        "output_file": "output/number_of_hospital_beds_by_type_output.tmcf",
+        "expected_output_file": "test_data/number_of_hospital_beds_by_type_output.tmcf"
+      },
+      {
+        "output_name": "number_of_hospital_beds_by_type_output_stat_vars",
+        "output_file": "output/number_of_hospital_beds_by_type_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_hospital_beds_by_type_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Health_NumberOfMothersDeliveredChildByMonthRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_mothers_delivered_child_by_month_region_input.csv",
+      "pv_map": "number_of_mothers_delivered_child_by_month_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_mothers_delivered_child_by_month_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_mothers_delivered_child_by_month_region_output_csv",
+        "output_file": "output/number_of_mothers_delivered_child_by_month_region_output.csv",
+        "expected_output_file": "test_data/number_of_mothers_delivered_child_by_month_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_mothers_delivered_child_by_month_region_output_tmcf",
+        "output_file": "output/number_of_mothers_delivered_child_by_month_region_output.tmcf",
+        "expected_output_file": "test_data/number_of_mothers_delivered_child_by_month_region_output.tmcf"
+      },
+      {
+        "output_name": "number_of_mothers_delivered_child_by_month_region_output_stat_vars",
+        "output_file": "output/number_of_mothers_delivered_child_by_month_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_mothers_delivered_child_by_month_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  }
+]

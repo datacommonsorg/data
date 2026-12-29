@@ -1,0 +1,9 @@
+parameter,value
+#places_within,country/MNG
+output_columns,"observationAbout,observationDate,value,variableMeasured"
+url,https://data.1212.mn/api/v1/en/NSO/Population%2C%20household/1_Population%2C%20household/DT_NSO_0300_077V2.px
+input_encoding,utf-8-sig
+header_rows,1
+header_columns,3
+mapped_rows,1
+mapped_columns,3
