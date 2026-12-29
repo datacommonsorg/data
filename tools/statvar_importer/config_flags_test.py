@@ -62,6 +62,16 @@ class SetConfigValueTest(unittest.TestCase):
         config_flags.set_config_value('resume', '0', config)
         self.assertIs(config['resume'], False)
 
+    def test_renamed_and_cli_only_flag_defaults(self):
+        config = {}
+        config_flags.set_config_value('spell_check_text', 'True', config)
+        self.assertIs(config['spell_check_text'], True)
+        config_flags.set_config_value('input_xls_sheets', 'Sheet1,Sheet2',
+                                      config)
+        self.assertEqual(config['input_xls_sheets'], ['Sheet1', 'Sheet2'])
+        config_flags.set_config_value('enable_cloud_logging', '1', config)
+        self.assertIs(config['enable_cloud_logging'], True)
+
     def test_unknown_param_keeps_value(self):
         config = {}
         config_flags.set_config_value('my_custom_setting', 'False', config)

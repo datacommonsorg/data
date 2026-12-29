@@ -780,16 +780,14 @@ def _get_flag_default(param: str):
     defaults = get_default_config()
     if param in defaults:
         return defaults[param]
-    extra_flag_defaults = {
+    flag_defaults = {
         'config_file': '',
         'enable_cloud_logging': False,
-        'input_xls_sheets': defaults['input_xls'],
-        'spell_check_allow_list': defaults['spell_allowlist'],
-        'sanity_check_output': defaults['output_sanity_check'],
-        'spell_check_text': defaults['spell_check_text_only'],
-        'google_genai_key': defaults['google_api_key'],
+        **{
+            flag: defaults[key] for flag, key in _FLAG_TO_CONFIG_KEYS
+        },
     }
-    return extra_flag_defaults.get(param)
+    return flag_defaults.get(param)
 
 
 def update_config(new_config: dict, config: dict) -> dict:
