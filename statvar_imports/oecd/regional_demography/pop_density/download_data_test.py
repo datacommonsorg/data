@@ -86,6 +86,11 @@ class DownloadDataTest(unittest.TestCase):
                     download_data.download_pop_density(
                         tmp_dir, url='https://example.org/oecd.csv')
 
+    def test_default_url_omits_hardcoded_version(self):
+        self.assertIn('OECD.CFE.EDS,DSD_REG_DEMO@DF_DENSITY/all',
+                      download_data._DATA_URL)
+        self.assertNotIn('DSD_REG_DEMO@DF_DENSITY,', download_data._DATA_URL)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,9 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4
+place,observationAbout,{Data},,,,,,
+date,observationDate,{Data},,,,,,
+period,observationPeriod,{Data},,,,,,
+seasonal,measurementMethod,{Data},,,,,,
+unemployment_rate,populationType,Person,measuredProperty,unemploymentRate,value,{Data},,
+unemployed,populationType,Person,measuredProperty,count,employment,BLS_Unemployed,value,{Data}
+employed,populationType,Person,measuredProperty,count,employment,BLS_Employed,value,{Data}
+labor_force,populationType,Person,measuredProperty,count,employmentStatus,BLS_InLaborForce,value,{Data}

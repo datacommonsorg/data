@@ -1,0 +1,699 @@
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_CommunityOrSocialDevelopmentDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Community or Social Development Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:CommunityOrSocialDevelopmentDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_EconomicDevelopmentAndPlanningSector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Economic Development And Planning Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_ElectricitySector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Electricity Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:ElectricitySector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_EmergencyServicesDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Emergency Services Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:EmergencyServicesDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_EnvironmentAndAgricultureManagementDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Environment And Agriculture Management Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:EnvironmentAndAgricultureManagementDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_FinanceService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Finance Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:FinanceService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_HealthDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Health Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:HealthDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_HumanSettlementAndHousingSector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Human Settlement And Housing Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:HumanSettlementAndHousingSector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_MetroPoliceService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Metro Police Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:MetroPoliceService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_PropertyManagementDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Property Management Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:PropertyManagementDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_RegionalOperationsAndCoordinationDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Regional Operations And Coordination Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:RegionalOperationsAndCoordinationDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_RoadsAndTransportDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Roads And Transport Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:RoadsAndTransportDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_SharedServicesDepartment
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Shared Services Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:SharedServicesDepartment
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_WaterServiceOrSanitationService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Sanitation Service & Water Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:SanitationService__WaterService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_ZAOtherService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, ZA_Other Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:ZA_OtherService
+
+Node: dcid:Count_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_EconomicActivity_CommunityOrSocialDevelopmentDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Community or Social Development Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:CommunityOrSocialDevelopmentDepartment
+
+Node: dcid:Count_EconomicActivity_EconomicDevelopmentAndPlanningSector
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Economic Development And Planning Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+
+Node: dcid:Count_EconomicActivity_ElectricitySector
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Electricity Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:ElectricitySector
+
+Node: dcid:Count_EconomicActivity_EmergencyServicesDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Emergency Services Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:EmergencyServicesDepartment
+
+Node: dcid:Count_EconomicActivity_EnvironmentAndAgricultureManagementDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Environment And Agriculture Management Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndAgricultureManagementDepartment
+
+Node: dcid:Count_EconomicActivity_FinanceService
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Finance Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+
+Node: dcid:Count_EconomicActivity_HealthDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Health Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:HealthDepartment
+
+Node: dcid:Count_EconomicActivity_HumanSettlementAndHousingSector
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Human Settlement And Housing Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+
+Node: dcid:Count_EconomicActivity_MetroPoliceService
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Metro Police Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:MetroPoliceService
+
+Node: dcid:Count_EconomicActivity_PropertyManagementDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Property Management Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:PropertyManagementDepartment
+
+Node: dcid:Count_EconomicActivity_RegionalOperationsAndCoordinationDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Regional Operations And Coordination Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:RegionalOperationsAndCoordinationDepartment
+
+Node: dcid:Count_EconomicActivity_RoadsAndTransportDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Roads And Transport Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:RoadsAndTransportDepartment
+
+Node: dcid:Count_EconomicActivity_SharedServicesDepartment
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Shared Services Department"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SharedServicesDepartment
+
+Node: dcid:Count_EconomicActivity_WaterServiceOrSanitationService
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Sanitation Service & Water Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+
+Node: dcid:Count_EconomicActivity_ZAOtherService
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: ZA_Other Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:ZA_OtherService
+
+Node: dcid:Expenditure_EconomicActivity_CommunityOrSocialDevelopmentDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Community or Social Development Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:CommunityOrSocialDevelopmentDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EconomicDevelopmentAndPlanningSector_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Development And Planning Sector, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_ElectricitySector_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Electricity Sector, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ElectricitySector
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EmergencyServicesDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Emergency Services Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EmergencyServicesDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_EnvironmentAndAgricultureManagementDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Environment And Agriculture Management Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndAgricultureManagementDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_FinanceService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Finance Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_HealthDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Health Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HealthDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_HumanSettlementAndHousingSector_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Human Settlement And Housing Sector, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_MetroPoliceService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Metro Police Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:MetroPoliceService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_PropertyManagementDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Property Management Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:PropertyManagementDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_RegionalOperationsAndCoordinationDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Regional Operations And Coordination Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:RegionalOperationsAndCoordinationDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_RoadsAndTransportDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Roads And Transport Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:RoadsAndTransportDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_SharedServicesDepartment_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Shared Services Department, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:SharedServicesDepartment
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_WaterServiceOrSanitationService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Sanitation Service & Water Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Expenditure_EconomicActivity_ZAOtherService_EmployeeExpenditure
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: ZA_Other Service, Employee Expenditure"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:ZA_OtherService
+expenditureType: dcid:EmployeeExpenditure
+
+Node: dcid:Revenue_EconomicActivity_CommunityOrSocialDevelopmentDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Community or Social Development Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CommunityOrSocialDevelopmentDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_CommunityOrSocialDevelopmentDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Community or Social Development Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CommunityOrSocialDevelopmentDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Development And Planning Sector, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_EconomicDevelopmentAndPlanningSector_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Development And Planning Sector, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicDevelopmentAndPlanningSector
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_ElectricitySector_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Electricity Sector, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ElectricitySector
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_ElectricitySector_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Electricity Sector, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ElectricitySector
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EmergencyServicesDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Emergency Services Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EmergencyServicesDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_EmergencyServicesDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Emergency Services Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EmergencyServicesDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EnvironmentAndAgricultureManagementDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Environment And Agriculture Management Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndAgricultureManagementDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_EnvironmentAndAgricultureManagementDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Environment And Agriculture Management Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndAgricultureManagementDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_FinanceService_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Finance Service, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_FinanceService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Finance Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_HealthDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Health Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HealthDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_HealthDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Health Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HealthDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_MetroPoliceService_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Metro Police Service, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MetroPoliceService
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_MetroPoliceService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Metro Police Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:MetroPoliceService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_PropertyManagementDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Property Management Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:PropertyManagementDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_PropertyManagementDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Property Management Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:PropertyManagementDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_RegionalOperationsAndCoordinationDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Regional Operations And Coordination Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:RegionalOperationsAndCoordinationDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_RegionalOperationsAndCoordinationDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Regional Operations And Coordination Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:RegionalOperationsAndCoordinationDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_RoadsAndTransportDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Roads And Transport Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:RoadsAndTransportDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_RoadsAndTransportDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Roads And Transport Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:RoadsAndTransportDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_SharedServicesDepartment_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Shared Services Department, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SharedServicesDepartment
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_SharedServicesDepartment_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Shared Services Department, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SharedServicesDepartment
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_WaterServiceOrSanitationService_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Sanitation Service & Water Service, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_WaterServiceOrSanitationService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Sanitation Service & Water Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_ZAOtherService_ExchangeRevenueElectricityServiceChargeRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: ZA_Other Service, Exchange Revenue_Electricity Service Charge Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ZA_OtherService
+revenueSource: dcid:ExchangeRevenue_ElectricityServiceChargeRevenue
+
+Node: dcid:Revenue_EconomicActivity_ZAOtherService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: ZA_Other Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:ZA_OtherService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+

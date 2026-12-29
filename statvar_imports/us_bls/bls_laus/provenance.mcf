@@ -1,0 +1,19 @@
+Node: dcid:dc/base/BLS_LAUS
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsBureauOfLaborStatisticsBls
+isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_LocalAreaUnemploymentStatisticsLaus
+url: "https://www.bls.gov/lau/"
+sourceDataUrl: "https://download.bls.gov/pub/time.series/la/la.area", "https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU", "https://download.bls.gov/pub/time.series/la/la.data.3.AllStatesS", "https://download.bls.gov/pub/time.series/la/la.data.60.Metro", "https://download.bls.gov/pub/time.series/la/la.data.64.County", "https://download.bls.gov/pub/time.series/la/la.data.65.City"
+descriptionUrl: "https://www.bls.gov/opub/hom/lau/concepts.htm"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/us_bls/bls_laus/BLS_LAUS"
+description: "Local Area Unemployment Statistics (LAUS) providing monthly and annual employment, unemployment, labor force, and unemployment rate estimates for US states, metropolitan statistical areas, counties, and cities."
+citation: "U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics (LAUS), https://www.bls.gov/lau/"
+license: "https://www.bls.gov/bls/linksite.htm"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_bls/bls_laus"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 16 * * 1"
+sourceReleaseFrequency: "P1M"
