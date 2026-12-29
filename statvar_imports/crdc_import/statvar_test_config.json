@@ -5,7 +5,7 @@
       "input_data": "test_data/input_files/chronic_absenteeism/crdc_2017-18_id_814_sch_chronic_absenteeism.csv",
       "pv_map": "pv_map/chronic_absenteeism_pvmap.csv",
       "config_file": "pv_map/chronic_absenteeism_metadata.csv",
-      "existing_statvar_mcf": "test_data/existing_chronic_absenteeism_stat_vars.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars/existing_chronic_absenteeism_stat_vars.mcf",
       "output_path": "output/chronic_absenteeism_svp_output"
     },
     "expected_error_counters": ["error-process-format"],
@@ -13,17 +13,17 @@
       {
         "output_name": "chronic_absenteeism_csv",
         "output_file": "output/chronic_absenteeism_svp_output.csv",
-        "expected_output_file": "test_data/svp_expected/chronic_absenteeism_svp_output.csv"
+        "expected_output_file": "test_data/expected_output/chronic_absenteeism/chronic_absenteeism_svp_output.csv"
       },
       {
         "output_name": "chronic_absenteeism_tmcf",
         "output_file": "output/chronic_absenteeism_svp_output.tmcf",
-        "expected_output_file": "test_data/svp_expected/chronic_absenteeism_svp_output.tmcf"
+        "expected_output_file": "test_data/expected_output/chronic_absenteeism/chronic_absenteeism_svp_output.tmcf"
       },
       {
         "output_name": "chronic_absenteeism_stat_vars",
         "output_file": "output/chronic_absenteeism_svp_output_stat_vars.mcf",
-        "expected_output_file": "test_data/svp_expected/chronic_absenteeism_svp_output_stat_vars.mcf"
+        "expected_output_file": "test_data/expected_output/chronic_absenteeism/chronic_absenteeism_svp_output_stat_vars.mcf"
       }
     ]
   },
@@ -33,7 +33,7 @@
       "input_data": "test_data/input_files/offenses/*.*",
       "pv_map": "pv_map/offenses_pvmap.csv",
       "config_file": "pv_map/offenses_metadata.csv",
-      "existing_statvar_mcf": "test_data/existing_offenses_stat_vars.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars/existing_offenses_stat_vars.mcf",
       "output_path": "output/offenses_svp_output"
     },
     "expected_error_counters": ["error-process-format"],
@@ -41,17 +41,17 @@
       {
         "output_name": "offenses_csv",
         "output_file": "output/offenses_svp_output.csv",
-        "expected_output_file": "test_data/svp_expected/offenses_svp_output.csv"
+        "expected_output_file": "test_data/expected_output/offenses/offenses_svp_output.csv"
       },
       {
         "output_name": "offenses_tmcf",
         "output_file": "output/offenses_svp_output.tmcf",
-        "expected_output_file": "test_data/svp_expected/offenses_svp_output.tmcf"
+        "expected_output_file": "test_data/expected_output/offenses/offenses_svp_output.tmcf"
       },
       {
         "output_name": "offenses_stat_vars",
         "output_file": "output/offenses_svp_output_stat_vars.mcf",
-        "expected_output_file": "test_data/svp_expected/offenses_svp_output_stat_vars.mcf"
+        "expected_output_file": "test_data/expected_output/offenses/offenses_svp_output_stat_vars.mcf"
       }
     ]
   },
@@ -61,7 +61,7 @@
       "input_data": "test_data/input_files/restraint_and_seclusion/*.*",
       "pv_map": "pv_map/restraint_and_seclusion_pvmap.csv",
       "config_file": "pv_map/restraint_and_seclusion_metadata.csv",
-      "existing_statvar_mcf": "test_data/existing_restraint_and_seclusion_stat_vars.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars/existing_restraint_and_seclusion_stat_vars.mcf",
       "output_path": "output/restraint_and_seclusion_svp_output"
     },
     "expected_error_counters": ["error-process-format"],
@@ -69,17 +69,17 @@
       {
         "output_name": "restraint_and_seclusion_csv",
         "output_file": "output/restraint_and_seclusion_svp_output.csv",
-        "expected_output_file": "test_data/svp_expected/restraint_and_seclusion_svp_output.csv"
+        "expected_output_file": "test_data/expected_output/restraint_and_seclusion/restraint_and_seclusion_svp_output.csv"
       },
       {
         "output_name": "restraint_and_seclusion_tmcf",
         "output_file": "output/restraint_and_seclusion_svp_output.tmcf",
-        "expected_output_file": "test_data/svp_expected/restraint_and_seclusion_svp_output.tmcf"
+        "expected_output_file": "test_data/expected_output/restraint_and_seclusion/restraint_and_seclusion_svp_output.tmcf"
       },
       {
         "output_name": "restraint_and_seclusion_stat_vars",
         "output_file": "output/restraint_and_seclusion_svp_output_stat_vars.mcf",
-        "expected_output_file": "test_data/svp_expected/restraint_and_seclusion_svp_output_stat_vars.mcf"
+        "expected_output_file": "test_data/expected_output/restraint_and_seclusion/restraint_and_seclusion_svp_output_stat_vars.mcf"
       }
     ]
   }
