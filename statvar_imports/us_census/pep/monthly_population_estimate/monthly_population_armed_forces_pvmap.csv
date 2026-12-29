@@ -1,0 +1,3 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+Resident Population Plus Armed Forces Overseas,value,{Number},residentStatus,InUSArmedForcesOverseas,armedForcesStatus,InArmedForces,#Aggregate,sum,,
+Resident Population,value,{Number},residentStatus,InUSArmedForcesOverseas,armedForcesStatus,InArmedForces,#Multiply,-1,#Aggregate,sum

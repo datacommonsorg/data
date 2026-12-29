@@ -1,0 +1,41 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "USCensusPEP_MonthlyPopulation",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www2.census.gov/programs-surveys/popest/tables/",
+            "provenance_description": "The Census Bureau's Population Estimates Program (PEP) produces estimates of the population for the United States.",
+            "scripts": [
+                "download.py --historic_before=2010 --output_dir=artifacts/USCensusPEP_MonthlyPopulation/input_files",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_MonthlyPopulation/input_files/na-est2019-01.xlsx --pv_map=monthly_population_common_pvmap.csv,monthly_population_pvmap.csv,na_est2019_filter_pvmap.csv --config_file=monthly_population_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count --output_counters=artifacts/USCensusPEP_MonthlyPopulation/counters/USA_Population_Count_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_MonthlyPopulation/input_files/NA-EST*-POP.xlsx --pv_map=monthly_population_common_pvmap.csv,monthly_population_pvmap.csv --config_file=monthly_population_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count_2020_onwards --output_counters=artifacts/USCensusPEP_MonthlyPopulation/counters/USA_Population_Count_2020_onwards_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_MonthlyPopulation/input_files/na-est2019-01.xlsx --pv_map=monthly_population_common_pvmap.csv,monthly_population_armed_forces_pvmap.csv,na_est2019_filter_pvmap.csv --config_file=monthly_population_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count_armed_forces_2010_2019 --output_counters=artifacts/USCensusPEP_MonthlyPopulation/counters/USA_Population_Count_armed_forces_2010_2019_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_MonthlyPopulation/input_files/NA-EST*-POP.xlsx --pv_map=monthly_population_common_pvmap.csv,monthly_population_armed_forces_pvmap.csv --config_file=monthly_population_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count_armed_forces_2020_onwards --output_counters=artifacts/USCensusPEP_MonthlyPopulation/counters/USA_Population_Count_armed_forces_2020_onwards_counters.csv"
+            ],
+            "source_files": [
+                "artifacts/USCensusPEP_MonthlyPopulation/input_files/*.xlsx",
+                "artifacts/USCensusPEP_MonthlyPopulation/counters/*.csv",
+                "monthly_population_common_pvmap.csv",
+                "monthly_population_pvmap.csv",
+                "monthly_population_armed_forces_pvmap.csv",
+                "na_est2019_filter_pvmap.csv",
+                "monthly_population_statvar_processor_config.csv",
+                "golden_data/*.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count.tmcf",
+                    "cleaned_csv": "artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count*.csv",
+                    "node_mcf": [
+                        "provenance.mcf",
+                        "artifacts/USCensusPEP_MonthlyPopulation/output/USA_Population_Count*_stat_vars*.mcf"
+                    ]
+                }
+            ],
+            "cron_schedule": "0 16 * * 0",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "test_name": "Test_na_est2019_direct",
+    "statvar_processor_args": {
+      "input_data": "test_data/na_est2019_sample.xlsx",
+      "pv_map": "monthly_population_common_pvmap.csv,monthly_population_pvmap.csv,na_est2019_filter_pvmap.csv",
+      "config_file": "monthly_population_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/na_est2019_direct_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "na_est2019_direct_output_csv",
+        "output_file": "output/na_est2019_direct_output.csv",
+        "expected_output_file": "test_data/na_est2019_direct_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "na_est2019_direct_output_tmcf",
+        "output_file": "output/na_est2019_direct_output.tmcf",
+        "expected_output_file": "test_data/na_est2019_direct_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_na_est2026_direct",
+    "statvar_processor_args": {
+      "input_data": "test_data/na_est2026_sample.xlsx",
+      "pv_map": "monthly_population_common_pvmap.csv,monthly_population_pvmap.csv",
+      "config_file": "monthly_population_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/na_est2026_direct_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "na_est2026_direct_output_csv",
+        "output_file": "output/na_est2026_direct_output.csv",
+        "expected_output_file": "test_data/na_est2026_direct_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "na_est2026_direct_output_tmcf",
+        "output_file": "output/na_est2026_direct_output.tmcf",
+        "expected_output_file": "test_data/na_est2026_direct_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_na_est2019_armed_forces",
+    "statvar_processor_args": {
+      "input_data": "test_data/na_est2019_sample.xlsx",
+      "pv_map": "monthly_population_common_pvmap.csv,monthly_population_armed_forces_pvmap.csv,na_est2019_filter_pvmap.csv",
+      "config_file": "monthly_population_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/na_est2019_armed_forces_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "na_est2019_armed_forces_output_csv",
+        "output_file": "output/na_est2019_armed_forces_output.csv",
+        "expected_output_file": "test_data/na_est2019_armed_forces_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "na_est2019_armed_forces_output_tmcf",
+        "output_file": "output/na_est2019_armed_forces_output.tmcf",
+        "expected_output_file": "test_data/na_est2019_armed_forces_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_na_est2026_armed_forces",
+    "statvar_processor_args": {
+      "input_data": "test_data/na_est2026_sample.xlsx",
+      "pv_map": "monthly_population_common_pvmap.csv,monthly_population_armed_forces_pvmap.csv",
+      "config_file": "monthly_population_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/na_est2026_armed_forces_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "na_est2026_armed_forces_output_csv",
+        "output_file": "output/na_est2026_armed_forces_output.csv",
+        "expected_output_file": "test_data/na_est2026_armed_forces_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "na_est2026_armed_forces_output_tmcf",
+        "output_file": "output/na_est2026_armed_forces_output.tmcf",
+        "expected_output_file": "test_data/na_est2026_armed_forces_output.tmcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+Node: E:na_est2019_direct_output->E0
+observationAbout: C:na_est2019_direct_output->observationAbout
+observationDate: C:na_est2019_direct_output->observationDate
+variableMeasured: C:na_est2019_direct_output->variableMeasured
+value: C:na_est2019_direct_output->value
+measurementMethod: C:na_est2019_direct_output->measurementMethod
+observationPeriod: C:na_est2019_direct_output->observationPeriod
+typeOf: dcs:StatVarObservation
