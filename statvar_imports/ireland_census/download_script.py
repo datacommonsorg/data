@@ -25,6 +25,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from util import download_util
+from util import log_util
 
 if __package__:
     from . import config
@@ -56,6 +57,7 @@ DATA_CONFIG = {
     "population_by_employment_fy047a.csv": "FY047A",
 }
 
+_IMPORT_NAME = "Ireland_Census"
 INPUT_DIR = os.path.join(_SCRIPT_DIR, "input_files")
 _DOWNLOAD_TIMEOUT_SECS = 60
 _DOWNLOAD_RETRIES = 3
@@ -69,15 +71,18 @@ def _validate_csv_file(filepath: str, url: str) -> None:
             f"Downloaded file {filepath} from {url} is missing or empty.")
     with open(filepath, "r", encoding="utf-8-sig", errors="replace") as f:
         header = f.readline().strip()
-    if not header or "," not in header:
+    if not header:
         raise RuntimeError(
-            f"Downloaded file {filepath} from {url} does not have a valid CSV "
-            f"header: {header[:120]!r}")
+            f"Downloaded file {filepath} from {url} has an empty header.")
     lower_header = header.lower()
-    if lower_header.startswith("<!doctype") or lower_header.startswith("<html"):
+    if lower_header.startswith(("<!doctype", "<html")):
         raise RuntimeError(
             f"Downloaded file {filepath} from {url} appears to be an HTML "
             f"error page (soft 404): {header[:120]!r}")
+    if "," not in header:
+        raise RuntimeError(
+            f"Downloaded file {filepath} from {url} does not have a valid CSV "
+            f"header: {header[:120]!r}")
 
 
 def download_csv(output_dir: str = INPUT_DIR,
@@ -102,6 +107,16 @@ def download_csv(output_dir: str = INPUT_DIR,
 
     logging.info("Starting download of %d CSO PxStat tables to %s", len(tables),
                  output_dir)
+    log_util.log_struct(
+        "INFO",
+        "Starting Ireland Census CSO PxStat downloads",
+        {
+            "import_name": _IMPORT_NAME,
+            "table_count": len(tables),
+            "output_dir": output_dir,
+            "status": "started",
+        },
+    )
     for filename, table in tables.items():
         url = url_template.format(table)
         output_path = os.path.join(output_dir, filename)
@@ -123,14 +138,49 @@ def download_csv(output_dir: str = INPUT_DIR,
                     f"{output_path}")
             _validate_csv_file(tmp_path, url)
             os.replace(tmp_path, output_path)
+            size_bytes = os.path.getsize(output_path)
             downloaded_paths.append(output_path)
+            log_util.log_struct(
+                "INFO",
+                "Downloaded CSO PxStat table",
+                {
+                    "import_name": _IMPORT_NAME,
+                    "table": table,
+                    "url": url,
+                    "output_path": output_path,
+                    "size_bytes": size_bytes,
+                    "status": "success",
+                },
+            )
             logging.info("Successfully downloaded %s (%d bytes)", output_path,
-                         os.path.getsize(output_path))
-        except Exception:
+                         size_bytes)
+        except Exception as exc:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
+            log_util.log_struct(
+                "ERROR",
+                "Failed to download or validate CSO PxStat table",
+                {
+                    "import_name": _IMPORT_NAME,
+                    "table": table,
+                    "url": url,
+                    "output_path": output_path,
+                    "status": "failed",
+                    "error": str(exc),
+                },
+            )
             raise
 
+    log_util.log_struct(
+        "INFO",
+        "Completed Ireland Census CSO PxStat downloads",
+        {
+            "import_name": _IMPORT_NAME,
+            "file_count": len(downloaded_paths),
+            "output_dir": output_dir,
+            "status": "completed",
+        },
+    )
     logging.info("All %d files downloaded to %s", len(downloaded_paths),
                  output_dir)
     return downloaded_paths
@@ -138,6 +188,7 @@ def download_csv(output_dir: str = INPUT_DIR,
 
 def main(argv):
     del argv
+    log_util.configure_logging(enable_cloud_logging=True)
     download_csv()
 
 

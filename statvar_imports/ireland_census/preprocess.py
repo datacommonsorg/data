@@ -37,12 +37,20 @@ are written atomically to staged_inputs/.
 
 import os
 import re
+import sys
 
 from absl import app
 from absl import logging
 import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+
+_IMPORT_NAME = "Ireland_Census"
 INPUT_DIR = os.path.join(_SCRIPT_DIR, "input_files")
 STAGED_DIR = os.path.join(_SCRIPT_DIR, "staged_inputs")
 
@@ -170,6 +178,17 @@ def preprocess_suicides(input_dir: str = INPUT_DIR,
                 == "State") & (df["Year"].isin(years_to_drop))
         df = df[~mask]
     _write_csv_atomic(df, dst_path)
+    log_util.log_struct(
+        "INFO",
+        "Wrote deduplicated suicides CSV",
+        {
+            "import_name": _IMPORT_NAME,
+            "step": "suicides",
+            "output_path": dst_path,
+            "row_count": len(df),
+            "status": "success",
+        },
+    )
     logging.info("Wrote deduplicated suicides CSV (%d rows) to %s", len(df),
                  dst_path)
     return dst_path
@@ -248,6 +267,17 @@ def preprocess_employment(input_dir: str = INPUT_DIR,
     )
 
     _write_csv_atomic(merged, dst_path)
+    log_util.log_struct(
+        "INFO",
+        "Wrote merged employment CSV",
+        {
+            "import_name": _IMPORT_NAME,
+            "step": "employment",
+            "output_path": dst_path,
+            "row_count": len(merged),
+            "status": "success",
+        },
+    )
     logging.info("Wrote merged employment CSV (%d rows) to %s", len(merged),
                  dst_path)
     return dst_path
@@ -368,6 +398,17 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
     )
 
     _write_csv_atomic(merged, dst_path)
+    log_util.log_struct(
+        "INFO",
+        "Wrote merged external-causes CSV",
+        {
+            "import_name": _IMPORT_NAME,
+            "step": "external_causes",
+            "output_path": dst_path,
+            "row_count": len(merged),
+            "status": "success",
+        },
+    )
     logging.info("Wrote merged external-causes CSV (%d rows) to %s",
                  len(merged), dst_path)
     return dst_path
@@ -384,6 +425,7 @@ def preprocess(input_dir: str = INPUT_DIR,
 
 def main(argv):
     del argv
+    log_util.configure_logging(enable_cloud_logging=True)
     preprocess()
 
 

@@ -39,9 +39,12 @@ class DownloadScriptTest(unittest.TestCase):
                     f.write(sample_csv)
                 return output_file
 
-            with mock.patch.object(download_script.download_util,
-                                   "download_file_from_url",
-                                   side_effect=fake_download) as mock_dl:
+            with mock.patch.object(
+                    download_script.download_util,
+                    "download_file_from_url",
+                    side_effect=fake_download) as mock_dl, mock.patch.object(
+                        download_script.log_util,
+                        "log_struct") as mock_log_struct:
                 paths = download_script.download_csv(
                     output_dir=tmpdir,
                     data_config={"test_emp.csv": "FY047A"},
@@ -49,6 +52,7 @@ class DownloadScriptTest(unittest.TestCase):
                 )
 
             mock_dl.assert_called_once()
+            self.assertEqual(mock_log_struct.call_count, 3)
             self.assertEqual(paths, [os.path.join(tmpdir, "test_emp.csv")])
             with open(paths[0], "r", encoding="utf-8") as f:
                 self.assertEqual(f.read(), sample_csv)
@@ -58,7 +62,8 @@ class DownloadScriptTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             with mock.patch.object(download_script.download_util,
                                    "download_file_from_url",
-                                   return_value=None):
+                                   return_value=None), mock.patch.object(
+                                       download_script.log_util, "log_struct"):
                 with self.assertRaisesRegex(RuntimeError,
                                             "Failed to download CSO table"):
                     download_script.download_csv(
@@ -67,19 +72,21 @@ class DownloadScriptTest(unittest.TestCase):
                         url_template="https://example.org/{}/CSV",
                     )
 
-    def test_download_csv_rejects_html_soft_404(self):
+    def test_download_csv_rejects_multiline_html_soft_404(self):
         with tempfile.TemporaryDirectory() as tmpdir:
 
             def fake_html(url, output_file, **kwargs):
                 del url, kwargs
                 with open(output_file, "w", encoding="utf-8") as f:
                     f.write(
-                        "<!DOCTYPE html><html><body>Not Found, sorry</body>")
+                        "<!DOCTYPE html>\n<html>\n<body>Not Found</body>\n</html>\n"
+                    )
                 return output_file
 
             with mock.patch.object(download_script.download_util,
                                    "download_file_from_url",
-                                   side_effect=fake_html):
+                                   side_effect=fake_html), mock.patch.object(
+                                       download_script.log_util, "log_struct"):
                 with self.assertRaisesRegex(RuntimeError, "HTML error page"):
                     download_script.download_csv(
                         output_dir=tmpdir,
@@ -90,6 +97,30 @@ class DownloadScriptTest(unittest.TestCase):
                                                          "soft404.csv")))
             self.assertFalse(
                 os.path.exists(os.path.join(tmpdir, "soft404.csv.tmp")))
+
+    def test_download_csv_rejects_non_csv_header(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+
+            def fake_text(url, output_file, **kwargs):
+                del url, kwargs
+                with open(output_file, "w", encoding="utf-8") as f:
+                    f.write("Internal Server Error\n")
+                return output_file
+
+            with mock.patch.object(download_script.download_util,
+                                   "download_file_from_url",
+                                   side_effect=fake_text), mock.patch.object(
+                                       download_script.log_util, "log_struct"):
+                with self.assertRaisesRegex(RuntimeError, "valid CSV header"):
+                    download_script.download_csv(
+                        output_dir=tmpdir,
+                        data_config={"badheader.csv": "VSD54"},
+                        url_template="https://example.org/{}/CSV",
+                    )
+            self.assertFalse(
+                os.path.exists(os.path.join(tmpdir, "badheader.csv")))
+            self.assertFalse(
+                os.path.exists(os.path.join(tmpdir, "badheader.csv.tmp")))
 
 
 if __name__ == "__main__":
