@@ -1,0 +1,10 @@
+Node: E:xuykfrc_output->E0
+observationAbout: C:xuykfrc_output->observationAbout
+observationDate: C:xuykfrc_output->observationDate
+variableMeasured: C:xuykfrc_output->variableMeasured
+value: C:xuykfrc_output->value
+unit: C:xuykfrc_output->unit
+scalingFactor: C:xuykfrc_output->scalingFactor
+observationPeriod: C:xuykfrc_output->observationPeriod
+measurementMethod: C:xuykfrc_output->measurementMethod
+typeOf: dcs:StatVarObservation

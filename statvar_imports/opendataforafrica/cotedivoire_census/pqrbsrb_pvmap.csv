@@ -1,0 +1,11 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3
+ID_INDICATOR,IndicatorCode,{Data},#Filter1,"AllowInd=IndicatorCode in ('I1','I2','I3','I4','I5')",,
+ID_SEXE,SexeCode,{Data},#Filter2,"AllowSex=SexeCode == 'T'",,
+ID_INDICATOR:I1,measuredProperty,count,populationType,School,,
+ID_INDICATOR:I2,measuredProperty,count,populationType,ClassRoom,,
+ID_INDICATOR:I3,measuredProperty,count,populationType,Student,gender,Male
+ID_INDICATOR:I4,measuredProperty,count,populationType,Student,gender,Female
+ID_INDICATOR:I5,measuredProperty,count,populationType,Student,,
+FREQ:A,observationPeriod,P1Y,,,,
+TIME_PERIOD,observationDate,{Number},#Filter3,"AllowYear=int(observationDate[:4]) > 2021",,
+OBS_VALUE,value,{Number},,,,

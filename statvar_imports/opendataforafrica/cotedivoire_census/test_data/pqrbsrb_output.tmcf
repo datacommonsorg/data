@@ -1,0 +1,10 @@
+Node: E:pqrbsrb_output->E0
+observationAbout: C:pqrbsrb_output->observationAbout
+observationDate: C:pqrbsrb_output->observationDate
+variableMeasured: C:pqrbsrb_output->variableMeasured
+value: C:pqrbsrb_output->value
+unit: C:pqrbsrb_output->unit
+scalingFactor: C:pqrbsrb_output->scalingFactor
+observationPeriod: C:pqrbsrb_output->observationPeriod
+measurementMethod: C:pqrbsrb_output->measurementMethod
+typeOf: dcs:StatVarObservation

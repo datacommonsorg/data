@@ -1,0 +1,8 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,FREQ,TIME_PERIOD,OBS_VALUE
+I13,I13,Nombre de lits,A,2018,6732
+I13,I13,Nombre de lits,A,2019,7182
+I13,I13,Nombre de lits,A,2020,6797
+I14,I14,Nombre de lits  dans les EPN et Structures Parapubliques,A,2020,1265
+I14,I14,Nombre de lits  dans les EPN et Structures Parapubliques,A,2021,1365
+I27,I27,Nombre total de lits,A,2020,6797
+I27,I27,Nombre total de lits,A,2021,6619

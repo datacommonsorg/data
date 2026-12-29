@@ -1,0 +1,7 @@
+INDICATEUR,ID_INDICATEUR,NOM_INDICATEUR,SDMX-CODE_INDICATEUR,FREQ,TIME_PERIOD,OBS_VALUE
+70....S...{Z},70....S...{Z},Exportations Commerce Extérieur,TXG_FOB_XDC,M,2010-01,460.8
+70....S...{Z},70....S...{Z},Exportations Commerce Extérieur,TXG_FOB_XDC,M,2026-10,1293.751061667
+70....S...{Z},70....S...{Z},Exportations Commerce Extérieur,TXG_FOB_XDC,M,2026-11,1445.327115135
+71....S...{Z},71....S...{Z},Importation Commerce Extérieur,TMG_CIF_XDC,M,2010-01,501.4
+71....S...{Z},71....S...{Z},Importation Commerce Extérieur,TMG_CIF_XDC,M,2026-10,1408.945938813
+71....S...{Z},71....S...{Z},Importation Commerce Extérieur,TMG_CIF_XDC,M,2026-11,1355.95734314
