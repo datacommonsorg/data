@@ -56,11 +56,30 @@ Usage:
 
 import ast
 import collections.abc
+import logging as std_logging
+import os
 import pprint
+import sys
 from typing import Union
 
 from absl import logging
+
+_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+if _MODULE_DIR not in sys.path:
+    sys.path.append(_MODULE_DIR)
+
 import file_util
+
+if __package__:
+    from . import redaction
+else:
+    import redaction
+
+
+def _is_debug_enabled() -> bool:
+    """Returns True if absl DEBUG logging is active (avoids eager redaction)."""
+    return (logging.level_debug() or
+            logging.get_absl_logger().isEnabledFor(std_logging.DEBUG))
 
 
 class ConfigMap:
@@ -88,7 +107,8 @@ class ConfigMap:
             self.load_config_file(filename)
         # Add additional configs from dictionary string.
         self.load_config_string(config_string)
-        logging.debug(f'Loaded ConfigMap: {self.get_configs()}')
+        if _is_debug_enabled():
+            logging.debug(f'Loaded ConfigMap: {self.get_redacted_configs()}')
 
     def load_config_file(self, filename: str) -> dict:
         """Load configs from a file overwriting any existing parameter with a new value.
@@ -216,6 +236,19 @@ class ConfigMap:
     """
         return self._config_dict
 
+    def get_redacted_configs(self) -> dict:
+        """Return a redacted copy of the config dictionary.
+
+    Never mutates the underlying configuration dictionary.
+    """
+        return redaction.redact_dict(self._config_dict)
+
+    def __str__(self) -> str:
+        return str(self.get_redacted_configs())
+
+    def __repr__(self) -> str:
+        return f'{self.__class__.__name__}({self.get_redacted_configs()!r})'
+
     def set_config(self, parameter: str, value):
         """Set the value for a parameter overwriting one if it already exists
 
@@ -299,7 +332,9 @@ def read_py_dict_from_file(filename: str) -> dict:
     exceptions on parsing errors string dict from literal_eval()
   """
     param_dict = file_util.file_load_py_dict(filename)
-    logging.debug(f'Loaded {filename} into dict {param_dict}')
+    if _is_debug_enabled():
+        logging.debug(
+            f'Loaded {filename} into dict {redaction.redact_dict(param_dict)}')
     return param_dict
 
 

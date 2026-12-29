@@ -1,0 +1,110 @@
+[
+  {
+    "test_name": "Test_CDCMortality_AllCause",
+    "expected_error_counters": ["error-process-format"],
+    "statvar_processor_args": {
+      "pv_map": "cdc_mortality_pvmap.csv",
+      "config_file": "cdc_mortality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "statvar_dcid_remap.csv",
+      "input_data": "test_data/cdc_mortality_allcause_input.csv",
+      "output_path": "output/cdc_mortality_allcause_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCMortality_allcause_output_csv",
+        "output_file": "output/cdc_mortality_allcause_output.csv",
+        "expected_output_file": "test_data/cdc_mortality_allcause_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCMortality_allcause_output_tmcf",
+        "output_file": "output/cdc_mortality_allcause_output.tmcf",
+        "expected_output_file": "test_data/cdc_mortality_allcause_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_CDCMortality_ICD",
+    "expected_error_counters": ["error-process-format"],
+    "statvar_processor_args": {
+      "pv_map": "cdc_mortality_pvmap.csv",
+      "config_file": "cdc_mortality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "statvar_dcid_remap.csv",
+      "input_data": "test_data/cdc_mortality_icd_input.csv",
+      "output_path": "output/cdc_mortality_icd_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCMortality_icd_output_csv",
+        "output_file": "output/cdc_mortality_icd_output.csv",
+        "expected_output_file": "test_data/cdc_mortality_icd_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCMortality_icd_output_tmcf",
+        "output_file": "output/cdc_mortality_icd_output.tmcf",
+        "expected_output_file": "test_data/cdc_mortality_icd_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_CDCMortality_ICD_Age",
+    "expected_error_counters": ["error-process-format"],
+    "statvar_processor_args": {
+      "pv_map": "cdc_mortality_pvmap.csv",
+      "config_file": "cdc_mortality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "statvar_dcid_remap.csv",
+      "input_data": "test_data/cdc_mortality_icd_age_input.csv",
+      "output_path": "output/cdc_mortality_icd_age_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCMortality_icd_age_output_csv",
+        "output_file": "output/cdc_mortality_icd_age_output.csv",
+        "expected_output_file": "test_data/cdc_mortality_icd_age_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCMortality_icd_age_output_tmcf",
+        "output_file": "output/cdc_mortality_icd_age_output.tmcf",
+        "expected_output_file": "test_data/cdc_mortality_icd_age_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_CDCMortality_ICD_Age_Sex",
+    "expected_error_counters": ["error-process-format"],
+    "statvar_processor_args": {
+      "pv_map": "cdc_mortality_pvmap.csv",
+      "config_file": "cdc_mortality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "statvar_dcid_remap_csv": "statvar_dcid_remap.csv",
+      "input_data": "test_data/cdc_mortality_icd_age_sex_input.csv",
+      "output_path": "output/cdc_mortality_icd_age_sex_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCMortality_icd_age_sex_output_csv",
+        "output_file": "output/cdc_mortality_icd_age_sex_output.csv",
+        "expected_output_file": "test_data/cdc_mortality_icd_age_sex_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCMortality_icd_age_sex_output_tmcf",
+        "output_file": "output/cdc_mortality_icd_age_sex_output.tmcf",
+        "expected_output_file": "test_data/cdc_mortality_icd_age_sex_output.tmcf"
+      }
+    ]
+  }
+]

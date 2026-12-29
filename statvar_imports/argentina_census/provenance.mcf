@@ -7,7 +7,7 @@ license: "https://www.indec.gob.ar/indec/web/Institucional-Indec-Transparencia"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/argentina_census"
-sourceDataUrl: "https://www.indec.gob.ar/indec/web/Nivel4-Tema-2-24-84"
+sourceDataUrl: "https://www.indec.gob.ar/indec/web/Nivel3-Tema-2-41"
 sourceReleaseFrequency: "P1Y"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/argentina_census/Argentina_Census"
 descriptionUrl: "https://www.indec.gob.ar/indec/web/Institucional-Indec-Metodologias-1"

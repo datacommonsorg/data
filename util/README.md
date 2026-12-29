@@ -23,6 +23,12 @@ To date, all our util libraries cater to writing MCF.
 
 -   `alpha2_to_dcid`: This library contains mappings from 2-character country
     and US state codes to their unique Data Commons IDs.
+    The codes are in two PV maps that StatVar Processor imports can also use:
+    [`country_alpha2_pvmap.csv`](country_alpha2_pvmap.csv) and
+    [`us_state_alpha2_pvmap.csv`](us_state_alpha2_pvmap.csv). Load them with
+    the name of the place column, such as
+    `--pv_map=geo:../../util/country_alpha2_pvmap.csv`, because codes like `NR`
+    or `DE` can mean something else in other columns.
 
 -   `bq_loader`: Loads MCF (converted in parallel via `file_sharder` into
     unified-schema `dcid` / `typeOf` / `properties JSON` JSONL shards), JSONL,
@@ -61,6 +67,11 @@ To date, all our util libraries cater to writing MCF.
     geojsons.  So, for resolving non-US lat/lngs to sub-national DCIDs, this is
     the preferred library to use.
 
+-   [`log_util`](log_util.py): Configures local and Google Cloud structured
+    logging (`configure_logging`, `configure_cloud_logging`, `log_struct`,
+    `log_metric`) and installs `SecretRedactingFilter` on active Python and
+    `absl` loggers via `install_redacting_filter()`.
+
 -   `mcf_template_filler`: Much of statistical data falls nicely into
     Schema.org's
     [StatisticalPopulation](https://schema.org/StatisticalPopulation) and
@@ -70,6 +81,10 @@ To date, all our util libraries cater to writing MCF.
 
 -   `name_to_alpha2`: This library contains mappings from US state names to
     their 2-character codes.
+
+-   `redaction`: Standard-library package for scrubbing API keys, tokens, and
+    credentials from logs, URLs, HTTP headers/params, configs, CLI arguments,
+    and generated outputs. See the [`redaction` documentation](redaction/README.md).
 
 -   `sharding_writer`: Data Commons strongly prefers that input files to our
     graph remain under 100 MB, so we've provided a class that will abstract
@@ -108,6 +123,14 @@ Test coming soon.
 #### Testing `file_dict_io`
 
 `python3 -m unittest discover -s file_dict_io -p "*_test.py"`
+
+#### Testing `log_util`
+
+`python3 -m unittest log_util_test.py`
+
+#### Testing `redaction`
+
+`python3 -S -m unittest discover -s redaction -p "*_test.py"`
 
 ## Go
 

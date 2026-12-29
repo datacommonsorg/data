@@ -1,27 +1,131 @@
 import os
+import re
+import tempfile
 
 from absl import logging
 import pandas as pd
 import requests
 from retry import retry
 
+WB_LANDING_URL = "https://www.worldbank.org/en/research/commodity-markets"
+_MONTHLY_URL_PATTERN = re.compile(
+    r'https://thedocs\.worldbank\.org/[^\s"\'<>]*CMO-Historical-Data-Monthly\.xlsx',
+    re.IGNORECASE,
+)
+_ANNUAL_URL_PATTERN = re.compile(
+    r'https://thedocs\.worldbank\.org/[^\s"\'<>]*CMO-Historical-Data-Annual\.xlsx',
+    re.IGNORECASE,
+)
+_DOC_YEAR_PATTERN = re.compile(r'-\d*(\d{4})/related/', re.IGNORECASE)
 
-# Retry decorator for downloads
-@retry(tries=3, delay=2, backoff=2, exceptions=(requests.RequestException,))
-def download_file(url, filename):
+
+def _select_latest_url(matches: list[str]) -> str:
+    """Returns the URL with the newest embedded vintage year, preserving order."""
+    unique = list(dict.fromkeys(matches))
+
+    def _sort_key(url: str) -> int:
+        year_match = _DOC_YEAR_PATTERN.search(url)
+        return int(year_match.group(1)) if year_match else 0
+
+    return max(unique, key=_sort_key)
+
+
+class _TransientHTTPError(requests.HTTPError):
+    """HTTP error eligible for retry (429 or 5xx)."""
+
+
+_RETRYABLE_EXCEPTIONS = (
+    requests.Timeout,
+    requests.ConnectionError,
+    _TransientHTTPError,
+)
+
+
+def _is_transient_status(status_code) -> bool:
+    return isinstance(status_code, int) and (status_code == 429 or
+                                             500 <= status_code < 600)
+
+
+@retry(tries=3, delay=2, backoff=2, exceptions=_RETRYABLE_EXCEPTIONS)
+def _get_url(url: str, timeout: int = 30) -> requests.Response:
+    """Performs an HTTP GET with retry on transient network/HTTP errors."""
     try:
-        os.makedirs(os.path.dirname(filename),
-                    exist_ok=True)  # Ensure directory exists
-        response = requests.get(url, timeout=10)
+        response = requests.get(url, timeout=timeout)
+        logging.info(f"HTTP GET {url} -> {response.status_code}")
+        if _is_transient_status(response.status_code):
+            raise _TransientHTTPError(
+                f"Transient HTTP {response.status_code} for GET {url}",
+                response=response,
+            )
         response.raise_for_status()
-
-        with open(filename, 'wb') as file:
-            file.write(response.content)
-
-        logging.info(f"Download successful: {filename}")
-    except requests.RequestException as e:
-        logging.fatal(f"Error downloading {filename}: {e}")
+        return response
+    except _RETRYABLE_EXCEPTIONS as e:
+        logging.warning(f"Transient error on HTTP GET {url}: {e}")
         raise
+    except requests.RequestException as e:
+        logging.error(f"Non-retryable error on HTTP GET {url}: {e}")
+        raise
+
+
+def get_latest_cmo_urls(landing_url: str = WB_LANDING_URL,) -> tuple[str, str]:
+    """Scrapes the latest Monthly and Annual CMO Excel URLs from World Bank."""
+    logging.info(f"Fetching latest CMO Excel URLs from {landing_url}...")
+    response = _get_url(landing_url, timeout=30)
+
+    monthly_matches = _MONTHLY_URL_PATTERN.findall(response.text)
+    annual_matches = _ANNUAL_URL_PATTERN.findall(response.text)
+
+    if not monthly_matches or not annual_matches:
+        raise RuntimeError(
+            f"Could not find CMO Historical Data Excel URLs on {landing_url} "
+            f"(monthly={len(monthly_matches)}, annual={len(annual_matches)}).")
+
+    monthly_url = _select_latest_url(monthly_matches)
+    annual_url = _select_latest_url(annual_matches)
+    logging.info(f"Resolved Monthly URL: {monthly_url}")
+    logging.info(f"Resolved Annual URL: {annual_url}")
+    return monthly_url, annual_url
+
+
+_XLSX_MAGIC_BYTES = b"PK"
+
+
+def download_file(url, filename):
+    parent_dir = os.path.dirname(filename)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)  # Ensure directory exists
+    response = _get_url(url, timeout=30)
+
+    content_type = ""
+    if hasattr(response, "headers") and isinstance(response.headers, dict):
+        content_type = response.headers.get("Content-Type", "")
+    elif hasattr(response, "headers") and hasattr(response.headers, "get"):
+        content_type = response.headers.get("Content-Type", "") or ""
+    content_type_str = str(content_type) if content_type else ""
+
+    if ("text/html" in content_type_str.lower() or
+            not response.content.startswith(_XLSX_MAGIC_BYTES)):
+        raise ValueError(
+            f"Unexpected non-XLSX response for GET {url}: "
+            f"status={response.status_code}, content_type={content_type_str!r}, "
+            f"bytes={len(response.content)}")
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=parent_dir or ".",
+                                         prefix=".tmp_",
+                                         suffix=".xlsx",
+                                         delete=False) as tmp_file:
+            tmp_path = tmp_file.name
+            tmp_file.write(response.content)
+        os.replace(tmp_path, filename)
+        tmp_path = None
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+    logging.info(f"Download successful: GET {url} -> {response.status_code} "
+                 f"saved to {filename}")
 
 
 def clean_values(df):
@@ -154,8 +258,7 @@ def main():
 
     os.makedirs(output_dir, exist_ok=True)
 
-    monthly_url = "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx"
-    annual_url = "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Annual.xlsx"
+    monthly_url, annual_url = get_latest_cmo_urls()
 
     logging.info("Starting file downloads...")
     download_file(monthly_url, monthly_file)

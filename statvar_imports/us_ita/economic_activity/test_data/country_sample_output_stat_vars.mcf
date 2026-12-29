@@ -1,0 +1,176 @@
+Node: dcid:Annual_Exports_EconomicActivity_ImportFromCountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+importSource: dcid:country/USA
+
+Node: dcid:Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSAgricultureAndForestrySupportActivities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+importSource: dcid:country/USA
+naics: dcid:NAICS/115
+
+Node: dcid:Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSCropProduction
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+importSource: dcid:country/USA
+naics: dcid:NAICS/111
+
+Node: dcid:Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSElectricalEquipmentAndApplianceManufacturing
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+importSource: dcid:country/USA
+naics: dcid:NAICS/335
+
+Node: dcid:Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSMachineryManufacturing
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+importSource: dcid:country/USA
+naics: dcid:NAICS/333
+
+Node: dcid:Annual_Exports_EconomicActivity_ImportFromCountryUSA_NAICSPrintinAndRelatedSupportActivities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:exports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+importSource: dcid:country/USA
+naics: dcid:NAICS/323
+
+Node: dcid:Annual_Imports_EconomicActivity_ExportToCountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+exportDestination: dcid:country/USA
+
+Node: dcid:Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSGoodsReturnedExportsForCanadaOnly
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+exportDestination: dcid:country/USA
+naics: dcid:NAICS/980
+
+Node: dcid:Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSOtherSpecialClassificationProvisions
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+exportDestination: dcid:country/USA
+naics: dcid:NAICS/990
+
+Node: dcid:Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSUsedOrSecondHandMerchandise
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+exportDestination: dcid:country/USA
+naics: dcid:NAICS/453310
+
+Node: dcid:Annual_Imports_EconomicActivity_ExportToCountryUSA_NAICSWasteAndScrap
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:imports
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+exportDestination: dcid:country/USA
+naics: dcid:NAICS/423930
+
+Node: dcid:Annual_TradeBalance_EconomicActivity_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:tradeBalance
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TradeBalance_EconomicActivity_NAICSOtherSpecialClassificationProvisions_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:tradeBalance
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/990
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TradeBalance_EconomicActivity_NAICSUsedOrSecondHandMerchandise_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:tradeBalance
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/453310
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TradeBalance_EconomicActivity_NAICSWasteAndScrap_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:tradeBalance
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/423930
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TwoWayTrade_EconomicActivity_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:twoWayTrade
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TwoWayTrade_EconomicActivity_NAICSAgricultureAndForestrySupportActivities_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:twoWayTrade
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/115
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TwoWayTrade_EconomicActivity_NAICSElectricalEquipmentAndApplianceManufacturing_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:twoWayTrade
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/335
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TwoWayTrade_EconomicActivity_NAICSGoodsReturnedExportsForCanadaOnly_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:twoWayTrade
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/980
+tradePartner: dcid:country/USA
+
+Node: dcid:Annual_TwoWayTrade_EconomicActivity_NAICSPrintinAndRelatedSupportActivities_CountryUSA
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:twoWayTrade
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+naics: dcid:NAICS/323
+tradePartner: dcid:country/USA
+

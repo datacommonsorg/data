@@ -20,38 +20,45 @@
 #   --substitutions=_DOCKER_IMAGE="us-docker.pkg.dev/datcom-ci/gcr.io/dc-import-validator" .
 
 steps:
-  # Docker Build from data repo root
+  # Docker Build from data repo root (no --cache-from so ~18s build always picks up fresh Debian security patches)
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - |
-        docker build -f import-automation/validator/Dockerfile \
-          -t ${_DOCKER_IMAGE}:${_TAG} \
-          -t ${_DOCKER_IMAGE}:latest .
+      - 'build'
+      - '-f'
+      - 'import-automation/validator/Dockerfile'
+      - '-t'
+      - '${_DOCKER_IMAGE}:${_TAG}'
+      - '-t'
+      - '${_DOCKER_IMAGE}:latest'
+      - '.'
     env: ['DOCKER_BUILDKIT=1']
 
-  # Docker push to Google Artifact Registry
+  # Run unit tests inside built container before pushing
   - name: 'gcr.io/cloud-builders/docker'
-    id: 'push'
-    args: ['push', '${_DOCKER_IMAGE}', '--all-tags']
-
-  # Run unit tests inside built container
-  - name: '${_DOCKER_IMAGE}:${_TAG}'
     id: 'unit-test'
-    entrypoint: 'pytest'
     args:
+      - 'run'
+      - '--rm'
+      - '--entrypoint=pytest'
+      - '${_DOCKER_IMAGE}:${_TAG}'
       - '/app/validator_test.py'
       - '/app/tools/import_differ/bigquery_differ_test.py'
       - '/app/tools/import_validation/runner_test.py'
-    waitFor: ['push']
+    waitFor: ['build']
+
+  # Docker push to Google Artifact Registry only after unit tests pass
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push'
+    args: ['push', '${_DOCKER_IMAGE}', '--all-tags']
+    waitFor: ['unit-test']
 
 substitutions:
   _DOCKER_IMAGE: 'us-docker.pkg.dev/${PROJECT_ID}/gcr.io/dc-import-validator'
   _TAG: '${COMMIT_SHA:-latest}'
 
 options:
+  machineType: 'E2_HIGHCPU_8'
   logging: CLOUD_LOGGING_ONLY
   dynamicSubstitutions: true
   substitutionOption: 'ALLOW_LOOSE'

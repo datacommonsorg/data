@@ -1,0 +1,7 @@
+Node: E:cdc_mortality_icd_age_sex_output->E0
+observationAbout: C:cdc_mortality_icd_age_sex_output->observationAbout
+observationDate: C:cdc_mortality_icd_age_sex_output->observationDate
+variableMeasured: C:cdc_mortality_icd_age_sex_output->variableMeasured
+value: C:cdc_mortality_icd_age_sex_output->value
+observationPeriod: C:cdc_mortality_icd_age_sex_output->observationPeriod
+typeOf: dcs:StatVarObservation

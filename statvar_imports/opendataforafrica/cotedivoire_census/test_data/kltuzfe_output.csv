@@ -1,0 +1,5 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2011,dcid:Count_Teacher,30801,,,P1Y,
+country/CIV,2021,dcid:Count_Teacher,71227,,,P1Y,
+country/CIV,2024,dcid:Count_Teacher,85423,,,P1Y,
+country/CIV,2025,dcid:Count_Teacher,98186,,,P1Y,

@@ -20,9 +20,14 @@ import unittest
 from unittest import mock
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(_SCRIPT_DIR)
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
 sys.path.append(_SCRIPT_DIR)
 
 import download_util
+
+from util import redaction
 
 
 class DownloadUtilTest(unittest.TestCase):
@@ -90,6 +95,73 @@ class DownloadUtilTest(unittest.TestCase):
             with open(filename) as fp:
                 contents = fp.read()
                 self.assertEqual('{"param": "value"}', contents)
+
+    @mock.patch('download_util.requests.get')
+    def test_download_file_forwards_headers(self, mock_get):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+        mock_get.return_value = mock_response
+        headers = {'User-Agent': 'DataCommons-Import/1.0'}
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'test.txt')
+            result = download_util.download_file_from_url(
+                url='https://example.com/test.txt',
+                output_file=filename,
+                headers=headers)
+            self.assertEqual(result, filename)
+            with open(filename, 'rb') as fp:
+                self.assertEqual(fp.read(), b'hello')
+
+        mock_get.assert_called_once_with('https://example.com/test.txt',
+                                         headers=headers,
+                                         params={},
+                                         timeout=30)
+
+    @mock.patch('download_util.requests.get')
+    def test_download_file_default_headers(self, mock_get):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+        mock_get.return_value = mock_response
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'test.txt')
+            result = download_util.download_file_from_url(
+                url='https://example.com/test.txt', output_file=filename)
+            self.assertEqual(result, filename)
+
+        mock_get.assert_called_once_with('https://example.com/test.txt',
+                                         headers={},
+                                         params={},
+                                         timeout=30)
+
+    @mock.patch('download_util.logging.debug')
+    @mock.patch('download_util.requests.get')
+    def test_download_file_omits_header_values_from_debug_logs(
+            self, mock_get, mock_debug):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+        mock_get.return_value = mock_response
+        secret = 'Bearer test-secret-token'
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'test.txt')
+            download_util.download_file_from_url(
+                url='https://example.com/test.txt',
+                output_file=filename,
+                headers={
+                    'Authorization': secret,
+                    'X-API-Key': 'api-key-value',
+                })
+
+        logged = '\n'.join(
+            call.args[0] for call in mock_debug.call_args_list if call.args)
+        self.assertNotIn(secret, logged)
+        self.assertNotIn('api-key-value', logged)
+        self.assertIn("header_keys:['Authorization', 'X-API-Key']", logged)
 
     def test_request_url_scopes_http_cache_to_env_dir(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -233,6 +305,145 @@ class DownloadUtilTest(unittest.TestCase):
         self.assertEqual(mock_post.call_count, 2)
         self.assertEqual(mock_warning.call_count, 2)
         self.assertEqual(mock_sleep.call_count, 1)
+
+    def test_request_url_redacts_secrets_in_info_and_debug_logs(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.text = 'ok'
+        url = 'https://api.example.com/v1/data?key=test-url-key&page=1'
+        params = {'key': 'test-param-key', 'format': 'json'}
+        headers = {'X-API-Key': 'test-header-key', 'Accept': 'application/json'}
+
+        with mock.patch('download_util.requests.get',
+                        return_value=mock_response) as mock_get:
+            with self.assertLogs('absl', level='DEBUG') as logs:
+                result = download_util.request_url(url=url,
+                                                   params=params,
+                                                   headers=headers,
+                                                   output='text')
+
+        self.assertEqual(result, 'ok')
+        mock_get.assert_called_once_with(url,
+                                         headers=headers,
+                                         params=params,
+                                         timeout=30)
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
+        self.assertIn(f"'key': '{redaction.REDACTED}'", all_logs)
+        self.assertIn("header_keys:['Accept', 'X-API-Key']", all_logs)
+        self.assertIn('page=1', all_logs)
+        self.assertNotIn('application/json', all_logs)
+        self.assertNotIn('test-url-key', all_logs)
+        self.assertNotIn('test-param-key', all_logs)
+        self.assertNotIn('test-header-key', all_logs)
+
+    def test_request_url_redacts_url_in_http_error_warning(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 403
+        mock_response.reason = 'Forbidden'
+
+        with mock.patch('download_util.requests.get',
+                        return_value=mock_response):
+            with self.assertLogs('absl', level='WARNING') as logs:
+                result = download_util.request_url(
+                    url='https://api.example.com/v1?key=test-maps-key',
+                    retries=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f'key={redaction.REDACTED}', logs.output[0])
+        self.assertNotIn('test-maps-key', logs.output[0])
+
+    def test_request_url_redacts_url_and_exception_in_warning(self):
+        err = download_util.requests.exceptions.ConnectionError(
+            'Failed connecting to https://api.example.com/v1?key=test-maps-key')
+
+        with mock.patch('download_util.requests.get', side_effect=err):
+            with self.assertLogs('absl', level='WARNING') as logs:
+                result = download_util.request_url(
+                    url='https://api.example.com/v1?key=test-maps-key',
+                    retries=1)
+
+        self.assertIsNone(result)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f'key={redaction.REDACTED}', logs.output[0])
+        self.assertNotIn('test-maps-key', logs.output[0])
+
+    def test_download_file_from_url_redacts_url_in_info_log(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = True
+        mock_response.content = b'hello'
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_path = os.path.join(tmp_dir, 'out.csv')
+            with mock.patch('download_util.requests.get',
+                            return_value=mock_response):
+                with self.assertLogs('absl', level='INFO') as logs:
+                    saved = download_util.download_file_from_url(
+                        url='https://api.example.com/data.csv?key=test-dc-key',
+                        output_file=out_path)
+
+        self.assertEqual(saved, out_path)
+        all_logs = '\n'.join(logs.output)
+        self.assertIn(f'key={redaction.REDACTED}', all_logs)
+        self.assertNotIn('test-dc-key', all_logs)
+
+    def test_download_file_from_url_redacts_url_and_params_in_error_log(self):
+        mock_response = mock.MagicMock()
+        mock_response.ok = False
+        mock_response.status_code = 404
+        mock_response.reason = 'Not Found'
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_path = os.path.join(tmp_dir, 'out.csv')
+            with mock.patch('download_util.requests.get',
+                            return_value=mock_response):
+                with self.assertLogs('absl', level='ERROR') as logs:
+                    saved = download_util.download_file_from_url(
+                        url='https://api.example.com/data.csv?key=test-dc-key',
+                        params={'api_key': 'test-param-key'},
+                        output_file=out_path,
+                        retries=1)
+
+        self.assertIsNone(saved)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f'key={redaction.REDACTED}', logs.output[0])
+        self.assertIn(f"'api_key': '{redaction.REDACTED}'", logs.output[0])
+        self.assertNotIn('test-dc-key', logs.output[0])
+        self.assertNotIn('test-param-key', logs.output[0])
+
+    def test_request_url_omits_response_repr_and_redacts_reason(self):
+        ok_resp = mock.MagicMock()
+        ok_resp.ok = True
+        ok_resp.status_code = 200
+        ok_resp.text = 'ok'
+        ok_resp.__str__.return_value = (
+            '<CachedResponse [200] https://api.example.com?key=repr-secret>')
+
+        with mock.patch('download_util.requests.get', return_value=ok_resp):
+            with self.assertLogs('absl', level='DEBUG') as debug_logs:
+                result = download_util.request_url(
+                    url='https://example.com/public', output='text')
+
+        self.assertEqual(result, 'ok')
+        all_debug = '\n'.join(debug_logs.output)
+        self.assertIn('status=200', all_debug)
+        self.assertNotIn('repr-secret', all_debug)
+
+        err_resp = mock.MagicMock()
+        err_resp.ok = False
+        err_resp.status_code = 403
+        err_resp.reason = 'Denied https://api.example.com?key=reason-secret'
+
+        with mock.patch('download_util.requests.get', return_value=err_resp):
+            with self.assertLogs('absl', level='WARNING') as warn_logs:
+                err_result = download_util.request_url(
+                    url='https://example.com/public', retries=1)
+
+        self.assertIsNone(err_result)
+        self.assertIn(f'key={redaction.REDACTED}', warn_logs.output[0])
+        self.assertNotIn('reason-secret', warn_logs.output[0])
 
 
 if __name__ == '__main__':

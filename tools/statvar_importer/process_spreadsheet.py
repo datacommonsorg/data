@@ -31,10 +31,13 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 import gspread
 
-flags.DEFINE_string('input_sheet', '', 'URL of spreadsheet to process')
-flags.DEFINE_string('output_prefix', '',
-                    'Path prefix for output csv and mcf files.')
-flags.DEFINE_string('credentials', '', 'File with credentials.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_sheet', '', 'URL of spreadsheet to process')
+    flags.DEFINE_string('output_prefix', '',
+                        'Path prefix for output csv and mcf files.')
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -46,6 +49,7 @@ sys.path.append(
 import config_flags
 import file_util
 import process_http_server
+import redaction
 import stat_var_processor
 
 _FLAGS = flags.FLAGS
@@ -186,7 +190,7 @@ def process_spreadsheets(
     unprocessed_files = []
     # Set up the default config.
     # It is updated with config per data sheet.
-    config = config_flags.init_config_from_flags(config_file)
+    config = config_flags.init_config(config_file)
     config_dict = config.get_configs()
     if pv_map_files:
         config_dict['pv_map'].extend(pv_map_files)
@@ -248,7 +252,7 @@ def process_spreadsheets(
                     if metadata_config:
                         logging.info(
                             f'Using config from metadata {metadata_sheet}:'
-                            f' {metadata_config}')
+                            f' {redaction.redact_dict(metadata_config)}')
                         config_flags.update_config(metadata_config, data_config)
 
                 # Set input, output configs.
@@ -281,7 +285,8 @@ def process_spreadsheets(
                             data_config[sheet_name] = ws.url
 
                 # Process the sheet
-                logging.info(f'Processing sheet: {data_config}')
+                logging.info(f'Processing sheet:'
+                             f' {redaction.redact_dict(data_config)}')
                 process_args = {
                     'data_processor_class': data_processor_class,
                     'input_data': data_config.get('input_data', []),
@@ -328,21 +333,33 @@ def _add_worksheet(
 
 def main(_):
     # Launch a web server if --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
+    if process_http_server.run_http_server(
+            server_config=server_config,
+            script=__file__,
+            form_fields=form_fields,
+    ):
         return
 
     # Process the spreadsheet specified
     output_path = _FLAGS.output_prefix
     if not output_path:
         output_path = _FLAGS.output_path
+    config = config_flags.init_config_from_flags(_FLAGS.config_file)
     process_spreadsheets(
         stat_var_processor.StatVarDataProcessor,
         input_file=_FLAGS.input_sheet,
         output_path=output_path,
-        config_file=_FLAGS.config_file,
+        config_file=config,
         pv_map_files=_FLAGS.pv_map,
     )
 
 
 if __name__ == '__main__':
+    _define_flags()
+    config_flags.define_config_flags()
+    process_http_server.define_http_server_flags()
     app.run(main)

@@ -535,8 +535,10 @@ function run_import_batch {
   echo_log "Running import $IMPORT_NAME as a cloud batch job..."
 
   sanitized_name=$(echo "${IMPORT_NAME,,}" | tr -s '_' '-')
-  JOB_NAME="${sanitized_name}-$USER-$(date +%Y%m%d-%H%M%S)"
-  JOB_NAME="${JOB_NAME:0:60}"
+  # Keep total <= 60 chars (Cloud Batch limit is 63) while keeping user and timestamp.
+  local suffix="-${USER}-$(date +%Y%m%d-%H%M%S)"
+  local prefix="${sanitized_name:0:$((60 - ${#suffix}))}"
+  JOB_NAME="${prefix%-}${suffix}"
   batch_config=$(get_cloud_batch_config)
   echo_log "Using cloud batch config $batch_config: $(cat $batch_config)"
   run_cmd gcloud batch jobs submit "${JOB_NAME}" \

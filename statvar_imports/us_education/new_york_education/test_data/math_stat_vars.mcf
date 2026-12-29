@@ -1,0 +1,250 @@
+# Expected StatisticalVariable definitions for NewYork_Education (Math).
+
+Node: dcid:Count_Student_AcademicAssessmentEvent_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:AcademicAssessmentEvent
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AcademicAssessmentEvent_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentType: dcid:AcademicAssessmentEvent
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel1_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel1
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel1_HispanicOrLatino_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel1
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel1_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel1
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel1_Male_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Male_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel1
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel2_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel2
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel2_HispanicOrLatino_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel2
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel2_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel2
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel2_Male_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Male_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel2
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_HispanicOrLatino_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3AndLevel4_Male_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Male_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel3AndLevel4
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3_HispanicOrLatino_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel3
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel3
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel3_Male_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Male_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel3
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel4_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel4
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel4_HispanicOrLatino_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel4
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel4_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentScoreLevel: dcid:AssessmentLevel4
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Count_Student_AssessmentLevel4_Male_SchoolGrade3_Mathematics_AsAFractionOf_Count_Student_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Student_Male_SchoolGrade3_Mathematics
+assessmentScoreLevel: dcid:AssessmentLevel4
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Mean_Score_Student_HispanicOrLatino_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:score
+statType: dcid:meanValue
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+
+Node: dcid:Mean_Score_Student_Male_SchoolGrade3_Mathematics
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:score
+statType: dcid:meanValue
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade3
+schoolSubject: dcid:Mathematics
+

@@ -1,0 +1,7 @@
+Node: E:CDCPM25->E0
+typeOf: dcs:StatVarObservation
+observationAbout: C:CDCPM25->dcid
+observationDate: C:CDCPM25->date
+variableMeasured: dcid:dc/fq3eh9gc5xc4h
+value: C:CDCPM25->pm25_mean_pred
+measurementMethod: dcid:CDCHealthTracking

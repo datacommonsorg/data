@@ -1,0 +1,9 @@
+parameter,value
+url,https://cotedivoire.opendataforafrica.org/peadbvc
+description,"Secondary Education Teachers by Gender (National Totals), Côte d'Ivoire"
+start_date,2011
+release_frequency,P1Y
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod"
+header_rows,1
+mapped_rows,1
+mapped_columns,10

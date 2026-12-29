@@ -22,9 +22,10 @@ The import process is divided into two main stages: downloading the raw data and
   * `saipe_pvmap.csv`: Property-value mapping file used by the processor for 2023 data.
 
 * **Transformation pipeline**:
-  1. `download_script.py` downloads the annual data releases for all available years.
-  2. After the download is complete, the `stat_var_processor.py` tool is run on the downloaded files.
-  3. The processor uses the metadata and pv-map files to generate the final `.csv` and `.tmcf` files, placing them in the `output_files/` directory.
+  1. `download_script.py` downloads the annual `.xls` releases (`2003` to the latest available year), strips any title preamble, converts each file to `.xlsx` atomically via a temporary file, and adds a `Year` column derived from the filename (`ussd{yy}.xls`).
+  2. For releases published with raw Census SAS headers (such as `ussd24.xls`: `rpopall_24`, `state`, `distid`, `name`, `STABREV`, `saepov5_17rv_24`, `rpop5_17v_24`), `download_script.py` normalizes and reorders columns to match the canonical headers expected by `saipe_pvmap.csv`.
+  3. If a downloaded `.xls` file has no recognized header row or is missing any required canonical column, `download_script.py` raises a `RuntimeError` so a year is never silently skipped.
+  4. `stat_var_processor.py` runs on `input_files/*.xlsx` using `saipe_metadata.csv` and `saipe_pvmap.csv` to generate `output_files/census_saipe_output.csv` and `.tmcf`.
 
 * **Data Quality Checks**:
   * Linting is performed on the generated output files using the DataCommons import tool.
@@ -96,9 +97,9 @@ This step ensures that the generated artifacts are ready for ingestion into Data
 
 ### Step 4: Run Unit Tests
 
-This script runs unit tests for the `download_script.py` to verify its functionality.
+Run unit tests for `download_script.py` from the repository root:
 
 **Usage**:
 ```bash
-python3 download_script_test.py
+./run_tests.sh -p statvar_imports/census_v2/saipe
 ```

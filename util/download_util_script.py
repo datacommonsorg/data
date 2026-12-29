@@ -45,6 +45,28 @@ def _define_flags() -> None:
         'retry_backoff', 2,
         'Backoff factor for retry delay (e.g., 2 means delay doubles each time).'
     )
+    flags.DEFINE_multi_string(
+        'header', [],
+        'HTTP header in "Name: Value" format. Can be repeated. Do not pass secrets.'
+    )
+
+
+def _parse_headers(raw_headers: list[str]) -> dict[str, str] | None:
+    """Parses 'Name: Value' header strings into a dict, or None if empty."""
+    if not raw_headers:
+        return None
+    headers: dict[str, str] = {}
+    for item in raw_headers:
+        if ':' not in item:
+            raise ValueError(
+                f'Invalid header {item!r}: expected "Name: Value".')
+        name, value = item.split(':', 1)
+        name = name.strip()
+        if not name:
+            raise ValueError(
+                f'Invalid header {item!r}: header name cannot be empty.')
+        headers[name] = value.strip()
+    return headers
 
 
 def _retry_method(url: str,
@@ -338,7 +360,13 @@ def main(_):
         logging.fatal("--download_url is required. Exiting.")
         sys.exit(1)
 
-    if not download_file(url, output_folder, unzip, None, retry_tries,
+    try:
+        headers = _parse_headers(FLAGS.header)
+    except ValueError as e:
+        logging.error(f"Invalid --header flag: {e}")
+        sys.exit(1)
+
+    if not download_file(url, output_folder, unzip, headers, retry_tries,
                          retry_delay, retry_backoff):
         logging.error(
             "File download or processing failed. Check logs for details.")

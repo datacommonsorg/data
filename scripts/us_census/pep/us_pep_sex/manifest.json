@@ -8,7 +8,7 @@
             "provenance_url": "https://www2.census.gov/programs-surveys/popest/tables",
             "provenance_description": "US Census Population Estimates Program (PEP).",
             "scripts": [
-                "process.py --config_path=unresolved_mcf/us_census/pep/population_estimate_by_sex/skip_url.json"
+                "process.py --config_path=unresolved_mcf/us_census/pep/population_estimate_by_sex/skip_url.json --historic_before=2010"
             ],
             "source_files": [
                 "input_files/*",

@@ -1,0 +1,22 @@
+Notes,Year,Year Code,County,County Code,ICD Chapter,ICD Chapter Code,Deaths,Population,Crude Rate,Crude Rate Lower 95% Confidence Interval,Crude Rate Upper 95% Confidence Interval
+,2018,2018,"Autauga County, AL",01001,"Certain infectious and parasitic diseases",A00-B99,14,55601,25.2,13.8,42.3
+,2024 ,2024,"Kent County, DE",10001,"Neoplasms",C00-D48,425,192690,220.6,199.6,241.5
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the blood and blood-forming organs and certain disorders involving the immune mechanism",D50-D89,12,192690,6.2,3.2,10.9
+,2024 ,2024,"Kent County, DE",10001,"Endocrine, nutritional and metabolic diseases",E00-E88,92,192690,47.7,38.5,58.6
+,2024 ,2024,"Kent County, DE",10001,"Mental and behavioural disorders",F01-F99,64,192690,33.2,25.6,42.4
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the nervous system",G00-G98,118,192690,61.2,50.2,72.3
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the eye and adnexa",H00-H57,10,192690,5.2,2.5,9.5
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the ear and mastoid process",H60-H93,10,192690,5.2,2.5,9.5
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the circulatory system",I00-I99,612,192690,317.6,292.4,342.8
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the respiratory system",J00-J98,187,192690,97.0,83.1,111.0
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the digestive system",K00-K92,76,192690,39.4,31.1,49.4
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the skin and subcutaneous tissue",L00-L98,11,192690,5.7,2.9,10.2
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the musculoskeletal system and connective tissue",M00-M99,15,192690,7.8,4.4,12.8
+,2024 ,2024,"Kent County, DE",10001,"Diseases of the genitourinary system",N00-N98,55,192690,28.5,21.5,37.1
+,2024 ,2024,"New Castle County, DE",10003,"Pregnancy, childbirth and the puerperium",O00-O99,10,588093,1.7,0.8,3.1
+,2024 ,2024,"Kent County, DE",10001,"Certain conditions originating in the perinatal period",P00-P96,12,192690,6.2,3.2,10.9
+,2024 ,2024,"Kent County, DE",10001,"Congenital malformations, deformations and chromosomal abnormalities",Q00-Q99,11,192690,5.7,2.9,10.2
+,2024 ,2024,"Kent County, DE",10001,"Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified",R00-R99,48,192690,24.9,18.4,33.0
+,2024 ,2024,"Kent County, DE",10001,"Codes for special purposes",U00-U99,36,192690,18.7,13.1,25.9
+,2024 ,2024,"Kent County, DE",10001,"External causes of morbidity and mortality",V01-Y89,141,192690,73.2,61.1,85.3
+Total,2024 ,2024,,,,,1930,192690,1001.6,956.9,1046.3

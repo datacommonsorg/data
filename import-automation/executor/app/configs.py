@@ -78,12 +78,15 @@ class ExecutorConfig:
     # Maximum time a user script can run for in seconds.
     user_script_timeout: float = 86400
     # Arguments for the user script
-    user_script_args: List[str] = ()
+    user_script_args: List[str] = dataclasses.field(default=(), repr=False)
     # Environment variables for the user script
-    user_script_env: dict = dataclasses.field(default_factory=lambda: {
-        "EXISTING_STATVAR_MCF":
-            "gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
-    })
+    user_script_env: dict = dataclasses.field(
+        default_factory=lambda: {
+            "EXISTING_STATVAR_MCF":
+                "gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+        },
+        repr=False,
+    )
     # API Environment used by the import tool
     use_autopush_dc_api: bool = True
     # Invoke import tool genmcf.

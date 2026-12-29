@@ -1,0 +1,31 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,SDMX-CODE_INDICATOR,FREQ,TIME_PERIOD,OBS_VALUE
+ICA1,ICA1,COMMERCE ET RÉPARATION D'AUTOMOBILES ET DE MOTOCYCLES,,M,2022-01,163.430202972002
+ICA1,ICA1,COMMERCE ET RÉPARATION D'AUTOMOBILES ET DE MOTOCYCLES,,M,2026-09,261.4
+ICA2,ICA2,Commerce de véhicules automobiles,,M,2022-01,195.08989695399
+ICA2,ICA2,Commerce de véhicules automobiles,,M,2026-09,342.6
+ICA3,ICA3,Entretien et réparation de véhicules automobiles,,M,2022-01,160.418925530556
+ICA3,ICA3,Entretien et réparation de véhicules automobiles,,M,2026-09,185.3
+ICA4,ICA4,Commerce de pièces détachées et d'accessoires automobiles,,M,2022-01,108.565443000114
+ICA4,ICA4,Commerce de pièces détachées et d'accessoires automobiles,,M,2026-09,162.6
+ICA5,ICA5,Commerce et réparation de motocycles,,M,2022-01,145.72785484055
+ICA5,ICA5,Commerce et réparation de motocycles,,M,2026-09,167.1
+ICA6,ICA6,COMMERCE DE GROS ET ACTIVITES DES INTERMEDIAIRES,,M,2022-01,153.805611758655
+ICA6,ICA6,COMMERCE DE GROS ET ACTIVITES DES INTERMEDIAIRES,,M,2026-09,192
+ICA7,ICA7,"Commerce de gros de produits agricoles bruts, d'animaux vivants, produits alimentaires, boissons et tabac",,M,2022-01,125.202509370468
+ICA7,ICA7,"Commerce de gros de produits agricoles bruts, d'animaux vivants, produits alimentaires, boissons et tabac",,M,2026-09,138.5
+ICA8,ICA8,Commerce de gros de biens de consommation non alimentaires,,M,2022-01,221.97353889374
+ICA8,ICA8,Commerce de gros de biens de consommation non alimentaires,,M,2026-09,206.2
+ICA9,ICA9,Commerce de gros de produits intermédiaires non agricoles,,M,2022-01,312.86202021121
+ICA9,ICA9,Commerce de gros de produits intermédiaires non agricoles,,M,2026-09,433.2
+ICA10,ICA10,"Commerce de gros de machines, d'équipements et fournitures",,M,2022-01,80.8496124517347
+ICA10,ICA10,"Commerce de gros de machines, d'équipements et fournitures",,M,2026-09,168.8
+ICA11,ICA11,Commerce de gros non spécialisé,,M,2022-01,70.6111210918645
+ICA11,ICA11,Commerce de gros non spécialisé,,M,2026-09,77.9
+ICA12,ICA12,COMMERCE DE DETAIL,,M,2022-01,127.805750786133
+ICA12,ICA12,COMMERCE DE DETAIL,,M,2026-09,184.2
+ICA13,ICA13,Commerce de détail en magasin non spécialisé,,M,2022-01,111.893138160087
+ICA13,ICA13,Commerce de détail en magasin non spécialisé,,M,2026-09,144.6
+ICA14,ICA14,Commerce de détail en magasin spécialisé,,M,2022-01,148.086912846996
+ICA14,ICA14,Commerce de détail en magasin spécialisé,,M,2026-09,214
+ICA15,ICA15,TOTAL COMMERCE,,M,2022-01,139.471475132267
+ICA15,ICA15,TOTAL COMMERCE,,M,2026-09,199.7

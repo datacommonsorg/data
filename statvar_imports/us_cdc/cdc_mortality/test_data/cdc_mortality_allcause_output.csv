@@ -1,0 +1,5 @@
+observationAbout,observationDate,variableMeasured,value,observationPeriod
+geoId/01001,2018,dcid:Count_Death,532,P1Y
+geoId/10001,2023,dcid:Count_Death,1974,P1Y
+geoId/10001,2024,dcid:Count_Death,2074,P1Y
+geoId/10003,2024,dcid:Count_Death,5283,P1Y

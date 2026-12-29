@@ -1,0 +1,13 @@
+observationAbout,observationDate,variableMeasured,value,observationPeriod
+geoId/01001,2023,dcid:Count_Death_Upto1Years_ExternalCauses,11,P1Y
+geoId/01001,2023,dcid:Count_Death_1To4Years_ExternalCauses,12,P1Y
+geoId/01001,2023,dcid:Count_Death_5To14Years_ExternalCauses,13,P1Y
+geoId/10001,2023,dcid:Count_Death_15To24Years_Neoplasms,10,P1Y
+geoId/10001,2023,dcid:Count_Death_25To34Years_Neoplasms,11,P1Y
+geoId/10001,2023,dcid:Count_Death_35To44Years_Neoplasms,14,P1Y
+geoId/10001,2023,dcid:Count_Death_45To54Years_Neoplasms,28,P1Y
+geoId/10001,2023,dcid:Count_Death_55To64Years_Neoplasms,80,P1Y
+geoId/10001,2023,dcid:Count_Death_65To74Years_Neoplasms,104,P1Y
+geoId/10001,2023,dcid:Count_Death_75To84Years_Neoplasms,143,P1Y
+geoId/10001,2023,dcid:Count_Death_85Years_Neoplasms,74,P1Y
+geoId/10001,2023,dcid:Count_Death_AgeNotStated_AbnormalNotClassfied,10,P1Y

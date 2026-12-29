@@ -1,0 +1,9 @@
+Node: E:eta539_usa_output->E0
+observationAbout: C:eta539_usa_output->observationAbout
+observationDate: C:eta539_usa_output->observationDate
+variableMeasured: C:eta539_usa_output->variableMeasured
+value: C:eta539_usa_output->value
+observationPeriod: C:eta539_usa_output->observationPeriod
+measurementMethod: C:eta539_usa_output->measurementMethod
+typeOf: dcs:StatVarObservation
+#Aggregate: sum

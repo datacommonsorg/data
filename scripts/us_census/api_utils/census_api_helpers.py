@@ -36,32 +36,39 @@ from scripts.us_census.api_utils.status_file_utils import sync_status_list
 
 FLAGS = flags.FLAGS
 
-flags.DEFINE_boolean('available_datasets', False,
-                     'Print list of available datasets.')
-flags.DEFINE_boolean('available_years', False,
-                     'Print list of available years for given dataset.')
-flags.DEFINE_boolean('available_groups', False,
-                     'Print list of available groups for given dataset.')
-flags.DEFINE_boolean(
-    'available_years_group', False,
-    'Print list of available years for given group and dataset.')
-flags.DEFINE_boolean(
-    'available_summary_levels', False,
-    'Print list of available summary levels for given dataset.')
 
-flags.DEFINE_boolean('summary_level_config', False,
-                     'Create summary level config file for future use.')
-flags.DEFINE_string(
-    'dataset', 'acs/acs5/subject',
-    'The dataset from which to download data. Default: acs/acs5/subject')
-flags.DEFINE_string('table_id', None,
-                    'Table ID of the subject table to be downloaded e.g.S0101')
-flags.DEFINE_string('q_variable', 'S0101_C01_001E',
-                    'Variable to be used to compile list of all required IDs.')
-flags.DEFINE_string(
-    'api_key', None,
-    'API key sourced from census via https://api.census.gov/data/key_signup.html'
-)
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_boolean(
+        'force_fetch_config', False,
+        'Force download of config and list of required geos from API')
+    flags.DEFINE_boolean('available_datasets', False,
+                         'Print list of available datasets.')
+    flags.DEFINE_boolean('available_years', False,
+                         'Print list of available years for given dataset.')
+    flags.DEFINE_boolean('available_groups', False,
+                         'Print list of available groups for given dataset.')
+    flags.DEFINE_boolean(
+        'available_years_group', False,
+        'Print list of available years for given group and dataset.')
+    flags.DEFINE_boolean(
+        'available_summary_levels', False,
+        'Print list of available summary levels for given dataset.')
+    flags.DEFINE_boolean('summary_level_config', False,
+                         'Create summary level config file for future use.')
+    flags.DEFINE_string(
+        'dataset', 'acs/acs5/subject',
+        'The dataset from which to download data. Default: acs/acs5/subject')
+    flags.DEFINE_string(
+        'table_id', None,
+        'Table ID of the subject table to be downloaded e.g. S0101')
+    flags.DEFINE_string(
+        'q_variable', 'S0101_C01_001E',
+        'Variable to be used to compile list of all required IDs.')
+    flags.DEFINE_string(
+        'api_key', None,
+        'API key sourced from census via https://api.census.gov/data/key_signup.html'
+    )
 
 
 def get_list_datasets(force_fetch: bool = False) -> list:
@@ -538,4 +545,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

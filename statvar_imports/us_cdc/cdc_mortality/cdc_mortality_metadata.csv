@@ -1,0 +1,5 @@
+parameter,value
+output_columns,"observationAbout,observationDate,variableMeasured,value,observationPeriod"
+header_rows,1
+# Disabled to avoid false positives on legacy DCIDs (such as Count_Death_AbnormalNotClassfied) and ICD-10 chapter codes.
+spell_check,False

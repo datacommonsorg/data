@@ -8,6 +8,10 @@ repository contracts and instructions take precedence.
 - Validate the selected manifest specification against the current shared
   manifest contract, and verify that every referenced script and input exists.
 - Write place, StatVar, and schema nodes to separate MCF files.
+- [rule-provenance-node-mcf] Include a provenance MCF file (`provenance.mcf`,
+  or `<ImportName>_provenance.mcf` when a directory defines multiple imports)
+  for every auto-refresh import and list it under `import_inputs.node_mcf` in
+  `manifest.json` as a string or list entry in one `import_inputs` item.
 - Ensure `import_name` in `manifest.json` is visible and readable to external
   users: match the source dataset or page title closely and avoid internal
   terms.
@@ -76,7 +80,9 @@ repository contracts and instructions take precedence.
   output.
 - Make directory creation and repeated execution safe, and do not expose
   incomplete output as successful output.
-- Use structured logging for operational progress and failures.
+- Use structured logging via [util/log_util.py](../../../../util/log_util.py)
+  (`configure_logging`, `install_redacting_filter`, `log_struct`) for
+  operational progress and failures.
 - Raise an exception for unrecoverable errors and let it propagate; put the
   details needed to debug it, such as the failed URL, file, or count, in its
   message, which the job log prints. Flag `absl.logging.fatal()` on these
@@ -117,7 +123,10 @@ repository contracts and instructions take precedence.
 ### Manifest and schema declaration
 
 - `node_mcf` (under `import_inputs` in `manifest.json`) is mandatory and must
-  use a wildcard pattern (e.g., `*.mcf`).
+  use a wildcard pattern scoped to generated MCFs (e.g., `output/*.mcf`, or
+  `output/<ImportName>_*.mcf` when multiple imports share a directory) so it
+  does not match provenance MCFs or sibling imports, alongside the provenance
+  MCF required by [rule-provenance-node-mcf].
 - A separate manual schema change is only required if the import introduces
   new StatVars; declare them in that schema change for the initial import so
   future runs reuse ingested StatVars and only output new ones via `node_mcf`.
@@ -134,6 +143,8 @@ repository contracts and instructions take precedence.
   split the pvmap into reusable files. Within one source directory, keep rows
   that several import specs share in one common pvmap passed to each
   `--pv_map`, and keep long place mappings in a separate pvmap file.
+- [rule-svp-explicit-ignore] Use `#ignore` and `#IgnoreRow` only for the
+  specific values that the import leaves out. Do not ignore every row by default.
 
 ### StatVar remapping (`--statvar_dcid_remap_csv`)
 
@@ -171,11 +182,13 @@ repository contracts and instructions take precedence.
 - Unlike `StatVarProcessor` (which dynamically checks if StatVars already
   exist before generating them), non-StatVar processor imports do not perform
   dynamic checks. For non-StatVar processor imports, never include StatVars or
-  entities in `import_inputs.node_mcf` in `manifest.json` if they already exist
-  in (or are being added to) the Data Commons schema, as this causes
-  double-ingestion as instance nodes. Entity imports that add no observations
-  are the exception and may list their entity nodes in `node_mcf`, since that
-  import is the source of those entities.
+  entities (such as places) in `import_inputs.node_mcf` in `manifest.json` if
+  they already exist in (or are being added to) the Data Commons schema, as
+  this causes double-ingestion as instance nodes. Provenance MCFs (see
+  [rule-provenance-node-mcf]) are allowed and are not treated as entities here;
+  entity imports that add no observations are also an exception and may list
+  their entity nodes in `node_mcf`, since each import is the source of those
+  entities.
 
 ## Import validation
 
@@ -323,8 +336,10 @@ Then apply these rules:
   it is built on instead of custom SDMX requests or parsing.
 - In download scripts, log every downloaded URL along with its HTTP method,
   query parameters, request body, and download status, such as HTTP status code
-  and success or failure, redacting API keys, credentials, and sensitive data,
-  so URL downloads can be analyzed directly from job logs.
+  and success or failure, redacting API keys, credentials, and sensitive data
+  using [download_util.py](../../../../util/download_util.py) or
+  [util/redaction/](../../../../util/redaction/README.md), so URL downloads can
+  be analyzed directly from job logs.
 - Consume every page from paginated sources.
 - Reuse HTTP connections via `requests.Session` when issuing frequent
   availability checks (e.g., repeated `HEAD` requests) to avoid connection
@@ -350,6 +365,17 @@ Then apply these rules:
 
 ## Security
 
+- In new scripts or tools that handle credentials, API keys, or authenticated
+  URLs, configure logging with [util/log_util.py](../../../../util/log_util.py)
+  (which installs `SecretRedactingFilter` automatically) or call
+  `log_util.install_redacting_filter()` at startup.
+- Register loaded runtime secrets immediately with
+  [util/redaction/](../../../../util/redaction/README.md) (`register_secrets`,
+  `register_secrets_from_mapping`, `register_secrets_from_cli_args`), and scrub
+  URLs, configs, CLI arguments, or errors with explicit helpers (`redact_url`,
+  `redact_http_params`, `redact_headers`, `redact_dict`, `redact_cli_args`,
+  `redact_config_string`, `redact_text`) before writing them to non-logging
+  outputs such as generated `.mcf` headers or HTTP responses.
 - Disabling SSL/TLS certificate verification (e.g., `verify=False` in Python
   requests) is strongly discouraged, as it allows downloading data from
   unverified sources.

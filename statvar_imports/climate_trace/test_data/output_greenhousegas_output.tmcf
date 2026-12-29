@@ -1,0 +1,9 @@
+Node: E:output_greenhousegas_output->E0
+observationAbout: C:output_greenhousegas_output->observationAbout
+observationDate: C:output_greenhousegas_output->observationDate
+variableMeasured: C:output_greenhousegas_output->variableMeasured
+value: C:output_greenhousegas_output->value
+unit: C:output_greenhousegas_output->unit
+measurementMethod: C:output_greenhousegas_output->measurementMethod
+observationPeriod: C:output_greenhousegas_output->observationPeriod
+typeOf: dcs:StatVarObservation

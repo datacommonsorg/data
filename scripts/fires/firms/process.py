@@ -27,9 +27,13 @@ from absl import flags
 from absl import logging
 import pandas as pd
 
-flags.DEFINE_string('config_path',
-                    'gs://datcom-import-cache/fires/firms/firms_config.py',
-                    'Path to JSON file with configurations.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('config_path',
+                        'gs://datcom-import-cache/fires/firms/firms_config.py',
+                        'Path to JSON file with configurations.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -106,4 +110,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

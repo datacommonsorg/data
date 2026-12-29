@@ -25,10 +25,9 @@ import pandas as pd
 
 # Allows the following module imports to work when running as a script
 _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils
-sys.path.append(os.path.join(_SCRIPT_PATH, '../../../../util/'))  # file_util
+sys.path.append(os.path.join(_SCRIPT_PATH, '..'))  # for utils, table_parser
 
-import file_util
+import table_parser
 import utils
 
 
@@ -36,7 +35,11 @@ def _define_flags() -> None:
     """Defines command-line flags for this script."""
     flags.DEFINE_string('config_file',
                         os.path.join(_SCRIPT_PATH, '../table_config.json'),
-                        'Input config file')
+                        'Deprecated legacy config file (unused).')
+    flags.DEFINE_string(
+        'input_dir', os.path.join(_SCRIPT_PATH,
+                                  '../hate_crime_publication_data'),
+        'Base directory containing per-year publication folders.')
     flags.DEFINE_string(
         'output_dir', _SCRIPT_PATH,
         'Directory path to write the cleaned CSV and '
@@ -107,7 +110,15 @@ def _write_output_csv(reader: csv.DictReader, writer: csv.DictWriter,
         utils.update_statvar_dcids(statvar_list, config)
 
         for idx, c in enumerate(columns):
-            _write_row(crime['Year'], statvar_list[idx]['Node'], crime[c],
+            val = crime[c]
+            if val is None or pd.isna(val):
+                continue
+            val_str = str(val).strip()
+            if not val_str or val_str.lower() == 'nan':
+                continue
+            if val_str.endswith('.0') and val_str[:-2].lstrip('-').isdigit():
+                val_str = val_str[:-2]
+            _write_row(crime['Year'], statvar_list[idx]['Node'], val_str,
                        writer)
 
         statvars.extend(statvar_list)
@@ -118,17 +129,18 @@ def _write_output_csv(reader: csv.DictReader, writer: csv.DictWriter,
 def _clean_dataframe(df: pd.DataFrame, year: str,
                      table_num: str) -> pd.DataFrame:
     """Clean the column names and offense type values in a dataframe."""
-    config = _YEARWISE_CONFIG['table_config']
-    year_config = config[table_num]
+    if 'offense type' not in df.columns and _YEARWISE_CONFIG:
+        config = _YEARWISE_CONFIG['table_config']
+        year_config = config[table_num]
 
-    if year_config:
-        if isinstance(year_config, list):
-            df.columns = year_config
-        else:
-            for year_range_str, columns in year_config.items():
-                year_range = year_range_str.split(",")
-                if year in year_range:
-                    df.columns = columns
+        if year_config:
+            if isinstance(year_config, list):
+                df.columns = year_config
+            else:
+                for year_range_str, columns in year_config.items():
+                    year_range = year_range_str.split(",")
+                    if year in year_range:
+                        df.columns = columns
 
     df['offense type'] = df['offense type'].replace(r'[\d:]+', '', regex=True)
     df['offense type'] = df['offense type'].replace(r'\s+', ' ', regex=True)
@@ -152,27 +164,28 @@ def _clean_dataframe(df: pd.DataFrame, year: str,
         df.loc['rape (revised definition)'] += df.loc[
             'rape (legacy definition)']
         df = df.drop(['rape (legacy definition)'])
+
+    # Keep integral columns as nullable Int64 so a blank/NaN cell does not
+    # float-cast other integer counts in the same column (e.g., 2024 Table 3).
+    for col in df.columns:
+        if pd.api.types.is_float_dtype(df[col]):
+            non_null = df[col].dropna()
+            if (non_null % 1 == 0).all():
+                df[col] = df[col].astype('Int64')
     return df
 
 
 def main(argv):
-    global _YEARWISE_CONFIG
+    del argv
     csv_files = []
     table_num = '3'
-    with file_util.FileIO(_FLAGS.config_file, 'r') as f:
-        _YEARWISE_CONFIG = json.load(f)
-    config = _YEARWISE_CONFIG['year_config']
-    if table_num not in config:
-        logging.fatal(
-            f"Error: Key {table_num} not found in the config. Please ensure the configuration for section {table_num} is present."
-        )
+    table_files = table_parser.discover_table_files(_FLAGS.input_dir, table_num)
     with tempfile.TemporaryDirectory() as tmp_dir:
-        for year, year_config in config[table_num].items():
-            xls_file_path = year_config["path"]
-            xls_file_path = os.path.join(_SCRIPT_PATH, '../', xls_file_path)
+        for year, xls_file_path in table_files:
             csv_file_path = os.path.join(tmp_dir, year + '.csv')
             logging.info(f"Processing : {xls_file_path}")
-            read_file = pd.read_excel(xls_file_path, **year_config['args'])
+            read_file = table_parser.read_publication_table(
+                xls_file_path, table_num)
             read_file = _clean_dataframe(read_file, year, table_num)
             read_file.insert(_YEAR_INDEX, 'Year', year)
             read_file.to_csv(csv_file_path, header=True)
