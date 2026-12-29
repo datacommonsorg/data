@@ -1,5 +1,7 @@
 key,,,,,,,,,,
 Data Series,observationAbout,country/SGP,measuredProperty,count,populationType,MortalityEvent,statType,measuredValue,,,,
+2030,value,{Number},observationDate,2030,,,,,,
+2029,value,{Number},observationDate,2029,,,,,,
 2028,value,{Number},observationDate,2028,,,,,,
 2027,value,{Number},observationDate,2027,,,,,,,,
 2026,value,{Number},observationDate,2026,,,,,,,,
