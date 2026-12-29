@@ -1,0 +1,73 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "NOAA_GHCN_Historical_Weather",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+            "provenance_description": "Monthly and annual subnational observed weather statistics aggregated from NOAA NCEI Global Historical Climatology Network Daily (GHCN-Daily) station records within a 50 km radius of place centroids.",
+            "scripts": [
+                "download.py --output_dir=input_files --start_year=2024",
+                "process.py --input_dir=input_files --output_dir=output --places_file=gs://unresolved_mcf/noaa/historical_weather/places_centroids.parquet --start_year=2024 --num_shards=8 --parts_per_shard=4 --output_counters=output/counters.json"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_0_part_*.csv",
+                    "node_mcf": [
+                        "provenance.mcf",
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_1_part_*.csv"
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_2_part_*.csv"
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_3_part_*.csv"
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_4_part_*.csv"
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_5_part_*.csv"
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_6_part_*.csv"
+                },
+                {
+                    "template_mcf": "historical_weather.tmcf",
+                    "cleaned_csv": "output/weather_shard_7_part_*.csv"
+                }
+            ],
+            "source_files": [
+                "input_files/ghcnd-stations.txt",
+                "input_files/ghcnd-version.txt",
+                "input_files/*.csv.gz",
+                "output/counters.json",
+                "validation_config.json",
+                "golden_data/*.csv"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 4 * * 1",
+            "resource_limits": {
+                "cpu": 16,
+                "memory": 128,
+                "disk": 200
+            },
+            "config_override": {
+                "skip_input_upload": true
+            }
+        }
+    ]
+}
