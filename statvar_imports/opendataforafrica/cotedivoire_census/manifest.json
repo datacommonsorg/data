@@ -9,23 +9,37 @@
             "provenance_description": "Ivory Coast demographics, economy, education and health data from statistics Ivory Coast at country and district level.",
             "scripts": [
                 "download.sh",
-                "convert_sdmx_xml_to_csv.py --xml_dir=raw_inputs --output_dir=input_files --allow_empty_xml_dir --verify_expected_tables",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/CIEI2010R.csv --pv_map=CIEI2010R_pvmap.csv --config_file=CIEI2010R_metadata.csv --output_path=output/CIEI2010R --output_counters=counters/CIEI2010R_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/akfhutb.csv --pv_map=akfhutb_pvmap.csv --config_file=akfhutb_metadata.csv --output_path=output/akfhutb --output_counters=counters/akfhutb_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/bdwcmfd.csv --pv_map=bdwcmfd_pvmap.csv --config_file=bdwcmfd_metadata.csv --output_path=output/bdwcmfd --output_counters=counters/bdwcmfd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/hxghsjf.csv --pv_map=hxghsjf_pvmap.csv,rgph_ignored_places_pvmap.csv --config_file=hxghsjf_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/hxghsjf --output_counters=counters/hxghsjf_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/hznvdtd.csv --pv_map=hznvdtd_pvmap.csv,rgph_ignored_places_pvmap.csv --config_file=hznvdtd_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/hznvdtd --output_counters=counters/hznvdtd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/jgwlmgg.csv --pv_map=jgwlmgg_pvmap.csv --config_file=jgwlmgg_metadata.csv --output_path=output/jgwlmgg --output_counters=counters/jgwlmgg_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/jynwpug.csv --pv_map=jynwpug_pvmap.csv --config_file=jynwpug_metadata.csv --output_path=output/jynwpug --output_counters=counters/jynwpug_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/kcnetge.csv --pv_map=kcnetge_pvmap.csv --config_file=kcnetge_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/kcnetge --output_counters=counters/kcnetge_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/ojtbus.csv --pv_map=ojtbus_pvmap.csv --config_file=ojtbus_metadata.csv --output_path=output/ojtbus --output_counters=counters/ojtbus_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/qdanpdb.csv --pv_map=qdanpdb_pvmap.csv --config_file=qdanpdb_metadata.csv --output_path=output/qdanpdb --output_counters=counters/qdanpdb_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/rimffwf.csv --pv_map=rimffwf_pvmap.csv --config_file=rimffwf_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/rimffwf --output_counters=counters/rimffwf_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/saxmnv.csv --pv_map=saxmnv_pvmap.csv --config_file=saxmnv_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/saxmnv --output_counters=counters/saxmnv_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/wayfqyd.csv --pv_map=wayfqyd_pvmap.csv --config_file=wayfqyd_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/wayfqyd --output_counters=counters/wayfqyd_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/wwamxhe.csv --pv_map=wwamxhe_pvmap.csv --config_file=wwamxhe_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/wwamxhe --output_counters=counters/wwamxhe_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/yukugyf.csv --pv_map=yukugyf_pvmap.csv --config_file=yukugyf_metadata.csv --output_path=output/yukugyf --output_counters=counters/yukugyf_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/yxrzxug.csv --pv_map=yxrzxug_pvmap.csv --config_file=yxrzxug_metadata.csv --output_path=output/yxrzxug --output_counters=counters/yxrzxug_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/CIEI2010R.csv --pv_map=CIEI2010R_pvmap.csv --config_file=CIEI2010R_metadata.csv --output_path=output/CIEI2010R --output_counters=counters/CIEI2010R_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/akfhutb.csv --pv_map=akfhutb_pvmap.csv --config_file=akfhutb_metadata.csv --output_path=output/akfhutb --output_counters=counters/akfhutb_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/bdwcmfd.csv --pv_map=bdwcmfd_pvmap.csv --config_file=bdwcmfd_metadata.csv --output_path=output/bdwcmfd --output_counters=counters/bdwcmfd_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/hxghsjf.csv --pv_map=hxghsjf_pvmap.csv,rgph_ignored_places_pvmap.csv --config_file=hxghsjf_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/hxghsjf --output_counters=counters/hxghsjf_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/hznvdtd.csv --pv_map=hznvdtd_pvmap.csv,rgph_ignored_places_pvmap.csv --config_file=hznvdtd_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/hznvdtd --output_counters=counters/hznvdtd_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/jgwlmgg.csv --pv_map=jgwlmgg_pvmap.csv --config_file=jgwlmgg_metadata.csv --output_path=output/jgwlmgg --output_counters=counters/jgwlmgg_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/jynwpug.csv --pv_map=jynwpug_pvmap.csv --config_file=jynwpug_metadata.csv --output_path=output/jynwpug --output_counters=counters/jynwpug_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/kcnetge.csv --pv_map=kcnetge_pvmap.csv --config_file=kcnetge_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/kcnetge --output_counters=counters/kcnetge_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/ojtbus.csv --pv_map=ojtbus_pvmap.csv --config_file=ojtbus_metadata.csv --output_path=output/ojtbus --output_counters=counters/ojtbus_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/qdanpdb.csv --pv_map=qdanpdb_pvmap.csv,turnover_sectors_pvmap.csv --config_file=qdanpdb_metadata.csv --output_path=output/qdanpdb --output_counters=counters/qdanpdb_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/rimffwf.csv --pv_map=rimffwf_pvmap.csv --config_file=rimffwf_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/rimffwf --output_counters=counters/rimffwf_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/saxmnv.csv --pv_map=saxmnv_pvmap.csv --config_file=saxmnv_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/saxmnv --output_counters=counters/saxmnv_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/wayfqyd.csv --pv_map=wayfqyd_pvmap.csv --config_file=wayfqyd_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/wayfqyd --output_counters=counters/wayfqyd_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/wwamxhe.csv --pv_map=wwamxhe_pvmap.csv --config_file=wwamxhe_metadata.csv --places_resolved_csv=places_resolved.csv --output_path=output/wwamxhe --output_counters=counters/wwamxhe_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/yukugyf.csv --pv_map=yukugyf_pvmap.csv --config_file=yukugyf_metadata.csv --output_path=output/yukugyf --output_counters=counters/yukugyf_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/yxrzxug.csv --pv_map=yxrzxug_pvmap.csv --config_file=yxrzxug_metadata.csv --output_path=output/yxrzxug --output_counters=counters/yxrzxug_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/akruxeb.csv --pv_map=akruxeb_pvmap.csv --config_file=akruxeb_metadata.csv --output_path=output/akruxeb --output_counters=counters/akruxeb_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/bykjjxd.csv --pv_map=bykjjxd_pvmap.csv --config_file=bykjjxd_metadata.csv --output_path=output/bykjjxd --output_counters=counters/bykjjxd_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/esjzblg.csv --pv_map=esjzblg_pvmap.csv --config_file=esjzblg_metadata.csv --output_path=output/esjzblg --output_counters=counters/esjzblg_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/fmxufuc.csv --pv_map=fmxufuc_pvmap.csv --config_file=fmxufuc_metadata.csv --output_path=output/fmxufuc --output_counters=counters/fmxufuc_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/gndwthf.csv --pv_map=gndwthf_pvmap.csv --config_file=gndwthf_metadata.csv --output_path=output/gndwthf --output_counters=counters/gndwthf_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/iktftmg.csv --pv_map=iktftmg_pvmap.csv --config_file=iktftmg_metadata.csv --output_path=output/iktftmg --output_counters=counters/iktftmg_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/jnisizd.csv --pv_map=jnisizd_pvmap.csv --config_file=jnisizd_metadata.csv --output_path=output/jnisizd --output_counters=counters/jnisizd_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/kltuzfe.csv --pv_map=kltuzfe_pvmap.csv --config_file=kltuzfe_metadata.csv --output_path=output/kltuzfe --output_counters=counters/kltuzfe_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/maanzcd.csv --pv_map=maanzcd_pvmap.csv --config_file=maanzcd_metadata.csv --output_path=output/maanzcd --output_counters=counters/maanzcd_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/meyojzc.csv --pv_map=meyojzc_pvmap.csv --config_file=meyojzc_metadata.csv --output_path=output/meyojzc --output_counters=counters/meyojzc_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/nixyxhe.csv --pv_map=nixyxhe_pvmap.csv --config_file=nixyxhe_metadata.csv --output_path=output/nixyxhe --output_counters=counters/nixyxhe_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/peadbvc.csv --pv_map=peadbvc_pvmap.csv --config_file=peadbvc_metadata.csv --output_path=output/peadbvc --output_counters=counters/peadbvc_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/pqrbsrb.csv --pv_map=pqrbsrb_pvmap.csv,pqrbsrb_places_pvmap.csv --config_file=pqrbsrb_metadata.csv --output_path=output/pqrbsrb --output_counters=counters/pqrbsrb_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/ryfzzgf.csv --pv_map=ryfzzgf_pvmap.csv,turnover_sectors_pvmap.csv --config_file=ryfzzgf_metadata.csv --output_path=output/ryfzzgf --output_counters=counters/ryfzzgf_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/xuykfrc.csv --pv_map=xuykfrc_pvmap.csv --config_file=xuykfrc_metadata.csv --output_path=output/xuykfrc --output_counters=counters/xuykfrc_counters.csv --existing_statvar_mcf=cache/stat_vars.mcf"
             ],
             "import_inputs": [
                 {
@@ -110,16 +124,89 @@
                     "template_mcf": "output/yxrzxug.tmcf",
                     "cleaned_csv": "output/yxrzxug.csv",
                     "node_mcf": "output/yxrzxug*.mcf"
+                },
+                {
+                    "template_mcf": "output/akruxeb.tmcf",
+                    "cleaned_csv": "output/akruxeb.csv",
+                    "node_mcf": "output/akruxeb*.mcf"
+                },
+                {
+                    "template_mcf": "output/bykjjxd.tmcf",
+                    "cleaned_csv": "output/bykjjxd.csv",
+                    "node_mcf": "output/bykjjxd*.mcf"
+                },
+                {
+                    "template_mcf": "output/esjzblg.tmcf",
+                    "cleaned_csv": "output/esjzblg.csv",
+                    "node_mcf": "output/esjzblg*.mcf"
+                },
+                {
+                    "template_mcf": "output/fmxufuc.tmcf",
+                    "cleaned_csv": "output/fmxufuc.csv",
+                    "node_mcf": "output/fmxufuc*.mcf"
+                },
+                {
+                    "template_mcf": "output/gndwthf.tmcf",
+                    "cleaned_csv": "output/gndwthf.csv",
+                    "node_mcf": "output/gndwthf*.mcf"
+                },
+                {
+                    "template_mcf": "output/iktftmg.tmcf",
+                    "cleaned_csv": "output/iktftmg.csv",
+                    "node_mcf": "output/iktftmg*.mcf"
+                },
+                {
+                    "template_mcf": "output/jnisizd.tmcf",
+                    "cleaned_csv": "output/jnisizd.csv",
+                    "node_mcf": "output/jnisizd*.mcf"
+                },
+                {
+                    "template_mcf": "output/kltuzfe.tmcf",
+                    "cleaned_csv": "output/kltuzfe.csv",
+                    "node_mcf": "output/kltuzfe*.mcf"
+                },
+                {
+                    "template_mcf": "output/maanzcd.tmcf",
+                    "cleaned_csv": "output/maanzcd.csv",
+                    "node_mcf": "output/maanzcd*.mcf"
+                },
+                {
+                    "template_mcf": "output/meyojzc.tmcf",
+                    "cleaned_csv": "output/meyojzc.csv",
+                    "node_mcf": "output/meyojzc*.mcf"
+                },
+                {
+                    "template_mcf": "output/nixyxhe.tmcf",
+                    "cleaned_csv": "output/nixyxhe.csv",
+                    "node_mcf": "output/nixyxhe*.mcf"
+                },
+                {
+                    "template_mcf": "output/peadbvc.tmcf",
+                    "cleaned_csv": "output/peadbvc.csv",
+                    "node_mcf": "output/peadbvc*.mcf"
+                },
+                {
+                    "template_mcf": "output/pqrbsrb.tmcf",
+                    "cleaned_csv": "output/pqrbsrb.csv",
+                    "node_mcf": "output/pqrbsrb*.mcf"
+                },
+                {
+                    "template_mcf": "output/ryfzzgf.tmcf",
+                    "cleaned_csv": "output/ryfzzgf.csv",
+                    "node_mcf": "output/ryfzzgf*.mcf"
+                },
+                {
+                    "template_mcf": "output/xuykfrc.tmcf",
+                    "cleaned_csv": "output/xuykfrc.csv",
+                    "node_mcf": "output/xuykfrc*.mcf"
                 }
             ],
             "source_files": [
-                "raw_inputs/*",
                 "input_files/*.csv",
                 "counters/*",
                 "*_pvmap.csv",
                 "*_metadata.csv",
                 "places_resolved.csv",
-                "convert_sdmx_xml_to_csv.py",
                 "validation_config.json"
             ],
             "cron_schedule": "30 05 * * 1",

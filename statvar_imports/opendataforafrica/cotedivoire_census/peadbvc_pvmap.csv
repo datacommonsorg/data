@@ -1,0 +1,8 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3
+ID_INDICATOR,IndicatorCode,{Data},#Filter1,"AllowInd=IndicatorCode in ('EDU7','EDU8')",,
+ID_INDICATOR:EDU7,measuredProperty,count,populationType,Teacher,gender,Male
+ID_INDICATOR:EDU8,measuredProperty,count,populationType,Teacher,gender,Female
+ID_REGION:CI,observationAbout,country/CIV,,,,
+FREQ:A,observationPeriod,P1Y,,,,
+TIME_PERIOD,observationDate,{Number},,,,
+OBS_VALUE,value,{Number},,,,

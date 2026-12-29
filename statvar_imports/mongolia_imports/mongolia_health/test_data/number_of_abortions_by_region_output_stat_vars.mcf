@@ -1,0 +1,6 @@
+Node: dcid:Count_Abortion
+typeOf: dcid:StatisticalVariable
+name: "Count of abortions"
+populationType: dcid:Abortion
+measuredProperty: dcid:count
+statType: dcid:measuredValue
