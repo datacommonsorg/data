@@ -11,16 +11,25 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Downloads raw Israel CBS datasets from apis.cbs.gov.il and boardsgenerator.cbs.gov.il into input_files/."""
+"""Downloads raw Israel CBS datasets from apis.cbs.gov.il and boardsgenerator.cbs.gov.il into input_files/.
+
+Uses requests.Session directly instead of util/download_util.py because CBS
+endpoints require per-attempt cookie clearing, retrying WAF HTTP 403 responses,
+saving raw HTTP error/partial responses to input_files/raw_responses/ before
+validation checks, and cross-attempt CSV merging. All logged URLs, query
+parameters, and error messages are scrubbed with util/redaction.
+"""
 
 import argparse
 from concurrent import futures
 import csv
 import io
 import json
+import logging as py_logging
 import math
 import os
 import re
+import sys
 import tempfile
 import threading
 import time
@@ -31,6 +40,13 @@ import requests
 from requests import adapters
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, '..', '..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import redaction  # pylint: disable=wrong-import-position
+
+RAW_RESPONSES_SUBDIR = 'raw_responses'
 
 CBS_SERIES_API_URL = 'https://apis.cbs.gov.il/series/data/path'
 
@@ -235,9 +251,118 @@ def _close_sessions() -> None:
         try:
             sess.close()
         except Exception as err:  # pylint: disable=broad-exception-caught
-            logging.warning('Failed to close HTTP session: %s', err)
+            logging.warning(
+                'Failed to close HTTP session: %s',
+                redaction.redact_text(str(err)),
+            )
     if hasattr(_THREAD_LOCAL, 'session'):
         delattr(_THREAD_LOCAL, 'session')
+
+
+def _install_redacting_filter() -> None:
+    """Installs util/redaction's SecretRedactingFilter on active loggers."""
+    try:
+        from util import log_util  # pylint: disable=import-outside-toplevel
+    except ImportError:
+        root_logger = py_logging.getLogger()
+        if not any(
+                isinstance(f, redaction.SecretRedactingFilter)
+                for f in root_logger.filters):
+            root_logger.filters.insert(0, redaction.SecretRedactingFilter())
+        for handler in list(root_logger.handlers):
+            if not any(
+                    isinstance(f, redaction.SecretRedactingFilter)
+                    for f in handler.filters):
+                handler.filters.insert(0, redaction.SecretRedactingFilter())
+        absl_handler = logging.get_absl_handler()
+        if absl_handler is not None and not any(
+                isinstance(f, redaction.SecretRedactingFilter)
+                for f in absl_handler.filters):
+            absl_handler.filters.insert(0, redaction.SecretRedactingFilter())
+        return
+    log_util.install_redacting_filter()
+
+
+def _resolve_raw_responses_dir(
+    raw_responses_dir: str | None,
+    *,
+    output_dir: str | None = None,
+    dest_path: str | None = None,
+) -> str:
+    """Resolves the directory where raw HTTP responses are archived before validation."""
+    if raw_responses_dir is not None:
+        return raw_responses_dir
+    if output_dir is not None:
+        return os.path.join(output_dir, RAW_RESPONSES_SUBDIR)
+    if dest_path is not None:
+        return os.path.join(
+            os.path.dirname(os.path.abspath(dest_path)),
+            RAW_RESPONSES_SUBDIR,
+        )
+    raise ValueError('Either output_dir or dest_path must be provided.')
+
+
+def _extract_response_status_code(response: Any) -> int | None:
+    """Returns integer HTTP status_code if present on response, else None."""
+    status_code = getattr(response, 'status_code', None)
+    if isinstance(status_code, bool) or not isinstance(status_code, int):
+        return None
+    return status_code
+
+
+def _extract_raw_response_bytes(response: Any) -> bytes | None:
+    """Extracts raw response bytes when available without failing on bare/mock responses."""
+    if response is None:
+        return None
+    if isinstance(response, requests.Response):
+        if (getattr(response, '_content', False) is False and
+                getattr(response, 'raw', None) is None):
+            return None
+    try:
+        raw_content = getattr(response, 'content', None)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+    if isinstance(raw_content, (bytes, bytearray)):
+        return bytes(raw_content)
+    try:
+        raw_text = getattr(response, 'text', None)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+    if isinstance(raw_text, str):
+        return raw_text.encode('utf-8')
+    return None
+
+
+def _raw_response_extension(default_ext: str, content: bytes) -> str:
+    """Returns 'html' when response bytes look like HTML, else default_ext."""
+    prefix = content.lstrip()[:16].lower()
+    if prefix.startswith((b'<!doctype', b'<html')):
+        return 'html'
+    return default_ext
+
+
+def _sanitize_filename_token(value: str) -> str:
+    """Converts an identifier into a flat, safe filename component."""
+    sanitized = re.sub(r'[^A-Za-z0-9_-]+', '_', value).strip('_')
+    return sanitized or 'unknown'
+
+
+def _save_raw_response(
+    raw_responses_dir: str,
+    stem: str,
+    default_ext: str,
+    response: Any,
+) -> str | None:
+    """Saves raw HTTP response bytes to raw_responses_dir before any validation."""
+    content = _extract_raw_response_bytes(response)
+    if content is None:
+        return None
+    status_code = _extract_response_status_code(response)
+    status_tag = str(status_code) if status_code is not None else 'unknown'
+    ext = _raw_response_extension(default_ext, content)
+    raw_path = os.path.join(raw_responses_dir, f'{stem}_http{status_tag}.{ext}')
+    _write_bytes_atomically(raw_path, content)
+    return raw_path
 
 
 def _write_bytes_atomically(dest_path: str, content: bytes) -> None:
@@ -531,9 +656,13 @@ def fetch_cbs_series_raw_csv(
     paired_series_year_parity: tuple[tuple[str, str], ...] | None = None,
     max_pages: int = 50,
     retry_delay: float | None = None,
+    raw_responses_dir: str | None = None,
 ) -> int:
     """Downloads raw CSV data from apis.cbs.gov.il/series/data/path and writes it unmodified to dest_path."""
     sess = session or _get_session()
+    raw_dir = _resolve_raw_responses_dir(raw_responses_dir, dest_path=dest_path)
+    safe_url = redaction.redact_url(CBS_SERIES_API_URL)
+    safe_path_token = _sanitize_filename_token(path_id)
     expected_min = (min_unique_series if min_unique_series is not None else
                     _CBS_SERIES_MIN_UNIQUE_IDS.get(path_id, 1))
     req_annual_rows = (min_annual_rows if min_annual_rows is not None else
@@ -603,10 +732,15 @@ def fetch_cbs_series_raw_csv(
                 'download': 'true',
                 'lang': 'en',
             }
+            safe_params = redaction.redact_http_params(params)
+            raw_stem = (
+                f'cbs_series_{safe_path_token}_attempt{attempt}_page{page}')
+            raw_path: str | None = None
+            status_code: int | None = None
             logging.info(
-                'HTTP GET %s params=%s (attempt %d)',
-                CBS_SERIES_API_URL,
-                params,
+                'HTTP GET %s params=%s body=None (attempt %d)',
+                safe_url,
+                safe_params,
                 attempt,
             )
             try:
@@ -615,44 +749,72 @@ def fetch_cbs_series_raw_csv(
                     params=params,
                     timeout=(5, 30),
                 )
+                raw_path = _save_raw_response(raw_dir, raw_stem, 'csv',
+                                              response)
+                status_code = _extract_response_status_code(response)
                 response.raise_for_status()
             except requests.HTTPError as err:
+                if raw_path is None and err.response is not None:
+                    raw_path = _save_raw_response(raw_dir, raw_stem, 'csv',
+                                                  err.response)
+                err_status = (_extract_response_status_code(err.response)
+                              if err.response is not None else status_code)
+                safe_err = redaction.redact_text(str(err))
                 if _is_non_retryable_http_error(err):
                     logging.error(
-                        'Permanent HTTP error for id=%s page=%d: %s',
-                        path_id,
-                        page,
-                        err,
+                        'Permanent HTTP error for GET %s params=%s status=%s '
+                        'raw=%s: %s',
+                        safe_url,
+                        safe_params,
+                        err_status,
+                        raw_path,
+                        safe_err,
                     )
                     raise
                 last_err = err
                 logging.warning(
-                    'CBS Series CSV request failed for id=%s page=%d on attempt %d: %s',
-                    path_id,
-                    page,
+                    'CBS Series CSV request failed for GET %s params=%s '
+                    'status=%s raw=%s on attempt %d: %s',
+                    safe_url,
+                    safe_params,
+                    err_status,
+                    raw_path,
                     attempt,
-                    err,
+                    safe_err,
                 )
                 break
             except requests.RequestException as err:
                 last_err = err
+                safe_err = redaction.redact_text(str(err))
                 logging.warning(
-                    'CBS Series CSV request failed for id=%s page=%d on attempt %d: %s',
-                    path_id,
-                    page,
+                    'CBS Series CSV request failed for GET %s params=%s '
+                    'status=error on attempt %d: %s',
+                    safe_url,
+                    safe_params,
                     attempt,
-                    err,
+                    safe_err,
                 )
                 break
             content = response.content
+            logging.info(
+                'HTTP GET %s params=%s status=%s (%d bytes, raw=%s, attempt %d)',
+                safe_url,
+                safe_params,
+                status_code,
+                len(content),
+                raw_path,
+                attempt,
+            )
             prefix = content.lstrip()[:16].lower()
             if (not content or prefix.startswith((b'<!doctype', b'<html')) or
                     b'obs_time_period' not in content.splitlines()[0]):
                 logging.warning(
-                    'Invalid or empty CSV returned from %s for id=%s page=%d on attempt %d',
-                    CBS_SERIES_API_URL,
-                    path_id,
-                    page,
+                    'Invalid or empty CSV returned from %s params=%s status=%s '
+                    'raw=%s on attempt %d',
+                    safe_url,
+                    safe_params,
+                    status_code,
+                    raw_path,
                     attempt,
                 )
                 break
@@ -661,10 +823,12 @@ def fetch_cbs_series_raw_csv(
             header_row = next(reader, None)
             if not header_row:
                 logging.warning(
-                    'Empty CSV header from %s for id=%s page=%d on attempt %d',
-                    CBS_SERIES_API_URL,
-                    path_id,
-                    page,
+                    'Empty CSV header from %s params=%s status=%s raw=%s on '
+                    'attempt %d',
+                    safe_url,
+                    safe_params,
+                    status_code,
+                    raw_path,
                     attempt,
                 )
                 break
@@ -797,10 +961,12 @@ def fetch_cbs_series_raw_csv(
                 break
             if not page_sids:
                 logging.warning(
-                    'No series rows returned from %s for id=%s page=%d on attempt %d',
-                    CBS_SERIES_API_URL,
-                    path_id,
-                    page,
+                    'No series rows returned from %s params=%s status=%s raw=%s '
+                    'on attempt %d',
+                    safe_url,
+                    safe_params,
+                    status_code,
+                    raw_path,
                     attempt,
                 )
                 break
@@ -1169,20 +1335,24 @@ def fetch_cbs_series_raw_csv(
               if len(unique_sids) < effective_min_unique else
               f'incomplete ({len(unique_sids)}/{effective_min_unique} series)')
     raise RuntimeError(
-        f'CBS Series CSV for id={path_id} {reason} '
+        f'CBS Series CSV for id={path_id} from {safe_url} {reason} '
         f'(incomplete={incomplete_merged}, '
         f'missing_earliest={missing_earliest_merged}, '
         f'missing_contiguous={missing_contiguous_merged}, '
         f'parity_mismatches={parity_mismatches_merged}, '
-        f'complete_pages={sorted(completed_pages)}/{effective_page_target}) '
+        f'complete_pages={sorted(completed_pages)}/{effective_page_target}, '
+        f'raw_responses_dir={raw_dir}) '
         f'after {max_attempts} attempts') from last_err
 
 
 def fetch_cbs_series_datasets_raw(
     output_dir: str,
     session: requests.Session | None = None,
+    raw_responses_dir: str | None = None,
 ) -> list[str]:
     """Downloads all 3 raw CBS Series API CSV datasets into output_dir."""
+    raw_dir = _resolve_raw_responses_dir(raw_responses_dir,
+                                         output_dir=output_dir)
     paths: list[str] = []
     for path_id, filename in CBS_RAW_SERIES_FILES.items():
         dest_path = os.path.join(output_dir, filename)
@@ -1190,6 +1360,7 @@ def fetch_cbs_series_datasets_raw(
             path_id=path_id,
             dest_path=dest_path,
             session=session,
+            raw_responses_dir=raw_dir,
         )
         logging.info(
             'Downloaded raw CBS Series CSV id=%s (%d bytes) to %s',
@@ -1205,9 +1376,13 @@ def fetch_cbs_boardsgenerator_census_raw_json(
     output_dir: str,
     session: requests.Session | None = None,
     retry_delay: float | None = None,
+    raw_responses_dir: str | None = None,
 ) -> str:
     """Downloads raw 2008 Census regional JSON payloads from boardsgenerator.cbs.gov.il."""
     sess = session or _get_session()
+    raw_dir = _resolve_raw_responses_dir(raw_responses_dir,
+                                         output_dir=output_dir)
+    safe_url = redaction.redact_url(CBS_BOARDSGENERATOR_CENSUS_URL)
     delay = (retry_delay if retry_delay is not None else
              (2.0 if session is None else 0.0))
     records: list[dict[str, Any]] = []
@@ -1220,16 +1395,23 @@ def fetch_cbs_boardsgenerator_census_raw_json(
             'rova': '',
             'tatRova': '',
         }
+        safe_params = redaction.redact_http_params(params)
+        safe_mode_token = _sanitize_filename_token(data_mode)
+        safe_region_token = _sanitize_filename_token(region_code)
         payload: dict[str, Any] | None = None
         last_err: Exception | None = None
         max_attempts = 3
         for attempt in range(1, max_attempts + 1):
             if hasattr(sess, 'cookies') and hasattr(sess.cookies, 'clear'):
                 sess.cookies.clear()
+            raw_stem = (f'cbs_yishuv_census_2008_{safe_mode_token}_'
+                        f'{safe_region_token}_attempt{attempt}')
+            raw_path: str | None = None
+            status_code: int | None = None
             logging.info(
-                'HTTP GET %s params=%s (attempt %d)',
-                CBS_BOARDSGENERATOR_CENSUS_URL,
-                params,
+                'HTTP GET %s params=%s body=None (attempt %d)',
+                safe_url,
+                safe_params,
                 attempt,
             )
             try:
@@ -1238,48 +1420,82 @@ def fetch_cbs_boardsgenerator_census_raw_json(
                     params=params,
                     timeout=(5, 30),
                 )
+                raw_path = _save_raw_response(raw_dir, raw_stem, 'json',
+                                              response)
+                status_code = _extract_response_status_code(response)
                 response.raise_for_status()
                 candidate = response.json()
                 if _is_valid_census_groups_payload(candidate,
                                                    data_mode=data_mode):
+                    logging.info(
+                        'HTTP GET %s params=%s status=%s (success, raw=%s, '
+                        'attempt %d)',
+                        safe_url,
+                        safe_params,
+                        status_code,
+                        raw_path,
+                        attempt,
+                    )
                     payload = candidate
                     break
                 logging.warning(
                     'BoardsGenerator GetCensusData returned empty or malformed '
-                    'Groups for region_code=%s on attempt %d',
-                    region_code,
+                    'Groups for GET %s params=%s status=%s raw=%s on attempt %d',
+                    safe_url,
+                    safe_params,
+                    status_code,
+                    raw_path,
                     attempt,
                 )
             except requests.HTTPError as err:
+                if raw_path is None and err.response is not None:
+                    raw_path = _save_raw_response(raw_dir, raw_stem, 'json',
+                                                  err.response)
+                err_status = (_extract_response_status_code(err.response)
+                              if err.response is not None else status_code)
+                safe_err = redaction.redact_text(str(err))
                 if _is_non_retryable_http_error(err):
                     logging.error(
-                        'Permanent HTTP error for region_code=%s: %s',
-                        region_code,
-                        err,
+                        'Permanent HTTP error for GET %s params=%s status=%s '
+                        'raw=%s: %s',
+                        safe_url,
+                        safe_params,
+                        err_status,
+                        raw_path,
+                        safe_err,
                     )
                     raise
                 last_err = err
                 logging.warning(
-                    'BoardsGenerator GetCensusData failed for region_code=%s on attempt %d: %s',
-                    region_code,
+                    'BoardsGenerator GetCensusData failed for GET %s params=%s '
+                    'status=%s raw=%s on attempt %d: %s',
+                    safe_url,
+                    safe_params,
+                    err_status,
+                    raw_path,
                     attempt,
-                    err,
+                    safe_err,
                 )
             except (ValueError, requests.RequestException) as err:
                 last_err = err
+                safe_err = redaction.redact_text(str(err))
                 logging.warning(
-                    'BoardsGenerator GetCensusData failed for region_code=%s on attempt %d: %s',
-                    region_code,
+                    'BoardsGenerator GetCensusData failed for GET %s params=%s '
+                    'status=%s raw=%s on attempt %d: %s',
+                    safe_url,
+                    safe_params,
+                    status_code if status_code is not None else 'error',
+                    raw_path,
                     attempt,
-                    err,
+                    safe_err,
                 )
             if attempt < max_attempts and delay > 0:
                 time.sleep(min(delay * (2**(attempt - 1)), 16.0))
         if payload is None:
             raise RuntimeError(
-                f'No valid 2008 Census JSON returned from {CBS_BOARDSGENERATOR_CENSUS_URL} '
-                f'for region_code={region_code} data_mode={data_mode}'
-            ) from last_err
+                f'No valid 2008 Census JSON returned from {safe_url} '
+                f'for region_code={region_code} data_mode={data_mode} '
+                f'(raw_responses_dir={raw_dir})') from last_err
         records.append({
             'region_code': region_code,
             'data_mode': data_mode,
@@ -1303,46 +1519,105 @@ def fetch_cbs_mifkad_table_raw(
     dest_path: str,
     session: requests.Session | None = None,
     retry_delay: float | None = None,
+    raw_responses_dir: str | None = None,
 ) -> int:
     """Downloads a raw 2008 Census Mifkad .xls table from boardsgenerator.cbs.gov.il."""
     sess = session or _get_session()
+    raw_dir = _resolve_raw_responses_dir(raw_responses_dir, dest_path=dest_path)
     delay = (retry_delay if retry_delay is not None else
              (2.0 if session is None else 0.0))
     remote_name = CBS_MIFKAD_2008_REMOTE_NAMES.get(xls_name, xls_name)
     url = f'{CBS_MIFKAD_BASE_URL}/{remote_name}'
+    safe_url = redaction.redact_url(url)
+    safe_params = redaction.redact_http_params({})
+    xls_stem = _sanitize_filename_token(
+        os.path.splitext(os.path.basename(xls_name))[0])
     last_err: Exception | None = None
     max_attempts = 3
     for attempt in range(1, max_attempts + 1):
         if hasattr(sess, 'cookies') and hasattr(sess.cookies, 'clear'):
             sess.cookies.clear()
-        logging.info('HTTP GET %s (attempt %d)', url, attempt)
+        raw_stem = f'cbs_mifkad_{xls_stem}_attempt{attempt}'
+        raw_path: str | None = None
+        status_code: int | None = None
+        logging.info(
+            'HTTP GET %s params=%s body=None (attempt %d)',
+            safe_url,
+            safe_params,
+            attempt,
+        )
         try:
             response = sess.get(url, timeout=(5, 30))
+            raw_path = _save_raw_response(raw_dir, raw_stem, 'xls', response)
+            status_code = _extract_response_status_code(response)
             response.raise_for_status()
             content = response.content
             if content and content.startswith(_EXCEL_MAGIC_PREFIXES):
+                logging.info(
+                    'HTTP GET %s params=%s status=%s (success, %d bytes, '
+                    'raw=%s, attempt %d)',
+                    safe_url,
+                    safe_params,
+                    status_code,
+                    len(content),
+                    raw_path,
+                    attempt,
+                )
                 _write_bytes_atomically(dest_path, content)
                 return len(content)
             logging.warning(
-                'Invalid XLS response (missing Excel magic bytes) from %s on attempt %d',
-                url,
+                'Invalid XLS response (missing Excel magic bytes) for GET %s '
+                'params=%s status=%s raw=%s on attempt %d',
+                safe_url,
+                safe_params,
+                status_code,
+                raw_path,
                 attempt,
             )
         except requests.HTTPError as err:
+            if raw_path is None and err.response is not None:
+                raw_path = _save_raw_response(raw_dir, raw_stem, 'xls',
+                                              err.response)
+            err_status = (_extract_response_status_code(err.response)
+                          if err.response is not None else status_code)
+            safe_err = redaction.redact_text(str(err))
             if _is_non_retryable_http_error(err):
-                logging.error('Permanent HTTP error for %s: %s', url, err)
+                logging.error(
+                    'Permanent HTTP error for GET %s params=%s status=%s '
+                    'raw=%s: %s',
+                    safe_url,
+                    safe_params,
+                    err_status,
+                    raw_path,
+                    safe_err,
+                )
                 raise
             last_err = err
-            logging.warning('XLS request failed for %s on attempt %d: %s', url,
-                            attempt, err)
+            logging.warning(
+                'XLS request failed for GET %s params=%s status=%s raw=%s '
+                'on attempt %d: %s',
+                safe_url,
+                safe_params,
+                err_status,
+                raw_path,
+                attempt,
+                safe_err,
+            )
         except requests.RequestException as err:
             last_err = err
-            logging.warning('XLS request failed for %s on attempt %d: %s', url,
-                            attempt, err)
+            safe_err = redaction.redact_text(str(err))
+            logging.warning(
+                'XLS request failed for GET %s params=%s status=error '
+                'on attempt %d: %s',
+                safe_url,
+                safe_params,
+                attempt,
+                safe_err,
+            )
         if attempt < max_attempts and delay > 0:
             time.sleep(min(delay * (2**(attempt - 1)), 16.0))
-    raise RuntimeError(
-        f'Downloaded invalid or empty XLS file from {url}') from last_err
+    raise RuntimeError(f'Downloaded invalid or empty XLS file from {safe_url} '
+                       f'(raw_responses_dir={raw_dir})') from last_err
 
 
 def _is_managed_raw_input_filename(filename: str) -> bool:
@@ -1354,13 +1629,27 @@ def _is_managed_raw_input_filename(filename: str) -> bool:
 def download_all(output_dir: str, max_workers: int = 3) -> list[str]:
     """Downloads all raw CBS Series CSVs, 2008 Census JSON, and 5 Mifkad XLS files into output_dir."""
     os.makedirs(output_dir, exist_ok=True)
+    raw_responses_dir = os.path.join(output_dir, RAW_RESPONSES_SUBDIR)
+    if (os.path.realpath(output_dir) != os.path.realpath(_SCRIPT_DIR) and
+            os.path.isdir(raw_responses_dir) and
+            not os.path.islink(raw_responses_dir)):
+        for existing_name in os.listdir(raw_responses_dir):
+            existing_path = os.path.join(raw_responses_dir, existing_name)
+            if os.path.isfile(existing_path):
+                os.remove(existing_path)
+    os.makedirs(raw_responses_dir, exist_ok=True)
+
     expected_filenames = (set(CBS_RAW_SERIES_FILES.values()) |
                           {CBS_RAW_YISHUV_CENSUS_JSON} |
                           set(CBS_MIFKAD_2008_TABLES))
 
     downloaded_paths: list[str] = []
     try:
-        downloaded_paths.extend(fetch_cbs_series_datasets_raw(output_dir))
+        downloaded_paths.extend(
+            fetch_cbs_series_datasets_raw(
+                output_dir,
+                raw_responses_dir=raw_responses_dir,
+            ))
 
         with futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
             xls_futures = {
@@ -1368,6 +1657,7 @@ def download_all(output_dir: str, max_workers: int = 3) -> list[str]:
                     fetch_cbs_mifkad_table_raw,
                     xls_name,
                     os.path.join(output_dir, xls_name),
+                    raw_responses_dir=raw_responses_dir,
                 ):
                     xls_name for xls_name in CBS_MIFKAD_2008_TABLES
             }
@@ -1385,7 +1675,10 @@ def download_all(output_dir: str, max_workers: int = 3) -> list[str]:
                 downloaded_paths.append(dest_path)
 
         downloaded_paths.append(
-            fetch_cbs_boardsgenerator_census_raw_json(output_dir))
+            fetch_cbs_boardsgenerator_census_raw_json(
+                output_dir,
+                raw_responses_dir=raw_responses_dir,
+            ))
     finally:
         _close_sessions()
 
@@ -1408,6 +1701,7 @@ def download_all(output_dir: str, max_workers: int = 3) -> list[str]:
 
 def main(argv: list[str] | None = None) -> None:
     logging.set_verbosity(logging.INFO)
+    _install_redacting_filter()
     parser = argparse.ArgumentParser(
         description='Downloads raw Israel CBS files into input_files/.')
     parser.add_argument(

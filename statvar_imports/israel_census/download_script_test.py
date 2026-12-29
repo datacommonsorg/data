@@ -1977,6 +1977,345 @@ class DownloadScriptTest(unittest.TestCase):
             self.assertEqual(sess_multi.get.call_count, 2)
             self.assertTrue(os.path.exists(dest))
 
+    def _make_response(
+        self,
+        status_code: int,
+        content: bytes,
+        url: str = 'https://apis.cbs.gov.il/series/data/path',
+    ) -> download_script.requests.Response:
+        resp = download_script.requests.Response()
+        resp.status_code = status_code
+        resp.url = url
+        resp._content = content  # pylint: disable=protected-access
+        resp.encoding = 'utf-8'
+        return resp
+
+    def test_raw_responses_archived_before_checks_for_cbs_series(self):
+        # Attempt 1 returns truncated 3701 (75 rows), attempt 2 returns full
+        # 77 rows. Both per-attempt responses must be preserved in
+        # raw_responses/ while canonical dest_csv holds only the valid result.
+        truncated_csv = self._build_population_2_1_1_1_csv(
+            years_3700=range(1949, 2026),
+            years_3701=range(1951, 2026),
+        )
+        complete_csv = self._build_population_2_1_1_1_csv(
+            years_3700=range(1949, 2026),
+            years_3701=range(1949, 2026),
+        )
+        sess_retry = mock.MagicMock()
+        sess_retry.get.side_effect = [
+            self._make_response(200, truncated_csv),
+            self._make_response(200, complete_csv),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest_csv = os.path.join(tmp_dir, 'cbs_series_2_1_1_1.csv')
+            download_script.fetch_cbs_series_raw_csv(
+                path_id='2,1,1,1',
+                dest_path=dest_csv,
+                session=sess_retry,
+            )
+            raw_dir = os.path.join(tmp_dir,
+                                   download_script.RAW_RESPONSES_SUBDIR)
+            raw_a1 = os.path.join(
+                raw_dir, 'cbs_series_2_1_1_1_attempt1_page1_http200.csv')
+            raw_a2 = os.path.join(
+                raw_dir, 'cbs_series_2_1_1_1_attempt2_page1_http200.csv')
+            with open(raw_a1, 'rb') as fp:
+                self.assertEqual(fp.read(), truncated_csv)
+            with open(raw_a2, 'rb') as fp:
+                self.assertEqual(fp.read(), complete_csv)
+            with open(dest_csv, 'rb') as fp:
+                self.assertEqual(fp.read(), complete_csv)
+
+        # Permanent HTTP 404 body must be saved before HTTPError is raised,
+        # without creating canonical dest_csv.
+        body_404 = b'<!DOCTYPE html><html><body>Not Found</body></html>'
+        sess_404 = mock.MagicMock()
+        sess_404.get.return_value = self._make_response(404, body_404)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest_csv = os.path.join(tmp_dir, 'cbs_series_2_1_1_1.csv')
+            with self.assertRaises(download_script.requests.HTTPError):
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='2,1,1,1',
+                    dest_path=dest_csv,
+                    session=sess_404,
+                )
+            self.assertFalse(os.path.exists(dest_csv))
+            raw_404 = os.path.join(
+                tmp_dir,
+                download_script.RAW_RESPONSES_SUBDIR,
+                'cbs_series_2_1_1_1_attempt1_page1_http404.html',
+            )
+            with open(raw_404, 'rb') as fp:
+                self.assertEqual(fp.read(), body_404)
+
+        # Mixed failures across 3 attempts (HTTP 500 error body, HTTP 200 HTML
+        # WAF body, HTTP 200 empty body) must all be saved before raising.
+        body_500 = b'<html>500 Internal Server Error</html>'
+        body_waf = b'<!doctype html><html>WAF Challenge</html>'
+        sess_fail = mock.MagicMock()
+        sess_fail.get.side_effect = [
+            self._make_response(500, body_500),
+            self._make_response(200, body_waf),
+            self._make_response(200, b''),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest_csv = os.path.join(tmp_dir, 'cbs_series_2_1_1_1.csv')
+            with self.assertRaises(RuntimeError):
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='2,1,1,1',
+                    dest_path=dest_csv,
+                    session=sess_fail,
+                )
+            self.assertFalse(os.path.exists(dest_csv))
+            raw_dir = os.path.join(tmp_dir,
+                                   download_script.RAW_RESPONSES_SUBDIR)
+            with open(
+                    os.path.join(
+                        raw_dir,
+                        'cbs_series_2_1_1_1_attempt1_page1_http500.html'),
+                    'rb') as fp:
+                self.assertEqual(fp.read(), body_500)
+            with open(
+                    os.path.join(
+                        raw_dir,
+                        'cbs_series_2_1_1_1_attempt2_page1_http200.html'),
+                    'rb') as fp:
+                self.assertEqual(fp.read(), body_waf)
+            with open(
+                    os.path.join(
+                        raw_dir,
+                        'cbs_series_2_1_1_1_attempt3_page1_http200.csv'),
+                    'rb') as fp:
+                self.assertEqual(fp.read(), b'')
+
+    def test_raw_responses_archived_before_checks_for_census_json_and_mifkad_xls(
+            self):
+        # BoardsGenerator JSON: attempt 1 malformed JSON, attempt 2 empty
+        # Groups, attempt 3 HTTP 503 HTML body -> all 3 archived before raising.
+        bad_json = b'{not valid json'
+        empty_groups = b'{"Groups": []}'
+        body_503 = b'<html>Service Unavailable</html>'
+        sess_json = mock.MagicMock()
+        sess_json.get.side_effect = [
+            self._make_response(200, bad_json,
+                                download_script.CBS_BOARDSGENERATOR_CENSUS_URL),
+            self._make_response(200, empty_groups,
+                                download_script.CBS_BOARDSGENERATOR_CENSUS_URL),
+            self._make_response(503, body_503,
+                                download_script.CBS_BOARDSGENERATOR_CENSUS_URL),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with self.assertRaises(RuntimeError):
+                download_script.fetch_cbs_boardsgenerator_census_raw_json(
+                    output_dir=tmp_dir,
+                    session=sess_json,
+                )
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(tmp_dir,
+                                 download_script.CBS_RAW_YISHUV_CENSUS_JSON)))
+            raw_dir = os.path.join(tmp_dir,
+                                   download_script.RAW_RESPONSES_SUBDIR)
+            with open(
+                    os.path.join(
+                        raw_dir,
+                        'cbs_yishuv_census_2008_Machoz_999_attempt1_http200.json'
+                    ), 'rb') as fp:
+                self.assertEqual(fp.read(), bad_json)
+            with open(
+                    os.path.join(
+                        raw_dir,
+                        'cbs_yishuv_census_2008_Machoz_999_attempt2_http200.json'
+                    ), 'rb') as fp:
+                self.assertEqual(fp.read(), empty_groups)
+            with open(
+                    os.path.join(
+                        raw_dir,
+                        'cbs_yishuv_census_2008_Machoz_999_attempt3_http503.html'
+                    ), 'rb') as fp:
+                self.assertEqual(fp.read(), body_503)
+
+        # Mifkad XLS: attempt 1 HTTP 200 HTML WAF, attempt 2 valid XLS -> both
+        # archived in raw_responses/ and canonical dest_xls has valid XLS.
+        waf_html = b'<!DOCTYPE html><html>WAF Blocked</html>'
+        valid_xls = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1valid_xls'
+        sess_xls = mock.MagicMock()
+        sess_xls.get.side_effect = [
+            self._make_response(
+                200, waf_html,
+                f'{download_script.CBS_MIFKAD_BASE_URL}/dem1_2.xls'),
+            self._make_response(
+                200, valid_xls,
+                f'{download_script.CBS_MIFKAD_BASE_URL}/dem1_2.xls'),
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest_xls = os.path.join(tmp_dir, 'dem1_2.xls')
+            byte_count = download_script.fetch_cbs_mifkad_table_raw(
+                xls_name='dem1_2.xls',
+                dest_path=dest_xls,
+                session=sess_xls,
+            )
+            self.assertEqual(byte_count, len(valid_xls))
+            raw_dir = os.path.join(tmp_dir,
+                                   download_script.RAW_RESPONSES_SUBDIR)
+            with open(
+                    os.path.join(raw_dir,
+                                 'cbs_mifkad_dem1_2_attempt1_http200.html'),
+                    'rb') as fp:
+                self.assertEqual(fp.read(), waf_html)
+            with open(
+                    os.path.join(raw_dir,
+                                 'cbs_mifkad_dem1_2_attempt2_http200.xls'),
+                    'rb') as fp:
+                self.assertEqual(fp.read(), valid_xls)
+            with open(dest_xls, 'rb') as fp:
+                self.assertEqual(fp.read(), valid_xls)
+
+        # Mifkad XLS: HTTP 404 body saved before raising HTTPError.
+        body_404 = b'<html>404 Missing XLS</html>'
+        sess_xls_404 = mock.MagicMock()
+        sess_xls_404.get.return_value = self._make_response(
+            404, body_404, f'{download_script.CBS_MIFKAD_BASE_URL}/dem1_2.xls')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dest_xls = os.path.join(tmp_dir, 'dem1_2.xls')
+            with self.assertRaises(download_script.requests.HTTPError):
+                download_script.fetch_cbs_mifkad_table_raw(
+                    xls_name='dem1_2.xls',
+                    dest_path=dest_xls,
+                    session=sess_xls_404,
+                )
+            self.assertFalse(os.path.exists(dest_xls))
+            raw_404 = os.path.join(
+                tmp_dir,
+                download_script.RAW_RESPONSES_SUBDIR,
+                'cbs_mifkad_dem1_2_attempt1_http404.html',
+            )
+            with open(raw_404, 'rb') as fp:
+                self.assertEqual(fp.read(), body_404)
+
+    def test_download_all_cleans_stale_raw_responses_and_preserves_on_failure(
+            self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_dir = os.path.join(tmp_dir,
+                                   download_script.RAW_RESPONSES_SUBDIR)
+            os.makedirs(raw_dir)
+            stale_raw = os.path.join(raw_dir, 'stale_attempt1_http500.html')
+            with open(stale_raw, 'wb') as fp:
+                fp.write(b'stale')
+
+            def _fake_series_fail(output_dir, raw_responses_dir=None):
+                del output_dir
+                with open(
+                        os.path.join(raw_responses_dir,
+                                     'new_failure_http500.html'), 'wb') as fp:
+                    fp.write(b'new_error_body')
+                raise RuntimeError('series failed')
+
+            with mock.patch.object(download_script,
+                                   'fetch_cbs_series_datasets_raw',
+                                   side_effect=_fake_series_fail):
+                with self.assertRaises(RuntimeError):
+                    download_script.download_all(tmp_dir, max_workers=1)
+
+            self.assertFalse(os.path.exists(stale_raw))
+            with open(os.path.join(raw_dir, 'new_failure_http500.html'),
+                      'rb') as fp:
+                self.assertEqual(fp.read(), b'new_error_body')
+
+    def test_manifest_source_files_includes_raw_responses_glob(self):
+        manifest_path = os.path.join(_SCRIPT_DIR, 'manifest.json')
+        with open(manifest_path, 'r', encoding='utf-8') as fp:
+            manifest = json.load(fp)
+        source_files = manifest['import_specifications'][0]['source_files']
+        self.assertIn('input_files/raw_responses/*', source_files)
+
+    def test_logged_urls_and_errors_are_redacted_and_main_installs_filter(self):
+        secret_key = 'demo_secret_key_12345'
+        secret_tok = 'demo_secret_tok_67890'
+        url_with_secret = (
+            f'https://apis.cbs.gov.il/series/data/path?api_key={secret_key}')
+        err_resp = self._make_response(
+            404,
+            b'<html>Not Found</html>',
+            url=f'{url_with_secret}&token={secret_tok}',
+        )
+        sess = mock.MagicMock()
+        sess.get.return_value = err_resp
+
+        logged_messages: list[str] = []
+
+        def _capture(msg, *args):
+            logged_messages.append(msg % args if args else str(msg))
+
+        with (tempfile.TemporaryDirectory() as tmp_dir,
+              mock.patch.object(download_script, 'CBS_SERIES_API_URL',
+                                url_with_secret),
+              mock.patch.object(download_script.logging,
+                                'info',
+                                side_effect=_capture),
+              mock.patch.object(download_script.logging,
+                                'warning',
+                                side_effect=_capture),
+              mock.patch.object(download_script.logging,
+                                'error',
+                                side_effect=_capture)):
+            with self.assertRaises(download_script.requests.HTTPError):
+                download_script.fetch_cbs_series_raw_csv(
+                    path_id='2,1,1,1',
+                    dest_path=os.path.join(tmp_dir, 's.csv'),
+                    session=sess,
+                )
+
+        self.assertTrue(logged_messages)
+        for msg in logged_messages:
+            self.assertNotIn(secret_key, msg)
+            self.assertNotIn(secret_tok, msg)
+        self.assertTrue(
+            any('api_key=[REDACTED]' in msg for msg in logged_messages))
+        self.assertTrue(
+            any('token=[REDACTED]' in msg for msg in logged_messages))
+
+        # Verify RuntimeError also redacts sensitive URL parameters.
+        sess_mifkad = mock.MagicMock()
+        sess_mifkad.get.return_value = self._make_response(
+            200,
+            b'<!DOCTYPE html><html>WAF</html>',
+            url=
+            f'https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables/dem1_2.xls?api_key={secret_key}',
+        )
+        with (tempfile.TemporaryDirectory() as tmp_dir,
+              mock.patch.object(
+                  download_script, 'CBS_MIFKAD_BASE_URL',
+                  f'https://boardsgenerator.cbs.gov.il/Resources/Mifkad/tables?api_key={secret_key}'
+              )):
+            with self.assertRaises(RuntimeError) as ctx:
+                download_script.fetch_cbs_mifkad_table_raw(
+                    xls_name='dem1_2.xls',
+                    dest_path=os.path.join(tmp_dir, 'dem1_2.xls'),
+                    session=sess_mifkad,
+                )
+            self.assertNotIn(secret_key, str(ctx.exception))
+            self.assertIn('[REDACTED]', str(ctx.exception))
+
+        # Verify main() installs the redacting filter before downloading.
+        with (mock.patch.object(download_script, '_install_redacting_filter') as
+              mock_install, mock.patch.object(download_script,
+                                              'download_all') as mock_dl):
+            download_script.main(['--output_dir', '/tmp/fake_israel_dir'])
+        mock_install.assert_called_once()
+        mock_dl.assert_called_once_with('/tmp/fake_israel_dir', max_workers=3)
+
+        # Verify _install_redacting_filter attaches SecretRedactingFilter even
+        # when util.log_util is unavailable.
+        with mock.patch.dict(sys.modules, {'util.log_util': None}):
+            download_script._install_redacting_filter()
+        root_filters = download_script.py_logging.getLogger().filters
+        self.assertTrue(
+            any(
+                isinstance(f, download_script.redaction.SecretRedactingFilter)
+                for f in root_filters))
+
 
 if __name__ == '__main__':
     unittest.main()
