@@ -10,6 +10,7 @@ This document summarizes the steps involved in adding a dataset to Data Commons 
   * [How statistics is represented in DC](representing_statistics.md)
   * [MCF Format](mcf_format.md)
   * [Life of a dataset](life_of_a_dataset.md)
+  * [Provenance Metadata Guide](provenance_metadata.md)
 
 ## Design location and schema mapping
 
@@ -32,6 +33,7 @@ For datasets with complex schema or ones that we want to import quickly, we can 
 Once the entity and schema mapping have been finalized, you can now prepare the artifacts. This includes:
   * StatisticalVariable MCF nodes (if any) checked into [schema repo](https://github.com/datacommonsorg/schema/tree/main/stat_vars)
   * Template MCF and corresponding cleaned tabular files (typically CSV).
+  * Provenance MCF (`provenance.mcf` or `<ImportName>_provenance.mcf`) linked via `node_mcf` in `manifest.json` following the [Provenance Metadata Guide](provenance_metadata.md).
   * Data cleaning code (along with README) checked into [data repo](https://github.com/datacommonsorg/data)
   * Validation results for the artifacts (from running [`dc-import`](https://github.com/datacommonsorg/import#using-import-tool) tool)
 
