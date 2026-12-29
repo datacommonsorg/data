@@ -1,0 +1,2 @@
+#key,property-1,value-1
+stcofips,#Eval,"observationAbout=('geoId/' + Data.zfill(5)) if Data else ''"

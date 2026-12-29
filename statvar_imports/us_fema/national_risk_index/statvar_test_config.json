@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_USFEMA_NRI_Counties",
+    "statvar_processor_args": {
+      "input_data": "test_data/nri_counties_input.csv",
+      "pv_map": "us_fema_nri_pvmap.csv,us_fema_nri_counties_places_pvmap.csv",
+      "config_file": "us_fema_nri_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/fema_nri_counties_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "fema_nri_counties_output_csv",
+        "output_file": "output/fema_nri_counties_output.csv",
+        "expected_output_file": "test_data/fema_nri_counties_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "fema_nri_counties_output_tmcf",
+        "output_file": "output/fema_nri_counties_output.tmcf",
+        "expected_output_file": "test_data/fema_nri_counties_output.tmcf"
+      },
+      {
+        "output_name": "fema_nri_counties_output_stat_vars",
+        "output_file": "output/fema_nri_counties_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_USFEMA_NRI_Tracts",
+    "statvar_processor_args": {
+      "input_data": "test_data/nri_tracts_input.csv",
+      "pv_map": "us_fema_nri_pvmap.csv,us_fema_nri_tracts_places_pvmap.csv",
+      "config_file": "us_fema_nri_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/fema_nri_counties_tracts_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "fema_nri_counties_tracts_output_csv",
+        "output_file": "output/fema_nri_counties_tracts_output.csv",
+        "expected_output_file": "test_data/fema_nri_counties_tracts_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "fema_nri_counties_tracts_output_tmcf",
+        "output_file": "output/fema_nri_counties_tracts_output.tmcf",
+        "expected_output_file": "test_data/fema_nri_counties_tracts_output.tmcf"
+      },
+      {
+        "output_name": "fema_nri_counties_tracts_output_stat_vars",
+        "output_file": "output/fema_nri_counties_tracts_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  }
+]

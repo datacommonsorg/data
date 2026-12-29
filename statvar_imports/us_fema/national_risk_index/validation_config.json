@@ -1,0 +1,44 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_lint_error_count",
+            "description": "Allows minor missing observationAbout references for unmapped territory census tracts.",
+            "validator": "LINT_ERROR_COUNT",
+            "params": {
+                "threshold": 50
+            }
+        },
+        {
+            "rule_id": "check_max_date_consistent",
+            "description": "Ensures all FEMA NRI StatVars share the same latest observation date (MaxDate).",
+            "validator": "MAX_DATE_CONSISTENT",
+            "params": {}
+        },
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Verifies every StatVar has MaxDate within a 2-year allowable lag (FEMA NRI releases roughly every 1-2 years).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate, COALESCE(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) >= YEAR(CURRENT_DATE) - 2, FALSE) AS is_fresh FROM stats UNION ALL SELECT 'EMPTY_STATS' AS StatVar, '' AS MaxDate, FALSE AS is_fresh WHERE NOT EXISTS (SELECT 1 FROM stats)",
+                "condition": "is_fresh = TRUE"
+            }
+        },
+        {
+            "rule_id": "check_goldens_summary_report",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        },
+        {
+            "rule_id": "check_goldens_output_csv",
+            "description": "Verifies the generated output CSV data matches established critical golden records.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_observations.csv",
+                "input_files": "../../../../artifacts/USFEMA_NationalRiskIndex/output/fema_nri_counties*.csv"
+            }
+        }
+    ]
+}
