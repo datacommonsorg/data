@@ -1,0 +1,15 @@
+Node: dcid:Earth
+typeOf: dcid:Place
+wikidataId: "Q2"
+
+Node: dcid:country/USA
+typeOf: dcid:Country
+wikidataId: "Q30"
+
+Node: dcid:geoId/06
+typeOf: dcid:State
+wikidataId: "Q99"
+
+Node: dcid:nuts/FR
+typeOf: dcid:Country
+wikidataId: "Q142"

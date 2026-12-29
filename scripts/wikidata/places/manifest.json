@@ -30,11 +30,13 @@
       ],
       "source_files": [
         "provenance_static.mcf",
+        "golden_data/*.mcf",
         "reconcile_out/counters.csv",
         "output/emit_counters.csv",
         "reconcile_out/collision_report.csv",
         "reconcile_out/hierarchy_audit.csv"
       ],
+      "validation_config_file": "validation_config.json",
       "resource_limits": {
         "cpu": 8,
         "memory": 16,

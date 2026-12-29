@@ -41,6 +41,7 @@ from scripts.wikidata.common import gcs_cache
 
 DEFAULT_BQ_PROJECT = 'datcom-store'
 DEFAULT_BQ_DATASET = 'spanner_dc_graph_prod_DEFAULT'
+DEFAULT_MIN_EXISTING_PLACES_ROWS = 1_000_000
 _BQ_IDENT_RE = re.compile(r'\A[A-Za-z0-9_-]+\Z')
 
 
@@ -152,6 +153,7 @@ def export_baselines(
     existing_places_override: Optional[str] = None,
     baseline_pop_override: Optional[str] = None,
     gcs_base_path: Optional[str] = None,
+    min_existing_places_rows: int = 0,
     bq_client=None,
     gcs_client=None,
 ) -> dict:
@@ -182,6 +184,11 @@ def export_baselines(
                                        counters=counters)
         logging.info('Exported %d existing DC places -> %s', n_places,
                      places_out)
+    min_floor = max(1, min_existing_places_rows)
+    if n_places < min_floor:
+        raise RuntimeError(
+            f'Refusing to publish partial/empty existing_places.csv: '
+            f'got {n_places} rows (minimum required: {min_floor}).')
     counters.set_counter('existing_places_rows', n_places)
 
     if baseline_pop_override:
@@ -241,6 +248,10 @@ def _define_flags():
     flags.DEFINE_string(
         'gcs_base_path', '',
         'Optional GCS base path to upload exported baselines for Stage 2A/2B.')
+    flags.DEFINE_integer(
+        'min_existing_places_rows', DEFAULT_MIN_EXISTING_PLACES_ROWS,
+        'Minimum required rows in existing_places.csv (fails closed below floor).'
+    )
 
 
 def main(_):
@@ -252,6 +263,7 @@ def main(_):
         existing_places_override=FLAGS.existing_places_csv or None,
         baseline_pop_override=FLAGS.baseline_pop_csv or None,
         gcs_base_path=FLAGS.gcs_base_path or None,
+        min_existing_places_rows=FLAGS.min_existing_places_rows,
     )
 
 

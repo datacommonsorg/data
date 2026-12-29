@@ -17,6 +17,7 @@ import bz2
 import csv
 import gzip
 import hashlib
+import io
 import json
 import os
 import tempfile
@@ -1266,6 +1267,68 @@ class HardeningEdgeCaseTest(unittest.TestCase):
             )
             self.assertEqual(counts['missing'], 1)
             self.assertTrue(os.path.exists(out_csv))
+
+    def test_export_baselines_rejects_empty_and_below_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_places = os.path.join(tmp, 'empty_places.csv')
+            with open(empty_places, 'w', encoding='utf-8') as f:
+                f.write(
+                    'dcid,qid,existing_type_of,existing_name,existing_contained_in\n'
+                )
+            pop_csv = os.path.join(tmp, 'pop.csv')
+            with open(pop_csv, 'w', encoding='utf-8') as f:
+                f.write('dcid,provenance,observation_date,value\n')
+            with self.assertRaisesRegex(RuntimeError, 'partial/empty'):
+                export_dc_baseline.export_baselines(
+                    output_dir=os.path.join(tmp, 'out1'),
+                    existing_places_override=empty_places,
+                    baseline_pop_override=pop_csv,
+                )
+
+            small_places = os.path.join(tmp, 'small_places.csv')
+            with open(small_places, 'w', encoding='utf-8') as f:
+                f.write(
+                    'dcid,qid,existing_type_of,existing_name,existing_contained_in\n'
+                    'country/USA,Q30,Country,United States,northamerica\n')
+            with self.assertRaisesRegex(RuntimeError, 'minimum required: 100'):
+                export_dc_baseline.export_baselines(
+                    output_dir=os.path.join(tmp, 'out2'),
+                    existing_places_override=small_places,
+                    baseline_pop_override=pop_csv,
+                    min_existing_places_rows=100,
+                )
+
+    def test_gcs_bz2_pipes_through_lbzip2(self):
+        payload = bz2.compress(b'[\n{"id":"Q30"}\n]\n')
+        fake_client = mock.MagicMock()
+        fake_blob = mock.MagicMock()
+        fake_blob.open.return_value = io.BytesIO(payload)
+        fake_client.bucket.return_value.blob.return_value = fake_blob
+
+        fake_proc = mock.MagicMock()
+        fake_stdin = io.BytesIO()
+        fake_proc.stdin = fake_stdin
+        fake_proc.stdout = io.BytesIO(b'[\n{"id":"Q30"}\n]\n')
+        fake_proc.returncode = 0
+        fake_proc.poll.return_value = 0
+
+        with (
+                mock.patch.object(extract_places.shutil,
+                                  'which',
+                                  return_value='/usr/bin/lbzip2'),
+                mock.patch.object(extract_places.subprocess,
+                                  'Popen',
+                                  return_value=fake_proc) as mock_popen,
+        ):
+            lines = list(
+                extract_places._iter_entity_lines(
+                    'gs://datcom-test/raw_dumps/20261221/wikidata-20261221-all.json.bz2',
+                    gcs_client=fake_client,
+                ))
+        self.assertEqual(lines, ['[\n', '{"id":"Q30"}\n', ']\n'])
+        mock_popen.assert_called_once()
+        self.assertEqual(mock_popen.call_args.args[0],
+                         ['/usr/bin/lbzip2', '-dc'])
 
 
 if __name__ == '__main__':

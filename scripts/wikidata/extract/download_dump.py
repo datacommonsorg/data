@@ -669,6 +669,10 @@ def run_download(
                                        'metadata.json')
         target_bytes = min(info['byte_size'],
                            max_bytes) if max_bytes > 0 else info['byte_size']
+        if max_bytes == 0 and not info.get('expected_sha1'):
+            raise RuntimeError(
+                f"Refusing to download {target_uri} without a published SHA1 checksum."
+            )
         counters.set_counter('cache_hit', 0)
         counters.set_counter('total', target_bytes)
         use_parallel = num_workers > 1 and target_bytes > 0
@@ -743,10 +747,6 @@ def run_download(
             blob.chunk_size = _CHUNK_BYTES
             with blob.open('wb') as out_f:
                 stats = _run_into_stream(out_f)
-            if max_bytes == 0 and not info.get('expected_sha1'):
-                raise RuntimeError(
-                    f"Refusing to commit {target_uri} without a published SHA1 checksum."
-                )
             if max_bytes == 0 and stats['sha1'] != info['expected_sha1']:
                 try:
                     blob.delete()
@@ -764,8 +764,7 @@ def run_download(
             try:
                 with open(tmp_path, 'wb') as out_f:
                     stats = _run_into_stream(out_f)
-                if max_bytes == 0 and info['expected_sha1'] and stats[
-                        'sha1'] != info['expected_sha1']:
+                if max_bytes == 0 and stats['sha1'] != info['expected_sha1']:
                     raise RuntimeError(
                         f"SHA1 mismatch for {target_uri}: expected {info['expected_sha1']}, "
                         f"got {stats['sha1']}")

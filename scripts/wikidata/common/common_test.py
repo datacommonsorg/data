@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for scripts/wikidata/common modules."""
 
+import csv
 from datetime import datetime
 from datetime import timezone
 import json
@@ -76,6 +77,22 @@ class GcsCacheTest(unittest.TestCase):
                 gcs_cache.find_valid_snapshot(tmp, '20261207', 'deadbeef'))
             self.assertIsNone(
                 gcs_cache.find_valid_snapshot(tmp, '20261207', 'different'))
+
+    def test_export_counters_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counters = gcs_cache.Counters()
+            counters.set_counter('total', 100)
+            counters.add_counter('processed', 42)
+            counters.set_counter('matched_places', 7)
+            out_csv = os.path.join(tmp, 'counters.csv')
+            gcs_cache.export_counters_csv(counters, out_csv)
+            with open(out_csv, 'r', encoding='utf-8') as f:
+                rows = {r['counter']: r['count'] for r in csv.DictReader(f)}
+            self.assertEqual(rows['total'], '100')
+            self.assertEqual(rows['processed'], '42')
+            self.assertEqual(rows['matched_places'], '7')
+            self.assertIn('processing_rate', rows)
+            self.assertIn('process_elapsed_time', rows)
 
 
 class WikidataJsonTest(unittest.TestCase):

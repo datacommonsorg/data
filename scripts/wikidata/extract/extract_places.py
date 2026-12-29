@@ -32,6 +32,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -142,18 +143,48 @@ def _iter_entity_lines(
     try:
         if dump_path.endswith('.bz2'):
             decompressor = shutil.which('lbzip2') or shutil.which('pbzip2')
-            if decompressor and not gcs_cache.is_gcs_path(
-                    dump_path) and not allow_truncated_bz2:
-                raw_stream.close()
-                proc = subprocess.Popen([decompressor, '-dc', dump_path],
-                                        stdout=subprocess.PIPE,
-                                        text=True,
-                                        encoding='utf-8')
+            if decompressor and not allow_truncated_bz2:
+                is_gcs = gcs_cache.is_gcs_path(dump_path)
+                feeder_error: List[BaseException] = []
+                feeder_thread: Optional[threading.Thread] = None
+                if is_gcs:
+                    proc = subprocess.Popen([decompressor, '-dc'],
+                                            stdin=subprocess.PIPE,
+                                            stdout=subprocess.PIPE,
+                                            text=False)
+
+                    def _feed_gcs_to_stdin() -> None:
+                        assert proc.stdin is not None
+                        try:
+                            while True:
+                                chunk = raw_stream.read(4 * 1024 * 1024)
+                                if not chunk:
+                                    break
+                                proc.stdin.write(chunk)
+                        except BrokenPipeError:
+                            pass
+                        except BaseException as exc:  # pylint: disable=broad-except
+                            feeder_error.append(exc)
+                        finally:
+                            try:
+                                proc.stdin.close()
+                            except OSError:
+                                pass
+
+                    feeder_thread = threading.Thread(target=_feed_gcs_to_stdin,
+                                                     daemon=True)
+                    feeder_thread.start()
+                else:
+                    raw_stream.close()
+                    proc = subprocess.Popen([decompressor, '-dc', dump_path],
+                                            stdout=subprocess.PIPE,
+                                            text=False)
                 finished_normally = False
                 try:
                     assert proc.stdout is not None
-                    for line in proc.stdout:
-                        yield line
+                    for line_bytes in proc.stdout:
+                        yield (line_bytes.decode('utf-8') if isinstance(
+                            line_bytes, bytes) else line_bytes)
                     finished_normally = True
                 finally:
                     if proc.stdout is not None and not proc.stdout.closed:
@@ -167,6 +198,12 @@ def _iter_entity_lines(
                             proc.wait()
                     else:
                         proc.wait()
+                    if feeder_thread is not None:
+                        feeder_thread.join(timeout=10)
+                if feeder_error:
+                    raise RuntimeError(
+                        f'Failed streaming {dump_path} into {decompressor}: '
+                        f'{feeder_error[0]}') from feeder_error[0]
                 if finished_normally and proc.returncode != 0:
                     raise RuntimeError(
                         f'{decompressor} exited with status {proc.returncode} '

@@ -359,6 +359,10 @@ def reconcile_places(
 
         redirects = load_redirects(redirects_csv)
         qid_to_dcids, dcid_meta = load_existing_places(existing_places_csv)
+        if not qid_to_dcids:
+            raise ValueError(
+                f'Refusing to reconcile with empty existing_places.csv: '
+                f'{existing_places_csv}')
         qid_to_dcid, collisions = resolve_qid_collisions(
             qid_to_dcids, redirects)
         qid_to_dcid.setdefault(EARTH_QID, EARTH_DCID)

@@ -6,7 +6,7 @@ Manifest import: `WikidataPopulation` (scheduled weekly Monday 00:00 UTC in `man
 
 | File | Description |
 | --- | --- |
-| `process_population.py` | **Stage 2B (Part 1)**: Reads Stage 1 snapshot, `qid_to_dcid.csv` (or `existing_places.csv` fallback), and `redirects.csv`; filters deprecated/non-value/non-unit-1/negative/non-integer/future/pre-1000/low-precision `P1082` statements; applies legacy year-boundary date rounding (`YYYY-01-01 -> YYYY`, `YYYY-12-31 -> YYYY+1`); deduplicates `(dcid, observationDate)` preferring preferred rank, census (`P459`), and highest value; writes `pop_work/raw_population.csv`, `pop_work/dropped_rows_audit.csv`, and `pop_work/counters.csv`. |
+| `process_population.py` | **Stage 2B (Part 1)**: Reads Stage 1 snapshot, `qid_to_dcid.csv` (or `existing_places.csv` fallback), and `redirects.csv`; filters deprecated/non-value/non-unit-1/negative/non-integer/future/pre-1000/low-precision `P1082` statements; applies legacy year-boundary date rounding (`YYYY-01-01 -> YYYY`, `YYYY-12-31 -> YYYY+1`); deduplicates `(dcid, observationDate)` preferring preferred rank, census (`P459`), and lexicographically smallest `statement_id`; writes `pop_work/raw_population.csv`, `pop_work/dropped_rows_audit.csv`, and `pop_work/counters.csv`. |
 | `validate_anomalies.py` | **Stage 2B (Part 2)**: Runs `tools/statvar_importer/filter_data_outliers.py` (zero-safe & `YYYY-MM`-safe), offline parent-child hierarchy checks (`child <= parent * 1.05`), and cross-source baseline checks against `non_wikidata_pop_baseline.csv`; optionally drops observations for places not yet defined in prod KG (`--skip_undefined_places=true`, auditing them in `skipped_undefined_places.csv`); writes `output/wikidata_population.csv`, `output/provenance_dynamic.mcf`, `anomalies_audit.csv`, and `validation_counters.csv`. |
 | `wikidata_population.tmcf` | Template MCF mapping `output/wikidata_population.csv` rows to `Count_Person` `StatVarObservation` nodes. |
 | `provenance_static.mcf` | Static `Source` and `Provenance` MCF nodes for `dc/base/WikidataPopulation`. |
@@ -65,11 +65,15 @@ java -Xmx8g -jar /path/to/import-tool.jar genmcf -e=false -n=4 \
   scripts/wikidata/population/provenance_static.mcf \
   output/provenance_dynamic.mcf
 
-# Run import_validation rules against report.json and differ output
+# Run import_validation rules against report.json, summary_report.csv, and differ output
+# (Note: relative ../../../../ golden paths in validation_config.json resolve from
+# <import_version>/input0/validation/merged_validation_config.json under Cloud Batch.)
 PYTHONPATH=. python3 tools/import_validation/runner.py \
   --validation_config=scripts/wikidata/population/validation_config.json \
-  --genmcf_report=genmcf_out/report.json \
-  --differ_output=/path/to/differ_out
+  --lint_report=genmcf_out/report.json \
+  --stats_summary=genmcf_out/summary_report.csv \
+  --differ_output=/path/to/differ_out \
+  --validation_output=validation_output.json
 ```
 
 ### Run Unit Tests

@@ -9,7 +9,7 @@
       "provenance_description": "Weekly cached Wikidata compressed JSON dump and filtered place + multi-date statistics snapshot.",
       "scripts": [
         "download_dump.py --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --dump_max_age_days=6",
-        "export_dc_baseline.py --output_dir=baselines --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata",
+        "export_dc_baseline.py --output_dir=baselines --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --min_existing_places_rows=1000000",
         "extract_places.py --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --existing_places_csv=baselines/existing_places.csv --place_types_json=place_types.json --extract_properties_json=extract_properties.json --output_local_dir=snapshot_out",
         "fetch_redirects.py --existing_places_csv=baselines/existing_places.csv --seen_qids_path=snapshot_out/seen_qids.txt --output_csv=snapshot_out/redirects.csv --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata"
       ],
@@ -29,6 +29,8 @@
       },
       "config_override": {
         "disable_import_workflow": true,
+        "invoke_import_validation": false,
+        "skip_staging_ingestion": true,
         "skip_prod_ingestion": true
       }
     }

@@ -15,10 +15,10 @@
         {
           "template_mcf": "wikidata_population.tmcf",
           "cleaned_csv": "output/wikidata_population.csv",
-          "node_mcf": "provenance_static.mcf"
-        },
-        {
-          "node_mcf": "output/provenance_dynamic.mcf"
+          "node_mcf": [
+            "provenance_static.mcf",
+            "output/provenance_dynamic.mcf"
+          ]
         }
       ],
       "source_files": [

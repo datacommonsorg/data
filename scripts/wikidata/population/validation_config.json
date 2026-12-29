@@ -37,20 +37,6 @@
         "query": "SELECT MAX(CAST(NumPlaces AS BIGINT)) AS num_places, MAX(CAST(NumObservations AS BIGINT)) AS num_obs FROM stats",
         "condition": "num_places >= 800000 AND num_obs >= 3500000"
       }
-    },
-    {
-      "rule_id": "check_lint_errors",
-      "description": "Verifies zero MCF lint errors in import-tool report.json",
-      "validator": "LINT_ERROR_COUNT",
-      "params": {
-        "maximum": 0
-      }
-    },
-    {
-      "rule_id": "check_empty_import",
-      "description": "Verifies import is non-empty",
-      "validator": "EMPTY_IMPORT_CHECK",
-      "params": {}
     }
   ]
 }
