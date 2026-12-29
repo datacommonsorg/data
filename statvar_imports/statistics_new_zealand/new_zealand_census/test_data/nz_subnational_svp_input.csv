@@ -1,0 +1,43 @@
+name,year,metric,value
+Auckland region,2018,population,1654800
+Auckland region,2021,population,1704700
+Auckland region,2021,population_change,-10100
+Auckland region,2025,population,1818500
+Auckland region,2025,population_change,15800
+Auckland region,2026,population,1841200
+Auckland region,2026,population_change,22700
+Christchurch city,2018,population,383800
+Christchurch city,2021,population,391200
+Christchurch city,2021,population_change,-1600
+Christchurch city,2025,population,418600
+Christchurch city,2025,population_change,3700
+Christchurch city,2026,population,422400
+Christchurch city,2026,population_change,3700
+Southland region,2018,population,100500
+Southland region,2021,population,102500
+Southland region,2021,population_change,-280
+Southland region,2025,population,104200
+Southland region,2025,population_change,150
+Southland region,2026,population,104600
+Southland region,2026,population_change,460
+Taupō district,2018,population,38600
+Taupō district,2021,population,41100
+Taupō district,2021,population_change,560
+Taupō district,2025,population,42500
+Taupō district,2025,population_change,350
+Taupō district,2026,population,42900
+Taupō district,2026,population_change,410
+Waiheke local board area,2018,population,9360
+Waiheke local board area,2021,population,9690
+Waiheke local board area,2021,population_change,-150
+Waiheke local board area,2025,population,9340
+Waiheke local board area,2025,population_change,-70
+Waiheke local board area,2026,population,9210
+Waiheke local board area,2026,population_change,-130
+Whangārei district,2018,population,94100
+Whangārei district,2021,population,99500
+Whangārei district,2021,population_change,1500
+Whangārei district,2025,population,100600
+Whangārei district,2025,population_change,360
+Whangārei district,2026,population,100600
+Whangārei district,2026,population_change,10
