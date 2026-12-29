@@ -67,6 +67,12 @@ def _define_flags(flag_values: flags.FlagValues = FLAGS) -> None:
         'Optional comma-separated list of SingStat table IDs to preprocess.',
         flag_values=flag_values,
     )
+    flags.DEFINE_boolean(
+        'require_metadata',
+        True,
+        'Require {table_id}_metadata.json for row/cell completeness checks.',
+        flag_values=flag_values,
+    )
 
 
 def series_no_sort_key(series_no: str) -> tuple[tuple[int, int | str], ...]:
@@ -139,13 +145,23 @@ def merge_paginated_singstat_json(
                     'columns': {},
                 }
             columns_data = row_item.get('columns')
-            if isinstance(columns_data, list):
-                for col_item in columns_data:
-                    if isinstance(col_item, dict):
-                        col_key = col_item.get('key')
-                        if col_key is not None:
-                            merged[sn_key]['columns'][str(
-                                col_key)] = col_item.get('value')
+            if not isinstance(columns_data, list):
+                raise ValueError(
+                    f'Invalid SingStat columns for seriesNo={sn_key!r} on '
+                    f'page {page_idx}: expected list, got '
+                    f'{type(columns_data).__name__}.')
+            for col_item in columns_data:
+                if not isinstance(col_item, dict):
+                    raise ValueError(
+                        f'Invalid SingStat column item for '
+                        f'seriesNo={sn_key!r} on page {page_idx}: expected '
+                        f'dict, got {type(col_item).__name__}.')
+                col_key = col_item.get('key')
+                if col_key is None or str(col_key).strip() == '':
+                    raise ValueError(
+                        f'Missing column key for seriesNo={sn_key!r} on page '
+                        f'{page_idx}: {col_item!r}.')
+                merged[sn_key]['columns'][str(col_key)] = col_item.get('value')
 
     ordered_keys = sorted(merged.keys(), key=series_no_sort_key)
     return [merged[k] for k in ordered_keys]
@@ -191,8 +207,12 @@ def _atomic_write_csv(df: pd.DataFrame, dest_path: str) -> None:
         raise
 
 
-def preprocess_table(table_id: str, raw_dir: str,
-                     output_path: str) -> dict[str, Any]:
+def preprocess_table(
+    table_id: str,
+    raw_dir: str,
+    output_path: str,
+    require_metadata: bool = True,
+) -> dict[str, Any]:
     """Merges raw JSON pages for one table_id and writes a wide CSV."""
     page_paths = sorted(
         glob.glob(os.path.join(raw_dir, f'{table_id}_page_*.json')))
@@ -206,10 +226,16 @@ def preprocess_table(table_id: str, raw_dir: str,
             payloads.append(json.load(f))
 
     merged_rows = merge_paginated_singstat_json(payloads)
+    merged_cells = sum(len(row['columns']) for row in merged_rows)
 
     meta_path = os.path.join(raw_dir, f'{table_id}_metadata.json')
     expected_rows = None
-    if os.path.exists(meta_path):
+    expected_cells = None
+    if not os.path.exists(meta_path):
+        if require_metadata:
+            raise FileNotFoundError(
+                f'Missing SingStat metadata JSON for {table_id}: {meta_path}.')
+    else:
         with open(meta_path, 'r', encoding='utf-8') as f:
             meta_json = json.load(f)
         meta_data = (meta_json.get('Data')
@@ -227,6 +253,27 @@ def preprocess_table(table_id: str, raw_dir: str,
                 f'Row count mismatch for {table_id}: merged '
                 f'{len(merged_rows)} rows, metadata expected {expected_rows}.')
 
+        raw_total = records.get('total')
+        if raw_total is None:
+            raise ValueError(
+                f'Invalid SingStat metadata JSON for {table_id} at '
+                f'{meta_path}: missing Data.records.total.')
+        try:
+            expected_cells = int(raw_total)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f'Invalid SingStat metadata total for {table_id} at '
+                f'{meta_path}: {raw_total!r}.') from exc
+        if expected_cells <= 0:
+            raise ValueError(
+                f'Invalid SingStat metadata total for {table_id} at '
+                f'{meta_path}: expected positive integer, got '
+                f'{expected_cells}.')
+        if merged_cells != expected_cells:
+            raise RuntimeError(
+                f'Cell count mismatch for {table_id}: merged {merged_cells} '
+                f'cells, metadata expected {expected_cells}.')
+
     df_wide = build_wide_dataframe(merged_rows)
     _atomic_write_csv(df_wide, output_path)
 
@@ -235,6 +282,8 @@ def preprocess_table(table_id: str, raw_dir: str,
         'pages_merged': len(page_paths),
         'output_rows': len(df_wide),
         'expected_rows': expected_rows,
+        'merged_cells': merged_cells,
+        'expected_cells': expected_cells,
         'output_columns': len(df_wide.columns),
         'output_path': output_path,
     }
@@ -247,6 +296,7 @@ def preprocess_all_tables(
     raw_dir: str,
     output_dir: str,
     table_ids: list[str] | None = None,
+    require_metadata: bool = True,
 ) -> list[dict[str, Any]]:
     """Preprocesses all configured SingStat tables from raw_dir to output_dir."""
     selected = table_ids if table_ids is not None else list(
@@ -256,7 +306,13 @@ def preprocess_all_tables(
         if table_id not in TABLE_ID_CONFIGS:
             raise ValueError(f'Unknown SingStat table ID: {table_id}')
         output_path = os.path.join(output_dir, TABLE_ID_CONFIGS[table_id])
-        summaries.append(preprocess_table(table_id, raw_dir, output_path))
+        summaries.append(
+            preprocess_table(
+                table_id,
+                raw_dir,
+                output_path,
+                require_metadata=require_metadata,
+            ))
     return summaries
 
 
@@ -270,6 +326,7 @@ def main(argv: list[str]) -> None:
         raw_dir=FLAGS.raw_dir,
         output_dir=FLAGS.output_dir,
         table_ids=table_ids,
+        require_metadata=FLAGS.require_metadata,
     )
 
 

@@ -16,6 +16,7 @@
 import glob
 import json
 import os
+import shutil
 import sys
 import tempfile
 from typing import Any
@@ -217,66 +218,93 @@ def download_table(table_id: str, raw_dir: str) -> dict[str, Any]:
             f'SingStat metadata for {table_id} reports empty table '
             f'(total_cells={total_cells}, expected_rows={expected_rows}).')
 
-    meta_path = os.path.join(raw_dir, f'{table_id}_metadata.json')
-    _atomic_write_text(meta_path, meta_text)
+    staging_dir = tempfile.mkdtemp(prefix=f'.staging_{table_id}_', dir=raw_dir)
+    try:
+        staged_meta_path = os.path.join(staging_dir,
+                                        f'{table_id}_metadata.json')
+        _atomic_write_text(staged_meta_path, meta_text)
 
-    # Remove stale pages from previous runs so old pages cannot leak into
-    # preprocessing if the page count shrinks.
-    stale_pages = glob.glob(os.path.join(raw_dir, f'{table_id}_page_*.json'))
-    for stale_path in stale_pages:
-        os.remove(stale_path)
+        data_url = f'{SINGSTAT_API_BASE}/tabledata/{table_id}'
+        offset = 0
+        page_idx = 0
+        fetched_cells = 0
+        seen_series: set[str] = set()
+        staged_page_names: list[str] = []
 
-    data_url = f'{SINGSTAT_API_BASE}/tabledata/{table_id}'
-    offset = 0
-    page_idx = 0
-    fetched_cells = 0
-    seen_series: set[str] = set()
-
-    while offset < total_cells:
-        params = {'limit': PAGE_SIZE_CELLS, 'offset': offset}
-        page_text, page_json = _fetch_json_text(data_url, params=params)
-        page_data = page_json.get('Data')
-        rows = page_data.get('row') if isinstance(page_data, dict) else None
-        if not isinstance(rows, list):
-            raise RuntimeError(
-                f'Unexpected SingStat tabledata schema for {table_id} at '
-                f'offset={offset}: missing Data.row list.')
-
-        page_cells = 0
-        for row in rows:
-            if not isinstance(row, dict):
+        while offset < total_cells:
+            params = {'limit': PAGE_SIZE_CELLS, 'offset': offset}
+            page_text, page_json = _fetch_json_text(data_url, params=params)
+            page_data = page_json.get('Data')
+            rows = page_data.get('row') if isinstance(page_data, dict) else None
+            if not isinstance(rows, list):
                 raise RuntimeError(
-                    f'Unexpected SingStat tabledata row for {table_id} at '
-                    f'offset={offset}: expected dict, got '
-                    f'{type(row).__name__}.')
-            columns = row.get('columns')
-            if isinstance(columns, list):
+                    f'Unexpected SingStat tabledata schema for {table_id} at '
+                    f'offset={offset}: missing Data.row list.')
+
+            page_cells = 0
+            for row in rows:
+                if not isinstance(row, dict):
+                    raise RuntimeError(
+                        f'Unexpected SingStat tabledata row for {table_id} at '
+                        f'offset={offset}: expected dict, got '
+                        f'{type(row).__name__}.')
+                columns = row.get('columns')
+                if not isinstance(columns, list):
+                    raise RuntimeError(
+                        f'Unexpected SingStat tabledata columns for {table_id} '
+                        f'at offset={offset}: expected list, got '
+                        f'{type(columns).__name__}.')
+                for col_item in columns:
+                    if (not isinstance(col_item, dict) or
+                            col_item.get('key') is None or
+                            str(col_item.get('key')).strip() == ''):
+                        raise RuntimeError(
+                            f'Unexpected SingStat tabledata column item for '
+                            f'{table_id} at offset={offset}: {col_item!r}.')
                 page_cells += len(columns)
 
-        if not rows or page_cells == 0:
+            if not rows or page_cells == 0:
+                raise RuntimeError(
+                    f'SingStat tabledata for {table_id} ended early at '
+                    f'offset={offset} (fetched {fetched_cells}/{total_cells} '
+                    f'cells, {len(seen_series)}/{expected_rows} series).')
+
+            for row in rows:
+                series_no = row.get('seriesNo')
+                if series_no is not None:
+                    seen_series.add(str(series_no))
+
+            page_name = f'{table_id}_page_{page_idx:03d}.json'
+            _atomic_write_text(os.path.join(staging_dir, page_name), page_text)
+            staged_page_names.append(page_name)
+
+            fetched_cells += page_cells
+            offset += page_cells
+            page_idx += 1
+
+        if len(seen_series) < expected_rows or fetched_cells < total_cells:
             raise RuntimeError(
-                f'SingStat tabledata for {table_id} ended early at '
-                f'offset={offset} (fetched {fetched_cells}/{total_cells} '
-                f'cells, {len(seen_series)}/{expected_rows} series).')
+                f'Incomplete download for SingStat table {table_id}: '
+                f'series={len(seen_series)}/{expected_rows}, '
+                f'cells={fetched_cells}/{total_cells}.')
 
-        for row in rows:
-            series_no = row.get('seriesNo')
-            if series_no is not None:
-                seen_series.add(str(series_no))
+        # Commit staged files only after completeness passes so a mid-table
+        # failure never leaves partial raw files behind in raw_dir.
+        os.replace(staged_meta_path,
+                   os.path.join(raw_dir, f'{table_id}_metadata.json'))
+        new_page_paths = set()
+        for page_name in staged_page_names:
+            dest_page = os.path.join(raw_dir, page_name)
+            os.replace(os.path.join(staging_dir, page_name), dest_page)
+            new_page_paths.add(os.path.abspath(dest_page))
 
-        page_path = os.path.join(raw_dir,
-                                 f'{table_id}_page_{page_idx:03d}.json')
-        _atomic_write_text(page_path, page_text)
-
-        fetched_cells += page_cells
-        offset += page_cells
-        page_idx += 1
-
-    if len(seen_series) < expected_rows or fetched_cells < total_cells:
-        raise RuntimeError(
-            f'Incomplete download for SingStat table {table_id}: '
-            f'series={len(seen_series)}/{expected_rows}, '
-            f'cells={fetched_cells}/{total_cells}.')
+        # Remove stale pages from previous runs if the page count shrank.
+        for existing_page in glob.glob(
+                os.path.join(raw_dir, f'{table_id}_page_*.json')):
+            if os.path.abspath(existing_page) not in new_page_paths:
+                os.remove(existing_page)
+    finally:
+        shutil.rmtree(staging_dir, ignore_errors=True)
 
     summary = {
         'table_id': table_id,

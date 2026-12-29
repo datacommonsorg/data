@@ -286,6 +286,99 @@ class DownloadScriptTest(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, 'ended early'):
                     download_script.download_table('M810011', tmp_dir)
 
+    def test_download_table_preserves_existing_files_on_mid_table_failure(self):
+        meta_text = _read_fixture('M810011_sample_metadata.json')
+        page0_text = _read_fixture('M810011_sample_page_000.json')
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            existing_meta = os.path.join(tmp_dir, 'M810011_metadata.json')
+            existing_page = os.path.join(tmp_dir, 'M810011_page_000.json')
+            with open(existing_meta, 'w', encoding='utf-8') as f:
+                f.write('{"old": "meta"}')
+            with open(existing_page, 'w', encoding='utf-8') as f:
+                f.write('{"old": "page0"}')
+
+            # Metadata and page 0 succeed, then page 1 fails mid-table.
+            with mock.patch.object(
+                    download_script.download_util,
+                    'request_url',
+                    side_effect=[meta_text, page0_text, None],
+            ):
+                with self.assertRaisesRegex(RuntimeError, 'Failed to download'):
+                    download_script.download_table('M810011', tmp_dir)
+
+            # Pre-existing files must remain intact and staging dir cleaned up.
+            self.assertEqual(
+                sorted(os.listdir(tmp_dir)),
+                ['M810011_metadata.json', 'M810011_page_000.json'],
+            )
+            with open(existing_meta, 'r', encoding='utf-8') as f:
+                self.assertEqual(f.read(), '{"old": "meta"}')
+            with open(existing_page, 'r', encoding='utf-8') as f:
+                self.assertEqual(f.read(), '{"old": "page0"}')
+
+    def test_download_table_raises_on_malformed_columns(self):
+        meta_payload = {
+            'Data': {
+                'records': {
+                    'total':
+                        1,
+                    'row': [{
+                        'seriesNo': '1',
+                        'rowText': 'A',
+                        'uoM': 'Number',
+                    }],
+                }
+            },
+            'StatusCode': 200,
+        }
+        bad_pages = [
+            {
+                'Data': {
+                    'row': [{
+                        'seriesNo': '1',
+                        'columns': None,
+                    }]
+                },
+                'StatusCode': 200,
+            },
+            {
+                'Data': {
+                    'row': [{
+                        'seriesNo': '1',
+                        'columns': ['not-a-dict'],
+                    }]
+                },
+                'StatusCode': 200,
+            },
+            {
+                'Data': {
+                    'row': [{
+                        'seriesNo': '1',
+                        'columns': [{
+                            'value': '10'
+                        }],
+                    }]
+                },
+                'StatusCode': 200,
+            },
+        ]
+        for bad_page in bad_pages:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                with mock.patch.object(
+                        download_script.download_util,
+                        'request_url',
+                        side_effect=[
+                            json.dumps(meta_payload),
+                            json.dumps(bad_page),
+                        ],
+                ):
+                    with self.assertRaisesRegex(
+                            RuntimeError,
+                            'Unexpected SingStat tabledata column'):
+                        download_script.download_table('M810001', tmp_dir)
+                self.assertEqual(os.listdir(tmp_dir), [])
+
     def test_main_uses_absl_flags(self):
         flag_values = flags.FlagValues()
         download_script._define_flags(flag_values)

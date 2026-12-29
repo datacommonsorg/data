@@ -62,6 +62,8 @@ class PreprocessTest(unittest.TestCase):
             self.assertEqual(summary['pages_merged'], 2)
             self.assertEqual(summary['output_rows'], 6)
             self.assertEqual(summary['expected_rows'], 6)
+            self.assertEqual(summary['merged_cells'], 18)
+            self.assertEqual(summary['expected_cells'], 18)
             self.assertEqual(summary['output_columns'], 4)
 
             with open(out_csv, 'r', encoding='utf-8') as actual_f, open(
@@ -292,34 +294,124 @@ class PreprocessTest(unittest.TestCase):
                 }
             }])
 
-    def test_merge_handles_non_list_or_non_dict_columns(self):
-        payload = {
+    def test_merge_raises_on_malformed_columns_or_col_items(self):
+        non_list_cols = {
             'Data': {
                 'row': [{
                     'seriesNo': '1',
                     'rowText': 'Total',
                     'uoM': 'Number',
-                    'columns': [
-                        None,
-                        {
-                            'key': '2026',
-                            'value': '42'
-                        },
-                    ],
-                }, {
-                    'seriesNo': '2',
-                    'rowText': 'EmptyCols',
-                    'uoM': 'Number',
                     'columns': None,
                 }]
             }
         }
-        merged = preprocess.merge_paginated_singstat_json([payload])
-        self.assertEqual(len(merged), 2)
-        self.assertEqual(merged[0]['columns'], {'2026': '42'})
-        self.assertEqual(merged[1]['columns'], {})
+        with self.assertRaisesRegex(ValueError, 'Invalid SingStat columns'):
+            preprocess.merge_paginated_singstat_json([non_list_cols])
 
-    def test_preprocess_table_raises_on_null_metadata_data(self):
+        non_dict_col_item = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [None],
+                }]
+            }
+        }
+        with self.assertRaisesRegex(ValueError, 'Invalid SingStat column item'):
+            preprocess.merge_paginated_singstat_json([non_dict_col_item])
+
+        for bad_col in ({'value': '42'}, {'key': '  ', 'value': '42'}):
+            missing_key = {
+                'Data': {
+                    'row': [{
+                        'seriesNo': '1',
+                        'rowText': 'Total',
+                        'uoM': 'Number',
+                        'columns': [bad_col],
+                    }]
+                }
+            }
+            with self.assertRaisesRegex(ValueError, 'Missing column key'):
+                preprocess.merge_paginated_singstat_json([missing_key])
+
+    def test_preprocess_table_raises_on_metadata_cell_count_mismatch(self):
+        meta_payload = {
+            'Data': {
+                'records': {
+                    'total':
+                        2,
+                    'row': [{
+                        'seriesNo': '1',
+                        'rowText': 'A',
+                        'uoM': 'Number',
+                    }],
+                }
+            }
+        }
+        page0_payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'A',
+                    'uoM': 'Number',
+                    'columns': [{
+                        'key': '2026',
+                        'value': '100',
+                    }],
+                }]
+            }
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(meta_payload, f)
+            with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(page0_payload, f)
+            with self.assertRaisesRegex(RuntimeError, 'Cell count mismatch'):
+                preprocess.preprocess_table('M810001', tmp_dir,
+                                            os.path.join(tmp_dir, 'out.csv'))
+
+    def test_preprocess_table_requires_metadata_by_default_and_allows_opt_out(
+            self):
+        page0_payload = {
+            'Data': {
+                'row': [{
+                    'seriesNo': '1',
+                    'rowText': 'Total',
+                    'uoM': 'Number',
+                    'columns': [{
+                        'key': '2026',
+                        'value': '100',
+                    }],
+                }]
+            }
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with open(os.path.join(tmp_dir, 'M810001_page_000.json'),
+                      'w',
+                      encoding='utf-8') as f:
+                json.dump(page0_payload, f)
+            out_csv = os.path.join(tmp_dir, 'out.csv')
+
+            with self.assertRaisesRegex(FileNotFoundError,
+                                        'Missing SingStat metadata JSON'):
+                preprocess.preprocess_table('M810001', tmp_dir, out_csv)
+
+            summary = preprocess.preprocess_table('M810001',
+                                                  tmp_dir,
+                                                  out_csv,
+                                                  require_metadata=False)
+            self.assertEqual(summary['output_rows'], 1)
+            self.assertIsNone(summary['expected_rows'])
+            self.assertEqual(summary['merged_cells'], 1)
+            self.assertIsNone(summary['expected_cells'])
+            self.assertTrue(os.path.exists(out_csv))
+
+    def test_preprocess_table_raises_on_invalid_metadata_payloads(self):
         page0_payload = {
             'Data': {
                 'row': [{
@@ -333,7 +425,48 @@ class PreprocessTest(unittest.TestCase):
                 }]
             }
         }
-        for bad_meta in ({'Data': None}, {'Data': {'records': {'row': []}}}):
+        bad_cases = [
+            ({
+                'Data': None
+            }, 'non-empty Data.records.row'),
+            ({
+                'Data': {
+                    'records': {
+                        'row': []
+                    }
+                }
+            }, 'non-empty Data.records.row'),
+            ({
+                'Data': {
+                    'records': {
+                        'row': [{
+                            'seriesNo': '1'
+                        }]
+                    }
+                }
+            }, 'missing Data.records.total'),
+            ({
+                'Data': {
+                    'records': {
+                        'total': 'abc',
+                        'row': [{
+                            'seriesNo': '1'
+                        }]
+                    }
+                }
+            }, 'Invalid SingStat metadata total'),
+            ({
+                'Data': {
+                    'records': {
+                        'total': 0,
+                        'row': [{
+                            'seriesNo': '1'
+                        }]
+                    }
+                }
+            }, 'expected positive integer'),
+        ]
+        for bad_meta, expected_msg in bad_cases:
             with tempfile.TemporaryDirectory() as tmp_dir:
                 with open(os.path.join(tmp_dir, 'M810001_metadata.json'),
                           'w',
@@ -344,8 +477,7 @@ class PreprocessTest(unittest.TestCase):
                           encoding='utf-8') as f:
                     json.dump(page0_payload, f)
                 out_csv = os.path.join(tmp_dir, 'out.csv')
-                with self.assertRaisesRegex(ValueError,
-                                            'non-empty Data.records.row'):
+                with self.assertRaisesRegex(ValueError, expected_msg):
                     preprocess.preprocess_table('M810001', tmp_dir, out_csv)
 
     def test_main_uses_absl_flags(self):
@@ -356,6 +488,7 @@ class PreprocessTest(unittest.TestCase):
             '--raw_dir=/tmp/custom_raw',
             '--output_dir=/tmp/custom_out',
             '--tables=M810001,M810121',
+            '--norequire_metadata',
         ])
         with mock.patch.object(preprocess, 'FLAGS', flag_values), \
              mock.patch.object(preprocess.log_util, 'configure_logging'), \
@@ -367,6 +500,7 @@ class PreprocessTest(unittest.TestCase):
             raw_dir='/tmp/custom_raw',
             output_dir='/tmp/custom_out',
             table_ids=['M810001', 'M810121'],
+            require_metadata=False,
         )
 
     def test_main_rejects_extra_positional_args(self):
