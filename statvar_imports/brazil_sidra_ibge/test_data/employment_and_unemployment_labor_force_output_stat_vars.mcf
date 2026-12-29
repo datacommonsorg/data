@@ -1,0 +1,27 @@
+Node: dcid:Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+
+Node: dcid:Count_Person_Years14Onwards_InLaborForce_AsAFractionOf_Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+name: "Population: in Labor Force (As Fraction of Count Person 14 Years or More)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years14Onwards
+age: dcid:Years14Onwards
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_Years14Onwards_Unemployed_AsAFractionOf_Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed (As Fraction of Count Person 14 Years or More)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years14Onwards
+age: dcid:Years14Onwards
+employmentStatus: dcid:Unemployed
+

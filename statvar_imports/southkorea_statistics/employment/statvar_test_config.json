@@ -1,0 +1,122 @@
+[
+  {
+    "test_name": "Test_SouthKorea_EmploymentStatus",
+    "statvar_processor_args": {
+      "input_data": "test_data/southkorea_employmentstatus_data.csv",
+      "pv_map": "employmentstatus_pvmap.csv",
+      "config_file": "employmentstatus_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/southkorea_employmentstatus_output_csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthKorea_EmploymentStatus_output_csv",
+        "output_file": "output/southkorea_employmentstatus_output_csv.csv",
+        "expected_output_file": "test_data/southkorea_employmentstatus_output_csv.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthKorea_EmploymentStatus_output_tmcf",
+        "output_file": "output/southkorea_employmentstatus_output_csv.tmcf",
+        "expected_output_file": "test_data/southkorea_employmentstatus_output_csv.tmcf"
+      },
+      {
+        "output_name": "SouthKorea_EmploymentStatus_output_stat_vars",
+        "output_file": "output/southkorea_employmentstatus_output_csv_stat_vars.mcf",
+        "expected_output_file": "test_data/southkorea_employmentstatus_output_csv_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthKorea_SexEd_UnemploymentStatus",
+    "statvar_processor_args": {
+      "input_data": "test_data/southkorea_sexandeducationalattainment_unemploymentstatus_data.csv",
+      "pv_map": "sexandeducationalattainment_unemploymentstatus_pvmap.csv",
+      "config_file": "sexandeducationalattainment_unemploymentstatus_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthKorea_SexEd_UnemploymentStatus_output_csv",
+        "output_file": "output/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv.csv",
+        "expected_output_file": "test_data/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthKorea_SexEd_UnemploymentStatus_output_tmcf",
+        "output_file": "output/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv.tmcf",
+        "expected_output_file": "test_data/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv.tmcf"
+      },
+      {
+        "output_name": "SouthKorea_SexEd_UnemploymentStatus_output_stat_vars",
+        "output_file": "output/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv_stat_vars.mcf",
+        "expected_output_file": "test_data/southkorea_sexandeducationalattainment_unemploymentstatus_output_csv_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthKorea_UnemploymentRate_GenderAge",
+    "statvar_processor_args": {
+      "input_data": "test_data/southkorea_unemploymentrate_by_gender_age_data.csv",
+      "pv_map": "unemploymentrate_by_gender_age_pvmap.csv",
+      "config_file": "unemploymentrate_by_gender_age_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/southkorea_unemploymentrate_by_gender_age_output_csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthKorea_UnemploymentRate_GenderAge_output_csv",
+        "output_file": "output/southkorea_unemploymentrate_by_gender_age_output_csv.csv",
+        "expected_output_file": "test_data/southkorea_unemploymentrate_by_gender_age_output_csv.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthKorea_UnemploymentRate_GenderAge_output_tmcf",
+        "output_file": "output/southkorea_unemploymentrate_by_gender_age_output_csv.tmcf",
+        "expected_output_file": "test_data/southkorea_unemploymentrate_by_gender_age_output_csv.tmcf"
+      },
+      {
+        "output_name": "SouthKorea_UnemploymentRate_GenderAge_output_stat_vars",
+        "output_file": "output/southkorea_unemploymentrate_by_gender_age_output_csv_stat_vars.mcf",
+        "expected_output_file": "test_data/southkorea_unemploymentrate_by_gender_age_output_csv_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_SouthKorea_UnemploymentStatus",
+    "statvar_processor_args": {
+      "input_data": "test_data/southkorea_unemploymentstatus_data.csv",
+      "pv_map": "unemploymentstatus_pvmap.csv",
+      "config_file": "unemploymentstatus_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/southkorea_unemploymentstatus_output_csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "SouthKorea_UnemploymentStatus_output_csv",
+        "output_file": "output/southkorea_unemploymentstatus_output_csv.csv",
+        "expected_output_file": "test_data/southkorea_unemploymentstatus_output_csv.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "SouthKorea_UnemploymentStatus_output_tmcf",
+        "output_file": "output/southkorea_unemploymentstatus_output_csv.tmcf",
+        "expected_output_file": "test_data/southkorea_unemploymentstatus_output_csv.tmcf"
+      },
+      {
+        "output_name": "SouthKorea_UnemploymentStatus_output_stat_vars",
+        "output_file": "output/southkorea_unemploymentstatus_output_csv_stat_vars.mcf",
+        "expected_output_file": "test_data/southkorea_unemploymentstatus_output_csv_stat_vars.mcf"
+      }
+    ]
+  }
+]

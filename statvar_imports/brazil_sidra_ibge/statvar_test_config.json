@@ -1,0 +1,122 @@
+[
+  {
+    "test_name": "Test_Brazil_SIDRA_Average_Real_Income",
+    "statvar_processor_args": {
+      "input_data": "test_data/average_real_income_input.csv",
+      "pv_map": "config_files/average_real_income_pvmap.csv,config_files/place_pvmap.csv",
+      "config_file": "config_files/brazil_sidra_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/average_real_income_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Brazil_SIDRA_Average_Real_Income_output_csv",
+        "output_file": "output/average_real_income_output.csv",
+        "expected_output_file": "test_data/average_real_income_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Brazil_SIDRA_Average_Real_Income_output_tmcf",
+        "output_file": "output/average_real_income_output.tmcf",
+        "expected_output_file": "test_data/average_real_income_output.tmcf"
+      },
+      {
+        "output_name": "Brazil_SIDRA_Average_Real_Income_output_stat_vars",
+        "output_file": "output/average_real_income_output_stat_vars.mcf",
+        "expected_output_file": "test_data/average_real_income_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Brazil_SIDRA_Mass_Income",
+    "statvar_processor_args": {
+      "input_data": "test_data/mass_income_input.csv",
+      "pv_map": "config_files/mass_income_pvmap.csv,config_files/place_pvmap.csv",
+      "config_file": "config_files/brazil_sidra_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/mass_income_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Brazil_SIDRA_Mass_Income_output_csv",
+        "output_file": "output/mass_income_output.csv",
+        "expected_output_file": "test_data/mass_income_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Brazil_SIDRA_Mass_Income_output_tmcf",
+        "output_file": "output/mass_income_output.tmcf",
+        "expected_output_file": "test_data/mass_income_output.tmcf"
+      },
+      {
+        "output_name": "Brazil_SIDRA_Mass_Income_output_stat_vars",
+        "output_file": "output/mass_income_output_stat_vars.mcf",
+        "expected_output_file": "test_data/mass_income_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Brazil_SIDRA_Population_Economic_Sector",
+    "statvar_processor_args": {
+      "input_data": "test_data/population_economic_sector_input.csv",
+      "pv_map": "config_files/population_pvmap.csv,config_files/place_pvmap.csv",
+      "config_file": "config_files/brazil_sidra_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/population_economic_sector_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Brazil_SIDRA_Population_Economic_Sector_output_csv",
+        "output_file": "output/population_economic_sector_output.csv",
+        "expected_output_file": "test_data/population_economic_sector_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Brazil_SIDRA_Population_Economic_Sector_output_tmcf",
+        "output_file": "output/population_economic_sector_output.tmcf",
+        "expected_output_file": "test_data/population_economic_sector_output.tmcf"
+      },
+      {
+        "output_name": "Brazil_SIDRA_Population_Economic_Sector_output_stat_vars",
+        "output_file": "output/population_economic_sector_output_stat_vars.mcf",
+        "expected_output_file": "test_data/population_economic_sector_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Brazil_SIDRA_Employment_Labor_Force",
+    "statvar_processor_args": {
+      "input_data": "test_data/employment_and_unemployment_labor_force_input.csv",
+      "pv_map": "config_files/employment_and_unemployment_labor_force_pvmap.csv,config_files/place_pvmap.csv",
+      "config_file": "config_files/brazil_sidra_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/employment_and_unemployment_labor_force_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Brazil_SIDRA_Employment_Labor_Force_output_csv",
+        "output_file": "output/employment_and_unemployment_labor_force_output.csv",
+        "expected_output_file": "test_data/employment_and_unemployment_labor_force_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Brazil_SIDRA_Employment_Labor_Force_output_tmcf",
+        "output_file": "output/employment_and_unemployment_labor_force_output.tmcf",
+        "expected_output_file": "test_data/employment_and_unemployment_labor_force_output.tmcf"
+      },
+      {
+        "output_name": "Brazil_SIDRA_Employment_Labor_Force_output_stat_vars",
+        "output_file": "output/employment_and_unemployment_labor_force_output_stat_vars.mcf",
+        "expected_output_file": "test_data/employment_and_unemployment_labor_force_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

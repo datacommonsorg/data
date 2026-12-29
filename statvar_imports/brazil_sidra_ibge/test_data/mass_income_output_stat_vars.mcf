@@ -1,0 +1,21 @@
+Node: dcid:Monthly_Income_Person_Years14Onwards_Employed
+typeOf: dcid:StatisticalVariable
+name: "Monthly Income: 14 Years or More, Employed"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+
+Node: dcid:Monthly_Income_Person_Years14Onwards_Employed_IncomeActuallyReceived
+typeOf: dcid:StatisticalVariable
+name: "Monthly Income: 14 Years or More, Employed, Income Actually Received"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+incomeType: dcid:IncomeActuallyReceived
+

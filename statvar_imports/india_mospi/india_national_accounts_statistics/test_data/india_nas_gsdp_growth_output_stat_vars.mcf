@@ -1,0 +1,17 @@
+Node: dcid:Nominal_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Growth Rate Amount of Economic Activity (Real Value): Gross Domestic Production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction
+

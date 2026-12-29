@@ -1,0 +1,229 @@
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_AgricultureForestFishingSector_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "People employed in the Agriculture, livestock, forest production, fishing and aquaculture sector"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:AgricultureForestFishingSector
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_DomesticWorker_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "Person as a Domestic Worker"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:DomesticWorker
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_Employed_AllJobs
+typeOf: dcid:StatisticalVariable
+name: "Mean Monthly Income: 14 Years or More, Employed, All Jobs"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+incomeSource: dcid:AllJobs
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_Employed_AllJobs_IncomeActuallyReceived
+typeOf: dcid:StatisticalVariable
+name: "Mean Monthly Income: 14 Years or More, Employed, All Jobs, Income Actually Received"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+incomeSource: dcid:AllJobs
+incomeType: dcid:IncomeActuallyReceived
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "Mean Monthly Income: 14 Years or More, Employed, Main Job"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_Employed_MainJob_IncomeActuallyReceived
+typeOf: dcid:StatisticalVariable
+name: "Mean Monthly Income: 14 Years or More, Employed, Main Job, Income Actually Received"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+incomeType: dcid:IncomeActuallyReceived
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_Employer_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "Person as an Employer"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:Employer
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_PrivateSectorFormalContract_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "People as Employee in the private sector with a formal contract"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:PrivateSectorFormalContract
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_PrivateSectorNoFormalContract_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "People as Employee in the private sector without a formal contract"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:PrivateSectorNoFormalContract
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_PublicSector_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "People as Employee in the public sector (including statutory and military servants)"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:PublicSector
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Mean_Income_Person_Years14Onwards_SelfEmployed_Employed_MainJob
+typeOf: dcid:StatisticalVariable
+name: "People who are Self-employed"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:meanValue
+age: dcid:Years14Onwards
+economicSector: dcid:SelfEmployed
+employmentStatus: dcid:Employed
+incomeSource: dcid:MainJob
+
+Node: dcid:Monthly_Income_Person_Years14Onwards_Employed
+typeOf: dcid:StatisticalVariable
+name: "Monthly Income: 14 Years or More, Employed"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+
+Node: dcid:Monthly_Income_Person_Years14Onwards_Employed_IncomeActuallyReceived
+typeOf: dcid:StatisticalVariable
+name: "Monthly Income: 14 Years or More, Employed, Income Actually Received"
+populationType: dcid:Person
+measuredProperty: dcid:income
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+incomeType: dcid:IncomeActuallyReceived
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+
+Node: dcid:Count_Person_Years14Onwards_Employed
+typeOf: dcid:StatisticalVariable
+name: "Population: Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Years14Onwards_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Population: in Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_Years14Onwards_NotInLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Population: Not in Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:NotInLaborForce
+
+Node: dcid:Count_Person_Years14Onwards_PrivateSectorFormalContract_Employed
+typeOf: dcid:StatisticalVariable
+name: "People employed in Private sector with a formal contract"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+economicSector: dcid:PrivateSectorFormalContract
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Years14Onwards_Unemployed
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Years14Onwards_InLaborForce_AsAFractionOf_Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+name: "Population: in Labor Force (As Fraction of Count Person 14 Years or More)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years14Onwards
+age: dcid:Years14Onwards
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_Years14Onwards_Unemployed_AsAFractionOf_Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed (As Fraction of Count Person 14 Years or More)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Years14Onwards
+age: dcid:Years14Onwards
+employmentStatus: dcid:Unemployed

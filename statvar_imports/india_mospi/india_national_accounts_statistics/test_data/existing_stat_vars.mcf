@@ -1,0 +1,306 @@
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_RealValue
+typeOf: dcid:StatisticalVariable
+name: "Real gross domestic product by economic activity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossValueAdded_RealValue
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity (Real Value): Gross Value Added"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded
+typeOf: dcid:StatisticalVariable
+name: "Gross value added at constant prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_AgricultureForestryFishingSector
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:AgricultureForestryFishingSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ConstructionSector
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ConstructionSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ElectricityGasSteamAirConditionSupply
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ElectricityGasSteamAirConditionSupply
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_FinanceService
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:FinanceService
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_MOSPIOtherService
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MOSPI_OtherService
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_ManufacturingSector
+typeOf: dcid:StatisticalVariable
+name: "Gross value added in manufacture at constant prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ManufacturingSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_MiningQuarrying
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MiningQuarrying
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_PublicAdministrationAndDefence
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:PublicAdministrationAndDefence
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_PublicAdministrationAndDefenceOrMOSPIOtherService
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MOSPI_OtherService__PublicAdministrationAndDefence
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_RealEstateOrDwellingRelatedServicesOrProfessionalServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:DwellingRelatedServices__ProfessionalServices__RealEstate
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_TradeSector
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:TradeSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_TradeSectorOrTransportStorageSectorOrPublishingBroadcastingInformationActivities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:PublishingBroadcastingInformationActivities__TradeSector__TransportStorageSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_TransportStorageSectorOrPublishingBroadcastingInformationActivities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:PublishingBroadcastingInformationActivities__TransportStorageSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_AgricultureForestryFishingSector
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:AgricultureForestryFishingSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_ConstructionSector
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ConstructionSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_ElectricityGasSteamAirConditionSupply
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ElectricityGasSteamAirConditionSupply
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_FinanceService
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:FinanceService
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_MOSPIOtherService
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MOSPI_OtherService
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_ManufacturingSector
+typeOf: dcid:StatisticalVariable
+name: "Gross value added in manufacture at current prices"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:ManufacturingSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_MiningQuarrying
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MiningQuarrying
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_PublicAdministrationAndDefence
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:PublicAdministrationAndDefence
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_PublicAdministrationAndDefenceOrMOSPIOtherService
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MOSPI_OtherService__PublicAdministrationAndDefence
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_RealEstateOrDwellingRelatedServicesOrProfessionalServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:DwellingRelatedServices__ProfessionalServices__RealEstate
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_TradeSector
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:TradeSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_TradeSectorOrTransportStorageSectorOrPublishingBroadcastingInformationActivities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:PublishingBroadcastingInformationActivities__TradeSector__TransportStorageSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_TransportStorageSectorOrPublishingBroadcastingInformationActivities
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:PublishingBroadcastingInformationActivities__TransportStorageSector
+
+Node: dcid:Nominal_Amount_EconomicActivity_GrossValueAdded_TradeSectorOrMaintenanceAndRepairOrRestaurantAndHotels
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MaintenanceAndRepair__RestaurantAndHotels__TradeSector
+
+Node: dcid:RealValue_Amount_EconomicActivity_GrossValueAdded_TradeSectorOrMaintenanceAndRepairOrRestaurantAndHotels
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:measuredValue
+activitySource: dcid:GrossValueAdded
+economicSector: dcid:MaintenanceAndRepair__RestaurantAndHotels__TradeSector
+
+Node: dcid:Nominal_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Growth Rate Amount of Economic Activity (Real Value): Gross Domestic Production"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:RealValue
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction

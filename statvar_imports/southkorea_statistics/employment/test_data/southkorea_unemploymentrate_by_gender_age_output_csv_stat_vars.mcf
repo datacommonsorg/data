@@ -1,0 +1,93 @@
+Node: dcid:UnemploymentRate_Person
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+
+Node: dcid:UnemploymentRate_Person_15To19Years
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate of population aged 15 to 19 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 19 Years]
+
+Node: dcid:UnemploymentRate_Person_15To19Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Male unemployment rate for population aged 15 to 19 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 19 Years]
+gender: dcid:Male
+
+Node: dcid:UnemploymentRate_Person_15To24Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Female unemployment rate for population aged 15 to 24 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 24 Years]
+gender: dcid:Female
+
+Node: dcid:UnemploymentRate_Person_15To29Years
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate of population aged 15 to 29 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 29 Years]
+
+Node: dcid:UnemploymentRate_Person_15To29Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Male unemployment rate for population aged 15 to 29 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 29 Years]
+gender: dcid:Male
+
+Node: dcid:UnemploymentRate_Person_15To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Female unemployment rate for population aged 15 to 64 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [15 64 Years]
+gender: dcid:Female
+
+Node: dcid:UnemploymentRate_Person_20To29Years
+typeOf: dcid:StatisticalVariable
+name: "Unemployment rate of population aged 20 to 29 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [20 29 Years]
+
+Node: dcid:UnemploymentRate_Person_50To59Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Female unemployment rate for population aged 50 to 59 years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Female
+
+Node: dcid:UnemploymentRate_Person_60OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Female unemployment rate for population aged 60 or more years"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+age: [60 - Years]
+gender: dcid:Female
+
+Node: dcid:UnemploymentRate_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male unemployment rate"
+populationType: dcid:Person
+measuredProperty: dcid:unemploymentRate
+statType: dcid:measuredValue
+gender: dcid:Male
+
