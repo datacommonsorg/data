@@ -90,9 +90,7 @@ python3 ../../tools/statvar_importer/stat_var_processor.py \
   --pv_map=school_finance_pvmap.csv \
   --config_file=school_finance_metadata.csv \
   --output_path=output/school_finance_output \
-  --output_counters=counters/school_finance_counters.csv \
-  --log_level=-2 \
-  --log_every_n=1000
+  --output_counters=counters/school_finance_counters.csv
 ```
 
 ### Validation & Testing
