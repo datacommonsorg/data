@@ -1,7 +1,16 @@
 observationAbout,observationDate,value,variableMeasured
+country/MNG,2025,2318932,dcid:Count_Person_15OrMoreYears
 country/MNG,2020,2152109,dcid:Count_Person_15OrMoreYears
 country/MNG,2015,2074486,dcid:Count_Person_15OrMoreYears
+country/MNG,2025,1116047,dcid:Count_Person_15OrMoreYears_Male
 country/MNG,2020,1039588,dcid:Count_Person_15OrMoreYears_Male
 country/MNG,2015,0,dcid:Count_Person_15OrMoreYears_Male
+country/MNG,2025,1202885,dcid:Count_Person_15OrMoreYears_Female
 country/MNG,2020,1112521,dcid:Count_Person_15OrMoreYears_Female
 country/MNG,2015,0,dcid:Count_Person_15OrMoreYears_Female
+country/MNG,2025,1427514,dcid:Count_Person_15OrMoreYears_NowMarried
+country/MNG,2020,1303751,dcid:Count_Person_15OrMoreYears_NowMarried
+country/MNG,2015,1218616,dcid:Count_Person_15OrMoreYears_NowMarried
+country/MNG,2025,10941,dcid:Count_Person_30To39Years_Female_DivorcedOrSeparated
+country/MNG,2020,6547,dcid:Count_Person_30To39Years_Female_DivorcedOrSeparated
+country/MNG,2015,0,dcid:Count_Person_30To39Years_Female_DivorcedOrSeparated
