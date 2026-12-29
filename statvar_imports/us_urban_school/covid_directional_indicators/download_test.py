@@ -48,11 +48,11 @@ class DownloadTest(unittest.TestCase):
     def test_download_and_extract_2023_24_csv(self, mock_download):
         csv_body = ('LEA_STATE,SCH_DIND_INSTRUCTIONTYPE,SCH_DIND_REMOTETYPE\n'
                     'CA,A,-9\n')
-        mock_resp = mock.Mock()
-        mock_resp.content = _make_zip_bytes(
-            'SCH/COVID Directional Indicators and Items.csv', csv_body)
-        mock_resp.headers = {'Content-Type': 'application/x-zip-compressed'}
-        mock_download.return_value = mock_resp
+        mock_download.return_value = (
+            _make_zip_bytes('SCH/COVID Directional Indicators and Items.csv',
+                            csv_body),
+            'application/x-zip-compressed',
+        )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             out_dir = Path(tmpdir)
@@ -69,11 +69,11 @@ class DownloadTest(unittest.TestCase):
             self, mock_download):
         csv_body = ('LEA_STATE,SCH_DIND_INSTRUCTIONTYPE,'
                     'SCH_DIND_VIRTUALTYPE\nCA,C,B\n')
-        mock_resp = mock.Mock()
-        mock_resp.content = _make_zip_bytes(
-            'CRDC/School/COVID Directional Indicators.csv', csv_body)
-        mock_resp.headers = {'Content-Type': 'application/x-zip-compressed'}
-        mock_download.return_value = mock_resp
+        mock_download.return_value = (
+            _make_zip_bytes('CRDC/School/COVID Directional Indicators.csv',
+                            csv_body),
+            'application/x-zip-compressed',
+        )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             out_dir = Path(tmpdir)
@@ -87,10 +87,10 @@ class DownloadTest(unittest.TestCase):
 
     @mock.patch.object(download, 'download_url_with_retry')
     def test_download_and_extract_rejects_soft_404_html(self, mock_download):
-        mock_resp = mock.Mock()
-        mock_resp.content = b'<!DOCTYPE html><html><body>Not found</body></html>'
-        mock_resp.headers = {'Content-Type': 'text/html'}
-        mock_download.return_value = mock_resp
+        mock_download.return_value = (
+            b'<!DOCTYPE html><html><body>Not found</body></html>',
+            'text/html',
+        )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(RuntimeError) as ctx:
@@ -111,13 +111,19 @@ class DownloadTest(unittest.TestCase):
     @mock.patch.object(download.requests, 'get')
     def test_download_url_with_retry_skips_head_request(self, mock_get,
                                                         mock_head):
-        mock_resp = mock.Mock()
+        mock_resp = mock.MagicMock()
+        mock_resp.__enter__.return_value = mock_resp
         mock_resp.raise_for_status.return_value = None
+        mock_resp.content = b'zip-bytes'
+        mock_resp.headers = {'Content-Type': 'application/zip'}
         mock_get.return_value = mock_resp
 
-        resp = download.download_url_with_retry('https://example.com/test.zip')
-        self.assertIs(resp, mock_resp)
+        payload, content_type = download.download_url_with_retry(
+            'https://example.com/test.zip')
+        self.assertEqual(payload, b'zip-bytes')
+        self.assertEqual(content_type, 'application/zip')
         mock_head.assert_not_called()
+        mock_resp.__exit__.assert_called_once()
         mock_get.assert_called_once_with('https://example.com/test.zip',
                                          stream=True,
                                          timeout=300)
@@ -126,15 +132,45 @@ class DownloadTest(unittest.TestCase):
     def test_download_url_with_retry_maps_404_to_file_not_found(self, mock_get):
         http_err = requests.exceptions.HTTPError('404 Not Found')
         http_err.response = mock.Mock(status_code=404)
-        mock_resp = mock.Mock()
+        mock_resp = mock.MagicMock()
+        mock_resp.__enter__.return_value = mock_resp
         mock_resp.raise_for_status.side_effect = http_err
         mock_get.return_value = mock_resp
 
         with self.assertRaises(FileNotFoundError):
             download.download_url_with_retry('https://example.com/missing.zip')
+        mock_resp.__exit__.assert_called_once()
         mock_get.assert_called_once_with('https://example.com/missing.zip',
                                          stream=True,
                                          timeout=300)
+
+    @mock.patch('retry.api.time.sleep')
+    @mock.patch.object(download.requests, 'get')
+    def test_download_url_with_retry_retries_mid_stream_error(
+            self, mock_get, mock_sleep):
+        failing_resp = mock.MagicMock()
+        failing_resp.__enter__.return_value = failing_resp
+        failing_resp.raise_for_status.return_value = None
+        type(failing_resp).content = mock.PropertyMock(
+            side_effect=requests.exceptions.ChunkedEncodingError(
+                'mid-stream disconnect'))
+
+        ok_resp = mock.MagicMock()
+        ok_resp.__enter__.return_value = ok_resp
+        ok_resp.raise_for_status.return_value = None
+        ok_resp.content = b'complete-zip'
+        ok_resp.headers = {'Content-Type': 'application/x-zip-compressed'}
+
+        mock_get.side_effect = [failing_resp, ok_resp]
+
+        payload, content_type = download.download_url_with_retry(
+            'https://example.com/flaky.zip')
+        self.assertEqual(payload, b'complete-zip')
+        self.assertEqual(content_type, 'application/x-zip-compressed')
+        self.assertEqual(mock_get.call_count, 2)
+        failing_resp.__exit__.assert_called_once()
+        ok_resp.__exit__.assert_called_once()
+        mock_sleep.assert_called_once_with(5)
 
 
 if __name__ == '__main__':
