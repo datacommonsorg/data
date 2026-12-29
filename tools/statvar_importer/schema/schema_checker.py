@@ -470,8 +470,7 @@ def main(_):
     counters = Counters()
     config = ConfigMap()
     config.add_configs(
-        config_flags.init_config_from_flags(
-            _FLAGS.schema_check_config).get_configs())
+        config_flags.init_config(_FLAGS.schema_check_config).get_configs())
     schema_check_config = get_default_spell_config()
     if _FLAGS.spell_allowlist:
         schema_check_config['spell_allowlist'] = _FLAGS.spell_allowlist

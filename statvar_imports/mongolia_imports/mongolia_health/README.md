@@ -104,7 +104,7 @@ python3 stat_var_processor.py
 python3 stat_var_processor.py
 --input_data=../../statvar_imports/mongolia_imports/mongolia_health/input_files/number_of_hospital_beds_by_type.csv
 --pv_map=../../statvar_imports/mongolia_imports/mongolia_health/number_of_hospital_beds_by_type_pvmap.csv
---config_file=../../statvar_imports/mongolia_imports/mongolia_health/mongolia_metadata.csv
+--config_file=../../statvar_imports/mongolia_imports/mongolia_health/number_of_hospital_beds_by_type_metadata.csv
 --output_path=../../statvar_imports/mongolia_imports/mongolia_health/output_files/number_of_hospital_beds_by_type_output
 --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf 
 ```
