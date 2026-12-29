@@ -6,7 +6,6 @@ default_svobs_pvs,"typeOf=schema:City"
 required_statvarobs_properties,"dcid,typeOf"
 output_columns,"dcid,typeOf,name,geoId,usCensusGeoId,ansiCode,censusAreaDescriptionCode,censusFunctionalStatusCode,containedInPlace,overlapsWith,landArea,waterArea,latitude,longitude,location,lowestGrade,highestGrade,combinedStatisticalAreaCode,statisticalAreaType"
 # Place import emits custom-TMCF CSV directly via merge_places_csv.py
-generate_csv,1
 generate_tmcf,0
 generate_statvar_mcf,0
 # Place schema already exists in KG

@@ -12,5 +12,3 @@ sourceDataUrl: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
 sourceReleaseFrequency: "P1Y"
 provenanceCategory: dcid:PlaceProvenance
 entityResolutionType: dcid:IdResolutionWithoutKg
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 05 15 * *"

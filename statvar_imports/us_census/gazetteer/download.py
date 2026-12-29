@@ -586,16 +586,16 @@ def _download_gcs_via_gcloud(gcs_uri: str, tmp_path: str) -> int:
     )
     errors: List[str] = []
     for cmd in commands:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            timeout=120,
-            check=False,
-        )
-        if result.returncode == 0 and result.stdout:
-            with open(tmp_path, 'wb') as out_fp:
-                out_fp.write(result.stdout)
-            byte_count = len(result.stdout)
+        with open(tmp_path, 'wb') as out_fp:
+            result = subprocess.run(
+                cmd,
+                stdout=out_fp,
+                stderr=subprocess.PIPE,
+                timeout=120,
+                check=False,
+            )
+        if result.returncode == 0 and os.path.getsize(tmp_path) > 0:
+            byte_count = os.path.getsize(tmp_path)
             log_util.log_struct(
                 'INFO',
                 f'Downloaded GCS object via gcloud fallback: {gcs_uri}',
@@ -607,8 +607,10 @@ def _download_gcs_via_gcloud(gcs_uri: str, tmp_path: str) -> int:
                 },
             )
             return byte_count
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
         safe_stderr = redaction.redact_text(
-            result.stderr.decode('utf-8', errors='replace').strip())
+            (result.stderr or b'').decode('utf-8', errors='replace').strip())
         errors.append(
             f'{" ".join(cmd)} -> rc={result.returncode}: {safe_stderr}')
 

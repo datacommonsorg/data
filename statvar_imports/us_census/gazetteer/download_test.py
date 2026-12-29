@@ -365,6 +365,16 @@ class HistoricalDownloadAndCLITest(unittest.TestCase):
                 )
 
     def test_falls_back_to_gcloud_on_fileio_auth_error(self):
+
+        def _fake_run(cmd, **kwargs):
+            kwargs['stdout'].write(b'place,area\ngeoId/01,135767\n')
+            return subprocess.CompletedProcess(
+                args=cmd,
+                returncode=0,
+                stdout=None,
+                stderr=b'',
+            )
+
         with tempfile.TemporaryDirectory() as hist_dir:
             dest_path = os.path.join(hist_dir, '2018_surface_area.csv')
             with mock.patch.object(
@@ -374,12 +384,7 @@ class HistoricalDownloadAndCLITest(unittest.TestCase):
             ), mock.patch.object(
                     download.subprocess,
                     'run',
-                    return_value=subprocess.CompletedProcess(
-                        args=['gcloud'],
-                        returncode=0,
-                        stdout=b'place,area\ngeoId/01,135767\n',
-                        stderr=b'',
-                    ),
+                    side_effect=_fake_run,
             ) as mock_run:
                 byte_count = download.download_gcs_file_to_local(
                     'gs://unresolved_mcf/census/computed_area/historic/surface_area.csv',
