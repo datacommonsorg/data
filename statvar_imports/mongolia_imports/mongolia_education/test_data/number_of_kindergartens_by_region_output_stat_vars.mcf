@@ -1,0 +1,7 @@
+Node: dcid:Count_School_Kindergarten
+typeOf: dcid:StatisticalVariable
+name: "Count of School: Kindergarten"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
