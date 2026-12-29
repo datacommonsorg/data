@@ -52,6 +52,7 @@ API_BASE = 'https://quickstats.nass.usda.gov/api'
 DEFAULT_API_KEY_PATH = 'gs://unresolved_mcf/us_usda/ag_survey/api_key.json'
 
 QUICKSTATS_ROW_LIMIT = 50000
+CSV_ERROR_PREVIEW_CHARS = 500
 REQUEST_TIMEOUT = (15, 90)
 RETRY_TRIES = 5
 RETRY_DELAY = 10
@@ -253,7 +254,12 @@ def _validate_and_count_csv_rows(csv_text: str,
     header = next(reader, None)
     if not header:
         if not allow_empty:
-            logging.error(f'Missing CSV header for {context}')
+            preview = redaction.redact_text(
+                csv_text[:CSV_ERROR_PREVIEW_CHARS].replace('\r', '\\r').replace(
+                    '\n', '\\n'))
+            logging.error(
+                f'Missing CSV header for {context}; payload_preview={preview!r}'
+            )
             raise RuntimeError(f'Missing CSV header for {context}')
         return 0
     cols = {col.strip() for col in header}
@@ -261,7 +267,13 @@ def _validate_and_count_csv_rows(csv_text: str,
     if not (cols & REQUIRED_VALUE_COLUMNS):
         missing.append('Value/value')
     if missing:
-        logging.error(f'Unexpected CSV header for {context}: missing {missing}')
+        safe_header = [redaction.redact_text(str(col)) for col in header[:20]]
+        preview = redaction.redact_text(
+            csv_text[:CSV_ERROR_PREVIEW_CHARS].replace('\r', '\\r').replace(
+                '\n', '\\n'))
+        logging.error(
+            f'Unexpected CSV header for {context}: missing {missing}; '
+            f'header={safe_header!r}; payload_preview={preview!r}')
         raise RuntimeError(
             f'Unexpected CSV header for {context}: missing {missing}')
     return sum(1 for row in reader if any(cell.strip() for cell in row))

@@ -18,6 +18,15 @@
                 "query": "SELECT COUNT(*) AS sv_count FROM stats",
                 "condition": "sv_count >= 29"
             }
+        },
+        {
+            "rule_id": "check_golden_places",
+            "description": "Verifies that prominent US county places across major agricultural states exist in the output CSV.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_places.csv",
+                "input_files": "../../../../output_files/ag.csv"
+            }
         }
     ]
 }

@@ -26,12 +26,11 @@
 * `download.py`: Fetches county-level QuickStats `SURVEY` raw CSV responses (`format=CSV`) partitioned by `state_alpha` (with automatic county-level and commodity-level fallbacks if a query reaches the 50,000-row API cap) and saves unmodified CSVs under `input_files/raw/<year>/`.
 * `usda_agriculture_survey_pvmap.csv` (`GLOBAL` namespace): Maps QuickStats CSV columns (`domaincat_desc`, `state_fips_code`, `county_code`, `year`, `Value`/`value`) into `StateFips`, `CountyCode`, `DomainKind`, `RawDomain`, `observationDate`, and `ObsVal`.
 * `usda_agriculture_survey_short_desc_pvmap.csv` (`short_desc` namespace): Maps 146 normalized USDA `short_desc` strings to Data Commons `StatisticalVariable` properties, units (`dcs:*`), `observationPeriod: P1Y`, `#Filter_Domain`, `#Filter_County`, and `#Eval` `observationAbout` synthesis (`dcid:geoId/{StateFips}{CountyCode}` or `dcid:country/USA`).
-* `usda_agriculture_survey_domaincat_pvmap.csv` (`domaincat_desc` namespace): Maps `NOT SPECIFIED` plus the 13 `AREA OPERATED` and `FARM SALES` brackets (`farmSize`, `valueOfSales`, and `DomainKind`) used by `#Filter_Domain`.
+* `usda_agriculture_survey_domaincat_pvmap.csv` (`domaincat_desc` namespace): Maps `NOT SPECIFIED` plus the 13 `AREA OPERATED` (`Acre1000Onwards`, etc.) and `FARM SALES` (`USDollarUpto1000`, `USDollar100000Onwards`, etc.) brackets (`farmSize`, `valueOfSales`, and `DomainKind`) used by `#Filter_Domain`.
 * `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
-* `statvar_remap.csv`: Maps 6 legacy Data Commons StatVar DCIDs whose existing schema DCIDs differ from `stat_var_processor.py` auto-generated DCIDs (including active production `AmountFarmInventory_WinterWheatForGrain`).
-* `manifest.json` & `validation_config.json`: Auto-refresh schedule, execution commands, artifact retention globs, and freshness/StatVar-count validation rules.
+* `manifest.json`, `validation_config.json`, & `golden_data/golden_places.csv`: Auto-refresh schedule, execution commands, artifact retention globs, freshness/StatVar-count validation rules, and the `check_golden_places` (`GOLDENS_CHECK`) prominent county presence check.
 * `provenance.mcf`: Data Commons `Provenance` node (`dcid:dc/base/USDA_AgricultureSurvey`) ingested via `manifest.json` (`import_inputs[0].node_mcf`).
-* `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv` and expected outputs `test_data/ag.csv` and `test_data/ag.tmcf`).
+* `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv`, `test_data/existing_stat_vars.mcf`, and expected outputs `test_data/ag.csv` and `test_data/ag.tmcf`).
 
 ---
 
@@ -47,7 +46,7 @@
    * Maps `Value`/`value` via `ObsVal` with `{Number}` (`ignore_numeric_commas=True` by default), cleanly dropping USDA confidentiality tokens (`(D)`, `(Z)`, `(NA)`, etc.) and preserving numeric `0`.
    * Applies `#Filter_County` to drop blank or `998` (`OTHER`) county codes, `#Filter_Domain` to restrict each `short_desc` to its valid domain category (`NONE`, `AREA_OPERATED`, or `FARM_SALES`), and `#Eval` to emit `dcid:geoId/{StateFips}{CountyCode}` (or `dcid:country/USA` if `StateFips` is empty).
    * Uses default duplicate handling (`allow_equal_pvs=True`), which silently deduplicates identical overlap rows across fallback partitions with `0` error counters and without mutating `measurementMethod` to `dcs:DataCommonsAggregate`.
-   * Applies `statvar_remap.csv` for 6 legacy DCIDs (`AmountFarmInventory_WinterWheatForGrain`, `Count_1000OnwardsAcre`, `Count_Farm_Upto1000USDollar`, `Count_Farm_100000OnwardsUSDollar`, `Count_Farm_ReceivedGovernmentPayment`, `Mean_NetMeasure_Income_Farm`) and resolves all active StatVars against `gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` (`0` new StatVars emitted).
+   * Reconciles all StatVars automatically via `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` (`0` new StatVars emitted; `test_data/existing_stat_vars.mcf` supplies the minimal hermetic StatVar subset for CI tests).
 
 ---
 
@@ -80,7 +79,6 @@ From the repository root (`data/`):
      --input_data=statvar_imports/us_usda/agriculture_survey/input_files/raw/*/*.csv \
      --pv_map=GLOBAL:statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_pvmap.csv,short_desc:statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_short_desc_pvmap.csv,domaincat_desc:statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_domaincat_pvmap.csv \
      --config_file=statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_metadata.csv \
-     --statvar_dcid_remap_csv=statvar_imports/us_usda/agriculture_survey/statvar_remap.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=statvar_imports/us_usda/agriculture_survey/output_files/ag \
      --output_counters=statvar_imports/us_usda/agriculture_survey/counters/usda_agriculture_survey_counters.csv
@@ -99,8 +97,7 @@ From the repository root (`data/`):
      --input_data=statvar_imports/us_usda/agriculture_survey/test_data/usda_agriculture_survey_input.csv \
      --pv_map=GLOBAL:statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_pvmap.csv,short_desc:statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_short_desc_pvmap.csv,domaincat_desc:statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_domaincat_pvmap.csv \
      --config_file=statvar_imports/us_usda/agriculture_survey/usda_agriculture_survey_metadata.csv \
-     --statvar_dcid_remap_csv=statvar_imports/us_usda/agriculture_survey/statvar_remap.csv \
-     --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
+     --existing_statvar_mcf=statvar_imports/us_usda/agriculture_survey/test_data/existing_stat_vars.mcf \
      --output_path=/tmp/usda_sv_check/ag \
      --output_counters=/tmp/usda_sv_check/counters.csv
    diff -u <(sort statvar_imports/us_usda/agriculture_survey/test_data/ag.csv) \

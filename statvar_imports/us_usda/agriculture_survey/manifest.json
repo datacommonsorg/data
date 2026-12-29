@@ -9,7 +9,7 @@
             "provenance_description": "The National Agricultural Statistics Service (NASS) offers Quick Stats, an on-line database containing official published aggregate estimates related to U.S. agricultural production.",
             "scripts": [
                 "download.py --output_dir=input_files",
-                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/raw/*/*.csv --pv_map=GLOBAL:usda_agriculture_survey_pvmap.csv,short_desc:usda_agriculture_survey_short_desc_pvmap.csv,domaincat_desc:usda_agriculture_survey_domaincat_pvmap.csv --config_file=usda_agriculture_survey_metadata.csv --statvar_dcid_remap_csv=statvar_remap.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/ag --output_counters=counters/usda_agriculture_survey_counters.csv"
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/raw/*/*.csv --pv_map=GLOBAL:usda_agriculture_survey_pvmap.csv,short_desc:usda_agriculture_survey_short_desc_pvmap.csv,domaincat_desc:usda_agriculture_survey_domaincat_pvmap.csv --config_file=usda_agriculture_survey_metadata.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=output_files/ag --output_counters=counters/usda_agriculture_survey_counters.csv"
             ],
             "import_inputs": [
                 {
@@ -28,7 +28,7 @@
                 "usda_agriculture_survey_short_desc_pvmap.csv",
                 "usda_agriculture_survey_domaincat_pvmap.csv",
                 "usda_agriculture_survey_metadata.csv",
-                "statvar_remap.csv",
+                "golden_data/*.csv",
                 "validation_config.json"
             ],
             "cron_schedule": "30 10 * * 6",

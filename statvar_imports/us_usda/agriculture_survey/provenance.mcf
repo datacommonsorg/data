@@ -6,7 +6,7 @@ provenanceCategory: dcid:StatisticsProvenance
 license: "https://www.usda.gov/open"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
-dataTransformationLogic: "https://github.com/datacommonsorg/data/blob/master/statvar_imports/us_usda/agriculture_survey/README.md"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_usda/agriculture_survey"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_usda/ag_survey/latest/input_files"
 sourceDataUrl: "https://quickstats.nass.usda.gov/api/"
 sourceReleaseFrequency: "P1Y"

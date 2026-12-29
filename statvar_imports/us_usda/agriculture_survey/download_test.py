@@ -419,6 +419,24 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             download._validate_and_count_csv_rows(wrong_case_val, 'bad_val')
 
+    def test_validate_and_count_csv_rows_logs_redacted_preview(self):
+        """Tests that malformed CSV payloads log a redacted single-line preview."""
+        secret_key = 'SECRET-CSV-PREVIEW-KEY'
+        redaction.register_secrets(secret_key)
+        self.addCleanup(redaction.clear_registered_secrets)
+        malformed_html = f'<html><body>Error for key={secret_key}\n</body></html>'
+
+        with mock.patch.object(download.logging, 'error') as mock_log_error:
+            with self.assertRaises(RuntimeError):
+                download._validate_and_count_csv_rows(malformed_html,
+                                                      'bad_html')
+
+        mock_log_error.assert_called_once()
+        logged_msg = mock_log_error.call_args[0][0]
+        self.assertIn('payload_preview=', logged_msg)
+        self.assertIn('[REDACTED]', logged_msg)
+        self.assertNotIn(secret_key, logged_msg)
+
     @mock.patch.object(download, 'get_data', return_value=None)
     @mock.patch.object(download,
                        'get_usda_api_key',
