@@ -91,13 +91,14 @@ from schema_generator import generate_statvar_name
 from schema_reconciler import SchemaReconciler
 from schema_resolver import SchemaResolver
 from statvar_dcid_generator import get_statvar_dcid
-from utils import capitalize_first_char
-from utils import get_observation_date_format
-from utils import get_observation_period_for_date
-from utils import is_place_dcid
-from utils import prepare_input_data
-from utils import pvs_has_any_prop
-from utils import str_from_number
+
+from tools.statvar_importer.utils import capitalize_first_char
+from tools.statvar_importer.utils import get_observation_date_format
+from tools.statvar_importer.utils import get_observation_period_for_date
+from tools.statvar_importer.utils import is_place_dcid
+from tools.statvar_importer.utils import prepare_input_data
+from tools.statvar_importer.utils import pvs_has_any_prop
+from tools.statvar_importer.utils import str_from_number
 
 _FLAGS = flags.FLAGS
 
@@ -2970,7 +2971,7 @@ def process(
   Emit the StatVars and StataVarObs into output mcf and csv files.
   """
     log_util.install_redacting_filter()
-    config = config_flags.init_config_from_flags(config)
+    config = config_flags.init_config(config)
     config_dict = config.get_configs()
     if input_data:
         config_dict['input_data'] = input_data
@@ -3055,16 +3056,18 @@ def main(_):
         script=__file__,
         form_fields=form_fields,
     )
+    config = config_flags.init_config_from_flags(_FLAGS.config_file)
     process(
         StatVarDataProcessor,
         input_data=_FLAGS.input_data,
         output_path=_FLAGS.output_path,
-        config=_FLAGS.config_file,
+        config=config,
         pv_map_files=_FLAGS.pv_map,
         parallelism=_FLAGS.parallelism,
     )
 
 
 if __name__ == '__main__':
+    config_flags.define_config_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

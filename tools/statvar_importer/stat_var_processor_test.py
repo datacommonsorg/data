@@ -386,6 +386,9 @@ class TestStatVarProcessor(unittest.TestCase):
         ), mock.patch.object(
                 stat_var_processor.process_http_server,
                 'run_http_server',
+        ), mock.patch.object(
+                stat_var_processor.config_flags,
+                'init_config_from_flags',
         ), mock.patch.object(stat_var_processor, 'process'):
             stat_var_processor.main(['stat_var_processor.py'])
 
