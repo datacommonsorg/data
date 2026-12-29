@@ -117,14 +117,17 @@ bash run.sh
      `year >= current_year`, `annual` when `year >= current_year - 1`); fails
      on `404` for older required years, on other HTTP errors (e.g., `403`), or
      when zero archives are downloaded.
-   - Downloads each ZIP into a fresh staging folder via
+   - Downloads each ZIP directly into `raw_files/` via
      `util/download_util_script.py:download_file(..., unzip=False)` and
-     extracts it into `input_files/extracted/{quarter,annual}/<YYYY>/` via
+     extracts it into a staged folder before atomically replacing
+     `input_files/extracted/{quarter,annual}/<YYYY>/` via
      `download_util_script.unzip_file()` (which rejects invalid ZIPs / HTML
-     soft-404s with `ValueError`), keeping `raw_files/` limited to compressed
-     ZIPs for `source_files`. Verifies each archive yields exactly one
-     non-empty CSV, then replaces `raw_files/` and `input_files/extracted/`
-     once all downloads succeed.
+     soft-404s with `ValueError`). `raw_files/` is preserved on exception
+     (along with any saved `.error.txt` HTTP error payloads or corrupt files)
+     so failed Cloud Batch runs still upload them via `manifest.json`
+     `source_files`, while `input_files/extracted/` stays atomic so `run.sh`
+     never reads partial extracts. Verifies each archive yields exactly one
+     non-empty CSV.
 2. **Sharding (`run.sh` via `util/file_sharder.py`):**
    - Splits each extracted CSV under
      `input_files/extracted/{quarter,annual}/<YYYY>/*.csv` into

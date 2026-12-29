@@ -56,6 +56,43 @@ DEFAULT_EXTRACT_DIR = _SCRIPT_DIR / 'input_files' / 'extracted'
 DEFAULT_RETRIES = 3
 DEFAULT_RETRY_SECS = 5
 _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+_MAX_ERROR_BODY_BYTES = 1024 * 1024  # Cap saved HTTP error payloads at 1 MiB.
+
+
+def _save_error_response(
+    raw_dir: Path,
+    filename: str,
+    method: str,
+    url: str,
+    resp: requests.Response,
+) -> Path:
+    """Writes HTTP error status, headers, and bounded body to raw_dir."""
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    error_path = raw_dir / f'{filename}.error.txt'
+    header_lines = [
+        f'{method} {url}',
+        f'HTTP {resp.status_code}',
+        *(f'{k}: {v}' for k, v in resp.headers.items()),
+        '',
+        '',
+    ]
+    chunks: list[bytes] = []
+    if resp.raw is not None:
+        remaining = _MAX_ERROR_BODY_BYTES
+        for chunk in resp.iter_content(chunk_size=65536):
+            if not chunk:
+                continue
+            chunks.append(chunk[:remaining])
+            remaining -= len(chunks[-1])
+            if remaining <= 0:
+                break
+    elif resp.content:
+        chunks.append(resp.content[:_MAX_ERROR_BODY_BYTES])
+    error_path.write_bytes('\n'.join(header_lines).encode('utf-8') +
+                           b''.join(chunks))
+    logging.info('Saved HTTP %d %s error payload to %s', resp.status_code,
+                 method, error_path)
+    return error_path
 
 
 def _is_optional(frequency: str, year: int, current_year: int) -> bool:
@@ -72,10 +109,13 @@ def _is_optional(frequency: str, year: int, current_year: int) -> bool:
 def _is_url_available(
     session: requests.Session,
     url: str,
+    raw_dir: Path,
     retries: int = DEFAULT_RETRIES,
     retry_secs: int = DEFAULT_RETRY_SECS,
+    optional: bool = False,
 ) -> bool:
-    """Returns True on HTTP 2xx, False on HTTP 404; raises on other errors."""
+    """Returns True on HTTP 2xx, False on optional 404; saves & raises on errors."""
+    filename = url.rsplit('/', 1)[-1]
     for attempt in range(1, retries + 1):
         try:
             resp = session.head(url,
@@ -94,10 +134,14 @@ def _is_url_available(
         logging.info('HEAD %s params={} body=None -> HTTP %d', url,
                      resp.status_code)
         if resp.status_code == 404:
+            if not optional:
+                _save_error_response(raw_dir, filename, 'HEAD', url, resp)
             return False
         if resp.status_code in _RETRYABLE_STATUS_CODES and attempt < retries:
             time.sleep(retry_secs * (2**(attempt - 1)))
             continue
+        if resp.status_code >= 400:
+            _save_error_response(raw_dir, filename, 'HEAD', url, resp)
         resp.raise_for_status()
         return True
     raise RuntimeError(f'HEAD {url} exhausted {retries} attempts.')
@@ -148,10 +192,15 @@ def download_qcew_files(
     raw_dir.parent.mkdir(parents=True, exist_ok=True)
     extract_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    # Stage into fresh directories so download_file() always fetches fresh data
-    # and failed runs never leave partial outputs in raw_dir or extract_dir.
-    staged_raw = Path(
-        tempfile.mkdtemp(prefix=f'.{raw_dir.name}_tmp_', dir=raw_dir.parent))
+    # Clear stale files before starting, then write downloaded ZIPs and any
+    # HTTP error/corrupt payloads directly into raw_dir (never deleted on
+    # exception so failed Cloud Batch runs still upload them via source_files).
+    # Keep only extract_dir atomic so downstream run.sh never reads partial
+    # extracts.
+    if raw_dir.exists():
+        shutil.rmtree(raw_dir)
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
     staged_extract = Path(
         tempfile.mkdtemp(prefix=f'.{extract_dir.name}_tmp_',
                          dir=extract_dir.parent))
@@ -162,8 +211,15 @@ def download_qcew_files(
             for year in range(start_year, last_year + 1):
                 for freq, template in URL_TEMPLATES.items():
                     url = template.format(year=year)
-                    if not _is_url_available(session, url, retries, retry_secs):
-                        if _is_optional(freq, year, today_year):
+                    filename = url.rsplit('/', 1)[-1]
+                    optional = _is_optional(freq, year, today_year)
+                    if not _is_url_available(session,
+                                             url,
+                                             raw_dir,
+                                             retries=retries,
+                                             retry_secs=retry_secs,
+                                             optional=optional):
+                        if optional:
                             logging.info(
                                 'Skipping unpublished %s %d archive (404): %s',
                                 freq, year, url)
@@ -174,7 +230,7 @@ def download_qcew_files(
 
                     ok = download_util_script.download_file(
                         url=url,
-                        output_folder=str(staged_raw),
+                        output_folder=str(raw_dir),
                         unzip=False,
                         headers=_HEADERS,
                         tries=retries,
@@ -184,10 +240,25 @@ def download_qcew_files(
                     )
                     logging.info('GET %s params={} body=None -> %s', url,
                                  'SUCCESS' if ok else 'FAILED')
+                    zip_path = raw_dir / filename
                     if not ok:
+                        # download_file() deletes partial files and swallows
+                        # HTTP error bodies; capture a diagnostic response so
+                        # failed runs upload the server payload in raw_dir.
+                        if not zip_path.exists():
+                            try:
+                                with session.get(url,
+                                                 headers=_HEADERS,
+                                                 stream=True,
+                                                 timeout=30) as err_resp:
+                                    _save_error_response(
+                                        raw_dir, filename, 'GET', url, err_resp)
+                            except Exception as exc:  # pylint: disable=broad-except
+                                logging.warning(
+                                    'Could not capture GET error payload for %s: %s',
+                                    url, exc)
                         raise RuntimeError(f'Failed to download {url}.')
 
-                    zip_path = staged_raw / url.rsplit('/', 1)[-1]
                     dest_dir = staged_extract / freq / str(year)
                     dest_dir.mkdir(parents=True, exist_ok=True)
                     download_util_script.unzip_file(str(zip_path),
@@ -206,10 +277,8 @@ def download_qcew_files(
                 f'No QCEW singlefile archives found for {start_year}..'
                 f'{last_year}.')
 
-        _replace_dir(staged_raw, raw_dir)
         _replace_dir(staged_extract, extract_dir)
     finally:
-        shutil.rmtree(staged_raw, ignore_errors=True)
         shutil.rmtree(staged_extract, ignore_errors=True)
 
     return [extract_dir / rel for rel in extracted_relpaths]

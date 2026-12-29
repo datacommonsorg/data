@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for BLS QCEW download.py."""
 
+import io
 from pathlib import Path
 import tempfile
 import unittest
@@ -24,10 +25,16 @@ import requests
 from statvar_imports.us_bls.bls_qcew import download
 
 
-def _make_response(status_code: int, url: str = '') -> requests.Response:
+def _make_response(status_code: int,
+                   url: str = '',
+                   content: bytes = b'',
+                   headers: dict[str, str] | None = None) -> requests.Response:
     resp = requests.Response()
     resp.status_code = status_code
     resp.url = url
+    resp.raw = io.BytesIO(content)
+    if headers:
+        resp.headers.update(headers)
     return resp
 
 
@@ -65,7 +72,11 @@ class DownloadQcewTest(unittest.TestCase):
         self.raw_dir = root / 'raw_files'
         self.extract_dir = root / 'input_files' / 'extracted'
 
-    def _run_with_statuses(self, statuses, payloads, **kwargs):
+    def _run_with_statuses(self,
+                           statuses,
+                           payloads,
+                           get_responses=None,
+                           **kwargs):
         """Runs download_qcew_files with mocked HEAD statuses and downloads."""
 
         def _fake_head(url, **head_kwargs):
@@ -76,11 +87,24 @@ class DownloadQcewTest(unittest.TestCase):
                 entry = entry.pop(0)
             if isinstance(entry, Exception):
                 raise entry
+            if isinstance(entry, requests.Response):
+                return entry
             return _make_response(entry, url)
+
+        def _fake_get(url, **get_kwargs):
+            del get_kwargs
+            filename = url.rsplit('/', 1)[-1]
+            if get_responses and filename in get_responses:
+                entry = get_responses[filename]
+                if isinstance(entry, Exception):
+                    raise entry
+                return entry
+            return _make_response(500, url, b'error')
 
         fake_session = mock.MagicMock()
         fake_session.__enter__.return_value = fake_session
         fake_session.head.side_effect = _fake_head
+        fake_session.get.side_effect = _fake_get
 
         with (
                 mock.patch.object(download.requests,
@@ -175,16 +199,35 @@ class DownloadQcewTest(unittest.TestCase):
                                     start_year=2026,
                                     end_year=2026,
                                     current_year=2028)
-        self.assertFalse(self.raw_dir.exists())
+        # Earlier downloaded ZIP and the required-404 error artifact remain in
+        # raw_dir for debugging, while extract_dir is never partially written.
+        self.assertTrue((self.raw_dir / '2026_qtrly_singlefile.zip').is_file())
+        err_file = self.raw_dir / '2026_annual_singlefile.zip.error.txt'
+        self.assertTrue(err_file.is_file())
+        self.assertIn('HTTP 404', err_file.read_text(encoding='utf-8'))
         self.assertFalse(self.extract_dir.exists())
 
     def test_head_403_fails_without_retry(self):
-        statuses = {'2026_qtrly_singlefile.zip': [403, 200]}
+        statuses = {
+            '2026_qtrly_singlefile.zip': [
+                _make_response(403,
+                               'https://data.bls.gov/2026_qtrly_singlefile.zip',
+                               b'Access Denied',
+                               headers={'Content-Type': 'text/html'}),
+                200,
+            ]
+        }
         with self.assertRaises(requests.exceptions.HTTPError):
             self._run_with_statuses(statuses, {},
                                     start_year=2026,
                                     current_year=2026,
                                     retries=3)
+        err_file = self.raw_dir / '2026_qtrly_singlefile.zip.error.txt'
+        self.assertTrue(err_file.is_file())
+        err_text = err_file.read_text(encoding='utf-8')
+        self.assertIn('HTTP 403', err_text)
+        self.assertIn('Access Denied', err_text)
+        self.assertFalse(self.extract_dir.exists())
 
     def test_head_retries_transient_503_and_timeout(self):
         statuses = {
@@ -206,8 +249,8 @@ class DownloadQcewTest(unittest.TestCase):
         self.assertEqual(len(extracted), 1)
 
     def test_soft_404_html_rejected_and_existing_output_preserved(self):
-        self.raw_dir.mkdir(parents=True)
-        sentinel = self.raw_dir / 'keep.txt'
+        self.extract_dir.mkdir(parents=True)
+        sentinel = self.extract_dir / 'keep.csv'
         sentinel.write_text('previous', encoding='utf-8')
 
         statuses = {'2026_qtrly_singlefile.zip': 200}
@@ -217,15 +260,35 @@ class DownloadQcewTest(unittest.TestCase):
                                     payloads,
                                     start_year=2026,
                                     current_year=2026)
+        # extract_dir stays atomic (previous extract preserved), while raw_dir
+        # retains the corrupt HTML payload for failure diagnostics.
         self.assertEqual(sentinel.read_text(encoding='utf-8'), 'previous')
+        corrupt_raw = self.raw_dir / '2026_qtrly_singlefile.zip'
+        self.assertTrue(corrupt_raw.is_file())
+        self.assertEqual(corrupt_raw.read_bytes(), b'<html>Not Found</html>')
 
     def test_download_file_failure_raises(self):
         statuses = {'2026_qtrly_singlefile.zip': 200}
+        get_responses = {
+            '2026_qtrly_singlefile.zip':
+                _make_response(
+                    403,
+                    'https://data.bls.gov/cew/data/files/2026/csv/2026_qtrly_singlefile.zip',
+                    b'<html>WAF blocked</html>',
+                    headers={'Content-Type': 'text/html'},
+                )
+        }
         with self.assertRaisesRegex(RuntimeError, 'Failed to download'):
             self._run_with_statuses(statuses, {},
+                                    get_responses=get_responses,
                                     start_year=2026,
                                     current_year=2026)
-        self.assertFalse(self.raw_dir.exists())
+        err_file = self.raw_dir / '2026_qtrly_singlefile.zip.error.txt'
+        self.assertTrue(err_file.is_file())
+        err_text = err_file.read_text(encoding='utf-8')
+        self.assertIn('HTTP 403', err_text)
+        self.assertIn('<html>WAF blocked</html>', err_text)
+        self.assertFalse(self.extract_dir.exists())
 
     def test_zip_without_single_nonempty_csv_fails(self):
         statuses = {'2026_qtrly_singlefile.zip': 200}
@@ -251,6 +314,9 @@ class DownloadQcewTest(unittest.TestCase):
                         start_year=2026,
                         current_year=2026,
                     )
+                self.assertTrue(
+                    (self.raw_dir / '2026_qtrly_singlefile.zip').is_file())
+                self.assertFalse(self.extract_dir.exists())
 
     def test_zero_archives_and_invalid_args_fail(self):
         statuses = {
