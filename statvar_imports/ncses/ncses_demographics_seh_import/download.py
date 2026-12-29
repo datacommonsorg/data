@@ -20,7 +20,7 @@ util/download_util_script.py because this import needs:
      5xx/network failures (must fail loudly), whereas request_url returns None
      for both.
   2. Persistent requests.Session connection reuse across survey-year HTML probes
-     and file downloads without creating an http_cache.sqlite file.
+     and file downloads, plus redirect URL inspection via response.url.
   3. Soft-404 HTML detection, workbook sheet-title verification (plus legacy
      .xls rejection) prior to atomic writes, and selective single-member ZIP
      extraction by sheet title when direct XLSX links are absent.
