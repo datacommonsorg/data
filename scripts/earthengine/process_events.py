@@ -29,28 +29,32 @@ from s2sphere import CellId
 from shapely.geometry import Polygon
 from shapely.geometry import mapping
 
-# Setup pprof
-#os.environ['PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION'] = 'python'
-#from pypprof.net_http import start_pprof_server
 
-flags.DEFINE_string('config_string', '',
-                    'config settings that override config file')
-flags.DEFINE_string('input_events', '', 'File with active events to be loaded')
-flags.DEFINE_integer('input_rows', sys.maxsize,
-                     'Number of input to process per file')
-flags.DEFINE_string('output_path', '', 'Output path for events data')
-flags.DEFINE_string('output_active_path', '',
-                    'Output path for active events data')
-flags.DEFINE_string('output_active_events_state', '',
-                    'File into which active events are saved')
-# Place dcid to containedInPlace mappings generated using the SQL query:
-# SELECT id as dcid,
-#   ARRAY_TO_STRING(linked_contained_in_place, ',') as containedInPlace
-# FROM `datcom-store.dc_kg_latest.Place`
-# WHERE  type = "S2CellLevel10"
-flags.DEFINE_string('place_cache_file', '',
-                    'CSV file with dcid to containedInPlace mapping')
-flags.DEFINE_integer('pprof_port', 8081, 'HTTP port for pprof server.')
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_csv', '', 'CSV file to process')
+    flags.DEFINE_string('config', '',
+                        'Config dictionary with parameter settings.')
+    flags.DEFINE_bool('debug', False, 'Enable debug messages.')
+    flags.DEFINE_string('config_string', '',
+                        'config settings that override config file')
+    flags.DEFINE_string('input_events', '',
+                        'File with active events to be loaded')
+    flags.DEFINE_integer('input_rows', sys.maxsize,
+                         'Number of inputs to process per file')
+    flags.DEFINE_string('output_path', '', 'Output path for events data')
+    flags.DEFINE_string('output_active_path', '',
+                        'Output path for active events data')
+    flags.DEFINE_string('output_active_events_state', '',
+                        'File into which active events are saved')
+    # Place dcid to containedInPlace mappings generated using the SQL query:
+    # SELECT id as dcid,
+    #   ARRAY_TO_STRING(linked_contained_in_place, ',') as containedInPlace
+    # FROM `datcom-store.dc_kg_latest.Place`
+    # WHERE  type = "S2CellLevel10"
+    flags.DEFINE_string('place_cache_file', '',
+                        'CSV file with dcid to containedInPlace mapping')
+
 
 _FLAGS = flags.FLAGS
 
@@ -62,7 +66,6 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)), 'util'))
 
 from aggregation_util import aggregate_dict
-import common_flags
 from config_map import ConfigMap
 from counters import Counters
 from dc_api_wrapper import dc_api_batched_wrapper
@@ -1977,13 +1980,6 @@ def process(csv_files: list,
 def main(_):
     if _FLAGS.debug:
         logging.set_verbosity(2)
-    #if _FLAGS.pprof_port > 0:
-    # Enable pprof server.
-    # To see pprof features, visit http://localhost:8081/debug/pprof
-    # To collect a trace, run:
-    # curl 'http://localhost:8081/debug/pprof/profile?seconds=30' -o py-profile
-    # To generate the profile chart, run: pprof -pdf py-profile
-    #    start_pprof_server(port=_FLAGS.pprof_port)
     config = ConfigMap(config_dict=_DEFAULT_CONFIG,
                        filename=_FLAGS.config,
                        config_string=_FLAGS.config_string)
@@ -1997,4 +1993,5 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)

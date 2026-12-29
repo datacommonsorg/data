@@ -1,0 +1,8 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,TYPE_PRIX,ID_TYPE_PRIX,NOM_TYPE_PRIX,NATURE_IND,ID_NATURE_IND,NOM_NATURE_IND,FREQ,TIME_PERIOD,OBS_VALUE
+I1,I1,FBCF,C1,C1,Prix courant,N1,N1,Valeur,A,2024,10417
+I19,I19,Taux de croissance du PIB réel,N/A,N/A,Non Applicable,N4,N4,Taux de croissance,A,2020,0.7
+I19,I19,Taux de croissance du PIB réel,N/A,N/A,Non Applicable,N4,N4,Taux de croissance,A,2021,7.1
+I19,I19,Taux de croissance du PIB réel,N/A,N/A,Non Applicable,N4,N4,Taux de croissance,A,2022,6.4
+I19,I19,Taux de croissance du PIB réel,N/A,N/A,Non Applicable,N4,N4,Taux de croissance,A,2023,6.6
+I19,I19,Taux de croissance du PIB réel,N/A,N/A,Non Applicable,N4,N4,Taux de croissance,A,2024,6
+I20,I20,Taux de croissance du secteur primaire (et activités),N/A,N/A,Non Applicable,N4,N4,Taux de croissance,A,2024,5.3

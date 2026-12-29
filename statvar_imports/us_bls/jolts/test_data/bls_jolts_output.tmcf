@@ -1,0 +1,7 @@
+Node: E:bls_jolts_output->E0
+observationAbout: C:bls_jolts_output->observationAbout
+observationDate: C:bls_jolts_output->observationDate
+variableMeasured: C:bls_jolts_output->variableMeasured
+value: C:bls_jolts_output->value
+observationPeriod: C:bls_jolts_output->observationPeriod
+typeOf: dcs:StatVarObservation

@@ -1,0 +1,12 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,FREQ,TIME_PERIOD,OBS_VALUE
+I1,I1,Popiulation totale,A,2024,31719274.0000497
+I7,I7,Population 0-4 ans,A,2021,3946963
+I7,I7,Population 0-4 ans,A,2022,4106373
+I7,I7,Population 0-4 ans,A,2023,4266289
+I7,I7,Population 0-4 ans,A,2024,4434355
+I16,I16,Taux brut de mortalité (%0),A,2021,9.4
+I16,I16,Taux brut de mortalité (%0),A,2023,8
+I16,I16,Taux brut de mortalité (%0),A,2024,7.9
+I20,I20,Age moyen de procreation,A,2021,29
+I20,I20,Age moyen de procreation,A,2023,29.1
+I20,I20,Age moyen de procreation,A,2024,29.1

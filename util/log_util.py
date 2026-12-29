@@ -21,7 +21,6 @@ import os
 import sys
 import traceback
 
-from absl import flags
 from google.cloud.logging.handlers import StructuredLogHandler
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -34,11 +33,6 @@ if __package__:
     from . import redaction
 else:
     import redaction
-
-flags.DEFINE_integer('funcion_call_log_level', logging.INFO,
-                     'Log level for function call logs.')
-
-_FLAGS = flags.FLAGS
 
 
 def _json_default(value) -> str:
@@ -233,8 +227,6 @@ def log_function_call(func):
     def wrapper(*args, **kwargs):
         func_name = func.__name__
         log_level = logging.INFO
-        if _FLAGS.is_parsed():
-            log_level = _FLAGS.funcion_call_log_level
         logging.log(log_level, f"Function start: {func_name}")
         timer = Timer()
         try:

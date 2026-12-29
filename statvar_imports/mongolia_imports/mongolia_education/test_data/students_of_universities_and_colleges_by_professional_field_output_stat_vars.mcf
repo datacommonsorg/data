@@ -1,0 +1,34 @@
+Node: dcid:Count_Student_BachelorOfArtsMajor_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelor's degree in arts major and enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:ArtsMajor
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_BachelorOfEducationMajor_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelor's degree in education major and enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:EducationMajor
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_BachelorOfHumanityAndArts_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with bachelor's degree in humanity and arts and enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:HumanityAndArts
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool
+
+Node: dcid:Count_Student_EnrolledInCollegeOrGraduateSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of student with enrolled in college or graduate school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrGraduateSchoolEnrollment: dcid:EnrolledInCollegeOrGraduateSchool

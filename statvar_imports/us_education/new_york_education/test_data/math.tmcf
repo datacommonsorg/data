@@ -1,0 +1,6 @@
+Node: E:math->E0
+observationDate: C:math->observationDate
+observationAbout: C:math->observationAbout
+value: C:math->value
+variableMeasured: C:math->variableMeasured
+typeOf: dcs:StatVarObservation

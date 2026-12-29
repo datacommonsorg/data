@@ -136,6 +136,35 @@ import: {
             16) & 0xffffffff
         self.assertIn(f"curator: dcid:dc/curator_{expected_hash}", output_mcf)
 
+    def test_import_groups_only_returns_empty(self):
+        input_text = """
+import_groups: {
+  name: "frequent"
+  description: "Frequent imports"
+}
+"""
+        self.assertEqual(process_text(input_text), "")
+
+    def test_invalid_textproto_raises(self):
+        with self.assertRaises(ValueError):
+            process_text("unknown_field: 123\n")
+
+    def test_multiline_and_quoted_description_sanitized(self):
+        input_text = r'''
+import: {
+  import_name: "UNData"
+  provenance_description: "Population data for \"countries\".\nOutliers were removed.\n"
+  provenance_url: "https://data.un.org/\n"
+}
+'''
+        output_mcf = process_text(input_text)
+        self.assertIn(
+            r'description: "Population data for \"countries\". Outliers were removed."',
+            output_mcf)
+        self.assertIn('url: "https://data.un.org/"', output_mcf)
+        for line in output_mcf.splitlines():
+            self.assertIn(":", line)
+
 
 if __name__ == "__main__":
     unittest.main()

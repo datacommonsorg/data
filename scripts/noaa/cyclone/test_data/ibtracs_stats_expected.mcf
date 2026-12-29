@@ -1,0 +1,1511 @@
+Node: cyclone/ibtracs_1842298N11080-location-10.9-80.3-1842-10-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.9 80.3]
+observationDate: "1842-10-25T03:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.9-80.3-1842-10-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 43
+observationDate: "1842-10-25T03:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.8709-79.8265-1842-10-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.8709 79.8265]
+observationDate: "1842-10-25T06:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.8709-79.8265-1842-10-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-25T06:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.8431-79.3524-1842-10-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.8431 79.3524]
+observationDate: "1842-10-25T09:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.8431-79.3524-1842-10-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-25T09:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.8188-78.8772-1842-10-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.8188 78.8772]
+observationDate: "1842-10-25T12:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.8188-78.8772-1842-10-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-25T12:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.8-78.4-1842-10-25T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.8 78.4]
+observationDate: "1842-10-25T15:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.8-78.4-1842-10-25T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-25T15:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.7884-77.9194-1842-10-25T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.7884 77.9194]
+observationDate: "1842-10-25T18:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.7884-77.9194-1842-10-25T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-25T18:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.7845-77.4299-1842-10-25T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.7845 77.4299]
+observationDate: "1842-10-25T21:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.7845-77.4299-1842-10-25T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-25T21:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.7884-76.9256-1842-10-26T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.7884 76.9256]
+observationDate: "1842-10-26T00:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.7884-76.9256-1842-10-26T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-26T00:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-location-10.8-76.4-1842-10-26T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.8 76.4]
+observationDate: "1842-10-26T03:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_1842298N11080-distanceToLand-10.8-76.4-1842-10-26T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_1842298N11080
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "1842-10-26T03:00:00"
+measurementMethod: dcs:IBTrACS_MainCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-9.2--80.2-2019-07-14T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 9.2 -80.2]
+observationDate: "2019-07-14T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-9.2--80.2-2019-07-14T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 15
+observationDate: "2019-07-14T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-9.2--80.2-2019-07-14T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 10
+observationDate: "2019-07-14T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-9.14992--82.5001-2019-07-14T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 9.14992 -82.5001]
+observationDate: "2019-07-14T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-9.14992--82.5001-2019-07-14T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 15
+observationDate: "2019-07-14T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-9.14992--82.5001-2019-07-14T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "2019-07-14T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-9.1--83.3-2019-07-15T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 9.1 -83.3]
+observationDate: "2019-07-15T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-9.1--83.3-2019-07-15T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 15
+observationDate: "2019-07-15T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-9.1--83.3-2019-07-15T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 0
+observationDate: "2019-07-15T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-9.09984--84.0649-2019-07-15T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 9.09984 -84.0649]
+observationDate: "2019-07-15T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-9.09984--84.0649-2019-07-15T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 17
+observationDate: "2019-07-15T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-9.09984--84.0649-2019-07-15T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 31
+observationDate: "2019-07-15T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-9.1--87.6-2019-07-15T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 9.1 -87.6]
+observationDate: "2019-07-15T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-9.1--87.6-2019-07-15T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-15T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-9.1--87.6-2019-07-15T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-15T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-9.1--87.6-2019-07-15T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 226
+observationDate: "2019-07-15T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-10.3723--90.6926-2019-07-16T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.3723 -90.6926]
+observationDate: "2019-07-16T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-10.3723--90.6926-2019-07-16T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-16T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-10.3723--90.6926-2019-07-16T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-16T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-10.3723--90.6926-2019-07-16T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 360
+observationDate: "2019-07-16T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-11.0--94.0-2019-07-17T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 11.0 -94.0]
+observationDate: "2019-07-17T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-11.0--94.0-2019-07-17T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-17T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-11.0--94.0-2019-07-17T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-17T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-11.0--94.0-2019-07-17T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 430
+observationDate: "2019-07-17T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-10.3923--97.7501-2019-07-17T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.3923 -97.7501]
+observationDate: "2019-07-17T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-10.3923--97.7501-2019-07-17T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-17T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-10.3923--97.7501-2019-07-17T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-17T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-10.3923--97.7501-2019-07-17T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 596
+observationDate: "2019-07-17T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-10.0--101.3-2019-07-18T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.0 -101.3]
+observationDate: "2019-07-18T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-10.0--101.3-2019-07-18T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-18T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-10.0--101.3-2019-07-18T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-18T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-10.0--101.3-2019-07-18T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 763
+observationDate: "2019-07-18T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-10.0348--104.793-2019-07-18T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.0348 -104.793]
+observationDate: "2019-07-18T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-10.0348--104.793-2019-07-18T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-18T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-10.0348--104.793-2019-07-18T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-18T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-10.0348--104.793-2019-07-18T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 909
+observationDate: "2019-07-18T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-10.6--108.5-2019-07-19T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 10.6 -108.5]
+observationDate: "2019-07-19T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-10.6--108.5-2019-07-19T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-19T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-10.6--108.5-2019-07-19T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-19T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-10.6--108.5-2019-07-19T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1016
+observationDate: "2019-07-19T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-11.1574--111.738-2019-07-20T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 11.1574 -111.738]
+observationDate: "2019-07-20T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-11.1574--111.738-2019-07-20T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-20T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-11.1574--111.738-2019-07-20T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1007
+observationDate: "2019-07-20T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-11.1574--111.738-2019-07-20T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1161
+observationDate: "2019-07-20T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-11.5--113.8-2019-07-20T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 11.5 -113.8]
+observationDate: "2019-07-20T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-11.5--113.8-2019-07-20T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-20T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-11.5--113.8-2019-07-20T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1007
+observationDate: "2019-07-20T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-11.5--113.8-2019-07-20T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1292
+observationDate: "2019-07-20T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-11.7--114.6-2019-07-21T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 11.7 -114.6]
+observationDate: "2019-07-21T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-11.7--114.6-2019-07-21T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-21T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-11.7--114.6-2019-07-21T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1006
+observationDate: "2019-07-21T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-11.7--114.6-2019-07-21T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1338
+observationDate: "2019-07-21T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-11.7--114.6-2019-07-21T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalDisturbance
+observationDate: "2019-07-21T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-12.22--115.702-2019-07-21T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 12.22 -115.702]
+observationDate: "2019-07-21T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-12.22--115.702-2019-07-21T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 30
+observationDate: "2019-07-21T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-12.22--115.702-2019-07-21T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1006
+observationDate: "2019-07-21T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-12.22--115.702-2019-07-21T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1340
+observationDate: "2019-07-21T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-12.22--115.702-2019-07-21T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalDisturbance
+observationDate: "2019-07-21T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-13.9--116.1-2019-07-22T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 13.9 -116.1]
+observationDate: "2019-07-22T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-13.9--116.1-2019-07-22T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 30
+observationDate: "2019-07-22T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-13.9--116.1-2019-07-22T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1006
+observationDate: "2019-07-22T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-13.9--116.1-2019-07-22T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1194
+observationDate: "2019-07-22T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-13.9--116.1-2019-07-22T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalDisturbance
+observationDate: "2019-07-22T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-14.6667--116.2-2019-07-22T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 14.6667 -116.2]
+observationDate: "2019-07-22T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-14.6667--116.2-2019-07-22T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 30
+observationDate: "2019-07-22T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-14.6667--116.2-2019-07-22T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1006
+observationDate: "2019-07-22T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-14.6667--116.2-2019-07-22T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1125
+observationDate: "2019-07-22T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-14.6667--116.2-2019-07-22T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-22T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-15.9117--116.524-2019-07-22T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 15.9117 -116.524]
+observationDate: "2019-07-22T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-15.9117--116.524-2019-07-22T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 30
+observationDate: "2019-07-22T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-15.9117--116.524-2019-07-22T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1006
+observationDate: "2019-07-22T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-15.9117--116.524-2019-07-22T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 1037
+observationDate: "2019-07-22T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-15.9117--116.524-2019-07-22T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-22T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-17.5633--116.897-2019-07-23T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 17.5633 -116.897]
+observationDate: "2019-07-23T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-17.5633--116.897-2019-07-23T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 32
+observationDate: "2019-07-23T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-17.5633--116.897-2019-07-23T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1005
+observationDate: "2019-07-23T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-17.5633--116.897-2019-07-23T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 932
+observationDate: "2019-07-23T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-17.5633--116.897-2019-07-23T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-23T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-17.8--117.1-2019-07-23T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 17.8 -117.1]
+observationDate: "2019-07-23T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-17.8--117.1-2019-07-23T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 35
+observationDate: "2019-07-23T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-17.8--117.1-2019-07-23T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1005
+observationDate: "2019-07-23T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-17.8--117.1-2019-07-23T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 928
+observationDate: "2019-07-23T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-17.8--117.1-2019-07-23T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-23T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-18.0808--117.276-2019-07-23T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 18.0808 -117.276]
+observationDate: "2019-07-23T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-18.0808--117.276-2019-07-23T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 37
+observationDate: "2019-07-23T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-18.0808--117.276-2019-07-23T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1005
+observationDate: "2019-07-23T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-18.0808--117.276-2019-07-23T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 913
+observationDate: "2019-07-23T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-18.0808--117.276-2019-07-23T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-23T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-18.3667--117.467-2019-07-23T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 18.3667 -117.467]
+observationDate: "2019-07-23T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-18.3667--117.467-2019-07-23T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 40
+observationDate: "2019-07-23T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-18.3667--117.467-2019-07-23T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1005
+observationDate: "2019-07-23T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-18.3667--117.467-2019-07-23T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 898
+observationDate: "2019-07-23T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-18.3667--117.467-2019-07-23T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-23T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-18.6725--117.707-2019-07-23T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 18.6725 -117.707]
+observationDate: "2019-07-23T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-18.6725--117.707-2019-07-23T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 37
+observationDate: "2019-07-23T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-18.6725--117.707-2019-07-23T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1005
+observationDate: "2019-07-23T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-18.6725--117.707-2019-07-23T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 885
+observationDate: "2019-07-23T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-18.6725--117.707-2019-07-23T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-23T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-19.0766--118.072-2019-07-23T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 19.0766 -118.072]
+observationDate: "2019-07-23T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-19.0766--118.072-2019-07-23T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 35
+observationDate: "2019-07-23T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-19.0766--118.072-2019-07-23T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1006
+observationDate: "2019-07-23T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-19.0766--118.072-2019-07-23T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 880
+observationDate: "2019-07-23T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-19.0766--118.072-2019-07-23T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-23T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-20.2667--118.867-2019-07-24T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 20.2667 -118.867]
+observationDate: "2019-07-24T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-20.2667--118.867-2019-07-24T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 30
+observationDate: "2019-07-24T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-20.2667--118.867-2019-07-24T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1007
+observationDate: "2019-07-24T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-20.2667--118.867-2019-07-24T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 851
+observationDate: "2019-07-24T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-20.2667--118.867-2019-07-24T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-24T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 21.296 -119.918]
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 863
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalStorm
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-location-21.8--120.5-2019-07-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 21.8 -120.5]
+observationDate: "2019-07-25T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-windspeed-21.8--120.5-2019-07-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 20
+observationDate: "2019-07-25T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-pressure-21.8--120.5-2019-07-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1009
+observationDate: "2019-07-25T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-distanceToLand-21.8--120.5-2019-07-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 861
+observationDate: "2019-07-25T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09280-classification-21.8--120.5-2019-07-25T12:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09280
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:TropicalDisturbance
+observationDate: "2019-07-25T12:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-20.4436--119.229-2019-07-24T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 20.4436 -119.229]
+observationDate: "2019-07-24T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-20.4436--119.229-2019-07-24T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 27
+observationDate: "2019-07-24T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-20.4436--119.229-2019-07-24T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1007
+observationDate: "2019-07-24T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-20.4436--119.229-2019-07-24T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 870
+observationDate: "2019-07-24T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-20.4436--119.229-2019-07-24T15:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-24T15:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-20.6--119.567-2019-07-24T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 20.6 -119.567]
+observationDate: "2019-07-24T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-20.6--119.567-2019-07-24T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-24T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-20.6--119.567-2019-07-24T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-24T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-20.6--119.567-2019-07-24T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 892
+observationDate: "2019-07-24T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-20.6--119.567-2019-07-24T18:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-24T18:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-20.8473--119.629-2019-07-24T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 20.8473 -119.629]
+observationDate: "2019-07-24T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-20.8473--119.629-2019-07-24T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-24T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-20.8473--119.629-2019-07-24T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-24T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-20.8473--119.629-2019-07-24T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 879
+observationDate: "2019-07-24T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-20.8473--119.629-2019-07-24T21:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-24T21:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-21.1--119.667-2019-07-25T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 21.1 -119.667]
+observationDate: "2019-07-25T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-21.1--119.667-2019-07-25T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-25T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-21.1--119.667-2019-07-25T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-25T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-21.1--119.667-2019-07-25T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 867
+observationDate: "2019-07-25T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-21.1--119.667-2019-07-25T00:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-25T00:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 21.296 -119.918]
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1008
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 863
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-21.296--119.918-2019-07-25T03:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-25T03:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-21.4667--120.2-2019-07-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 21.4667 -120.2]
+observationDate: "2019-07-25T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-21.4667--120.2-2019-07-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 25
+observationDate: "2019-07-25T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-21.4667--120.2-2019-07-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1009
+observationDate: "2019-07-25T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-21.4667--120.2-2019-07-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 866
+observationDate: "2019-07-25T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-21.4667--120.2-2019-07-25T06:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-25T06:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-location-21.6332--120.384-2019-07-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Location_CycloneEvent
+value: [LatLong 21.6332 -120.384]
+observationDate: "2019-07-25T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-windspeed-21.6332--120.384-2019-07-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:WindSpeed_CycloneEvent
+unit: dcs:Knot
+value: 22
+observationDate: "2019-07-25T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-pressure-21.6332--120.384-2019-07-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:BarometricPressure_CycloneEvent
+unit: dcs:Millibar
+value: 1009
+observationDate: "2019-07-25T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-distanceToLand-21.6332--120.384-2019-07-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:DistanceToLand_CycloneEvent
+unit: dcs:Kilometer
+value: 871
+observationDate: "2019-07-25T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: cyclone/ibtracs_2019196N09200-classification-21.6332--120.384-2019-07-25T09:00:00
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:cyclone/ibtracs_2019196N09200
+variableMeasured: dcs:Classification_CycloneEvent
+value: dcs:SubtropicalStorm
+observationDate: "2019-07-25T09:00:00"
+measurementMethod: dcs:IBTrACS_ProvisionalCycloneTrack
+
+Node: Obs-agg-P1Y-country/PAN-CycloneEvent-1-2019
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:country/PAN
+variableMeasured: dcs:Count_CycloneEvent
+value: 1
+measurementMethod: dcs:DataCommonsAggregate
+observationDate: "2019"
+observationPeriod: "P1Y"
+
+Node: Obs-agg-P1Y-country/PAN-TropicalStorm-1-2019
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:country/PAN
+variableMeasured: dcs:Count_CycloneEvent_TropicalStorm
+value: 1
+measurementMethod: dcs:DataCommonsAggregate
+observationDate: "2019"
+observationPeriod: "P1Y"
+
+Node: Obs-agg-P1M-country/PAN-CycloneEvent-1-2019-07
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:country/PAN
+variableMeasured: dcs:Count_CycloneEvent
+value: 1
+measurementMethod: dcs:DataCommonsAggregate
+observationDate: "2019-07"
+observationPeriod: "P1M"
+
+Node: Obs-agg-P1M-country/PAN-TropicalStorm-1-2019-07
+typeOf: dcs:StatVarObservation
+observationAbout: dcid:country/PAN
+variableMeasured: dcs:Count_CycloneEvent_TropicalStorm
+value: 1
+measurementMethod: dcs:DataCommonsAggregate
+observationDate: "2019-07"
+observationPeriod: "P1M"
+

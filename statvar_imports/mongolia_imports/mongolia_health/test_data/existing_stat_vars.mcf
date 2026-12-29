@@ -1,0 +1,60 @@
+Node: dcid:Count_Abortion
+typeOf: dcid:StatisticalVariable
+name: "Count of abortions"
+populationType: dcid:Abortion
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_HospitalBed
+typeOf: dcid:StatisticalVariable
+name: "Count of hospital beds"
+populationType: dcid:HospitalBed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_HospitalBed_InternalMedicine
+typeOf: dcid:StatisticalVariable
+name: "Count of hospital beds for internal medicine"
+populationType: dcid:HospitalBed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthDepartmentType: dcid:InternalMedicine
+
+Node: dcid:Count_HospitalBed_Obstetrics
+typeOf: dcid:StatisticalVariable
+name: "Count of hospital beds for obstetrics"
+populationType: dcid:HospitalBed
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+healthDepartmentType: dcid:Obstetrics
+
+Node: dcid:Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Infant deaths as a fraction of live births"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+ageGroupClassification: dcid:Infant
+
+Node: dcid:Count_Mother_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Count of mothers with live birth"
+populationType: dcid:Mother
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth

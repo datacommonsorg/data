@@ -24,14 +24,8 @@ import os
 import time
 from typing import NamedTuple
 
-from absl import flags
 from absl import logging
 import psutil
-
-flags.DEFINE_integer('counters_print_interval', 300,
-                     'Interval in seconds to print counters.')
-
-_FLAGS = flags.FLAGS
 
 
 # Options for counters
@@ -53,15 +47,8 @@ class CounterOptions(NamedTuple):
 
 def get_default_counter_options() -> CounterOptions:
     '''Returns the default counters options.'''
-    show_every_n_sec = 300
-    if _FLAGS.is_parsed():
-        show_every_n_sec = _FLAGS.counters_print_interval
-
-    debug = False
-    if logging.get_verbosity() >= logging.DEBUG:
-        debug = True
-
-    return CounterOptions(debug=debug, show_every_n_sec=show_every_n_sec)
+    debug = logging.get_verbosity() >= logging.DEBUG
+    return CounterOptions(debug=debug, show_every_n_sec=300)
 
 
 class Counters():

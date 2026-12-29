@@ -33,6 +33,7 @@ import datetime
 import io
 import os
 from pathlib import Path
+import re
 import time
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urljoin
@@ -49,6 +50,19 @@ from urllib3.util import Retry
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_INPUT_DIR = os.path.join(_SCRIPT_DIR, "input_files")
 SOURCE_LANDING_URL = "https://wonder.cdc.gov/ucd-icd10-expanded.html"
+_HTTP_400_MARKER = "CDC WONDER 400 Bad Request (query too large)"
+_ROW_LIMIT_MARKERS = (
+    "maximum allowed",
+    "75,000",
+    "too much data",
+)
+_SESSION_EXPIRED_MARKERS = (
+    "session has expired",
+    "session timeout",
+    "session timed out",
+    "session has timed out",
+    "action-i agree",
+)
 
 # 50 States + District of Columbia FIPS codes
 US_STATES: Dict[str, str] = {
@@ -109,13 +123,17 @@ US_STATES: Dict[str, str] = {
 # Querying directly in 2-year chunks prevents query buffer overruns and HTTP 400 errors.
 LARGE_STATES: set[str] = {
     "01",
+    "05",
     "06",
     "12",
     "13",
     "17",
     "18",
+    "19",
+    "20",
     "21",
     "22",
+    "24",
     "26",
     "27",
     "28",
@@ -191,6 +209,44 @@ def parse_year_list(year_str: str) -> List[str]:
         start, end = int(parts[0]), int(parts[1])
         return [str(y) for y in range(start, end + 1)]
     return [y.strip() for y in year_str.split(",") if y.strip()]
+
+
+def _response_snippet(text: str, max_len: int = 200) -> str:
+    """Returns a single-line truncated snippet of a response body."""
+    if not text:
+        return ""
+    match = re.search(r"\S", text)
+    if not match:
+        return ""
+    start = match.start()
+    return " ".join(text[start:start + max_len].split())
+
+
+def _is_valid_tsv(text: str) -> bool:
+    """Returns True if text starts with the expected CDC WONDER TSV header."""
+    if not text:
+        return False
+    first_newline = text.find("\n")
+    first_line = text if first_newline == -1 else text[:first_newline]
+    return "County Code" in first_line
+
+
+def _is_row_limit_response(text: str) -> bool:
+    """Returns True if non-TSV text contains CDC WONDER row-cap markers."""
+    if not text or _is_valid_tsv(text):
+        return False
+    body_lower = text.lower()
+    return any(marker in body_lower for marker in _ROW_LIMIT_MARKERS)
+
+
+def _is_session_expired_response(text: str) -> bool:
+    """Returns True if non-TSV text indicates an expired or reset session."""
+    if not text or _is_valid_tsv(text):
+        return False
+    body_lower = text.lower()
+    if any(marker in body_lower for marker in _ROW_LIMIT_MARKERS):
+        return False
+    return any(marker in body_lower for marker in _SESSION_EXPIRED_MARKERS)
 
 
 class CdcWonderSingleRaceDownloader:
@@ -428,11 +484,39 @@ class CdcWonderSingleRaceDownloader:
 
                 if res.status_code == 400:
                     logging.warning(
-                        "CDC WONDER returned HTTP 400 for state %s (likely query buffer "
-                        "overrun for large state). Returning for partitioning.",
+                        "CDC WONDER returned HTTP 400 for state %s (likely "
+                        "query buffer overrun for large state; response: %s). "
+                        "Renewing session and returning for partitioning.",
                         state_fips,
+                        _response_snippet(res.text),
                     )
-                    return "CDC WONDER 400 Bad Request (query too large)"
+                    try:
+                        self.init_session()
+                    except Exception as init_err:
+                        logging.warning(
+                            "Session renewal after HTTP 400 failed: %s",
+                            init_err,
+                        )
+                        self.action_url = None
+                    return _HTTP_400_MARKER
+
+                is_session_expired = (res.status_code == 200 and
+                                      _is_session_expired_response(res.text))
+                if res.status_code in (401, 403) or is_session_expired:
+                    logging.warning(
+                        "CDC WONDER session expired or rejected (HTTP %d) for "
+                        "state %s (response: %s; attempt %d/%d).",
+                        res.status_code,
+                        state_fips,
+                        _response_snippet(res.text),
+                        attempt,
+                        max_retries,
+                    )
+                    if attempt == max_retries:
+                        break
+                    self.init_session()
+                    payload = self._build_post_data(state_fips, years)
+                    continue
 
                 res.raise_for_status()
                 logging.info(
@@ -460,6 +544,24 @@ class CdcWonderSingleRaceDownloader:
 
         raise RuntimeError(
             f"Failed to query {state_fips} after {max_retries} attempts.")
+
+    def _retry_single_year_if_needed(self, state_fips: str, state_name: str,
+                                     year: str, response_text: str) -> str:
+        """Renews session and retries once for unexpected single-year non-TSV."""
+        if (_is_valid_tsv(response_text) or
+                _is_row_limit_response(response_text)):
+            return response_text
+        logging.warning(
+            "Single-year query for %s (%s) returned non-TSV (%s). "
+            "Retrying once with a fresh session...",
+            state_name,
+            year,
+            _response_snippet(response_text),
+        )
+        if response_text != _HTTP_400_MARKER:
+            self.init_session()
+        time.sleep(self.delay)
+        return self.execute_query(state_fips, [year])
 
     def download_state(self, state_fips: str,
                        years: List[str]) -> List[Tuple[str, str]]:
@@ -510,28 +612,36 @@ class CdcWonderSingleRaceDownloader:
             )
             time.sleep(self.delay)
             chunk_text = self.execute_query(state_fips, year_chunk)
-            chunk_first_line = chunk_text.split("\n", 1)[0]
 
-            if "County Code" not in chunk_first_line:
+            if not _is_valid_tsv(chunk_text):
                 # If 2-year chunk is still too big, try 1-year chunks
                 if len(year_chunk) > 1:
                     logging.warning(
-                        "Chunk %s still too large for %s. Splitting into 1-year chunks...",
+                        "Chunk %s response not TSV for %s (%s). Splitting into "
+                        "1-year chunks...",
                         chunk_label,
                         state_name,
+                        _response_snippet(chunk_text),
                     )
                     for single_year in year_chunk:
                         time.sleep(self.delay)
                         sy_text = self.execute_query(state_fips, [single_year])
-                        if "County Code" not in sy_text.split("\n", 1)[0]:
+                        sy_text = self._retry_single_year_if_needed(
+                            state_fips, state_name, single_year, sy_text)
+                        if not _is_valid_tsv(sy_text):
                             raise ValueError(
                                 f"Failed to query {state_name} even for single year "
-                                f"{single_year}.")
+                                f"{single_year}: "
+                                f"{_response_snippet(sy_text, 300)}")
                         chunk_results.append((single_year, sy_text))
                 else:
-                    raise ValueError(
-                        f"Failed to query {state_name} for chunk {chunk_label}: "
-                        f"{chunk_text[:300]}")
+                    chunk_text = self._retry_single_year_if_needed(
+                        state_fips, state_name, year_chunk[0], chunk_text)
+                    if not _is_valid_tsv(chunk_text):
+                        raise ValueError(
+                            f"Failed to query {state_name} for chunk {chunk_label}: "
+                            f"{_response_snippet(chunk_text, 300)}")
+                    chunk_results.append((chunk_label, chunk_text))
             else:
                 chunk_results.append((chunk_label, chunk_text))
 

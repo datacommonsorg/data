@@ -52,10 +52,15 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))),
                  'util'))
 
-flags.DEFINE_string('input_nodes', '',
-                    'MCF file with nodes to generate schema for.')
-flags.DEFINE_string('schema_mcf', '', 'MCF file with nodes for existing schema')
-flags.DEFINE_string('generated_mcf', '', 'MCF file for new schema nodes.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('input_nodes', '',
+                        'MCF file with nodes to generate schema for.')
+    flags.DEFINE_string('schema_mcf', '',
+                        'MCF file with nodes for existing schema')
+    flags.DEFINE_string('generated_mcf', '', 'MCF file for new schema nodes.')
+
 
 _FLAGS = flags.FLAGS
 
@@ -645,10 +650,18 @@ def _camel_case_to_space(name: str) -> str:
 def main(_):
     # Launch a web server with a form for commandline args
     # if the command line flag --http_port is set.
-    if process_http_server.run_http_server(script=__file__, module=__name__):
+    server_config = process_http_server.HttpServerConfig.from_flags(_FLAGS)
+    form_fields = {
+        f.name: f.help for f in _FLAGS.get_flags_for_module(__name__)
+    }
+    if process_http_server.run_http_server(
+            server_config=server_config,
+            script=__file__,
+            form_fields=form_fields,
+    ):
         return
 
-    config = config_flags.init_config_from_flags(_FLAGS.config)
+    config = config_flags.init_config(_FLAGS.config)
     generate_new_schema_mcf(
         _FLAGS.input_nodes,
         _FLAGS.schema_mcf,
@@ -658,4 +671,6 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
+    process_http_server.define_http_server_flags()
     app.run(main)

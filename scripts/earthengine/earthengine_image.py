@@ -67,69 +67,11 @@ sys.path.append(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)))
 sys.path.append(
     os.path.join(os.path.dirname(os.path.dirname(_SCRIPTS_DIR)), 'util'))
 
-import common_flags
 from counters import Counters
 import file_util
 import utils
 
-flags.DEFINE_bool(
-    'ee_remote', False,
-    'Set to True to use service account auth when running remotely')
-flags.DEFINE_string('ee_gcloud_project', 'datcom-import-automation-prod',
-                    'Gcloud project with Earth Engine API enabled.')
-flags.DEFINE_string('ee_dataset', '',
-                    'Load earth engine data set define in config datasets.')
-flags.DEFINE_string('gcs_output', '', 'Prefix for output file names on GCS.')
-flags.DEFINE_string('gcs_project', '', 'GCS project for exporting images.')
-flags.DEFINE_string('gcs_bucket', 'earth_engine_exports',
-                    'GCS bucket for exporting images.')
-flags.DEFINE_string('gcs_folder', '', 'GCS folder for exporting images.')
-flags.DEFINE_string(
-    'start_date', '',
-    'Date from which image is to be loaded in YYYY-MM-DD format.')
-flags.DEFINE_string(
-    'end_date', '',
-    'Date upto which image is to be loaded in YYYY-MM-DD format.')
-flags.DEFINE_string(
-    'time_period', 'P1M',
-    'Time range of images to be aggregated into a single image in P<N><T> format, '
-    'for example "P1Y" for images merged over a year')
-flags.DEFINE_string('ee_image_collection', '',
-                    'Name of the EarthEngine image collection asset.')
-flags.DEFINE_string(
-    'ee_reducer', 'mean',
-    'EarthEngine Reducer to be applied when merging images in the collection.')
-flags.DEFINE_string('band', '', 'Band to be extracted from the ee image.')
-flags.DEFINE_integer('scale', 1000, 'Scale in meters for the output image.')
-flags.DEFINE_string(
-    'ee_mask', '', 'Dataset to be applied as a mask when extracting the image.')
-flags.DEFINE_float('band_min', None,
-                   'Minimum value for the pixels in the band.')
-flags.DEFINE_float('band_max', None,
-                   'Maximum value for the pixels in the band.')
-flags.DEFINE_float('band_eq', None, 'Value for the pixels in the band.')
-flags.DEFINE_bool(
-    'ee_band_bool', True,
-    'Filter band by thresholds into a bool image with 1 where values are met.'
-    'If False, the originals values meeting thresholds are preserved, '
-    'and image set to 0 everywhere else.')
-flags.DEFINE_string(
-    'ee_image_eval', None,
-    'Get image by evaluating the python statements with ee commands.')
-flags.DEFINE_string(
-    'ee_bounds', None,
-    'Rectangular bounds as "lat,lng:lat,lng" for filtering images.')
-flags.DEFINE_string(
-    'ee_output_data_type', None,
-    'Convert output band values to the given type, such as float, int.')
-flags.DEFINE_integer(
-    'ee_image_count', 1,
-    'Number of images to generate, each advanced by --time_period.')
-flags.DEFINE_bool('ee_export_image', True,
-                  'If true, submit a task to export image.')
-
 _FLAGS = flags.FLAGS
-_FLAGS(sys.argv)  # Allow invocation without app.run()
 
 # Default Earth Engine datasets with asset name and bands.
 _DEFAULT_DATASETS = {
@@ -178,48 +120,119 @@ _DEFAULT_DATASETS = {
 
 EE_DEFAULT_CONFIG = {
     # Auth mode
-    'ee_remote': _FLAGS.ee_remote,
+    'ee_remote': False,
     # GCloud project
-    'ee_gcloud_project': _FLAGS.ee_gcloud_project,
+    'ee_gcloud_project': 'datcom-import-automation-prod',
     # Image loading settings.
     'datasets': _DEFAULT_DATASETS,  # Predefined assets
-    'ee_dataset': _FLAGS.ee_dataset,  # Reference to an asset in 'datasets'
+    'ee_dataset': '',  # Reference to an asset in 'datasets'
     # asset id for an image collection
-    'ee_image_collection': _FLAGS.ee_image_collection,
+    'ee_image_collection': '',
     # Image processing settings.
-    'ee_reducer':
-        _FLAGS.ee_reducer,  # Reducer to convert image collection to an image
-    'band': _FLAGS.band,
+    'ee_reducer': 'mean',  # Reducer to convert image collection to an image
+    'band': '',
 
     # Filter settings
     # Filter by bounding box
-    'ee_bounds': _FLAGS.ee_bounds,
+    'ee_bounds': None,
     # Filter by time range
-    'start_date': _FLAGS.start_date,
-    'end_date': _FLAGS.end_date,
-    'time_period': _FLAGS.time_period,
+    'start_date': '',
+    'end_date': '',
+    'time_period': 'P1M',
     # Filter by band value
-    'band_min': _FLAGS.band_min,
-    'band_max': _FLAGS.band_max,
-    'band_eq': _FLAGS.band_eq,
-    'ee_band_bool': _FLAGS.ee_band_bool,
+    'band_min': None,
+    'band_max': None,
+    'band_eq': None,
+    'ee_band_bool': True,
     # Mask of points to be allowed.
-    'ee_mask': _FLAGS.ee_mask,
+    'ee_mask': '',
 
     # Output image settings
-    'scale': _FLAGS.scale,
-    'ee_output_data_type': _FLAGS.ee_output_data_type,
+    'scale': 1000,
+    'ee_output_data_type': None,
     # GCS setting to export images
-    'gcs_project': _FLAGS.gcs_project,
-    'gcs_folder': _FLAGS.gcs_folder,
-    'gcs_bucket': _FLAGS.gcs_bucket,
-    'gcs_output': _FLAGS.gcs_output,
-    'ee_export_image': _FLAGS.ee_export_image,
-    'ee_image_count': _FLAGS.ee_image_count,
+    'gcs_project': '',
+    'gcs_folder': '',
+    'gcs_bucket': 'earth_engine_exports',
+    'gcs_output': '',
+    'ee_export_image': True,
+    'ee_image_count': 1,
 
     # Debug options
-    'debug': _FLAGS.debug,
+    'debug': False,
 }
+
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_string('config', '',
+                        'Config dictionary with parameter settings.')
+    flags.DEFINE_bool('debug', EE_DEFAULT_CONFIG['debug'],
+                      'Enable debug messages.')
+    flags.DEFINE_bool(
+        'ee_remote', EE_DEFAULT_CONFIG['ee_remote'],
+        'Set to True to use service account auth when running remotely')
+    flags.DEFINE_string('ee_gcloud_project',
+                        EE_DEFAULT_CONFIG['ee_gcloud_project'],
+                        'Gcloud project with Earth Engine API enabled.')
+    flags.DEFINE_string(
+        'ee_dataset', EE_DEFAULT_CONFIG['ee_dataset'],
+        'Load earth engine data set defined in config datasets.')
+    flags.DEFINE_string('gcs_output', EE_DEFAULT_CONFIG['gcs_output'],
+                        'Prefix for output file names on GCS.')
+    flags.DEFINE_string('gcs_project', EE_DEFAULT_CONFIG['gcs_project'],
+                        'GCS project for exporting images.')
+    flags.DEFINE_string('gcs_bucket', EE_DEFAULT_CONFIG['gcs_bucket'],
+                        'GCS bucket for exporting images.')
+    flags.DEFINE_string('gcs_folder', EE_DEFAULT_CONFIG['gcs_folder'],
+                        'GCS folder for exporting images.')
+    flags.DEFINE_string(
+        'start_date', EE_DEFAULT_CONFIG['start_date'],
+        'Date from which image is to be loaded in YYYY-MM-DD format.')
+    flags.DEFINE_string(
+        'end_date', EE_DEFAULT_CONFIG['end_date'],
+        'Date up to which image is to be loaded in YYYY-MM-DD format.')
+    flags.DEFINE_string(
+        'time_period', EE_DEFAULT_CONFIG['time_period'],
+        'Time range of images to be aggregated into a single image in P<N><T> format, '
+        'for example "P1Y" for images merged over a year')
+    flags.DEFINE_string('ee_image_collection',
+                        EE_DEFAULT_CONFIG['ee_image_collection'],
+                        'Name of the EarthEngine image collection asset.')
+    flags.DEFINE_string(
+        'ee_reducer', EE_DEFAULT_CONFIG['ee_reducer'],
+        'EarthEngine Reducer to be applied when merging images in the collection.'
+    )
+    flags.DEFINE_string('band', EE_DEFAULT_CONFIG['band'],
+                        'Band to be extracted from the ee image.')
+    flags.DEFINE_integer('scale', EE_DEFAULT_CONFIG['scale'],
+                         'Scale in meters for the output image.')
+    flags.DEFINE_string(
+        'ee_mask', EE_DEFAULT_CONFIG['ee_mask'],
+        'Dataset to be applied as a mask when extracting the image.')
+    flags.DEFINE_float('band_min', EE_DEFAULT_CONFIG['band_min'],
+                       'Minimum value for the pixels in the band.')
+    flags.DEFINE_float('band_max', EE_DEFAULT_CONFIG['band_max'],
+                       'Maximum value for the pixels in the band.')
+    flags.DEFINE_float('band_eq', EE_DEFAULT_CONFIG['band_eq'],
+                       'Value for the pixels in the band.')
+    flags.DEFINE_bool(
+        'ee_band_bool', EE_DEFAULT_CONFIG['ee_band_bool'],
+        'Filter band by thresholds into a bool image with 1 where values are met. '
+        'If False, the original values meeting thresholds are preserved, '
+        'and image set to 0 everywhere else.')
+    flags.DEFINE_string(
+        'ee_bounds', EE_DEFAULT_CONFIG['ee_bounds'],
+        'Rectangular bounds as "lat,lng:lat,lng" for filtering images.')
+    flags.DEFINE_string(
+        'ee_output_data_type', EE_DEFAULT_CONFIG['ee_output_data_type'],
+        'Convert output band values to the given type, such as float, int.')
+    flags.DEFINE_integer(
+        'ee_image_count', EE_DEFAULT_CONFIG['ee_image_count'],
+        'Number of images to generate, each advanced by --time_period.')
+    flags.DEFINE_bool('ee_export_image', EE_DEFAULT_CONFIG['ee_export_image'],
+                      'If true, submit a task to export image.')
+
 
 # Interval in secs to cehck for EE task status
 _EE_TASK_WAIT_INTERVAL = 10
@@ -767,13 +780,39 @@ def get_date_from_filename(filename: str, time_period: str = '') -> str:
 
 
 def main(_):
-    config = _load_config(_FLAGS.config)
+    default_config = {
+        'ee_remote': _FLAGS.ee_remote,
+        'ee_gcloud_project': _FLAGS.ee_gcloud_project,
+        'datasets': _DEFAULT_DATASETS,
+        'ee_dataset': _FLAGS.ee_dataset,
+        'ee_image_collection': _FLAGS.ee_image_collection,
+        'ee_reducer': _FLAGS.ee_reducer,
+        'band': _FLAGS.band,
+        'ee_bounds': _FLAGS.ee_bounds,
+        'start_date': _FLAGS.start_date,
+        'end_date': _FLAGS.end_date,
+        'time_period': _FLAGS.time_period,
+        'band_min': _FLAGS.band_min,
+        'band_max': _FLAGS.band_max,
+        'band_eq': _FLAGS.band_eq,
+        'ee_band_bool': _FLAGS.ee_band_bool,
+        'ee_mask': _FLAGS.ee_mask,
+        'scale': _FLAGS.scale,
+        'ee_output_data_type': _FLAGS.ee_output_data_type,
+        'gcs_project': _FLAGS.gcs_project,
+        'gcs_folder': _FLAGS.gcs_folder,
+        'gcs_bucket': _FLAGS.gcs_bucket,
+        'gcs_output': _FLAGS.gcs_output,
+        'ee_export_image': _FLAGS.ee_export_image,
+        'ee_image_count': _FLAGS.ee_image_count,
+        'debug': _FLAGS.debug,
+    }
+    config = _load_config(_FLAGS.config, default_config)
     if config.get('debug', False):
         logging.set_verbosity(2)
-    # Authenticate using `earthengine authenticate`
-    # ee.Authenticate()
     ee_process(config)
 
 
 if __name__ == '__main__':
+    _define_flags()
     app.run(main)
