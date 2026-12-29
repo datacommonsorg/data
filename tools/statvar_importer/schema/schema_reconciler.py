@@ -55,7 +55,7 @@ from absl import logging
 # from pypprof.net_http import start_pprof_server
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-_DATA_DIR = os.path.join(_SCRIPT_DIR.split('/data/')[0], 'data')
+_DATA_DIR = os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(_SCRIPT_DIR)
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(_DATA_DIR)
@@ -78,29 +78,29 @@ import process_http_server
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_list('recon_schema_mcf', [],
-                  'List of schema MCF files to load for reconciliation.')
-flags.DEFINE_list('recon_input', [],
-                  'List of MCF files to load for reconciliation.')
-flags.DEFINE_string(
-    'recon_output',
-    '',
-    'Output MCF for reconciled nodes.',
-)
-flags.DEFINE_list('recon_property', [],
-                  'List of properties to be looked up for reconciliation.')
-flags.DEFINE_bool('recon_keep_legacy_svobs', True,
-                  'Keep the legacy value when reconciling nodes.')
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_list('recon_schema_mcf', [],
+                      'List of schema MCF files to load for reconciliation.')
+    flags.DEFINE_list('recon_input', [],
+                      'List of MCF files to load for reconciliation.')
+    flags.DEFINE_string(
+        'recon_output',
+        '',
+        'Output MCF for reconciled nodes.',
+    )
+    flags.DEFINE_list('recon_property', [],
+                      'List of properties to be looked up for reconciliation.')
+    flags.DEFINE_bool('recon_keep_legacy_svobs', True,
+                      'Keep the legacy value when reconciling nodes.')
 
 
 def get_default_recon_config() -> dict:
     """Returns dictionary of default config for reconciliation."""
-    if not _FLAGS.is_parsed():
-        _FLAGS.mark_as_parsed()
-
     return {
-        'recon_property': _FLAGS.recon_property,
-        'recon_keep_legacy_svobs': _FLAGS.recon_keep_legacy_svobs,
+        'recon_property': [],
+        'recon_keep_legacy_svobs': True,
     }
 
 
@@ -422,12 +422,13 @@ def main(_):
     ):
         return
 
-    # if _FLAGS.debug:
-    #  logging.set_verbosity(2)
-
     counters = Counters()
     nodes = load_mcf_nodes(_FLAGS.recon_input)
-    is_remapped = schema_reconcile_nodes(nodes, get_default_recon_config(), {},
+    recon_config = {
+        'recon_property': list(_FLAGS.recon_property),
+        'recon_keep_legacy_svobs': _FLAGS.recon_keep_legacy_svobs,
+    }
+    is_remapped = schema_reconcile_nodes(nodes, recon_config, {},
                                          _FLAGS.recon_schema_mcf, counters)
     if is_remapped and _FLAGS.recon_output:
         write_mcf_nodes(nodes, _FLAGS.recon_output)
@@ -435,5 +436,6 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)
