@@ -16,6 +16,7 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -24,6 +25,7 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 import main as validator_main
+import staging
 
 
 class ValidatorTest(unittest.TestCase):
@@ -170,6 +172,145 @@ class ValidatorTest(unittest.TestCase):
             '/tmp/test_val/custom_val.json',
             '/tmp/test_val',
         )
+
+    @mock.patch('staging.file_util.file_copy')
+    @mock.patch('staging.file_util.file_get_matching')
+    def test_stage_goldens_files(self, mock_matching, mock_copy):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_import_dir = os.path.join(tmp, 'repo', 'scripts', 'demo')
+            staged_import_dir = os.path.join(tmp, 'stage', 'scripts', 'demo')
+            version_dir = os.path.join(staged_import_dir, 'DemoImport', 'v1')
+            val_dir = os.path.join(version_dir, 'input0', 'validation')
+            os.makedirs(os.path.join(repo_import_dir, 'golden_data'))
+            os.makedirs(os.path.join(version_dir, 'input0', 'genmcf'))
+            os.makedirs(val_dir)
+
+            golden_src = os.path.join(repo_import_dir, 'golden_data',
+                                      'golden.csv')
+            with open(golden_src, 'w', encoding='utf-8') as f:
+                f.write('a\n1\n')
+
+            # Already-downloaded cross-input summary should not trigger GCS lookup.
+            input1_summary = os.path.join(version_dir, 'input1', 'genmcf',
+                                          'summary_report.csv')
+            os.makedirs(os.path.dirname(input1_summary))
+            with open(input1_summary, 'w', encoding='utf-8') as f:
+                f.write('StatVar\n')
+
+            val_cfg = os.path.join(val_dir, 'merged_validation_config.json')
+            with open(val_cfg, 'w', encoding='utf-8') as f:
+                json.dump(
+                    {
+                        'rules': [
+                            {
+                                'rule_id': 'exact_and_golden',
+                                'validator': 'GOLDENS_CHECK',
+                                'params': {
+                                    'golden_files':
+                                        '../../../../golden_data/golden.csv',
+                                    'input_files':
+                                        '../../../../output/sub/obs.csv',
+                                },
+                            },
+                            {
+                                'rule_id': 'glob_input',
+                                'validator': 'GOLDENS_CHECK',
+                                'params': {
+                                    'golden_files':
+                                        '../../../../golden_data/golden.csv',
+                                    'input_files':
+                                        '../../../../output/*/*.csv',
+                                },
+                            },
+                            {
+                                'rule_id': 'genmcf_glob',
+                                'validator': 'GOLDENS_CHECK',
+                                'params': {
+                                    'golden_files':
+                                        '../../../../golden_data/golden.csv',
+                                    'input_files':
+                                        '../genmcf/*.mcf',
+                                },
+                            },
+                            {
+                                'rule_id': 'cross_input',
+                                'validator': 'GOLDENS_CHECK',
+                                'params': {
+                                    'golden_files':
+                                        '../../../../golden_data/golden.csv',
+                                    'input_files':
+                                        '../../input1/genmcf/summary_report.csv',
+                                },
+                            },
+                            {
+                                'rule_id': 'disabled_rule',
+                                'enabled': False,
+                                'validator': 'GOLDENS_CHECK',
+                                'params': {
+                                    'golden_files':
+                                        '../../../../golden_data/ignored.csv',
+                                    'input_files':
+                                        '../../../../output/ignored.csv',
+                                },
+                            },
+                        ]
+                    }, f)
+
+            gcs_prefix = 'gs://bucket/scripts/demo/DemoImport/v1/'
+
+            def _fake_matching(pat):
+                if pat == golden_src:
+                    return [golden_src]
+                if pat == f'{gcs_prefix}obs.csv':
+                    return [f'{gcs_prefix}obs.csv']
+                if pat == f'{gcs_prefix}input0/genmcf/*.mcf':
+                    return [f'{gcs_prefix}input0/genmcf/part0.mcf']
+                return []
+
+            mock_matching.side_effect = _fake_matching
+            mock_copy.side_effect = lambda src, dst: open(
+                dst, 'w', encoding='utf-8').close()
+
+            mock_client = mock.MagicMock()
+            blob_csv = mock.MagicMock()
+            blob_csv.name = 'scripts/demo/DemoImport/v1/cat.csv'
+            blob_json = mock.MagicMock()
+            blob_json.name = 'scripts/demo/DemoImport/v1/manifest.json'
+            mock_client.list_blobs.return_value = [blob_csv, blob_json]
+
+            staging.stage_goldens_files(
+                val_config_path=val_cfg,
+                val_local_dir=val_dir,
+                staged_import_dir=staged_import_dir,
+                version_local_dir=version_dir,
+                repo_import_dir=repo_import_dir,
+                client=mock_client,
+                bucket_name='bucket',
+                output_dir='scripts/demo/DemoImport',
+                version='v1',
+            )
+
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(staged_import_dir, 'golden_data',
+                                 'golden.csv')))
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(staged_import_dir, 'output', 'sub',
+                                 'obs.csv')))
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(staged_import_dir, 'output', '_', 'cat.csv')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(staged_import_dir, 'output', '_',
+                                 'manifest.json')))
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(version_dir, 'input0', 'genmcf', 'part0.mcf')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(staged_import_dir, 'output', 'ignored.csv')))
 
     @mock.patch('main.storage.Client')
     def test_run_validation_job_skips_when_disabled(self, mock_storage_cls):

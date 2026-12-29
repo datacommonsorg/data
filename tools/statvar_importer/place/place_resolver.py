@@ -31,8 +31,7 @@ then run the following:
       --resolve_output_csv=<output-csv> \
       --place_names_csv=places.csv \
       --maps_key=<MAPS_API_KEY> \
-      --resolve_api_key=<DC_API_KEY> \
-      --custom_search_key=<CUSTOM_SEARCH_KEY> \
+      --resolve_api_key=<DC_API_KEY>
 The output.csv will contains columns for 'dcid' with some additional columns
 such as wikidataId, PlaceId, etc.
 Additional candidate places may be filled in columns dcid<N>.
@@ -54,66 +53,71 @@ from absl import logging
 
 _FLAGS = flags.FLAGS
 
-flags.DEFINE_list(
-    'resolve_input_csv',
-    '',
-    'Input csv with places to resolve under column "name".',
-)
-flags.DEFINE_string('resolve_output_csv', '', 'Output csv with place dcids.')
-flags.DEFINE_list('resolve_place_names', [], 'List of place names to resolve.')
-flags.DEFINE_string('maps_key', os.environ.get('MAPS_API_KEY', ''),
-                    'Google Maps API key')
-flags.DEFINE_string(
-    'resolve_config',
-    '',
-    'Config setting for place resolution as json or python dict.',
-)
-flags.DEFINE_list(
-    'place_names_csv',
-    '',
-    'CSV files with place properties including name, dcid, containedInPlace'
-    'used by the place_name_matcher',
-)
-flags.DEFINE_list(
-    'place_names_within',
-    '',
-    'use place names within the list of places for name matches.',
-)
-flags.DEFINE_list('place_types', [], 'List of place types to resolve to.')
-flags.DEFINE_string(
-    'place_name_column',
-    'place_name',
-    'input CSV column with the name of the place to be resolved.',
-)
-flags.DEFINE_string(
-    'place_latitude_column',
-    'latitude',
-    'input CSV column with the latitude of the place to be resolved.',
-)
-flags.DEFINE_string(
-    'place_longitude_column',
-    'longitude',
-    'input CSV column with the longitude of the place to be resolved.',
-)
-flags.DEFINE_string('place_resolver_cache', '',
-                    'Cache file to save resolved places.')
-flags.DEFINE_list('output_place_columns', [], 'List of columns in the output.')
-flags.DEFINE_string('maps_api_cache', '',
-                    'Cache file to save responses from maps API.')
-flags.DEFINE_integer('place_pprof_port', 0,
-                     'HTTP port for running pprof server.')
-flags.DEFINE_string(
-    'resolve_api_url',
-    'https://autopush.api.datacommons.org/v2/resolve',
-    'DC API URL for resolve.',
-)
-flags.DEFINE_string('resolve_api_key', os.environ.get('DC_API_KEY', ''),
-                    'DC API key for resolve.')
-flags.DEFINE_integer(
-    'dc_api_batch_size',
-    3,
-    'DC API batch size for number of places to lookup per request.',
-)
+
+def _define_flags() -> None:
+    """Defines command-line flags for this script."""
+    flags.DEFINE_list(
+        'resolve_input_csv',
+        '',
+        'Input csv with places to resolve under column "name".',
+    )
+    flags.DEFINE_string('resolve_output_csv', '',
+                        'Output csv with place dcids.')
+    flags.DEFINE_list('resolve_place_names', [],
+                      'List of place names to resolve.')
+    flags.DEFINE_string('maps_key', os.environ.get('MAPS_API_KEY', ''),
+                        'Google Maps API key')
+    flags.DEFINE_string(
+        'resolve_config',
+        '',
+        'Config setting for place resolution as json or python dict.',
+    )
+    flags.DEFINE_list(
+        'place_names_csv',
+        '',
+        'CSV files with place properties including name, dcid, '
+        'containedInPlace used by the place_name_matcher',
+    )
+    flags.DEFINE_list(
+        'place_names_within',
+        '',
+        'use place names within the list of places for name matches.',
+    )
+    flags.DEFINE_list('place_types', [], 'List of place types to resolve to.')
+    flags.DEFINE_string(
+        'place_name_column',
+        'place_name',
+        'input CSV column with the name of the place to be resolved.',
+    )
+    flags.DEFINE_string(
+        'place_latitude_column',
+        'latitude',
+        'input CSV column with the latitude of the place to be resolved.',
+    )
+    flags.DEFINE_string(
+        'place_longitude_column',
+        'longitude',
+        'input CSV column with the longitude of the place to be resolved.',
+    )
+    flags.DEFINE_string('place_resolver_cache', '',
+                        'Cache file to save resolved places.')
+    flags.DEFINE_list('output_place_columns', [],
+                      'List of columns in the output.')
+    flags.DEFINE_string('maps_api_cache', '',
+                        'Cache file to save responses from maps API.')
+    flags.DEFINE_string(
+        'resolve_api_url',
+        'https://autopush.api.datacommons.org/v2/resolve',
+        'DC API URL for resolve.',
+    )
+    flags.DEFINE_string('resolve_api_key', os.environ.get('DC_API_KEY', ''),
+                        'DC API key for resolve.')
+    flags.DEFINE_integer(
+        'dc_api_batch_size',
+        3,
+        'DC API batch size for number of places to lookup per request.',
+    )
+
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
@@ -1409,9 +1413,6 @@ def main(_):
     config.set_config('resolve_api_url', _FLAGS.resolve_api_url)
     config.set_config('dc_api_batch_size', _FLAGS.dc_api_batch_size)
 
-    # uncomment to run pprof
-    # if _FLAGS.place_pprof_port:
-    #    start_pprof_server(port=FLAGS.place_pprof_port)
     process(
         _FLAGS.resolve_input_csv,
         _FLAGS.resolve_output_csv,
@@ -1423,5 +1424,6 @@ def main(_):
 
 
 if __name__ == '__main__':
+    _define_flags()
     process_http_server.define_http_server_flags()
     app.run(main)

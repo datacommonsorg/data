@@ -1,0 +1,8 @@
+Node: E:India_LifeExpectancy_output->E0
+observationAbout: C:India_LifeExpectancy_output->observationAbout
+observationDate: C:India_LifeExpectancy_output->observationDate
+value: C:India_LifeExpectancy_output->value
+variableMeasured: C:India_LifeExpectancy_output->variableMeasured
+unit: C:India_LifeExpectancy_output->unit
+observationPeriod: C:India_LifeExpectancy_output->observationPeriod
+typeOf: dcs:StatVarObservation

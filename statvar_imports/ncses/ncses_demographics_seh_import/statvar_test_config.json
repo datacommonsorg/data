@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_NCSES_Demographics_SEH_Import",
+    "statvar_processor_args": {
+      "input_data": "test_data/ncses_demographics_seh_2023_input.xlsx,test_data/ncses_demographics_seh_2024_input.xlsx",
+      "pv_map": "ncses_demographics_seh_import_pv_map.csv",
+      "config_file": "ncses_demographics_seh_import_metadata.csv",
+      "statvar_dcid_remap_csv": "ncses_demographics_seh_import_remap.csv",
+      "output_path": "output/ncses_demographics_seh_import"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "ncses_demographics_seh_import_csv",
+        "output_file": "output/ncses_demographics_seh_import.csv",
+        "expected_output_file": "test_data/ncses_demographics_seh_import.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "ncses_demographics_seh_import_tmcf",
+        "output_file": "output/ncses_demographics_seh_import.tmcf",
+        "expected_output_file": "test_data/ncses_demographics_seh_import.tmcf"
+      },
+      {
+        "output_name": "ncses_demographics_seh_import_stat_vars",
+        "output_file": "output/ncses_demographics_seh_import_stat_vars.mcf",
+        "expected_output_file": "test_data/ncses_demographics_seh_import_stat_vars.mcf"
+      }
+    ]
+  }
+]
