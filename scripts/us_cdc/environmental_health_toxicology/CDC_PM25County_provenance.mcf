@@ -14,6 +14,6 @@ processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_cdc/environmental_health_toxicology"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:NoEntityResolution
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 4 * * 0"
 sourceReleaseFrequency: "P1Y"
