@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_data_freshness",
+            "description": "Verify the latest observation year is within 2 years of the current year to account for annual SED publication lag.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT MAX(CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER)) AS latest_year FROM stats",
+                "condition": "latest_year IS NOT NULL AND latest_year >= YEAR(CURRENT_DATE) - 2"
+            }
+        }
+    ]
+}

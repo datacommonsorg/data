@@ -1,0 +1,8 @@
+Node: E:population_output->E0
+observationAbout: C:population_output->observationAbout
+observationDate: C:population_output->observationDate
+value: C:population_output->value
+variableMeasured: C:population_output->variableMeasured
+unit: C:population_output->unit
+scalingFactor: C:population_output->scalingFactor
+typeOf: dcs:StatVarObservation

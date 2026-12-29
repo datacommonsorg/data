@@ -1,0 +1,3021 @@
+Node: Count_ClassRoom_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at elementary schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+
+Node: Count_ClassRoom_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at national elementary schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_ClassRoom_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at private elementary schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_ClassRoom_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at public elementary schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_ClassRoom_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at high schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+
+Node: Count_ClassRoom_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at national high schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_ClassRoom_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at private high schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_ClassRoom_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at public high schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_ClassRoom_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Count of Class Room: Kindergarten"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+
+Node: Count_ClassRoom_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at national kindergartens"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_ClassRoom_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at private kindergartens"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_ClassRoom_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at public kindergartens"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_ClassRoom_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at middle schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+
+Node: Count_ClassRoom_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at national middle schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_ClassRoom_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at private middle schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_ClassRoom_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of classrooms at public middle schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_ClericalWorker_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Faculty_ClericalWorker_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at national elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_ClericalWorker_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at private elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_ClericalWorker_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at public elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_ClericalWorker_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+
+Node: Count_Faculty_ClericalWorker_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at national high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_ClericalWorker_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at private high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_ClericalWorker_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at public high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_ClericalWorker_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+
+Node: Count_Faculty_ClericalWorker_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at national kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_ClericalWorker_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at private kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_ClericalWorker_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at public kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_ClericalWorker_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Faculty_ClericalWorker_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at national middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_ClericalWorker_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at private middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_ClericalWorker_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at public middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_Female_ClericalWorker_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Faculty_Female_ClericalWorker_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at national elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_Female_ClericalWorker_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at private elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_Female_ClericalWorker_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at public elementary schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_Female_ClericalWorker_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+
+Node: Count_Faculty_Female_ClericalWorker_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at national high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_Female_ClericalWorker_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at private high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_Female_ClericalWorker_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at public high schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_Female_ClericalWorker_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+
+Node: Count_Faculty_Female_ClericalWorker_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at national kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_Female_ClericalWorker_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at private kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_Female_ClericalWorker_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at public kindergartens"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_Female_ClericalWorker_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Faculty_Female_ClericalWorker_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at national middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_Female_ClericalWorker_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at private middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_Female_ClericalWorker_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at public middle schools"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+gender: Female
+occupationalCategory: ClericalWorker
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_JuniorCollege
+typeOf: dcs:StatisticalVariable
+name: "Number of faculty at junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+
+Node: Count_Faculty_JuniorCollege_ClericalWorker
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+occupationalCategory: ClericalWorker
+
+Node: Count_Faculty_JuniorCollege_ClericalWorker_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at national junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+occupationalCategory: ClericalWorker
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_JuniorCollege_ClericalWorker_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at private junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+occupationalCategory: ClericalWorker
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_JuniorCollege_ClericalWorker_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of clerical worker faculty at public junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+occupationalCategory: ClericalWorker
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_JuniorCollege_Female_ClericalWorker
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+occupationalCategory: ClericalWorker
+
+Node: Count_Faculty_JuniorCollege_Female_ClericalWorker_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at national junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+occupationalCategory: ClericalWorker
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_JuniorCollege_Female_ClericalWorker_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at private junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+occupationalCategory: ClericalWorker
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_JuniorCollege_Female_ClericalWorker_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female clerical worker faculty at public junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+occupationalCategory: ClericalWorker
+typeOfSchool: PublicSchool
+
+Node: Count_Faculty_JuniorCollege_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of faculty at national junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: NationalSchool
+
+Node: Count_Faculty_JuniorCollege_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of faculty at private junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PrivateSchool
+
+Node: Count_Faculty_JuniorCollege_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of faculty at public junior colleges"
+populationType: Faculty
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PublicSchool
+
+Node: Count_School_AllFemale_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: HighSchool
+
+Node: Count_School_AllFemale_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female private high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_AllFemale_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female public high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_AllFemale_JuniorCollege
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+collegeOrUniversityLevel: JuniorCollege
+
+Node: Count_School_AllFemale_JuniorCollege_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female private junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PrivateSchool
+
+Node: Count_School_AllFemale_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: MiddleSchool
+
+Node: Count_School_AllFemale_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female national middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_AllFemale_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female private middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_AllFemale_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-female public middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllFemale
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_AllMale_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: HighSchool
+
+Node: Count_School_AllMale_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male national high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_AllMale_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male private high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_AllMale_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male public high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_AllMale_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: MiddleSchool
+
+Node: Count_School_AllMale_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male national middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_AllMale_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male private middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_AllMale_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of all-male public middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: AllMale
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_Coeducational_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: HighSchool
+
+Node: Count_School_Coeducational_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational national high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_Coeducational_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational private high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_Coeducational_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational public high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_Coeducational_JuniorCollege
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+collegeOrUniversityLevel: JuniorCollege
+
+Node: Count_School_Coeducational_JuniorCollege_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational national junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: NationalSchool
+
+Node: Count_School_Coeducational_JuniorCollege_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational private junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PrivateSchool
+
+Node: Count_School_Coeducational_JuniorCollege_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational public junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PublicSchool
+
+Node: Count_School_Coeducational_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: MiddleSchool
+
+Node: Count_School_Coeducational_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational national middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_Coeducational_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational private middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_Coeducational_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of coeducational public middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+coeducationStatus: Coeducational
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Count of School: Elementary School"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+
+Node: Count_School_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of national elementary schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of private elementary schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of public elementary schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+
+Node: Count_School_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of national high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of private high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of public high schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_School_JuniorCollege
+typeOf: dcs:StatisticalVariable
+name: "Number of junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+
+Node: Count_School_JuniorCollege_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of national junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: NationalSchool
+
+Node: Count_School_JuniorCollege_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of private junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PrivateSchool
+
+Node: Count_School_JuniorCollege_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of public junior colleges"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PublicSchool
+
+Node: Count_School_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Count of School: Kindergarten"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+
+Node: Count_School_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of national kindergartens"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_School_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of private kindergartens"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_School_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of public kindergartens"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_School_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+
+Node: Count_School_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of national middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_School_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of private middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_School_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of public middle schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_Female_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 10th grade educational attainment at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 10th grade educational attainment at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 10th grade educational attainment at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 10th grade educational attainment at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 10th grade educational attainment at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 10th grade educational attainment at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 10th grade educational attainment at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment10ThGrade_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 10th grade educational attainment at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 10ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_Female_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 11th grade educational attainment at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 11th grade educational attainment at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 11th grade educational attainment at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 11th grade educational attainment at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 11th grade educational attainment at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 11th grade educational attainment at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 11th grade educational attainment at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment11ThGrade_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 11th grade educational attainment at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 11ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_Female_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 12th grade educational attainment at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 12th grade educational attainment at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 12th grade educational attainment at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 12th grade educational attainment at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 12th grade educational attainment at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 12th grade educational attainment at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 12th grade educational attainment at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment12ThGrade_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 12th grade educational attainment at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 12ThGrade
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 7th grade educational attainment at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_Female_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 7th grade educational attainment at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_Female_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 7th grade educational attainment at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_Female_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 7th grade educational attainment at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 7th grade educational attainment at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 7th grade educational attainment at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 7th grade educational attainment at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment7ThGrade_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 7th grade educational attainment at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 7ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 8th grade educational attainment at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_Female_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 8th grade educational attainment at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_Female_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 8th grade educational attainment at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_Female_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 8th grade educational attainment at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 8th grade educational attainment at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 8th grade educational attainment at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 8th grade educational attainment at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment8ThGrade_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 8th grade educational attainment at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 8ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 9th grade educational attainment at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_Female_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 9th grade educational attainment at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_Female_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 9th grade educational attainment at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_Female_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with 9th grade educational attainment at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 9th grade educational attainment at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 9th grade educational attainment at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 9th grade educational attainment at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainment9ThGrade_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with 9th grade educational attainment at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: 9ThGrade
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school graduates"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Student_EducationalAttainmentGraduate_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school graduates at national schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school graduates at private schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school graduates at public schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female elementary school graduates"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female elementary school graduates at national schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female elementary school graduates at private schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female elementary school graduates at public schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_Female_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentGraduate_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Graduate
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentKindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of students with kindergarten educational attainment"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+
+Node: Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+gender: Female
+schoolGradeLevel: Kindergarten
+
+Node: Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment at national kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment at private kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students with kindergarten educational attainment at public kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EducationalAttainmentKindergarten_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with kindergarten educational attainment at national kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EducationalAttainmentKindergarten_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with kindergarten educational attainment at private kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EducationalAttainmentKindergarten_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students with kindergarten educational attainment at public kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+educationalAttainment: Kindergarten
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Student_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school students"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Student_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school students at national schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school students at private schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of elementary school students at public schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EnrolledInSchool_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of enrolled students at elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Student_EnrolledInSchool_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of enrolled students at national elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EnrolledInSchool_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of enrolled students at private elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EnrolledInSchool_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of enrolled students at public elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EnrolledInSchool_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in high school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_EnrolledInSchool_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EnrolledInSchool_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EnrolledInSchool_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EnrolledInSchool_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in kindergarten"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+
+Node: Count_Student_EnrolledInSchool_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in national kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EnrolledInSchool_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in private kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EnrolledInSchool_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in public kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Student_EnrolledInSchool_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in middle school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_EnrolledInSchool_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_EnrolledInSchool_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_EnrolledInSchool_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Student_Female_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at national elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at private elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at public elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_EnrolledInSchool_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female enrolled students at elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Student_Female_EnrolledInSchool_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female enrolled students at national elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_EnrolledInSchool_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female enrolled students at private elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_EnrolledInSchool_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female enrolled students at public elementary schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_EnrolledInSchool_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in high school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_Female_EnrolledInSchool_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_EnrolledInSchool_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_EnrolledInSchool_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_EnrolledInSchool_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in kindergarten"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+
+Node: Count_Student_Female_EnrolledInSchool_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in national kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_EnrolledInSchool_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in private kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_EnrolledInSchool_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in public kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_EnrolledInSchool_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in middle school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_Female_EnrolledInSchool_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_EnrolledInSchool_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_EnrolledInSchool_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolEnrollment: EnrolledInSchool
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female, High School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_Female_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female, Kindergarten"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+
+Node: Count_Student_Female_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at national kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at private kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at public kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+schoolType: PublicSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female, Middle School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_Female_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Female_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Female_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: High School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at national high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at private high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at public high schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+gender: Female
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at national junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+gender: Female
+typeOfSchool: NationalSchool
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at private junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+gender: Female
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female graduating students at public junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+gender: Female
+typeOfSchool: PublicSchool
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at national junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+typeOfSchool: NationalSchool
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at private junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_JuniorCollege_EducationalAttainmentGraduate_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of graduating students at public junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+educationalAttainment: Graduate
+typeOfSchool: PublicSchool
+
+Node: Count_Student_JuniorCollege_Enrolled
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+
+Node: Count_Student_JuniorCollege_Enrolled_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+gender: Female
+
+Node: Count_Student_JuniorCollege_Enrolled_Female_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in national junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+gender: Female
+typeOfSchool: NationalSchool
+
+Node: Count_Student_JuniorCollege_Enrolled_Female_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in private junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+gender: Female
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_JuniorCollege_Enrolled_Female_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students enrolled in public junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+gender: Female
+typeOfSchool: PublicSchool
+
+Node: Count_Student_JuniorCollege_Enrolled_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in national junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+typeOfSchool: NationalSchool
+
+Node: Count_Student_JuniorCollege_Enrolled_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in private junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_JuniorCollege_Enrolled_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students enrolled in public junior colleges"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+enrollmentStatus: Enrolled
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Kindergarten"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+
+Node: Count_Student_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at national kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Student_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at private kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at public kindergartens"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+schoolType: PublicSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Student_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Middle School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Student_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at national middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Student_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at private middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of students at public middle schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Teacher_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at national elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at private elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at public elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_Female_ElementarySchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+
+Node: Count_Teacher_Female_ElementarySchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at national elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_Female_ElementarySchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at private elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Female_ElementarySchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at public elementary schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: ElementarySchool
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_Female_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+
+Node: Count_Teacher_Female_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at national high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_Female_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at private high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Female_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at public high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_Female_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+
+Node: Count_Teacher_Female_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at national kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_Female_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at private kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Female_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at public kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_Female_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Teacher_Female_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at national middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_Female_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at private middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Female_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at public middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of high school teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: HighSchool
+schoolGradeLevel: HighSchool
+
+Node: Count_Teacher_HighSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at national high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_HighSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at private high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_HighSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at public high schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: HighSchool
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_JuniorCollege
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+
+Node: Count_Teacher_JuniorCollege_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+
+Node: Count_Teacher_JuniorCollege_Female_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at national junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_JuniorCollege_Female_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at private junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_JuniorCollege_Female_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers at public junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+gender: Female
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_JuniorCollege_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at national junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_JuniorCollege_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at private junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_JuniorCollege_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at public junior colleges"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+collegeOrUniversityLevel: JuniorCollege
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_Kindergarten
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: Kindergarten"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+
+Node: Count_Teacher_Kindergarten_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at national kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_Kindergarten_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at private kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Kindergarten_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at public kindergartens"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: Kindergarten
+typeOfSchool: PublicSchool
+
+Node: Count_Teacher_MiddleSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+
+Node: Count_Teacher_MiddleSchool_NationalSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at national middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: NationalSchool
+
+Node: Count_Teacher_MiddleSchool_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at private middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_MiddleSchool_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers at public middle schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: MiddleSchool
+typeOfSchool: PublicSchool

@@ -9,19 +9,31 @@
             "provenance_description": "USA minimum wages presents the minimum wages for every year at country and state level. The data comes from the US Department of Labor.",
             "scripts": [
                 "usa_dol_wages_download_script.py",
-                "../../../tools/statvar_importer/stat_var_processor.py --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --input_data=input_files/final_data.csv --pv_map=us_dol_wages_pvmap.csv --config_file=us_dol_wages_metadata.csv --output_path=output/us_dol_wages"
+                "preprocess.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --input_data=input_files/final_data.csv --pv_map=us_dol_wages_pvmap.csv --config_file=us_dol_wages_metadata.csv --output_path=output/us_dol_wages --output_counters=counters/us_dol_wages_counters.csv"
             ],
             "import_inputs": [
                 {
                     "template_mcf": "output/us_dol_wages.tmcf",
                     "cleaned_csv": "output/us_dol_wages.csv",
-                    "node_mcf": "provenance.mcf"
+                    "node_mcf": [
+                        "output/*.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [
-                "input_files/*.csv"
+                "source_files/*.html",
+                "source_files/*.csv",
+                "input_files/*.csv",
+                "counters/*.csv",
+                "us_dol_wages_pvmap.csv",
+                "us_dol_wages_metadata.csv",
+                "post_2024_snapshots.csv",
+                "validation_config.json"
             ],
-            "cron_schedule": "30 09 * * 5"
+            "cron_schedule": "30 09 * * 5",
+            "validation_config_file": "validation_config.json"
         }
     ]
 }
