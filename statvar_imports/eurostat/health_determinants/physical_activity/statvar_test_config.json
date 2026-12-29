@@ -3,7 +3,7 @@
         "test_name": "EuroStatHealth_PhysicalActivity_hepa",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_pe9e.csv,test_data/hlth_ehis_pe9b.csv,test_data/hlth_ehis_pe9c.csv,test_data/hlth_ehis_pe9d.csv,test_data/hlth_ehis_pe9i.csv,test_data/hlth_ehis_pe9u.csv,test_data/hlth_ehis_pe2e.csv,test_data/hlth_ehis_pe2i.csv,test_data/hlth_ehis_pe2u.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_hepa_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_hepa_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "output_path": "output/eurostat_population_physicalactivity"
         },
@@ -24,7 +24,7 @@
         "test_name": "EuroStatHealth_PhysicalActivity_pe1",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_pe1e.csv,test_data/hlth_ehis_pe1i.csv,test_data/hlth_ehis_pe1u.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_work_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_work_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "output_path": "output/eurostat_population_physicalactivity_pe1"
         },
@@ -45,7 +45,7 @@
         "test_name": "EuroStatHealth_PhysicalActivity_pe3",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_pe3e.csv,test_data/hlth_ehis_pe3i.csv,test_data/hlth_ehis_pe3u.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_nonwork_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_nonwork_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "output_path": "output/eurostat_population_physicalactivity_pe3"
         },
@@ -66,7 +66,7 @@
         "test_name": "EuroStatHealth_PhysicalActivity_pe2m",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_pe2m.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_pe2m_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,physical_activity_pvmap.csv,pa_pe2m_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "output_path": "output/eurostat_population_physicalactivity_pe2m"
         },
@@ -87,7 +87,7 @@
         "test_name": "EuroStatHealth_PhysicalActivity_de9",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_de9.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,pa_de9_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,pa_de9_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "output_path": "output/eurostat_population_physicalactivity_de9"
         },
@@ -108,7 +108,7 @@
         "test_name": "EuroStatHealth_PhysicalActivity_pe6e",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_pe6e.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,pa_pe6e_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,pa_pe6e_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "output_path": "output/eurostat_population_physicalactivity_pe6e"
         },

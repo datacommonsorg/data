@@ -3,7 +3,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv1",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv1e.csv,test_data/hlth_ehis_fv1b.csv,test_data/hlth_ehis_fv1c.csv,test_data/hlth_ehis_fv1d.csv,test_data/hlth_ehis_fv1i.csv,test_data/hlth_ehis_fv1u.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_standard_denom_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_standard_denom_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables"
@@ -25,7 +25,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv1m",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv1m.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_bmi_denom_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_bmi_denom_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_fv1m"
@@ -47,7 +47,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv3",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv3e.csv,test_data/hlth_ehis_fv3b.csv,test_data/hlth_ehis_fv3c.csv,test_data/hlth_ehis_fv3d.csv,test_data/hlth_ehis_fv3i.csv,test_data/hlth_ehis_fv3u.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_portions_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_portions_overlay_pvmap.csv,../common/ignore_lev_limit_total_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_fv3"
@@ -69,7 +69,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv3m",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv3m.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_portions_bmi_overlay_pvmap.csv,fv_bmi_denom_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_portions_bmi_overlay_pvmap.csv,fv_bmi_denom_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_fv3m"
@@ -91,7 +91,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv5e",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv5e.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_juice_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_juice_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_fv5e"
@@ -113,7 +113,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv7",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv7e.csv,test_data/hlth_ehis_fv7i.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_softdrinks_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_softdrinks_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_fv7"
@@ -135,7 +135,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_fv7m",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_fv7m.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_softdrinks_bmi_overlay_pvmap.csv,fv_bmi_denom_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_softdrinks_bmi_overlay_pvmap.csv,fv_bmi_denom_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_fv7m"
@@ -157,7 +157,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_de7",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_de7.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_fruits_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_fruits_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_de7"
@@ -179,7 +179,7 @@
         "test_name": "EuroStatHealth_FruitsAndVegetables_de8",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_de8.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_vegetables_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,fruits_vegetables_pvmap.csv,fv_vegetables_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "fruits_vegetables_statvar_remap.csv",
             "output_path": "output/eurostat_population_fruits_vegetables_de8"

@@ -32,7 +32,7 @@ https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_ehis_<code>?f
 statvar_imports/eurostat/health_determinants/
 ├── manifest.json                           # All 6 import specifications
 ├── *_provenance.mcf                        # Per-import provenance metadata linked in import_inputs[0].node_mcf
-├── eurostat_places_pvmap.csv               # Shared Eurostat 2-letter country & aggregate mapping
+├── eurostat_places_pvmap.csv               # Eurostat aggregate #IgnoreRow entries (paired with util/country_alpha2_pvmap.csv)
 ├── eurostat_common_pvmap.csv               # Shared dimensions (age filter, sex, education, income, residence, nativity, citizenship, activity limitation, OBS_FLAG)
 ├── eurostat_statvar_processor_config.csv   # Shared StatVar Processor config (header_rows, default_svobs_pvs, output_columns)
 ├── common/

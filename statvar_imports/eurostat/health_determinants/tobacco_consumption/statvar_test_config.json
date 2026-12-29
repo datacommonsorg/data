@@ -3,7 +3,7 @@
         "test_name": "EurostatHealth_Tobacco_Consumption_sk1",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_sk1e.csv,test_data/hlth_ehis_sk1b.csv,test_data/hlth_ehis_sk1c.csv,test_data/hlth_ehis_sk1i.csv,test_data/hlth_ehis_sk1u.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_sk1_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_sk1_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "tobacco_statvar_remap.csv",
             "output_path": "output/eurostat_population_tobaccoconsumption"
@@ -25,7 +25,7 @@
         "test_name": "EurostatHealth_Tobacco_Consumption_sk2",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_sk2e.csv,test_data/hlth_ehis_sk2i.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_sk2_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_sk2_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "tobacco_statvar_remap.csv",
             "output_path": "output/eurostat_population_tobaccoconsumption_sk2"
@@ -47,7 +47,7 @@
         "test_name": "EurostatHealth_Tobacco_Consumption_sk3",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_sk3e.csv,test_data/hlth_ehis_sk3i.csv,test_data/hlth_ehis_sk3u.csv,test_data/hlth_ehis_de3.csv,test_data/hlth_ehis_de4.csv,test_data/hlth_ehis_de5.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_cigarettes_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv,../common/ignore_quantile_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_cigarettes_overlay_pvmap.csv,../common/ignore_quant_inc_total_pvmap.csv,../common/ignore_deg_urb_total_pvmap.csv,../common/ignore_quantile_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "tobacco_statvar_remap.csv",
             "output_path": "output/eurostat_population_tobaccoconsumption_sk3"
@@ -69,7 +69,7 @@
         "test_name": "EurostatHealth_Tobacco_Consumption_sk4",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_sk4u.csv,test_data/hlth_ehis_sk4e.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_exposure_overlay_pvmap.csv,../common/ignore_isced11_total_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_exposure_overlay_pvmap.csv,../common/ignore_isced11_total_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "tobacco_statvar_remap.csv",
             "output_path": "output/eurostat_population_tobaccoconsumption_sk4"
@@ -91,7 +91,7 @@
         "test_name": "EurostatHealth_Tobacco_Consumption_sk5e",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_sk5e.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_duration_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_duration_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv,tobacco_sk5e_config.json",
             "statvar_dcid_remap_csv": "tobacco_statvar_remap.csv",
             "output_path": "output/eurostat_population_tobaccoconsumption_sk5e"
@@ -113,7 +113,7 @@
         "test_name": "EurostatHealth_Tobacco_Consumption_sk6e",
         "statvar_processor_args": {
             "input_data": "test_data/hlth_ehis_sk6e.csv",
-            "pv_map": "../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_ecig_overlay_pvmap.csv",
+            "pv_map": "geo:../../../../util/country_alpha2_pvmap.csv,../eurostat_places_pvmap.csv,../eurostat_common_pvmap.csv,tobacco_pvmap.csv,tobacco_ecig_overlay_pvmap.csv",
             "config_file": "../eurostat_statvar_processor_config.csv",
             "statvar_dcid_remap_csv": "tobacco_statvar_remap.csv",
             "output_path": "output/eurostat_population_tobaccoconsumption_sk6e"
