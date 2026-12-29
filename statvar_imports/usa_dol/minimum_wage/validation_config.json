@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_annual_freshness",
+            "description": "Verify MinimumWage_Person has data up to the current year (with a 30-day January grace window for DOL publication).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS sv_count, MIN(TRY_CAST(MaxDate AS INTEGER)) AS oldest_max_year FROM stats",
+                "condition": "sv_count > 0 AND COALESCE(oldest_max_year >= EXTRACT(YEAR FROM CURRENT_DATE - INTERVAL '30 days'), FALSE)"
+            }
+        }
+    ]
+}
