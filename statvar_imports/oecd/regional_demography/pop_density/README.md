@@ -7,9 +7,9 @@ the StatVar Processor.
 ## Source and coverage
 
 - **Source:** OECD Data Explorer — Regional Demography: Population Density
-  (`OECD.CFE.EDS`, `DSD_REG_DEMO@DF_DENSITY`, version `2.0`).
+  (`OECD.CFE.EDS`, `DSD_REG_DEMO@DF_DENSITY`, unversioned latest release).
 - **SDMX API endpoint:**
-  `https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_DENSITY,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels`
+  `https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_DENSITY/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels`
 - **Import name:** `OECDRegionalDemography_PopulationDensity`
 - **StatVar:** `Count_Person_PerArea` (`populationType: Person`,
   `measuredProperty: count`, `statType: measuredValue`,

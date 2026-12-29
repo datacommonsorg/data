@@ -94,7 +94,7 @@ python3 stat_var_processor.py
 python3 stat_var_processor.py
 --input_data=../../statvar_imports/mongolia_imports/mongolia_demographics/input_files/resident_population_by_agegroup_15_and_over_and_maritalstatus.csv
 --pv_map=../../statvar_imports/mongolia_imports/mongolia_demographics/resident_population_by_agegroup_15_and_over_and_maritalstatus_pvmap.csv
---config_file=../../statvar_imports/mongolia_imports/mongolia_demographics/mongolia_metadata.csv
+--config_file=../../statvar_imports/mongolia_imports/mongolia_demographics/resident_population_by_agegroup_15_and_over_and_maritalstatus_metadata.csv
 --output_path=../../statvar_imports/mongolia_imports/mongolia_demographics/output_files/resident_population_by_agegroup_15_and_over_and_maritalstatus_output
 --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf
 ```

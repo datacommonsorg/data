@@ -1,0 +1,23 @@
+Node: dcid:Count_Person_0To4Years
+typeOf: dcid:StatisticalVariable
+name: "Population: 0 - 4 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 4 Years]
+
+Node: dcid:Count_Person_10To14Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 10 to 14 Years"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 14 Years]
+
+Node: dcid:Count_Person_5To9Years
+typeOf: dcid:StatisticalVariable
+name: "Population Aged 5 to 9"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [5 9 Years]
