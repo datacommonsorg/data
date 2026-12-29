@@ -5,7 +5,6 @@ isPartOf: dcid:dc/d/UsBureauOfLaborStatisticsBls_QuarterlyCensusOfEmploymentAndW
 url: "https://www.bls.gov/qcew/"
 sourceDataUrl: "https://www.bls.gov/cew/downloadable-data-files.htm","https://data.bls.gov/cew/doc/titles/industry/industry_titles.htm"
 descriptionUrl: "https://www.bls.gov/opub/hom/cew/concepts.htm"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datcom-prod-imports/statvar_imports/us_bls/bls_qcew/BLS_QCEW"
 description: "Quarterly Census of Employment and Wages (QCEW) containing comprehensive employment and wage data by industry."
 citation: "U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages (QCEW), https://www.bls.gov/qcew/"
 license: "https://www.bls.gov/bls/linksite.htm"
