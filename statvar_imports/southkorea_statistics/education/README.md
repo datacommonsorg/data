@@ -95,10 +95,11 @@ end year).
 - `provenance.mcf`: Provenance metadata node (`dc/base/SouthKorea_Education`).
 - `validation_config.json`: Import-specific freshness and non-negative value
   validation rules (merged with `tools/import_validation/validation_config.json`).
-- `test_data/`: Descending year-stamped 2024–2026 sample StatVar Processor
-  fixtures (7 fixture sets, splitting high school and middle school into two
-  sets each to keep every golden CSV under 100 data rows while covering all
-  four school classifications) covering the 2025+ `#ignore` columns, scoped
+- `statvar_test_config.json` and `test_data/`: Hermetic StatVar Processor test
+  configuration (7 entries, splitting high school and middle school into two
+  entries each to keep every golden CSV under 100 data rows while covering all
+  four school classifications), descending year-stamped 2024–2026 sample
+  fixtures covering the 2025+ `#ignore` columns, scoped
   `existing_stat_vars.mcf`, and `.csv`, `.tmcf`, and `*_stat_vars.mcf` golden
   outputs.
 
@@ -192,4 +193,5 @@ From the repository root (with `.env` activated):
 
 ```bash
 ./run_tests.sh -p statvar_imports/southkorea_statistics/
+python3 statvar_imports/statvar_imports_test.py --test_root=statvar_imports/southkorea_statistics/education
 ```
