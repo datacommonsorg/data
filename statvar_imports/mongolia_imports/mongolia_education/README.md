@@ -1,6 +1,6 @@
 ## Mongolia_Education Import
 
-This import contains several datasets from the National Statistical Office (NSO) of Mongolia, providing key education statistics at the country level up to the year 2014.
+This import contains several datasets from the National Statistical Office (NSO) of Mongolia, providing key education statistics at the country and aimag level.
 
 Graduates by Professional Field: Tracks the number of university and college graduates, categorized by their field of study.
 
@@ -23,7 +23,7 @@ The workflow for this data import involves two main steps: downloading the neces
 #### Step 1: Download the Data
 
 - **Source:** [Mongolia education data](https://www.1212.mn/en/statcate)
-- **Description:** The provided URL links to the official website of the National Statistical Office (NSO) of Mongolia. This specific page presents official statistics and data related to the country's population and households.
+- **Description:** The provided URL links to the official website of the National Statistical Office (NSO) of Mongolia. This specific page presents official statistics and data related to the country's education sector.
 
 To get the necessary data files, run `common_download_script.py` scoped to this dataset from the `mongolia_education` directory:
 

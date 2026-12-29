@@ -1,0 +1,10 @@
+Node: E:gndwthf_output->E0
+observationAbout: C:gndwthf_output->observationAbout
+observationDate: C:gndwthf_output->observationDate
+variableMeasured: C:gndwthf_output->variableMeasured
+value: C:gndwthf_output->value
+unit: C:gndwthf_output->unit
+scalingFactor: C:gndwthf_output->scalingFactor
+observationPeriod: C:gndwthf_output->observationPeriod
+measurementMethod: C:gndwthf_output->measurementMethod
+typeOf: dcs:StatVarObservation

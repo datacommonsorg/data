@@ -1,0 +1,129 @@
+Node: Count_Household
+typeOf: dcs:StatisticalVariable
+name: "Households"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Household_ForeignBorn
+typeOf: dcs:StatisticalVariable
+name: "Number of foreign-born households"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+nativity: ForeignBorn
+
+Node: Count_Household_InstitutionalHousehold
+typeOf: dcs:StatisticalVariable
+name: "Number of institutional household"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+householdType: InstitutionalHousehold
+
+Node: Count_HousingUnit
+typeOf: dcs:StatisticalVariable
+name: "Housing Units"
+populationType: HousingUnit
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_HousingUnit_ResidesInApartment
+typeOf: dcs:StatisticalVariable
+name: "Number of housing units in apartment"
+populationType: HousingUnit
+measuredProperty: count
+statType: measuredValue
+residenceType: Apartment
+
+Node: Count_HousingUnit_ResidesInRowHouse
+typeOf: dcs:StatisticalVariable
+name: "Number of housing units in row house"
+populationType: HousingUnit
+measuredProperty: count
+statType: measuredValue
+residenceType: RowHouse
+
+Node: Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Total population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+
+Node: Count_Person_Female_ForeignBorn
+typeOf: dcs:StatisticalVariable
+name: "Foreign Born Female Population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+nativity: USC_ForeignBorn
+
+Node: Count_Person_Female_Native
+typeOf: dcs:StatisticalVariable
+name: "Population: Female, Native"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+nativity: Native
+
+Node: Count_Person_ForeignBorn
+typeOf: dcs:StatisticalVariable
+name: "Population: Foreign Born"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+placeOfBirth: ForeignBorn
+
+Node: Count_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+
+Node: Count_Person_Male_ForeignBorn
+typeOf: dcs:StatisticalVariable
+name: "Population: Male, Foreign Born"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+nativity: USC_ForeignBorn
+
+Node: Count_Person_Male_Native
+typeOf: dcs:StatisticalVariable
+name: "Population: Male, Native"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+nativity: Native
+
+Node: Count_Person_Native
+typeOf: dcs:StatisticalVariable
+name: "Population: Native"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years5Onwards
+nativity: USC_Native
+
+Node: Count_Person_PerArea
+typeOf: dcs:StatisticalVariable
+name: "Population Density"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: area
