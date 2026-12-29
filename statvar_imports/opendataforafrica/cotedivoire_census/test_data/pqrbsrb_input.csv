@@ -1,0 +1,64 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,REGION,ID_REGION,NOM_REGION,SEXE,ID_SEXE,NOM_SEXE,FREQ,TIME_PERIOD,OBS_VALUE
+I1,I1,Nombre d'établissements,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2021,607
+I1,I1,Nombre d'établissements,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2022,645
+I1,I1,Nombre d'établissements,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2025,727
+I1,I1,Nombre d'établissements,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2021,104
+I1,I1,Nombre d'établissements,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2022,111
+I1,I1,Nombre d'établissements,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2025,152
+I1,I1,Nombre d'établissements,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2021,55
+I1,I1,Nombre d'établissements,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2022,57
+I1,I1,Nombre d'établissements,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2025,73
+I1,I1,Nombre d'établissements,CI,CI,NATIONAL,T,T,total,A,2021,2737
+I1,I1,Nombre d'établissements,CI,CI,NATIONAL,T,T,total,A,2022,3026
+I1,I1,Nombre d'établissements,CI,CI,NATIONAL,T,T,total,A,2025,3901
+I2,I2,Nombre de salle de classes,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2021,12156
+I2,I2,Nombre de salle de classes,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2022,13149
+I2,I2,Nombre de salle de classes,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2025,13833
+I2,I2,Nombre de salle de classes,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2021,1602
+I2,I2,Nombre de salle de classes,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2022,1710
+I2,I2,Nombre de salle de classes,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2025,2160
+I2,I2,Nombre de salle de classes,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2021,992
+I2,I2,Nombre de salle de classes,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2022,1129
+I2,I2,Nombre de salle de classes,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2025,1032
+I2,I2,Nombre de salle de classes,CI,CI,NATIONAL,T,T,total,A,2021,45045
+I2,I2,Nombre de salle de classes,CI,CI,NATIONAL,T,T,total,A,2022,49576
+I2,I2,Nombre de salle de classes,CI,CI,NATIONAL,T,T,total,A,2025,53592
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2021,293250
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2022,306030
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2025,425859
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2021,44335
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2022,43326
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2025,58831
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2021,25446
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2022,23819
+I3,I3,Effectif des éleèves de sexe masculin,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2025,29448
+I3,I3,Effectif des éleèves de sexe masculin,CI,CI,NATIONAL,T,T,total,A,2021,1313896
+I3,I3,Effectif des éleèves de sexe masculin,CI,CI,NATIONAL,T,T,total,A,2022,1271047
+I3,I3,Effectif des éleèves de sexe masculin,CI,CI,NATIONAL,T,T,total,A,2025,1644466
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2021,315345
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2022,329164
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2025,460905
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2021,41439
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2022,42597
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2025,64278
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2021,22865
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2022,22501
+I4,I4,Effectif des éleèves de sexe féminin,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2025,30158
+I4,I4,Effectif des éleèves de sexe féminin,CI,CI,NATIONAL,T,T,total,A,2021,1122118
+I4,I4,Effectif des éleèves de sexe féminin,CI,CI,NATIONAL,T,T,total,A,2022,1120363
+I4,I4,Effectif des éleèves de sexe féminin,CI,CI,NATIONAL,T,T,total,A,2025,1570149
+I5,I5,Effectif total des élèvex,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2021,608595
+I5,I5,Effectif total des élèvex,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2022,635194
+I5,I5,Effectif total des élèvex,CI-D-ABJ,CI-D-ABJ,ABIDJAN,T,T,total,A,2025,886764
+I5,I5,Effectif total des élèvex,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2021,85774
+I5,I5,Effectif total des élèvex,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2022,85923
+I5,I5,Effectif total des élèvex,CI-D-SAV-R-POR,CI-D-SAV-R-POR,PORO,T,T,total,A,2025,123109
+I5,I5,Effectif total des élèvex,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2021,48311
+I5,I5,Effectif total des élèvex,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2022,46320
+I5,I5,Effectif total des élèvex,CI-D-YAM,CI-D-YAM,YAMOUSSOUKRO,T,T,total,A,2025,59606
+I5,I5,Effectif total des élèvex,CI,CI,NATIONAL,T,T,total,A,2021,2436014
+I5,I5,Effectif total des élèvex,CI,CI,NATIONAL,T,T,total,A,2022,2391410
+I5,I5,Effectif total des élèvex,CI,CI,NATIONAL,T,T,total,A,2025,3214615
+I6,I6,Taux de scolarisation brut au primaire,CI,CI,NATIONAL,M,M,Masculin,A,2025,108.66
+I6,I6,Taux de scolarisation brut au primaire,CI,CI,NATIONAL,F,F,Feminin,A,2025,110.43
+I6,I6,Taux de scolarisation brut au primaire,CI,CI,NATIONAL,T,T,total,A,2025,109.53

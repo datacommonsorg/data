@@ -56,7 +56,7 @@ function run_py_lint_fix {
 
 function run_ruff_lint {
   echo ""
-  echo "#### [1/4] Ruff lint ($(ruff --version) | ruff.toml)"
+  echo "#### [1/5] Ruff lint ($(ruff --version) | ruff.toml)"
   local start=$SECONDS
   local ruff_files
   ruff_files=$(ruff check --show-files . 2>/dev/null | wc -l | tr -d ' ')
@@ -82,7 +82,7 @@ function run_ruff_lint {
 
 function run_yapf_lint {
   echo ""
-  echo "#### [2/4] YAPF format ($(yapf --version) | style: google | .yapfignore)"
+  echo "#### [2/5] YAPF format ($(yapf --version) | style: google | .yapfignore)"
   local start=$SECONDS
   if yapf -r --diff -p --style=google .; then
     echo "YAPF format check passed ($((SECONDS - start))s)."
@@ -95,14 +95,33 @@ function run_yapf_lint {
 
 function run_absl_flags_lint {
   echo ""
-  echo "#### [3/4] absl flags lint (no module-level flag definitions)"
+  echo "#### [3/5] absl flags lint (no module-level flag definitions)"
   PYTHONUNBUFFERED=1 python3 tools/lint/absl_flags_lint.py
 }
 
 function run_provenance_mcf_lint {
   echo ""
-  echo "#### [4/4] Provenance MCF lint (schema, public URLs, manifest parity)"
+  echo "#### [4/5] Provenance MCF lint (schema, public URLs, manifest parity)"
   PYTHONUNBUFFERED=1 python3 tools/lint/provenance_mcf_lint.py
+}
+
+function run_complexity_lint {
+  echo ""
+  if ! command -v scc >/dev/null 2>&1; then
+    echo "#### [5/5] Code complexity (scc | informational)"
+    echo "Skipping code complexity report: 'scc' is not installed (see https://github.com/boyter/scc#install)."
+    return 127
+  fi
+  local scc_version
+  scc_version=$(scc --version 2>/dev/null | head -n 1 || true)
+  echo "#### [5/5] Code complexity (${scc_version:-scc} | informational)"
+  local rc=0
+  PYTHONUNBUFFERED=1 python3 tools/lint/complexity_lint.py || rc=$?
+  if [[ $rc -ne 0 ]]; then
+    echo "WARNING: Code complexity report failed with exit code ${rc} (non-blocking)." >&2
+    return "$rc"
+  fi
+  return 0
 }
 
 # Tests Python code style
@@ -114,6 +133,7 @@ function run_py_lint_test {
   local yapf_status="PASS"
   local absl_flags_status="PASS"
   local provenance_mcf_status="PASS"
+  local complexity_status="INFO"
 
   echo "### Running lint checks"
 
@@ -133,9 +153,16 @@ function run_py_lint_test {
     provenance_mcf_status="FAIL"
     failed=1
   fi
+  local complexity_rc=0
+  run_complexity_lint || complexity_rc=$?
+  if [[ $complexity_rc -eq 127 ]]; then
+    complexity_status="SKIP"
+  elif [[ $complexity_rc -ne 0 ]]; then
+    complexity_status="WARN"
+  fi
 
   echo ""
-  echo "### Lint summary ($((SECONDS - total_start))s total): Ruff=${ruff_status}, YAPF=${yapf_status}, absl_flags=${absl_flags_status}, provenance_mcf=${provenance_mcf_status}"
+  echo "### Lint summary ($((SECONDS - total_start))s total): Ruff=${ruff_status}, YAPF=${yapf_status}, absl_flags=${absl_flags_status}, provenance_mcf=${provenance_mcf_status}, Complexity=${complexity_status}"
   if [[ $failed -ne 0 ]]; then
     echo "ERROR: One or more lint checks failed." >&2
     exit 1
@@ -164,7 +191,7 @@ function run_all_py_tests {
 function help {
   echo "Usage: $0 -rpluaf"
   echo "-r       Install Python requirements"
-  echo "-l       Test lint on Python code and Provenance MCF files"
+  echo "-l       Test lint on Python code and Provenance MCF files (plus complexity report)"
   echo "-p       Run Python tests in specified folder, e.g. ./run_tests.sh -p util"
   echo "-u       Run all Python unit tests"
   echo "-a       Run all checks (unit tests and lint)"
