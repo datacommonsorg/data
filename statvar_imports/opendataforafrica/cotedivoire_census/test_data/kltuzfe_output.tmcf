@@ -1,0 +1,10 @@
+Node: E:kltuzfe_output->E0
+observationAbout: C:kltuzfe_output->observationAbout
+observationDate: C:kltuzfe_output->observationDate
+variableMeasured: C:kltuzfe_output->variableMeasured
+value: C:kltuzfe_output->value
+unit: C:kltuzfe_output->unit
+scalingFactor: C:kltuzfe_output->scalingFactor
+observationPeriod: C:kltuzfe_output->observationPeriod
+measurementMethod: C:kltuzfe_output->measurementMethod
+typeOf: dcs:StatVarObservation
