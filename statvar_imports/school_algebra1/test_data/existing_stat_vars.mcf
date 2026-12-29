@@ -1,0 +1,1427 @@
+Node: dcid:Count_Student_Female_AmericanIndianOrAlaskaNativeAlone_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race American Indian Or Alaska Native Alone, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_AmericanIndianOrAlaskaNativeAlone_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race American Indian Or Alaska Native Alone, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_AmericanIndianOrAlaskaNativeAlone_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race American Indian Or Alaska Native Alone, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_Asian_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Asian, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Asian
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_Asian_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Asian, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Asian
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_Asian_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Asian, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Asian
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_Black_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Black, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Black
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_Black_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Black, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Black
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_Black_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Black, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Black
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_NativeHawaiianOrOtherPacificIslanderAlone_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Native Hawaiian Or Other Pacific Islander Alone, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_NativeHawaiianOrOtherPacificIslanderAlone_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Native Hawaiian Or Other Pacific Islander Alone, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_NativeHawaiianOrOtherPacificIslanderAlone_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Native Hawaiian Or Other Pacific Islander Alone, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_TwoOrMoreRaces_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Two Or More Races, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_TwoOrMoreRaces_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Two Or More Races, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_TwoOrMoreRaces_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race Two Or More Races, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_White_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race White, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:White
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_White_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race White, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:White
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Female_White_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Female, Race White, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:White
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Hispanic_Female_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ethnicity Hispanic, Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Hispanic
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Hispanic_Female_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ethnicity Hispanic, Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Hispanic
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Hispanic_Female_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ethnicity Hispanic, Gender Female, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Hispanic
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Hispanic_Male_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ethnicity Hispanic, Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Hispanic
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Hispanic_Male_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ethnicity Hispanic, Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Hispanic
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Hispanic_Male_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ethnicity Hispanic, Gender Male, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ethnicity: dcid:Hispanic
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Female_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Female_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Female_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Gender Female, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Male_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Male_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Male_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Gender Male, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Pass_Female_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Assessment Level Pass, Gender Female, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Pass_Female_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Assessment Level Pass, Gender Female, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Pass_Female_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Assessment Level Pass, Gender Female, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Pass_Male_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Assessment Level Pass, Gender Male, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Pass_Male_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Assessment Level Pass, Gender Male, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Pass_Male_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Ability To Speak English Limited English Proficiency, Assessment Level Pass, Gender Male, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+abilityToSpeakEnglish: dcid:LimitedEnglishProficiency
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_AmericanIndianOrAlaskaNativeAlone_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race American Indian Or Alaska Native Alone, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_AmericanIndianOrAlaskaNativeAlone_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race American Indian Or Alaska Native Alone, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_AmericanIndianOrAlaskaNativeAlone_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race American Indian Or Alaska Native Alone, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_Asian_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Asian, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Asian
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_Asian_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Asian, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Asian
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_Asian_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Asian, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Asian
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_Black_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Black, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Black
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_Black_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Black, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Black
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_Black_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Black, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Black
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_NativeHawaiianOrOtherPacificIslanderAlone_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Native Hawaiian Or Other Pacific Islander Alone, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_NativeHawaiianOrOtherPacificIslanderAlone_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Native Hawaiian Or Other Pacific Islander Alone, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_NativeHawaiianOrOtherPacificIslanderAlone_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Native Hawaiian Or Other Pacific Islander Alone, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_TwoOrMoreRaces_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Two Or More Races, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_TwoOrMoreRaces_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Two Or More Races, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_TwoOrMoreRaces_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race Two Or More Races, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_White_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race White, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:White
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_White_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race White, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:White
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Male_White_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Gender Male, Race White, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:White
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_AmericanIndianOrAlaskaNativeAlone_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race American Indian Or Alaska Native Alone, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_AmericanIndianOrAlaskaNativeAlone_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race American Indian Or Alaska Native Alone, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_AmericanIndianOrAlaskaNativeAlone_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race American Indian Or Alaska Native Alone, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Asian_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Asian, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:Asian
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Asian_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Asian, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:Asian
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Asian_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Asian, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:Asian
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Black_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Black, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:Black
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Black_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Black, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:Black
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Black_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Black, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:Black
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_NativeHawaiianOrOtherPacificIslanderAlone_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Native Hawaiian Or Other Pacific Islander Alone, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_NativeHawaiianOrOtherPacificIslanderAlone_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Native Hawaiian Or Other Pacific Islander Alone, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_NativeHawaiianOrOtherPacificIslanderAlone_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Native Hawaiian Or Other Pacific Islander Alone, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_TwoOrMoreRaces_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Two Or More Races, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_TwoOrMoreRaces_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Two Or More Races, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_TwoOrMoreRaces_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race Two Or More Races, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_White_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race White, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:White
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_White_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race White, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:White
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Female_White_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Female, Race White, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Female
+race: dcid:White
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Hispanic_Female_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Ethnicity Hispanic, Gender Female, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+ethnicity: dcid:Hispanic
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Hispanic_Female_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Ethnicity Hispanic, Gender Female, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+ethnicity: dcid:Hispanic
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Hispanic_Female_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Ethnicity Hispanic, Gender Female, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+ethnicity: dcid:Hispanic
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Hispanic_Male_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Ethnicity Hispanic, Gender Male, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+ethnicity: dcid:Hispanic
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Hispanic_Male_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Ethnicity Hispanic, Gender Male, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+ethnicity: dcid:Hispanic
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Hispanic_Male_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Ethnicity Hispanic, Gender Male, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+ethnicity: dcid:Hispanic
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_AmericanIndianOrAlaskaNativeAlone_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race American Indian Or Alaska Native Alone, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_AmericanIndianOrAlaskaNativeAlone_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race American Indian Or Alaska Native Alone, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_AmericanIndianOrAlaskaNativeAlone_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race American Indian Or Alaska Native Alone, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Asian_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Asian, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:Asian
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Asian_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Asian, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:Asian
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Asian_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Asian, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:Asian
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Black_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Black, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:Black
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Black_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Black, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:Black
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Black_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Black, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:Black
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_NativeHawaiianOrOtherPacificIslanderAlone_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Native Hawaiian Or Other Pacific Islander Alone, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_NativeHawaiianOrOtherPacificIslanderAlone_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Native Hawaiian Or Other Pacific Islander Alone, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_NativeHawaiianOrOtherPacificIslanderAlone_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Native Hawaiian Or Other Pacific Islander Alone, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_TwoOrMoreRaces_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Two Or More Races, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_TwoOrMoreRaces_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Two Or More Races, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_TwoOrMoreRaces_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race Two Or More Races, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_White_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race White, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:White
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_White_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race White, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:White
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_Male_White_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Gender Male, Race White, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+gender: dcid:Male
+race: dcid:White
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_WithDisability_Female_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Disability Status With Disability, Gender Female, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_WithDisability_Female_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Disability Status With Disability, Gender Female, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_WithDisability_Female_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Disability Status With Disability, Gender Female, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_WithDisability_Male_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Disability Status With Disability, Gender Male, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_WithDisability_Male_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Disability Status With Disability, Gender Male, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_Pass_WithDisability_Male_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Assessment Level Pass, Disability Status With Disability, Gender Male, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+assessmentLevel: dcid:Pass
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_WithDisability_Female_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Disability Status With Disability, Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_WithDisability_Female_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Disability Status With Disability, Gender Female, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_WithDisability_Female_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Disability Status With Disability, Gender Female, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_WithDisability_Male_EnrolledInSchool_Grades11To12_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Disability Status With Disability, Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 11 To 12, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades11To12
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_WithDisability_Male_EnrolledInSchool_Grades9To10_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Disability Status With Disability, Gender Male, School Enrollment Enrolled In School, School Grade Level Grades 9To 10, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Grades9To10
+schoolSubject: dcid:Algebra1
+
+Node: dcid:Count_Student_WithDisability_Male_EnrolledInSchool_SchoolGrade8_Algebra1
+typeOf: dcid:StatisticalVariable
+name: "Count Student: Disability Status With Disability, Gender Male, School Enrollment Enrolled In School, School Grade Level School Grade 8, School Subject Algebra 1"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:SchoolGrade8
+schoolSubject: dcid:Algebra1
