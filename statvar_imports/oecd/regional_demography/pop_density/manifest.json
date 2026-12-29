@@ -5,7 +5,7 @@
             "curator_emails": [
                 "support@datacommons.org"
             ],
-            "provenance_url": "https://data-explorer.oecd.org/vis?pg=0&snb=1&tm=pop%20density&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DENSITY&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb",
+            "provenance_url": "https://data-explorer.oecd.org/vis?pg=0&snb=1&tm=pop%20density&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DENSITY&df[ag]=OECD.CFE.EDS&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb",
             "provenance_description": "Population density statistics measured by OECD (Organisation for Economic Co-operation and Development).",
             "scripts": [
                 "download_data.py --output_dir=artifacts/OECDRegionalDemography_PopulationDensity/input_files",
