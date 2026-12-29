@@ -38,7 +38,6 @@ From the repository root (`<data_repo>`):
 | `download.py` | Downloads compressed Eurostat TSV via `util/download_util.py`, validates gzip and TSV headers in memory (rejecting soft-404 pages), and atomically writes unchanged `demo_r_d3dens.tsv.gz` and extracted `demo_r_d3dens.tsv`. |
 | `download_test.py` | Unit tests for `download.py` (atomic writes, idempotency, failure propagation, raw and gzipped HTML soft-404 rejection, corrupt/empty payloads). |
 | `eurostat_population_density_pvmap.csv` | Main PV map: column 1 `#Regex` + `#Eval` for annual NUTS 1/2/3 codes and legacy baseline parity (`dcid:EFTA`, `nuts/EU27_2007`, `nuts/EU27_2020`, `nuts/EU28`), `per_km2` StatVar/unit/method mapping, and wide annual column keys (`1990`–`2050`). |
-| `eurostat_places_pvmap.csv` | Reusable Eurostat places PV map (loaded in the `observationAbout:` namespace) mapping ISO2 country codes plus Eurostat `el` -> `country/GRC` and `uk` -> `country/GBR`. |
 | `eurostat_population_density_statvar_processor_config.csv` | StatVar Processor config (`header_rows=1`, `mapped_columns=1`, `input_delimiter=tab`, `word_delimiter=","`, `number_separator=", bep"`, `place_resolver_local_only=True`, `output_columns`). |
 | `validation_config.json` | Import validation config enforcing a fail-closed rolling 3-year `MaxDate` freshness check via `SQL_VALIDATOR`. |
 | `provenance.mcf` | Provenance metadata node (`dc/base/EurostatData_PopulationDensity`) linked via `import_inputs.node_mcf`. |
@@ -61,7 +60,7 @@ All manual import commands run with `statvar_imports/eurostat/regional_statistic
    ```bash
    ../../../../.env/bin/python ../../../../tools/statvar_importer/stat_var_processor.py \
      --input_data=artifacts/EurostatData_PopulationDensity/input_files/demo_r_d3dens.tsv \
-     --pv_map=eurostat_population_density_pvmap.csv,observationAbout:eurostat_places_pvmap.csv \
+     --pv_map=eurostat_population_density_pvmap.csv,observationAbout:../../../../util/country_alpha2_pvmap.csv \
      --config_file=eurostat_population_density_statvar_processor_config.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=artifacts/EurostatData_PopulationDensity/output/PopulationDensity_Eurostat_NUTS3 \
@@ -69,7 +68,7 @@ All manual import commands run with `statvar_imports/eurostat/regional_statistic
    ```
    - **No custom pre-processing or custom validation scripts** are used beyond `stat_var_processor.py` and `validation_config.json`.
    - **Footnotes & missing values:** `number_separator,", bep"` strips Eurostat footnote flags (`b`, `e`, `p`, and combinations `be`, `bp`, `ep`, `bep`) so estimated/provisional/break-in-series values are imported consistently with the historical baseline, while missing markers (`:`, `: b`) are dropped cleanly. Any unseen/confidential flags (such as `c` or `u`) are intentionally not stripped.
-   - **Place resolution:** Column 1 `#Regex` + `#Eval` constrains annual (`A`) rows, prefixes valid digit-bearing NUTS 1/2/3 codes (excluding `EA`, `EU`, `EF`, and `EEA` prefixes), all-alpha NUTS 1 codes, and Extra-Regio `*Z` codes with `nuts/`, retains legacy baseline parity for `dcid:EFTA`, `nuts/EU27_2007`, `nuts/EU27_2020`, and `nuts/EU28`, and leaves 2-letter country codes and unmapped aggregates/sentinels unprefixed so `stat_var_processor.py` resolves valid countries via `observationAbout:eurostat_places_pvmap.csv` (keeping 2-letter country codes out of the `GLOBAL` namespace so input paths and multi-dimension tables cannot collide). Because `place_resolver_local_only=True` is set in `eurostat_population_density_statvar_processor_config.csv`, external place-resolution API calls are disabled; any unmapped future code or sentinel drops the affected observations and increments `error-unresolved-place` in the output counters CSV (which fails hermetic runs in `stat_var_test_runner.py`).
+   - **Place resolution:** Column 1 `#Regex` + `#Eval` constrains annual (`A`) rows, prefixes valid digit-bearing NUTS 1/2/3 codes (excluding `EA`, `EU`, `EF`, and `EEA` prefixes), all-alpha NUTS 1 codes, and Extra-Regio `*Z` codes with `nuts/`, retains legacy baseline parity for `dcid:EFTA`, `nuts/EU27_2007`, `nuts/EU27_2020`, and `nuts/EU28`, and leaves 2-letter country codes and unmapped aggregates/sentinels unprefixed so `stat_var_processor.py` resolves valid countries (including Eurostat `EL` -> `country/GRC` and `UK` -> `country/GBR`) via the shared `observationAbout:../../../../util/country_alpha2_pvmap.csv` PV map (keeping 2-letter country codes out of the `GLOBAL` namespace so input paths and multi-dimension tables cannot collide). Because `place_resolver_local_only=True` is set in `eurostat_population_density_statvar_processor_config.csv`, external place-resolution API calls are disabled; any unmapped future code or sentinel drops the affected observations and increments `error-unresolved-place` in the output counters CSV (which fails hermetic runs in `stat_var_test_runner.py`).
 
 ## Validation
 
