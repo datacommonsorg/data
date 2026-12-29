@@ -143,6 +143,8 @@ repository contracts and instructions take precedence.
   split the pvmap into reusable files. Within one source directory, keep rows
   that several import specs share in one common pvmap passed to each
   `--pv_map`, and keep long place mappings in a separate pvmap file.
+- [rule-svp-explicit-ignore] Use `#ignore` and `#IgnoreRow` only for the
+  specific values that the import leaves out. Do not ignore every row by default.
 
 ### StatVar remapping (`--statvar_dcid_remap_csv`)
 

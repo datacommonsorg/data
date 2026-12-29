@@ -9,7 +9,7 @@ processingMethod: dcid:StatVarProcessor
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/country/rwanda/Rwanda_processed-20250311T143546Z-001.zip"
 sourceDataUrl: "https://rwanda.opendataforafrica.org/data/"
 descriptionUrl: "https://rwanda.opendataforafrica.org/#"
-automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
 automaticRefreshSchedule: "30 05 * * 1"
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/rwanda_census"
 url: "https://rwanda.opendataforafrica.org/"
