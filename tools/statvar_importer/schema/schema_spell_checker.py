@@ -389,7 +389,7 @@ def main(_):
 
     config = ConfigMap()
     config.add_configs(
-        config_flags.init_config_from_flags(_FLAGS.spell_config).get_configs())
+        config_flags.init_config(_FLAGS.spell_config).get_configs())
     spell_config = {
         'spell_check_ignore_props': set(_DEFAULT_IGNORE_SPELL_PROPS),
     }
