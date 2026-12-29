@@ -48,10 +48,10 @@ No custom pre-processing script is used; `stat_var_processor.py` reads the extra
    ```
 
 2. **Transform (`stat_var_processor.py`):**
-   Converts `artifacts/EurostatData_Fertility/input_files/demo_r_find3.tsv` directly into long-format SVObs CSV and TMCF using `eurostat_fertility_pvmap.csv`, `eurostat_places_pvmap.csv`, and `eurostat_fertility_statvar_processor_config.csv`:
-   - `input_delimiter,tab` and `word_delimiter,","` split the composite first column (`A,AGEMOTH,YR,<geo>`) into indicator and country tokens while keeping `header_rows,1` and `mapped_columns,1`.
-   - `eurostat_places_pvmap.csv` maps 2-letter Eurostat country codes (including Eurostat's non-ISO `el` -> `country/GRC` and `uk` -> `country/GBR`, omitting `nr` so unit token `NR` does not collide with Nauru).
-   - `Cell:1:1` applies `#Regex` (`^[^,]+,[^,]+,[^,]+,(?P<NutsGeo>[A-Z0-9]{3,5})$`) to map 3–5 character NUTS1/NUTS2/NUTS3 codes to `nuts/{NutsGeo}` (row-level country matches take precedence over the header regex).
+   Converts `artifacts/EurostatData_Fertility/input_files/demo_r_find3.tsv` directly into long-format SVObs CSV and TMCF using `eurostat_fertility_pvmap.csv`, `observationAbout:../../../../util/country_alpha2_pvmap.csv`, and `eurostat_fertility_statvar_processor_config.csv`:
+   - `input_delimiter,tab` and `word_delimiter,","` split the composite first column (`A,AGEMOTH,YR,<geo>`) into indicator tokens while keeping `header_rows,1` and `mapped_columns,1`.
+   - `Cell:1:1` applies `#Regex` (`^[^,]+,[^,]+,[^,]+,(?P<GeoCode>[A-Z]{2}|[A-Z0-9]{3,5})$`) and `#Eval` to map 3–5 character NUTS1/NUTS2/NUTS3 codes to `nuts/{GeoCode}` and set `observationAbout` to the 2-letter code for countries.
+   - `observationAbout:../../../../util/country_alpha2_pvmap.csv` resolves 2-letter Eurostat country codes (including Eurostat's `EL` -> `country/GRC`, `UK` -> `country/GBR`, and `XK` -> `country/XKS`) in the `observationAbout` namespace so unit token `NR` does not collide with Nauru (`country/NRU`).
    - `number_separator,", bpedusrf"` strips Eurostat observation footnote flags (`b` break in time series, `p` provisional, `e` estimated, `ep` estimated & provisional, plus standard numeric flags `d`, `u`, `s`, `r`, `f`) while leaving `:` and `: @N` non-numeric so missing cells are skipped cleanly.
    - `--existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf` reuses all three existing Data Commons StatVars (`MeanMothersAge_BirthEvent`, `MedianMothersAge_BirthEvent`, `FertilityRate_Person_Female`).
    - Because `unit: Year` is set for the two mother's-age StatVars and unset for `FertilityRate_Person_Female`, `genmcf` emits expected `StrSplit_EmptyToken_unit` warnings on fertility-rate rows in the unified CSV.
@@ -59,7 +59,7 @@ No custom pre-processing script is used; `stat_var_processor.py` reads the extra
    ```bash
    python3 ../../../../tools/statvar_importer/stat_var_processor.py \
      --input_data=artifacts/EurostatData_Fertility/input_files/demo_r_find3.tsv \
-     --pv_map=eurostat_fertility_pvmap.csv,eurostat_places_pvmap.csv \
+     --pv_map=eurostat_fertility_pvmap.csv,observationAbout:../../../../util/country_alpha2_pvmap.csv \
      --config_file=eurostat_fertility_statvar_processor_config.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=artifacts/EurostatData_Fertility/output/Eurostats_NUTS3_FRate_Age \
@@ -70,8 +70,7 @@ No custom pre-processing script is used; `stat_var_processor.py` reads the extra
 
 - `manifest.json`: Auto-refresh manifest (`EurostatData_Fertility`, weekly Tuesday 04:00 UTC).
 - `download.py` / `download_test.py`: Downloader script and unit tests.
-- `eurostat_fertility_pvmap.csv`: PV map for indicators, NUTS regex, measurement method default, and year column headers (`2000`–`2050`).
-- `eurostat_places_pvmap.csv`: 2-letter Eurostat country code to Data Commons `country/*` DCID map.
+- `eurostat_fertility_pvmap.csv`: PV map for indicators, NUTS/country geo extraction (`Cell:1:1`), measurement method default, and year column headers (`2000`–`2050`).
 - `eurostat_fertility_statvar_processor_config.csv`: StatVar Processor configuration.
 - `provenance.mcf`: Provenance metadata node (`dc/base/EurostatData_Fertility`).
 - `validation_config.json` & `golden_data/golden_summary_report.csv`: Validation rules (golden summary check and annual `MaxDate` freshness check within 3 years).

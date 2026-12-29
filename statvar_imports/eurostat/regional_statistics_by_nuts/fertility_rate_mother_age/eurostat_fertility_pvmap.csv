@@ -1,8 +1,8 @@
 #key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4
 # Observation defaults
 DEFAULT_PV,measurementMethod,EurostatRegionalStatistics
-# NUTS region codes
-Cell:1:1,#Regex,"^[^,]+,[^,]+,[^,]+,(?P<NutsGeo>[A-Z0-9]{3,5})$",observationAbout,nuts/{NutsGeo}
+# Geo codes: 3-5 char NUTS1/NUTS2/NUTS3 -> nuts/{GeoCode}; 2-letter country -> resolved via observationAbout:../../../../util/country_alpha2_pvmap.csv
+Cell:1:1,#Regex,"^[^,]+,[^,]+,[^,]+,(?P<GeoCode>[A-Z]{2}|[A-Z0-9]{3,5})$",#Eval,"observationAbout = 'nuts/' + GeoCode if len(GeoCode) >= 3 else GeoCode"
 # Fertility indicators
 agemoth,populationType,BirthEvent,measuredProperty,mothersAge,statType,meanValue,unit,Year
 medagemoth,populationType,BirthEvent,measuredProperty,mothersAge,statType,medianValue,unit,Year
