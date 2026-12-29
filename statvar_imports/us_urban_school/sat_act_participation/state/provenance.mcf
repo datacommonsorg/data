@@ -13,5 +13,5 @@ automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_urban_school/sat_act_participation/state"
 automaticRefreshSchedule: "0 2 * * 1"
 url: "https://ocrdata.ed.gov/"
-description: "This dataset contains participation in Scholastic Assessment Test or American College Testing for each school by students' race and sex,  Limited English Proficiency status and sex, and disability status and sex at state level."
-sourceReleaseFrequency: "P1Y"
+description: "This dataset contains participation in Scholastic Assessment Test or American College Testing for each school by students' race and sex, Limited English Proficiency status and sex, and disability status and sex at state level."
+sourceReleaseFrequency: "P2Y"

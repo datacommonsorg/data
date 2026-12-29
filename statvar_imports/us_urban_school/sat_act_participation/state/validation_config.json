@@ -1,0 +1,32 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Ensures all 57 SAT/ACT state participation StatVars include observations through at least SY 2023-24 (2024) and remain within 4 years of the current calendar year for biennial CRDC cycles.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT * FROM stats",
+                "condition": "MaxDate IS NOT NULL AND CAST(MaxDate AS INTEGER) >= GREATEST(2024, EXTRACT(YEAR FROM CURRENT_DATE) - 4)"
+            }
+        },
+        {
+            "rule_id": "check_min_date_coverage",
+            "description": "Ensures historical coverage back to SY 2011-12 (2012) is preserved across all StatVars.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT * FROM stats",
+                "condition": "MinDate IS NOT NULL AND CAST(MinDate AS INTEGER) <= 2012"
+            }
+        },
+        {
+            "rule_id": "check_place_coverage",
+            "description": "Ensures all 52 places (50 states, DC, and country/USA) are covered for every StatVar.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT * FROM stats",
+                "condition": "NumPlaces IS NOT NULL AND CAST(NumPlaces AS INTEGER) >= 52"
+            }
+        }
+    ]
+}
