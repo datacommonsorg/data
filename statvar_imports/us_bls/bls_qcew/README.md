@@ -239,7 +239,31 @@ When a run introduces new StatVars (written to `output/bls_qcew_stat_vars.mcf`),
 add persistent definitions (with sentence-cased `name`) to the Data Commons
 schema (`bls_qcew_stat_vars.mcf`) and refresh
 `gs://unresolved_mcf/bls/qcew/statvars/bls_qcew_stat_vars.mcf` so future runs
-reuse them directly. If a future year (e.g., `2026`) is later frozen into
-`historic/`, copy its resolved `*.mcf*` shards into `historic/` in both dev and
-prod buckets before bumping `--start_year` in `manifest.json` and
-`check_min_date_starts_at_2026` in `validation_config.json`.
+reuse them directly.
+
+### Freezing Completed Years into `historic/` and Updating `--start_year`
+
+As additional years accumulate from 2026 onward, older finalized years can be
+frozen into `historic/` to keep incremental Cloud Batch runs bounded:
+
+1. **Wait for the finalized year:** Confirm the target year's Annual Averages
+   (published ~May–July of the following year) and final Q4 quarterly revisions
+   have been ingested in production.
+2. **Stage the year's resolved MCF shards in `historic/`:** Copy that year's
+   resolved `*.mcf*` shards **flat** (with distinct filenames that do not
+   collide with existing shards) into `historic/` in both dev and prod buckets:
+   - `gs://datcom-import-test/statvar_imports/us_bls/bls_qcew/BLS_QCEW/historic/`
+   - `gs://datcom-prod-imports/statvar_imports/us_bls/bls_qcew/BLS_QCEW/historic/`
+   Verify shard counts, byte sizes, and zero year overlap against existing
+   `historic/` shards (and add the corresponding frozen `historic/<YYYY>/`
+   entry to the Data Commons manifest if serving historic tables separately).
+3. **Update `--start_year` and validation bounds:**
+   - Bump `download.py --start_year=<next_year>` in `manifest.json` (`scripts`)
+     and update `_comment` to reflect the new frozen year range.
+   - Update `check_min_date_starts_at_2026` (rule ID, description, and
+     `min_year = <next_year>` condition) in `validation_config.json`.
+   - Update year-range references in this `README.md`.
+4. **Verify in dev before merging:** Run a full dev Cloud Batch job with the
+   updated `manifest.json` and `validation_config.json`, confirm all validation
+   checks pass and `historic/genmcf/` includes the newly frozen shards, then
+   merge the PR.
