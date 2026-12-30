@@ -232,7 +232,6 @@ EXCLUDED_PRIVATE_CACHE_FILES = frozenset({
     'statvar_imports/indonesia_census/crime/provenance.mcf',
     'statvar_imports/indonesia_census/demographics/provenance.mcf',
     'statvar_imports/indonesia_census/education/provenance.mcf',
-    'statvar_imports/indonesia_census/health/provenance.mcf',
     'statvar_imports/indonesia_census/labor/provenance.mcf',
     'statvar_imports/opendataforafrica/ethiopia_statistics/provenance.mcf',
     'statvar_imports/opendataforafrica/kenya_census/provenance.mcf',
@@ -253,7 +252,6 @@ EXCLUDED_PRIVATE_CACHE_FILES = frozenset({
 # (for example linking to `/blob/...` instead of the import directory).
 EXCLUDED_BLOB_LOGIC_FILES = frozenset({
     'statvar_imports/commerce_eda_poverty/provenance.mcf',
-    'statvar_imports/indonesia_census/health/provenance.mcf',
     'statvar_imports/us_cdc/cdc_mortality/provenance.mcf',
 })
 
