@@ -1,0 +1,10 @@
+Node: E:meyojzc_output->E0
+observationAbout: C:meyojzc_output->observationAbout
+observationDate: C:meyojzc_output->observationDate
+variableMeasured: C:meyojzc_output->variableMeasured
+value: C:meyojzc_output->value
+unit: C:meyojzc_output->unit
+scalingFactor: C:meyojzc_output->scalingFactor
+observationPeriod: C:meyojzc_output->observationPeriod
+measurementMethod: C:meyojzc_output->measurementMethod
+typeOf: dcs:StatVarObservation

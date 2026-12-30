@@ -1,0 +1,6 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2015-03,dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal,6467732000000,XOF,,P3M,
+country/CIV,2025-06,dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal,14993128000000,XOF,,P3M,
+country/CIV,2025-09,dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal,14948736000000,XOF,,P3M,
+country/CIV,2025-12,dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal,15214528000000,XOF,,P3M,
+country/CIV,2026-03,dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal,15756639000000,XOF,,P3M,

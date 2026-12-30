@@ -1,0 +1,16 @@
+Node: dcid:dc/base/UnitedKingdomMHCLG_IMD2019
+typeOf: dcid:Provenance
+source: dcid:dc/s/UkMinistryOfHousingCommunitiesAndLocalGovernment
+isPartOf: dcid:dc/d/UkMinistryOfHousingCommunitiesAndLocalGovernment_Imd2019
+description: "Index of Multiple Deprivation 2019 measuring relative deprivation across Lower Layer Super Output Areas (LSOAs) in England."
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019"
+sourceDataUrl: "https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019"
+license: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/uk_mhclg/imd"
+sourceReleaseFrequency: "P5Y"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 1 1,4,7,10 *"
+entityResolutionType: dcid:NoEntityResolution

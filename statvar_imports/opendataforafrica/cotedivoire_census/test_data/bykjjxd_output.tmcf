@@ -1,0 +1,10 @@
+Node: E:bykjjxd_output->E0
+observationAbout: C:bykjjxd_output->observationAbout
+observationDate: C:bykjjxd_output->observationDate
+variableMeasured: C:bykjjxd_output->variableMeasured
+value: C:bykjjxd_output->value
+unit: C:bykjjxd_output->unit
+scalingFactor: C:bykjjxd_output->scalingFactor
+observationPeriod: C:bykjjxd_output->observationPeriod
+measurementMethod: C:bykjjxd_output->measurementMethod
+typeOf: dcs:StatVarObservation
