@@ -115,6 +115,8 @@ def add_future_year_urls(start_year: Optional[int], end_year: int,
     effective_start = (max_plausible_year if start_year is None else min(
         start_year, max_plausible_year))
     effective_end = max(end_year, _BASELINE_YEAR - 1)
+    logging.info(
+        f"Generating URLs from {effective_start} down to {effective_end + 1}")
 
     for key, value in _URLS_TO_SCAN.items():
         files_to_download[key] = []
@@ -213,9 +215,6 @@ def main(_):
     logging.info(f"Ensured fresh base download directory: {FLAGS.input_path}")
 
     with create_retry_session() as session:
-        logging.info(
-            f"Generating URLs from {FLAGS.start_year or (datetime.date.today().year + 1)} "
-            f"down to {end_year + 1}")
         download_urls = add_future_year_urls(FLAGS.start_year,
                                              end_year,
                                              FLAGS.url_path_base_year,

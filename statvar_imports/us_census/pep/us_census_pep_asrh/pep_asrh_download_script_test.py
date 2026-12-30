@@ -13,6 +13,7 @@
 # limitations under the License.
 """Unit tests for pep_asrh_download_script.py."""
 
+import datetime
 import os
 import sys
 import tempfile
@@ -166,7 +167,10 @@ class TestPepAsrhDownloadScript(unittest.TestCase):
             return _mock_resp(404, {'Content-Type': 'text/html'})
 
         session.head = fake_head
-        urls = asrh.add_future_year_urls(None, 2022, 2020, session=session)
+        fixed_today = datetime.date(2026, 7, 1)
+        with mock.patch.object(asrh.datetime, 'date') as mock_date:
+            mock_date.today.return_value = fixed_today
+            urls = asrh.add_future_year_urls(None, 2022, 2020, session=session)
         self.assertEqual(len(urls['national']), 14)
         self.assertTrue(all('2020-2026' in u for u in urls['national']))
         for i in range(1, 15):
