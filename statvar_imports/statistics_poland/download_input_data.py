@@ -25,7 +25,6 @@ from util import redaction
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
-log_util.install_redacting_filter()
 
 # Outputs to source_files to match manifest.json
 OUTPUT_DIR = os.path.join(BASE_PATH, "source_files")

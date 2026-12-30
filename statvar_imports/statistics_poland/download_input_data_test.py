@@ -29,6 +29,7 @@ from download_input_data import get_pvmap_supported_years
 from download_input_data import get_request_headers
 from download_input_data import get_template_map
 from download_input_data import load_template_from_gcs
+from download_input_data import main
 from download_input_data import make_request
 from download_input_data import map_units_to_regions
 from download_input_data import parse_retry_after_seconds
@@ -319,6 +320,14 @@ class DownloadInputDataTest(unittest.TestCase):
         self.assertEqual(slept, [])
         self.assertFalse(any(synthetic_key in line for line in cm.output))
         self.assertTrue(any('[REDACTED]' in line for line in cm.output))
+
+    @patch('download_input_data.download_and_process')
+    @patch('download_input_data.log_util.install_redacting_filter')
+    def test_main_installs_redacting_filter(self, mock_install_filter,
+                                            mock_download):
+        main()
+        mock_install_filter.assert_called_once_with()
+        mock_download.assert_called_once_with()
 
     def test_stems_definitions(self):
         self.assertEqual(AGE_STEMS['0-2'], '0-2')
