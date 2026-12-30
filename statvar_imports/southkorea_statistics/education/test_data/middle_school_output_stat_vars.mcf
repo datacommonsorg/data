@@ -1,0 +1,402 @@
+Node: dcid:Count_ClassRoom_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at middle schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_ClassRoom_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at public middle schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at middle schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at public middle schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at middle schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at public middle schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllFemale_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-female middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_School_AllFemale_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-female public middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllMale_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-male middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_School_AllMale_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-male public middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_Coeducational_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of coeducational middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_School_Coeducational_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of coeducational public middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_School_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of public middle schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment7ThGrade_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 7th grade educational attainment at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:7ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainment7ThGrade_Female_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 7th grade educational attainment at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:7ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment7ThGrade_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 7th grade educational attainment at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:7ThGrade
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainment7ThGrade_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 7th grade educational attainment at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:7ThGrade
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment8ThGrade_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 8th grade educational attainment at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:8ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainment8ThGrade_Female_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 8th grade educational attainment at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:8ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment8ThGrade_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 8th grade educational attainment at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:8ThGrade
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainment8ThGrade_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 8th grade educational attainment at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:8ThGrade
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment9ThGrade_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 9th grade educational attainment at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:9ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainment9ThGrade_Female_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 9th grade educational attainment at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:9ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment9ThGrade_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 9th grade educational attainment at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:9ThGrade
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainment9ThGrade_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 9th grade educational attainment at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:9ThGrade
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female graduating students at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female graduating students at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of graduating students at middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of graduating students at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in middle school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in middle school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, Middle School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_Female_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Middle School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Student_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students at public middle schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at middle schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Teacher_Female_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at public middle schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_MiddleSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at middle schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+
+Node: dcid:Count_Teacher_MiddleSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at public middle schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:MiddleSchool
+typeOfSchool: dcid:PublicSchool

@@ -1,0 +1,10 @@
+Node: E:iktftmg_output->E0
+observationAbout: C:iktftmg_output->observationAbout
+observationDate: C:iktftmg_output->observationDate
+variableMeasured: C:iktftmg_output->variableMeasured
+value: C:iktftmg_output->value
+unit: C:iktftmg_output->unit
+scalingFactor: C:iktftmg_output->scalingFactor
+observationPeriod: C:iktftmg_output->observationPeriod
+measurementMethod: C:iktftmg_output->measurementMethod
+typeOf: dcs:StatVarObservation

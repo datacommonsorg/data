@@ -208,7 +208,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "CDCPM25.tmcf",
-                    "cleaned_csv": "output/CDCPM25_0.csv"
+                    "cleaned_csv": "output/CDCPM25_0.csv",
+                    "node_mcf": "CDCPM25_provenance.mcf"
                 },
                 {
                     "template_mcf": "CDCPM25.tmcf",

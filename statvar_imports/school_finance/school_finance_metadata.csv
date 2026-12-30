@@ -1,5 +1,9 @@
 parameter,value
-url,https://ocrdata.ed.gov/data
+url,https://civilrightsdata.ed.gov/data
 header_rows,1
-output_columns,"observationAbout, observationDate, value, variableMeasured, unit, scalingFactor"
-#input_rows,15
+mapped_rows,1
+output_columns,"observationAbout, observationDate, value, variableMeasured, unit"
+# Restrict schema reconciliation to DCID-valued schema properties so ~1M+ unique
+# numeric observation values and ~100K nces/ school IDs are not queried against
+# the DC API supercededBy endpoint.
+recon_property,"variableMeasured,unit,populationType,measuredProperty,statType,measurementQualifier,expenditureType,facultyType"
