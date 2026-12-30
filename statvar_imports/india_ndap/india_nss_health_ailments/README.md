@@ -5,9 +5,9 @@
 This project processes and imports health ailment data from the **National Sample Survey (NSS) Report No. 556 on Health in India**. The dataset provides a profile of ailments, healthcare facility usage, and expenditures based on a survey.
 
 * **Source URL**: [https://ndap.niti.gov.in/dataset/7300](https://ndap.niti.gov.in/dataset/7300)
-* **Import Type**: Semi-Automated
+* **Import Type**: Automated (weekly cron in `manifest.json`: `0 10 * * 6`)
 * **Source Data Availability**: Released by NDAP (NITI Aayog) based on periodic NSS survey rounds. Not updated on a regular cadence.
-* **Release Frequency**: Ad-hoc (typically once every 5 years); updated manually by team when a new round is published
+* **Release Frequency**: Ad-hoc (typically once every 5 years)
 * **Notes**: The dataset includes metrics on various ailments as reported during NSS rounds. Each row represents health-related observations per ailment per state per year.
 
 ---
@@ -38,19 +38,17 @@ Before ingestion, the following preprocessing is done:
 
 ## 3. Autorefresh Type
 
-**Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`)
+**Automated**
 
-* **Steps**:
+* **Steps** (run on the weekly schedule in `manifest.json`):
 
-  1. Monitor [NDAP Dataset 7300](https://ndap.niti.gov.in/dataset/7300) for new survey releases. If a new NSS survey round changes the indicators or dimensions, update `_QUERY_PARAMS` in `download_script.py`. If the NDAP API key stops working, replace it (see Section 5).
-  2. Download raw data using `download_script.py`
-  3. Preprocess using `stat_var_processor.py` with updated CSV and mapping files
-  4. Run linting and validation
-  5. Upload final files to:
+  1. Download raw data using `download_script.py`
+  2. Preprocess using `stat_var_processor.py`
+  3. Run linting and validation
+* **When a manual change is needed**:
 
-     * `gs://datcom-imports/india_ndap/NDAP_NSS_Health/latest/`
-  6. Trigger `run_import.sh` manually for test/prod ingestion
-* **Note**: This pipeline is semi-automated using a scheduled cron. The NDAP API key is stored in Secret Manager.
+  * If a new NSS survey round changes the indicators or dimensions, update `_QUERY_PARAMS` in `download_script.py`.
+  * If the NDAP API key stops working, replace it (see Section 5).
 
 ---
 
