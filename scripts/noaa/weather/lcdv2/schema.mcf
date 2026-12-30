@@ -1,0 +1,25 @@
+Node: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_LocalClimatologicalDataV2
+typeOf: dcid:Dataset
+name: "Local Climatological Data (LCD) Version 2"
+source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+url: "https://www.ncei.noaa.gov/products/land-based-station/local-climatological-data"
+description: "Global hourly and daily (SOD) surface weather observations in SI metric units derived from NOAA NCEI GHCNh and GHCNd datasets."
+
+Node: dcid:MillimeterPerDay
+typeOf: dcs:UnitOfMeasure
+name: "MillimeterPerDay"
+shortDisplayName: "mm/day"
+description: "A rate unit that represents millimeters of precipitation or snowfall per day."
+
+Node: dcid:snowDepth
+typeOf: schema:Property
+name: "snowDepth"
+domainIncludes: schema:Place
+rangeIncludes: dcs:Quantity
+description: "Depth of snow accumulated on the ground."
+
+Node: dcid:NOAA_LCDv2
+typeOf: dcs:MeasurementMethodEnum
+name: "NOAA LCDv2"
+description: "Measurement method for observed historical weather statistics derived from NOAA NCEI Local Climatological Data v2 (LCDv2) hourly and daily summary-of-day station records."
+descriptionUrl: "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/doc/lcdv2_DOCUMENTATION.pdf"

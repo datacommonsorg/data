@@ -11,7 +11,7 @@ sourceDataUrl: "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/", "https:
 license: "https://www.noaa.gov/disclaimer"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:CustomScript
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/historical_weather"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/weather/historical"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh

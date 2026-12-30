@@ -17,11 +17,12 @@ import os
 import sys
 import unittest
 
-_TEST_DIR = os.path.dirname(os.path.abspath(__file__))
-if _TEST_DIR not in sys.path:
-    sys.path.insert(0, _TEST_DIR)
+_REPO_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+if _REPO_DIR not in sys.path:
+    sys.path.insert(0, _REPO_DIR)
 
-import export_places
+from scripts.noaa.weather import export_places
 
 
 class ExportPlacesTest(unittest.TestCase):

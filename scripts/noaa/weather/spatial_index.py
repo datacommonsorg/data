@@ -11,12 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Builds a 50 km ECEF spherical chord spatial index between GHCN stations and places."""
+"""Builds a 50 km ECEF spherical chord spatial index between NOAA stations and places."""
 
 import math
 import os
 import sys
 import tempfile
+from typing import Sequence
 
 _REPO_DIR = os.path.abspath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -33,9 +34,10 @@ from scipy.spatial import cKDTree
 
 from util import log_util
 
-# Mean Earth radius in km used by S2Earth (matches weather_importer.cc).
+# Mean Earth radius in km used by S2Earth.
 R_EARTH_KM = 6371.01
 DEFAULT_RADIUS_KM = 50.0
+DEFAULT_PLACES_FILE = 'gs://unresolved_mcf/noaa/weather/places_centroids.parquet'
 _BATCH_SIZE = 50000
 
 _FLAGS = flags.FLAGS
@@ -46,11 +48,11 @@ def _define_flags() -> None:
         'stations_file',
         os.path.join(os.path.dirname(os.path.abspath(__file__)), 'input_files',
                      'ghcnd-stations.txt'),
-        'Path to ghcnd-stations.txt.',
+        'Path to fixed-width station catalog (ghcnd-stations.txt or lcdv2-station-list.txt).',
     )
     flags.DEFINE_string(
         'places_file',
-        'gs://unresolved_mcf/noaa/historical_weather/places_centroids.parquet',
+        DEFAULT_PLACES_FILE,
         'Path to place centroids Parquet or CSV (local or gs://).',
     )
     flags.DEFINE_string(
@@ -67,7 +69,7 @@ def _define_flags() -> None:
 
 
 def parse_ghcnd_stations(stations_path: str) -> pd.DataFrame:
-    """Parses fixed-width ghcnd-stations.txt into (station_id, latitude, longitude)."""
+    """Parses fixed-width GHCN/LCDv2 station catalog into (station_id, latitude, longitude)."""
     if not os.path.exists(stations_path):
         raise FileNotFoundError(
             f'Stations metadata file not found: {stations_path}')
@@ -96,9 +98,44 @@ def parse_ghcnd_stations(stations_path: str) -> pd.DataFrame:
 
     df = pd.DataFrame(rows, columns=['station_id', 'latitude', 'longitude'])
     df = df.drop_duplicates(subset=['station_id']).reset_index(drop=True)
-    logging.info('Parsed %d valid GHCN stations from %s', len(df),
-                 stations_path)
+    logging.info('Parsed %d valid stations from %s', len(df), stations_path)
     return df
+
+
+def merge_station_frames(frames: Sequence[pd.DataFrame]) -> pd.DataFrame:
+    """Concatenates, validates, and deduplicates station coordinate frames."""
+    non_empty = [f for f in frames if f is not None and not f.empty]
+    if not non_empty:
+        raise ValueError('No non-empty station frames provided.')
+
+    required = {'station_id', 'latitude', 'longitude'}
+    cleaned: list[pd.DataFrame] = []
+    for frame in non_empty:
+        missing = required - set(frame.columns)
+        if missing:
+            raise ValueError(
+                f'Station frame missing required columns: {sorted(missing)}')
+        sub = frame[['station_id', 'latitude', 'longitude']].copy()
+        sub['station_id'] = sub['station_id'].astype(str).str.strip()
+        sub['latitude'] = pd.to_numeric(sub['latitude'], errors='coerce')
+        sub['longitude'] = pd.to_numeric(sub['longitude'], errors='coerce')
+        sub = sub.dropna(subset=['station_id', 'latitude', 'longitude'])
+        sub = sub[(sub['station_id'] != '') &
+                  (sub['latitude'].between(-90.0, 90.0)) &
+                  (sub['longitude'].between(-180.0, 180.0)) &
+                  ~((sub['latitude'] == 0.0) & (sub['longitude'] == 0.0))]
+        if not sub.empty:
+            cleaned.append(sub)
+
+    if not cleaned:
+        raise ValueError('No valid stations remain after coordinate filtering.')
+
+    merged = pd.concat(cleaned, ignore_index=True)
+    merged = merged.drop_duplicates(subset=['station_id'],
+                                    keep='first').reset_index(drop=True)
+    logging.info('Merged %d unique valid stations from %d frame(s)',
+                 len(merged), len(cleaned))
+    return merged
 
 
 def _download_gcs_to_local(gcs_uri: str, dest_path: str) -> None:
@@ -212,7 +249,7 @@ def build_station_to_places(
         batch_xyz = place_xyz[start:end]
         matches = tree.query_ball_point(batch_xyz, r=chord_threshold)
 
-        # Enforce strict '<' threshold matching weather_importer.cc.
+        # Enforce strict '<' threshold matching spherical chord radius.
         for offset, st_indices in enumerate(matches):
             if not st_indices:
                 continue

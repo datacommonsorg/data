@@ -1,0 +1,136 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_active_statvars_freshness",
+            "description": "Verifies core SSODv2 monthly/annual StatVars stay current (allowing Jan-Feb rollover to previous year) and cover >= 1,000 places per shard.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, TRY_CAST(substr(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) AS LatestYear, NumPlaces FROM stats WHERE StatVar IN ('Mean_Temperature', 'Max_Temperature', 'Min_Temperature', 'Mean_BarometricPressure', 'Mean_Visibility', 'Mean_WindSpeed', 'Mean_Rainfall')",
+                "condition": "COALESCE(LatestYear, 0) >= CASE WHEN EXTRACT(MONTH FROM CURRENT_DATE) <= 2 THEN EXTRACT(YEAR FROM CURRENT_DATE) - 1 ELSE EXTRACT(YEAR FROM CURRENT_DATE) END AND COALESCE(NumPlaces, 0) >= 1000"
+            }
+        },
+        {
+            "rule_id": "check_min_date_recent_window",
+            "description": "Verifies the scheduled recent window starts at 2024 (earlier 1900-2023 history is ingested from GCS historic/).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, CAST(MinDate AS VARCHAR) AS MinDateStr FROM stats WHERE StatVar IN ('Mean_Temperature', 'Max_Temperature', 'Min_Temperature', 'Mean_BarometricPressure', 'Mean_Visibility', 'Mean_WindSpeed', 'Mean_Rainfall')",
+                "condition": "MinDateStr <= '2024-02'"
+            }
+        },
+        {
+            "rule_id": "check_temperature_min_bounds",
+            "description": "Verifies temperature observations are >= -100 C.",
+            "validator": "MIN_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*_Temperature"
+                    ]
+                }
+            },
+            "params": {
+                "minimum": -100
+            }
+        },
+        {
+            "rule_id": "check_temperature_max_bounds",
+            "description": "Verifies temperature observations are <= 70 C.",
+            "validator": "MAX_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*_Temperature"
+                    ]
+                }
+            },
+            "params": {
+                "maximum": 70
+            }
+        },
+        {
+            "rule_id": "check_precip_snow_wind_non_negative",
+            "description": "Verifies precipitation, rainfall, snow depth, and wind speed are non-negative.",
+            "validator": "MIN_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*(Rainfall|Precipitation|SnowDepth|WindSpeed).*"
+                    ]
+                }
+            },
+            "params": {
+                "minimum": 0
+            }
+        },
+        {
+            "rule_id": "check_pressure_min_bounds",
+            "description": "Verifies sea-level barometric pressure observations are >= 850 mbar.",
+            "validator": "MIN_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*_BarometricPressure"
+                    ]
+                }
+            },
+            "params": {
+                "minimum": 850
+            }
+        },
+        {
+            "rule_id": "check_pressure_max_bounds",
+            "description": "Verifies sea-level barometric pressure observations are <= 1100 mbar.",
+            "validator": "MAX_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*_BarometricPressure"
+                    ]
+                }
+            },
+            "params": {
+                "maximum": 1100
+            }
+        },
+        {
+            "rule_id": "check_visibility_bounds",
+            "description": "Verifies visibility observations are within [0, 200] km.",
+            "validator": "MIN_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*_Visibility"
+                    ]
+                }
+            },
+            "params": {
+                "minimum": 0
+            }
+        },
+        {
+            "rule_id": "check_visibility_max_bounds",
+            "description": "Verifies visibility observations are <= 200 km.",
+            "validator": "MAX_VALUE_CHECK",
+            "scope": {
+                "variables": {
+                    "regex": [
+                        ".*_Visibility"
+                    ]
+                }
+            },
+            "params": {
+                "maximum": 200
+            }
+        },
+        {
+            "rule_id": "check_goldens_summary_report",
+            "description": "Verifies all expected SSODv2 StatVars are emitted with exact measurementMethod and unit metadata.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        }
+    ]
+}

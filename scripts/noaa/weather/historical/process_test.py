@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Unit tests for process.py."""
+"""Unit tests for scripts/noaa/weather/historical/process.py."""
 
 import glob
 import gzip
@@ -25,10 +25,11 @@ import unittest
 import pandas as pd
 
 _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
-if _TEST_DIR not in sys.path:
-    sys.path.insert(0, _TEST_DIR)
+_REPO_DIR = os.path.abspath(os.path.join(_TEST_DIR, '..', '..', '..', '..'))
+if _REPO_DIR not in sys.path:
+    sys.path.insert(0, _REPO_DIR)
 
-import process
+from scripts.noaa.weather.historical import process
 
 
 def _load_long_csvs(output_dir: str) -> pd.DataFrame:
@@ -105,7 +106,6 @@ class ProcessTest(unittest.TestCase):
             self.assertEqual(len(df), summary['total_observations'])
             self.assertFalse(df.isna().any().any())
 
-            # Cook County 2024-03: TAVG derived as (10 + 0) / 2 = 5.0; Q_FLAG='G' & -9999 dropped.
             expected_cook = [
                 ('dcid:Min_Temperature', 'dcs:Celsius', 0.0),
                 ('dcid:Max_Temperature', 'dcs:Celsius', 10.0),
@@ -124,12 +124,10 @@ class ProcessTest(unittest.TestCase):
                 self.assertEqual(row['unit'], unit)
                 self.assertAlmostEqual(float(row['value']), expected_val)
 
-            # Cook County 2024-03 has incomplete days -> no Sum_Precipitation emitted.
             self.assertIsNone(
                 _lookup_obs(df, 'geoId/17031', '2024-03', 'P1M',
                             'dcid:Sum_Precipitation'))
 
-            # Portland 2024-01 (only 2 days): Mean_Rainfall=15.0, no Sum_Precipitation.
             pdx_jan_rain = _lookup_obs(df, 'geoId/4159000', '2024-01', 'P1M',
                                        'dcid:Mean_Rainfall')
             self.assertAlmostEqual(float(pdx_jan_rain['value']), 15.0)
@@ -138,7 +136,6 @@ class ProcessTest(unittest.TestCase):
                 _lookup_obs(df, 'geoId/4159000', '2024-01', 'P1M',
                             'dcid:Sum_Precipitation'))
 
-            # Portland 2024-02 (26 days in leap year 2024 >= 29 - 3 = 26): Sum_Precipitation=26.0.
             pdx_feb_rain = _lookup_obs(df, 'geoId/4159000', '2024-02', 'P1M',
                                        'dcid:Mean_Rainfall')
             pdx_feb_sum = _lookup_obs(df, 'geoId/4159000', '2024-02', 'P1M',
@@ -147,10 +144,8 @@ class ProcessTest(unittest.TestCase):
             self.assertAlmostEqual(float(pdx_feb_sum['value']), 26.0)
             self.assertEqual(pdx_feb_sum['unit'], 'dcs:Millimeter')
 
-            # Incomplete year -> no P1Y rows.
             self.assertTrue(df[df['observation_period'] == 'P1Y'].empty)
 
-            # Re-running produces identical shard & part placement.
             output_dir2 = os.path.join(tmpdir, 'output2')
             summary2 = process.run_pipeline(
                 input_dir=input_dir,
@@ -175,8 +170,6 @@ class ProcessTest(unittest.TestCase):
                 os.path.join(_TEST_DIR, 'test_data', 'stations_sample.txt'),
                 os.path.join(input_dir, 'ghcnd-stations.txt'),
             )
-            # Generate 28 days for every month 1..12 in 2023 across two Cook County stations
-            # (10.0 mm and 20.0 mm -> daily spatial mean 15.0 mm/day, avoiding double counting).
             rows = []
             for month in range(1, 13):
                 for day in range(1, 29):
@@ -205,7 +198,6 @@ class ProcessTest(unittest.TestCase):
             df = _load_long_csvs(output_dir)
             self.assertFalse(df.isna().any().any())
 
-            # 12 months * 28 days * 15.0 mm/day = 5040.0 mm (NOT 10080.0 from 2 stations).
             annual_precip = _lookup_obs(df, 'geoId/17031', '2023', 'P1Y',
                                         'dcid:Sum_Precipitation')
             annual_temp = _lookup_obs(df, 'geoId/17031', '2023', 'P1Y',

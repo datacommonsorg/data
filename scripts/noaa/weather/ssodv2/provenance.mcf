@@ -1,0 +1,19 @@
+Node: dcid:dc/base/NOAA_SSODv2_Historical_Weather
+typeOf: dcid:Provenance
+name: "NOAA SSODv2 Historical Observed Weather"
+description: "Monthly and annual subnational observed weather statistics aggregated from NOAA NCEI Synoptic Summary of the Day v2 (SSODv2) station records (00-24 UTC, derived from GHCNh, official daily successor to GSOD) within a 50 km radius of place centroids."
+source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+isPartOf: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_SynopticSummaryOfTheDayV2
+url: "https://www.ncei.noaa.gov/oa/synoptic-summary-of-the-day/index.html"
+descriptionUrl: "https://www.ncei.noaa.gov/oa/synoptic-summary-of-the-day/v2/doc/ssodv2_DOCUMENTATION.pdf"
+sourceDataUrl: "https://www.ncei.noaa.gov/oa/synoptic-summary-of-the-day/index.html"
+license: "https://www.noaa.gov/disclaimer"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/weather/ssodv2"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 5 * * 1"
+sourceReleaseFrequency: "P1D"
+earliestObservationDate: "1900-01"

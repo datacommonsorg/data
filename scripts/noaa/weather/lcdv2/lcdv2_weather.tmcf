@@ -1,0 +1,9 @@
+Node: E:Weather->E0
+typeOf: dcs:StatVarObservation
+variableMeasured: C:Weather->variable_measured
+value: C:Weather->value
+observationAbout: C:Weather->dcid
+observationDate: C:Weather->date
+observationPeriod: C:Weather->observation_period
+unit: C:Weather->unit
+measurementMethod: dcid:dcAggregate/NOAA_LCDv2

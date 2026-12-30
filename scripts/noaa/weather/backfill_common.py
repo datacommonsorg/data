@@ -11,90 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Backfills 1900-2023 historical GHCN-Daily data into compressed MCF shards.
+"""Shared historic backfill driver generating compressed .mcf.gz shards."""
 
-Run this operator driver outside scheduled Cloud Batch to produce static
-historical MCF files (`historic_shard_*.mcf.gz`) for staging into:
-gs://<bucket>/scripts/noaa/historical_weather/NOAA_GHCN_Historical_Weather/historic/
-"""
-
+from collections.abc import Callable, Sequence
 import glob
 import gzip
 import os
 import shutil
 import subprocess
-import sys
 
-from absl import app
-from absl import flags
 from absl import logging
-
-_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-_REPO_DIR = os.path.abspath(os.path.join(_MODULE_DIR, '..', '..', '..'))
-if _MODULE_DIR not in sys.path:
-    sys.path.insert(0, _MODULE_DIR)
-if _REPO_DIR not in sys.path:
-    sys.path.insert(0, _REPO_DIR)
-
-import download
-import process
-
-from util import log_util
-
-_FLAGS = flags.FLAGS
-
-
-def _define_flags() -> None:
-    flags.DEFINE_string(
-        'work_dir',
-        '/tmp/ghcn_historic_backfill',
-        'Working directory outside the repo for downloaded archives and outputs.',
-    )
-    flags.DEFINE_string(
-        'places_file',
-        'gs://unresolved_mcf/noaa/historical_weather/places_centroids.parquet',
-        'Path to place centroids Parquet or CSV (local or gs://).',
-    )
-    flags.DEFINE_string(
-        'import_tool_jar',
-        '/import-tool.jar',
-        'Path to datacommons import-tool.jar.',
-    )
-    flags.DEFINE_integer(
-        'start_year',
-        1900,
-        'First historical year (inclusive).',
-    )
-    flags.DEFINE_integer(
-        'end_year',
-        2023,
-        'Last historical year (inclusive; keep < scheduled manifest start_year).',
-    )
-    flags.DEFINE_integer(
-        'num_shards',
-        16,
-        'Number of deterministic place-hashed historic shards.',
-    )
-    flags.DEFINE_integer(
-        'parts_per_shard',
-        4,
-        'Number of deterministic sub-part CSV files per historic shard.',
-    )
-    flags.DEFINE_integer(
-        'num_threads',
-        8,
-        'Threads (-n) passed to import-tool.jar genmcf.',
-    )
-    flags.DEFINE_boolean(
-        'run_genmcf',
-        True,
-        'Whether to invoke import-tool.jar genmcf to emit compressed .mcf.gz files.',
-    )
-    flags.DEFINE_boolean(
-        'existence_checks',
-        True,
-        'Whether to enable import-tool.jar API existence checks (-e).',
-    )
 
 
 def _compress_mcf_dir(genmcf_dir: str, dest_dir: str,
@@ -117,6 +43,10 @@ def _compress_mcf_dir(genmcf_dir: str, dest_dir: str,
 
 
 def run_backfill(
+    download_fn: Callable[..., dict],
+    process_fn: Callable[..., dict],
+    tmcf_path: str,
+    node_mcf_paths: Sequence[str],
     work_dir: str,
     places_file: str,
     import_tool_jar: str,
@@ -128,7 +58,7 @@ def run_backfill(
     run_genmcf: bool = True,
     existence_checks: bool = True,
 ) -> list[str]:
-    """Downloads, processes, and optionally resolves 1900-2023 historic shards."""
+    """Downloads, processes, and optionally resolves historical weather shards."""
     if start_year > end_year:
         raise ValueError(
             f'start_year ({start_year}) must be <= end_year ({end_year}).')
@@ -141,13 +71,13 @@ def run_backfill(
     historic_dir = os.path.join(work_dir, 'historic')
     counters_path = os.path.join(work_dir, 'counters_historic.json')
 
-    download.download_ghcn_daily(
+    download_fn(
         output_dir=input_dir,
         start_year=start_year,
         end_year=end_year,
         cleanup_stale=False,
     )
-    process.run_pipeline(
+    process_fn(
         input_dir=input_dir,
         output_dir=csv_dir,
         places_file=places_file,
@@ -162,11 +92,7 @@ def run_backfill(
         return sorted(
             glob.glob(os.path.join(csv_dir, 'weather_shard_*_part_*.csv')))
 
-    tmcf_path = os.path.join(_MODULE_DIR, 'historical_weather.tmcf')
-    schema_mcf = os.path.join(_MODULE_DIR, 'schema.mcf')
-    stat_vars_mcf = os.path.join(_MODULE_DIR, 'stat_vars.mcf')
     emitted_gz: list[str] = []
-
     for shard_id in range(num_shards):
         part_csvs = sorted(
             glob.glob(
@@ -187,12 +113,7 @@ def run_backfill(
         ]
         if not existence_checks:
             cmd.append('-e=false')
-        cmd.extend([
-            tmcf_path,
-            schema_mcf,
-            stat_vars_mcf,
-            *part_csvs,
-        ])
+        cmd.extend([tmcf_path, *node_mcf_paths, *part_csvs])
         logging.info('Running genmcf for historic shard %d/%d', shard_id + 1,
                      num_shards)
         subprocess.run(cmd, check=True)
@@ -203,24 +124,3 @@ def run_backfill(
     logging.info('Generated %d historic .mcf.gz files in %s', len(emitted_gz),
                  historic_dir)
     return emitted_gz
-
-
-def main(_) -> None:
-    log_util.configure_logging(enable_cloud_logging=True)
-    run_backfill(
-        work_dir=_FLAGS.work_dir,
-        places_file=_FLAGS.places_file,
-        import_tool_jar=_FLAGS.import_tool_jar,
-        start_year=_FLAGS.start_year,
-        end_year=_FLAGS.end_year,
-        num_shards=_FLAGS.num_shards,
-        parts_per_shard=_FLAGS.parts_per_shard,
-        num_threads=_FLAGS.num_threads,
-        run_genmcf=_FLAGS.run_genmcf,
-        existence_checks=_FLAGS.existence_checks,
-    )
-
-
-if __name__ == '__main__':
-    _define_flags()
-    app.run(main)
