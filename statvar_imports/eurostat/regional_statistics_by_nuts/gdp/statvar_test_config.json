@@ -3,7 +3,7 @@
     "test_name": "Test_EurostatData_GDP",
     "statvar_processor_args": {
       "input_data": "test_data/eurostat_gdp_input.tsv",
-      "pv_map": "eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv",
+      "pv_map": "eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv,observationAbout:../../../../util/country_alpha2_pvmap.csv",
       "config_file": "eurostat_gdp_statvar_processor_config.csv",
       "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
       "output_path": "output/eurostat_gdp_output"

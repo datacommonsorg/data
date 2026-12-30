@@ -1,8 +1,8 @@
 #key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4,property-5,value-5,property-6,value-6,property-7,value-7,property-8,value-8
 # Observation defaults
 DEFAULT_PV,observationPeriod,P1Y
-# NUTS region codes
-Cell:1:1,#Regex,"^[^,]+,[^,]+,(?P<NutsGeo>(?=[A-Z0-9]*[0-9])(?!EU28$)[A-Z0-9]{3,5})$",observationAbout,nuts/{NutsGeo}
+# Geo codes: 2-letter country -> resolved via observationAbout:../../../../util/country_alpha2_pvmap.csv; digit-containing 3-5 char NUTS -> nuts/{NutsGeo}
+Cell:1:1,#Regex,"^[^,]+,[^,]+,(?:(?P<observationAbout>[A-Z]{2})|(?P<NutsGeo>(?=[A-Z0-9]*[0-9])(?!EU28$)[A-Z0-9]{3,5}))$",observationAbout,nuts/{NutsGeo}
 # Mapped GDP unit codes
 mio_eur,populationType,EconomicActivity,activitySource,GrossDomesticProduction,measuredProperty,amount,statType,measuredValue,measurementQualifier,Nominal,unit,Euro,measurementMethod,EurostatRegionalStatistics,#Multiply,1000000
 eur_hab,populationType,EconomicActivity,activitySource,GrossDomesticProduction,measuredProperty,amount,statType,measuredValue,measurementQualifier,Nominal,measurementDenominator,Count_Person,unit,Euro,measurementMethod,EurostatRegionalStatistics

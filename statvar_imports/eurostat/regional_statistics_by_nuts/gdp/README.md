@@ -47,15 +47,15 @@ This import ingests Eurostat regional Gross Domestic Product (GDP) and GDP per i
    ```
 
 2. **Stage 3a — Process live TSV (`eurostat_gdp`):**
-   - Runs `stat_var_processor.py` directly on `artifacts/EurostatData_GDP/input_files/nama_10r_3gdp.tsv` with `eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv` and `eurostat_gdp_statvar_processor_config.csv`.
+   - Runs `stat_var_processor.py` directly on `artifacts/EurostatData_GDP/input_files/nama_10r_3gdp.tsv` with `eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv,observationAbout:../../../../util/country_alpha2_pvmap.csv` and `eurostat_gdp_statvar_processor_config.csv`.
    - **Scale & precision:** Multiplies million-denominated units (`mio_eur`, `mio_nac`, `mio_pps_eu27_2020`) by `1000000` and sets `output_precision_digits,12` to preserve exact IEEE-754 float64 baseline precision (`output_columns` fixes the CSV schema ending in `#input`).
-   - **Place resolution:** Maps ~58 country codes (`country/{ALPHA3}`), 70 letter-only NUTS1 codes (`nuts/{CODE}`), and digit-containing 3–5 character NUTS codes via `Cell:1:1` `#Regex` (`(?=[A-Z0-9]*[0-9])(?!EU28$)[A-Z0-9]{3,5}`). Explicitly `#ignore`s `eu27_2020`, `eu28`, and 36 extra-regio (`*Z` / `*ZZ` / `*ZZZ`) codes.
+   - **Place resolution:** `Cell:1:1` `#Regex` extracts 2-letter country codes into `observationAbout` (resolved via `observationAbout:../../../../util/country_alpha2_pvmap.csv` so unit codes cannot collide) and digit-containing 3–5 character NUTS codes into `nuts/{NutsGeo}` (`(?=[A-Z0-9]*[0-9])(?!EU28$)[A-Z0-9]{3,5}`). `eurostat_places_pvmap.csv` keeps the 70 letter-only NUTS1 codes (`nuts/{CODE}`) plus `#ignore` rows for `eu27_2020`, `eu28`, and 36 extra-regio (`*Z` / `*ZZ` / `*ZZZ`) codes.
    - **Unit exclusions & footnote flags:** Strips Eurostat status flags via `number_separator,", bpedusrf"` and `#ignore`s excluded unit codes (`eur_hab_eu`, `eur_hab_eu27_2020`, `mio_pps`, `pps_eu27_2020_hab`, `pps_hab`, `pps_hab_eu`).
 
    ```bash
    ../../../../.env/bin/python ../../../../tools/statvar_importer/stat_var_processor.py \
      --input_data=artifacts/EurostatData_GDP/input_files/nama_10r_3gdp.tsv \
-     --pv_map=eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv \
+     --pv_map=eurostat_gdp_pvmap.csv,eurostat_places_pvmap.csv,observationAbout:../../../../util/country_alpha2_pvmap.csv \
      --config_file=eurostat_gdp_statvar_processor_config.csv \
      --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf \
      --output_path=artifacts/EurostatData_GDP/output/eurostat_gdp \
@@ -85,8 +85,8 @@ This import ingests Eurostat regional Gross Domestic Product (GDP) and GDP per i
 |---|---|
 | `manifest.json` | Import specification, sequential commands, `import_inputs`, `source_files`, `cron_schedule`, `validation_config_file` |
 | `download.py`, `download_test.py` | Stage 1 Eurostat TSV downloader and mocked unit tests |
-| `eurostat_gdp_pvmap.csv` | StatVar, unit scaling, excluded unit, and year mappings for `nama_10r_3gdp.tsv` |
-| `eurostat_places_pvmap.csv` | Eurostat country, NUTS, aggregate, and extra-regio geo mappings / ignores |
+| `eurostat_gdp_pvmap.csv` | StatVar, unit scaling, excluded unit, country/NUTS `Cell:1:1` geo extraction, and year mappings for `nama_10r_3gdp.tsv` |
+| `eurostat_places_pvmap.csv` | Letter-only NUTS1 geo mappings (`nuts/{CODE}`) and `#ignore` rows for aggregates and extra-regio codes (country codes use `observationAbout:../../../../util/country_alpha2_pvmap.csv`) |
 | `eurostat_gdp_statvar_processor_config.csv` | Processor config for live TSV (`header_rows=1`, `mapped_columns=1`, `number_separator=", bpedusrf"`, `output_precision_digits=12`) |
 | `eurostat_gdp_historical_pvmap.csv`, `eurostat_gdp_historical_statvar_processor_config.csv` | PV map and config for `historical_deleted.csv` |
 | `historical_deleted.csv` | 751 legacy deleted historical rows (`1,505` observations) preserved verbatim for parity |
