@@ -621,8 +621,8 @@ class RunIntegrationTest(unittest.TestCase):
 
                     if label == 'mismatch':
                         for target in (manifest_path, prov_path):
-                            single_code, single_out = self._run(
-                                tmp, paths=[target])
+                            single_code, single_out = self._run(tmp,
+                                                                paths=[target])
                             self.assertEqual(single_code, 1, single_out)
                             self.assertIn(expected_substr, single_out)
 

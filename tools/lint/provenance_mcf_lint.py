@@ -579,8 +579,8 @@ def _is_under(path: str, roots: list[str]) -> bool:
 
 
 def _iter_manifest_node_mcf_items(
-    data: object, m_rel: str
-) -> tuple[list[tuple[str, str, str]], list[str]]:
+        data: object,
+        m_rel: str) -> tuple[list[tuple[str, str, str]], list[str]]:
     """Extracts `(import_name, node_mcf_item, cron_schedule)` and errors."""
     items_out: list[tuple[str, str, str]] = []
     errors: list[str] = []
