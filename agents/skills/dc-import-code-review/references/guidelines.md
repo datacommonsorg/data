@@ -32,7 +32,7 @@ repository contracts and instructions take precedence.
   `true`.
 - For any historic MCF files (`historic/*.mcf*`) staged for an import, verify
   that `StatVarObservation` nodes are resolved—carrying `dcid: "dc/o/..."` or
-  `Node: dcid:dc/o/...`—rather than unresolved pre-resolution MCFs; report
+  `Node: dc/o/...`—rather than unresolved pre-resolution MCFs; report
   unresolved historic observation MCFs as P0.
 - Keep curator contacts valid without prescribing one fixed email value.
 
