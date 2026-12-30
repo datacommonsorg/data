@@ -1,0 +1,28 @@
+Node: dcid:Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Count of Birth Event"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Divorced
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+maritalStatus: dcid:Divorced
+
+Node: dcid:Count_Person_Married
+typeOf: dcid:StatisticalVariable
+name: "Population: Married"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+maritalStatus: dcid:Married

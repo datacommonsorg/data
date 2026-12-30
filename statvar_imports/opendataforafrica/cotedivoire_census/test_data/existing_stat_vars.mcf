@@ -1,0 +1,1278 @@
+Node: Amount_Debt
+typeOf: dcs:StatisticalVariable
+name: "Amount of Debt"
+populationType: Debt
+measuredProperty: amount
+statType: measuredValue
+
+Node: Amount_EconomicActivity_ExpenditureActivity_AsAFractionOf_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcs:StatisticalVariable
+name: "Amount of Economic Activity: Expenditure Activity (As Fraction of Amount Economic Activity Gross Domestic Production)"
+populationType: EconomicActivity
+measuredProperty: amount
+statType: measuredValue
+measurementDenominator: Amount_EconomicActivity_GrossDomesticProduction
+activitySource: ExpenditureActivity
+
+Node: Exports_EconomicActivity
+typeOf: dcs:StatisticalVariable
+name: "Amount of exports"
+populationType: EconomicActivity
+measuredProperty: exports
+statType: measuredValue
+
+Node: Imports_EconomicActivity
+typeOf: dcs:StatisticalVariable
+name: "Amount of imports"
+populationType: EconomicActivity
+measuredProperty: imports
+statType: measuredValue
+
+Node: AmountOutstanding_Debt
+typeOf: dcs:StatisticalVariable
+name: "Amount outstanding debt"
+populationType: Debt
+measuredProperty: amountOutstanding
+statType: measuredValue
+
+Node: Count_BirthEvent_HealthPersonnel_AsAFractionOf_Count_BirthEvent
+typeOf: dcs:StatisticalVariable
+name: "Births attended by skilled health personnel (%)"
+populationType: BirthEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent
+birthConductedBy: HealthPersonnel
+
+Node: Count_ClassRoom
+typeOf: dcs:StatisticalVariable
+name: "Count of Class Room"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_ClassRoom_LowerSecondary
+typeOf: dcs:StatisticalVariable
+name: "Count of Class Room: Lower Secondary"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: LowerSecondary
+
+Node: Count_ClassRoom_UpperSecondaryEducation
+typeOf: dcs:StatisticalVariable
+name: "Count of Class Room: Upper Secondary Education"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: UpperSecondaryEducation
+
+Node: Count_HealthEstablishment
+typeOf: dcs:StatisticalVariable
+name: "Count of Health Establishment"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_HealthEstablishment_Hospital
+typeOf: dcs:StatisticalVariable
+name: "Count of Health Establishment: Hospital"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: Hospital
+
+Node: Count_MedicalConditionIncident_ConditionMalaria_AsAFractionOf_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Count of Medical Condition Incident: Malaria (Per Capita)"
+populationType: MedicalConditionIncident
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person
+medicalCondition: Malaria
+
+Node: Count_MortalityEvent_5OrMoreYears_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 5 Years or More (As Fraction of Count Birth Event Live Birth)"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent_LiveBirth
+age: Years5Onwards
+
+Node: Count_School
+typeOf: dcs:StatisticalVariable
+name: "Count of School"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Student
+typeOf: dcs:StatisticalVariable
+name: "Count of Student"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Student_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+
+Node: Count_Student_LowerSecondary
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Lower Secondary"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: LowerSecondary
+
+Node: Count_Student_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Male"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+
+Node: Count_Student_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Private School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PrivateSchool
+
+Node: Count_Student_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Public School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PublicSchool
+
+Node: Count_Student_UpperSecondaryEducation
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Upper Secondary Education"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+enrollmentLevel: UpperSecondaryEducation
+
+Node: Count_Teacher_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: Female"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+
+Node: Count_Teacher_LowerSecondary
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: Lower Secondary"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+schoolGradeLevel: LowerSecondary
+
+Node: Count_Teacher_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: Male"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+
+Node: Count_Teacher_UniversityAndCollegeTeacher
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: University And College Teacher"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: UniversityAndCollegeTeacher
+
+Node: Count_Teacher_UpperSecondaryEducation
+typeOf: dcs:StatisticalVariable
+name: "Count of Teacher: Upper Secondary Education"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+enrollmentLevel: UpperSecondaryEducation
+
+Node: Count_ClassRoom_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of classrooms in private schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PrivateSchool
+
+Node: Count_ClassRoom_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of classrooms in public schools"
+populationType: ClassRoom
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PublicSchool
+
+Node: Count_HealthcareWorker_Pharmacist
+typeOf: dcs:StatisticalVariable
+name: "Count of healthcare workers who are pharmacists"
+populationType: HealthcareWorker
+measuredProperty: count
+statType: measuredValue
+healthcareWorkerType: Pharmacist
+
+Node: Count_HospitalBed
+typeOf: dcs:StatisticalVariable
+name: "Count of hospital beds"
+populationType: HospitalBed
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Teacher_CivilServantVacancyProfessor
+typeOf: dcs:StatisticalVariable
+name: "Count of teachers who are civil servant vacancy professors"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: CivilServantVacancyProfessor
+
+Node: Count_Teacher_NonCivilServantVacancyProfessor
+typeOf: dcs:StatisticalVariable
+name: "Count of teachers who are non civil servant vacancy professor"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: NonCivilServantVacancyProfessor
+
+Node: Count_Teacher_PermanentProfessor
+typeOf: dcs:StatisticalVariable
+name: "Count of teachers who are permanent professors"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: PermanentProfessor
+
+Node: Count_Death_AsAFractionOfCount_Person
+typeOf: dcs:StatisticalVariable
+name: "Deaths Rate"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person
+
+Node: Count_MortalityEvent_5OrLessYears_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Deaths of people aged 5 years or less as a fraction of live births"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent_LiveBirth
+age: YearsUpto5
+
+Node: LifeExpectancy_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: Person
+measuredProperty: lifeExpectancy
+statType: measuredValue
+gender: Female
+
+Node: Count_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Female population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Female
+
+Node: RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcs:StatisticalVariable
+name: "Growth Rate Amount of Economic Activity (Real Value): Gross Domestic Production"
+populationType: EconomicActivity
+measuredProperty: amount
+statType: growthRate
+measurementQualifier: RealValue
+activitySource: GrossDomesticProduction
+
+Node: Count_Household
+typeOf: dcs:StatisticalVariable
+name: "Households"
+populationType: Household
+measuredProperty: count
+statType: measuredValue
+
+Node: IndustrialProductionIndex_EconomicActivity
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index for economic activity"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+
+Node: IndustrialProductionIndex_EconomicActivity_AutomotiveVehicleProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of automotive vehicle production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: AutomotiveVehicleProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_ChemicalProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of chemical production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: ChemicalProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_ClothingArticlesProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of clothing articles production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: ClothingArticlesProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_WastewaterTreatment
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of collection and treatment of wastewater"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: WastewaterTreatment
+
+Node: IndustrialProductionIndex_EconomicActivity_WasteManagement
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of collection treatment and disposal of waste recovery"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: WasteManagement
+
+Node: IndustrialProductionIndex_EconomicActivity_DrinkProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of drink production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: DrinkProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_ElectricalEquipmentProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of electrical equipment production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: ElectricalEquipmentProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_EnergyProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of energy production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: EnergyProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_ExtractionIndustrySupportActivity
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of extraction industry support activity"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: ExtractionIndustrySupportActivity
+
+Node: IndustrialProductionIndex_EconomicActivity_FoodProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of food production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: FoodProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_FurnitureProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of furniture production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: FurnitureProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_HydrocarbonExtraction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of hydrocarbon extraction"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: HydrocarbonExtraction
+
+Node: IndustrialProductionIndex_EconomicActivity_LeatherProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of leather work manufacturing items of travel and shoes"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: LeatherProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_MachineryAndEquipmentRepairAndInstallation
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of machinery and equipment repair and installation"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: MachineryAndEquipmentRepairAndInstallation
+
+Node: IndustrialProductionIndex_EconomicActivity_TobaccoProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of manufacture of tobacco products"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: TobaccoProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_MineralProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of manufacturing mineral materials"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: MineralProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_OtherEquipmentTransportation
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of manufacturing other equipment transportation"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: OtherEquipmentTransportation
+
+Node: IndustrialProductionIndex_EconomicActivity_PharmaceuticalProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of manufacturing pharmaceutical products"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: PharmaceuticalProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_MetalOreExtraction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of metal ore extraction"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: MetalOreExtraction
+
+Node: IndustrialProductionIndex_EconomicActivity_MetalWorkProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of metal work production"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: MetalWorkProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_Metallurgy
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of metallurgy"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: Metallurgy
+
+Node: IndustrialProductionIndex_EconomicActivity_OilRefiningAndCoking
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of oil refining and coking"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: OilRefiningAndCoking
+
+Node: IndustrialProductionIndex_EconomicActivity_OtherExtractionActivities
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of other extractive activities"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: OtherExtractionActivities
+
+Node: IndustrialProductionIndex_EconomicActivity_OtherProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of other manufacturing industries"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: OtherProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_PaperAndCardBoardProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of paper and cardboard manufacturing"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: PaperAndCardBoardProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_PrintAndReproductionRecordings
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of printing and reproduction recordings"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: PrintAndReproductionRecordings
+
+Node: IndustrialProductionIndex_EconomicActivity_RubberAndPlasticProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of rubber and plastic working"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: RubberAndPlasticProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_TextileProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of textile manufacturing activities"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: TextileProduction
+
+Node: IndustrialProductionIndex_EconomicActivity_WaterDistribution
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of water catchment treatment and distribution"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: WaterDistribution
+
+Node: IndustrialProductionIndex_EconomicActivity_WoodProduction
+typeOf: dcs:StatisticalVariable
+name: "Industrial production index of wood working and manufacturing of wooden articles excluding furniture"
+populationType: EconomicActivity
+measuredProperty: industrialProductionIndex
+statType: measuredValue
+industrialProductionType: WoodProduction
+
+Node: Count_MortalityEvent_Infant_AsAFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcs:StatisticalVariable
+name: "Infant deaths as a fraction of live births"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_BirthEvent_LiveBirth
+ageGroupClassification: Infant
+
+Node: LifeExpectancy_Person
+typeOf: dcs:StatisticalVariable
+name: "Life Expectancy"
+populationType: Person
+measuredProperty: lifeExpectancy
+statType: measuredValue
+
+Node: LifeExpectancy_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: Person
+measuredProperty: lifeExpectancy
+statType: measuredValue
+gender: Male
+
+Node: Count_Person_Male_AsAFractionOf_Count_Person_Female
+typeOf: dcs:StatisticalVariable
+name: "Male count as a fraction of female count"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person_Female
+gender: Male
+
+Node: Count_Person_Male
+typeOf: dcs:StatisticalVariable
+name: "Male population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+gender: Male
+
+Node: MeanMothersAge_BirthEvent
+typeOf: dcs:StatisticalVariable
+name: "Mean Mother's Age at Birth"
+populationType: BirthEvent
+measuredProperty: mothersAge
+statType: meanValue
+
+Node: Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcs:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: EconomicActivity
+measuredProperty: amount
+statType: measuredValue
+measurementQualifier: Nominal
+activitySource: GrossDomesticProduction
+
+Node: Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita
+typeOf: dcs:StatisticalVariable
+name: "Nominal gross domestic product per capita"
+populationType: EconomicActivity
+measuredProperty: amount
+statType: measuredValue
+measurementQualifier: Nominal
+measurementDenominator: PerCapita
+activitySource: GrossDomesticProduction
+
+Node: Count_HealthEstablishment_Clinic
+typeOf: dcs:StatisticalVariable
+name: "Number of clinic"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: Clinic
+
+Node: Count_Teacher_ContractTeacher
+typeOf: dcs:StatisticalVariable
+name: "Number of contract teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: ContractTeacher
+
+Node: Count_HealthEstablishment_CorporateMedicalCenter
+typeOf: dcs:StatisticalVariable
+name: "Number of corporate medical centers"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: CorporateMedicalCenter
+
+Node: Count_HealthcareWorker_Doctor
+typeOf: dcs:StatisticalVariable
+name: "Number of doctors"
+populationType: HealthcareWorker
+measuredProperty: count
+statType: measuredValue
+healthcareWorkerType: Doctor
+
+Node: Count_HealthcareWorker_LaboratoryTechnician
+typeOf: dcs:StatisticalVariable
+name: "Number of laboratory technicians"
+populationType: HealthcareWorker
+measuredProperty: count
+statType: measuredValue
+healthcareWorkerType: LaboratoryTechnician
+
+Node: Count_HealthEstablishment_MaternityServiceCenter
+typeOf: dcs:StatisticalVariable
+name: "Number of maternity service centers"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: MaternityServiceCenter
+
+Node: Count_HealthcareWorker_Midwife
+typeOf: dcs:StatisticalVariable
+name: "Number of midwives"
+populationType: HealthcareWorker
+measuredProperty: count
+statType: measuredValue
+healthcareWorkerType: Midwife
+
+Node: Count_HealthcareWorker_Nurse
+typeOf: dcs:StatisticalVariable
+name: "Number of nurses"
+populationType: HealthcareWorker
+measuredProperty: count
+statType: measuredValue
+healthcareWorkerType: Nurse
+
+Node: Count_HealthEstablishment_Polyclinic
+typeOf: dcs:StatisticalVariable
+name: "Number of polyclinic"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: Polyclinic
+
+Node: Count_School_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of private schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PrivateSchool
+
+Node: Count_School_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of public schools"
+populationType: School
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PublicSchool
+
+Node: Count_HealthEstablishment_RegionalHospital
+typeOf: dcs:StatisticalVariable
+name: "Number of regional hospitals"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: RegionalHospital
+
+Node: Count_Teacher
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+
+Node: Count_Teacher_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in private school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of teachers in public schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+typeOfSchool: PublicSchool
+
+Node: Count_HealthEstablishment_UniversityHospital
+typeOf: dcs:StatisticalVariable
+name: "Number of university hospitals"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: UniversityHospital
+
+Node: Count_HealthEstablishment_UrbanCommunityHealthCenter
+typeOf: dcs:StatisticalVariable
+name: "Number of urban community health centers"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+healthEstablishmentType: UrbanCommunityHealthCenter
+
+Node: Count_Person_AsAFractionOf_Count_Household
+typeOf: dcs:StatisticalVariable
+name: "Population (As Fraction of Count Household)"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Household
+
+Node: Count_Person_10To14Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 10 to 14 Years"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+
+Node: Count_Person_15To19Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 15 to 19 Years"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+
+Node: Count_Person_20To24Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 20 to 24 Years"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years20To24
+
+Node: Count_Person_25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 25 to 29 Years"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+
+Node: Count_Person_30To34Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 25 to 34"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years30To34
+
+Node: Count_Person_35To39Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 35 to 39"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years35To39
+
+Node: Count_Person_40To44Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 40 to 44"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years40To44
+
+Node: Count_Person_45To49Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 45 to 49"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years45To49
+
+Node: Count_Person_5To9Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 5 to 9"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years5To9
+
+Node: Count_Person_50To54Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 50 to 54"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years50To54
+
+Node: Count_Person_55To59Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 55 to 59"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years55To59
+
+Node: Count_Person_60To64Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 60 to 64"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years60To64
+
+Node: Count_Person_65To69Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 65 to 69"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years65To69
+
+Node: Count_Person_70To74Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 70 to 74"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years70To74
+
+Node: Count_Person_75To79Years
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 75 to 79"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+
+Node: Count_Person_80OrMoreYears
+typeOf: dcs:StatisticalVariable
+name: "Population Aged 80 and Up"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years80Onwards
+
+Node: GrowthRate_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Population growth rate"
+populationType: Person
+measuredProperty: count
+statType: growthRate
+
+Node: Count_Person_InLaborForce
+typeOf: dcs:StatisticalVariable
+name: "Population in the Labor Force"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+employmentStatus: BLS_InLaborForce
+
+Node: Count_Person_0To4Years
+typeOf: dcs:StatisticalVariable
+name: "Population: 0 - 4 Years"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years0To4
+
+Node: Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Total population"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+
+Node: TurnoverIndex_EconomicActivity_WholeSaleTradeNonSpecializedStores
+typeOf: dcs:StatisticalVariable
+name: "Turnover index for non-specialized wholesale economic activity"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: WholeSaleTradeNonSpecializedStores
+
+Node: TurnoverIndex_EconomicActivity_WholesaleTradeAgriculturalFoodBeveragesTobacco
+typeOf: dcs:StatisticalVariable
+name: "Turnover index for wholesale trade of agricultural food beverages and tobacco economic activity"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: WholesaleTradeAgriculturalFoodBeveragesTobacco
+
+Node: TurnoverIndex_EconomicActivity_WholesaleTradeNonAgriculturalIntermediateProduct
+typeOf: dcs:StatisticalVariable
+name: "Turnover index for wholesale trade of non-agricultural intermediate products economic activity"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: WholesaleTradeNonAgriculturalIntermediateProduct
+
+Node: TurnoverIndex_EconomicActivity_VehicleCommerceRepair
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of automobile and motorcycle trade and repair"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: VehicleCommerceRepair
+
+Node: TurnoverIndex_EconomicActivity
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of economic activity"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+
+Node: TurnoverIndex_EconomicActivity_VehicleMaintenanceAndRepair
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of maintenance and repair of motor vehicles"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: VehicleMaintenanceAndRepair
+
+Node: TurnoverIndex_EconomicActivity_VehicleTrade
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of motor vehicle trade"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: VehicleTrade
+
+Node: TurnoverIndex_EconomicActivity_VehicleTradeRepair
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of motorcycle sales and repairs"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: VehicleTradeRepair
+
+Node: TurnoverIndex_EconomicActivity_RetailTrade
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of retail trade"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: RetailTrade
+
+Node: TurnoverIndex_EconomicActivity_RetailTradeNonSpecializedStore
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of retail trade in non-specialized stores"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: RetailTradeNonSpecializedStore
+
+Node: TurnoverIndex_EconomicActivity_RetailTradeSpecializedStore
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of retail trade in specialized stores"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: RetailTradeSpecializedStore
+
+Node: TurnoverIndex_EconomicActivity_VehicleAccessoriesTrade
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of trade in spare parts and automobile accessories"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: VehicleAccessoriesTrade
+
+Node: TurnoverIndex_EconomicActivity_WholeSaleTradeMachineryEquipmentSupplies
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of wholesale of machinery equipment and supplies"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: WholeSaleTradeMachineryEquipmentSupplies
+
+Node: TurnoverIndex_EconomicActivity_WholeSaleTradeNonConsumerGoods
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of wholesale of non-food consumer goods"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: WholeSaleTradeNonConsumerGoods
+
+Node: TurnoverIndex_EconomicActivity_WholeSaleTradeAndIntermediateActivity
+typeOf: dcs:StatisticalVariable
+name: "Turnover index of wholesale trade and intermediary activities"
+populationType: EconomicActivity
+measuredProperty: turnoverIndex
+statType: measuredValue
+economicSector: WholeSaleTradeAndIntermediateActivity
+
+Node: Count_Person_InLaborForce_Female
+typeOf: dcs:StatisticalVariable
+name: "Population: 16 Years or More, in Labor Force, Female"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years16Onwards
+employmentStatus: BLS_InLaborForce
+gender: Female
+
+Node: Count_Person_InLaborForce_Male
+typeOf: dcs:StatisticalVariable
+name: "Population: 16 Years or More, in Labor Force, Male"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+age: Years16Onwards
+employmentStatus: BLS_InLaborForce
+gender: Male
+
+Node: Count_Teacher_CivilServantVacancyProfessor_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of female teachers who are civil servant vacancy professors"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: CivilServantVacancyProfessor
+gender: Female
+
+Node: Count_Teacher_NonCivilServantVacancyProfessor_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of female teachers who are non civil servant vacancy professor"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: NonCivilServantVacancyProfessor
+gender: Female
+
+Node: Count_Teacher_PermanentProfessor_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of female teachers who are permanent professors"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: PermanentProfessor
+gender: Female
+
+Node: Count_Teacher_CivilServantVacancyProfessor_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of male teachers who are civil servant vacancy professors"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: CivilServantVacancyProfessor
+gender: Male
+
+Node: Count_Teacher_NonCivilServantVacancyProfessor_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of male teachers who are non civil servant vacancy professor"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: NonCivilServantVacancyProfessor
+gender: Male
+
+Node: Count_Teacher_PermanentProfessor_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of male teachers who are permanent professors"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: PermanentProfessor
+gender: Male
+
+Node: Count_Teacher_ContractTeacher_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female contract teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: ContractTeacher
+gender: Female
+
+Node: Count_Teacher_HighSchool_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female high school teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: HighSchool
+gender: Female
+
+Node: Count_Teacher_UniversityAndCollegeTeacher_Female
+typeOf: dcs:StatisticalVariable
+name: "Number of female university and college teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: UniversityAndCollegeTeacher
+gender: Female
+
+Node: Count_Teacher_ContractTeacher_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male contract teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: ContractTeacher
+gender: Male
+
+Node: Count_Teacher_HighSchool_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male high school teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: HighSchool
+gender: Male
+
+Node: Count_Teacher_UniversityAndCollegeTeacher_Male
+typeOf: dcs:StatisticalVariable
+name: "Number of male university and college teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: UniversityAndCollegeTeacher
+gender: Male
+
+Node: Count_HealthEstablishment_PrivatelyOwnedEstablishment_Pharmacy
+typeOf: dcs:StatisticalVariable
+name: "Number of privately owned pharmacies"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PrivatelyOwned
+healthEstablishmentType: Pharmacy
+
+Node: Count_HealthEstablishment_PubliclyOwnedEstablishment_Pharmacy
+typeOf: dcs:StatisticalVariable
+name: "Number of publicly owned pharmacies"
+populationType: HealthEstablishment
+measuredProperty: count
+statType: measuredValue
+establishmentOwnership: PubliclyOwned
+healthEstablishmentType: Pharmacy
+
+Node: Count_Teacher_HighSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of high school teachers"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+facultyType: HighSchool
+schoolGradeLevel: HighSchool
+
+Node: Count_Student_Female_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Female, Public School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+schoolType: PublicSchool
+
+Node: Count_Student_Male_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Count of Student: Male, Public School"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+schoolType: PublicSchool
+
+Node: Count_Student_Female_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female students in private schools"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Female
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Female_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in private school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Female_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of female teachers in public schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Female
+typeOfSchool: PublicSchool
+
+Node: Count_Student_Male_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male students in private school"
+populationType: Student
+measuredProperty: count
+statType: measuredValue
+gender: Male
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Male_PrivateSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in private school"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+typeOfSchool: PrivateSchool
+
+Node: Count_Teacher_Male_PublicSchool
+typeOf: dcs:StatisticalVariable
+name: "Number of male teachers in public schools"
+populationType: Teacher
+measuredProperty: count
+statType: measuredValue
+gender: Male
+typeOfSchool: PublicSchool
+
+Node: Count_Person_VaccineAdministered_BCG_AsAFractionOf_Count_Person
+typeOf: dcs:StatisticalVariable
+name: "Percentage of people vaccinated with BCG vaccine"
+populationType: Person
+measuredProperty: count
+statType: measuredValue
+measurementDenominator: Count_Person
+vaccineStatus: VaccineAdministered
+vaccineType: BCG
