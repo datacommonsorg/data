@@ -6,8 +6,8 @@
             "description": "Verifies all 18 air quality StatVars are present and their MaxDates stay within 31 days of each other (allows 1-day CO 8-hour rollover on mid-year releases).",
             "validator": "SQL_VALIDATOR",
             "params": {
-                "query": "SELECT COUNT(*) AS num_statvars, MIN(CAST(MaxDate AS DATE)) AS min_max_date, MAX(CAST(MaxDate AS DATE)) AS max_max_date FROM stats",
-                "condition": "num_statvars = 18 AND (max_max_date - min_max_date) <= 31"
+                "query": "SELECT COUNT(CAST(MaxDate AS DATE)) AS num_statvars, MIN(CAST(MaxDate AS DATE)) AS min_max_date, MAX(CAST(MaxDate AS DATE)) AS max_max_date FROM stats",
+                "condition": "COALESCE(num_statvars = 18 AND (max_max_date - min_max_date) <= 31, FALSE)"
             }
         },
         {
@@ -16,7 +16,7 @@
             "validator": "SQL_VALIDATOR",
             "params": {
                 "query": "SELECT MIN(CAST(MaxDate AS DATE)) AS latest_date FROM stats",
-                "condition": "latest_date >= CURRENT_DATE - INTERVAL 11 MONTH"
+                "condition": "COALESCE(latest_date >= CURRENT_DATE - INTERVAL 11 MONTH, FALSE)"
             }
         }
     ]
