@@ -103,14 +103,14 @@ def _validate_csv_file(file_path: str, min_rows: int, url: str) -> int:
             f'Invalid or soft-404 response from {url}: expected more than '
             f'{HEADER_ROWS} rows, got {len(rows)}.')
 
-    header_cell = rows[HEADER_ROWS - 1][0].strip() if rows[HEADER_ROWS -
-                                                           1] else ''
+    header_row = rows[HEADER_ROWS - 1]
+    header_cell = header_row[0].strip() if header_row else ''
     if header_cell.lower() != 'time period':
         raise RuntimeError(
             f'Unexpected CSV header (possible soft-404) from {url}: '
             f'row{HEADER_ROWS}[0]={header_cell!r}.')
 
-    header_cols = {c.strip().upper() for c in rows[HEADER_ROWS - 1]}
+    header_cols = {c.strip().upper() for c in header_row}
     missing_cols = sorted(EXPECTED_SERIES_IDS - header_cols)
     if missing_cols:
         raise RuntimeError(
