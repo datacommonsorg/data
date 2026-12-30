@@ -98,6 +98,14 @@ class DownloadScriptTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 download_script._get_api_key('7208')
 
+    @patch.object(download_script.google.auth,
+                  'default',
+                  return_value=(None, None))
+    def test_get_api_key_needs_a_project(self, _):
+        with patch.dict(os.environ, clear=True):
+            with self.assertRaisesRegex(ValueError, 'GOOGLE_CLOUD_PROJECT'):
+                download_script._get_api_key('7208')
+
     @patch.object(download_script.log_util, 'install_redacting_filter')
     @patch.object(download_script, 'save_dataset')
     @patch.object(download_script, 'download_dataset', return_value=[('row',)])
@@ -124,20 +132,30 @@ class DownloadScriptTest(unittest.TestCase):
                 'input_files/india_state_urban_population_input.csv',
             ])
 
-    def test_download_dataset_fails_on_invalid_key(self):
-        # NDAP answers an invalid key with HTTP 200 and this body.
-        session = Mock()
-        session.get.return_value.json.return_value = {
-            'IsError': False,
-            'Message': 'Invalid API Key'
+    def test_download_dataset_fails_on_ndap_error(self):
+        # NDAP reports errors with HTTP 200. The first body is its real answer
+        # to an invalid key.
+        dataset_cfg = {
+            'name': 'state_population',
+            'url': 'https://loadqa.ndapapi.com/v1/openapi?API_Key=bad'
         }
-        with self.assertRaisesRegex(RuntimeError, 'Invalid API Key'):
-            download_script.download_dataset(
-                {
-                    'name': 'state_population',
-                    'url': 'https://loadqa.ndapapi.com/v1/openapi?API_Key=bad'
-                },
-                session=session)
+        for response in (
+            {
+                'IsError': False,
+                'Message': 'Invalid API Key'
+            },
+            {
+                'IsError': True,
+                'Message': 'Server error',
+                'Data': []
+            },
+        ):
+            with self.subTest(response=response):
+                session = Mock()
+                session.get.return_value.json.return_value = response
+                with self.assertRaisesRegex(RuntimeError, response['Message']):
+                    download_script.download_dataset(dataset_cfg,
+                                                     session=session)
 
     @patch.object(download_script.requests, 'Session')
     def test_download_dataset_paginates_and_resolves_headers(
