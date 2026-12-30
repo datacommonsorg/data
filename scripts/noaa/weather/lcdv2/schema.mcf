@@ -1,7 +1,7 @@
 Node: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_LocalClimatologicalDataV2
 typeOf: dcid:Dataset
-name: "Local Climatological Data (LCD) Version 2"
-source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+name: "Local Climatological Data v2"
+isPartOf: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
 url: "https://www.ncei.noaa.gov/products/land-based-station/local-climatological-data"
 description: "Global hourly and daily (SOD) surface weather observations in SI metric units derived from NOAA NCEI GHCNh and GHCNd datasets."
 

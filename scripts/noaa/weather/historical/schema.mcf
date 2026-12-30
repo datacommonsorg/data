@@ -1,7 +1,7 @@
 Node: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_GlobalHistoricalClimatologyNetworkDaily
 typeOf: dcid:Dataset
-name: "Global Historical Climatology Network - Daily (GHCN-Daily)"
-source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+name: "Global Historical Climatology Network Daily"
+isPartOf: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
 url: "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily"
 description: "Integrated database of daily climate summaries from land surface stations across the globe maintained by NOAA NCEI."
 

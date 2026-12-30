@@ -1,7 +1,7 @@
 Node: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_SynopticSummaryOfTheDayV2
 typeOf: dcid:Dataset
-name: "Synoptic Summary of the Day (SSOD) Version 2"
-source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+name: "Synoptic Summary of the Day v2"
+isPartOf: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
 url: "https://www.ncei.noaa.gov/oa/synoptic-summary-of-the-day/index.html"
 description: "Global daily climate summaries (00-24 UTC synoptic day) derived from NOAA NCEI Global Historical Climatology Network hourly (GHCNh) reports, superseding GSOD."
 
