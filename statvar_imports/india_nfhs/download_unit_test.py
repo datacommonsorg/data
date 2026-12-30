@@ -73,6 +73,15 @@ class TestNDAPScript(unittest.TestCase):
             with self.assertRaises(ValueError):
                 main_script._get_api_key('6822')
 
+    @patch('main_script.google.auth.default', return_value=(None, None))
+    def test_get_api_key_needs_a_project(self, _):
+        """
+        Test that a missing GCP project gives a clear error.
+        """
+        with patch.dict(os.environ, clear=True):
+            with self.assertRaisesRegex(ValueError, 'GOOGLE_CLOUD_PROJECT'):
+                main_script._get_api_key('7034')
+
     @patch('main_script.log_util.install_redacting_filter')
     @patch('main_script.__process_ndap_api')
     @patch('main_script._get_api_key',
@@ -114,16 +123,27 @@ class TestNDAPScript(unittest.TestCase):
     @patch('main_script.download_util.request_url')
     def test_fetch_api_data_failure(self, mock_request):
         """
-        Test that failed requests and NDAP errors both return None.
+        Test that failed requests and NDAP errors fail without showing the key.
         """
-        # NDAP answers an invalid key with HTTP 200 and the second body.
-        for response in (None, {
+        # NDAP reports errors with HTTP 200. The second body is its real answer
+        # to an invalid key.
+        for response, message in (
+            (None, 'request failed'),
+            ({
                 'IsError': False,
                 'Message': 'Invalid API Key'
-        }):
+            }, 'Invalid API Key'),
+            ({
+                'IsError': True,
+                'Message': 'Server error',
+                'Data': []
+            }, 'Server error'),
+        ):
             with self.subTest(response=response):
                 mock_request.return_value = response
-                self.assertIsNone(_fetch_api_data("http://mock.api.com/fail"))
+                with self.assertRaisesRegex(RuntimeError, message) as ctx:
+                    _fetch_api_data("http://mock.api.com?API_Key=fake-ndap-key")
+                self.assertNotIn('fake-ndap-key', str(ctx.exception))
 
     def test_extract_metadata_mapping(self):
         """

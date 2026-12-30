@@ -48,6 +48,9 @@ def _get_api_key(dataset_id: str) -> str:
     api_key = os.environ.get(f'NDAP_API_KEY_{dataset_id}', '').strip()
     if not api_key:
         _, project = google.auth.default()
+        if not project:
+            raise ValueError('No GCP project found. Set GOOGLE_CLOUD_PROJECT '
+                             f'or NDAP_API_KEY_{dataset_id}.')
         name = (f'projects/{project}/secrets/ndap-api-key-{dataset_id}'
                 '/versions/latest')
         logging.info('Reading NDAP API key from %s', name)
@@ -61,14 +64,14 @@ def _get_api_key(dataset_id: str) -> str:
 
 
 def __fetch_api_data(api_url):
-    """Returns the JSON for one NDAP page, or None if the request fails."""
+    """Returns the JSON for one NDAP page."""
     data = download_util.request_url(api_url, output='json')
-    # NDAP reports errors such as an invalid key with HTTP 200 and no 'Data',
-    # which must fail the job rather than look like the last page.
-    if data and 'Data' not in data:
-        message = redaction.redact_text(str(data.get('Message')))
-        logging.error('NDAP returned an error: %s', message)
-        return None
+    # NDAP reports errors such as an invalid key with HTTP 200, which must fail
+    # the job rather than look like the last page.
+    if not data or data.get('IsError') or 'Data' not in data:
+        message = (data or {}).get('Message') or 'request failed'
+        raise RuntimeError(f'{redaction.redact_text(str(message))} for '
+                           f'{redaction.redact_url(api_url)}')
     return data
 
 
@@ -212,15 +215,6 @@ def __process_ndap_api(api_url, output_dir, output_filename=None):
         paginated_url = f"{base_url_for_pagination}&pageno={current_page}"
         data = __fetch_api_data(paginated_url)
 
-        if data is None:
-            logging.fatal(
-                f" Failed to retrieve valid data for page {current_page}, stopping pagination."
-            )
-            raise RuntimeError(
-                'Import job failed due to Failed to retrieve valid data for page .'
-            )
-            break
-
         page_raw_records = data.get("Data", [])
 
         if metadata_headers is None:
@@ -250,12 +244,7 @@ def __process_ndap_api(api_url, output_dir, output_filename=None):
         current_page += 1
 
     if not all_fetched_records:
-        logging.fatal(
-            f" No data was fetched across all pages for URL: {safe_url}. This API call might be problematic."
-        )
-        raise RuntimeError(
-            'Import job failed due to no data was fetched across all pages .')
-        return
+        raise RuntimeError(f'No data was fetched for {safe_url}')
 
     column_name_mapping = __extract_metadata_mapping(
         metadata_headers if metadata_headers else {})
