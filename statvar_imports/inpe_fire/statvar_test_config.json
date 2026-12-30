@@ -4,7 +4,8 @@
     "statvar_processor_args": {
       "input_data": "test_data/inpe_fire_event_count_input.csv",
       "pv_map": "pvmap.csv",
-      "places_resolved_csv": "places_resolved.csv    --config_file=metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "config_file": "metadata.csv",
       "output_path": "output/inpe_fire_event_count_output"
     },
     "statvar_processor_outputs": [
