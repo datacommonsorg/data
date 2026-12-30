@@ -19,6 +19,7 @@ DC API requires an environment variable set for DC_API_KEY and DC_API_ROOT.
 Please refer to https://docs.datacommons.org/api/python/v2 for more details.
 """
 
+from concurrent import futures
 import contextlib
 import os
 import sys
@@ -51,6 +52,41 @@ _DEFAULT_DC_API_KEY = 'AIzaSyCTI4Xz-UW_G2Q2RfknhcfdAnTHq5X5XuI'
 
 _DEFAULT_API_ROOT = 'https://api.datacommons.org'
 _DEFAULT_BATCH_SIZE = 100
+_DEFAULT_MAX_WORKERS = 4
+_MAX_PAGES = 10000
+
+
+def get_dc_api_max_workers(config: dict = None) -> int:
+    """Returns the number of worker threads for batched DC API calls.
+
+    Controlled by:
+      1. config['dc_api_max_workers'] or config['max_workers'] if set.
+      2. Environment variable DC_API_MAX_WORKERS if set.
+      3. _DEFAULT_MAX_WORKERS (4).
+    Falls back to 1 (single-threaded) when dc_api_use_cache is True.
+    """
+    if config is None:
+        config = {}
+    if config.get('dc_api_use_cache', False):
+        return 1
+    workers = config.get('dc_api_max_workers')
+    if workers is None:
+        workers = config.get('max_workers')
+    if workers is None:
+        env_workers = os.environ.get('DC_API_MAX_WORKERS', '').strip()
+        if env_workers:
+            try:
+                workers = int(env_workers)
+            except ValueError:
+                logging.warning(f'Invalid DC_API_MAX_WORKERS="{env_workers}", '
+                                f'using {_DEFAULT_MAX_WORKERS}.')
+                workers = _DEFAULT_MAX_WORKERS
+        else:
+            workers = _DEFAULT_MAX_WORKERS
+    try:
+        return max(1, int(workers))
+    except (TypeError, ValueError):
+        return 1
 
 
 def _validate_v2_config(config: dict = None) -> dict:
@@ -107,7 +143,7 @@ def dc_api_wrapper(
 ):
     """Wrapper for a DC API call with retries and caching.
 
-  Returns the result from the DC APi call function. In case of errors, retries
+  Returns the result from the DC API call function. In case of errors, retries
   the function with a delay a fixed number of times.
 
   Args:
@@ -139,7 +175,10 @@ def dc_api_wrapper(
                                                    expire_after=3600)
         logging.debug(f'Using requests_cache for DC API {function}')
     else:
-        cache_context = requests_cache.disabled()
+        if requests_cache.is_installed():
+            cache_context = requests_cache.disabled()
+        else:
+            cache_context = contextlib.nullcontext()
         logging.debug(f'Disabling requests_cache for DC API {function}')
     retry_policy = Retrying(
         stop=stop_after_attempt(max_attempts),
@@ -149,19 +188,47 @@ def dc_api_wrapper(
         before_sleep=lambda retry_state: _log_retry_attempt(
             function, retry_state),
     )
+    call_args = dict(args) if args else {}
+    has_next_token = call_args.get('next_token')
+    api_result = {}
+    page_count = 0
     with cache_context:
         try:
-            for attempt in retry_policy:
-                with attempt:
-                    attempt_number = attempt.retry_state.attempt_number
-                    logging.debug(
-                        f'Invoking DC API {function}, attempt '
-                        f'{attempt_number}/{max_attempts} with {args}')
+            while page_count < _MAX_PAGES:
+                for attempt in retry_policy:
+                    with attempt:
+                        attempt_number = attempt.retry_state.attempt_number
+                        logging.debug(
+                            f'Invoking DC API {function}, page:{page_count} '
+                            f'attempt:{attempt_number}/{max_attempts} '
+                            f'with {call_args}')
 
-                    response = function(**args)
-                    logging.debug(
-                        f'Got API response {response} for {function}, {args}')
-                    return response
+                        response = function(**call_args)
+                        logging.debug(
+                            f'Got API response {response} for {function}, {call_args}'
+                        )
+                        if has_next_token or response is None:
+                            # Caller has set next token and expects to get one page,
+                            # or the response was empty/None.
+                            return response if page_count == 0 else api_result
+                        next_token = get_next_token_from_response(response)
+                        if not next_token:
+                            if page_count == 0:
+                                # Preserve original response object (e.g. NodeResponse)
+                                # for single-page callers.
+                                return response
+                            dc_api_merge_results(api_result, response)
+                            return api_result
+                        dc_api_merge_results(api_result, response)
+                        call_args['next_token'] = next_token
+                        page_count += 1
+                        logging.debug(
+                            f'Fetching page {page_count} for {function}, {call_args}'
+                        )
+            logging.error(
+                f'DC API pagination reached max pages limit ({_MAX_PAGES}) '
+                f'for {function} with {call_args}; results may be truncated.')
+            return api_result
         except KeyError as e:
             # Exception in case of missing dcid. Don't retry.
             logging.error(f'Got exception for api: {function}, {e}')
@@ -180,6 +247,7 @@ def dc_api_batched_wrapper(
     dcid_arg_kw: str = 'dcids',
     headers: dict | None = None,
     config: dict = None,
+    counters=None,
 ) -> dict:
     """A wrapper for DC API on dcids with batching support.
 
@@ -208,32 +276,85 @@ def dc_api_batched_wrapper(
         headers = {}
     config = _validate_v2_config(config)
     api_result = {}
-    index = 0
     num_dcids = len(dcids)
-    api_batch_size = config.get('dc_api_batch_size', _DEFAULT_BATCH_SIZE)
-    logging.debug(
-        f'Calling DC API {function} on {len(dcids)} dcids in batches of'
-        f' {api_batch_size} with args: {args}...')
-    while index < num_dcids:
-        #  dcids in batches.
+    if num_dcids == 0:
+        return api_result
+
+    api_batch_size = max(
+        1, int(config.get('dc_api_batch_size', _DEFAULT_BATCH_SIZE)))
+    max_workers = get_dc_api_max_workers(config)
+    retries = config.get('dc_api_retries', config.get('dc_api_max_retries', 3))
+    retry_secs = config.get('dc_api_retry_secs',
+                            config.get('dc_api_retry_sec', 5))
+    use_cache = config.get('dc_api_use_cache', False)
+
+    batches = []
+    for batch_idx, index in enumerate(range(0, num_dcids, api_batch_size)):
         dcids_batch = [
             _strip_namespace(x) for x in dcids[index:index + api_batch_size]
         ]
-        index += api_batch_size
-        args[dcid_arg_kw] = dcids_batch
+        batches.append((batch_idx, dcids_batch))
+
+    logging.debug(
+        f'Calling DC API {function} on {len(dcids)} dcids in {len(batches)}'
+        f' batches of {api_batch_size} (max_workers={max_workers})'
+        f' with args: {args}...')
+
+    def _run_batch(batch_idx: int, dcids_batch: list):
+        batch_args = dict(args) if args else {}
+        batch_args[dcid_arg_kw] = dcids_batch
         batch_result = dc_api_wrapper(
             function,
-            args,
-            config.get('dc_api_retries', 3),
-            config.get('dc_api_retry_secs', 5),
-            config.get('dc_api_use_cache', False),
+            batch_args,
+            retries,
+            retry_secs,
+            use_cache,
         )
-        if batch_result:
-            dc_api_merge_results(api_result, batch_result)
-            logging.debug(f'Got DC API result for {function}: {batch_result}')
+        return batch_idx, len(dcids_batch), batch_result
+
+    if max_workers <= 1 or len(batches) <= 1:
+        for batch_idx, dcids_batch in batches:
+            _, batch_len, batch_result = _run_batch(batch_idx, dcids_batch)
+            if counters is not None:
+                counters.add_counter('processed', batch_len)
+            if batch_result:
+                dc_api_merge_results(api_result, batch_result)
+                logging.debug(
+                    f'Got DC API result for {function}: {batch_result}')
+    else:
+        batch_results = {}
+        with futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+            future_list = [
+                executor.submit(_run_batch, batch_idx, dcids_batch)
+                for batch_idx, dcids_batch in batches
+            ]
+            for future in futures.as_completed(future_list):
+                batch_idx, batch_len, batch_result = future.result()
+                batch_results[batch_idx] = batch_result
+                if counters is not None:
+                    counters.add_counter('processed', batch_len)
+        for batch_idx in sorted(batch_results.keys()):
+            batch_result = batch_results[batch_idx]
+            if batch_result:
+                dc_api_merge_results(api_result, batch_result)
+                logging.debug(
+                    f'Got DC API result for {function}: {batch_result}')
+
     logging.debug(
         f'Returning response {api_result} for {function}, {dcids}, {args}')
     return api_result
+
+
+def get_next_token_from_response(response: dict) -> str:
+    """Returns the nextToken from the /v2 API response."""
+    if response is None:
+        return None
+    if hasattr(response, 'to_dict'):
+        # This is a V2 response. Extract the dict.
+        response = response.to_dict()
+    if isinstance(response, dict):
+        return response.get('nextToken', response.get('next_token'))
+    return None
 
 
 def dc_api_merge_results(results: dict, new_result: dict) -> dict:
@@ -242,7 +363,7 @@ def dc_api_merge_results(results: dict, new_result: dict) -> dict:
         results = {}
     if not new_result:
         return results
-    if not isinstance(new_result, dict):
+    if hasattr(new_result, 'to_dict'):
         # This is a V2 response. Extract the dict.
         new_result = new_result.to_dict()
         if 'data' in new_result:

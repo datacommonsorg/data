@@ -57,6 +57,7 @@ _IDENTICAL_FLAG_CONFIG_KEYS = (
     'existing_schema_mcf',
     'statvar_dcid_remap_csv',
     'dc_api_key',
+    'dc_api_max_workers',
     'maps_api_key',
     'resolve_places',
     'places_csv',
@@ -238,6 +239,12 @@ def define_config_flags() -> None:
         'dc_api_key',
         defaults['dc_api_key'],
         'DataCommons v2 API key used for APIs such as v2/resolve',
+    )
+    flags.DEFINE_integer(
+        'dc_api_max_workers',
+        defaults['dc_api_max_workers'],
+        'Maximum number of parallel worker threads for batched DC API calls '
+        '(set to 1 for single-threaded).',
     )
     flags.DEFINE_string(
         'maps_api_key',
@@ -634,6 +641,8 @@ def get_default_config() -> dict:
             False,
         'dc_api_batch_size':
             100,
+        'dc_api_max_workers':
+            int(os.environ.get('DC_API_MAX_WORKERS', '4')),
         # Settings from flags
         'pv_map': [],
         'input_rows':
