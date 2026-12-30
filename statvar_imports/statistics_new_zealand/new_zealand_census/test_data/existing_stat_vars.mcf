@@ -1,0 +1,158 @@
+
+Node: dcid:Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_Death
+typeOf: dcid:StatisticalVariable
+name: "Number of Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_MortalityEvent_Infant
+typeOf: dcid:StatisticalVariable
+name: "Number of deaths of infants (less than one year old)"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+ageGroupClassification: dcid:Infant
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Divorced
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+maritalStatus: dcid:Divorced
+
+Node: dcid:Count_Person_EverMarriedOrNewZealandCivilUnion
+typeOf: dcid:StatisticalVariable
+name: "Population: Ever Married & New Zealand_Civil Union"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+maritalStatus: dcid:EverMarried__NewZealand_CivilUnion
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Male_AsAFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Male count as a fraction of female count"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+gender: dcid:Male
+
+Node: dcid:FertilityRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Fertility Rate"
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:GrowthRate_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Population growth rate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:growthRate
+
+Node: dcid:IncrementalCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Population Change"
+populationType: dcid:Person
+measuredProperty: dcid:incrementalCount
+statType: dcid:measuredValue
+
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:MedianMothersAge_BirthEvent
+typeOf: dcid:StatisticalVariable
+name: "Median Mother's Age at Birth"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:mothersAge
+statType: dcid:medianValue
+
+Node: dcid:Median_Age_Person
+typeOf: dcid:StatisticalVariable
+name: "Median age of population"
+populationType: dcid:Person
+measuredProperty: dcid:age
+statType: dcid:medianValue
+
+Node: dcid:Median_Age_Person_Female_Divorced
+typeOf: dcid:StatisticalVariable
+name: "Median Age: Female, Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:age
+statType: dcid:medianValue
+gender: dcid:Female
+maritalStatus: dcid:Divorced
+
+Node: dcid:Median_Age_Person_Female_EverMarriedOrNewZealandCivilUnion
+typeOf: dcid:StatisticalVariable
+name: "Median Age: Female, Ever Married & New Zealand_Civil Union"
+populationType: dcid:Person
+measuredProperty: dcid:age
+statType: dcid:medianValue
+gender: dcid:Female
+maritalStatus: dcid:EverMarried__NewZealand_CivilUnion
+
+Node: dcid:Median_Age_Person_Male_Divorced
+typeOf: dcid:StatisticalVariable
+name: "Median Age: Male, Divorced"
+populationType: dcid:Person
+measuredProperty: dcid:age
+statType: dcid:medianValue
+gender: dcid:Male
+maritalStatus: dcid:Divorced
+
+Node: dcid:Median_Age_Person_Male_EverMarriedOrNewZealandCivilUnion
+typeOf: dcid:StatisticalVariable
+name: "Median Age: Male, Ever Married & New Zealand_Civil Union"
+populationType: dcid:Person
+measuredProperty: dcid:age
+statType: dcid:medianValue
+gender: dcid:Male
+maritalStatus: dcid:EverMarried__NewZealand_CivilUnion
+

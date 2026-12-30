@@ -6,7 +6,7 @@
 This dataset contains Rwanda Census data covering Demographics, Economy, and Education across Country and AdministrativeArea1 levels for the years 2002 to 2023.
 
 ## Semi-Automated Ingestion Workflow
-Due to Cloudflare bot protection on the upstream portal, programmatic scraping and browser-mimicking requests fail. These datasets can only be downloaded manually in a local browser.
+Refresh mode: **Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`). Due to Cloudflare bot protection on the upstream portal, programmatic scraping and browser-mimicking requests fail. These datasets can only be downloaded manually in a local browser and staged in GCS.
 
 ### Dataset Source URLs:
 | Dataset | Source URL | Description |

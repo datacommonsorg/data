@@ -1,0 +1,750 @@
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_CorporateService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Corporate Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:CorporateService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_EconomicGrowth
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Economic Growth"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:EconomicGrowth
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_EnergyService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Energy Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:EnergyService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_EnvironmentAndSpatialPlanning
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Environment And Spatial Planning"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:EnvironmentAndSpatialPlanning
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_FinanceService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Finance Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:FinanceService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_FuturePlanningAndResilienceSector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Future Planning And Resilience Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:FuturePlanningAndResilienceSector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_HealthServiceOrCommunityService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Community Service & Health Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:CommunityService__HealthService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_HumanSettlementAndHousingSector
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Human Settlement And Housing Sector"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:HumanSettlementAndHousingSector
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_OfficeCityManagerService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Office City Manager Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:OfficeCityManagerService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_SafetyAndSecurityService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Safety And Security Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:SafetyAndSecurityService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_UrbanMobilityService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Urban Mobility Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:UrbanMobilityService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_WaterAndWasteService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Water And Waste Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:WaterAndWasteService
+
+Node: dcid:Amount_EconomicActivity_TransfersAndSubsidyCapitalMonetaryAllocation_WaterServiceOrSanitationService
+typeOf: dcid:StatisticalVariable
+name: "Amount of Economic Activity: Transfers And Subsidy Capital Monetary Allocation, Sanitation Service & Water Service"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+activitySource: dcid:TransfersAndSubsidyCapitalMonetaryAllocation
+economicSector: dcid:SanitationService__WaterService
+
+Node: dcid:Count_EconomicActivity_CorporateService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Corporate Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_EconomicGrowth_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Economic Growth, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:EconomicGrowth
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_EnergyService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Energy Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:EnergyService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_EnvironmentAndSpatialPlanning_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Environment And Spatial Planning, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndSpatialPlanning
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_FinanceService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Finance Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_FuturePlanningAndResilienceSector_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Future Planning And Resilience Sector, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:FuturePlanningAndResilienceSector
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_HealthServiceOrCommunityService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Community Service & Health Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:CommunityService__HealthService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_HumanSettlementAndHousingSector_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Human Settlement And Housing Sector, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_OfficeCityManagerService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Office City Manager Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:OfficeCityManagerService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_SafetyAndSecurityService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Safety And Security Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SafetyAndSecurityService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_UrbanMobilityService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Urban Mobility Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:UrbanMobilityService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_WaterAndWasteService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Water And Waste Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:WaterAndWasteService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_WaterServiceOrSanitationService_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: Sanitation Service & Water Service, ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Count_EconomicActivity_ZAExchangeRevenueOtherServiceCharge
+typeOf: dcid:StatisticalVariable
+name: "Count of Economic Activity: ZA_Exchange Revenue_Other Service Charge"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+revenueSource: dcid:ZA_ExchangeRevenue_OtherServiceCharge
+
+Node: dcid:Expenditure_EconomicActivity_CorporateService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Corporate Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_EconomicGrowth_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Economic Growth, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EconomicGrowth
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_EnergyService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Energy Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EnergyService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_EnvironmentAndSpatialPlanning_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Environment And Spatial Planning, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndSpatialPlanning
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_FinanceService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Finance Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_FuturePlanningAndResilienceSector_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Future Planning And Resilience Sector, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:FuturePlanningAndResilienceSector
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_HealthServiceOrCommunityService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Community Service & Health Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:CommunityService__HealthService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_HumanSettlementAndHousingSector_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Human Settlement And Housing Sector, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_OfficeCityManagerService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Office City Manager Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:OfficeCityManagerService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_SafetyAndSecurityService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Safety And Security Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:SafetyAndSecurityService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_UrbanMobilityService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Urban Mobility Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:UrbanMobilityService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_WaterAndWasteService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Water And Waste Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:WaterAndWasteService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Expenditure_EconomicActivity_WaterServiceOrSanitationService_OperationalCost
+typeOf: dcid:StatisticalVariable
+name: "Expenditure of Economic Activity: Sanitation Service & Water Service, Operational Cost"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:expenditure
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+expenditureType: dcid:OperationalCost
+
+Node: dcid:Revenue_EconomicActivity_CorporateService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Corporate Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_CorporateService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Corporate Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_CorporateService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Corporate Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CorporateService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EconomicGrowth_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Growth, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicGrowth
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_EconomicGrowth_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Growth, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicGrowth
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_EconomicGrowth_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Economic Growth, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EconomicGrowth
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EnergyService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Energy Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnergyService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_EnergyService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Energy Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnergyService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_EnergyService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Energy Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnergyService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_EnvironmentAndSpatialPlanning_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Environment And Spatial Planning, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndSpatialPlanning
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_EnvironmentAndSpatialPlanning_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Environment And Spatial Planning, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndSpatialPlanning
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_EnvironmentAndSpatialPlanning_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Environment And Spatial Planning, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:EnvironmentAndSpatialPlanning
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_FinanceService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Finance Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_FinanceService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Finance Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_FinanceService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Finance Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FinanceService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_FuturePlanningAndResilienceSector_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Future Planning And Resilience Sector, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FuturePlanningAndResilienceSector
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_FuturePlanningAndResilienceSector_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Future Planning And Resilience Sector, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FuturePlanningAndResilienceSector
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_FuturePlanningAndResilienceSector_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Future Planning And Resilience Sector, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:FuturePlanningAndResilienceSector
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrCommunityService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Community Service & Health Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CommunityService__HealthService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrCommunityService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Community Service & Health Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CommunityService__HealthService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_HealthServiceOrCommunityService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Community Service & Health Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:CommunityService__HealthService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_HumanSettlementAndHousingSector_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Human Settlement And Housing Sector, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:HumanSettlementAndHousingSector
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_OfficeCityManagerService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Office City Manager Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:OfficeCityManagerService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_OfficeCityManagerService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Office City Manager Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:OfficeCityManagerService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_OfficeCityManagerService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Office City Manager Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:OfficeCityManagerService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_SafetyAndSecurityService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Safety And Security Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SafetyAndSecurityService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_SafetyAndSecurityService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Safety And Security Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SafetyAndSecurityService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_SafetyAndSecurityService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Safety And Security Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SafetyAndSecurityService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_UrbanMobilityService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Urban Mobility Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:UrbanMobilityService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_UrbanMobilityService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Urban Mobility Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:UrbanMobilityService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_UrbanMobilityService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Urban Mobility Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:UrbanMobilityService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_WaterAndWasteService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Water And Waste Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:WaterAndWasteService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_WaterAndWasteService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Water And Waste Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:WaterAndWasteService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_WaterAndWasteService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Water And Waste Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:WaterAndWasteService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+
+Node: dcid:Revenue_EconomicActivity_WaterServiceOrSanitationService_ExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Sanitation Service & Water Service, Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+revenueSource: dcid:ExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_WaterServiceOrSanitationService_NonExchangeRevenueOperationalRevenue
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Sanitation Service & Water Service, Non Exchange Revenue_Operational Revenue"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+revenueSource: dcid:NonExchangeRevenue_OperationalRevenue
+
+Node: dcid:Revenue_EconomicActivity_WaterServiceOrSanitationService_NonExchangeRevenuePropertyRate
+typeOf: dcid:StatisticalVariable
+name: "Revenue of Economic Activity: Sanitation Service & Water Service, Non Exchange Revenue_Property Rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:revenue
+statType: dcid:measuredValue
+economicSector: dcid:SanitationService__WaterService
+revenueSource: dcid:NonExchangeRevenue_PropertyRate
+

@@ -1,0 +1,232 @@
+[
+  {
+    "test_name": "Test_Mongolia_Demographics_MidYearTotalPopulationByRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/mid_year_total_population_by_region_input.csv",
+      "pv_map": "mid_year_total_population_by_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/mid_year_total_population_by_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "mid_year_total_population_by_region_output_csv",
+        "output_file": "output/mid_year_total_population_by_region_output.csv",
+        "expected_output_file": "test_data/mid_year_total_population_by_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "mid_year_total_population_by_region_output_tmcf",
+        "output_file": "output/mid_year_total_population_by_region_output.tmcf",
+        "expected_output_file": "test_data/mid_year_total_population_by_region_output.tmcf"
+      },
+      {
+        "output_name": "mid_year_total_population_by_region_output_stat_vars",
+        "output_file": "output/mid_year_total_population_by_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/mid_year_total_population_by_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Demographics_NumberOfHouseholdsByRegionAndUrbanRural",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_households_by_region_and_urban_rural_input.csv",
+      "pv_map": "number_of_households_by_region_and_urban_rural_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_households_by_region_and_urban_rural_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_households_by_region_and_urban_rural_output_csv",
+        "output_file": "output/number_of_households_by_region_and_urban_rural_output.csv",
+        "expected_output_file": "test_data/number_of_households_by_region_and_urban_rural_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_households_by_region_and_urban_rural_output_tmcf",
+        "output_file": "output/number_of_households_by_region_and_urban_rural_output.tmcf",
+        "expected_output_file": "test_data/number_of_households_by_region_and_urban_rural_output.tmcf"
+      },
+      {
+        "output_name": "number_of_households_by_region_and_urban_rural_output_stat_vars",
+        "output_file": "output/number_of_households_by_region_and_urban_rural_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_households_by_region_and_urban_rural_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Demographics_NumberOfHouseholdsByRegion",
+    "statvar_processor_args": {
+      "input_data": "test_data/number_of_households_by_region_input.csv",
+      "pv_map": "number_of_households_by_region_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/number_of_households_by_region_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "number_of_households_by_region_output_csv",
+        "output_file": "output/number_of_households_by_region_output.csv",
+        "expected_output_file": "test_data/number_of_households_by_region_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "number_of_households_by_region_output_tmcf",
+        "output_file": "output/number_of_households_by_region_output.tmcf",
+        "expected_output_file": "test_data/number_of_households_by_region_output.tmcf"
+      },
+      {
+        "output_name": "number_of_households_by_region_output_stat_vars",
+        "output_file": "output/number_of_households_by_region_output_stat_vars.mcf",
+        "expected_output_file": "test_data/number_of_households_by_region_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Demographics_ResidentPopulationByAgegroup15AndOverAndMaritalstatus",
+    "statvar_processor_args": {
+      "input_data": "test_data/resident_population_by_agegroup_15_and_over_and_maritalstatus_input.csv",
+      "pv_map": "resident_population_by_agegroup_15_and_over_and_maritalstatus_pvmap.csv",
+      "config_file": "resident_population_by_agegroup_15_and_over_and_maritalstatus_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/resident_population_by_agegroup_15_and_over_and_maritalstatus_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "resident_population_by_agegroup_15_and_over_and_maritalstatus_output_csv",
+        "output_file": "output/resident_population_by_agegroup_15_and_over_and_maritalstatus_output.csv",
+        "expected_output_file": "test_data/resident_population_by_agegroup_15_and_over_and_maritalstatus_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "resident_population_by_agegroup_15_and_over_and_maritalstatus_output_tmcf",
+        "output_file": "output/resident_population_by_agegroup_15_and_over_and_maritalstatus_output.tmcf",
+        "expected_output_file": "test_data/resident_population_by_agegroup_15_and_over_and_maritalstatus_output.tmcf"
+      },
+      {
+        "output_name": "resident_population_by_agegroup_15_and_over_and_maritalstatus_output_stat_vars",
+        "output_file": "output/resident_population_by_agegroup_15_and_over_and_maritalstatus_output_stat_vars.mcf",
+        "expected_output_file": "test_data/resident_population_by_agegroup_15_and_over_and_maritalstatus_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Demographics_TotalPopulationByAgeGroupAndSex",
+    "statvar_processor_args": {
+      "input_data": "test_data/total_population_by_age_group_and_sex_input.csv",
+      "pv_map": "total_population_by_age_group_and_sex_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/total_population_by_age_group_and_sex_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "total_population_by_age_group_and_sex_output_csv",
+        "output_file": "output/total_population_by_age_group_and_sex_output.csv",
+        "expected_output_file": "test_data/total_population_by_age_group_and_sex_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "total_population_by_age_group_and_sex_output_tmcf",
+        "output_file": "output/total_population_by_age_group_and_sex_output.tmcf",
+        "expected_output_file": "test_data/total_population_by_age_group_and_sex_output.tmcf"
+      },
+      {
+        "output_name": "total_population_by_age_group_and_sex_output_stat_vars",
+        "output_file": "output/total_population_by_age_group_and_sex_output_stat_vars.mcf",
+        "expected_output_file": "test_data/total_population_by_age_group_and_sex_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Demographics_TotalPopulationByRegionAndUrbanRural",
+    "statvar_processor_args": {
+      "input_data": "test_data/total_population_by_region_and_urban_rural_input.csv",
+      "pv_map": "total_population_by_region_and_urban_rural_pvmap.csv",
+      "config_file": "mongolia_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/total_population_by_region_and_urban_rural_output",
+      "places_resolved_csv": "mongolia_place_resolver.csv"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "total_population_by_region_and_urban_rural_output_csv",
+        "output_file": "output/total_population_by_region_and_urban_rural_output.csv",
+        "expected_output_file": "test_data/total_population_by_region_and_urban_rural_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "total_population_by_region_and_urban_rural_output_tmcf",
+        "output_file": "output/total_population_by_region_and_urban_rural_output.tmcf",
+        "expected_output_file": "test_data/total_population_by_region_and_urban_rural_output.tmcf"
+      },
+      {
+        "output_name": "total_population_by_region_and_urban_rural_output_stat_vars",
+        "output_file": "output/total_population_by_region_and_urban_rural_output_stat_vars.mcf",
+        "expected_output_file": "test_data/total_population_by_region_and_urban_rural_output_stat_vars.mcf"
+      }
+    ],
+    "expected_error_counters": [
+      "dropped-svobs-unresolved-place",
+      "error-unresolved-place"
+    ]
+  },
+  {
+    "test_name": "Test_Mongolia_Demographics_TotalPopulationBySexAndUrbanRural",
+    "statvar_processor_args": {
+      "input_data": "test_data/total_population_by_sex_and_urban_rural_input.csv",
+      "pv_map": "total_population_by_sex_and_urban_rural_pvmap.csv",
+      "config_file": "total_population_by_sex_and_urban_rural_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/total_population_by_sex_and_urban_rural_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "total_population_by_sex_and_urban_rural_output_csv",
+        "output_file": "output/total_population_by_sex_and_urban_rural_output.csv",
+        "expected_output_file": "test_data/total_population_by_sex_and_urban_rural_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "total_population_by_sex_and_urban_rural_output_tmcf",
+        "output_file": "output/total_population_by_sex_and_urban_rural_output.tmcf",
+        "expected_output_file": "test_data/total_population_by_sex_and_urban_rural_output.tmcf"
+      },
+      {
+        "output_name": "total_population_by_sex_and_urban_rural_output_stat_vars",
+        "output_file": "output/total_population_by_sex_and_urban_rural_output_stat_vars.mcf",
+        "expected_output_file": "test_data/total_population_by_sex_and_urban_rural_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

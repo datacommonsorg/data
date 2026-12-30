@@ -15,7 +15,10 @@
         {
           "template_mcf": "output/us_economic_census_div1_new_england.tmcf",
           "cleaned_csv": "output/us_economic_census_div1_new_england.csv",
-          "node_mcf": "output/us_economic_census_stat_vars*.mcf"
+          "node_mcf": [
+            "output/us_economic_census_stat_vars*.mcf",
+            "provenance.mcf"
+          ]
         },
         {
           "template_mcf": "output/us_economic_census_div2_mid_atlantic.tmcf",

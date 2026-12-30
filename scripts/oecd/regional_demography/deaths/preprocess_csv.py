@@ -20,8 +20,6 @@ import sys
 from absl import app
 from absl import flags
 from absl import logging
-from columns import VAR_to_statsvars
-from columns import reindex_columns
 import pandas as pd
 
 _FLAGS = flags.FLAGS
@@ -34,11 +32,18 @@ def _define_flags() -> None:
     flags.DEFINE_string('mode', '', 'Options: download or process')
 
 
-_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+if __package__:
+    from ..download import download_data_to_file_and_df
+    from ..utils import multi_index_to_single_index
+    from .columns import VAR_to_statsvars
+    from .columns import reindex_columns
+else:
+    from columns import VAR_to_statsvars
+    from columns import reindex_columns
 
-sys.path.insert(1, os.path.join(_MODULE_DIR, '../'))
-from download import download_data_to_file_and_df
-from utils import multi_index_to_single_index
+    sys.path.insert(1, os.path.join(_MODULE_DIR, '../'))
+    from download import download_data_to_file_and_df
+    from utils import multi_index_to_single_index
 
 
 def process_data(df, output_file_path):
@@ -118,9 +123,14 @@ def generate_tmcf(df_cleaned_reset, filepath):
                 }))
 
 
+_DATA_URL = ("https://sdmx.oecd.org/public/rest/data/"
+             "OECD.CFE.EDS,DSD_REG_DEMO@DF_DEATH_5Y/all"
+             "?dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+
+
 def main(_):
     mode = _FLAGS.mode
-    url = "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_DEMO@DF_DEATH_5Y,2.0/all?dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    url = _DATA_URL
     filename = os.path.join(_MODULE_DIR, "REGION_DEMOGR_death_5Y.csv")
 
     if mode == "" or mode == "download":

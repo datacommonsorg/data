@@ -1,0 +1,216 @@
+Node: dcid:Annual_Amount_EconomicActivity_Sales_AutomobileDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_AutomobileDealersOtherMotorVehicleDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411_4412
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FoodAndBeverageStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/445
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_FoodServicesAndDrinkingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/722
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_GeneralMerchandiseRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/455
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_MotorVehicleAndPartsDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/441
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_NewCarDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44111
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailAndFoodServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServices
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehicleParts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehicleParts
+
+Node: dcid:Annual_Amount_EconomicActivity_Sales_RetailServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Annual
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServices
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AutomobileDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AutomobileDealersOtherMotorVehicleDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4411_4412
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_AutomotivePartsAccessoriesAndTireStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/4413
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FoodAndBeverageStores
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/445
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_FoodServicesAndDrinkingPlaces
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/722
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_GeneralMerchandiseRetailers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/455
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_MotorVehicleAndPartsDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/441
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_NewCarDealers
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+naics: dcid:NAICS/44111
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServices
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingGasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingGasolineStations
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehicleParts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehicleParts
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailAndFoodServicesExcludingMotorVehiclePartsAndGasolineStations
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailServices
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServices
+
+Node: dcid:Monthly_Amount_EconomicActivity_Sales_RetailServicesExcludingMotorVehiclePartsDealer
+typeOf: dcid:StatisticalVariable
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Monthly
+statType: dcid:measuredValue
+activitySource: dcid:Sales
+industry: dcid:RetailServicesExcludingMotorVehiclePartsDealer
+
