@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_school_finance_freshness_and_coverage",
+            "description": "Verify all 6 CRDC school finance StatVars are present with non-null, non-negative values and reach expected MaxDate (2018 for 4 continuing StatVars, 2014 for instructional staff salaries, 2012 for mean teacher salary).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER) AS max_year, MinValue, COUNT(*) OVER () AS total_svs FROM stats",
+                "condition": "COALESCE(total_svs = 6 AND MinValue IS NOT NULL AND MinValue >= 0 AND max_year IS NOT NULL AND CASE WHEN StatVar IN ('FullTimeEquivalent_Count_Teacher', 'Expenditure_EconomicActivity_Salaries_Teacher', 'Expenditure_EconomicActivity_Salaries', 'Expenditure_EconomicActivity_NonPersonnel') THEN max_year >= 2018 WHEN StatVar = 'Expenditure_EconomicActivity_Salaries_InstructionalStaff' THEN max_year >= 2014 WHEN StatVar = 'Mean_Expenditure_EconomicActivity_Salaries_Teacher' THEN max_year >= 2012 ELSE FALSE END, FALSE)"
+            }
+        }
+    ]
+}
