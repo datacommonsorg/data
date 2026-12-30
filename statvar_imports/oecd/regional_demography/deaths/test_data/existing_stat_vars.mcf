@@ -1,0 +1,542 @@
+Node: dcid:Count_Death
+typeOf: dcs:StatisticalVariable
+name: "Number of Deaths"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+
+Node: dcid:Count_Death_10To14Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 10 - 14 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+
+Node: dcid:Count_Death_10To14Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 10 - 14 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+gender: Female
+
+Node: dcid:Count_Death_10To14Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 10 - 14 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years10To14
+gender: Male
+
+Node: dcid:Count_Death_15To19Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 15 - 19 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+
+Node: dcid:Count_Death_15To19Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 15 - 19 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+gender: Female
+
+Node: dcid:Count_Death_15To19Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 15 - 19 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years15To19
+gender: Male
+
+Node: dcid:Count_Death_15To64Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 15 - 64 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years15To64
+
+Node: dcid:Count_Death_15To64Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 15 - 64 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years15To64
+gender: Female
+
+Node: dcid:Count_Death_15To64Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 15 - 64 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years15To64
+gender: Male
+
+Node: dcid:Count_Death_20To24Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 20 - 24 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years20To24
+
+Node: dcid:Count_Death_20To24Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 20 - 24 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years20To24
+gender: Female
+
+Node: dcid:Count_Death_20To24Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 20 - 24 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years20To24
+gender: Male
+
+Node: dcid:Count_Death_25To29Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 25 - 29 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+
+Node: dcid:Count_Death_25To29Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 25 - 29 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+gender: Female
+
+Node: dcid:Count_Death_25To29Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 25 - 29 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years25To29
+gender: Male
+
+Node: dcid:Count_Death_30To34Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 30 - 34 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years30To34
+
+Node: dcid:Count_Death_30To34Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 30 - 34 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years30To34
+gender: Female
+
+Node: dcid:Count_Death_30To34Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 30 - 34 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years30To34
+gender: Male
+
+Node: dcid:Count_Death_35To39Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 35 - 39 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years35To39
+
+Node: dcid:Count_Death_35To39Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 35 - 39 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years35To39
+gender: Female
+
+Node: dcid:Count_Death_35To39Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 35 - 39 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years35To39
+gender: Male
+
+Node: dcid:Count_Death_40To44Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 40 - 44 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years40To44
+
+Node: dcid:Count_Death_40To44Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 40 - 44 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years40To44
+gender: Female
+
+Node: dcid:Count_Death_40To44Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 40 - 44 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years40To44
+gender: Male
+
+Node: dcid:Count_Death_45To49Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 45 - 49 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years45To49
+
+Node: dcid:Count_Death_45To49Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 45 - 49 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years45To49
+gender: Female
+
+Node: dcid:Count_Death_45To49Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 45 - 49 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years45To49
+gender: Male
+
+Node: dcid:Count_Death_50To54Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 50 - 54 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years50To54
+
+Node: dcid:Count_Death_50To54Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 50 - 54 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years50To54
+gender: Female
+
+Node: dcid:Count_Death_50To54Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 50 - 54 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years50To54
+gender: Male
+
+Node: dcid:Count_Death_55To59Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 55 - 59 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years55To59
+
+Node: dcid:Count_Death_55To59Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 55 - 59 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years55To59
+gender: Female
+
+Node: dcid:Count_Death_55To59Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 55 - 59 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years55To59
+gender: Male
+
+Node: dcid:Count_Death_5To9Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 5 - 9 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years5To9
+
+Node: dcid:Count_Death_5To9Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 5 - 9 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years5To9
+gender: Female
+
+Node: dcid:Count_Death_5To9Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 5 - 9 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years5To9
+gender: Male
+
+Node: dcid:Count_Death_60To64Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 60 - 64 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years60To64
+
+Node: dcid:Count_Death_60To64Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 60 - 64 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years60To64
+gender: Female
+
+Node: dcid:Count_Death_60To64Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 60 - 64 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years60To64
+gender: Male
+
+Node: dcid:Count_Death_65OrMoreYears
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 65 Years or More"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years65Onwards
+
+Node: dcid:Count_Death_65OrMoreYears_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 65 Years or More, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years65Onwards
+gender: Female
+
+Node: dcid:Count_Death_65OrMoreYears_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 65 Years or More, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years65Onwards
+gender: Male
+
+Node: dcid:Count_Death_65To69Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 65 - 69 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years65To69
+
+Node: dcid:Count_Death_65To69Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 65 - 69 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years65To69
+gender: Female
+
+Node: dcid:Count_Death_65To69Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 65 - 69 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years65To69
+gender: Male
+
+Node: dcid:Count_Death_70To74Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 70 - 74 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years70To74
+
+Node: dcid:Count_Death_70To74Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 70 - 74 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years70To74
+gender: Female
+
+Node: dcid:Count_Death_70To74Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 70 - 74 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years70To74
+gender: Male
+
+Node: dcid:Count_Death_75To79Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 75 - 79 Years"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+
+Node: dcid:Count_Death_75To79Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 75 - 79 Years, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+gender: Female
+
+Node: dcid:Count_Death_75To79Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 75 - 79 Years, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years75To79
+gender: Male
+
+Node: dcid:Count_Death_80OrMoreYears
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 80 Years or More"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years80Onwards
+
+Node: dcid:Count_Death_80OrMoreYears_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 80 Years or More, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years80Onwards
+gender: Female
+
+Node: dcid:Count_Death_80OrMoreYears_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 80 Years or More, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: Years80Onwards
+gender: Male
+
+Node: dcid:Count_Death_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+gender: Female
+
+Node: dcid:Count_Death_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+gender: Male
+
+Node: dcid:Count_Death_Upto14Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 14 Years or Less"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto14
+
+Node: dcid:Count_Death_Upto14Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 14 Years or Less, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto14
+gender: Female
+
+Node: dcid:Count_Death_Upto14Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 14 Years or Less, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto14
+gender: Male
+
+Node: dcid:Count_Death_Upto4Years
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 4 Years or Less"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto4
+
+Node: dcid:Count_Death_Upto4Years_Female
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 4 Years or Less, Female"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto4
+gender: Female
+
+Node: dcid:Count_Death_Upto4Years_Male
+typeOf: dcs:StatisticalVariable
+name: "Count of Mortality Event: 4 Years or Less, Male"
+populationType: MortalityEvent
+measuredProperty: count
+statType: measuredValue
+age: YearsUpto4
+gender: Male
