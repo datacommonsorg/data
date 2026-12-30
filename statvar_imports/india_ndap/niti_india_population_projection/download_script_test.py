@@ -98,13 +98,17 @@ class DownloadScriptTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 download_script._get_api_key('7208')
 
+    @patch.object(download_script.log_util, 'install_redacting_filter')
     @patch.object(download_script, 'save_dataset')
     @patch.object(download_script, 'download_dataset', return_value=[('row',)])
     @patch.object(download_script,
                   '_get_api_key',
                   side_effect=lambda dataset_id: f'fake-key-{dataset_id}')
-    def test_main_uses_each_datasets_own_key(self, _, mock_download, mock_save):
+    def test_main_uses_each_datasets_own_key(self, _, mock_download, mock_save,
+                                             mock_install_filter):
         download_script.main([])
+
+        mock_install_filter.assert_called_once_with()
 
         urls = [call.args[0]['url'] for call in mock_download.call_args_list]
         self.assertEqual(urls, [
