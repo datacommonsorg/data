@@ -1,0 +1,24 @@
+{
+  "Data": {
+    "records": {
+      "id": "M810011",
+      "title": "Singapore Residents By Age Group, Ethnic Group And Sex, Annual",
+      "frequency": "Annual",
+      "dataLastUpdated": "25/09/2026",
+      "startPeriod": "2024",
+      "endPeriod": "2026",
+      "total": 18,
+      "row": [
+        {"seriesNo": "1", "rowText": "Total Residents", "uoM": "Number", "footnote": ""},
+        {"seriesNo": "1.1", "rowText": "0 - 4 Years", "uoM": "Number", "footnote": ""},
+        {"seriesNo": "1.2", "rowText": "5 - 9 Years", "uoM": "Number", "footnote": ""},
+        {"seriesNo": "1.10", "rowText": "45 - 49 Years", "uoM": "Number", "footnote": ""},
+        {"seriesNo": "2", "rowText": "Total Male Residents", "uoM": "Number", "footnote": ""},
+        {"seriesNo": "2.1", "rowText": "0 - 4 Years", "uoM": "Number", "footnote": ""}
+      ]
+    }
+  },
+  "DataCount": 1,
+  "StatusCode": 200,
+  "Message": ""
+}

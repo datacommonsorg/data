@@ -29,7 +29,10 @@ sys.path.insert(0, _SCRIPT_PATH)
 
 from common.data_loader import process_subject_tables
 
-from .process import set_column_map
+try:
+    from .process import set_column_map
+except ImportError:
+    from process import set_column_map
 
 # These directories are excluded from testing
 _EXCLUDE_DIRS = ['common', 's2201', '__pycache__', '~']

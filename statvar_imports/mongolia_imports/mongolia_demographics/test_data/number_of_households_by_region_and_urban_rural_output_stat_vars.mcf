@@ -1,0 +1,6 @@
+Node: dcid:Count_Household
+typeOf: dcid:StatisticalVariable
+name: "Households"
+populationType: dcid:Household
+measuredProperty: dcid:count
+statType: dcid:measuredValue

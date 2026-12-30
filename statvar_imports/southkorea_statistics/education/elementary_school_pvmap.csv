@@ -38,3 +38,4 @@ Clerical Staffs (In person),occupationalCategory,ClericalWorker,measuredProperty
 Entrants (In person),populationType,Student,schoolEnrollment,EnrolledInSchool,schoolGradeLevel,ElementarySchool,,,,,,
 Classrooms (Each),populationType,ClassRoom,measuredProperty,count,schoolGradeLevel,ElementarySchool,,,,,,
 Temporary & Substitute,#ignore,ignore,value,1,,,,,,,,
+Others,#ignore,ignore,value,1,,,,,,,,

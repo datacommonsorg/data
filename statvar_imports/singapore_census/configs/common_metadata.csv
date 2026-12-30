@@ -1,10 +1,9 @@
 parameter,value
-url,"https://tablebuilder.singstat.gov.sg/statistical-tables/downloadMultiple/MBXHa1ZavEa27gjZN4FFXw,https://tablebuilder.singstat.gov.sg/statistical-tables/downloadMultiple/zX5lZdqFrk-29wjZN4FFXw"
+url,"https://tablebuilder.singstat.gov.sg/"
 description,"Death, Mortality, Population, Life Expectancy"
 #place_type,Country
 #places_within,country/SGP
-start_date,1960
-end_date,2025
+start_date,1950
 release_frequency,1years
 process,
 comments,

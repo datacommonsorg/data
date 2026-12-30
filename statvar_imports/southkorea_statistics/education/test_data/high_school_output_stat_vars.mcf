@@ -1,0 +1,401 @@
+Node: dcid:Count_ClassRoom_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at high schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_ClassRoom_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at public high schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at high schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at public high schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at high schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at public high schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllFemale_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-female high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_AllFemale_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-female public high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllMale_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-male high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_AllMale_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of all-male public high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_Coeducational_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of coeducational high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_Coeducational_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of coeducational public high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of public high schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 10th grade educational attainment at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 10th grade educational attainment at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 10th grade educational attainment at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 10th grade educational attainment at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 11th grade educational attainment at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 11th grade educational attainment at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 11th grade educational attainment at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 11th grade educational attainment at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 12th grade educational attainment at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students with 12th grade educational attainment at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 12th grade educational attainment at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students with 12th grade educational attainment at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female graduating students at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female graduating students at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of graduating students at high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of graduating students at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in high school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students enrolled in public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in high school"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students enrolled in public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: Female, High School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Count of Student: High School"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of students at public high schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at high schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Teacher_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at public high schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Teacher_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at public high schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
