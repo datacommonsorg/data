@@ -897,9 +897,13 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
             'importName': 'TestImport',
             'latestVersion': 'gs://bucket/TestImport/v1/*.mcf*',
         }
-        with patch('import_automation_workflow.get_config_var',
-                   side_effect=lambda key, default='': variables.get(
-                       key, default)):
+
+        # Same signature as airflow.sdk.Variable.get, so a wrong argument name fails.
+        def variable_get(key, default=None, deserialize_json=False):
+            return variables.get(key, default)
+
+        with patch.object(import_automation_workflow.Variable, 'get',
+                          variable_get):
             return import_automation_workflow.trigger_environment_ingestion(
                 cfg, env_suffix, import_entry=entry)
 
@@ -979,6 +983,9 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
         }
         for env_suffix, variables in (
             ('-staging', {}),
+            ('-staging', {
+                'DCP_IMPORTS_STAGING': ' , '
+            }),
             ('-staging', {
                 'DCP_IMPORTS_STAGING': 'OtherImport,TestImport2'
             }),

@@ -655,6 +655,7 @@ def _uses_dcp(environment: str, import_name: str) -> bool:
     names = [
         name.strip().split(":")[-1]
         for name in get_config_var(f"DCP_IMPORTS_{environment}").split(",")
+        if name.strip()
     ]
     return "*" in names or import_name.split(":")[-1] in names
 
