@@ -42,7 +42,7 @@ Before ingestion, the following preprocessing is done:
 
 * **Steps**:
 
-  1. Monitor [NDAP Dataset 7300](https://ndap.niti.gov.in/dataset/7300) for new survey releases; when a new NSS survey round publishes (or the NDAP API token expires), update `gs://unresolved_mcf/india_ndap/NDAP_NSS_Health/latest/download_config.json` (see Section 5) with the refreshed query URL and credentials.
+  1. Monitor [NDAP Dataset 7300](https://ndap.niti.gov.in/dataset/7300) for new survey releases. If a new NSS survey round changes the indicators or dimensions, update `_QUERY_PARAMS` in `download_script.py`. If the NDAP API key stops working, replace it (see Section 5).
   2. Download raw data using `download_script.py`
   3. Preprocess using `stat_var_processor.py` with updated CSV and mapping files
   4. Run linting and validation
@@ -50,7 +50,7 @@ Before ingestion, the following preprocessing is done:
 
      * `gs://datcom-imports/india_ndap/NDAP_NSS_Health/latest/`
   6. Trigger `run_import.sh` manually for test/prod ingestion
-* **Note**: This pipeline is semi-automated using a scheduled cron and GCS-staged credential configuration.
+* **Note**: This pipeline is semi-automated using a scheduled cron. The NDAP API key is stored in Secret Manager.
 
 ---
 
@@ -66,7 +66,7 @@ python3 download_script.py
 
 **Output**: `india_nss_health_ailments.csv`
 
-**Purpose**: Downloads the raw data from the NDAP API and saves it as `india_nss_health_ailments.csv`. It retrieves query URL and credentials from GCS.
+**Purpose**: Downloads the raw data from the NDAP API and saves it as `india_nss_health_ailments.csv`. It reads the NDAP API key from Secret Manager.
 
 ---
 
@@ -105,33 +105,18 @@ java -jar '/path/to/datacommons-import-tool.jar' lint \
 
 ## 5. Configuration & Troubleshooting
 
-### GCS Configuration Location
+### NDAP API Key
 
-`download_script.py` fetches the NDAP query URL and API credentials from Google Cloud Storage:
-* **GCS Path**: `gs://unresolved_mcf/india_ndap/NDAP_NSS_Health/latest/download_config.json`
+NDAP issues a separate API key for each dataset. `download_script.py` reads the key for dataset 7300 from the Secret Manager secret `ndap-api-key-7300`, in the GCP project the job runs in.
 
-**Expected JSON Structure**:
-```json
-{
-  "url": "<NDAP_API_QUERY_URL_WITH_CREDENTIALS>",
-  "input_files": [
-    "india_nss_health_ailments.csv"
-  ]
-}
+For local runs, set `GOOGLE_CLOUD_PROJECT` to a project whose secret you can read, or set the key directly:
+
+```bash
+export NDAP_API_KEY_7300="<your-ndap-dataset-7300-api-key>"
 ```
 
-### Troubleshooting NDAP API Key / Token Expiry
+Do **not** store the key in GCS, in the repository, or in `user_script_env`.
 
-If the download script fails or logs HTTP `401 Unauthorized` / `403 Forbidden` errors:
+### Replacing the API Key
 
-1. **Obtain Fresh API Query/Key**:
-   * Navigate to [NDAP Dataset 7300](https://ndap.niti.gov.in/dataset/7300).
-   * Generate or copy the updated API query URL containing the valid access token / API key.
-2. **Update GCS Configuration**:
-   * Create or update the local `download_config.json` with the new query URL.
-   * Upload the updated configuration file to GCS:
-     ```bash
-     gcloud storage cp download_config.json gs://unresolved_mcf/india_ndap/NDAP_NSS_Health/latest/download_config.json
-     ```
-3. **Verify Download**:
-   * Re-run `python3 download_script.py` and verify `india_nss_health_ailments.csv` downloads successfully.
+If the download script fails with `Invalid API Key`, follow [Key Rotation](../ndap/README.md#key-rotation) using dataset 7300 and the secret `ndap-api-key-7300`.

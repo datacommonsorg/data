@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import json
 import os
 import sys
 import unittest
@@ -28,41 +27,46 @@ import download_script
 
 class DownloadScriptTest(unittest.TestCase):
 
-    @patch('download_script.storage.Client')
-    def test_load_config_gcs(self, mock_storage_client):
-        mock_blob = Mock()
-        mock_blob.download_as_string.return_value = b'{"url": "http://fake-api.com"}'
-        mock_bucket = Mock()
-        mock_bucket.blob.return_value = mock_blob
-        mock_client_instance = Mock()
-        mock_client_instance.get_bucket.return_value = mock_bucket
-        mock_storage_client.return_value = mock_client_instance
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(download_script.redaction.clear_registered_secrets)
 
-        config = download_script.load_config(
-            'gs://fake_bucket/path/to/config.json')
-        self.assertEqual(config, {'url': 'http://fake-api.com'})
-        mock_client_instance.get_bucket.assert_called_once_with('fake_bucket')
-        mock_bucket.blob.assert_called_once_with('path/to/config.json')
+    @patch('download_script.google.auth.default',
+           return_value=(None, 'test-project'))
+    @patch('download_script.secretmanager.SecretManagerServiceClient')
+    def test_get_api_key_from_secret_manager(self, mock_client_cls, _):
+        access = mock_client_cls.return_value.access_secret_version
+        access.return_value.payload.data = b'fake-ndap-key\n'
+        with patch.dict(os.environ, clear=True):
+            self.assertEqual(download_script._get_api_key('7300'),
+                             'fake-ndap-key')
+        access.assert_called_once_with(
+            name=
+            'projects/test-project/secrets/ndap-api-key-7300/versions/latest')
+        self.assertEqual(
+            download_script.redaction.redact_text('key is fake-ndap-key'),
+            'key is [REDACTED]')
 
-    @patch('download_script.file_util.file_load_py_dict')
-    def test_load_config_local(self, mock_file_load):
-        mock_file_load.return_value = {'url': 'http://fake-api.com'}
-        config = download_script.load_config('/fake/path/config.json')
-        self.assertEqual(config, {'url': 'http://fake-api.com'})
-        mock_file_load.assert_called_once_with('/fake/path/config.json')
+    @patch('download_script.secretmanager.SecretManagerServiceClient')
+    def test_get_api_key_from_env_for_local_runs(self, mock_client_cls):
+        with patch.dict(os.environ, {'NDAP_API_KEY_7300': 'fake-local-key'}):
+            self.assertEqual(download_script._get_api_key('7300'),
+                             'fake-local-key')
+        mock_client_cls.assert_not_called()
 
-    @patch('download_script.load_config')
-    @patch('download_script._retry_method')
-    def test_download_data(self, mock_retry, mock_load_config):
-        # Mock config file
-        mock_load_config.return_value = {
-            'url': 'http://fake-api.com?param=1',
-            'input_files': '/fake/output'
-        }
+    @patch('download_script.google.auth.default',
+           return_value=(None, 'test-project'))
+    @patch('download_script.secretmanager.SecretManagerServiceClient')
+    def test_get_api_key_rejects_empty_secret(self, mock_client_cls, _):
+        access = mock_client_cls.return_value.access_secret_version
+        access.return_value.payload.data = b' \n'
+        with patch.dict(os.environ, clear=True):
+            with self.assertRaises(ValueError):
+                download_script._get_api_key('7300')
 
-        # Mock API responses
-        mock_response_page1 = Mock()
-        mock_response_page1.json.return_value = {
+    @patch('download_script.download_util.requests.get')
+    def test_download_data(self, mock_get):
+        page1 = {
             'Data': [{
                 'StateName': 'State1',
                 'TRU': 'Total',
@@ -81,62 +85,39 @@ class DownloadScriptTest(unittest.TestCase):
                 'Year': '2017'
             }]
         }
-        mock_response_page2 = Mock()
-        mock_response_page2.json.return_value = {'Data': []}
-        mock_retry.side_effect = [mock_response_page1, mock_response_page2]
+        mock_get.side_effect = [
+            Mock(ok=True, json=Mock(return_value=page1)),
+            Mock(ok=True, json=Mock(return_value={'Data': []})),
+        ]
 
-        # Run the function
-        data = download_script.download_data('gs://fake/path')
+        with self.assertLogs(level='DEBUG') as logs:
+            data = download_script.download_data('fake-ndap-key')
 
-        # Assertions
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0][0], 'State1')
         self.assertEqual(data[0][8], '2017')
         self.assertEqual(data[0][9], '2018')
 
-        # Check if retry method was called correctly for pagination
-        self.assertEqual(mock_retry.call_count, 2)
-        mock_retry.assert_any_call('http://fake-api.com?param=1&pageno=1', None,
-                                   3, 5, 2)
-        mock_retry.assert_any_call('http://fake-api.com?param=1&pageno=2', None,
-                                   3, 5, 2)
+        params = [call.kwargs['params'] for call in mock_get.call_args_list]
+        self.assertEqual([p['pageno'] for p in params], [1, 2])
+        self.assertEqual(params[0]['API_Key'], 'fake-ndap-key')
+        self.assertEqual(params[0]['ind'], 'I7300_6,I7300_7,I7300_8')
+        self.assertNotIn('fake-ndap-key', '\n'.join(logs.output))
 
-    @patch('download_script.load_config')
-    def test_download_data_no_url(self, mock_load_config):
-        mock_load_config.return_value = {}
-        data = download_script.download_data('gs://fake/path')
-        self.assertEqual(data, [])
+    @patch('download_script.download_util.request_url')
+    def test_download_data_fails_on_invalid_key(self, mock_request):
+        # NDAP answers an invalid key with HTTP 200 and this body.
+        mock_request.return_value = {
+            'IsError': False,
+            'Message': 'Invalid API Key'
+        }
+        with self.assertRaisesRegex(RuntimeError, 'Invalid API Key'):
+            download_script.download_data('fake-ndap-key')
 
-    @patch('download_script.load_config')
-    @patch('download_script._retry_method')
-    @patch('download_script.logging.fatal')
-    def test_download_data_retry_fails(self, mock_fatal, mock_retry,
-                                       mock_load_config):
-        mock_load_config.return_value = {'url': 'http://fake-api.com?param=1'}
-        mock_retry.return_value = None
-        mock_fatal.side_effect = SystemExit('Fatal error')
-        with self.assertRaises(SystemExit):
-            download_script.download_data('gs://fake/path')
-        mock_fatal.assert_called_once_with(
-            'Failed to retrieve data from %s (page %d)',
-            'http://fake-api.com?param=1&pageno=1', 1)
-
-    @patch('download_script.load_config')
-    @patch('download_script._retry_method')
-    @patch('download_script.logging.fatal')
-    def test_download_data_json_decode_error(self, mock_fatal, mock_retry,
-                                             mock_load_config):
-        mock_load_config.return_value = {'url': 'http://fake-api.com?param=1'}
-        mock_response = Mock()
-        mock_response.json.side_effect = json.JSONDecodeError(
-            'Expecting value', '', 0)
-        mock_retry.return_value = mock_response
-        mock_fatal.side_effect = SystemExit('Fatal error')
-        with self.assertRaises(SystemExit):
-            download_script.download_data('gs://fake/path')
-        mock_fatal.assert_called_once()
-        self.assertIn('Failed to parse JSON from %s (page %d):',
-                      mock_fatal.call_args[0][0])
+    @patch('download_script.download_util.request_url', return_value=None)
+    def test_download_data_fails_when_request_fails(self, _):
+        with self.assertRaisesRegex(RuntimeError, 'page 1'):
+            download_script.download_data('fake-ndap-key')
 
     @patch('pandas.DataFrame')
     def test_preprocess_and_save(self, mock_df_constructor):
@@ -172,13 +153,22 @@ class DownloadScriptTest(unittest.TestCase):
         download_script.preprocess_and_save([])
         mock_df_constructor.assert_not_called()
 
+    @patch('download_script._get_api_key', return_value='fake-ndap-key')
     @patch('download_script.download_data')
     @patch('download_script.preprocess_and_save')
-    def test_run(self, mock_preprocess_and_save, mock_download_data):
+    def test_run(self, mock_preprocess_and_save, mock_download_data,
+                 mock_get_api_key):
         mock_download_data.return_value = [('data',)]
-        download_script.run('config.json')
-        mock_download_data.assert_called_once_with('config.json')
+        download_script.run()
+        mock_get_api_key.assert_called_once_with('7300')
+        mock_download_data.assert_called_once_with('fake-ndap-key')
         mock_preprocess_and_save.assert_called_once_with([('data',)])
+
+    @patch('download_script._get_api_key', return_value='fake-ndap-key')
+    @patch('download_script.download_data', return_value=[])
+    def test_run_fails_when_no_rows(self, *_):
+        with self.assertRaises(RuntimeError):
+            download_script.run()
 
 
 if __name__ == '__main__':
