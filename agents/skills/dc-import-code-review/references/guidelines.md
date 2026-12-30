@@ -30,6 +30,10 @@ repository contracts and instructions take precedence.
   imports. Require a `cron_schedule` on them, leave
   `config_override.disable_import_workflow` unset, and flag it when set to
   `true`.
+- For any historic MCF files (`historic/*.mcf*`) staged for an import, verify
+  that `StatVarObservation` nodes are resolved (include `dcid: "dc/o/..."`)
+  rather than unresolved pre-resolution MCFs; report unresolved historic
+  observation MCFs as P0.
 - Keep curator contacts valid without prescribing one fixed email value.
 
 ## Documentation and organization
