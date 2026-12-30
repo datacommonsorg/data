@@ -417,7 +417,7 @@ class PopulationPipelineTest(unittest.TestCase):
         self.assertEqual(process_population.maybe_round_to_year('2020-01-01'),
                          '2020')
         self.assertEqual(process_population.maybe_round_to_year('2020-12-31'),
-                         '2021')
+                         '2020')
         self.assertEqual(process_population.maybe_round_to_year('2020-04-01'),
                          '2020-04-01')
         self.assertEqual(process_population.maybe_round_to_year('2020-06'),

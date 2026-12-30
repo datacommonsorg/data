@@ -120,12 +120,10 @@ def _is_future_date(obs_date: str, run_date_iso: str) -> bool:
 
 
 def maybe_round_to_year(obs_date: str) -> str:
-    """Rounds YYYY-01-01 -> YYYY and YYYY-12-31 -> YYYY+1 for legacy parity."""
+    """Rounds YYYY-01-01 and YYYY-12-31 to YYYY."""
     if len(obs_date) != 10:
         return obs_date
-    if obs_date.endswith('-12-31'):
-        return f'{int(obs_date[:4]) + 1:04d}'
-    if obs_date.endswith('-01-01'):
+    if obs_date.endswith('-12-31') or obs_date.endswith('-01-01'):
         return obs_date[:4]
     return obs_date
 
