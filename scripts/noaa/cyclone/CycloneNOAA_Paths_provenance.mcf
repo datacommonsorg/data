@@ -1,0 +1,16 @@
+Node: dcid:dc/base/CycloneNOAA_Paths
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+isPartOf: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_InternationalBestTrackArchiveForClimateStewardshipIbtracs
+provenanceCategory: dcid:EntityProvenance
+license: "https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+sourceDataUrl: "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.ALL.list.v04r01.lines.zip"
+descriptionUrl: "https://www.ncei.noaa.gov/sites/default/files/2021-07/IBTrACS_v04_column_documentation.pdf"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/cyclone"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 7 * * 1,5"
+url: "https://www.ncei.noaa.gov/products/international-best-track-archive"
+description: "International cyclone data (including shapefiles with cyclone trails) aggregated from multiple international weather agencies."
+sourceReleaseFrequency: "P4D"

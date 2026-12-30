@@ -12,6 +12,6 @@ sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-20
 sourceReleaseFrequency: "P1Y"
 descriptionUrl: "https://www.census.gov/programs-surveys/gus/data/publicusefiles.html"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 06 * * 1"
+automaticRefreshSchedule: "0 06 * * 5"
 url: "https://www.census.gov/programs-surveys/popest.html"
 description: "Annual US population estimates categorized by sex, race, and Hispanic origin."

@@ -13,6 +13,6 @@ descriptionUrl: "https://www.census.gov/newsroom/blogs/random-samplings/2021/08/
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/pep/us_census_pep_asrh"
 sourceReleaseFrequency: "P1Y"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 05 * * 1"
+automaticRefreshSchedule: "0 05 * * 4"
 url: "https://www2.census.gov/programs-surveys/popest/tables"
 description: "The import has variables that are directly available from Census PEP source and aggregated for different year ranges"
