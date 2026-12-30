@@ -14,7 +14,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "dynamicworld_floodevents_places.tmcf",
-                    "cleaned_csv": "output/dynamicworld_floodevents_places_2015_2017.csv"
+                    "cleaned_csv": "output/dynamicworld_floodevents_places_2015_2017.csv",
+                    "node_mcf": "provenance.mcf"
                 },
                 {
                     "template_mcf": "dynamicworld_floodevents_places.tmcf",

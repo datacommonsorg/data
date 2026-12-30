@@ -1,0 +1,18 @@
+Node: dcid:dc/base/USEconomicCensus
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_EconomicCensus
+url: "https://www.census.gov/programs-surveys/economic-census.html"
+sourceDataUrl: "https://www2.census.gov/programs-surveys/economic-census/data/"
+descriptionUrl: "https://www.census.gov/programs-surveys/economic-census/year/2022/technical-documentation/methodology.html"
+description: "Comprehensive official measure of U.S. businesses and the economy (Sector 00 Economy-Wide Key Statistics) conducted every five years by the U.S. Census Bureau."
+citation: "U.S. Census Bureau, Economic Census (Economy-Wide Key Statistics)."
+license: "https://www.census.gov/topics/research/research-transparency-public-access/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/economic_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 06 15 * *"
+sourceReleaseFrequency: "P5Y"
