@@ -36,7 +36,10 @@
                 "validation_config.json"
             ],
             "validation_config_file": "validation_config.json",
-            "cron_schedule": "0 05 15 * *"
+            "cron_schedule": "0 05 15 * *",
+            "config_override": {
+                "skip_prod_ingestion": true
+            }
         },
         {
             "import_name": "USCensusGazetteer_Places",
@@ -79,7 +82,8 @@
             ],
             "validation_config_file": "places_validation_config.json",
             "config_override": {
-                "exclude_import_workflow": true
+                "exclude_import_workflow": true,
+                "skip_prod_ingestion": true
             }
         }
     ]
