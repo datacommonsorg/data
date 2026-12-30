@@ -14,11 +14,18 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-# Configure logging
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
-
 # --- CONFIGURATION ---
 BASE_PATH = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(BASE_PATH, "../.."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from util import log_util
+from util import redaction
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+log_util.install_redacting_filter()
 
 # Outputs to source_files to match manifest.json
 OUTPUT_DIR = os.path.join(BASE_PATH, "source_files")
@@ -129,6 +136,7 @@ def get_request_headers(api_key=None, use_secret_manager=True):
     if not cleaned_key and api_key is None and use_secret_manager:
         cleaned_key = str(_fetch_secret_api_key() or "").strip()
     if cleaned_key:
+        redaction.register_secrets(cleaned_key)
         return {'X-ClientId': cleaned_key}
     return {}
 
@@ -303,7 +311,7 @@ def _format_response_body_snippet(resp, max_chars=300):
         raw_text = getattr(resp, "text", "") or ""
         # Truncate first to avoid splitting an arbitrarily large response body.
         truncated = str(raw_text)[:max_chars * 10]
-        return " ".join(truncated.split())[:max_chars]
+        return redaction.redact_text(" ".join(truncated.split()))[:max_chars]
     except Exception:  # pylint: disable=broad-exception-caught
         return ""
 
@@ -769,6 +777,7 @@ def download_and_process():
 
 
 def main(argv=None):
+    log_util.install_redacting_filter()
     try:
         download_and_process()
     except Exception as e:  # pylint: disable=broad-exception-caught

@@ -9,8 +9,10 @@ import pandas as pd
 import requests
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-if CURRENT_DIR not in sys.path:
-    sys.path.insert(0, CURRENT_DIR)
+REPO_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, '../..'))
+for _path in (CURRENT_DIR, REPO_ROOT):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 from download_input_data import AGE_STEMS
 from download_input_data import LOC_STEMS
@@ -30,6 +32,8 @@ from download_input_data import load_template_from_gcs
 from download_input_data import make_request
 from download_input_data import map_units_to_regions
 from download_input_data import parse_retry_after_seconds
+
+from util import redaction
 
 
 class DownloadInputDataTest(unittest.TestCase):
@@ -79,6 +83,7 @@ class DownloadInputDataTest(unittest.TestCase):
                 self.assertFalse(any(resource in line for line in cm.output))
 
     def test_get_request_headers_runtime_and_strip(self):
+        self.addCleanup(redaction.clear_registered_secrets)
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(get_request_headers(), {})
 
@@ -276,6 +281,44 @@ class DownloadInputDataTest(unittest.TestCase):
         self.assertTrue(snippet.startswith('line1 line2 x'))
         self.assertNotIn('\n', snippet)
         self.assertNotIn('\t', snippet)
+
+    def test_redaction_scrubs_registered_key_from_429_logs_and_cutoff(self):
+        self.addCleanup(redaction.clear_registered_secrets)
+        synthetic_key = 'bdl-synthetic-' + '9876543210'
+        headers = get_request_headers(api_key=synthetic_key)
+        self.assertEqual(headers, {'X-ClientId': synthetic_key})
+
+        # Even if the echoed key straddles max_chars, redaction happens before
+        # slicing so no partial prefix of the key leaks into the snippet.
+        boundary_resp = requests.Response()
+        boundary_resp._content = ('a' * 25 + synthetic_key +
+                                  ' tail').encode('utf-8')
+        snippet = _format_response_body_snippet(boundary_resp, max_chars=30)
+        self.assertNotIn(synthetic_key[:8], snippet)
+        self.assertIn('[RED', snippet)
+
+        # Verify make_request() scrubs echoed keys from 429 error logs.
+        session = MagicMock()
+        r_429 = requests.Response()
+        r_429.status_code = 429
+        r_429.headers['Retry-After'] = '31747 sek'
+        r_429._content = (
+            f'Quota exceeded for client {synthetic_key}').encode('utf-8')
+        session.get.return_value = r_429
+
+        slept = []
+        with self.assertLogs(level='ERROR') as cm:
+            resp = make_request(
+                session,
+                'https://bdl.stat.gov.pl/api/v1/variables?subject-id=P3447',
+                headers=headers,
+                sleep_fn=slept.append,
+            )
+        self.assertIsNotNone(resp)
+        self.assertEqual(resp.status_code, 429)
+        self.assertEqual(slept, [])
+        self.assertFalse(any(synthetic_key in line for line in cm.output))
+        self.assertTrue(any('[REDACTED]' in line for line in cm.output))
 
     def test_stems_definitions(self):
         self.assertEqual(AGE_STEMS['0-2'], '0-2')
