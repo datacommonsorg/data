@@ -16,6 +16,7 @@ import datetime
 import os
 import shutil
 import sys
+from typing import Optional
 
 from absl import app
 from absl import flags
@@ -37,7 +38,23 @@ from scripts.us_census.pep.download_util import is_html_response
 FLAGS = flags.FLAGS
 
 _BASELINE_YEAR = 2025
-_NATIONAL_SHARD_COUNT = 10
+
+
+def national_shard_count_for_vintage(vintage_year: int,
+                                     url_path_base_year: int = 2020) -> int:
+    """Returns the number of 6-month national ASRH shards for base..vintage_year.
+
+    Census publishes two 6-month shards per calendar year starting at
+    `url_path_base_year` (e.g. file01..file02 for 2020, ..., file11..file12
+    for 2025). Two additional post-vintage projection shards for
+    `vintage_year + 1` (e.g. file13..file14 in 2020-2025) are intentionally
+    excluded so national estimates stay aligned with official state/county
+    vintage years.
+    """
+    if vintage_year < url_path_base_year:
+        raise ValueError(f"vintage_year ({vintage_year}) must be >= "
+                         f"url_path_base_year ({url_path_base_year}).")
+    return 2 * (vintage_year - url_path_base_year + 1)
 
 
 def _define_flags() -> None:
@@ -47,8 +64,10 @@ def _define_flags() -> None:
         os.path.join(_MODULE_DIR, "gcs_output/input_files"),
         "Directory to store downloaded files.",
     )
-    flags.DEFINE_integer("start_year", 2030,
-                         "Starting year for data search (inclusive).")
+    flags.DEFINE_integer(
+        "start_year", None,
+        "Starting year for data search (inclusive). Defaults to current year + 1."
+    )
     flags.DEFINE_integer(
         "url_path_base_year", 2020,
         "Base year for the URL path structure (e.g., '2020' in '.../2020-{YEAR}/...')."
@@ -87,12 +106,14 @@ def _check_and_add_url(url_to_check: str, key: str, files_to_download: dict,
         return False
 
 
-def add_future_year_urls(start_year: int, end_year: int,
+def add_future_year_urls(start_year: Optional[int], end_year: int,
                          url_path_base_year: int,
                          session: requests.Session) -> dict:
     """Scans from latest plausible year down to baseline for the newest PEP ASRH files."""
     files_to_download = {}
-    effective_start = min(start_year, datetime.date.today().year + 1)
+    max_plausible_year = datetime.date.today().year + 1
+    effective_start = (max_plausible_year if start_year is None else min(
+        start_year, max_plausible_year))
     effective_end = max(end_year, _BASELINE_YEAR - 1)
 
     for key, value in _URLS_TO_SCAN.items():
@@ -104,7 +125,8 @@ def add_future_year_urls(start_year: int, end_year: int,
             if found_url_for_key:
                 break
             if "{i}" in value:
-                # Probe shard 01 first as a gatekeeper before scanning 02..10.
+                # Probe shard 01 first as a gatekeeper before enqueuing all
+                # remaining shards for this vintage.
                 first_url = value.format(YEAR=current_year,
                                          i=f"{1:02}",
                                          URL_PATH_BASE_YEAR=url_path_base_year)
@@ -113,10 +135,13 @@ def add_future_year_urls(start_year: int, end_year: int,
                     continue
                 found_url_for_key = True
                 # Once shard 01 confirms this vintage exists, enqueue all
-                # remaining shards 02..10 directly so download_with_retry
-                # fetches every shard and fails loudly if any shard is missing
-                # or blocked (preventing silent partial national shard drops).
-                for i in range(2, _NATIONAL_SHARD_COUNT + 1):
+                # remaining shards 02..shard_count directly so
+                # download_with_retry fetches every shard and fails loudly if
+                # any shard is missing or blocked (preventing silent partial
+                # national shard drops).
+                shard_count = national_shard_count_for_vintage(
+                    current_year, url_path_base_year)
+                for i in range(2, shard_count + 1):
                     formatted_i = f"{i:02}"
                     url_to_add = value.format(
                         YEAR=current_year,
@@ -136,7 +161,9 @@ def add_future_year_urls(start_year: int, end_year: int,
                 f"No HEAD probe confirmed for '{key}'; falling back to "
                 f"baseline year {_BASELINE_YEAR}.")
             if "{i}" in value:
-                for i in range(1, _NATIONAL_SHARD_COUNT + 1):
+                shard_count = national_shard_count_for_vintage(
+                    _BASELINE_YEAR, url_path_base_year)
+                for i in range(1, shard_count + 1):
                     files_to_download[key].append(
                         value.format(YEAR=_BASELINE_YEAR,
                                      i=f"{i:02}",
@@ -170,11 +197,6 @@ def download_files(files_to_download_dict: dict, download_base_path: str,
 def main(_):
     """Main function that downloads latest Census PEP ASRH files."""
     end_year = 2022
-    if FLAGS.start_year > 2030:
-        logging.fatal(
-            f"The requested year {FLAGS.start_year} is outside the supported range. "
-            "This script currently supports years up to 2030. To process data for "
-            "later years, the scripts internal limit must be updated.")
     try:
         if os.path.exists(FLAGS.input_path):
             logging.info(f"Clearing existing contents in: {FLAGS.input_path}")
@@ -192,7 +214,8 @@ def main(_):
 
     with create_retry_session() as session:
         logging.info(
-            f"Generating URLs from {FLAGS.start_year} down to {end_year + 1}")
+            f"Generating URLs from {FLAGS.start_year or (datetime.date.today().year + 1)} "
+            f"down to {end_year + 1}")
         download_urls = add_future_year_urls(FLAGS.start_year,
                                              end_year,
                                              FLAGS.url_path_base_year,
