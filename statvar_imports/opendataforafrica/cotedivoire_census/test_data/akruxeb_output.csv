@@ -1,0 +1,7 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2010-01,dcid:Exports_EconomicActivity,460800000000,XOF,,P1M,
+country/CIV,2026-10,dcid:Exports_EconomicActivity,1293751061667,XOF,,P1M,
+country/CIV,2026-11,dcid:Exports_EconomicActivity,1445327115135,XOF,,P1M,
+country/CIV,2010-01,dcid:Imports_EconomicActivity,501400000000,XOF,,P1M,
+country/CIV,2026-10,dcid:Imports_EconomicActivity,1408945938813,XOF,,P1M,
+country/CIV,2026-11,dcid:Imports_EconomicActivity,1355957343140,XOF,,P1M,

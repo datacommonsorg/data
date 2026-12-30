@@ -1,0 +1,6 @@
+observationAbout,observationDate,variableMeasured,value,unit,scalingFactor,observationPeriod,measurementMethod
+country/CIV,2020,dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction,0.7,Percent,,P1Y,
+country/CIV,2021,dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction,7.1,Percent,,P1Y,
+country/CIV,2022,dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction,6.4,Percent,,P1Y,
+country/CIV,2023,dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction,6.6,Percent,,P1Y,
+country/CIV,2024,dcid:RealValue_GrowthRate_Amount_EconomicActivity_GrossDomesticProduction,6,Percent,,P1Y,

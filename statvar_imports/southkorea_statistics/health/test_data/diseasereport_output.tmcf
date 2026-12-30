@@ -1,0 +1,8 @@
+Node: E:diseasereport_output->E0
+observationAbout: C:diseasereport_output->observationAbout
+observationDate: C:diseasereport_output->observationDate
+value: C:diseasereport_output->value
+variableMeasured: C:diseasereport_output->variableMeasured
+unit: C:diseasereport_output->unit
+scalingFactor: C:diseasereport_output->scalingFactor
+typeOf: dcs:StatVarObservation
