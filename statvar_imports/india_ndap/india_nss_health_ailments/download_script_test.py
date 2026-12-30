@@ -64,6 +64,12 @@ class DownloadScriptTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 download_script._get_api_key('7300')
 
+    @patch('download_script.google.auth.default', return_value=(None, None))
+    def test_get_api_key_needs_a_project(self, _):
+        with patch.dict(os.environ, clear=True):
+            with self.assertRaisesRegex(ValueError, 'GOOGLE_CLOUD_PROJECT'):
+                download_script._get_api_key('7300')
+
     @patch('download_script.download_util.requests.get')
     def test_download_data(self, mock_get):
         page1 = {
@@ -105,14 +111,24 @@ class DownloadScriptTest(unittest.TestCase):
         self.assertNotIn('fake-ndap-key', '\n'.join(logs.output))
 
     @patch('download_script.download_util.request_url')
-    def test_download_data_fails_on_invalid_key(self, mock_request):
-        # NDAP answers an invalid key with HTTP 200 and this body.
-        mock_request.return_value = {
-            'IsError': False,
-            'Message': 'Invalid API Key'
-        }
-        with self.assertRaisesRegex(RuntimeError, 'Invalid API Key'):
-            download_script.download_data('fake-ndap-key')
+    def test_download_data_fails_on_ndap_error(self, mock_request):
+        # NDAP reports errors with HTTP 200. The first body is its real answer
+        # to an invalid key.
+        for response in (
+            {
+                'IsError': False,
+                'Message': 'Invalid API Key'
+            },
+            {
+                'IsError': True,
+                'Message': 'Server error',
+                'Data': []
+            },
+        ):
+            with self.subTest(response=response):
+                mock_request.return_value = response
+                with self.assertRaisesRegex(RuntimeError, response['Message']):
+                    download_script.download_data('fake-ndap-key')
 
     @patch('download_script.download_util.request_url', return_value=None)
     def test_download_data_fails_when_request_fails(self, _):

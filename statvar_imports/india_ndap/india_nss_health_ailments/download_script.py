@@ -90,6 +90,9 @@ def _get_api_key(dataset_id: str) -> str:
     api_key = os.environ.get(f'NDAP_API_KEY_{dataset_id}', '').strip()
     if not api_key:
         _, project = google.auth.default()
+        if not project:
+            raise ValueError('No GCP project found. Set GOOGLE_CLOUD_PROJECT '
+                             f'or NDAP_API_KEY_{dataset_id}.')
         name = (f'projects/{project}/secrets/ndap-api-key-{dataset_id}'
                 '/versions/latest')
         logging.info('Reading NDAP API key from %s', name)
@@ -115,10 +118,11 @@ def download_data(api_key: str) -> List[Tuple]:
                 'pageno': page_num,
             },
             output='json')
-        # NDAP reports errors such as an invalid key with HTTP 200 and no
-        # 'Data', which must fail the job rather than look like the last page.
-        if not response_data or 'Data' not in response_data:
-            message = (response_data or {}).get('Message', 'request failed')
+        # NDAP reports errors such as an invalid key with HTTP 200, which must
+        # fail the job rather than look like the last page.
+        if (not response_data or response_data.get('IsError') or
+                'Data' not in response_data):
+            message = (response_data or {}).get('Message') or 'request failed'
             raise RuntimeError(f'NDAP dataset {_DATASET_ID} page {page_num}: '
                                f'{redaction.redact_text(str(message))}')
 
