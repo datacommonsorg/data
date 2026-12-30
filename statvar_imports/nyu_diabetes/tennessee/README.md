@@ -50,10 +50,16 @@ All downloaded files will be stored in the directory `input_files`.
 
 ### Autorefresh type
 
-The manifest runs in fully automated mode (`python3 download.py`). The downloader first attempts to fetch data directly from TN.gov; if TN.gov is unreachable or blocks requests (e.g., AWS WAF 403 Forbidden in Cloud Batch), it automatically falls back to downloading from GCS (`gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/`).
+**Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`).** Scheduled runs execute `python3 download.py`, which first attempts to fetch data directly from TN.gov using a programmatic year URL template; if TN.gov is unreachable or blocks Cloud Batch requests (e.g., AWS WAF 403 Forbidden), it falls back to downloading staged files from `gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/`.
 
-**GCS Pre-staging Requirements**:
-For the automatic fallback to succeed when TN.gov is unavailable or blocked, source files must be pre-staged in the GCS bucket at `gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/` following the naming convention `Diabetes_County_YYYY.xlsx`. Manual execution can also force GCS mode directly by passing `--download_source=gcs`.
+**Manual Staging Steps**:
+1. When a new annual TN.gov release is published (or when TN.gov returns 403 Forbidden from Cloud Batch), manually download `Diabetes_County_<YYYY>.xlsx` from TN.gov in a local browser.
+2. Upload the workbook to GCS so scheduled fallback runs ingest the new year:
+   ```bash
+   gcloud storage cp Diabetes_County_<YYYY>.xlsx \
+     gs://unresolved_mcf/nyu_diabetes/tennessee/latest/input_files/
+   ```
+   Manual local execution can also force GCS mode directly by passing `--download_source=gcs`.
 
 -----
 
