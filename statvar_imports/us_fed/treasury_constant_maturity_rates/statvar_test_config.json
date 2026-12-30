@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_USFed_ConstantMaturityRates",
+    "statvar_processor_args": {
+      "pv_map": "treasury_constant_maturity_rates_pvmap.csv",
+      "config_file": "treasury_constant_maturity_rates_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/treasury_constant_maturity_rates_input.csv",
+      "output_path": "output/treasury_constant_maturity_rates_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "treasury_constant_maturity_rates_output_csv",
+        "output_file": "output/treasury_constant_maturity_rates_output.csv",
+        "expected_output_file": "test_data/treasury_constant_maturity_rates_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "treasury_constant_maturity_rates_output_tmcf",
+        "output_file": "output/treasury_constant_maturity_rates_output.tmcf",
+        "expected_output_file": "test_data/treasury_constant_maturity_rates_output.tmcf"
+      },
+      {
+        "output_name": "treasury_constant_maturity_rates_output_stat_vars",
+        "output_file": "output/treasury_constant_maturity_rates_output_stat_vars.mcf",
+        "expected_output_file": "test_data/treasury_constant_maturity_rates_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

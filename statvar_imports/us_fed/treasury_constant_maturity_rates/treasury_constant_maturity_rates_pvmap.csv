@@ -1,0 +1,14 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4
+DEFAULT_PV,observationAbout,country/USA,measuredProperty,interestRate,measurementMethod,ConstantMaturityRate,unit,Percent
+time period,observationDate,{Data}
+riflgfcm01_n.b,value,{Number},variableMeasured,InterestRate_TreasuryBill_1Month,populationType,TreasuryBill,maturity,[1 Month]
+riflgfcm03_n.b,value,{Number},variableMeasured,InterestRate_TreasuryBill_3Month,populationType,TreasuryBill,maturity,[3 Month]
+riflgfcm06_n.b,value,{Number},variableMeasured,InterestRate_TreasuryBill_6Month,populationType,TreasuryBill,maturity,[6 Month]
+riflgfcy01_n.b,value,{Number},variableMeasured,InterestRate_TreasuryBill_1Year,populationType,TreasuryBill,maturity,[1 Year]
+riflgfcy02_n.b,value,{Number},variableMeasured,InterestRate_TreasuryNote_2Year,populationType,TreasuryNote,maturity,[2 Year]
+riflgfcy03_n.b,value,{Number},variableMeasured,InterestRate_TreasuryNote_3Year,populationType,TreasuryNote,maturity,[3 Year]
+riflgfcy05_n.b,value,{Number},variableMeasured,InterestRate_TreasuryNote_5Year,populationType,TreasuryNote,maturity,[5 Year]
+riflgfcy07_n.b,value,{Number},variableMeasured,InterestRate_TreasuryNote_7Year,populationType,TreasuryNote,maturity,[7 Year]
+riflgfcy10_n.b,value,{Number},variableMeasured,InterestRate_TreasuryNote_10Year,populationType,TreasuryNote,maturity,[10 Year]
+riflgfcy20_n.b,value,{Number},variableMeasured,InterestRate_TreasuryBond_20Year,populationType,TreasuryBond,maturity,[20 Year]
+riflgfcy30_n.b,value,{Number},variableMeasured,InterestRate_TreasuryBond_30Year,populationType,TreasuryBond,maturity,[30 Year]

@@ -1,0 +1,31 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_date_freshness",
+            "description": "Verify all 11 Treasury constant maturity StatVars have MaxDate within 14 days of run date.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, COALESCE(TRY_CAST(MaxDate AS DATE), DATE '1900-01-01') AS MaxParsedDate FROM stats",
+                "condition": "MaxParsedDate >= CURRENT_DATE - INTERVAL 14 DAY"
+            }
+        },
+        {
+            "rule_id": "check_goldens_summary_report",
+            "description": "Verify all 11 StatVars, place counts, start dates, units, and measurement methods match golden_summary_report.csv.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_summary_report.csv"
+            }
+        },
+        {
+            "rule_id": "check_goldens_output_csv",
+            "description": "Verify output observations include country/USA from golden_observations.csv.",
+            "validator": "GOLDENS_CHECK",
+            "params": {
+                "golden_files": "../../../../golden_data/golden_observations.csv",
+                "input_files": "../../../../artifacts/USFed_ConstantMaturityRates/output/treasury_constant_maturity_rates.csv"
+            }
+        }
+    ]
+}

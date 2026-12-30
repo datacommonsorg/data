@@ -10,4 +10,5 @@ sourceReleaseFrequency: "P1D"
 url: "https://www.federalreserve.gov/releases/h15/"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "15 3 * * *"
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_fed/treasury_constant_maturity_rates"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_fed/treasury_constant_maturity_rates"
