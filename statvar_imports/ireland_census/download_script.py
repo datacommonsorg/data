@@ -17,7 +17,6 @@ import os
 import sys
 
 from absl import app
-from absl import logging
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", ".."))
@@ -105,8 +104,6 @@ def download_csv(output_dir: str = INPUT_DIR,
     os.makedirs(output_dir, exist_ok=True)
     downloaded_paths = []
 
-    logging.info("Starting download of %d CSO PxStat tables to %s", len(tables),
-                 output_dir)
     log_util.log_struct(
         "INFO",
         "Starting Ireland Census CSO PxStat downloads",
@@ -121,8 +118,6 @@ def download_csv(output_dir: str = INPUT_DIR,
         url = url_template.format(table)
         output_path = os.path.join(output_dir, filename)
         tmp_path = f"{output_path}.tmp"
-        logging.info("Downloading %s from CSO table %s (%s)", filename, table,
-                     url)
         try:
             downloaded = download_util.download_file_from_url(
                 url=url,
@@ -152,8 +147,6 @@ def download_csv(output_dir: str = INPUT_DIR,
                     "status": "success",
                 },
             )
-            logging.info("Successfully downloaded %s (%d bytes)", output_path,
-                         size_bytes)
         except Exception as exc:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
@@ -181,8 +174,6 @@ def download_csv(output_dir: str = INPUT_DIR,
             "status": "completed",
         },
     )
-    logging.info("All %d files downloaded to %s", len(downloaded_paths),
-                 output_dir)
     return downloaded_paths
 
 

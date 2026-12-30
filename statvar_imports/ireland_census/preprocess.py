@@ -23,13 +23,14 @@ PV maps) for three cross-table deduplication and schema-reconciliation steps:
    Population Aged 15 Years and Over, normalizing CSO's double-spaced
    'Mayo  County Council' typo and council place names to CNA22 place labels,
    and deduplicating across overlapping keys.
-3. External causes of death (VSD24 + VSA101 + VSD54 + VSD51): merges frozen
-   legacy VSD24 (2007-2019, 6 ICD-10 groups) with VSA101 (2020-latest finalized
-   Deaths Occurring by county for V00-Y98), VSD54 (latest provisional Deaths
-   Registered by county for V01-Y89), and VSD51 (latest provisional Deaths
-   Registered national 6-cause breakdown), reconciling renamed columns, cause
-   labels, and council place names while dynamically prioritizing finalized
-   occurrence data over provisional registrations without year caps.
+3. External causes of death (VSD24 + VSA101 + VSD54 + VSD51): combines frozen
+   legacy VSD24 (2007-2019, 6 ICD-10 groups) and VSA101 (2020-latest finalized
+   Deaths Occurring by county for V00-Y98) under measurementMethod
+   CSO_DeathsOccurring, and combines VSD54 (2022-latest provisional Deaths
+   Registered by county for V01-Y89) and VSD51 (2022-latest provisional Deaths
+   Registered national 6-cause breakdown) under measurementMethod
+   CSO_DeathsRegisteredProvisional, reconciling renamed columns, cause labels,
+   and council place names without mixing occurring and registered series.
 
 All raw source CSVs in input_files/ are preserved unmodified; transformed files
 are written atomically to staged_inputs/.
@@ -40,7 +41,6 @@ import re
 import sys
 
 from absl import app
-from absl import logging
 import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -111,7 +111,10 @@ _EMPLOYMENT_COLUMNS = [
     "VALUE",
 ]
 
-_EXTERNAL_CAUSES_COLUMNS = [
+_MEASUREMENT_METHOD_OCCURRING = "CSO_DeathsOccurring"
+_MEASUREMENT_METHOD_REGISTERED_PROVISIONAL = "CSO_DeathsRegisteredProvisional"
+
+_EXTERNAL_CAUSES_BASE_COLUMNS = [
     "STATISTIC",
     "STATISTIC Label",
     "TLIST(A1)",
@@ -123,6 +126,20 @@ _EXTERNAL_CAUSES_COLUMNS = [
     "UNIT",
     "VALUE",
 ]
+
+_EXTERNAL_CAUSES_COLUMNS = _EXTERNAL_CAUSES_BASE_COLUMNS + [
+    "Measurement Method",
+]
+
+_EXTERNAL_CAUSE_TOTAL_LABEL = "V01-Y98 External causes of death"
+_EXPECTED_ALL_EXTERNAL_CAUSE_LABELS = frozenset({
+    "V01-Y98 External causes of death",
+    "V01-X59 Accidents",
+    "X60-X84 Intentional self-harm",
+    "X85-Y09 Assault",
+    "Y10-Y34 Events of undetermined intent",
+    "Y35-Y98 Other external causes",
+})
 
 # Maps cause labels from VSA101, VSD54, and VSD51 to canonical VSD24
 # ICD 10 Diagnostic Group labels expected by irl_causeofdeath_pvmap.csv.
@@ -189,8 +206,6 @@ def preprocess_suicides(input_dir: str = INPUT_DIR,
             "status": "success",
         },
     )
-    logging.info("Wrote deduplicated suicides CSV (%d rows) to %s", len(df),
-                 dst_path)
     return dst_path
 
 
@@ -278,8 +293,6 @@ def preprocess_employment(input_dir: str = INPUT_DIR,
             "status": "success",
         },
     )
-    logging.info("Wrote merged employment CSV (%d rows) to %s", len(merged),
-                 dst_path)
     return dst_path
 
 
@@ -288,6 +301,7 @@ def _normalize_cause_table(
     cause_col: str,
     place_col: str | None,
     place_code_col: str | None,
+    measurement_method: str,
     priority: int,
 ) -> pd.DataFrame:
     """Normalizes a CSO cause-of-death table into VSD24's column schema."""
@@ -314,14 +328,30 @@ def _normalize_cause_table(
         "ICD 10 Diagnostic Group": cause_pairs.map(lambda p: p[1]),
         "UNIT": mapped["UNIT"],
         "VALUE": mapped["VALUE"],
+        "Measurement Method": measurement_method,
         "_priority": priority,
     })
     return out
 
 
+def _validate_expected_causes(
+    df: pd.DataFrame,
+    source_name: str,
+    expected_causes: frozenset[str],
+) -> None:
+    """Ensures a source contributes every expected canonical cause label."""
+    populated = set(df.loc[df["VALUE"].astype(str).str.strip() != "",
+                           "ICD 10 Diagnostic Group"].unique())
+    missing = sorted(expected_causes - populated)
+    if missing:
+        raise ValueError(
+            f"Missing expected external cause labels in {source_name}: "
+            f"{missing}")
+
+
 def preprocess_external_causes(input_dir: str = INPUT_DIR,
                                staged_dir: str = STAGED_DIR) -> str:
-    """Merges VSD24, VSA101, VSD54, and VSD51 external-cause mortality tables."""
+    """Combines finalized occurring and provisional registered external-cause tables."""
     vsd24_path = os.path.join(input_dir,
                               "deaths_from_external_causes_vsd24.csv")
     vsa101_path = os.path.join(input_dir,
@@ -337,9 +367,11 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
     vsd54 = pd.read_csv(vsd54_path, dtype=str, keep_default_na=False)
     vsd51 = pd.read_csv(vsd51_path, dtype=str, keep_default_na=False)
 
+    # Finalized Deaths Occurring series (CSO_DeathsOccurring):
     # Priority 1: VSD24 (2007-2019 historical archive, all 6 causes, county +
     # State).
-    vsd24_norm = vsd24[_EXTERNAL_CAUSES_COLUMNS].copy()
+    vsd24_norm = vsd24[_EXTERNAL_CAUSES_BASE_COLUMNS].copy()
+    vsd24_norm["Measurement Method"] = _MEASUREMENT_METHOD_OCCURRING
     vsd24_norm["_priority"] = 1
 
     # Priority 2: VSA101 (2020-latest finalized Deaths Occurring, county +
@@ -350,24 +382,27 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
         cause_col="Cause of Death",
         place_col="Area of Residence",
         place_code_col="C03789V04537",
+        measurement_method=_MEASUREMENT_METHOD_OCCURRING,
         priority=2,
     )
 
+    # Provisional Deaths Registered series (CSO_DeathsRegisteredProvisional):
     # Priority 3: VSD54 (2022-latest provisional Deaths Registered, county +
-    # State, external causes total V01-Y89). Fills years newer than VSA101
-    # (currently 2025+) automatically as CSO publishes new annual summaries.
+    # State, external causes total V01-Y89).
     vsd54_norm = _normalize_cause_table(
         vsd54,
         cause_col="Cause of Death",
         place_col="County of Residence of Deceased",
         place_code_col="C03789V04537",
+        measurement_method=_MEASUREMENT_METHOD_REGISTERED_PROVISIONAL,
         priority=3,
     )
 
     # Priority 4: VSD51 (2022-latest provisional Deaths Registered, national
     # State only, all 6 external-cause breakdowns; filtered to Both sexes and
-    # All ages). Provides the 5 detailed external-cause sub-categories for
-    # 2022-latest while VSA101/VSD54 take precedence on V01-Y98 total.
+    # All ages). VSD54 takes precedence on the shared V01-Y98 national total
+    # within CSO_DeathsRegisteredProvisional while VSD51 provides all 5
+    # sub-causes.
     vsd51_filtered = vsd51[(vsd51["Sex"] == "Both sexes") &
                            (vsd51["Age Group"] == "All ages")]
     vsd51_norm = _normalize_cause_table(
@@ -375,6 +410,7 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
         cause_col="Cause of Death",
         place_col=None,
         place_code_col=None,
+        measurement_method=_MEASUREMENT_METHOD_REGISTERED_PROVISIONAL,
         priority=4,
     )
 
@@ -386,14 +422,33 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
             f"VSA101={len(vsa101_norm)}, VSD54={len(vsd54_norm)}, "
             f"VSD51={len(vsd51_norm)}.")
 
+    _validate_expected_causes(vsd24_norm, "VSD24",
+                              _EXPECTED_ALL_EXTERNAL_CAUSE_LABELS)
+    _validate_expected_causes(vsa101_norm, "VSA101",
+                              frozenset({_EXTERNAL_CAUSE_TOTAL_LABEL}))
+    _validate_expected_causes(vsd54_norm, "VSD54",
+                              frozenset({_EXTERNAL_CAUSE_TOTAL_LABEL}))
+    _validate_expected_causes(vsd51_norm, "VSD51",
+                              _EXPECTED_ALL_EXTERNAL_CAUSE_LABELS)
+
     merged = pd.concat([vsd24_norm, vsa101_norm, vsd54_norm, vsd51_norm],
                        ignore_index=True)
     merged = merged.sort_values("_priority", kind="mergesort").drop_duplicates(
-        subset=["Year", "Area of Residence", "ICD 10 Diagnostic Group"],
+        subset=[
+            "Year",
+            "Area of Residence",
+            "ICD 10 Diagnostic Group",
+            "Measurement Method",
+        ],
         keep="first",
     )
     merged = merged[_EXTERNAL_CAUSES_COLUMNS].sort_values(
-        by=["Year", "Area of Residence", "ICD 10 Diagnostic Group"],
+        by=[
+            "Year",
+            "Area of Residence",
+            "Measurement Method",
+            "ICD 10 Diagnostic Group",
+        ],
         kind="mergesort",
     )
 
@@ -409,8 +464,6 @@ def preprocess_external_causes(input_dir: str = INPUT_DIR,
             "status": "success",
         },
     )
-    logging.info("Wrote merged external-causes CSV (%d rows) to %s",
-                 len(merged), dst_path)
     return dst_path
 
 
