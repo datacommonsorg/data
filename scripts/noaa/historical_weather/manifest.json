@@ -23,31 +23,59 @@
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_1_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_1_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_2_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_2_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_3_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_3_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_4_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_4_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_5_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_5_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_6_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_6_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 },
                 {
                     "template_mcf": "historical_weather.tmcf",
-                    "cleaned_csv": "output/weather_shard_7_part_*.csv"
+                    "cleaned_csv": "output/weather_shard_7_part_*.csv",
+                    "node_mcf": [
+                        "schema.mcf",
+                        "stat_vars.mcf"
+                    ]
                 }
             ],
             "source_files": [

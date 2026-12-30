@@ -17,3 +17,9 @@ name: "snowDepth"
 domainIncludes: schema:Place
 rangeIncludes: dcs:Quantity
 description: "Depth of snow accumulated on the ground."
+
+Node: dcid:NOAA_GHCN_Daily
+typeOf: dcs:MeasurementMethodEnum
+name: "NOAA GHCN-Daily"
+description: "Measurement method for observed historical weather statistics derived from NOAA NCEI Global Historical Climatology Network Daily (GHCN-Daily) station records."
+descriptionUrl: "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily"

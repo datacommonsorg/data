@@ -65,7 +65,7 @@ All values with non-empty `Q_FLAG` or `-9999` sentinels are dropped before unit 
 | `process.py` | Year-by-year DuckDB aggregator unpivoting non-null observations into 32 deterministic place-hashed long-form CSV files (`output/weather_shard_<i>_part_<j>.csv`) and `output/counters.json`. |
 | `backfill_historic.py` | Operator utility to generate `1900–2023` resolved `.mcf.gz` shards for `gs://<bucket>/scripts/noaa/historical_weather/NOAA_GHCN_Historical_Weather/historic/`. |
 | `historical_weather.tmcf` | Unified 1-node long-form TMCF mapping all 20 `P1M`/`P1Y` StatVars with `measurementMethod: dcid:dcAggregate/NOAA_GHCN_Daily`. |
-| `schema.mcf` | Net-new non-StatVar schema definitions (`Dataset`, `MillimeterPerDay`, `snowDepth`). |
+| `schema.mcf` | Net-new non-StatVar schema definitions (`Dataset`, `MillimeterPerDay`, `snowDepth`, `NOAA_GHCN_Daily`). |
 | `stat_vars.mcf` | Net-new `StatisticalVariable` definitions (`Sum_Precipitation`, `Sum_Snowfall`, `Min/Max/Mean_SnowDepth`, `Min/Max_WindSpeed`). |
 | `provenance.mcf` | Provenance node `dcid:dc/base/NOAA_GHCN_Historical_Weather`. |
 | `manifest.json` | Cloud Batch configuration (`--start_year=2024`, 8 shards × 4 parts, `16` vCPU / `128 GiB` RAM / `200 GB` disk). |
@@ -131,8 +131,9 @@ Before production cutover, ensure the net-new schema nodes from `schema.mcf` and
 
 1. **`core/dcschema.mcf`:** Add `Node: dcid:MillimeterPerDay` (`typeOf: dcs:UnitOfMeasure`).
 2. **`core/climate.mcf`:** Add `Node: dcid:snowDepth` (`typeOf: schema:Property`).
-3. **`stat_vars/climate_stat_vars.mcf`:** Add `Sum_Precipitation`, `Sum_Snowfall`, `Min_SnowDepth`, `Max_SnowDepth`, `Mean_SnowDepth`, `Min_WindSpeed`, and `Max_WindSpeed` (`Mean_WindSpeed` already exists), and register them in `golden_svg.textproto`.
-4. **Post-schema cleanup in `manifest.json`:** Once those schema nodes are live in canonical schema, remove `schema.mcf` and `stat_vars.mcf` from `import_inputs[0].node_mcf` in `manifest.json` (keeping only `"provenance.mcf"`) to avoid re-ingesting canonical schema nodes as instance MCF.
+3. **`core/measurement_methods.mcf`:** Add `Node: dcid:NOAA_GHCN_Daily` (`typeOf: dcs:MeasurementMethodEnum`).
+4. **`stat_vars/climate_stat_vars.mcf`:** Add `Sum_Precipitation`, `Sum_Snowfall`, `Min_SnowDepth`, `Max_SnowDepth`, `Mean_SnowDepth`, `Min_WindSpeed`, and `Max_WindSpeed` (`Mean_WindSpeed` already exists), and register them in `golden_svg.textproto`.
+5. **Post-schema cleanup in `manifest.json`:** Once those schema nodes are live in canonical schema, remove `schema.mcf` and `stat_vars.mcf` from all `import_inputs[*].node_mcf` entries in `manifest.json` (leaving only `"node_mcf": "provenance.mcf"` on `input0`) to avoid re-ingesting canonical schema nodes as instance MCF.
 
 ---
 
