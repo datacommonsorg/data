@@ -73,14 +73,17 @@ class TestNDAPScript(unittest.TestCase):
             with self.assertRaises(ValueError):
                 main_script._get_api_key('6822')
 
+    @patch('main_script.log_util.install_redacting_filter')
     @patch('main_script.__process_ndap_api')
     @patch('main_script._get_api_key',
            side_effect=lambda dataset_id: f'fake-key-{dataset_id}')
-    def test_main_uses_each_datasets_own_key(self, _, mock_process):
+    def test_main_uses_each_datasets_own_key(self, _, mock_process,
+                                             mock_install_filter):
         """
         Test that each file is downloaded with the key of its own dataset.
         """
         main_script.main([])
+        mock_install_filter.assert_called_once_with()
         urls = {
             call.kwargs['output_filename']: call.args[0]
             for call in mock_process.call_args_list
