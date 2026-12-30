@@ -1,8 +1,8 @@
-Node,E,Data->E0
-observationAbout,C,Data->observationAbout
-observationDate,C,Data->observationDate
-value,C,Data->value
-variableMeasured,C,Data->variableMeasured
-unit,C,Data->unit
-scalingFactor,C,Data->scalingFactor
-typeOf,dcs,StatVarObservation
+Node: E:health_output->E0
+observationAbout: C:health_output->observationAbout
+observationDate: C:health_output->observationDate
+value: C:health_output->value
+variableMeasured: C:health_output->variableMeasured
+unit: C:health_output->unit
+scalingFactor: C:health_output->scalingFactor
+typeOf: dcs:StatVarObservation

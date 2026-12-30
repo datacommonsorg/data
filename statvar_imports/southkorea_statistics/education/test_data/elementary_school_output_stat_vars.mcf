@@ -1,0 +1,463 @@
+Node: dcid:Count_ClassRoom_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at elementary schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_ClassRoom_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at national elementary schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_ClassRoom_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at private elementary schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of classrooms at public elementary schools"
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at national elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at private elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of clerical worker faculty at public elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at national elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at private elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female clerical worker faculty at public elementary schools"
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Count of School: Elementary School"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_School_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of national elementary schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of private elementary schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of public elementary schools"
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school graduates"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school graduates at national schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school graduates at private schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school graduates at public schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female elementary school graduates"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female elementary school graduates at national schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female elementary school graduates at private schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female elementary school graduates at public schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school students"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school students at national schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school students at private schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of elementary school students at public schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students at elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students at national elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students at private elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of enrolled students at public elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_Female_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at national elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at private elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female students at public elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female enrolled students at elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female enrolled students at national elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female enrolled students at private elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female enrolled students at public elementary schools"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Teacher_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at national elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at private elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of teachers at public elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at national elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at private elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+name: "Number of female teachers at public elementary schools"
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool

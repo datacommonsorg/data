@@ -1,0 +1,18 @@
+Node: dcid:dc/base/SouthAfrica_Census
+typeOf: dcid:Provenance
+source: dcid:dc/s/OpenDataForAfrica
+isPartOf: dcid:dc/d/OpenDataForAfrica_SouthafricaCensus
+url: "https://southafrica.opendataforafrica.org/"
+sourceDataUrl: "https://southafrica.opendataforafrica.org/alndfrg", "https://southafrica.opendataforafrica.org/topryig", "https://southafrica.opendataforafrica.org/laxzswd", "https://southafrica.opendataforafrica.org/cyaiujd", "https://southafrica.opendataforafrica.org/uylwxab"
+description: "South Africa demographics, health, education and economy data from South Africa Data Portal by country, province and district municipality."
+descriptionUrl: "https://southafrica.opendataforafrica.org/"
+citation: "Statistics South Africa (Stats SA), UN-Habitat, Open Data for Africa."
+license: "https://southafrica.opendataforafrica.org/legal/termsofuse"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/opendataforafrica/southafrica_census"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdBasedKgResolution
+automaticRefreshType: dcid:GCPCloudRunSemiAutomaticRefresh
+automaticRefreshSchedule: "30 05 * * 1"
+sourceReleaseFrequency: "P1Y"
