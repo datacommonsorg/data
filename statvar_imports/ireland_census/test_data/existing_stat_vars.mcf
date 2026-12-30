@@ -1,0 +1,148 @@
+Node: dcid:Count_MortalityEvent_Accidents(UnintentionalInjuries)
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Accidents(UnintentionalInjuries)
+
+Node: dcid:Count_MortalityEvent_Assault(Homicide)
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:Assault(Homicide)
+
+Node: dcid:Count_MortalityEvent_EventsOfUndeterminedIntent
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:EventsOfUndeterminedIntent
+
+Node: dcid:Count_MortalityEvent_ExternalCausesOfDeath
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:ExternalCausesOfDeath
+
+Node: dcid:Count_MortalityEvent_IntentionalSelf-Harm(Suicide)
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:IntentionalSelf-Harm(Suicide)
+
+Node: dcid:Count_MortalityEvent_OtherExternalCausesOfDeath
+typeOf: dcid:StatisticalVariable
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+causeOfDeath: dcid:OtherExternalCausesOfDeath
+
+Node: dcid:Count_Person_15OrMoreYears
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+
+Node: dcid:Count_Person_15OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+gender: dcid:Female
+
+Node: dcid:Count_Person_15OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+gender: dcid:Male
+
+Node: dcid:Count_Person_Years15Onwards_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Years15Onwards_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Years15Onwards_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Count_Person_Years15Onwards_WithExperience_Unemployed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentExperienceStatus: dcid:WithExperience
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Years15Onwards_WithExperience_Unemployed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentExperienceStatus: dcid:WithExperience
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Years15Onwards_WithExperience_Unemployed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentExperienceStatus: dcid:WithExperience
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:Count_Person_Years15Onwards_WithoutRegularJobExperience_Unemployed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentExperienceStatus: dcid:WithoutRegularJobExperience
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Years15Onwards_WithoutRegularJobExperience_Unemployed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentExperienceStatus: dcid:WithoutRegularJobExperience
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Years15Onwards_WithoutRegularJobExperience_Unemployed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years15Onwards
+employmentExperienceStatus: dcid:WithoutRegularJobExperience
+employmentStatus: dcid:Unemployed
+gender: dcid:Male

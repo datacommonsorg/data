@@ -1,0 +1,52 @@
+[
+  {
+    "test_name": "research_doctorate_male",
+    "statvar_processor_args": {
+      "input_data": "test_data/research_doctorate_male_input.xlsx",
+      "pv_map": "config/research_doctorate_male_pvmap.csv",
+      "config_file": "config/common_metadata.csv",
+      "statvar_dcid_remap_csv": "config/statvar_remap.csv",
+      "output_path": "output_path/research_doctorate_male"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "research_doctorate_male_output_csv",
+        "output_file": "output_path/research_doctorate_male.csv",
+        "expected_output_file": "test_data/research_doctorate_male_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "research_doctorate_male_output_tmcf",
+        "output_file": "output_path/research_doctorate_male.tmcf",
+        "expected_output_file": "test_data/research_doctorate_male_output.tmcf"
+      }
+    ]
+  },
+  {
+    "test_name": "research_doctorate_female",
+    "statvar_processor_args": {
+      "input_data": "test_data/research_doctorate_female_input.xlsx",
+      "pv_map": "config/research_doctorate_female_pvmap.csv",
+      "config_file": "config/common_metadata.csv",
+      "statvar_dcid_remap_csv": "config/statvar_remap.csv",
+      "output_path": "output_path/research_doctorate_female"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "research_doctorate_female_output_csv",
+        "output_file": "output_path/research_doctorate_female.csv",
+        "expected_output_file": "test_data/research_doctorate_female_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "research_doctorate_female_output_tmcf",
+        "output_file": "output_path/research_doctorate_female.tmcf",
+        "expected_output_file": "test_data/research_doctorate_female_output.tmcf"
+      }
+    ]
+  }
+]

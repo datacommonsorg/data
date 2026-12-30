@@ -1,0 +1,812 @@
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AllItems
+name: "Consumer price index for all items for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_BreakfastCereal
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:BreakfastCereal
+name: "Consumer price index for breakfast cereal for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Consumer price index for cereals and bakery products for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Consumer price index for dairy and related products for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Energy
+name: "Consumer price index for energy for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Food
+name: "Consumer price index for food for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Consumer price index for food at home for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_Services
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Services
+name: "Consumer price index for services for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Consumer price index for alcoholic beverages and beverage materials for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AllItems
+name: "Consumer price index for all items for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Consumer price index for cereals and bakery products for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Consumer price index for dairy and related products for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Energy
+name: "Consumer price index for energy for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Food
+name: "Consumer price index for food for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Consumer price index for food at home for urban wage earners and clerical workers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AllItems
+name: "Growth rate of consumer price index for all items for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_BreakfastCereal
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:BreakfastCereal
+name: "Growth rate of consumer price index for breakfast cereal for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Growth rate of consumer price index for cereals and bakery products for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Growth rate of consumer price index for dairy and related products for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Energy
+name: "Growth rate of consumer price index for energy for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Food
+name: "Growth rate of consumer price index for food for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Growth rate of consumer price index for food at home for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_Services
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Services
+name: "Growth rate of consumer price index for services for urban consumers (Seasonally Adjusted)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Growth rate of consumer price index for alcoholic beverages and beverage materials for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AllItems
+name: "Growth rate of consumer price index for all items for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Growth rate of consumer price index for cereals and bakery products for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Growth rate of consumer price index for dairy and related products for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Energy
+name: "Growth rate of consumer price index for energy for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Food
+name: "Growth rate of consumer price index for food for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyAdjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyAdjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Growth rate of consumer price index for food at home for urban wage earners and clerical workers (Seasonally Adjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Consumer price index for alcoholic beverages and beverage materials for urban consumers (seasonally unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AllItems
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_BreakfastCereal
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:BreakfastCereal
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Energy
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Food
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:FoodAtHome
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanConsumer_Services
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Services
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Consumer price index for alcoholic beverages and beverage materials for urban wage earners and clerical workers (seasonally unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AllItems
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Energy
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Food
+
+Node: dcid:SeasonallyUnadjusted_ConsumerPriceIndex_ConsumerGoodsAndServices_UrbanWageEarnerAndClericalWorker_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:measuredValue
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:FoodAtHome
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Growth rate of consumer price index for alcoholic beverages and beverage materials for urban consumers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AllItems
+name: "Growth rate of consumer price index for all items for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_BreakfastCereal
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:BreakfastCereal
+name: "Growth rate of consumer price index for breakfast cereal for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Growth rate of consumer price index for cereals and bakery products for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Growth rate of consumer price index for dairy and related products for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Energy
+name: "Growth rate of consumer price index for energy for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Food
+name: "Growth rate of consumer price index for food for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Growth rate of consumer price index for food at home for urban consumers (Seasonally Unadjusted)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanConsumer_Services
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Services
+name: "Growth rate of consumer price index for services for urban consumers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Growth rate of consumer price index for alcoholic beverages and beverage materials for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AllItems
+name: "Growth rate of consumer price index for all items for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Growth rate of consumer price index for cereals and bakery products for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Growth rate of consumer price index for dairy and related products for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Energy
+name: "Growth rate of consumer price index for energy for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Food
+name: "Growth rate of consumer price index for food for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_MonthOnChange_UrbanWageEarnerAndClericalWorker_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:MonthOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Growth rate of consumer price index for food at home for urban wage earners and clerical workers (seasonally unadjusted, month on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+comparisonPeriod: dcid:YearOnChange
+statType: dcid:growthRate
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Growth rate of consumer price index for alcoholic beverages and beverage materials for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:AllItems
+name: "Growth rate of consumer price index for all items for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_BreakfastCereal
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:BreakfastCereal
+name: "Growth rate of consumer price index for breakfast cereal for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Growth rate of consumer price index for cereals and bakery products for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Growth rate of consumer price index for dairy and related products for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Energy
+name: "Growth rate of consumer price index for energy for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Food
+name: "Growth rate of consumer price index for food for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Growth rate of consumer price index for food at home for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanConsumer_Services
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanConsumer
+consumerGoodsCategory: dcid:Services
+name: "Growth rate of consumer price index for services for urban consumers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_AlcoholicBeveragesAndBeverageMaterials
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AlcoholicBeveragesAndBeverageMaterials
+name: "Growth rate of consumer price index for alcoholic beverages and beverage materials for urban wage earners and clerical workers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_AllItems
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:AllItems
+name: "Growth rate of consumer price index for all items for urban wage earners and clerical workers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_CerealsAndBakeryProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:CerealsAndBakeryProducts
+name: "Growth rate of consumer price index for cereals and bakery products for urban wage earners and clerical workers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_DairyAndRelatedProducts
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:DairyAndRelatedProducts
+name: "Growth rate of consumer price index for dairy and related products for urban wage earners and clerical workers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_Energy
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Energy
+name: "Growth rate of consumer price index for energy for urban wage earners and clerical workers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_Food
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:Food
+name: "Growth rate of consumer price index for food for urban wage earners and clerical workers (seasonally unadjusted, year on change)"
+
+Node: dcid:SeasonallyUnadjusted_GrowthRate_ConsumerPriceIndex_ConsumerGoodsAndServices_YearOnChange_UrbanWageEarnerAndClericalWorker_FoodAtHome
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ConsumerGoodsAndServices
+measuredProperty: dcid:consumerPriceIndex
+measurementQualifier: dcid:BLSSeasonallyUnadjusted
+statType: dcid:growthRate
+comparisonPeriod: dcid:YearOnChange
+consumer: dcid:UrbanWageEarnerAndClericalWorker
+consumerGoodsCategory: dcid:FoodAtHome
+name: "Growth rate of consumer price index for food at home for urban wage earners and clerical workers (seasonally unadjusted, year on change)"

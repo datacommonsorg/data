@@ -1,0 +1,9 @@
+parameter,value
+#places_within,country/MNG
+output_columns,"observationAbout,observationDate,value,variableMeasured,unit"
+url,https://data.1212.mn/api/v1/en/NSO/Education%2C%20health/Main%20indicators%20for%20Health%20sector/DT_NSO_2100_005V3.px
+input_encoding,utf-8-sig
+header_rows,1
+header_columns,2
+mapped_rows,1
+mapped_columns,2

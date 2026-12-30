@@ -1,0 +1,11 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,INFRASTRUCTURE,ID_INFRASTRUCTURE,NOM_INFRASTRUCTURE,REGION_S,ID_REGION_S,NOM_REGION_S,FREQ,TIME_PERIOD,OBS_VALUE
+I1,I1,Effectif,E1,E1,Etablissements Sanitaires de Premier Contact,R1,R1,ABIDJAN1,A,2024,120
+I1,I1,Effectif,E1,E1,Etablissements Sanitaires de Premier Contact,R34,R34,TOTAL,A,2021,3437
+I1,I1,Effectif,E1,E1,Etablissements Sanitaires de Premier Contact,R34,R34,TOTAL,A,2024,3286
+I1,I1,Effectif,E2,E2,Etablissements Privés Lucratifs de Soins,R34,R34,TOTAL,A,2021,1108
+I1,I1,Effectif,E3,E3,Hopitaux Generaux,R34,R34,TOTAL,A,2021,114
+I1,I1,Effectif,E3,E3,Hopitaux Generaux,R34,R34,TOTAL,A,2024,114
+I1,I1,Effectif,E4,E4,Centres Hospitaliers Régionaux,R34,R34,TOTAL,A,2021,20
+I1,I1,Effectif,E4,E4,Centres Hospitaliers Régionaux,R34,R34,TOTAL,A,2024,21
+I1,I1,Effectif,E5,E5,Centres hopitaliers Universitaires,R34,R34,TOTAL,A,2021,5
+I1,I1,Effectif,E5,E5,Centres hopitaliers Universitaires,R34,R34,TOTAL,A,2024,5

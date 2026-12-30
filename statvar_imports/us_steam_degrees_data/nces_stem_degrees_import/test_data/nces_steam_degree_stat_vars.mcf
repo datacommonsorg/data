@@ -1,0 +1,855 @@
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, American Indian or Alaska Native Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_AmericanIndianOrAlaskaNativeAlone_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, American Indian or Alaska Native Alone (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_AsianOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Asian or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_AsianOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Asian or Pacific Islander (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_Asian_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Asian (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_Black
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Black"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_Black_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Black (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_HawaiianNativeOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Hawaiian Native or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_HawaiianNativeOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Hawaiian Native or Pacific Islander (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_NonUSResident
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Non USResident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+residentStatus: dcid:NonUSResident
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Two or More Races"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_TwoOrMoreRaces_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, Two or More Races (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_Female_WhiteAlone_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Female, White Alone (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_HispanicOrLatino_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Hispanic or Latino, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentBachelorsDegree_HispanicOrLatino_Female_AsAFractionOf_Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Bachelors Degree, Hispanic or Latino, Female (As Fraction of Count Person Educational Attainment Bachelors Degree Female)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:BachelorsDegree
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Female
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, American Indian or Alaska Native Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_AmericanIndianOrAlaskaNativeAlone_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, American Indian or Alaska Native Alone (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_AsianOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Asian or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_AsianOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Asian or Pacific Islander (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Asian_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Asian (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Black
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Black"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Black_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Black (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_HawaiianNativeOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Hawaiian Native or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_HawaiianNativeOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Hawaiian Native or Pacific Islander (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_HispanicOrLatino_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Hispanic or Latino (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_HispanicOrLatino_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Hispanic or Latino, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Male
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_HispanicOrLatino_Male_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Hispanic or Latino, Male (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+ethnicity: dcid:HispanicOrLatino
+gender: dcid:Male
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, American Indian or Alaska Native Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_AmericanIndianOrAlaskaNativeAlone_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, American Indian or Alaska Native Alone (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_AsianOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Asian or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_AsianOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Asian or Pacific Islander (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_Asian_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Asian (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_Black
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Black"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_Black_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Black (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_HawaiianNativeOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Hawaiian Native or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_HawaiianNativeOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Hawaiian Native or Pacific Islander (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_NonUSResident
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Non USResident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+residentStatus: dcid:NonUSResident
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Two or More Races"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_TwoOrMoreRaces_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, Two or More Races (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_Male_WhiteAlone_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Male, White Alone (As Fraction of Count Person Educational Attainment College Graduate Male)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_NonUSResident
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Non USResident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+residentStatus: dcid:NonUSResident
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Two or More Races"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_TwoOrMoreRaces_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, Two or More Races (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentCollegeGraduate_WhiteAlone_AsAFractionOf_Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, College Graduate, White Alone (As Fraction of Count Person Educational Attainment College Graduate)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:CollegeGraduate
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_AmericanIndianOrAlaskaNativeAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, American Indian or Alaska Native Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_AmericanIndianOrAlaskaNativeAlone_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, American Indian or Alaska Native Alone (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:AmericanIndianOrAlaskaNativeAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_Asian
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Asian"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_AsianOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Asian or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_AsianOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Asian or Pacific Islander (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:AsianOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_Asian_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Asian (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:Asian
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_Black
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Black"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_Black_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Black (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:Black
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_HawaiianNativeOrPacificIslander
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Hawaiian Native or Pacific Islander"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_HawaiianNativeOrPacificIslander_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Hawaiian Native or Pacific Islander (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:HawaiianNativeOrPacificIslander
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_HispanicOrLatino
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Hispanic or Latino"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_HispanicOrLatino_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Hispanic or Latino (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+ethnicity: dcid:HispanicOrLatino
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_NonUSResident
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Non USResident"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+residentStatus: dcid:NonUSResident
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_TwoOrMoreRaces
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Two or More Races"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_TwoOrMoreRaces_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, Two or More Races (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:TwoOrMoreRaces
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_WhiteAlone
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, White Alone"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_BachelorOfScienceOrTechnologyOrEngineeringOrMathematics_EducationalAttainmentDoctorateDegree_WhiteAlone_AsAFractionOf_Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+name: "Population: Science & Technology & Engineering & Mathematics, Doctorate Degree, White Alone (As Fraction of Count Person Educational Attainment Doctorate Degree)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+bachelorsDegreeMajor: dcid:Engineering__Mathematics__Science__Technology
+educationalAttainment: dcid:DoctorateDegree
+race: dcid:WhiteAlone
+
+Node: dcid:Count_Person_EducationalAttainmentBachelorsDegree_Female
+typeOf: dcid:StatisticalVariable
+name: "Population: Bachelors Degree, Female"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:BachelorsDegree
+gender: dcid:Female
+
+Node: dcid:Count_Person_EducationalAttainmentCollegeGraduate
+typeOf: dcid:StatisticalVariable
+name: "Population: College Graduate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CollegeGraduate
+
+Node: dcid:Count_Person_EducationalAttainmentCollegeGraduate_Male
+typeOf: dcid:StatisticalVariable
+name: "Population: College Graduate, Male"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:CollegeGraduate
+gender: dcid:Male
+
+Node: dcid:Count_Person_EducationalAttainmentDoctorateDegree
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:DoctorateDegree
+
