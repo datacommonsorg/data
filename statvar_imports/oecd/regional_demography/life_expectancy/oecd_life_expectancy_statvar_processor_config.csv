@@ -1,0 +1,15 @@
+parameter,value
+import_name,OECDRegionalDemography_LifeExpectancy
+url,"https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_LIFE_EXP&df[ag]=OECD.CFE.EDS&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb"
+description,"Life expectancy at birth statistics by sex for OECD territorial regions (TL2, TL3, and country level)."
+release_frequency,annual
+start_date,1990
+process,"Download OECD SDMX CSV, skip INF_SEXDIF/LIFE_SEXDIF rows, map REF_AREA codes to DCIDs via ../oecd_places_pvmap.csv, filter to mapped REF_AREA, FREQ=A, MEASURE=LFEXP, AGE=Y0, SEX in (_T, F, M), UNIT_MEASURE=Y, UNIT_MULT=0, and exclude corrupted nuts/LV00A values above 120 years."
+header_rows,1
+input_min_columns_per_row,29
+input_columns,29
+mapped_columns,"5,9,13,15,17,19,29"
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod,#input"
+output_precision_digits,15
+# Restrict schema reconciliation to DCID-valued properties so unique numeric observation values are not queried against the DC API supercededBy endpoint.
+recon_property,"variableMeasured,observationAbout,measurementMethod,unit,populationType,measuredProperty,gender"

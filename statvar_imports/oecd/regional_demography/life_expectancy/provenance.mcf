@@ -10,8 +10,8 @@ description: "Life expectancy at birth statistics by sex for OECD large (TL2) an
 citation: "OECD (2026), 'Regional demography: Life expectancy', OECD Regional Statistics (database), https://data-explorer.oecd.org/"
 license: "https://www.oecd.org/en/about/terms-conditions.html"
 licenseType: dcid:CreativeCommonsAttributionLicense
-processingMethod: dcid:CustomScript
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/oecd/regional_demography/life_expectancy"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/oecd/regional_demography/life_expectancy"
 provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh

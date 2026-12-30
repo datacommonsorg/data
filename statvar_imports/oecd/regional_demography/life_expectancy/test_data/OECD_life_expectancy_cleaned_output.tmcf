@@ -1,0 +1,9 @@
+Node: E:OECD_life_expectancy_cleaned_output->E0
+observationAbout: C:OECD_life_expectancy_cleaned_output->observationAbout
+observationDate: C:OECD_life_expectancy_cleaned_output->observationDate
+variableMeasured: C:OECD_life_expectancy_cleaned_output->variableMeasured
+value: C:OECD_life_expectancy_cleaned_output->value
+unit: C:OECD_life_expectancy_cleaned_output->unit
+measurementMethod: C:OECD_life_expectancy_cleaned_output->measurementMethod
+observationPeriod: C:OECD_life_expectancy_cleaned_output->observationPeriod
+typeOf: dcs:StatVarObservation
