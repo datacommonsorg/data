@@ -1,0 +1,5 @@
+parameter,value
+header_rows,4
+ignore_rows,"[1,2,3]"
+mapped_columns,1
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input"

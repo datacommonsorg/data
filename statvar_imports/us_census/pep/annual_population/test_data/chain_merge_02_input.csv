@@ -1,0 +1,3 @@
+observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input
+country/USA,2020,dcid:Count_Person,331526933,CensusPEPSurvey,P1Y,new:1
+country/USA,2022,dcid:Count_Person,333995990,CensusPEPSurvey,P1Y,new:2

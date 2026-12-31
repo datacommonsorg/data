@@ -1,0 +1,39 @@
+#Key,Property1,Value1,Property2,Value2
+2022,observationDate,2022,value,{Number}
+2022.0,observationDate,2022,value,{Number}
+2023,observationDate,2023,value,{Number}
+2023.0,observationDate,2023,value,{Number}
+2024,observationDate,2024,value,{Number}
+2024.0,observationDate,2024,value,{Number}
+2025,observationDate,2025,value,{Number}
+2025.0,observationDate,2025,value,{Number}
+2026,observationDate,2026,value,{Number}
+2026.0,observationDate,2026,value,{Number}
+2027,observationDate,2027,value,{Number}
+2027.0,observationDate,2027,value,{Number}
+2028,observationDate,2028,value,{Number}
+2028.0,observationDate,2028,value,{Number}
+2029,observationDate,2029,value,{Number}
+2029.0,observationDate,2029,value,{Number}
+2030,observationDate,2030,value,{Number}
+2030.0,observationDate,2030,value,{Number}
+2031,observationDate,2031,value,{Number}
+2031.0,observationDate,2031,value,{Number}
+2032,observationDate,2032,value,{Number}
+2032.0,observationDate,2032,value,{Number}
+2033,observationDate,2033,value,{Number}
+2033.0,observationDate,2033,value,{Number}
+2034,observationDate,2034,value,{Number}
+2034.0,observationDate,2034,value,{Number}
+2035,observationDate,2035,value,{Number}
+2035.0,observationDate,2035,value,{Number}
+Northeast,#IgnoreRow,True,,
+Midwest,#IgnoreRow,True,,
+South,#IgnoreRow,True,,
+West,#IgnoreRow,True,,
+Note:,#IgnoreRow,True,,
+The estimates are based,#IgnoreRow,True,,
+Suggested Citation:,#IgnoreRow,True,,
+Annual Estimates,#IgnoreRow,True,,
+Source:,#IgnoreRow,True,,
+Release Date:,#IgnoreRow,True,,

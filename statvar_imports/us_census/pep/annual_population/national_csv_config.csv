@@ -1,0 +1,5 @@
+parameter,value
+header_rows,1
+input_encoding,ISO-8859-1
+mapped_columns,"1,5"
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input"

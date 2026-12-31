@@ -1,0 +1,8 @@
+Node: E:co_2021_excel_output->E0
+observationAbout: C:co_2021_excel_output->observationAbout
+observationDate: C:co_2021_excel_output->observationDate
+variableMeasured: C:co_2021_excel_output->variableMeasured
+value: C:co_2021_excel_output->value
+measurementMethod: C:co_2021_excel_output->measurementMethod
+observationPeriod: C:co_2021_excel_output->observationPeriod
+typeOf: dcs:StatVarObservation

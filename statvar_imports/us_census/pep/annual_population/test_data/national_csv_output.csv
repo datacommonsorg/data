@@ -1,0 +1,12 @@
+observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input
+country/USA,2010,dcid:Count_Person,309327143,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:8
+country/USA,2011,dcid:Count_Person,311583481,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:9
+country/USA,2012,dcid:Count_Person,313877662,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:10
+country/USA,2013,dcid:Count_Person,316059947,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:11
+country/USA,2014,dcid:Count_Person,318386329,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:12
+country/USA,2015,dcid:Count_Person,320738994,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:13
+country/USA,2016,dcid:Count_Person,323071755,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:14
+country/USA,2017,dcid:Count_Person,325122128,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:15
+country/USA,2018,dcid:Count_Person,326838199,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:16
+country/USA,2019,dcid:Count_Person,328329953,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:17
+country/USA,2020,dcid:Count_Person,329484123,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/0_national_csv/inputs/input_data/0/national_csv_input.csv:2:19

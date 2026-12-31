@@ -1,0 +1,8 @@
+Node: E:chain_merge_output->E0
+observationAbout: C:chain_merge_output->observationAbout
+observationDate: C:chain_merge_output->observationDate
+variableMeasured: C:chain_merge_output->variableMeasured
+value: C:chain_merge_output->value
+measurementMethod: C:chain_merge_output->measurementMethod
+observationPeriod: C:chain_merge_output->observationPeriod
+typeOf: dcs:StatVarObservation
