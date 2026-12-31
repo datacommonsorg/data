@@ -70,6 +70,7 @@ def _define_flags():
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(_SCRIPT_DIR)
+sys.path.append(os.path.join(_SCRIPT_DIR, 'schema'))
 sys.path.append(os.path.dirname(_SCRIPT_DIR))
 sys.path.append(os.path.dirname(os.path.dirname(_SCRIPT_DIR)))
 sys.path.append(
@@ -93,8 +94,18 @@ _DEFAULT_NODE_PVS = OrderedDict({
 
 _STATVAR_DCID_IGNORE_PROPS = {
     'name', 'description', 'descriptionUrl', 'alternateName',
-    'nameWithLanguage', 'constraintProperties', 'memberOf', 'provenance'
+    'nameWithLanguage', 'constraintProperties', 'memberOf', 'provenance',
+    'definition', 'keyString'
 }
+
+# Text / metadata properties on MCF nodes whose values should be quoted strings.
+TEXT_PROPS = frozenset((_STATVAR_DCID_IGNORE_PROPS - {
+    'constraintProperties', 'memberOf', 'provenance', 'definition', 'keyString'
+}) | {'label', 'shortDisplayName', 'searchDescription'})
+
+_QUANTITY_UNIT_RE = re.compile(
+    r'^\[\s*(?P<unit1>[A-Za-z][A-Za-z0-9_/]*)?\s*(?P<start>-?[0-9\.]+|-)?'
+    r'\s*(?P<end>-?[0-9\.]+|-)?\s*(?P<unit2>[A-Za-z][A-Za-z0-9_/]*)?\s*\]$')
 
 
 def add_namespace(value: str, namespace: str = 'dcid') -> str:
@@ -400,6 +411,37 @@ def check_nodes_can_merge(node1: dict, node2: dict) -> bool:
     return True
 
 
+def _record_merge_conflict_nodes(
+    dcid: str,
+    existing_node: dict,
+    conflicting_pvs: dict,
+    normalize: bool,
+    error_nodes: dict,
+) -> None:
+    """Copies both the existing node and conflicting incoming PVs into `error_nodes`."""
+    if dcid not in error_nodes:
+        existing_copy = _get_new_node(normalize)
+        add_comment_to_node(
+            f'# Error [MCF_MERGE_CONFLICT] Node: Cannot merge conflicting definitions for {dcid}',
+            existing_copy,
+        )
+        for k, v in existing_node.items():
+            existing_copy[k] = v
+        error_nodes[dcid] = existing_copy
+
+    conflict_copy = _get_new_node(normalize)
+    add_comment_to_node(
+        f'# Error [MCF_MERGE_CONFLICT] Node: Conflicting definition for {dcid}',
+        conflict_copy,
+    )
+    for k, v in conflicting_pvs.items():
+        conflict_copy[k] = v
+    if 'Node' not in conflict_copy and 'dcid' not in conflict_copy:
+        conflict_copy['Node'] = add_namespace(dcid)
+    conflict_key = f'{dcid}#conflict_{len(error_nodes)}'
+    error_nodes[conflict_key] = conflict_copy
+
+
 def add_mcf_node(
     pvs: dict,
     nodes: dict,
@@ -407,6 +449,7 @@ def add_mcf_node(
     append_values: bool = True,
     normalize: bool = True,
     counters: Counters = None,
+    error_nodes: dict = None,
 ) -> bool:
     """Add a node with property values into the nodes dict
 
@@ -421,6 +464,8 @@ def add_mcf_node(
     normalize: if True, the property values are normalized
       for a consistent namespace like 'dcid:'
     counters: update any counters
+    error_nodes: optional dictionary to collect nodes that failed to merge due
+      to conflicting property values.
 
   Returns
     True if the node was added
@@ -446,6 +491,9 @@ def add_mcf_node(
             logging.error(f'Cannot merge {dcid}: {node} with {pvs}')
             if counters is not None:
                 counters.add_counter('error-mcf-node-merge', 1, dcid)
+            if error_nodes is not None:
+                _record_merge_conflict_nodes(dcid, node, pvs, normalize,
+                                             error_nodes)
             return False
     node = nodes[dcid]
     for prop, value in pvs.items():
@@ -463,6 +511,7 @@ def update_mcf_nodes(
     append_values: bool = True,
     normalize: bool = True,
     counters: Counters = None,
+    error_nodes: dict = None,
 ) -> dict:
     """Returns output_nodes with Property:values from nodes added.
 
@@ -475,6 +524,7 @@ def update_mcf_nodes(
       replace with new value.
     normalize: if True, values are normalized.
     counters: counters to be updated
+    error_nodes: optional dictionary to collect nodes that failed to merge.
 
   Returns:
     dictionary of output_nodes updated with property:values from nodes.
@@ -490,7 +540,7 @@ def update_mcf_nodes(
             node['Node'] = add_namespace(dcid)
         # Add PVs from node to output_nodes
         add_mcf_node(node, output_nodes, strip_namespaces, append_values,
-                     normalize, counters)
+                     normalize, counters, error_nodes)
     return output_nodes
 
 
@@ -501,6 +551,7 @@ def load_mcf_nodes(
     append_values: bool = True,
     normalize: bool = True,
     counters: Counters = None,
+    error_nodes: dict = None,
 ) -> dict:
     """Return a dict of nodes from the MCF file with the key as the dcid
 
@@ -514,6 +565,9 @@ def load_mcf_nodes(
       properties as well as the dcid key for the nodes dict.
     append_values: if True, appends new values for existing properties into a
       comma separated list, else replaces existing value.
+    normalize: if True, values are normalized.
+    counters: counters to be updated.
+    error_nodes: optional dictionary to collect nodes that failed to merge.
 
   Returns:
     dictionary with dcid as the key and a values as a dict of property:values
@@ -563,7 +617,7 @@ def load_mcf_nodes(
                     pvs['Node'] = dcid
                 num_props += len(pvs)
                 if not add_mcf_node(pvs, nodes, strip_namespaces, append_values,
-                                    normalize, counters):
+                                    normalize, counters, error_nodes):
                     logging.error(f'Unable to add node from {file}: {pvs}')
             num_nodes = len(file_nodes)
         else:
@@ -587,7 +641,7 @@ def load_mcf_nodes(
                         if pvs:
                             if not add_mcf_node(pvs, nodes, strip_namespaces,
                                                 append_values, normalize,
-                                                counters):
+                                                counters, error_nodes):
                                 logging.error(
                                     f'Unable to add node from {file}:{line_number}: {pvs}'
                                 )
@@ -605,7 +659,8 @@ def load_mcf_nodes(
                         num_props += 1
                 if pvs:
                     if not add_mcf_node(pvs, nodes, strip_namespaces,
-                                        append_values, normalize, counters):
+                                        append_values, normalize, counters,
+                                        error_nodes):
 
                         logging.error(
                             f'Unable to add node from {file}:{line_number}: {pvs}'
@@ -956,6 +1011,30 @@ def normalize_range(value: str, quantity_range_to_dcid: bool = False) -> str:
     return normalized_range
 
 
+def extract_quantity_unit(value: str) -> str:
+    """Extracts the unit DCID from a quantity range like '[10 20 Years]'."""
+    if not value or not isinstance(value, str):
+        return ''
+    val = value.strip()
+    if not (val.startswith('[') and val.endswith(']')):
+        return ''
+    match = _QUANTITY_UNIT_RE.match(val)
+    if not match:
+        return ''
+    groups = match.groupdict()
+    return (groups.get('unit2') or groups.get('unit1') or '').strip()
+
+
+def format_mcf_edge_value(prop: str, raw_val: str, is_dcid: bool = True) -> str:
+    """Formats a single edge value for MCF output."""
+    val = strip_value(str(raw_val))
+    if not val:
+        return ''
+    if prop in TEXT_PROPS or (not is_dcid and not val.startswith('[')):
+        return get_quoted_value(strip_namespace(val), is_quoted=True)
+    return normalize_value(val, quantity_range_to_dcid=False, maybe_list=False)
+
+
 def normalize_value(
     value,
     quantity_range_to_dcid: bool = False,
@@ -996,9 +1075,12 @@ def normalize_value(
             if ' ' in value or ',' in value or is_quoted:
                 return get_quoted_value(value, is_quoted)
             # Normalize string with a standardized namespace prefix.
-            if '__' in value:
+            if '__' in value and '&' not in value:
                 # For concatenated sequence of dcids, keep them sorted.
                 values = strip_namespace(value).split('__')
+                value = '__'.join(sorted(values))
+            elif '&' in value and '__' not in value:
+                values = [v for v in strip_namespace(value).split('&') if v]
                 value = '__'.join(sorted(values))
             return add_namespace(strip_namespace(value))
         elif isinstance(value, float):
@@ -1065,6 +1147,71 @@ def normalize_mcf_node(
         normal_node[p] = normalize_value(value, quantity_range_to_dcid)
     logging.log(3, f'Normalized {node} to {normal_node}')
     return normal_node
+
+
+def _get_unique_quoted_values_by_length(raw_value: str) -> list[str]:
+    """Returns deduplicated quoted values sorted by (unquoted length, value)."""
+    if not raw_value:
+        return []
+    vals = [
+        get_quoted_value(v, is_quoted=True)
+        for v in get_value_list(raw_value)
+        if v and str(v).strip('"').strip()
+    ]
+    return sorted(
+        set(vals),
+        key=lambda x: (len(x.strip('"').strip()), x),
+    )
+
+
+def consolidate_node_names(
+    dcid: str,
+    node: dict,
+    counters: Counters = None,
+) -> dict:
+    """Deduplicates names, keeps the shortest in 'name', and moves the rest to 'alternateName'."""
+    unique_names = _get_unique_quoted_values_by_length(node.get('name', ''))
+    if unique_names:
+        shortest_name = unique_names[0]
+        node['name'] = shortest_name
+        extra_names = unique_names[1:]
+        if extra_names:
+            logging.warning(
+                'StatisticalVariable %s has multiple distinct names %s; '
+                'keeping shortest name %s in "name" and moving %s to '
+                '"alternateName".',
+                dcid,
+                unique_names,
+                shortest_name,
+                extra_names,
+            )
+            if counters is not None:
+                counters.add_counter('warning-statvar-multiple-names', 1, dcid)
+                counters.add_counter(
+                    'statvar-moved-extra-names-to-alternateName',
+                    len(extra_names),
+                    dcid,
+                )
+            alt_vals = _get_unique_quoted_values_by_length(
+                node.get('alternateName', ''))
+            merged_alt = sorted((set(alt_vals) | set(extra_names)) -
+                                {shortest_name})
+            if merged_alt:
+                node['alternateName'] = ','.join(merged_alt)
+
+    # Ensure single-value text properties stay single-valued.
+    for text_prop in (
+            'description',
+            'descriptionUrl',
+            'label',
+            'shortDisplayName',
+            'searchDescription',
+    ):
+        if text_prop in node and node[text_prop]:
+            vals = _get_unique_quoted_values_by_length(node[text_prop])
+            if vals:
+                node[text_prop] = vals[0]
+    return node
 
 
 def node_dict_to_text(node: dict, default_pvs: dict = _DEFAULT_NODE_PVS) -> str:
@@ -1178,8 +1325,8 @@ def _get_prop_value_line(prop, value) -> str:
 
 
 def _pv_list_to_dict(pv_list: list) -> dict:
-    """Convert a list of property:value into a set of PVs."""
-    pvs = set()
+    """Convert a list of property:value into a dict mapping property -> set of values."""
+    pvs = {}
     if not pv_list:
         return pvs
 

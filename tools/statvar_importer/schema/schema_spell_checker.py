@@ -263,8 +263,10 @@ def spell_check_nodes(nodes: dict,
 
     node_errors = {}
     error_words = set()
+    counters.add_counter('total', len(nodes))
     # Spell check each node.
     for dcid, node in nodes.items():
+        counters.add_counter('processed', 1)
         counters.add_counter('spell-check-nodes', 1)
         misspelled_pvs, misspelled_words = spell_check_pvs(
             dcid, node, spell_checker, config, counters)

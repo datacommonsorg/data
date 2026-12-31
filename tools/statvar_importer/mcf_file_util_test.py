@@ -491,3 +491,55 @@ class TestAddPVToNode(unittest.TestCase):
             self.assertEqual(len(nodes), 3)
             values = sorted(n['value'] for n in nodes.values())
             self.assertEqual(values, ['10', '20', '30'])
+
+    def test_extract_quantity_unit(self):
+        self.assertEqual(mcf_file_util.extract_quantity_unit('[10 20 Years]'),
+                         'Years')
+        self.assertEqual(mcf_file_util.extract_quantity_unit('[Years 10 20]'),
+                         'Years')
+        self.assertEqual(
+            mcf_file_util.extract_quantity_unit('[- 100 USDollar]'), 'USDollar')
+        self.assertEqual(mcf_file_util.extract_quantity_unit('[Years 10 -]'),
+                         'Years')
+        self.assertEqual(mcf_file_util.extract_quantity_unit('dcid:Person'), '')
+
+    def test_format_mcf_edge_value(self):
+        self.assertEqual(
+            mcf_file_util.format_mcf_edge_value('populationType', 'Person',
+                                                True),
+            'dcid:Person',
+        )
+        self.assertEqual(
+            mcf_file_util.format_mcf_edge_value('name',
+                                                'Total Population, Residents',
+                                                False),
+            '"Total Population, Residents"',
+        )
+        self.assertEqual(
+            mcf_file_util.format_mcf_edge_value('age', '[Years 10 20]', False),
+            '[10 20 Years]',
+        )
+        self.assertEqual(
+            mcf_file_util.format_mcf_edge_value('race', 'Female&Asian', True),
+            'dcid:Asian__Female',
+        )
+        self.assertEqual(
+            mcf_file_util.format_mcf_edge_value('race', 'Female__Asian&Male',
+                                                True),
+            'dcid:Female__Asian&Male',
+        )
+
+    def test_consolidate_node_names(self):
+        node = {
+            'Node': 'dcid:Count_Household',
+            'name': '"Total number of households","Households"',
+            'alternateName': '"Number of households"',
+            'description': '"Longer description of households","Short desc"',
+        }
+        mcf_file_util.consolidate_node_names('Count_Household', node)
+        self.assertEqual(node['name'], '"Households"')
+        self.assertEqual(
+            node['alternateName'],
+            '"Number of households","Total number of households"',
+        )
+        self.assertEqual(node['description'], '"Short desc"')

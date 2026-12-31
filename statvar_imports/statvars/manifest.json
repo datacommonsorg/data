@@ -1,0 +1,26 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "stat_vars",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://datacommons.org",
+            "provenance_description": "StatisticalVariable schema definitions extracted from the Data Commons Knowledge Graph via the v2/node API.",
+            "scripts": [
+                "../../tools/statvar_importer/schema/download_statvar_mcf.py --statvar_output_mcf=stat_vars.mcf --run_schema_check --check_url=False --error_nodes_mcf=stat_vars_errors.mcf --gcs_output=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+            ],
+            "import_inputs": [
+                {
+                    "node_mcf": "stat_vars.mcf"
+                }
+            ],
+            "cron_schedule": "0 6 * * 0",
+            "validation_config_file": "validation_config.json",
+            "config_override": {
+                "skip_staging_ingestion": true,
+                "skip_prod_ingestion": true
+            }
+        }
+    ]
+}

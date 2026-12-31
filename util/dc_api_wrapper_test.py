@@ -71,6 +71,46 @@ class TestDCAPIWrapper(unittest.TestCase):
         self.assertEqual(response['Count_Person_Male'], ['StatisticalVariable'])
         self.assertFalse(response['NewStatVar_NotInDC'])
 
+    def test_dc_api_batched_wrapper_parallel_and_env_flag(self):
+        """Test dc_api_batched_wrapper in parallel and single-threaded modes via config and env."""
+        seen_batches = []
+
+        def _mock_fetch(node_dcids, expression):
+            seen_batches.append((list(node_dcids), expression))
+            return {
+                dcid: {
+                    'arcs': {
+                        'typeOf': {
+                            'nodes': [{
+                                'dcid': 'Class'
+                            }]
+                        }
+                    }
+                } for dcid in node_dcids
+            }
+
+        dcids = ['dcid:Node1', 'dcid:Node2', 'dcid:Node3', 'dcid:Node4']
+        orig_args = {'expression': '->typeOf'}
+        with mock.patch.dict(os.environ, {'DC_API_MAX_WORKERS': '3'}):
+            self.assertEqual(dc_api.get_dc_api_max_workers({}), 3)
+            response = dc_api.dc_api_batched_wrapper(
+                _mock_fetch,
+                dcids,
+                orig_args,
+                dcid_arg_kw='node_dcids',
+                config={'dc_api_batch_size': 1},
+            )
+        self.assertEqual(len(seen_batches), 4)
+        self.assertNotIn('node_dcids', orig_args)
+        self.assertEqual(
+            sorted(response.keys()),
+            ['Node1', 'Node2', 'Node3', 'Node4'],
+        )
+
+        # Single-threaded via DC_API_MAX_WORKERS=1
+        with mock.patch.dict(os.environ, {'DC_API_MAX_WORKERS': '1'}):
+            self.assertEqual(dc_api.get_dc_api_max_workers({}), 1)
+
     def test_dc_api_is_defined_dcid(self):
         """Test API wrapper for defined DCIDs."""
         dcids = [
@@ -199,6 +239,88 @@ class TestDCAPIWrapper(unittest.TestCase):
         self.assertEqual(api_function.call_count, 1)
         notes = getattr(context.exception, '__notes__', [])
         self.assertTrue(any('max attempts 3' in note for note in notes))
+
+    def test_dc_api_wrapper_paginates_next_token_and_merges_results(self):
+        """Test wrapper follows nextToken across pages and merges results."""
+        page_1 = mock.Mock()
+        page_1.to_dict.return_value = {
+            'data': {
+                'StatisticalVariable': {
+                    'arcs': {
+                        'typeOf': {
+                            'nodes': [{
+                                'dcid': 'Count_Person'
+                            }]
+                        }
+                    }
+                }
+            },
+            'nextToken': 'token_page_2',
+        }
+        page_2 = mock.Mock()
+        page_2.to_dict.return_value = {
+            'data': {
+                'StatisticalVariable': {
+                    'arcs': {
+                        'typeOf': {
+                            'nodes': [{
+                                'dcid': 'Count_Household'
+                            }]
+                        }
+                    }
+                }
+            },
+        }
+        api_function = mock.Mock(side_effect=[page_1, page_2])
+        args = {'node_dcids': ['StatisticalVariable'], 'expression': '<-typeOf'}
+
+        response = dc_api.dc_api_wrapper(api_function,
+                                         args,
+                                         retries=2,
+                                         retry_secs=0,
+                                         use_cache=False)
+
+        self.assertEqual(api_function.call_count, 2)
+        self.assertNotIn('next_token', args)
+        nodes = (response.get('StatisticalVariable',
+                              {}).get('arcs', {}).get('typeOf',
+                                                      {}).get('nodes', []))
+        self.assertEqual(
+            nodes,
+            [{
+                'dcid': 'Count_Person'
+            }, {
+                'dcid': 'Count_Household'
+            }],
+        )
+
+    def test_dc_api_wrapper_preserves_single_page_response_object(self):
+        """Test single-page responses without nextToken are returned verbatim."""
+        single_page = mock.Mock()
+        single_page.to_dict.return_value = {
+            'data': {
+                'StatisticalVariable': {
+                    'arcs': {
+                        'typeOf': {
+                            'nodes': [{
+                                'dcid': 'Count_Person'
+                            }]
+                        }
+                    }
+                }
+            }
+        }
+        api_function = mock.Mock(return_value=single_page)
+        args = {'node_dcids': ['StatisticalVariable'], 'expression': '<-typeOf'}
+
+        response = dc_api.dc_api_wrapper(api_function,
+                                         args,
+                                         retries=2,
+                                         retry_secs=0,
+                                         use_cache=False)
+
+        self.assertIs(response, single_page)
+        self.assertEqual(api_function.call_count, 1)
 
     def test_dc_get_node_property_values(self):
         """Test API wrapper to get all property:values for a node."""
