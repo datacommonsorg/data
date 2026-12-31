@@ -24,6 +24,8 @@
                 }
             ],
             "source_files": [
+                "raw_files/*",
+                "raw_files/*/*",
                 "input_files/*",
                 "counters/*.csv",
                 "statvar_remap.csv",

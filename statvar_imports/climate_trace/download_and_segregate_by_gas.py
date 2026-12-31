@@ -2,9 +2,12 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 import io
 import os
+import shutil
 import sys
+import threading
 import zipfile
 
+from absl import app
 from absl import logging
 import numpy as np
 import pandas as pd
@@ -17,6 +20,7 @@ _UTIL_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, '../../util'))
 if _UTIL_DIR not in sys.path:
     sys.path.append(_UTIL_DIR)
 
+import log_util
 import redaction
 
 # Climate TRACE explicitly excludes a small set of GADM territories
@@ -46,21 +50,58 @@ def get_retry_session(retries=3, backoff_factor=1):
     return session
 
 
-def download_and_process_zip(url, country_iso, gas, session=None):
+def _save_raw_response(raw_dir, rel_path, response):
+    """Atomically writes unmodified HTTP response bytes under raw_dir."""
+    if not raw_dir or response is None:
+        return None
+    raw_bytes = getattr(response, 'content', None)
+    if not isinstance(raw_bytes, (bytes, bytearray)):
+        return None
+    dest_path = os.path.join(raw_dir, rel_path)
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    tmp_path = f"{dest_path}.tmp.{os.getpid()}.{threading.get_ident()}"
+    try:
+        with open(tmp_path, 'wb') as f:
+            f.write(raw_bytes)
+        os.replace(tmp_path, dest_path)
+        return dest_path
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
+
+
+def download_and_process_zip(url, country_iso, gas, session=None, raw_dir=None):
     """
-    Downloads a single zip file and processes it in memory, returning a DataFrame.
+    Downloads a single zip file, persists the unmodified raw response under
+    raw_dir when provided, and extracts matching country CSVs into a DataFrame.
     """
     safe_url = redaction.redact_url(url)
+    saved_raw = False
     try:
         logging.info(f"  GET {safe_url} ({country_iso}, {gas})...")
         client = session if session is not None else requests
         response = client.get(url, timeout=60)
+        status_code = getattr(response, 'status_code', None)
+        if status_code == 200:
+            raw_rel_path = os.path.join(gas, f"{country_iso}.zip")
+        else:
+            status_tag = status_code if status_code is not None else "error"
+            raw_rel_path = os.path.join(
+                gas, f"{country_iso}_http_{status_tag}.body")
+        raw_path = _save_raw_response(raw_dir, raw_rel_path, response)
+        saved_raw = raw_path is not None
+
         response.raise_for_status()
         logging.info(
             f"  GET {safe_url} ({country_iso}, {gas}) -> HTTP {response.status_code}"
         )
 
-        with zipfile.ZipFile(io.BytesIO(response.content)) as zip_ref:
+        zip_source = raw_path if raw_path else io.BytesIO(response.content)
+        with zipfile.ZipFile(zip_source) as zip_ref:
             csv_files_info = [
                 f for f in zip_ref.infolist()
                 if ("country" in f.filename.lower() and
@@ -85,6 +126,14 @@ def download_and_process_zip(url, country_iso, gas, session=None):
                     f"({gas}) at {safe_url} contained no rows")
             return combined_df
     except requests.exceptions.HTTPError as e:
+        if not saved_raw and raw_dir and getattr(e, 'response',
+                                                 None) is not None:
+            err_status = getattr(e.response, 'status_code', 'error')
+            _save_raw_response(
+                raw_dir,
+                os.path.join(gas, f"{country_iso}_http_{err_status}.body"),
+                e.response,
+            )
         if e.response is not None and e.response.status_code == 404:
             logging.warning(
                 f"    -> Not found (404) for {country_iso} ({gas}) at {safe_url}"
@@ -97,6 +146,14 @@ def download_and_process_zip(url, country_iso, gas, session=None):
             f"(Status: {status_code}): {redaction.redact_text(str(e))}")
         raise
     except requests.exceptions.RequestException as e:
+        if not saved_raw and raw_dir and getattr(e, 'response',
+                                                 None) is not None:
+            err_status = getattr(e.response, 'status_code', 'error')
+            _save_raw_response(
+                raw_dir,
+                os.path.join(gas, f"{country_iso}_http_{err_status}.body"),
+                e.response,
+            )
         status_code = (e.response.status_code
                        if getattr(e, 'response', None) is not None else "N/A")
         logging.error(
@@ -369,14 +426,24 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
     """
     failed_downloads = []
     script_dir = os.path.dirname(os.path.abspath(__file__))
+    raw_dir = os.path.join(script_dir, "raw_files")
+    if os.path.exists(raw_dir):
+        shutil.rmtree(raw_dir)
+    os.makedirs(raw_dir, exist_ok=True)
     with get_retry_session() as session:
         logging.info("--- Step 1: Generating Country List ---")
         api_country_codes = set()
         countries_url = "https://api.climatetrace.org/v7/admins?level=0"
         safe_countries_url = redaction.redact_url(countries_url)
         logging.info(f"Fetching country list from API: {safe_countries_url}")
+        saved_admins_raw = False
         try:
             response = session.get(countries_url, timeout=60)
+            status_code = getattr(response, 'status_code', None)
+            admins_raw_name = ("admins_level0.json" if status_code == 200 else
+                               f"admins_level0_http_{status_code}.body")
+            saved_admins_raw = (_save_raw_response(raw_dir, admins_raw_name,
+                                                   response) is not None)
             response.raise_for_status()
             countries = response.json()
             api_country_codes = {country['id'] for country in countries}
@@ -384,6 +451,14 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
                 f"Successfully fetched {len(api_country_codes)} countries from API ({safe_countries_url}). "
                 f"Status: {response.status_code}.")
         except requests.exceptions.RequestException as e:
+            if not saved_admins_raw and getattr(e, 'response',
+                                                None) is not None:
+                err_status = getattr(e.response, 'status_code', 'error')
+                _save_raw_response(
+                    raw_dir,
+                    f"admins_level0_http_{err_status}.body",
+                    e.response,
+                )
             status_code = (e.response.status_code if getattr(
                 e, 'response', None) is not None else "N/A")
             response_text = (e.response.text if getattr(e, 'response', None)
@@ -445,6 +520,7 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
                         iso,
                         gas,
                         session,
+                        raw_dir,
                     ):
                         iso for iso in combined_codes
                 }
@@ -529,8 +605,8 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
                     except OSError:
                         pass
                 logging.error(
-                    f"  -> An error occurred during the final processing for {gas}: {e}\n"
-                )
+                    f"  -> An error occurred during the final processing for {gas}: "
+                    f"{redaction.redact_text(str(e))}\n")
                 raise
 
     logging.info("--- All processing complete. ---")
@@ -544,5 +620,11 @@ def download_and_segregate_by_gas(min_countries_per_gas=MIN_COUNTRIES_PER_GAS,
         logging.info("All downloads succeeded!")
 
 
-if __name__ == '__main__':
+def main(_):
+    logging.set_verbosity(logging.INFO)
+    log_util.install_redacting_filter()
     download_and_segregate_by_gas()
+
+
+if __name__ == '__main__':
+    app.run(main)
