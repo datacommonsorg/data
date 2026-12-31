@@ -19,7 +19,7 @@ value: C:USA_Population_Count_by_Race->Count_Person_BlackOrAfricanAmericanAlone
 Node: E:USA_Population_Count_by_Race->E2
 typeOf: dcs:StatVarObservation
 variableMeasured: dcs:Count_Person_AmericanIndianAndAlaskaNativeAlone
-measurementMethod: dcs:CensusPEPSurvey_RaceUpto1999
+measurementMethod: C:USA_Population_Count_by_Race->Measurement_Method
 observationAbout: C:USA_Population_Count_by_Race->geo_ID
 observationDate: C:USA_Population_Count_by_Race->Year
 observationPeriod: "P1Y"
@@ -91,7 +91,7 @@ value: C:USA_Population_Count_by_Race->Count_Person_NativeHawaiianAndOtherPacifi
 Node: E:USA_Population_Count_by_Race->E10
 typeOf: dcs:StatVarObservation
 variableMeasured: dcs:Count_Person_AsianOrPacificIslander
-measurementMethod: dcs:CensusPEPSurvey_RaceUpto1999
+measurementMethod: C:USA_Population_Count_by_Race->Measurement_Method
 observationAbout: C:USA_Population_Count_by_Race->geo_ID
 observationDate: C:USA_Population_Count_by_Race->Year
 observationPeriod: "P1Y"

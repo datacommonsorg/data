@@ -18,9 +18,11 @@ Script to automate the testing for USA Population by Race preprocess script.
 import os
 import shutil
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
+import pandas as pd
 import requests
 
 # module_dir_ is the path to where this test is running from.
@@ -31,6 +33,7 @@ if _SCRIPTS_DIR not in sys.path:
 
 from us_census.pep.population_estimates_by_asr.county_1970_1979 import county1970
 from us_census.pep.population_estimates_by_asr.county_1980_1989 import county1980
+from us_census.pep.population_estimates_by_asr.county_2020_2029 import county2029
 from us_census.pep.population_estimates_by_asr.national_2000_2010 import national2000
 from us_census.pep.population_estimates_by_asr.national_2010_2019 import national2010
 from us_census.pep.population_estimates_by_asr.national_2020_2029 import national2029
@@ -207,6 +210,125 @@ class TestPreprocess(unittest.TestCase):
             'dcAggregate/CensusPEPSurvey_PartialAggregate_Race2000Onwards')
         self.assertEqual(result.loc[2, 'Measurement_Method'],
                          'CensusPEPSurvey_Race2000Onwards')
+
+    def test_county_2020_2029_all_summed_races_have_dc_aggregate(self):
+        """Verifies all 6 Male+Female summed race totals emit dcAggregate/CensusPEPSurvey."""
+        cols = [
+            'SUMLEV',
+            'STATE',
+            'COUNTY',
+            'STNAME',
+            'CTYNAME',
+            'YEAR',
+            'AGEGRP',
+            'TOT_POP',
+            'TOT_MALE',
+            'TOT_FEMALE',
+            'WA_MALE',
+            'WA_FEMALE',
+            'BA_MALE',
+            'BA_FEMALE',
+            'IA_MALE',
+            'IA_FEMALE',
+            'AA_MALE',
+            'AA_FEMALE',
+            'NA_MALE',
+            'NA_FEMALE',
+            'TOM_MALE',
+            'TOM_FEMALE',
+            'WAC_MALE',
+            'WAC_FEMALE',
+            'BAC_MALE',
+            'BAC_FEMALE',
+            'IAC_MALE',
+            'IAC_FEMALE',
+            'AAC_MALE',
+            'AAC_FEMALE',
+            'NAC_MALE',
+            'NAC_FEMALE',
+            'NH_MALE',
+            'NH_FEMALE',
+            'NHWA_MALE',
+            'NHWA_FEMALE',
+            'NHBA_MALE',
+            'NHBA_FEMALE',
+            'NHIA_MALE',
+            'NHIA_FEMALE',
+            'NHAA_MALE',
+            'NHAA_FEMALE',
+            'NHNA_MALE',
+            'NHNA_FEMALE',
+            'NHTOM_MALE',
+            'NHTOM_FEMALE',
+            'NHWAC_MALE',
+            'NHWAC_FEMALE',
+            'NHBAC_MALE',
+            'NHBAC_FEMALE',
+            'NHIAC_MALE',
+            'NHIAC_FEMALE',
+            'NHAAC_MALE',
+            'NHAAC_FEMALE',
+            'NHNAC_MALE',
+            'NHNAC_FEMALE',
+            'H_MALE',
+            'H_FEMALE',
+            'HWA_MALE',
+            'HWA_FEMALE',
+            'HBA_MALE',
+            'HBA_FEMALE',
+            'HIA_MALE',
+            'HIA_FEMALE',
+            'HAA_MALE',
+            'HAA_FEMALE',
+            'HNA_MALE',
+            'HNA_FEMALE',
+            'HTOM_MALE',
+            'HTOM_FEMALE',
+            'HWAC_MALE',
+            'HWAC_FEMALE',
+            'HBAC_MALE',
+            'HBAC_FEMALE',
+            'HIAC_MALE',
+            'HIAC_FEMALE',
+            'HAAC_MALE',
+            'HAAC_FEMALE',
+            'HNAC_MALE',
+            'HNAC_FEMALE',
+        ]
+        row = {c: 10 for c in cols}
+        row.update({
+            'SUMLEV': 50,
+            'STATE': 1,
+            'COUNTY': 1,
+            'STNAME': 'Alabama',
+            'CTYNAME': 'Autauga',
+            'YEAR': 3,
+            'AGEGRP': 1,
+        })
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            csv_path = os.path.join(tmp_dir, 'cc_test.csv')
+            pd.DataFrame([row]).to_csv(csv_path, index=False)
+            county2029(csv_path, tmp_dir)
+            out = pd.read_csv(os.path.join(tmp_dir, 'county_2020_2029.csv'))
+
+        for race in [
+                'WhiteAlone',
+                'BlackOrAfricanAmericanAlone',
+                'AmericanIndianAndAlaskaNativeAlone',
+                'AsianAlone',
+                'NativeHawaiianAndOtherPacificIslanderAlone',
+                'TwoOrMoreRaces',
+        ]:
+            summed = out[out['SVs'].str.endswith('_' + race) &
+                         ~out['SVs'].str.contains('Male|Female')]
+            self.assertFalse(summed.empty, f'Missing summed SV for {race}')
+            self.assertEqual(summed['Measurement_Method'].unique().tolist(),
+                             ['dcAggregate/CensusPEPSurvey'])
+
+        raw_sub = out[out['SVs'].str.contains(
+            'Male_BlackOrAfricanAmericanAlone')]
+        self.assertEqual(raw_sub['Measurement_Method'].unique().tolist(),
+                         ['CensusPEPSurvey'])
 
 
 if __name__ == '__main__':

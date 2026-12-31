@@ -83,9 +83,9 @@ def county2010(url_file: str, output_folder: str):
     df = df.drop(columns=['YEAR'])
     df['WhiteAloneAgg'] = df['WA_MALE'].astype(int) + df['WA_FEMALE'].astype(
         int)
-    df['BlackOrAfricanAmericanAlone'] = df['BA_MALE'].astype(int)\
+    df['BlackOrAfricanAmericanAloneAgg'] = df['BA_MALE'].astype(int)\
         +df['BA_FEMALE'].astype(int)
-    df['AmericanIndianAndAlaskaNativeAlone'] = df['IA_MALE'].astype(int)\
+    df['AmericanIndianAndAlaskaNativeAloneAgg'] = df['IA_MALE'].astype(int)\
         +df['IA_FEMALE'].astype(int)
     df['AsianAloneAgg'] = df['AA_MALE'].astype(int) + df['AA_FEMALE'].astype(
         int)

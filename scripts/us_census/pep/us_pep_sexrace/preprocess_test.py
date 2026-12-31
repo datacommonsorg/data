@@ -191,3 +191,20 @@ class TestPreprocess(unittest.TestCase):
         add_future_year_urls()
         self.assertEqual(len(preprocess._FILES_TO_DOWNLOAD), 1)
         self.assertIn("2025", preprocess._FILES_TO_DOWNLOAD[0]["download_path"])
+
+    def test_state_county_after_2000_measurement_method(self):
+        """Verifies only aggregated state 2010+ rows get dcAggregate prefix."""
+        import pandas as pd
+
+        df = pd.read_csv(
+            os.path.join(actual_data_folder, "state_county_after_2000.csv"))
+        is_state = df["geo_ID"].str.len() <= 8
+        raw_rows = df[(~is_state) | (df["Year"] < 2010)]
+        agg_rows = df[is_state & (df["Year"] >= 2010)]
+
+        self.assertFalse(raw_rows.empty)
+        self.assertFalse(agg_rows.empty)
+        self.assertEqual(raw_rows["Measurement_Method"].unique().tolist(),
+                         ["CensusPEPSurvey_Race2000Onwards"])
+        self.assertEqual(agg_rows["Measurement_Method"].unique().tolist(),
+                         ["dcAggregate/CensusPEPSurvey_Race2000Onwards"])
