@@ -1,0 +1,30 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_freshness",
+            "description": "Verifies that MaxDate for all LifeExpectancy StatVars is a valid integer year within the 3-year OECD publication lag.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, MaxDate FROM stats",
+                "condition": "TRY_CAST(MaxDate AS INTEGER) IS NOT NULL AND TRY_CAST(MaxDate AS INTEGER) >= year(current_date) - 3"
+            }
+        },
+        {
+            "rule_id": "check_min_value",
+            "description": "Verifies that MinValue for all LifeExpectancy StatVars is non-negative.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        },
+        {
+            "rule_id": "check_max_value",
+            "description": "Verifies that MaxValue for all LifeExpectancy StatVars does not exceed 120 years.",
+            "validator": "MAX_VALUE_CHECK",
+            "params": {
+                "maximum": 120
+            }
+        }
+    ]
+}

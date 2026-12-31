@@ -1,0 +1,36 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "OECDRegionalDemography_LifeExpectancy",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_LIFE_EXP&df[ag]=OECD.CFE.EDS&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb",
+            "provenance_description": "Life Expectancy statistics by gender measured by OECD (Organisation for Economic Co-operation and Development).",
+            "scripts": [
+                "download_data.py --output_dir=artifacts/OECDRegionalDemography_LifeExpectancy/input_files",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/OECDRegionalDemography_LifeExpectancy/input_files/REGION_DEMOGR_life_expectancy.csv --pv_map=oecd_life_expectancy_pvmap.csv,REF_AREA:../oecd_places_pvmap.csv --config_file=oecd_life_expectancy_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/OECDRegionalDemography_LifeExpectancy/output/OECD_life_expectancy_cleaned --output_counters=artifacts/OECDRegionalDemography_LifeExpectancy/counters/OECD_life_expectancy_cleaned_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/OECDRegionalDemography_LifeExpectancy/output/OECD_life_expectancy_cleaned.tmcf",
+                    "cleaned_csv": "artifacts/OECDRegionalDemography_LifeExpectancy/output/OECD_life_expectancy_cleaned.csv",
+                    "node_mcf": [
+                        "artifacts/OECDRegionalDemography_LifeExpectancy/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/OECDRegionalDemography_LifeExpectancy/input_files/REGION_DEMOGR_life_expectancy.csv",
+                "artifacts/OECDRegionalDemography_LifeExpectancy/counters/OECD_life_expectancy_cleaned_counters.csv",
+                "oecd_life_expectancy_pvmap.csv",
+                "../oecd_places_pvmap.csv",
+                "oecd_life_expectancy_statvar_processor_config.csv"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 3 * * 0",
+            "_comment": "Schedule: Weekly on Sunday at 03:00 UTC"
+        }
+    ]
+}

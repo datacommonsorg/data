@@ -1,0 +1,20 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5,Property6,Value6,Property7,Value7
+FREQ,FreqMapped,No
+FREQ:A,FreqMapped,Yes
+REF_AREA,observationAbout,dcid:UNMAPPED
+TIME_PERIOD,observationDate,{Number}
+MEASURE,MeasureMapped,No
+MEASURE:LFEXP,MeasureMapped,Yes
+MEASURE:INF_SEXDIF,#IgnoreRow,True
+MEASURE:LIFE_SEXDIF,#IgnoreRow,True
+AGE,AgeMapped,No
+AGE:Y0,AgeMapped,Yes
+SEX,SexMapped,No
+SEX:_T,SexMapped,Yes
+SEX:F,gender,Female,SexMapped,Yes
+SEX:M,gender,Male,SexMapped,Yes
+UNIT_MEASURE,UnitMeasureMapped,No
+UNIT_MEASURE:Y,UnitMeasureMapped,Yes
+UNIT_MULT,UnitMultMapped,No
+UNIT_MULT:0,UnitMultMapped,Yes
+OBS_VALUE,value,{Number},populationType,Person,measuredProperty,lifeExpectancy,unit,Year,measurementMethod,OECDRegionalStatistics,observationPeriod,P1Y,#Filter,"Allow=observationAbout != 'dcid:UNMAPPED' and FreqMapped == 'Yes' and MeasureMapped == 'Yes' and AgeMapped == 'Yes' and SexMapped == 'Yes' and UnitMeasureMapped == 'Yes' and UnitMultMapped == 'Yes' and not (observationAbout == 'nuts/LV00A' and float(value) > 120)"
