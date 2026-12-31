@@ -1,0 +1,30 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "Taiwan_DGBAS_GDP",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://data.gov.tw/dataset/44218",
+            "provenance_description": "Taiwan nominal gross domestic product (NT$ and US$ amounts, per capita values) and the economic growth rate, annual and quarterly, from the national accounts of the Directorate-General of Budget, Accounting and Statistics (DGBAS), published on data.gov.tw",
+            "scripts": [
+                "download_gdp.py",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=input_files/dgbas_gdp_input.csv --pv_map=dgbas_gdp_pvmap.csv --config_file=dgbas_gdp_metadata.csv --output_path=output/dgbas_gdp_output --output_counters=counters/dgbas_gdp_counters.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf"
+            ],
+            "source_files": [
+                "source_files/*.xml",
+                "input_files/*.csv",
+                "counters/*.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "output/dgbas_gdp_output.tmcf",
+                    "cleaned_csv": "output/dgbas_gdp_output.csv"
+                }
+            ],
+            "cron_schedule": "0 6 5 * *",
+            "_comment": "Schedule: monthly on the 5th at 06:00 UTC. DGBAS publishes each quarter's estimates in the one to two months after the quarter ends.",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

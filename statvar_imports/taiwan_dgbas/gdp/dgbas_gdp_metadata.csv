@@ -1,0 +1,10 @@
+parameter,value
+import_name,Taiwan_DGBAS_GDP
+url,https://data.gov.tw/dataset/44218
+description,"Taiwan gross domestic product: NT$ amounts at current prices (annual and quarterly), US$ amounts, per-capita values and the economic growth rate (annual), from DGBAS national accounts"
+release_frequency,quarterly
+start_date,1951
+process,"download_gdp.py downloads two DGBAS XML files, keeps the headline series, scales values to whole currency units and writes a tidy CSV with one value per row"
+header_rows,1
+mapped_columns,4
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,observationPeriod"

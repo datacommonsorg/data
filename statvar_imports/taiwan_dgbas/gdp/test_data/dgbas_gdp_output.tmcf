@@ -1,0 +1,8 @@
+Node: E:dgbas_gdp_output->E0
+observationAbout: C:dgbas_gdp_output->observationAbout
+observationDate: C:dgbas_gdp_output->observationDate
+variableMeasured: C:dgbas_gdp_output->variableMeasured
+value: C:dgbas_gdp_output->value
+unit: C:dgbas_gdp_output->unit
+observationPeriod: C:dgbas_gdp_output->observationPeriod
+typeOf: dcs:StatVarObservation
