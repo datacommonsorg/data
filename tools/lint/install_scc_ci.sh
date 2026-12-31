@@ -32,8 +32,8 @@ tmp_archive=$(mktemp)
 trap 'rm -f "$tmp_archive"' EXIT
 
 if ! curl -fsSL --retry 3 --connect-timeout 10 --max-time 60 "$SCC_URL" -o "$tmp_archive"; then
-  echo "WARNING: Failed to download scc ${SCC_VERSION}; skipping complexity check." >&2
-  exit 0
+  echo "ERROR: Failed to download scc ${SCC_VERSION} from ${SCC_URL}." >&2
+  exit 1
 fi
 
 printf '%s  %s\n' "$SCC_SHA256" "$tmp_archive" | sha256sum -c - >/dev/null

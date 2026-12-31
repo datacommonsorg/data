@@ -16,6 +16,7 @@ import contextlib
 import io
 import json
 import os
+import posixpath
 import re
 import stat
 import tempfile
@@ -24,6 +25,14 @@ import unittest
 from tools.lint import complexity_lint
 
 _ANSI_RE = re.compile(r'\x1b\[[0-9;]*m')
+_FAKE_REPO_ROOT = '/fake_repo'
+
+
+def _write_executable(path, content):
+    """Writes a small executable script (e.g. a fake `scc` stub)."""
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(content)
+    os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
 
 
 def _make_scc_json(files_by_lang):
@@ -486,7 +495,8 @@ class FormatReportTest(unittest.TestCase):
 
         # Header note and all three section titles with colons.
         self.assertIn(
-            'Informational only — file-level branch counts (Complexity) and '
+            'Max complexity 150 per file (exempted files capped by 25-point '
+            'bucket) — file-level branch counts (Complexity) and '
             'nesting-weighted scores (Cognitive) via scc. '
             'See tools/lint/README.md.',
             plain,
@@ -638,6 +648,694 @@ class FormatReportTest(unittest.TestCase):
 
         self.assertIn('Checked 1,005 files (0.2s).', plain)
 
+    def test_formats_enforcement_after_tables_and_before_footer_with_ansi(self):
+        files = (
+            _metric('scripts/new.py', complexity=168),
+            _metric('util/file_util.py', complexity=281),
+            _metric('util/improved.py', complexity=240),
+            _metric('util/clean.py', complexity=142),
+            _metric('util/exempted.py', complexity=190),
+        )
+        report = complexity_lint.build_report(files, top=5)
+        enforcement = complexity_lint.EnforcementResult(
+            max_complexity=150,
+            threshold_violations=(complexity_lint.ThresholdViolation(
+                location='scripts/new.py',
+                complexity=168,
+                limit=150,
+            ),),
+            cap_violations=(complexity_lint.CapViolation(
+                location='util/file_util.py',
+                complexity=281,
+                cap=275,
+            ),),
+            ratchet_updates=(complexity_lint.RatchetUpdate(
+                location='util/improved.py',
+                complexity=240,
+                current_cap=275,
+                new_cap=250,
+            ),),
+            removable_exemptions=(complexity_lint.RemovableExemption(
+                location='util/clean.py',
+                complexity=142,
+                current_cap=175,
+            ),),
+            missing_exemptions=(complexity_lint.MissingExemption(
+                location='scripts/deleted.py',
+                current_cap=200,
+            ),),
+            exempted_count=1,
+        )
+
+        plain = complexity_lint.format_report(report,
+                                              elapsed_s=0.1,
+                                              use_color=False,
+                                              enforcement=enforcement)
+        colored = complexity_lint.format_report(report,
+                                                elapsed_s=0.1,
+                                                use_color=True,
+                                                enforcement=enforcement)
+
+        self.assertEqual(_ANSI_RE.sub('', colored), plain)
+        self.assertIn(
+            'COMPLEXITY VIOLATIONS (max 150 per file; exempted files capped '
+            'by 25-point bucket):',
+            plain,
+        )
+        self.assertIn(
+            '  scripts/new.py: complexity 168 exceeds limit 150 (+18) — '
+            'refactor to <= 150.',
+            plain,
+        )
+        self.assertIn(
+            '  util/file_util.py: complexity 281 exceeds cap 275 '
+            '(+6) — reduce to <= 275 (do not raise EXEMPTED_FILES_BY_CAP).',
+            plain,
+        )
+        self.assertIn(
+            '  util/improved.py: complexity 240 improved below cap 275 — '
+            'move from bucket 275 to bucket 250.',
+            plain,
+        )
+        self.assertIn(
+            '  util/clean.py: complexity 142 improved to <= 150 — '
+            'remove from bucket 175.',
+            plain,
+        )
+        self.assertIn(
+            '  scripts/deleted.py: listed in bucket 200, but file was not '
+            'found — remove from bucket 200.',
+            plain,
+        )
+
+        top_idx = plain.index('TOP 5 MOST COMPLEX FILES')
+        violations_idx = plain.index('COMPLEXITY VIOLATIONS')
+        ratchet_idx = plain.index('EXEMPTION RATCHET UPDATES REQUIRED')
+        footer = ('Checked 5 files, 2 failed, 3 ratchet updates required, '
+                  '1 exempted (0.1s).')
+        footer_idx = plain.index(footer)
+        self.assertLess(top_idx, violations_idx)
+        self.assertLess(violations_idx, ratchet_idx)
+        self.assertLess(ratchet_idx, footer_idx)
+
+        self.assertIn('\x1b[1;31mCOMPLEXITY VIOLATIONS', colored)
+        self.assertIn('\x1b[31m168\x1b[0m', colored)
+        self.assertIn('\x1b[31m281\x1b[0m', colored)
+        self.assertIn('\x1b[1;33mEXEMPTION RATCHET UPDATES REQUIRED', colored)
+
+    def test_formats_enforcement_footer_without_and_with_singular_ratchet(self):
+        report = complexity_lint.build_report(
+            (_metric('util/a.py', complexity=50),
+             _metric('util/exempted.py', complexity=190)),
+            top=5,
+        )
+        passing = complexity_lint.EnforcementResult(
+            max_complexity=120,
+            exempted_count=1,
+        )
+        single_ratchet = complexity_lint.EnforcementResult(
+            max_complexity=150,
+            removable_exemptions=(complexity_lint.RemovableExemption(
+                location='util/a.py',
+                complexity=50,
+                current_cap=175,
+            ),),
+            exempted_count=1,
+        )
+
+        passing_plain = complexity_lint.format_report(report,
+                                                      elapsed_s=0.1,
+                                                      use_color=False,
+                                                      enforcement=passing)
+        ratchet_plain = complexity_lint.format_report(
+            report,
+            elapsed_s=0.2,
+            use_color=False,
+            enforcement=single_ratchet,
+        )
+
+        self.assertIn(
+            'Max complexity 120 per file (exempted files capped by 25-point',
+            passing_plain)
+        self.assertNotIn('COMPLEXITY VIOLATIONS', passing_plain)
+        self.assertNotIn('EXEMPTION RATCHET UPDATES REQUIRED', passing_plain)
+        self.assertIn('Checked 2 files, 0 failed, 1 exempted (0.1s).',
+                      passing_plain)
+        self.assertNotIn('ratchet', passing_plain)
+
+        self.assertNotIn('COMPLEXITY VIOLATIONS', ratchet_plain)
+        self.assertIn('EXEMPTION RATCHET UPDATES REQUIRED', ratchet_plain)
+        self.assertIn(
+            'Checked 2 files, 0 failed, 1 ratchet update required, '
+            '1 exempted (0.2s).',
+            ratchet_plain,
+        )
+
+    def test_formats_empty_report_with_missing_exemption_and_ansi_parity(self):
+        report = complexity_lint.build_report((), top=15)
+        enforcement = complexity_lint.EnforcementResult(
+            max_complexity=150,
+            missing_exemptions=(complexity_lint.MissingExemption(
+                location='util/gone.py',
+                current_cap=200,
+            ),),
+        )
+
+        plain = complexity_lint.format_report(report,
+                                              elapsed_s=0.0,
+                                              use_color=False,
+                                              enforcement=enforcement)
+        colored = complexity_lint.format_report(report,
+                                                elapsed_s=0.0,
+                                                use_color=True,
+                                                enforcement=enforcement)
+
+        self.assertEqual(_ANSI_RE.sub('', colored), plain)
+        empty_idx = plain.index('No matching source files found.')
+        ratchet_idx = plain.index('EXEMPTION RATCHET UPDATES REQUIRED')
+        footer = ('Checked 0 files, 0 failed, 1 ratchet update required, '
+                  '0 exempted (0.0s).')
+        footer_idx = plain.index(footer)
+        self.assertLess(empty_idx, ratchet_idx)
+        self.assertLess(ratchet_idx, footer_idx)
+        self.assertIn(
+            '  util/gone.py: listed in bucket 200, but file was not found — '
+            'remove from bucket 200.',
+            plain,
+        )
+
+
+class ComplexityBucketAndExemptionsTest(unittest.TestCase):
+
+    def test_complexity_bucket_exact_boundaries(self):
+        cases = [
+            (-5, 0),
+            (0, 0),
+            (1, 25),
+            (25, 25),
+            (26, 50),
+            (150, 150),
+            (151, 175),
+            (174, 175),
+            (175, 175),
+            (176, 200),
+            (200, 200),
+            (201, 225),
+            (581, 600),
+        ]
+        for score, expected in cases:
+            with self.subTest(score=score):
+                self.assertEqual(complexity_lint.complexity_bucket(score),
+                                 expected)
+
+    def test_complexity_bucket_supports_custom_bucket_size(self):
+        self.assertEqual(complexity_lint.complexity_bucket(50, bucket_size=10),
+                         50)
+        self.assertEqual(complexity_lint.complexity_bucket(51, bucket_size=10),
+                         60)
+
+    def test_complexity_bucket_rejects_non_positive_bucket_size(self):
+        for bad_size in (0, -25):
+            with self.subTest(bucket_size=bad_size):
+                with self.assertRaisesRegex(ValueError, 'positive'):
+                    complexity_lint.complexity_bucket(160, bucket_size=bad_size)
+
+    def test_build_exempted_files_flattens_valid_buckets_into_readonly_map(
+            self):
+        exemptions = complexity_lint._build_exempted_files({
+            225: ('util/a.py',),
+            175: ('scripts/b.py', 'util/c.py'),
+        })
+
+        self.assertEqual(
+            dict(exemptions),
+            {
+                'util/a.py': 225,
+                'scripts/b.py': 175,
+                'util/c.py': 175,
+            },
+        )
+        with self.assertRaises(TypeError):
+            exemptions['util/d.py'] = 175  # type: ignore[index]
+
+    def test_build_exempted_files_rejects_duplicate_paths(self):
+        with self.assertRaisesRegex(ValueError, 'Duplicate exemption'):
+            complexity_lint._build_exempted_files({
+                200: ('util/dup.py',),
+                175: ('util/dup.py',),
+            })
+        with self.assertRaisesRegex(ValueError, 'Duplicate exemption'):
+            complexity_lint._build_exempted_files({
+                175: ('util/dup.py', 'util/dup.py'),
+            })
+
+    def test_build_exempted_files_rejects_cap_at_or_below_max_complexity(self):
+        for bad_cap in (150, 125):
+            with self.subTest(cap=bad_cap):
+                with self.assertRaisesRegex(ValueError, 'must exceed'):
+                    complexity_lint._build_exempted_files(
+                        {bad_cap: ('util/a.py',)})
+
+    def test_build_exempted_files_rejects_cap_not_multiple_of_bucket_size(self):
+        for bad_cap in (160, 176):
+            with self.subTest(cap=bad_cap):
+                with self.assertRaisesRegex(ValueError, 'multiple of'):
+                    complexity_lint._build_exempted_files(
+                        {bad_cap: ('util/a.py',)})
+
+    def test_build_exempted_files_rejects_non_positive_bucket_size(self):
+        for bad_size in (0, -25):
+            with self.subTest(bucket_size=bad_size):
+                with self.assertRaisesRegex(ValueError, 'positive'):
+                    complexity_lint._build_exempted_files({175: ('util/a.py',)},
+                                                          bucket_size=bad_size)
+
+    def test_build_exempted_files_rejects_bare_string_bucket(self):
+        with self.assertRaisesRegex(ValueError, 'missing trailing comma'):
+            complexity_lint._build_exempted_files({175: 'util/a.py'})
+
+    def test_build_exempted_files_rejects_non_normalized_paths(self):
+        bad_paths = (
+            './foo.py',
+            r'a\b.py',
+            '/abs.py',
+            '../x.py',
+            'a//b.py',
+            'a/b/../c.py',
+            'a/b/',
+            '',
+            '.',
+        )
+        for bad_path in bad_paths:
+            with self.subTest(path=bad_path):
+                with self.assertRaisesRegex(ValueError, 'normalized'):
+                    complexity_lint._build_exempted_files({175: (bad_path,)})
+
+    def test_live_exempted_files_invariants(self):
+        by_cap = complexity_lint.EXEMPTED_FILES_BY_CAP
+        caps = list(by_cap.keys())
+
+        self.assertTrue(caps)
+        self.assertEqual(caps, sorted(caps, reverse=True))
+
+        seen_paths = set()
+        total_entries = 0
+        for cap, paths in by_cap.items():
+            with self.subTest(cap=cap):
+                self.assertTrue(paths)
+                self.assertGreater(cap, complexity_lint.MAX_COMPLEXITY)
+                self.assertEqual(cap % complexity_lint.BUCKET_SIZE, 0)
+                self.assertEqual(list(paths), sorted(paths))
+                for path in paths:
+                    self.assertNotIn('\\', path)
+                    self.assertFalse(path.startswith('/'))
+                    self.assertNotIn(path.split('/', 1)[0], ('.', '..'))
+                    self.assertEqual(posixpath.normpath(path), path)
+                    self.assertNotIn(path, seen_paths)
+                    self.assertEqual(complexity_lint.EXEMPTED_FILES[path], cap)
+                    seen_paths.add(path)
+                total_entries += len(paths)
+
+        self.assertEqual(total_entries, len(complexity_lint.EXEMPTED_FILES))
+
+    def test_expected_scc_version_matches_ci_install_script(self):
+        install_script = os.path.join(
+            os.path.dirname(os.path.realpath(complexity_lint.__file__)),
+            'install_scc_ci.sh',
+        )
+        with open(install_script, encoding='utf-8') as f:
+            content = f.read()
+
+        expected_line = (
+            f'SCC_VERSION="v{complexity_lint.EXPECTED_SCC_VERSION}"')
+        self.assertIn(expected_line, content)
+        match = re.search(r'^SCC_VERSION="v([^"]+)"$', content, re.MULTILINE)
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group(1), complexity_lint.EXPECTED_SCC_VERSION)
+
+
+class EvaluateComplexityTest(unittest.TestCase):
+
+    def test_default_limit_boundary_150_passes_and_151_fails(self):
+        files = (
+            _metric('util/at_limit.py', complexity=150),
+            _metric('util/over_limit.py', complexity=151),
+        )
+
+        result = complexity_lint.evaluate_complexity(
+            files,
+            exemptions={},
+            repo_root=_FAKE_REPO_ROOT,
+        )
+
+        self.assertEqual(
+            result,
+            complexity_lint.EnforcementResult(
+                max_complexity=150,
+                threshold_violations=(complexity_lint.ThresholdViolation(
+                    location='util/over_limit.py',
+                    complexity=151,
+                    limit=150,
+                ),),
+                exempted_count=0,
+            ),
+        )
+        self.assertTrue(result.has_violations)
+        self.assertFalse(result.has_ratchet_issues)
+        self.assertTrue(result.has_failures)
+        self.assertEqual(result.failed_count, 1)
+        self.assertEqual(result.ratchet_count, 0)
+
+    def test_exempted_cap_boundaries_pass_cap_violation_ratchet_and_removable(
+            self):
+        exemptions = {
+            'util/at_floor.py': 200,
+            'util/at_cap.py': 200,
+            'util/over_cap.py': 200,
+            'util/one_bucket_down.py': 200,
+            'util/lowest_ratchet.py': 200,
+            'util/at_default_limit.py': 200,
+            'util/zero_complexity.py': 200,
+        }
+        files = (
+            _metric('util/at_floor.py', complexity=176),
+            _metric('util/at_cap.py', complexity=200),
+            _metric('util/over_cap.py', complexity=201),
+            _metric('util/one_bucket_down.py', complexity=175),
+            _metric('util/lowest_ratchet.py', complexity=151),
+            _metric('util/at_default_limit.py', complexity=150),
+            _metric('util/zero_complexity.py', complexity=0),
+        )
+
+        result = complexity_lint.evaluate_complexity(
+            files,
+            exemptions=exemptions,
+            repo_root=_FAKE_REPO_ROOT,
+        )
+
+        self.assertEqual(
+            result,
+            complexity_lint.EnforcementResult(
+                max_complexity=150,
+                cap_violations=(complexity_lint.CapViolation(
+                    location='util/over_cap.py',
+                    complexity=201,
+                    cap=200,
+                ),),
+                ratchet_updates=(
+                    complexity_lint.RatchetUpdate(
+                        location='util/lowest_ratchet.py',
+                        complexity=151,
+                        current_cap=200,
+                        new_cap=175,
+                    ),
+                    complexity_lint.RatchetUpdate(
+                        location='util/one_bucket_down.py',
+                        complexity=175,
+                        current_cap=200,
+                        new_cap=175,
+                    ),
+                ),
+                removable_exemptions=(
+                    complexity_lint.RemovableExemption(
+                        location='util/at_default_limit.py',
+                        complexity=150,
+                        current_cap=200,
+                    ),
+                    complexity_lint.RemovableExemption(
+                        location='util/zero_complexity.py',
+                        complexity=0,
+                        current_cap=200,
+                    ),
+                ),
+                exempted_count=2,
+            ),
+        )
+        self.assertEqual(result.failed_count, 1)
+        self.assertEqual(result.ratchet_count, 4)
+
+    def test_enforces_limit_on_test_files_and_non_python_languages(self):
+        files = (
+            _metric('tools/lint/big_test.py', language='Python',
+                    complexity=151),
+            _metric('tools/lint/test_big.py', language='Python',
+                    complexity=160),
+            _metric('util/writer/big_test.go', language='Go', complexity=170),
+            _metric('util/writer/main.go', language='Go', complexity=155),
+            _metric('scripts/run.sh', language='Shell', complexity=152),
+            _metric('scripts/model.R', language='R', complexity=153),
+            _metric('infra/main.tf', language='Terraform', complexity=154),
+        )
+
+        result = complexity_lint.evaluate_complexity(
+            files,
+            exemptions={},
+            repo_root=_FAKE_REPO_ROOT,
+        )
+
+        self.assertEqual(
+            [v.location for v in result.threshold_violations],
+            [
+                'infra/main.tf',
+                'scripts/model.R',
+                'scripts/run.sh',
+                'tools/lint/big_test.py',
+                'tools/lint/test_big.py',
+                'util/writer/big_test.go',
+                'util/writer/main.go',
+            ],
+        )
+
+    def test_missing_exemptions_scoped_by_target_roots_not_string_prefix(self):
+        exemptions = {
+            'util/present.py': 200,
+            'util/deleted.py': 175,
+            'util_extra/sibling.py': 200,
+            'scripts/other.py': 225,
+        }
+        files = (_metric('util/present.py', complexity=180),)
+
+        result = complexity_lint.evaluate_complexity(
+            files,
+            exemptions=exemptions,
+            repo_root=_FAKE_REPO_ROOT,
+            target_roots=(os.path.join(_FAKE_REPO_ROOT, 'util'),),
+        )
+
+        self.assertEqual(
+            result.missing_exemptions,
+            (complexity_lint.MissingExemption(
+                location='util/deleted.py',
+                current_cap=175,
+            ),),
+        )
+        self.assertEqual(result.exempted_count, 1)
+        self.assertFalse(result.has_violations)
+        self.assertTrue(result.has_ratchet_issues)
+
+    def test_missing_exemptions_for_exact_file_target_ignores_siblings(self):
+        exemptions = {
+            'util/target.py': 175,
+            'util/target.py.bak': 175,
+            'util/sibling.py': 200,
+        }
+
+        result = complexity_lint.evaluate_complexity(
+            (),
+            exemptions=exemptions,
+            repo_root=_FAKE_REPO_ROOT,
+            target_roots=(os.path.join(_FAKE_REPO_ROOT, 'util', 'target.py'),),
+        )
+
+        self.assertEqual(
+            result.missing_exemptions,
+            (complexity_lint.MissingExemption(
+                location='util/target.py',
+                current_cap=175,
+            ),),
+        )
+
+    def test_empty_files_still_catches_all_missing_exemptions_in_scope(self):
+        exemptions = {
+            'scripts/z.py': 250,
+            'util/a.py': 175,
+        }
+
+        result = complexity_lint.evaluate_complexity(
+            (),
+            exemptions=exemptions,
+            repo_root=_FAKE_REPO_ROOT,
+        )
+
+        self.assertEqual(
+            result.missing_exemptions,
+            (
+                complexity_lint.MissingExemption(location='scripts/z.py',
+                                                 current_cap=250),
+                complexity_lint.MissingExemption(location='util/a.py',
+                                                 current_cap=175),
+            ),
+        )
+        self.assertTrue(result.has_failures)
+
+
+class NormalizeRepoLocationTest(unittest.TestCase):
+
+    def test_resolves_subdirectory_parent_traversal_and_absolute_paths(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            repo_root = os.path.join(tmp_dir, 'repo')
+            sub_dir = os.path.join(repo_root, 'tools', 'lint')
+            os.makedirs(sub_dir)
+
+            self.assertEqual(
+                complexity_lint.normalize_repo_location(
+                    './provenance_mcf_lint.py',
+                    repo_root=repo_root,
+                    cwd=sub_dir,
+                ),
+                'tools/lint/provenance_mcf_lint.py',
+            )
+            self.assertEqual(
+                complexity_lint.normalize_repo_location(
+                    '../../util/file_util.py',
+                    repo_root=repo_root,
+                    cwd=sub_dir,
+                ),
+                'util/file_util.py',
+            )
+            self.assertEqual(
+                complexity_lint.normalize_repo_location(
+                    os.path.join(repo_root, 'util', 'file_util.py'),
+                    repo_root=repo_root,
+                    cwd=tmp_dir,
+                ),
+                'util/file_util.py',
+            )
+
+    def test_leaves_paths_outside_repo_and_sibling_prefix_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            repo_root = os.path.join(tmp_dir, 'repo')
+            sibling_root = os.path.join(tmp_dir, 'repo_other')
+            os.makedirs(repo_root)
+            os.makedirs(sibling_root)
+            sibling_file = os.path.join(sibling_root, 'script.py')
+
+            self.assertEqual(
+                complexity_lint.normalize_repo_location(
+                    sibling_file,
+                    repo_root=repo_root,
+                    cwd=repo_root,
+                ),
+                sibling_file,
+            )
+            self.assertEqual(
+                complexity_lint.normalize_repo_location(
+                    '../repo_other/script.py',
+                    repo_root=repo_root,
+                    cwd=repo_root,
+                ),
+                '../repo_other/script.py',
+            )
+
+
+class SccVersionTest(unittest.TestCase):
+
+    def test_parse_scc_version_extracts_semver_and_rejects_unparseable(self):
+        cases = [
+            ('scc version 4.1.0\n', '4.1.0'),
+            ('v3.5.0', '3.5.0'),
+            ('scc version 4.2.0-rc.1\n', '4.2.0-rc.1'),
+            ('4.2.0+build.7', '4.2.0+build.7'),
+            ('4.1.0-rc.1+build.7', '4.1.0-rc.1+build.7'),
+            ('4.1.0.1', None),
+            ('4.1.0_dev', None),
+            ('', None),
+            ('scc version unknown', None),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(complexity_lint.parse_scc_version(raw),
+                                 expected)
+
+    def test_format_version_warning_returns_none_when_none_or_matching(self):
+        self.assertIsNone(complexity_lint.format_version_warning(None))
+        self.assertIsNone(
+            complexity_lint.format_version_warning(
+                complexity_lint.EXPECTED_SCC_VERSION))
+        self.assertIsNone(
+            complexity_lint.format_version_warning('4.2.0',
+                                                   expected_version='4.2.0'))
+
+    def test_format_version_warning_formats_mismatch_with_release_url(self):
+        warning = complexity_lint.format_version_warning(
+            '3.5.0', expected_version='4.1.0')
+
+        self.assertEqual(
+            warning,
+            'WARNING: Installed scc version is 3.5.0, but CI pins 4.1.0; '
+            'complexity scores may differ slightly. Install v4.1.0: '
+            'https://github.com/boyter/scc/releases/tag/v4.1.0',
+        )
+
+    def test_get_scc_version_parses_stdout_and_stderr_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            stdout_stub = os.path.join(tmp_dir, 'scc_stdout')
+            _write_executable(stdout_stub,
+                              '#!/bin/sh\necho "scc version 4.1.0"\n')
+            stderr_stub = os.path.join(tmp_dir, 'scc_stderr')
+            _write_executable(stderr_stub,
+                              '#!/bin/sh\necho "scc version 3.5.0" >&2\n')
+
+            self.assertEqual(complexity_lint.get_scc_version(stdout_stub),
+                             '4.1.0')
+            self.assertEqual(complexity_lint.get_scc_version(stderr_stub),
+                             '3.5.0')
+
+    def test_get_scc_version_falls_back_to_stderr_when_stdout_is_whitespace(
+            self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            stub = os.path.join(tmp_dir, 'scc_whitespace_stdout')
+            _write_executable(
+                stub,
+                '#!/bin/sh\necho ""\necho "scc version 3.5.0" >&2\n',
+            )
+
+            self.assertEqual(complexity_lint.get_scc_version(stub), '3.5.0')
+
+    def test_get_scc_version_returns_none_on_error_missing_or_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            failing_stub = os.path.join(tmp_dir, 'scc_fail')
+            _write_executable(failing_stub, '#!/bin/sh\nexit 1\n')
+            slow_stub = os.path.join(tmp_dir, 'scc_slow')
+            _write_executable(slow_stub, '#!/bin/sh\nexec sleep 5\n')
+
+            self.assertIsNone(complexity_lint.get_scc_version(failing_stub))
+            self.assertIsNone(
+                complexity_lint.get_scc_version(slow_stub, timeout_s=0.05))
+        self.assertIsNone(
+            complexity_lint.get_scc_version(
+                'nonexistent-scc-binary-for-unit-test'))
+
+    def test_run_scc_populates_scc_version_on_success(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            stub = os.path.join(tmp_dir, 'scc_stub')
+            _write_executable(
+                stub,
+                '#!/bin/sh\n'
+                'if [ "$1" = "--version" ]; then\n'
+                '  echo "scc version 4.1.0"\n'
+                'else\n'
+                '  echo "[]"\n'
+                'fi\n',
+            )
+
+            result = complexity_lint.run_scc(['.'], scc_bin=stub)
+
+        self.assertEqual(
+            result,
+            complexity_lint.SccSuccess(raw_json='[]\n', scc_version='4.1.0'),
+        )
+
 
 class RunShellTest(unittest.TestCase):
 
@@ -668,6 +1366,9 @@ class RunShellTest(unittest.TestCase):
             stderr=stderr,
             env={},
             clock=lambda: next(ticks),
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
         )
 
         self.assertEqual(exit_code, 0)
@@ -675,7 +1376,307 @@ class RunShellTest(unittest.TestCase):
         self.assertEqual(stderr.getvalue(), '')
         self.assertNotIn('\x1b', stdout.getvalue())
         self.assertIn('tools/lint/sample.py', stdout.getvalue())
-        self.assertIn('Checked 1 files (0.3s).', stdout.getvalue())
+        self.assertIn('Checked 1 files, 0 failed, 0 exempted (0.3s).',
+                      stdout.getvalue())
+
+    def test_returns_1_with_error_guidance_on_complexity_violations(self):
+        raw = _make_scc_json({
+            'Python': [
+                {
+                    'location': 'scripts/new.py',
+                    'code': 200,
+                    'complexity': 168,
+                    'cognitive': 250,
+                },
+                {
+                    'location': 'util/exempted.py',
+                    'code': 300,
+                    'complexity': 205,
+                    'cognitive': 400,
+                },
+            ],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw,
+                scc_version=complexity_lint.EXPECTED_SCC_VERSION,
+            ),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={'util/exempted.py': 200},
+        )
+
+        self.assertEqual(exit_code, 1)
+        self.assertIn('COMPLEXITY VIOLATIONS', stdout.getvalue())
+        self.assertNotIn('EXEMPTION RATCHET UPDATES REQUIRED',
+                         stdout.getvalue())
+        self.assertIn('scripts/new.py: complexity 168 exceeds limit 150',
+                      stdout.getvalue())
+        self.assertIn(
+            'util/exempted.py: complexity 205 exceeds cap 200',
+            stdout.getvalue(),
+        )
+        self.assertIn(
+            'ERROR: Code complexity exceeded the limit (max 150 per file, or '
+            'the 25-point bucket cap in EXEMPTED_FILES_BY_CAP).',
+            stderr.getvalue(),
+        )
+        self.assertIn('tools/lint/README.md', stderr.getvalue())
+        self.assertNotIn('ERROR: Update EXEMPTED_FILES_BY_CAP',
+                         stderr.getvalue())
+
+    def test_returns_1_with_ratchet_guidance_on_ratchet_only_issues(self):
+        raw = _make_scc_json({
+            'Python': [{
+                'location': 'util/improved.py',
+                'code': 200,
+                'complexity': 170,
+                'cognitive': 210,
+            }],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw,
+                scc_version=complexity_lint.EXPECTED_SCC_VERSION,
+            ),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={
+                'util/improved.py': 200,
+                'util/deleted.py': 175,
+            },
+        )
+
+        self.assertEqual(exit_code, 1)
+        self.assertNotIn('COMPLEXITY VIOLATIONS', stdout.getvalue())
+        self.assertIn('EXEMPTION RATCHET UPDATES REQUIRED', stdout.getvalue())
+        self.assertIn('move from bucket 200 to bucket 175', stdout.getvalue())
+        self.assertIn('util/deleted.py: listed in bucket 175',
+                      stdout.getvalue())
+        self.assertIn('ERROR: Update EXEMPTED_FILES_BY_CAP', stderr.getvalue())
+        self.assertIn('tools/lint/README.md', stderr.getvalue())
+        self.assertNotIn('ERROR: Code complexity exceeded the limit',
+                         stderr.getvalue())
+
+    def test_returns_1_with_both_errors_when_violations_and_ratchets_occur(
+            self):
+        raw = _make_scc_json({
+            'Python': [
+                {
+                    'location': 'scripts/new.py',
+                    'code': 200,
+                    'complexity': 155,
+                    'cognitive': 210,
+                },
+                {
+                    'location': 'util/fixed.py',
+                    'code': 100,
+                    'complexity': 90,
+                    'cognitive': 110,
+                },
+            ],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw,
+                scc_version=complexity_lint.EXPECTED_SCC_VERSION,
+            ),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={'util/fixed.py': 175},
+        )
+
+        self.assertEqual(exit_code, 1)
+        self.assertIn('ERROR: Code complexity exceeded the limit',
+                      stderr.getvalue())
+        self.assertIn('ERROR: Update EXEMPTED_FILES_BY_CAP', stderr.getvalue())
+
+    def test_enforces_test_file_violation_when_top_zero_and_tests_excluded(
+            self):
+        raw = _make_scc_json({
+            'Python': [{
+                'location': 'tools/lint/over_limit_test.py',
+                'code': 300,
+                'complexity': 165,
+                'cognitive': 240,
+            }],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            top=0,
+            include_tests=False,
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw,
+                scc_version=complexity_lint.EXPECTED_SCC_VERSION,
+            ),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
+        )
+
+        self.assertEqual(exit_code, 1)
+        self.assertNotIn('MOST COMPLEX FILES', stdout.getvalue())
+        self.assertIn('COMPLEXITY VIOLATIONS', stdout.getvalue())
+        self.assertIn(
+            'tools/lint/over_limit_test.py: complexity 165 exceeds limit 150',
+            stdout.getvalue(),
+        )
+        self.assertIn('ERROR: Code complexity exceeded the limit',
+                      stderr.getvalue())
+
+    def test_run_normalizes_subdirectory_cwd_and_scopes_exemptions(self):
+        raw = _make_scc_json({
+            'Python': [{
+                'location': './provenance_mcf_lint.py',
+                'code': 400,
+                'complexity': 190,
+                'cognitive': 300,
+            }],
+        })
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            sub_dir = os.path.join(tmp_dir, 'tools', 'lint')
+            os.makedirs(sub_dir)
+            stdout = _FakeTtyStream(is_tty=False)
+            stderr = io.StringIO()
+
+            exit_code = complexity_lint.run(
+                ['.'],
+                scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                    raw_json=raw,
+                    scc_version=complexity_lint.EXPECTED_SCC_VERSION,
+                ),
+                stdout=stdout,
+                stderr=stderr,
+                env={},
+                repo_root=tmp_dir,
+                cwd=sub_dir,
+                exemptions={
+                    'tools/lint/provenance_mcf_lint.py': 200,
+                    'util/file_util.py': 275,
+                },
+            )
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(stderr.getvalue(), '')
+        self.assertIn('tools/lint/provenance_mcf_lint.py', stdout.getvalue())
+        self.assertIn('Checked 1 files, 0 failed, 1 exempted',
+                      stdout.getvalue())
+
+    def test_version_mismatch_warns_without_blocking_passing_run(self):
+        raw = _make_scc_json({
+            'Python': [{
+                'location': 'util/ok.py',
+                'code': 50,
+                'complexity': 20,
+                'cognitive': 30,
+            }],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw, scc_version='3.5.0'),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
+        )
+
+        self.assertEqual(exit_code, 0)
+        self.assertIn('WARNING: Installed scc version is 3.5.0',
+                      stderr.getvalue())
+        self.assertIn(complexity_lint.EXPECTED_SCC_VERSION, stderr.getvalue())
+        self.assertNotIn('ERROR:', stderr.getvalue())
+
+    def test_version_mismatch_warns_alongside_error_on_failing_run(self):
+        raw = _make_scc_json({
+            'Python': [{
+                'location': 'util/too_complex.py',
+                'code': 300,
+                'complexity': 170,
+                'cognitive': 250,
+            }],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw, scc_version='3.5.0'),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
+        )
+
+        self.assertEqual(exit_code, 1)
+        self.assertIn('WARNING: Installed scc version is 3.5.0',
+                      stderr.getvalue())
+        self.assertIn('ERROR: Code complexity exceeded the limit',
+                      stderr.getvalue())
+
+    def test_matching_scc_version_emits_no_warning(self):
+        raw = _make_scc_json({
+            'Python': [{
+                'location': 'util/ok.py',
+                'code': 50,
+                'complexity': 20,
+                'cognitive': 30,
+            }],
+        })
+        stdout = _FakeTtyStream(is_tty=False)
+        stderr = io.StringIO()
+
+        exit_code = complexity_lint.run(
+            ['.'],
+            scc_runner=lambda _t, _b: complexity_lint.SccSuccess(
+                raw_json=raw,
+                scc_version=complexity_lint.EXPECTED_SCC_VERSION,
+            ),
+            stdout=stdout,
+            stderr=stderr,
+            env={},
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
+        )
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(stderr.getvalue(), '')
 
     def test_returns_127_when_scc_is_missing(self):
         stdout = io.StringIO()
@@ -686,6 +1687,9 @@ class RunShellTest(unittest.TestCase):
             scc_bin='nonexistent-scc-binary-for-unit-test',
             stdout=stdout,
             stderr=stderr,
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
         )
 
         self.assertEqual(exit_code, 127)
@@ -695,9 +1699,10 @@ class RunShellTest(unittest.TestCase):
     def test_returns_2_when_scc_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             fake_scc = os.path.join(tmp_dir, 'fake_scc')
-            with open(fake_scc, 'w', encoding='utf-8') as f:
-                f.write('#!/bin/sh\necho "boom from scc" >&2\nexit 3\n')
-            os.chmod(fake_scc, os.stat(fake_scc).st_mode | stat.S_IEXEC)
+            _write_executable(
+                fake_scc,
+                '#!/bin/sh\necho "boom from scc" >&2\nexit 3\n',
+            )
 
             stdout = io.StringIO()
             stderr = io.StringIO()
@@ -706,6 +1711,9 @@ class RunShellTest(unittest.TestCase):
                 scc_bin=fake_scc,
                 stdout=stdout,
                 stderr=stderr,
+                repo_root=_FAKE_REPO_ROOT,
+                cwd=_FAKE_REPO_ROOT,
+                exemptions={},
             )
 
         self.assertEqual(exit_code, 2)
@@ -716,9 +1724,7 @@ class RunShellTest(unittest.TestCase):
     def test_run_scc_returns_failed_on_timeout(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             slow_scc = os.path.join(tmp_dir, 'slow_scc')
-            with open(slow_scc, 'w', encoding='utf-8') as f:
-                f.write('#!/bin/sh\nexec sleep 5\n')
-            os.chmod(slow_scc, os.stat(slow_scc).st_mode | stat.S_IEXEC)
+            _write_executable(slow_scc, '#!/bin/sh\nexec sleep 5\n')
 
             result = complexity_lint.run_scc(['.'],
                                              scc_bin=slow_scc,
@@ -741,6 +1747,9 @@ class RunShellTest(unittest.TestCase):
             scc_runner=lambda _t, _b: complexity_lint.SccSuccess('not-json'),
             stdout=stdout,
             stderr=stderr,
+            repo_root=_FAKE_REPO_ROOT,
+            cwd=_FAKE_REPO_ROOT,
+            exemptions={},
         )
 
         self.assertEqual(exit_code, 2)

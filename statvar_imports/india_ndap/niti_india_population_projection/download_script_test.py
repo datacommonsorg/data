@@ -26,11 +26,12 @@ from absl import logging as absl_logging
 import pandas as pd
 import requests
 
-_SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
-if _SCRIPT_PATH not in sys.path:
-    sys.path.append(_SCRIPT_PATH)
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-import download_script
+from statvar_imports.india_ndap.niti_india_population_projection import download_script
 
 
 class DownloadScriptTest(unittest.TestCase):
@@ -39,6 +40,10 @@ class DownloadScriptTest(unittest.TestCase):
     def setUpClass(cls):
         super().setUpClass()
         absl_logging.set_verbosity(absl_logging.INFO)
+
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(download_script.redaction.clear_registered_secrets)
 
     def _assert_no_secret_in_exception(self, exc: BaseException,
                                        secret: str) -> None:
@@ -58,79 +63,101 @@ class DownloadScriptTest(unittest.TestCase):
         self.assertIn('API_Key=REDACTED', sanitized)
         self.assertIn('ind=I7208_5', sanitized)
 
-    @patch('download_script.storage.Client')
-    def test_load_config_gcs(self, mock_storage_client):
-        mock_blob = Mock()
-        mock_blob.download_as_text.return_value = '{"datasets": []}'
-        mock_bucket = Mock()
-        mock_bucket.blob.return_value = mock_blob
-        mock_client_instance = Mock()
-        mock_client_instance.bucket.return_value = mock_bucket
-        mock_storage_client.return_value = mock_client_instance
+    @patch.object(download_script.google.auth,
+                  'default',
+                  return_value=(None, 'test-project'))
+    @patch.object(download_script.secretmanager, 'SecretManagerServiceClient')
+    def test_get_api_key_from_secret_manager(self, mock_client_cls, _):
+        access = mock_client_cls.return_value.access_secret_version
+        access.return_value.payload.data = b'fake-ndap-key\n'
+        with patch.dict(os.environ, clear=True):
+            self.assertEqual(download_script._get_api_key('7208'),
+                             'fake-ndap-key')
+        access.assert_called_once_with(
+            name=
+            'projects/test-project/secrets/ndap-api-key-7208/versions/latest')
+        self.assertEqual(
+            download_script.redaction.redact_text('key is fake-ndap-key'),
+            'key is [REDACTED]')
 
-        config = download_script.load_config(
-            'gs://fake_bucket/india_ndap/config.json')
-        self.assertEqual(config, {'datasets': []})
-        mock_client_instance.bucket.assert_called_once_with('fake_bucket')
-        mock_bucket.blob.assert_called_once_with('india_ndap/config.json')
+    @patch.object(download_script.secretmanager, 'SecretManagerServiceClient')
+    def test_get_api_key_from_env_for_local_runs(self, mock_client_cls):
+        with patch.dict(os.environ, {'NDAP_API_KEY_7209': 'fake-local-key'}):
+            self.assertEqual(download_script._get_api_key('7209'),
+                             'fake-local-key')
+        mock_client_cls.assert_not_called()
 
-    @patch('download_script.storage.Client')
-    def test_load_config_rejects_malformed_gcs_uris(self, mock_storage_client):
-        invalid_paths = [
-            '',
-            '   ',
-            'gs://',
-            'gs://bucket_only',
-            'gs://bucket_only/',
-            'gs:///missing_bucket.json',
-            'gs://fake_bucket/trailing_prefix/',
-        ]
-        for bad_path in invalid_paths:
-            with self.subTest(path=bad_path):
-                with self.assertRaises(ValueError):
-                    download_script.load_config(bad_path)
-        mock_storage_client.assert_not_called()
+    @patch.object(download_script.google.auth,
+                  'default',
+                  return_value=(None, 'test-project'))
+    @patch.object(download_script.secretmanager, 'SecretManagerServiceClient')
+    def test_get_api_key_rejects_empty_secret(self, mock_client_cls, _):
+        access = mock_client_cls.return_value.access_secret_version
+        access.return_value.payload.data = b' \n'
+        with patch.dict(os.environ, clear=True):
+            with self.assertRaises(ValueError):
+                download_script._get_api_key('7208')
 
-    @patch('download_script.file_util.file_load_py_dict')
-    def test_load_config_local(self, mock_file_load):
-        mock_file_load.return_value = {'datasets': []}
-        config = download_script.load_config('/tmp/fake_config.json')
-        self.assertEqual(config, {'datasets': []})
-        mock_file_load.assert_called_once_with('/tmp/fake_config.json')
+    @patch.object(download_script.google.auth,
+                  'default',
+                  return_value=(None, None))
+    def test_get_api_key_needs_a_project(self, _):
+        with patch.dict(os.environ, clear=True):
+            with self.assertRaisesRegex(ValueError, 'GOOGLE_CLOUD_PROJECT'):
+                download_script._get_api_key('7208')
 
-    def test_normalize_datasets_config_top_level_urls(self):
-        config = {
-            'state_population_url': 'https://example.com/7208',
-            'state_urban_population_url': 'https://example.com/7209',
+    @patch.object(download_script.log_util, 'install_redacting_filter')
+    @patch.object(download_script, 'save_dataset')
+    @patch.object(download_script, 'download_dataset', return_value=[('row',)])
+    @patch.object(download_script,
+                  '_get_api_key',
+                  side_effect=lambda dataset_id: f'fake-key-{dataset_id}')
+    def test_main_uses_each_datasets_own_key(self, _, mock_download, mock_save,
+                                             mock_install_filter):
+        download_script.main([])
+
+        mock_install_filter.assert_called_once_with()
+
+        urls = [call.args[0]['url'] for call in mock_download.call_args_list]
+        self.assertEqual(urls, [
+            'https://loadqa.ndapapi.com/v1/openapi?API_Key=fake-key-7208'
+            '&ind=I7208_4&dim=Country,StateName,StateCode,Year,D7208_3',
+            'https://loadqa.ndapapi.com/v1/openapi?API_Key=fake-key-7209'
+            '&ind=I7209_4&dim=Country,StateName,StateCode,Year,D7209_3',
+        ])
+        self.assertEqual(
+            [call.args[1]['output_file'] for call in mock_save.call_args_list],
+            [
+                'input_files/india_state_population_input.csv',
+                'input_files/india_state_urban_population_input.csv',
+            ])
+
+    def test_download_dataset_fails_on_ndap_error(self):
+        # NDAP reports errors with HTTP 200. The first body is its real answer
+        # to an invalid key.
+        dataset_cfg = {
+            'name': 'state_population',
+            'url': 'https://loadqa.ndapapi.com/v1/openapi?API_Key=bad'
         }
-        datasets = download_script.normalize_datasets_config(config)
-        self.assertEqual(len(datasets), 2)
-        self.assertEqual(datasets[0]['name'], 'state_population')
-        self.assertEqual(
-            datasets[0]['value_column'],
-            'Projected Population (UOM:Number), Scaling Factor:1000',
-        )
-        self.assertEqual(datasets[1]['name'], 'state_urban_population')
-        self.assertEqual(
-            datasets[1]['value_column'],
-            'Projected Urban Population (UOM:Number), Scaling Factor:1000',
-        )
+        for response in (
+            {
+                'IsError': False,
+                'Message': 'Invalid API Key'
+            },
+            {
+                'IsError': True,
+                'Message': 'Server error',
+                'Data': []
+            },
+        ):
+            with self.subTest(response=response):
+                session = Mock()
+                session.get.return_value.json.return_value = response
+                with self.assertRaisesRegex(RuntimeError, response['Message']):
+                    download_script.download_dataset(dataset_cfg,
+                                                     session=session)
 
-    def test_normalize_datasets_config_rejects_missing_dataset_urls(self):
-        with self.assertRaisesRegex(ValueError,
-                                    'state_urban_population_url.*7209'):
-            download_script.normalize_datasets_config(
-                {'state_population_url': 'https://example.com/7208'})
-
-        with self.assertRaisesRegex(ValueError, 'state_population_url.*7208'):
-            download_script.normalize_datasets_config(
-                {'state_urban_population_url': 'https://example.com/7209'})
-
-        with self.assertRaisesRegex(ValueError,
-                                    'state_population_url.*7208.*7209'):
-            download_script.normalize_datasets_config({})
-
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_paginates_and_resolves_headers(
             self, mock_session_cls):
         page1 = Mock()
@@ -216,7 +243,7 @@ class DownloadScriptTest(unittest.TestCase):
         self.assertNotIn(secret, combined_logs)
         self.assertIn('API_Key=REDACTED', combined_logs)
 
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_stops_on_duplicate_page(self, mock_session_cls):
         page_payload = {
             'Data': [{
@@ -252,8 +279,8 @@ class DownloadScriptTest(unittest.TestCase):
         ))
         mock_session.close.assert_called_once_with()
 
-    @patch('download_script.time.sleep')
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.time, 'sleep')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_raises_on_http_failure(self, mock_session_cls,
                                                      mock_sleep):
         secret = 'ndap_secret_key_999'
@@ -289,8 +316,8 @@ class DownloadScriptTest(unittest.TestCase):
         self._assert_no_secret_in_exception(err_ctx.exception, secret)
         self.assertNotIn(secret, '\n'.join(log_ctx.output))
 
-    @patch('download_script.time.sleep')
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.time, 'sleep')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_fails_fast_on_permanent_4xx_without_leaking_key(
             self, mock_session_cls, mock_sleep):
         secret = 'ndap_secret_401'
@@ -321,8 +348,8 @@ class DownloadScriptTest(unittest.TestCase):
         self.assertIn('HTTPError (HTTP 401)', str(err_ctx.exception))
         self._assert_no_secret_in_exception(err_ctx.exception, secret)
 
-    @patch('download_script.time.sleep')
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.time, 'sleep')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_retries_transient_connection_error_and_recovers(
             self, mock_session_cls, mock_sleep):
         secret = 'ndap_secret_conn'
@@ -359,8 +386,8 @@ class DownloadScriptTest(unittest.TestCase):
         mock_sleep.assert_called_once_with(5.0)
         self.assertNotIn(secret, '\n'.join(log_ctx.output))
 
-    @patch('download_script.time.sleep')
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.time, 'sleep')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_retries_body_read_request_exception(
             self, mock_session_cls, mock_sleep):
         secret = 'ndap_secret_stream'
@@ -382,7 +409,7 @@ class DownloadScriptTest(unittest.TestCase):
         self.assertEqual(mock_sleep.call_count, 2)
         self._assert_no_secret_in_exception(err_ctx.exception, secret)
 
-    @patch('download_script.requests.Session')
+    @patch.object(download_script.requests, 'Session')
     def test_download_dataset_raises_on_invalid_json(self, mock_session_cls):
         secret = 'ndap_secret_json'
         bad_resp = Mock()
@@ -557,7 +584,9 @@ class DownloadScriptTest(unittest.TestCase):
                 193,
             )
 
-    @patch('download_script.os.replace', side_effect=OSError('replace failed'))
+    @patch.object(download_script.os,
+                  'replace',
+                  side_effect=OSError('replace failed'))
     def test_save_dataset_cleans_up_temp_file_on_failure(self, _):
         with tempfile.TemporaryDirectory() as tmp_dir:
             out_csv = os.path.join(tmp_dir, 'india_state_population_input.csv')
