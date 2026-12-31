@@ -33,6 +33,7 @@ from airflow.exceptions import AirflowException
 from airflow.exceptions import AirflowFailException
 from airflow.exceptions import AirflowSkipException
 from airflow.providers.google.cloud.hooks.cloud_batch import CloudBatchHook
+from airflow.providers.google.cloud.hooks.workflows import WorkflowsHook
 from airflow.providers.google.cloud.sensors.workflows import WorkflowExecutionSensor
 from airflow.sdk import DAG
 from airflow.sdk import BaseSensorOperator
@@ -67,6 +68,14 @@ from golden_verification import verify_golden_tests
 
 DAG_ID = os.environ.get("IMPORT_AUTOMATION_DAG_ID", "ManualRefresh")
 DEFAULT_IMAGE_URI = "us-docker.pkg.dev/datcom-ci/gcr.io/dc-import-executor:stable"
+
+# Data Commons Platform (DCP) load stacks. Each environment has its own project.
+DCP_WORKFLOW_NAME = "main-dc-ingestion-workflow"
+DCP_REGION = "us-central1"
+DCP_DEFAULT_PROJECTS = {
+    "STAGING": "datcom-dcp-staging",
+    "PROD": "datcom-dcp-prod",
+}
 
 
 def get_config_var(key: str, default: str = "") -> str:
@@ -637,17 +646,84 @@ def update_import_version_helper(cfg: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _uses_dcp(environment: str, import_name: str) -> bool:
+    """Returns True if an import's loads go to DCP in an environment.
+
+    The DCP_IMPORTS_STAGING and DCP_IMPORTS_PROD variables hold a comma-separated list
+    of import names, or '*' for all of them. They're empty by default.
+    """
+    names = [
+        name.strip().split(":")[-1]
+        for name in get_config_var(f"DCP_IMPORTS_{environment}").split(",")
+        if name.strip()
+    ]
+    return "*" in names or import_name.split(":")[-1] in names
+
+
+def _start_dcp_workflow(cfg: dict[str, Any], environment: str,
+                        import_entry: dict[str, str]) -> str:
+    """Starts DCP's load workflow and returns the name of the execution.
+
+    The workflow checks whether the version is already loaded. If it is, the execution
+    succeeds without loading anything.
+    """
+    argument: dict[str, Any] = {
+        "importList": [import_entry],
+        "forceIngestion": cfg.get("forceIngestion", False),
+        "skipDelete": cfg.get("skipDeleteData", False),
+    }
+    if cfg.get("dryRunIngestion"):
+        argument["mode"] = "DRY_RUN"
+    execution = WorkflowsHook().create_execution(
+        workflow_id=DCP_WORKFLOW_NAME,
+        location=DCP_REGION,
+        project_id=get_config_var(f"DCP_PROJECT_{environment}",
+                                  DCP_DEFAULT_PROJECTS[environment]),
+        execution={"argument": json.dumps(argument)},
+    )
+    return execution.name
+
+
+def _submitted_result(cfg: dict[str, Any], exec_name: str) -> dict[str, Any]:
+    """Describes a started execution in the form the wait sensors need."""
+    parts = exec_name.split("/")
+    # Cloud Workflows execution format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution_id}
+    project_id = parts[1] if len(parts) >= 2 else cfg["projectId"]
+    location = parts[3] if len(parts) >= 4 else cfg["region"]
+    workflow_id = parts[5] if len(parts) >= 6 else cfg["spannerWorkflowName"]
+    execution_id = parts[7] if len(parts) >= 8 else ""
+
+    return {
+        "status": "SUBMITTED",
+        "executionName": exec_name,
+        "projectId": project_id,
+        "location": location,
+        "workflowId": workflow_id,
+        "executionId": execution_id,
+    }
+
+
 def trigger_environment_ingestion(
     cfg: dict[str, Any],
     env_suffix: str,
     import_entry: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Triggers Spanner ingestion via ingestion-helper for the target environment."""
+    """Triggers Spanner ingestion for the target environment.
+
+    Imports that are set to use DCP start its workflow directly. The rest go through
+    ingestion-helper.
+    """
     if not import_entry:
         version_res = update_import_version_helper(cfg)
         if version_res.get("status") == "SKIPPED":
             return version_res
         import_entry = version_res["importEntry"]
+
+    environment = "STAGING" if env_suffix == "-staging" else "PROD"
+    if _uses_dcp(environment, import_entry["importName"]):
+        exec_name = _start_dcp_workflow(cfg, environment, import_entry)
+        logging.info("Started DCP workflow execution: %s", exec_name)
+        return _submitted_result(cfg, exec_name)
 
     ingestion_helper_url = cfg["helperUrlFn"](cfg["ingestionHelperService"],
                                               env_suffix)
@@ -680,22 +756,7 @@ def trigger_environment_ingestion(
         )
 
     logging.info("Triggered ingestion workflow execution: %s", exec_name)
-
-    parts = exec_name.split("/")
-    # Cloud Workflows execution format: projects/{project}/locations/{location}/workflows/{workflow}/executions/{execution_id}
-    project_id = parts[1] if len(parts) >= 2 else cfg["projectId"]
-    location = parts[3] if len(parts) >= 4 else cfg["region"]
-    workflow_id = parts[5] if len(parts) >= 6 else cfg["spannerWorkflowName"]
-    execution_id = parts[7] if len(parts) >= 8 else ""
-
-    return {
-        "status": "SUBMITTED",
-        "executionName": exec_name,
-        "projectId": project_id,
-        "location": location,
-        "workflowId": workflow_id,
-        "executionId": execution_id,
-    }
+    return _submitted_result(cfg, exec_name)
 
 
 # -----------------------------------------------------------------------------

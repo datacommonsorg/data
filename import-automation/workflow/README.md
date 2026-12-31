@@ -26,6 +26,19 @@ This directory contains the Apache Airflow DAG definitions and dynamic factory f
    - **Production Ingestion**: Triggers fire-and-forget production Spanner ingestion upon staging success.
    - **Workflow Summary**: Aggregates execution status across stages and reports errors.
 
+## Loading Through Data Commons Platform (DCP)
+
+By default, loads go through `ingestion-helper-service`. Set these Airflow variables to send an import's loads to the DCP workflow (`main-dc-ingestion-workflow`) instead. Changes apply to the next load, without a deploy.
+
+| Variable | Value | Default |
+| --- | --- | --- |
+| `DCP_IMPORTS_STAGING`, `DCP_IMPORTS_PROD` | Comma-separated import names, or `*` for all imports | Empty |
+| `DCP_PROJECT_STAGING`, `DCP_PROJECT_PROD` | Project that has the DCP workflow | `datcom-dcp-staging`, `datcom-dcp-prod` |
+
+To go back, clear the first variable. The Composer service account needs `roles/workflows.invoker` on the DCP projects.
+
+If a version is already loaded, the DCP workflow succeeds without loading it. The Airflow tasks show as successful instead of skipped.
+
 ## Continuous Deployment
 
 Cloud Build automatically updates the catalog and syncs DAGs to Cloud Composer:
