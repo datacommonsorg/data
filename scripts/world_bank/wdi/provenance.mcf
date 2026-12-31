@@ -3,15 +3,18 @@ typeOf: dcid:Provenance
 source: dcid:dc/s/WorldBank
 isPartOf: dcid:dc/d/WorldBank_WorldDevelopmentIndicators
 provenanceCategory: dcid:StatisticsProvenance
-descriptionUrl: "https://datacatalog.worldbank.org/search/dataset/0037712"
-license: "https://datacatalog.worldbank.org/search/dataset/0037712"
+url: "https://datatopics.worldbank.org/world-development-indicators/"
+sourceDataUrl: "https://api.worldbank.org/v2/en/country/USA?downloadformat=csv"
+descriptionUrl: "https://databank.worldbank.org/metadataglossary/world-development-indicators/series"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/wdi/202410/"
+description: "World Bank World Development Indicators (WDI) is the primary collection of development indicators, compiled from officially recognized international sources. It presents the most current and accurate global development data on population, economy, education, health, environment, and poverty across 217 countries and territories."
+citation: "World Bank, World Development Indicators (WDI), https://datatopics.worldbank.org/world-development-indicators/"
+license: "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets"
 licenseType: dcid:CreativeCommonsAttributionLicense
 processingMethod: dcid:CustomScript
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/world_bank/wdi"
-cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/wdi/202410/"
-sourceDataUrl: "https://api.worldbank.org/v2/en/country/AFG?downloadformat=csv"
-sourceReleaseFrequency: "P1M"
+entityResolutionType: dcid:IdResolutionWithoutKg
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 automaticRefreshSchedule: "0 11 * * 2"
-url: "https://datatopics.worldbank.org/world-development-indicators/"
-description: "The primary World Bank collection of development indicators encompassing global economic and social data."
+sourceReleaseFrequency: "P1Y"
+earliestObservationDate: "1960"
