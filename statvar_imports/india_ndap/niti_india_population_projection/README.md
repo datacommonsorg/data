@@ -4,7 +4,7 @@
 
 - Source URL: https://ndap.niti.gov.in/dataset/7208, https://ndap.niti.gov.in/dataset/7209
 
-- Import Type: Automated / Semi-Automated (via GCS-staged NDAP API configuration)
+- Import Type: Automated
 
 - Data Availability: 2011 to 2026
 
@@ -12,30 +12,30 @@
 
 ### Preprocessing and Data Acquisition
 
-`download_script.py` downloads the raw datasets from the NDAP OpenAPI using a configuration file stored in GCS (`gs://unresolved_mcf/india_ndap/niti_india_population_projection/download_config.json`) so API credentials are not exposed in the repository.
+`download_script.py` downloads the raw datasets from the NDAP OpenAPI.
 
-#### GCS Configuration (`download_config.json`)
+#### NDAP API Keys
 
-```json
-{
-  "state_population_url": "https://loadqa.ndapapi.com/v1/openapi?API_Key=<YOUR_API_KEY>&ind=I7208_4&dim=Country,StateName,StateCode,Year,D7208_3",
-  "state_urban_population_url": "https://loadqa.ndapapi.com/v1/openapi?API_Key=<YOUR_API_KEY>&ind=I7209_4&dim=Country,StateName,StateCode,Year,D7209_3",
-  "input_files": "input_files/"
-}
+NDAP issues a separate API key for each dataset. The script reads the keys from these Secret Manager secrets, in the GCP project the job runs in:
+
+- `ndap-api-key-7208` (state population)
+- `ndap-api-key-7209` (state urban population)
+
+For local runs, set `GOOGLE_CLOUD_PROJECT` to a project whose secrets you can read, or set the keys directly:
+
+```bash
+export NDAP_API_KEY_7208="<your-ndap-dataset-7208-api-key>"
+export NDAP_API_KEY_7209="<your-ndap-dataset-7209-api-key>"
 ```
+
+Do **not** store the keys in GCS, in the repository, or in `user_script_env`. To replace a key, follow [Key Rotation](../ndap/README.md#key-rotation) using the dataset and secret above.
+
+#### Download
 
 Run the download and processing commands below from the import directory (`statvar_imports/india_ndap/niti_india_population_projection/`).
 
-To download the raw input files using the default GCS configuration:
-
 ```bash
 python3 download_script.py
-```
-
-To run locally without GCS `gs://unresolved_mcf/...` access, pass a local configuration JSON via `--download_config_path`:
-
-```bash
-python3 download_script.py --download_config_path=/path/to/download_config.json
 ```
 
 ### Data Processing

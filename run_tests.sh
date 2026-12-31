@@ -23,6 +23,7 @@ PYTHON_FOLDERS="util/ tools/ import-automation/executor import-automation/workfl
 
 # Allow overriding via environment; default to false when unset.
 PYTHON_REQUIREMENTS_INSTALLED="${PYTHON_REQUIREMENTS_INSTALLED:-false}"
+REQUIRE_SCC="${REQUIRE_SCC:-false}"
 
 function setup_python {
   if [[ "$PYTHON_REQUIREMENTS_INSTALLED" = false ]]
@@ -105,23 +106,25 @@ function run_provenance_mcf_lint {
   PYTHONUNBUFFERED=1 python3 tools/lint/provenance_mcf_lint.py
 }
 
+function is_scc_required {
+  [[ "$REQUIRE_SCC" = "true" || "$REQUIRE_SCC" = "1" ]]
+}
+
 function run_complexity_lint {
   echo ""
   if ! command -v scc >/dev/null 2>&1; then
-    echo "#### [5/5] Code complexity (scc | informational)"
-    echo "Skipping code complexity report: 'scc' is not installed (see https://github.com/boyter/scc#install)."
+    echo "#### [5/5] Code complexity (scc | max 150 per file, 25-pt ratchet)"
+    if is_scc_required; then
+      echo "ERROR: 'scc' is required (REQUIRE_SCC=${REQUIRE_SCC}) but is not installed (see https://github.com/boyter/scc#install)." >&2
+    else
+      echo "Skipping code complexity check: 'scc' is not installed (see https://github.com/boyter/scc#install)."
+    fi
     return 127
   fi
   local scc_version
   scc_version=$(scc --version 2>/dev/null | head -n 1 || true)
-  echo "#### [5/5] Code complexity (${scc_version:-scc} | informational)"
-  local rc=0
-  PYTHONUNBUFFERED=1 python3 tools/lint/complexity_lint.py || rc=$?
-  if [[ $rc -ne 0 ]]; then
-    echo "WARNING: Code complexity report failed with exit code ${rc} (non-blocking)." >&2
-    return "$rc"
-  fi
-  return 0
+  echo "#### [5/5] Code complexity (${scc_version:-scc} | max 150 per file, 25-pt ratchet)"
+  PYTHONUNBUFFERED=1 python3 tools/lint/complexity_lint.py
 }
 
 # Tests Python code style
@@ -133,7 +136,7 @@ function run_py_lint_test {
   local yapf_status="PASS"
   local absl_flags_status="PASS"
   local provenance_mcf_status="PASS"
-  local complexity_status="INFO"
+  local complexity_status="PASS"
 
   echo "### Running lint checks"
 
@@ -155,10 +158,11 @@ function run_py_lint_test {
   fi
   local complexity_rc=0
   run_complexity_lint || complexity_rc=$?
-  if [[ $complexity_rc -eq 127 ]]; then
+  if [[ $complexity_rc -eq 127 ]] && ! is_scc_required; then
     complexity_status="SKIP"
   elif [[ $complexity_rc -ne 0 ]]; then
-    complexity_status="WARN"
+    complexity_status="FAIL"
+    failed=1
   fi
 
   echo ""
@@ -191,7 +195,7 @@ function run_all_py_tests {
 function help {
   echo "Usage: $0 -rpluaf"
   echo "-r       Install Python requirements"
-  echo "-l       Test lint on Python code and Provenance MCF files (plus complexity report)"
+  echo "-l       Run lint checks for Python code, Provenance MCF files, and code complexity"
   echo "-p       Run Python tests in specified folder, e.g. ./run_tests.sh -p util"
   echo "-u       Run all Python unit tests"
   echo "-a       Run all checks (unit tests and lint)"
