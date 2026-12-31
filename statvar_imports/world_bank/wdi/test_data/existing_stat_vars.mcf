@@ -1,0 +1,758 @@
+Node: dcid:Amount_Consumption_Alcohol_15OrMoreYears_AsFractionOf_Count_Person_15OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Percentage of Population Aged 15 Years or More Who Consume Alcohol"
+populationType: dcid:Consumption
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15OrMoreYears
+consumedThing: dcid:Alcohol
+consumerAge: dcid:Years15Onwards
+
+Node: dcid:Amount_Consumption_Electricity_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Electricity Used Per Capita"
+populationType: dcid:Consumption
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+consumedThing: dcid:Electricity
+
+Node: dcid:Amount_Consumption_Energy_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Energy Used Per Capita"
+populationType: dcid:Consumption
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+consumedThing: dcid:Energy
+
+Node: dcid:Amount_Consumption_RenewableEnergy_AsFractionOf_Amount_Consumption_Energy
+typeOf: dcid:StatisticalVariable
+name: "Fraction of Energy Consumption from Renewables"
+populationType: dcid:Consumption
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_Consumption_Energy
+consumedThing: dcid:RenewableEnergy
+
+Node: dcid:Amount_EconomicActivity_ExpenditureActivity_EducationExpenditure_Government_AsFractionOf_Amount_EconomicActivity_ExpenditureActivity_Government
+typeOf: dcid:StatisticalVariable
+name: "Percent of total government expenditure on education"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_ExpenditureActivity_Government
+activitySource: dcid:ExpenditureActivity
+expenditureType: dcid:EducationExpenditure
+expensor: dcid:Government
+
+Node: dcid:Amount_EconomicActivity_ExpenditureActivity_EducationExpenditure_Government_AsFractionOf_Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Percent of nominal GDP spent on education"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+activitySource: dcid:ExpenditureActivity
+expenditureType: dcid:EducationExpenditure
+expensor: dcid:Government
+
+Node: dcid:Amount_EconomicActivity_ExpenditureActivity_HealthcareExpenditure_AsFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Healthcare expenditure per person"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+activitySource: dcid:ExpenditureActivity
+expenditureType: dcid:HealthcareExpenditure
+
+Node: dcid:Amount_EconomicActivity_ExpenditureActivity_TertiaryEducationExpenditure_Government_AsFractionOf_Amount_EconomicActivity_ExpenditureActivity_EducationExpenditure_Government
+typeOf: dcid:StatisticalVariable
+name: "Fraction of Government Expenditure on Tertiary Education"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_ExpenditureActivity_EducationExpenditure_Government
+activitySource: dcid:ExpenditureActivity
+expenditureType: dcid:TertiaryEducationExpenditure
+remunerator: dcid:Government
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Nominal gross domestic product per capita"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:Nominal
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:Amount_EconomicActivity_GrossNationalIncome_PurchasingPowerParity
+typeOf: dcid:StatisticalVariable
+name: "Gross National Income Based on Purchasing Power Parity"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:PurchasingPowerParity
+statType: dcid:measuredValue
+activitySource: dcid:GrossNationalIncome
+
+Node: dcid:Amount_EconomicActivity_GrossNationalIncome_PurchasingPowerParity_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Gross National Income Based on Purchasing Power Parity Per Capita"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+measurementQualifier: dcid:PurchasingPowerParity
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+activitySource: dcid:GrossNationalIncome
+
+Node: dcid:Amount_Emissions_CarbonDioxide_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "CO2 Emissions Per Capita"
+populationType: dcid:Emissions
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+emittedThing: dcid:CarbonDioxide
+
+Node: dcid:Amount_Production_ElectricityFromNuclearSources_AsFractionOf_Amount_Production_Energy
+typeOf: dcid:StatisticalVariable
+name: "Fraction of Electricity Production from Nuclear Sources"
+populationType: dcid:Production
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_Production_Energy
+producedThing: dcid:ElectricityFromNuclearSources
+
+Node: dcid:Amount_Production_ElectricityFromOilGasOrCoalSources_AsFractionOf_Amount_Production_Energy
+typeOf: dcid:StatisticalVariable
+name: "Fraction of Electricity Production from Oil, Gas and Coal Sources."
+populationType: dcid:Production
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_Production_Energy
+producedThing: dcid:ElectricityFromOilGasOrCoalSources
+
+Node: dcid:Amount_Remittance_InwardRemittance
+typeOf: dcid:StatisticalVariable
+name: "Inward Remittances"
+populationType: dcid:Remittance
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+transferType: dcid:InwardRemittance
+
+Node: dcid:Amount_Remittance_InwardRemittance_AsFractionOf_Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Inward Remittances as a Percentage of Nominal Gross Domestic Production"
+populationType: dcid:Remittance
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+transferType: dcid:InwardRemittance
+
+Node: dcid:Amount_Remittance_OutwardRemittance
+typeOf: dcid:StatisticalVariable
+name: "Outward Remittances"
+populationType: dcid:Remittance
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+transferType: dcid:OutwardRemittance
+
+Node: dcid:Amount_Stock
+typeOf: dcid:StatisticalVariable
+name: "Stock Value"
+populationType: dcid:Stock
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+
+Node: dcid:Amount_Stock_AsFractionOf_Amount_EconomicActivity_GrossDomesticProduction_Nominal
+typeOf: dcid:StatisticalVariable
+name: "Stock Value as a Percentage of Nominal GDP"
+populationType: dcid:Stock
+measuredProperty: dcid:amount
+statType: dcid:measuredValue
+measurementDenominator: dcid:Amount_EconomicActivity_GrossDomesticProduction_Nominal
+
+Node: dcid:Count_BirthEvent_LiveBirth_AsFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Crude Birth Rate"
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+medicalStatus: dcid:LiveBirth
+
+Node: dcid:Count_CriminalActivities_MurderAndNonNegligentManslaughter_AsFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Murder and non negligent manslaughter cases per capita"
+populationType: dcid:CriminalActivities
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+crimeType: dcid:MurderAndNonNegligentManslaughter
+
+Node: dcid:Count_CriminalActivities_MurderAndNonNegligentManslaughter_Female_AsFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Murder and Non Negligent Manslaughter Crimes Committed Per Capita for the Female Population"
+populationType: dcid:CriminalActivities
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+crimeType: dcid:MurderAndNonNegligentManslaughter
+gender: dcid:Female
+
+Node: dcid:Count_CriminalActivities_MurderAndNonNegligentManslaughter_Male_AsFractionOf_Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Murder and Non Negligent Manslaughter Crimes Committed Per Capita for the Male Population"
+populationType: dcid:CriminalActivities
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Male
+crimeType: dcid:MurderAndNonNegligentManslaughter
+gender: dcid:Male
+
+Node: dcid:Count_Death_0Years
+typeOf: dcid:StatisticalVariable
+name: "Number of Infant Deaths"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years0
+
+Node: dcid:Count_Death_0Years_AsFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Infant Mortality Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: dcid:Years0
+
+Node: dcid:Count_Death_0Years_Female_AsFractionOf_Count_BirthEvent_LiveBirth_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Infant Mortality Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth_Female
+age: dcid:Years0
+gender: dcid:Female
+
+Node: dcid:Count_Death_0Years_Male_AsFractionOf_Count_BirthEvent_LiveBirth_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Infant Mortality Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth_Male
+age: dcid:Years0
+gender: dcid:Male
+
+Node: dcid:Count_Death_AsAFractionOfCount_Person
+typeOf: dcid:StatisticalVariable
+name: "Deaths Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+
+Node: dcid:Count_Death_IntentionalSelfHarm_AsFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Suicide Mortality Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+causeOfDeath: dcid:ICD10/X60-X84
+
+Node: dcid:Count_Death_IntentionalSelfHarm_Female_AsFractionOf_Count_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Suicide Mortality Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Female
+causeOfDeath: dcid:ICD10/X60-X84
+gender: dcid:Female
+
+Node: dcid:Count_Death_IntentionalSelfHarm_Male_AsFractionOf_Count_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Suicide Mortality Rate"
+populationType: dcid:MortalityEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Male
+causeOfDeath: dcid:ICD10/X60-X84
+gender: dcid:Male
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_15OrMoreYears_Female_Smoking_AsFractionOf_Count_Person_15OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 15+ Years Old Females Smoking"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15OrMoreYears_Female
+age: dcid:Years15Onwards
+gender: dcid:Female
+healthBehavior: dcid:Smoking
+
+Node: dcid:Count_Person_15OrMoreYears_InLaborForce_Female_AsFractionOf_Count_Person_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Percent of 15+ Years Old Males in the Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_InLaborForce
+age: dcid:Years15Onwards
+employmentStatus: dcid:BLS_InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_15OrMoreYears_Male_Smoking_AsFractionOf_Count_Person_15OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 15+ Years Old Males Smoking"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15OrMoreYears_Male
+age: dcid:Years15Onwards
+gender: dcid:Male
+healthBehavior: dcid:Smoking
+
+Node: dcid:Count_Person_15OrMoreYears_Smoking_AsFractionOf_Count_Person_15OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 15+ Years Old People Smoking"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15OrMoreYears
+age: dcid:Years15Onwards
+healthBehavior: dcid:Smoking
+
+Node: dcid:Count_Person_15To64Years_Female_InLaborForce_AsFractionOf_Count_Person_15To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Percent of Females Working Age Population in the Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To64Years_Female
+age: dcid:Years15To64
+employmentStatus: dcid:BLS_InLaborForce
+gender: dcid:Female
+
+Node: dcid:Count_Person_15To64Years_InLaborForce_AsFractionOf_Count_Person_15To64Years
+typeOf: dcid:StatisticalVariable
+name: "Percent of Working Age Population in the Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To64Years
+age: dcid:Years15To64
+employmentStatus: dcid:BLS_InLaborForce
+
+Node: dcid:Count_Person_15To64Years_Male_InLaborForce_AsFractionOf_Count_Person_15To64Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Percent of Males Working Age Population in the Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_15To64Years_Male
+age: dcid:Years15To64
+employmentStatus: dcid:BLS_InLaborForce
+gender: dcid:Male
+
+Node: dcid:Count_Person_20To79Years_Diabetes_AsFractionOf_Count_Person_20To79Years
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 20 - 79 Years Old People who have Diabetes"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_20To79Years
+age: dcid:Years20To79
+healthOutcome: dcid:Diabetes
+
+Node: dcid:Count_Person_25OrMoreYears_BachelorsDegreeOrHigher_AsFractionOf_Count_Person_25OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old People with Bachelors Degree or Higher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears
+age: dcid:Years25Onwards
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+
+Node: dcid:Count_Person_25OrMoreYears_DoctorateDegree_AsFractionOf_Count_Person_25OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old People with Doctorate Degree"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears
+age: dcid:Years25Onwards
+educationalAttainment: dcid:DoctorateDegree
+
+Node: dcid:Count_Person_25OrMoreYears_Female_BachelorsDegreeOrHigher_AsFractionOf_Count_Person_25OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Females with Bachelors Degree or Higher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Female
+age: dcid:Years25Onwards
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+gender: dcid:Female
+
+Node: dcid:Count_Person_25OrMoreYears_Female_DoctorateDegree_AsFractionOf_Count_Person_25OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Females with Doctorate Degree"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Female
+age: dcid:Years25Onwards
+educationalAttainment: dcid:DoctorateDegree
+gender: dcid:Female
+
+Node: dcid:Count_Person_25OrMoreYears_Female_MastersDegreeOrHigher_AsFractionOf_Count_Person_25OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Females with Masters Degree or Higher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Female
+age: dcid:Years25Onwards
+educationalAttainment: dcid:MastersDegreeOrHigher
+gender: dcid:Female
+
+Node: dcid:Count_Person_25OrMoreYears_Female_TertiaryEducation_AsFractionOf_Count_Person_25OrMoreYears_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Females with Tertiary Education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Female
+age: dcid:Years25Onwards
+educationalAttainment: dcid:TertiaryEducation
+gender: dcid:Female
+
+Node: dcid:Count_Person_25OrMoreYears_Male_BachelorsDegreeOrHigher_AsFractionOf_Count_Person_25OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Males with Bachelors Degree or Higher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Male
+age: dcid:Years25Onwards
+educationalAttainment: dcid:BachelorsDegreeOrHigher
+gender: dcid:Male
+
+Node: dcid:Count_Person_25OrMoreYears_Male_DoctorateDegree_AsFractionOf_Count_Person_25OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Males with Doctorate Degree"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Male
+age: dcid:Years25Onwards
+educationalAttainment: dcid:DoctorateDegree
+gender: dcid:Male
+
+Node: dcid:Count_Person_25OrMoreYears_Male_MastersDegreeOrHigher_AsFractionOf_Count_Person_25OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Males with Masters Degree or Higher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Male
+age: dcid:Years25Onwards
+educationalAttainment: dcid:MastersDegreeOrHigher
+gender: dcid:Male
+
+Node: dcid:Count_Person_25OrMoreYears_Male_TertiaryEducation_AsFractionOf_Count_Person_25OrMoreYears_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Males with Tertiary Education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears_Male
+age: dcid:Years25Onwards
+educationalAttainment: dcid:TertiaryEducation
+gender: dcid:Male
+
+Node: dcid:Count_Person_25OrMoreYears_MastersDegreeOrHigher_AsFractionOf_Count_Person_25OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old People with Masters Degree or Higher"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears
+age: dcid:Years25Onwards
+educationalAttainment: dcid:MastersDegreeOrHigher
+
+Node: dcid:Count_Person_25OrMoreYears_TertiaryEducation_AsFractionOf_Count_Person_25OrMoreYears
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old People with Tertiary Education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25OrMoreYears
+age: dcid:Years25Onwards
+educationalAttainment: dcid:TertiaryEducation
+
+Node: dcid:Count_Person_7To14Years_Employed_AsFractionOf_Count_Person_7To14Years
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 7 - 14 Year Olds who are Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_7To14Years
+age: dcid:Years7To14
+employment: dcid:Employed
+
+Node: dcid:Count_Person_7To14Years_Female_Employed_AsFractionOf_Count_Person_7To14Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 7 - 14 Years Old Females who are Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_7To14Years_Female
+age: dcid:Years7To14
+employment: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_7To14Years_Male_Employed_AsFractionOf_Count_Person_7To14Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 7 - 14 Years Old Males who are Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_7To14Years_Male
+age: dcid:Years7To14
+employment: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Count_Person_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Population in the Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:BLS_InLaborForce
+
+Node: dcid:Count_Person_IsInternetUser_PerCapita
+typeOf: dcid:StatisticalVariable
+name: "Percent of Internet Users"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:PerCapita
+isInternetUser: dcid:True
+
+Node: dcid:Count_Person_ResidingLessThan5MetersAboveSeaLevel_AsFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Percent of Population Living in Areas Below 5 Meters Elevation"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+residenceCharacteristic: dcid:LessThan5MetersAboveSeaLevel
+
+Node: dcid:Count_Person_Rural
+typeOf: dcid:StatisticalVariable
+name: "Population Living in Rural Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+placeOfResidenceClassification: dcid:Rural
+
+Node: dcid:Count_Person_Upto4Years_Female_Overweight_AsFractionOf_Count_Person_Upto4Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25+ Years Old Females who are Overweight"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years_Female
+age: dcid:YearsUpto4
+gender: dcid:Female
+healthBehavior: dcid:Overweight
+
+Node: dcid:Count_Person_Upto4Years_Female_SevereWasting_AsFractionOf_Count_Person_Upto4Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Percent of Children Younger Than 4 Females With Severe Cachexia (Wasting Syndrome)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years_Female
+age: dcid:YearsUpto4
+gender: dcid:Female
+medicalCondition: dcid:SevereWasting
+
+Node: dcid:Count_Person_Upto4Years_Female_Wasting_AsFractionOf_Count_Person_Upto4Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of Females Younger than 5 Years with Wasting"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years_Female
+age: dcid:YearsUpto4
+gender: dcid:Female
+medicalCondition: dcid:Wasting
+
+Node: dcid:Count_Person_Upto4Years_Male_Overweight_AsFractionOf_Count_Person_Upto4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Percent of Children Younger Than 4 Years Male who are Overweight"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years_Male
+age: dcid:YearsUpto4
+gender: dcid:Male
+healthBehavior: dcid:Overweight
+
+Node: dcid:Count_Person_Upto4Years_Male_SevereWasting_AsFractionOf_Count_Person_Upto4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Percent of Children Younger Than 4 Males With Severe Cachexia (Wasting Syndrome)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years_Male
+age: dcid:YearsUpto4
+gender: dcid:Male
+medicalCondition: dcid:SevereWasting
+
+Node: dcid:Count_Person_Upto4Years_Male_Wasting_AsFractionOf_Count_Person_Upto4Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of Males Younger than 5 Years with Wasting"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years_Male
+age: dcid:YearsUpto4
+gender: dcid:Male
+medicalCondition: dcid:Wasting
+
+Node: dcid:Count_Person_Upto4Years_Overweight_AsFractionOf_Count_Person_Upto4Years
+typeOf: dcid:StatisticalVariable
+name: "Percent of Children Younger Than 4 Years who are Overweight"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years
+age: dcid:YearsUpto4
+healthBehavior: dcid:Overweight
+
+Node: dcid:Count_Person_Upto4Years_SevereWasting_AsFractionOf_Count_Person_Upto4Years
+typeOf: dcid:StatisticalVariable
+name: "Percent of Children Younger Than 4 With Severe Cachexia (Wasting Syndrome)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years
+age: dcid:YearsUpto4
+medicalCondition: dcid:SevereWasting
+
+Node: dcid:Count_Person_Upto4Years_Wasting_AsFractionOf_Count_Person_Upto4Years
+typeOf: dcid:StatisticalVariable
+name: "Percent of Children Younger Than 4 With Cachexia (Wasting Syndrome)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_Upto4Years
+age: dcid:YearsUpto4
+medicalCondition: dcid:Wasting
+
+Node: dcid:Count_Person_Urban
+typeOf: dcid:StatisticalVariable
+name: "Population Living in Urban Areas"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+placeOfResidenceClassification: dcid:Urban
+
+Node: dcid:Count_Product_MobileCellularSubscription_AsFractionOf_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Mobile Phone Subscriptions Per Person in a Population"
+populationType: dcid:Product
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person
+productType: dcid:MobileCellularSubscription
+
+Node: dcid:FertilityRate_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Fertility Rate"
+populationType: dcid:Person
+measuredProperty: dcid:fertilityRate
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:GiniIndex_EconomicActivity
+typeOf: dcid:StatisticalVariable
+name: "Gini index"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:giniIndex
+statType: dcid:measuredValue
+
+Node: dcid:GrowthRate_Amount_EconomicActivity_GrossDomesticProduction
+typeOf: dcid:StatisticalVariable
+name: "Gross domestic product growth rate"
+populationType: dcid:EconomicActivity
+measuredProperty: dcid:amount
+statType: dcid:growthRate
+activitySource: dcid:GrossDomesticProduction
+
+Node: dcid:GrowthRate_Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Population growth rate"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:growthRate
+
+Node: dcid:LifeExpectancy_Person
+typeOf: dcid:StatisticalVariable
+name: "Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+
+Node: dcid:LifeExpectancy_Person_Female
+typeOf: dcid:StatisticalVariable
+name: "Female Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:LifeExpectancy_Person_Male
+typeOf: dcid:StatisticalVariable
+name: "Male Life Expectancy"
+populationType: dcid:Person
+measuredProperty: dcid:lifeExpectancy
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:MortalityRate_Person_Upto4Years_AsFractionOf_Count_BirthEvent_LiveBirth
+typeOf: dcid:StatisticalVariable
+name: "Mortality Rate of Children Younger Than 4 Years"
+populationType: dcid:Person
+measuredProperty: dcid:mortalityRate
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_BirthEvent_LiveBirth
+age: dcid:YearsUpto4
+

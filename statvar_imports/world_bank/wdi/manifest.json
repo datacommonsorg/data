@@ -1,0 +1,38 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "WorldDevelopmentIndicators",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://datacatalog.worldbank.org/dataset/world-development-indicators/",
+            "provenance_description": "Variables related to demographics, energy, health, labor, etc. from the World Bank",
+            "scripts": [
+                "download.py --output_dir=artifacts/WorldDevelopmentIndicators/input_files",
+                "run.sh"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/WorldDevelopmentIndicators/output/WorldBank.tmcf",
+                    "cleaned_csv": "artifacts/WorldDevelopmentIndicators/output/WorldBank.csv",
+                    "node_mcf": [
+                        "artifacts/WorldDevelopmentIndicators/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "WorldBankCountries.csv",
+                "wdi_pvmap.csv",
+                "wdi_places_pvmap.csv",
+                "wdi_csv_statvar_processor_config.csv",
+                "wdi_xls_statvar_processor_config.csv",
+                "artifacts/WorldDevelopmentIndicators/input_files/csv/*",
+                "artifacts/WorldDevelopmentIndicators/input_files/xls/*",
+                "artifacts/WorldDevelopmentIndicators/counters/*"
+            ],
+            "cron_schedule": "0 11 * * 2",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

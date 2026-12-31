@@ -1,0 +1,5 @@
+#key,property-1,value-1
+Country Code,observationAbout,country/{Data}
+Country Code:XKX,observationAbout,country/XKS
+Country Code:WLD,observationAbout,dcid:Earth
+Country Code:CHI,observationAbout,dcid:ChannelIslands

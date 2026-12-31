@@ -1,0 +1,62 @@
+[
+  {
+    "test_name": "Test_WDI_CSV",
+    "statvar_processor_args": {
+      "input_data": "test_data/wdi_csv_input.csv",
+      "pv_map": "wdi_pvmap.csv,wdi_places_pvmap.csv",
+      "config_file": "wdi_csv_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/wdi_csv_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wdi_csv_output_csv",
+        "output_file": "output/wdi_csv_output.csv",
+        "expected_output_file": "test_data/wdi_csv_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wdi_csv_output_tmcf",
+        "output_file": "output/wdi_csv_output.tmcf",
+        "expected_output_file": "test_data/wdi_csv_output.tmcf"
+      },
+      {
+        "output_name": "wdi_csv_output_stat_vars",
+        "output_file": "output/wdi_csv_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_WDI_XLS",
+    "statvar_processor_args": {
+      "input_data": "test_data/wdi_xls_input.xlsx",
+      "pv_map": "wdi_pvmap.csv,wdi_places_pvmap.csv",
+      "config_file": "wdi_xls_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/wdi_xls_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wdi_xls_output_csv",
+        "output_file": "output/wdi_xls_output.csv",
+        "expected_output_file": "test_data/wdi_xls_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wdi_xls_output_tmcf",
+        "output_file": "output/wdi_xls_output.tmcf",
+        "expected_output_file": "test_data/wdi_xls_output.tmcf"
+      },
+      {
+        "output_name": "wdi_xls_output_stat_vars",
+        "output_file": "output/wdi_xls_output_stat_vars.mcf",
+        "expected_output_file": "test_data/wdi_xls_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+parameter,value
+import_name,WorldDevelopmentIndicators
+url,https://datacatalog.worldbank.org/dataset/world-development-indicators/
+description,World Bank World Development Indicators (WDI) country-level statistics (Excel fallback)
+release_frequency,monthly
+start_date,1960
+process,"Download raw per-country WDI Excel fallback files via download.py, then run StatVar Processor on sheet Data via run.sh"
+skip_rows,3
+header_rows,4
+input_xls,Data
+intermediate_dir,artifacts/WorldDevelopmentIndicators/intermediate
+mapped_columns,"2,4"
+merged_cells,0
+output_precision_digits,10
+# Restrict DC API reconciliation to DCID-valued properties so reconcile_nodes stays enabled without querying numeric observation values.
+recon_property,"variableMeasured,observationAbout,unit,measurementMethod"
+spell_allow_words,"expensor,gini,olds,renewables"
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,observationPeriod,measurementMethod,scalingFactor,#input"

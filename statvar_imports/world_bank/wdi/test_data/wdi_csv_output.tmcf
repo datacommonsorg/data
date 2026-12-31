@@ -1,0 +1,10 @@
+Node: E:wdi_csv_output->E0
+observationAbout: C:wdi_csv_output->observationAbout
+observationDate: C:wdi_csv_output->observationDate
+variableMeasured: C:wdi_csv_output->variableMeasured
+value: C:wdi_csv_output->value
+unit: C:wdi_csv_output->unit
+observationPeriod: C:wdi_csv_output->observationPeriod
+measurementMethod: C:wdi_csv_output->measurementMethod
+scalingFactor: C:wdi_csv_output->scalingFactor
+typeOf: dcs:StatVarObservation
