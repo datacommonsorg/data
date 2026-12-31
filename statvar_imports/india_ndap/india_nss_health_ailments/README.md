@@ -5,7 +5,7 @@
 This project processes and imports health ailment data from the **National Sample Survey (NSS) Report No. 556 on Health in India**. The dataset provides a profile of ailments, healthcare facility usage, and expenditures based on a survey.
 
 * **Source URL**: [https://ndap.niti.gov.in/dataset/7300](https://ndap.niti.gov.in/dataset/7300)
-* **Import Type**: Automated (weekly cron in `manifest.json`: `0 10 * * 6`)
+* **Import Type**: Semi-Automated (weekly cron in `manifest.json`: `0 10 * * 6`). See [Checking for New Tables](#checking-for-new-tables).
 * **Source Data Availability**: Released by NDAP (NITI Aayog) based on periodic NSS survey rounds. Not updated on a regular cadence.
 * **Release Frequency**: Ad-hoc (typically once every 5 years)
 * **Notes**: The dataset includes metrics on various ailments as reported during NSS rounds. Each row represents health-related observations per ailment per state per year.
@@ -38,7 +38,7 @@ Before ingestion, the following preprocessing is done:
 
 ## 3. Autorefresh Type
 
-**Automated**
+**Semi-Automated** (`dcid:GCPCloudRunSemiAutomaticRefresh`)
 
 * **Steps** (run on the weekly schedule in `manifest.json`):
 
@@ -47,8 +47,24 @@ Before ingestion, the following preprocessing is done:
   3. Run linting and validation
 * **When a manual change is needed**:
 
-  * If a new NSS survey round changes the indicators or dimensions, update `_QUERY_PARAMS` in `download_script.py`.
+  * If NDAP publishes a table for a new survey round, add it (see below).
+  * If NDAP changes the indicators or dimensions of dataset 7300, update `_QUERY_PARAMS` in `download_script.py`.
   * If the NDAP API key stops working, replace it (see Section 5).
+
+### Checking for New Tables
+
+The weekly run downloads dataset 7300 without any manual steps. It can't find new tables, because the dataset number is fixed in `download_script.py`. NDAP publishes each NSS survey round as new tables, and this import only covers Round 75, so check for a later round at least once a year:
+
+1. Open NDAP's [search results for the survey](https://ndap.niti.gov.in/search?query=National%20Sample%20Survey). You don't need to log in. The **Recently Added Datasets** tab on the [NDAP home page](https://ndap.niti.gov.in/) also lists new tables.
+2. Look for a **Social Consumption - Health** collection from a later round. In it, find the table that matches the one this import uses:
+
+   | NDAP table | Dataset |
+   | --- | --- |
+   | National Sample Survey (NSS) Round 75 - Social Consumption - Health - Broad Ailment Category | 7300 |
+
+3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`.
+4. Change `download_script.py` to download the new table as well as dataset 7300, and update the PV map to match.
+5. Test the import and send a pull request. After it's merged, check that the next weekly run succeeds and includes the new round.
 
 ---
 

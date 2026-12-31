@@ -13,11 +13,11 @@
 
 - years: 2019.
 
-- Import Type:  Fully Automated
+- Import Type: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`). See [Checking for new tables](#checking-for-new-tables).
 
 - Source Data Availability: 
 
-- Release Frequency: Yearly
+- Release Frequency: About every five years, with each NFHS round
 
 
 
@@ -41,10 +41,21 @@ If processing from current import folder :
 "download.py","../../tools/statvar_importer/stat_var_processor.py --input_data=gcs_output/NFHS_state.csv --pv_map=NFHS-Statepvmap.csv --config_file=metadata.csv --places_resolved_csv=NFHS-Stateplace_resolver.csv --output_path=output/NFHS_output"
 
 
+#### Checking for new tables
 
-Fully Autorefresh:
+The weekly run downloads the three tables below without any manual steps. It can't find new tables, because the dataset numbers are fixed in `download.py`. NDAP publishes each survey round as new tables, so check for the next round (NFHS-6) at least once a year:
 
+1. Open NDAP's [search results for the survey](https://ndap.niti.gov.in/search?query=National%20Family%20Health%20Survey). You don't need to log in. The **Recently Added Datasets** tab on the [NDAP home page](https://ndap.niti.gov.in/) also lists new tables.
+2. Under the **National Family Health Survey (NFHS)** collection, look for a table that this import doesn't use yet:
 
+   | NDAP table | Dataset | Downloaded file |
+   | --- | --- | --- |
+   | National Family Health Survey - 4 : District | 7034 | `NFHS_Survey4.csv` |
+   | National Family Health Survey - 4 & 5: State | 6821 | `NFHS_state.csv` |
+   | National Family Health Survey-5 : District | 6822 | `NFHS_Survey5.csv` |
 
+3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../india_ndap/ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`.
+4. Add the table to `main` in `download.py`, create a PV map for it, and add a processing step for it to `manifest.json`.
+5. Test the import and send a pull request. After it's merged, check that the next weekly run succeeds and includes the new table.
 
-
+If NDAP adds rows to a table that's already in the list, the weekly run picks them up. New columns need a change to the query in `download.py` and to the PV map.

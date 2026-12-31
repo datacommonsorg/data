@@ -4,7 +4,7 @@
 
 - Source URL: https://ndap.niti.gov.in/dataset/7208, https://ndap.niti.gov.in/dataset/7209
 
-- Import Type: Automated
+- Import Type: Semi-Automated (`dcid:GCPCloudRunSemiAutomaticRefresh`). See [Checking for New Tables](#checking-for-new-tables).
 
 - Data Availability: 2011 to 2026
 
@@ -65,6 +65,24 @@ python3 ../../../tools/statvar_importer/stat_var_processor.py \
   --output_path=output/india_state_urban_population \
   --output_counters=counters/india_state_urban_population_counters.csv
 ```
+
+### Checking for New Tables
+
+The weekly run downloads the two tables below without any manual steps. It can't find new tables, because the dataset numbers are fixed in `download_script.py`. NDAP may publish a new set of projections as new tables, so check at least once a year:
+
+1. Open NDAP's [search results for population projections](https://ndap.niti.gov.in/search?query=Population%20Projection). You don't need to log in. The **Recently Added Datasets** tab on the [NDAP home page](https://ndap.niti.gov.in/) also lists new tables.
+2. Look for state-level projections that are newer than the ones this import uses. NDAP lists these two under the **Population Census 2011** collection:
+
+   | NDAP table | Dataset | Downloaded file |
+   | --- | --- | --- |
+   | Population Projections | 7208 | `india_state_population_input.csv` |
+   | Population Projections Urban | 7209 | `india_state_urban_population_input.csv` |
+
+3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`.
+4. Add the table to `_DATASETS` in `download_script.py`, and update the PV map, metadata, and `manifest.json` to match. If the new projections replace the current ones, remove the old entries.
+5. Test the import and send a pull request. After it's merged, check that the next weekly run succeeds and includes the new table.
+
+If NDAP adds rows to a table that's already in the list, the weekly run picks them up. New columns need a change to the query in `download_script.py` and to the PV map.
 
 ### Testing
 
