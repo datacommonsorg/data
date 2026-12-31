@@ -1,0 +1,514 @@
+Node: dcid:Count_Student_AttemptedRobberyWithFirearmOrExplosive_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with firearm or explosive population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithFirearmOrExplosive
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with firearm or explosive population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithWeapon_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with weapon population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithWeapon
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with weapon population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_AttemptedRobberyWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with weapon population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with weapon population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithWeapon_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with weapon population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithWeapon_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery with weapon population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithoutWeapon_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery without weapon population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithoutWeapon
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery without weapon population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_AttemptedRobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery without weapon population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery without weapon population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery without weapon population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_AttemptedRobberyWithoutWeapon_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student attempted robbery without weapon population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:AttemptedRobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_PossessionOfFirearmOrExplosive_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student possession of firearm or explosive population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:PossessionOfFirearmOrExplosive
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_PossessionOfFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student possession of firearm or explosive population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:PossessionOfFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_PossessionOfFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student possession of firearm or explosive population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:PossessionOfFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_PossessionOfFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student possession of firearm or explosive population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:PossessionOfFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_PossessionOfFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student possession of firearm or explosive population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:PossessionOfFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_PossessionOfFirearmOrExplosive_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student possession of firearm or explosive population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:PossessionOfFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_RobberyWithFirearmOrExplosive_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with firearm or explosive population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithFirearmOrExplosive
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with firearm or explosive population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithWeapon_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with weapon population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithWeapon
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with weapon population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_RobberyWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with weapon population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with weapon population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_RobberyWithWeapon_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with weapon population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithWeapon_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery with weapon population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_RobberyWithoutWeapon_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery without weapon population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithoutWeapon
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student robbery without weapon population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_RobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery without weapon population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery without weapon population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_RobberyWithoutWeapon_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery without weapon population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_RobberyWithoutWeapon_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student robbery without weapon population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:RobberyWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithFirearmOrExplosive_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with firearm or explosive population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithFirearmOrExplosive
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithFirearmOrExplosive_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with firearm or explosive population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithFirearmOrExplosive
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithWeapon_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with weapon population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithWeapon
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with weapon population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_ThreatOfAttackWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with weapon population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with weapon population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithWeapon_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with weapon population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithWeapon_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack with weapon population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithoutWeapon_JuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack without weapon population in juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithoutWeapon
+educationalInstitutionType: dcid:JuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack without weapon population in not juvenile justice facility with firearm not present"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+
+Node: dcid:Count_Student_ThreatOfAttackWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack without weapon population in not juvenile justice facility with firearm not present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithoutWeapon_NotJuvenileJusticeFacility_FirearmNotPresent_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack without weapon population in not juvenile justice facility with firearm not present and homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmNotPresent
+homicideOccurrence: dcid:HomicideOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithoutWeapon_NotJuvenileJusticeFacility_FirearmPresent_HomicideNotOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack without weapon population in not juvenile justice facility with firearm present and homicide not occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+firearmPossessionStatus: dcid:FirearmPresent
+homicideOccurrence: dcid:HomicideNotOccurred
+
+Node: dcid:Count_Student_ThreatOfAttackWithoutWeapon_NotJuvenileJusticeFacility_HomicideOccurred
+typeOf: dcid:StatisticalVariable
+name: "Student threat of attack without weapon population in not juvenile justice facility with homicide occurred"
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+crimeType: dcid:ThreatOfAttackWithoutWeapon
+educationalInstitutionType: dcid:NotJuvenileJusticeFacility
+homicideOccurrence: dcid:HomicideOccurred
+
