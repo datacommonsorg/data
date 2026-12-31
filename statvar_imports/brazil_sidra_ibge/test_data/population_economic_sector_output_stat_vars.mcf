@@ -1,0 +1,59 @@
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Years14Onwards
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+
+Node: dcid:Count_Person_Years14Onwards_Employed
+typeOf: dcid:StatisticalVariable
+name: "Population: Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Years14Onwards_InLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Population: in Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:InLaborForce
+
+Node: dcid:Count_Person_Years14Onwards_NotInLaborForce
+typeOf: dcid:StatisticalVariable
+name: "Population: Not in Labor Force"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:NotInLaborForce
+
+Node: dcid:Count_Person_Years14Onwards_PrivateSectorFormalContract_Employed
+typeOf: dcid:StatisticalVariable
+name: "People employed in Private sector with a formal contract"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+economicSector: dcid:PrivateSectorFormalContract
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Years14Onwards_Unemployed
+typeOf: dcid:StatisticalVariable
+name: "Population: Unemployed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: dcid:Years14Onwards
+employmentStatus: dcid:Unemployed
+

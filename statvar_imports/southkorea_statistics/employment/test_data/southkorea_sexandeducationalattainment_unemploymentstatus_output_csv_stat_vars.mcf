@@ -1,0 +1,52 @@
+Node: dcid:Count_Person_EducationalAttainmentHighSchool_Unemployed
+typeOf: dcid:StatisticalVariable
+name: "Number of unemployed people with high school education"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:HighSchool
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_EducationalAttainmentMiddleSchool_Unemployed
+typeOf: dcid:StatisticalVariable
+name: "Number of unemployed people with middle school educational attainment"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:MiddleSchool
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_EducationalAttainmentMiddleSchool_Unemployed_Male
+typeOf: dcid:StatisticalVariable
+name: "Number of unemployed males with middle school educational attainment"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:MiddleSchool
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+
+Node: dcid:Count_Person_EducationalAttainmentUniversityGraduate_Unemployed
+typeOf: dcid:StatisticalVariable
+name: "Number of unemployed people with university graduation"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:UniversityGraduate
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Unemployed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Unemployed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+

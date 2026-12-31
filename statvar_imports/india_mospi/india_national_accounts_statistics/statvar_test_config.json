@@ -1,0 +1,154 @@
+[
+  {
+    "test_name": "Test_India_NAS_GDP",
+    "statvar_processor_args": {
+      "input_data": "test_data/india_nas_gdp_input.csv",
+      "pv_map": "india_nas_common_pvmap.csv,india_nas_gdp_pvmap.csv",
+      "config_file": "india_nas_common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/india_nas_gdp_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "India_NAS_GDP_output_csv",
+        "output_file": "output/india_nas_gdp_output.csv",
+        "expected_output_file": "test_data/india_nas_gdp_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "India_NAS_GDP_output_tmcf",
+        "output_file": "output/india_nas_gdp_output.tmcf",
+        "expected_output_file": "test_data/india_nas_gdp_output.tmcf"
+      },
+      {
+        "output_name": "India_NAS_GDP_output_stat_vars",
+        "output_file": "output/india_nas_gdp_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_nas_gdp_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_India_NAS_GVA",
+    "statvar_processor_args": {
+      "input_data": "test_data/india_nas_gva_input.csv",
+      "pv_map": "india_nas_common_pvmap.csv,india_nas_gva_pvmap.csv",
+      "config_file": "india_nas_common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/india_nas_gva_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "India_NAS_GVA_output_csv",
+        "output_file": "output/india_nas_gva_output.csv",
+        "expected_output_file": "test_data/india_nas_gva_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "India_NAS_GVA_output_tmcf",
+        "output_file": "output/india_nas_gva_output.tmcf",
+        "expected_output_file": "test_data/india_nas_gva_output.tmcf"
+      },
+      {
+        "output_name": "India_NAS_GVA_output_stat_vars",
+        "output_file": "output/india_nas_gva_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_nas_gva_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_India_NAS_GVA_ThirdRevised",
+    "statvar_processor_args": {
+      "input_data": "test_data/india_nas_gva_third_revised_input.csv",
+      "pv_map": "india_nas_common_pvmap.csv,india_nas_gva_pvmap.csv,india_nas_gva_third_revised_pvmap.csv",
+      "config_file": "india_nas_common_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/india_nas_gva_third_revised_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "India_NAS_GVA_ThirdRevised_output_csv",
+        "output_file": "output/india_nas_gva_third_revised_output.csv",
+        "expected_output_file": "test_data/india_nas_gva_third_revised_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "India_NAS_GVA_ThirdRevised_output_tmcf",
+        "output_file": "output/india_nas_gva_third_revised_output.tmcf",
+        "expected_output_file": "test_data/india_nas_gva_third_revised_output.tmcf"
+      },
+      {
+        "output_name": "India_NAS_GVA_ThirdRevised_output_stat_vars",
+        "output_file": "output/india_nas_gva_third_revised_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_nas_gva_third_revised_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_India_NAS_GSDP",
+    "statvar_processor_args": {
+      "input_data": "test_data/india_nas_gsdp_input.csv",
+      "pv_map": "india_nas_common_pvmap.csv,india_nas_gsdp_pvmap.csv",
+      "config_file": "india_nas_common_metadata.csv",
+      "places_resolved_csv": "india_nas_places.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/india_nas_gsdp_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "India_NAS_GSDP_output_csv",
+        "output_file": "output/india_nas_gsdp_output.csv",
+        "expected_output_file": "test_data/india_nas_gsdp_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "India_NAS_GSDP_output_tmcf",
+        "output_file": "output/india_nas_gsdp_output.tmcf",
+        "expected_output_file": "test_data/india_nas_gsdp_output.tmcf"
+      },
+      {
+        "output_name": "India_NAS_GSDP_output_stat_vars",
+        "output_file": "output/india_nas_gsdp_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_nas_gsdp_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_India_NAS_GSDP_Growth",
+    "statvar_processor_args": {
+      "input_data": "test_data/india_nas_gsdp_growth_input.csv",
+      "pv_map": "india_nas_common_pvmap.csv,india_nas_gsdp_growth_pvmap.csv",
+      "config_file": "india_nas_common_metadata.csv",
+      "places_resolved_csv": "india_nas_places.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/india_nas_gsdp_growth_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "India_NAS_GSDP_Growth_output_csv",
+        "output_file": "output/india_nas_gsdp_growth_output.csv",
+        "expected_output_file": "test_data/india_nas_gsdp_growth_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "India_NAS_GSDP_Growth_output_tmcf",
+        "output_file": "output/india_nas_gsdp_growth_output.tmcf",
+        "expected_output_file": "test_data/india_nas_gsdp_growth_output.tmcf"
+      },
+      {
+        "output_name": "India_NAS_GSDP_Growth_output_stat_vars",
+        "output_file": "output/india_nas_gsdp_growth_output_stat_vars.mcf",
+        "expected_output_file": "test_data/india_nas_gsdp_growth_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

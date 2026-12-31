@@ -1,0 +1,36 @@
+Node: dcid:Count_Person_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_SelfEmployed_Employed
+typeOf: dcid:StatisticalVariable
+name: "Number of self-employed people"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SelfEmployed
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_SelfEmployed_Employed_Employer
+typeOf: dcid:StatisticalVariable
+name: "Number of self-employed employers"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SelfEmployed
+employmentStatus: dcid:Employed
+workerClassification: dcid:Employer
+
+Node: dcid:Count_Person_SelfEmployed_Employed_IndependentBusinessman
+typeOf: dcid:StatisticalVariable
+name: "Number of self-employed people with independent business"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:SelfEmployed
+employmentStatus: dcid:Employed
+workerClassification: dcid:IndependentBusinessman
+

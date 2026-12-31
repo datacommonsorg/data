@@ -1,0 +1,23 @@
+Node: dcid:Count_Person_Unemployed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Unemployed
+
+Node: dcid:Count_Person_Unemployed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Unemployed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Unemployed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Unemployed
+gender: dcid:Male
+

@@ -1,0 +1,8 @@
+Node: E:southkorea_unemploymentrate_by_gender_age_output_csv->E0
+observationAbout: C:southkorea_unemploymentrate_by_gender_age_output_csv->observationAbout
+observationDate: C:southkorea_unemploymentrate_by_gender_age_output_csv->observationDate
+value: C:southkorea_unemploymentrate_by_gender_age_output_csv->value
+variableMeasured: C:southkorea_unemploymentrate_by_gender_age_output_csv->variableMeasured
+unit: C:southkorea_unemploymentrate_by_gender_age_output_csv->unit
+scalingFactor: C:southkorea_unemploymentrate_by_gender_age_output_csv->scalingFactor
+typeOf: dcs:StatVarObservation
