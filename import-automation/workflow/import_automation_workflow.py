@@ -789,15 +789,25 @@ def resolve_workflow_context(context: dict[str, Any],
     else:
         import_config_dict = dict(default_import_config)
 
+    skip_gcs_upload_cfg = _is_true(
+        import_config_dict.get("skip_gcs_upload", False))
     raw_invoke_val = import_config_dict.get("invoke_import_validation", True)
-    skip_validation_job = (raw_invoke_val is False or
-                           str(raw_invoke_val).lower() == "false")
+    skip_validation_cfg = (raw_invoke_val is False or
+                           str(raw_invoke_val).lower() == "false" or
+                           skip_gcs_upload_cfg)
     skip_staging_cfg = _is_true(
-        import_config_dict.get("skip_staging_ingestion", False))
+        import_config_dict.get("skip_staging_ingestion", skip_gcs_upload_cfg))
     skip_prod_cfg = _is_true(
-        import_config_dict.get("skip_prod_ingestion", False))
+        import_config_dict.get("skip_prod_ingestion", skip_gcs_upload_cfg))
     skip_delete_cfg = _is_true(import_config_dict.get("skip_delete_data",
                                                       False))
+    if "skipValidationJob" in conf:
+        skip_validation_job = (to_bool("skipImportJob") or
+                               _is_true(conf["skipValidationJob"]))
+    else:
+        skip_validation_job = (to_bool("skipImportJob") or
+                               to_bool("skipValidationJob") or
+                               skip_validation_cfg)
     if "skipStagingIngestion" in conf:
         skip_staging_ingestion = _is_true(conf["skipStagingIngestion"])
     else:
@@ -871,8 +881,7 @@ def resolve_workflow_context(context: dict[str, Any],
         "skipImportJob":
             to_bool("skipImportJob"),
         "skipValidationJob":
-            to_bool("skipImportJob") or to_bool("skipValidationJob")
-            or skip_validation_job,
+            skip_validation_job,
         "skipStagingIngestion":
             skip_staging_ingestion,
         "skipProdIngestion":
@@ -1189,9 +1198,12 @@ def build_dag(
     has_golden_check = (is_golden_test_import(import_name, allowlist=allowlist)
                         or is_golden_test_import(dag_id, allowlist=allowlist))
 
+    skip_gcs_upload_default = _is_true(
+        cfg_override.get("skip_gcs_upload", False))
     skip_staging_default = _is_true(
-        cfg_override.get("skip_staging_ingestion", False))
-    skip_prod_default = _is_true(cfg_override.get("skip_prod_ingestion", False))
+        cfg_override.get("skip_staging_ingestion", skip_gcs_upload_default))
+    skip_prod_default = _is_true(
+        cfg_override.get("skip_prod_ingestion", skip_gcs_upload_default))
     skip_delete_default = _is_true(cfg_override.get("skip_delete_data", False))
     disable_workflow = _is_true(
         cfg_override.get("disable_import_workflow", False))

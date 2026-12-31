@@ -896,6 +896,65 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
         )
         self.assertTrue(paused_dag.is_paused_upon_creation)
 
+    def test_skip_gcs_upload_defaults_skip_flags_to_true(self):
+        dag = import_automation_workflow.build_dag(
+            dag_id='SkipGcsUploadImport',
+            import_name='scripts/test:SkipGcsUploadImport',
+            config_override={'skip_gcs_upload': True},
+        )
+        self.assertTrue(dag.params['skipStagingIngestion'].default)
+        self.assertTrue(dag.params['skipProdIngestion'].default)
+
+        dag_run = MagicMock()
+        dag_run.conf = {}
+        dag_run.run_id = 'skip_gcs_upload_default_run'
+        cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': dag,
+            'dag_run': dag_run,
+        })
+        self.assertTrue(cfg['skipValidationJob'])
+        self.assertTrue(cfg['skipStagingIngestion'])
+        self.assertTrue(cfg['skipProdIngestion'])
+
+        # Explicit dag_run.conf overrides take precedence over skip_gcs_upload defaults
+        override_run = MagicMock()
+        override_run.conf = {
+            'skipValidationJob': False,
+            'skipStagingIngestion': False,
+            'skipProdIngestion': False,
+        }
+        override_run.run_id = 'skip_gcs_upload_override_run'
+        override_cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': dag,
+            'dag_run': override_run,
+        })
+        self.assertFalse(override_cfg['skipValidationJob'])
+        self.assertFalse(override_cfg['skipStagingIngestion'])
+        self.assertFalse(override_cfg['skipProdIngestion'])
+
+        # Explicit manifest config overrides take precedence over skip_gcs_upload
+        explicit_dag = import_automation_workflow.build_dag(
+            dag_id='SkipGcsUploadExplicitFalse',
+            import_name='scripts/test:SkipGcsUploadExplicitFalse',
+            config_override={
+                'skip_gcs_upload': True,
+                'skip_staging_ingestion': False,
+                'skip_prod_ingestion': False,
+            },
+        )
+        self.assertFalse(explicit_dag.params['skipStagingIngestion'].default)
+        self.assertFalse(explicit_dag.params['skipProdIngestion'].default)
+        explicit_run = MagicMock()
+        explicit_run.conf = {}
+        explicit_run.run_id = 'skip_gcs_upload_explicit_false_run'
+        explicit_cfg = import_automation_workflow.resolve_workflow_context({
+            'dag': explicit_dag,
+            'dag_run': explicit_run,
+        })
+        self.assertTrue(explicit_cfg['skipValidationJob'])
+        self.assertFalse(explicit_cfg['skipStagingIngestion'])
+        self.assertFalse(explicit_cfg['skipProdIngestion'])
+
     def test_exclude_import_workflow_skips_dag_creation(self):
         excluded_dag = import_automation_workflow.build_dag(
             dag_id='ExcludedImport',
