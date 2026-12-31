@@ -1,0 +1,8 @@
+Node: E:national_csv_output->E0
+observationAbout: C:national_csv_output->observationAbout
+observationDate: C:national_csv_output->observationDate
+variableMeasured: C:national_csv_output->variableMeasured
+value: C:national_csv_output->value
+measurementMethod: C:national_csv_output->measurementMethod
+observationPeriod: C:national_csv_output->observationPeriod
+typeOf: dcs:StatVarObservation

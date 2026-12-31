@@ -1,0 +1,12 @@
+#Key,Property1,Value1,Property2,Value2
+2020,observationDate,2020,value,{Number}
+2020.0,observationDate,2020,value,{Number}
+2021,observationDate,2021,value,{Number}
+2021.0,observationDate,2021,value,{Number}
+United States,#IgnoreRow,True,,
+Note:,#IgnoreRow,True,,
+The estimates are based,#IgnoreRow,True,,
+Suggested Citation:,#IgnoreRow,True,,
+Annual Estimates,#IgnoreRow,True,,
+Source:,#IgnoreRow,True,,
+Release Date:,#IgnoreRow,True,,

@@ -1,0 +1,8 @@
+Node: E:county_state_csv_output->E0
+observationAbout: C:county_state_csv_output->observationAbout
+observationDate: C:county_state_csv_output->observationDate
+variableMeasured: C:county_state_csv_output->variableMeasured
+value: C:county_state_csv_output->value
+measurementMethod: C:county_state_csv_output->measurementMethod
+observationPeriod: C:county_state_csv_output->observationPeriod
+typeOf: dcs:StatVarObservation

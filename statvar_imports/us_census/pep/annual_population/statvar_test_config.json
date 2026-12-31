@@ -1,0 +1,198 @@
+[
+  {
+    "test_name": "national_csv",
+    "statvar_processor_args": {
+      "input_data": "test_data/national_csv_input.csv",
+      "pv_map": "annual_population_common_pvmap.csv,national_csv_pvmap.csv",
+      "config_file": "national_csv_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/national_csv_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "national_csv_output_csv",
+        "output_file": "output/national_csv_output.csv",
+        "expected_output_file": "test_data/national_csv_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "national_csv_output_tmcf",
+        "output_file": "output/national_csv_output.tmcf",
+        "expected_output_file": "test_data/national_csv_output.tmcf"
+      },
+      {
+        "output_name": "national_csv_output_stat_vars",
+        "output_file": "output/national_csv_output_stat_vars.mcf",
+        "expected_output_file": "test_data/national_csv_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "county_state_csv",
+    "statvar_processor_args": {
+      "input_data": "test_data/county_state_csv_input.csv",
+      "pv_map": "annual_population_common_pvmap.csv,county_state_csv_pvmap.csv",
+      "config_file": "county_state_csv_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/county_state_csv_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "county_state_csv_output_csv",
+        "output_file": "output/county_state_csv_output.csv",
+        "expected_output_file": "test_data/county_state_csv_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "county_state_csv_output_tmcf",
+        "output_file": "output/county_state_csv_output.tmcf",
+        "expected_output_file": "test_data/county_state_csv_output.tmcf"
+      },
+      {
+        "output_name": "county_state_csv_output_stat_vars",
+        "output_file": "output/county_state_csv_output_stat_vars.mcf",
+        "expected_output_file": "test_data/county_state_csv_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "city_csv",
+    "statvar_processor_args": {
+      "input_data": "test_data/city_csv_input.csv",
+      "pv_map": "annual_population_common_pvmap.csv,city_csv_pvmap.csv",
+      "config_file": "city_csv_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/city_csv_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "city_csv_output_csv",
+        "output_file": "output/city_csv_output.csv",
+        "expected_output_file": "test_data/city_csv_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "city_csv_output_tmcf",
+        "output_file": "output/city_csv_output.tmcf",
+        "expected_output_file": "test_data/city_csv_output.tmcf"
+      },
+      {
+        "output_name": "city_csv_output_stat_vars",
+        "output_file": "output/city_csv_output_stat_vars.mcf",
+        "expected_output_file": "test_data/city_csv_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "nst_2021_excel",
+    "statvar_processor_args": {
+      "input_data": "test_data/nst_2021_excel_input.xlsx",
+      "pv_map": "annual_population_common_pvmap.csv,us_census_state_names_pvmap.csv,nst_2021_excel_pvmap.csv",
+      "config_file": "annual_population_excel_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/nst_2021_excel_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "nst_2021_excel_output_csv",
+        "output_file": "output/nst_2021_excel_output.csv",
+        "expected_output_file": "test_data/nst_2021_excel_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "nst_2021_excel_output_tmcf",
+        "output_file": "output/nst_2021_excel_output.tmcf",
+        "expected_output_file": "test_data/nst_2021_excel_output.tmcf"
+      },
+      {
+        "output_name": "nst_2021_excel_output_stat_vars",
+        "output_file": "output/nst_2021_excel_output_stat_vars.mcf",
+        "expected_output_file": "test_data/nst_2021_excel_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "nst_latest_excel",
+    "statvar_processor_args": {
+      "input_data": "test_data/nst_latest_excel_input.xlsx",
+      "pv_map": "annual_population_common_pvmap.csv,us_census_state_names_pvmap.csv,nst_latest_excel_pvmap.csv",
+      "config_file": "annual_population_excel_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/nst_latest_excel_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "nst_latest_excel_output_csv",
+        "output_file": "output/nst_latest_excel_output.csv",
+        "expected_output_file": "test_data/nst_latest_excel_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "nst_latest_excel_output_tmcf",
+        "output_file": "output/nst_latest_excel_output.tmcf",
+        "expected_output_file": "test_data/nst_latest_excel_output.tmcf"
+      },
+      {
+        "output_name": "nst_latest_excel_output_stat_vars",
+        "output_file": "output/nst_latest_excel_output_stat_vars.mcf",
+        "expected_output_file": "test_data/nst_latest_excel_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "co_2021_excel",
+    "statvar_processor_args": {
+      "input_data": "test_data/co_2021_excel_input.xlsx",
+      "pv_map": "annual_population_common_pvmap.csv,us_census_county_names_pvmap.csv,co_2021_excel_pvmap.csv",
+      "config_file": "annual_population_excel_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/co_2021_excel_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "co_2021_excel_output_csv",
+        "output_file": "output/co_2021_excel_output.csv",
+        "expected_output_file": "test_data/co_2021_excel_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "co_2021_excel_output_tmcf",
+        "output_file": "output/co_2021_excel_output.tmcf",
+        "expected_output_file": "test_data/co_2021_excel_output.tmcf"
+      },
+      {
+        "output_name": "co_2021_excel_output_stat_vars",
+        "output_file": "output/co_2021_excel_output_stat_vars.mcf",
+        "expected_output_file": "test_data/co_2021_excel_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "chain_merge",
+    "statvar_processor_args": {
+      "input_data": "test_data/chain_merge_01_input.csv,test_data/chain_merge_02_input.csv",
+      "pv_map": "annual_population_merge_pvmap.csv",
+      "config_file": "annual_population_merge_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/chain_merge_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "chain_merge_output_csv",
+        "output_file": "output/chain_merge_output.csv",
+        "expected_output_file": "test_data/chain_merge_output.csv",
+        "diff_config": {"fingerprint_dcid": 1}
+      },
+      {
+        "output_name": "chain_merge_output_tmcf",
+        "output_file": "output/chain_merge_output.tmcf",
+        "expected_output_file": "test_data/chain_merge_output.tmcf"
+      },
+      {
+        "output_name": "chain_merge_output_stat_vars",
+        "output_file": "output/chain_merge_output_stat_vars.mcf",
+        "expected_output_file": "test_data/chain_merge_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+Node: E:city_csv_output->E0
+observationAbout: C:city_csv_output->observationAbout
+observationDate: C:city_csv_output->observationDate
+variableMeasured: C:city_csv_output->variableMeasured
+value: C:city_csv_output->value
+measurementMethod: C:city_csv_output->measurementMethod
+observationPeriod: C:city_csv_output->observationPeriod
+typeOf: dcs:StatVarObservation

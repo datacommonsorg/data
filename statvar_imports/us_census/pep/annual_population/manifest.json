@@ -1,0 +1,58 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "USCensusPEP_Annual_Population",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www2.census.gov/programs-surveys/popest/",
+            "provenance_description": "U.S. Census Bureau PEP Annual Population",
+            "scripts": [
+                "download.py --historic_before=2010 --output_dir=artifacts/USCensusPEP_Annual_Population/input_files",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/nst-est2020.csv --pv_map=annual_population_common_pvmap.csv,national_csv_pvmap.csv --config_file=national_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/01_nat_2020 --output_counters=artifacts/USCensusPEP_Annual_Population/counters/01_nat_2020_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/co-est2020.csv --pv_map=annual_population_common_pvmap.csv,county_state_csv_pvmap.csv --config_file=county_state_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/02_co_2020 --output_counters=artifacts/USCensusPEP_Annual_Population/counters/02_co_2020_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/SUB-EST2020_ALL.csv --pv_map=annual_population_common_pvmap.csv,city_csv_pvmap.csv --config_file=city_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/03_sub_2020 --output_counters=artifacts/USCensusPEP_Annual_Population/counters/03_sub_2020_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/NST-EST2021-POP.xlsx --pv_map=annual_population_common_pvmap.csv,us_census_state_names_pvmap.csv,nst_2021_excel_pvmap.csv --config_file=annual_population_excel_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/04_nst_2021 --output_counters=artifacts/USCensusPEP_Annual_Population/counters/04_nst_2021_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/co-est2021-pop.xlsx --pv_map=annual_population_common_pvmap.csv,us_census_county_names_pvmap.csv,co_2021_excel_pvmap.csv --config_file=annual_population_excel_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/05_co_2021 --output_counters=artifacts/USCensusPEP_Annual_Population/counters/05_co_2021_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/sub-est2021_all.csv --pv_map=annual_population_common_pvmap.csv,city_csv_pvmap.csv --config_file=city_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/06_sub_2021 --output_counters=artifacts/USCensusPEP_Annual_Population/counters/06_sub_2021_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/NST-EST*-POPCHG2020_*.csv --pv_map=annual_population_common_pvmap.csv,national_csv_pvmap.csv --config_file=national_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/07_nat_popchg --output_counters=artifacts/USCensusPEP_Annual_Population/counters/07_nat_popchg_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/co-est20*-alldata.csv --pv_map=annual_population_common_pvmap.csv,county_state_csv_pvmap.csv --config_file=county_state_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/08_co_latest --output_counters=artifacts/USCensusPEP_Annual_Population/counters/08_co_latest_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/sub-est202[2-9]*.csv --pv_map=annual_population_common_pvmap.csv,city_csv_pvmap.csv --config_file=city_csv_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/09_sub_latest --output_counters=artifacts/USCensusPEP_Annual_Population/counters/09_sub_latest_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/input_files/NST-EST202[2-9]-POP.xlsx --pv_map=annual_population_common_pvmap.csv,us_census_state_names_pvmap.csv,nst_latest_excel_pvmap.csv --config_file=annual_population_excel_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/tmp_output/10_nst_latest --output_counters=artifacts/USCensusPEP_Annual_Population/counters/10_nst_latest_counters.csv",
+                "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USCensusPEP_Annual_Population/tmp_output/0*.csv,artifacts/USCensusPEP_Annual_Population/tmp_output/1*.csv --pv_map=annual_population_merge_pvmap.csv --config_file=annual_population_merge_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USCensusPEP_Annual_Population/output/usa_annual_population --output_counters=artifacts/USCensusPEP_Annual_Population/counters/usa_annual_population_counters.csv"
+            ],
+            "source_files": [
+                "artifacts/USCensusPEP_Annual_Population/input_files/*",
+                "artifacts/USCensusPEP_Annual_Population/counters/*.csv",
+                "annual_population_common_pvmap.csv",
+                "national_csv_pvmap.csv",
+                "county_state_csv_pvmap.csv",
+                "city_csv_pvmap.csv",
+                "nst_2021_excel_pvmap.csv",
+                "nst_latest_excel_pvmap.csv",
+                "co_2021_excel_pvmap.csv",
+                "us_census_state_names_pvmap.csv",
+                "us_census_county_names_pvmap.csv",
+                "annual_population_merge_pvmap.csv",
+                "national_csv_config.csv",
+                "county_state_csv_config.csv",
+                "city_csv_config.csv",
+                "annual_population_excel_config.csv",
+                "annual_population_merge_config.csv",
+                "golden_data/*.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/USCensusPEP_Annual_Population/output/usa_annual_population.tmcf",
+                    "cleaned_csv": "artifacts/USCensusPEP_Annual_Population/output/usa_annual_population.csv",
+                    "node_mcf": [
+                        "provenance.mcf",
+                        "artifacts/USCensusPEP_Annual_Population/output/usa_annual_population*_stat_vars*.mcf"
+                    ]
+                }
+            ],
+            "cron_schedule": "0 04 * * 0",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

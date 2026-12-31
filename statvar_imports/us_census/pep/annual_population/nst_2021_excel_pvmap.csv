@@ -1,0 +1,13 @@
+#Key,Property1,Value1,Property2,Value2
+2021,observationDate,2021,value,{Number}
+2021.0,observationDate,2021,value,{Number}
+Northeast,#IgnoreRow,True,,
+Midwest,#IgnoreRow,True,,
+South,#IgnoreRow,True,,
+West,#IgnoreRow,True,,
+Note:,#IgnoreRow,True,,
+The estimates are based,#IgnoreRow,True,,
+Suggested Citation:,#IgnoreRow,True,,
+Annual Estimates,#IgnoreRow,True,,
+Source:,#IgnoreRow,True,,
+Release Date:,#IgnoreRow,True,,

@@ -1,0 +1,8 @@
+#Key,Property1,Value1,Property2,Value2
+observationAbout,observationAbout,{Data},,
+observationDate,observationDate,{Data},,
+Count_Person,populationType,Person,measuredProperty,count
+dcid:Count_Person,populationType,Person,measuredProperty,count
+measurementMethod,measurementMethod,{Data},,
+observationPeriod,observationPeriod,{Data},,
+value,value,{Number},,

@@ -1,0 +1,4 @@
+observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input
+country/USA,2020,dcid:Count_Person,331526933,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/6_chain_merge/inputs/input_data/0/chain_merge_01_input.csv:2:4
+geoId/09001,2020,dcid:Count_Person,957419,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/6_chain_merge/inputs/input_data/0/chain_merge_01_input.csv:3:4
+country/USA,2022,dcid:Count_Person,333995990,CensusPEPSurvey,P1Y,/tmp/statvar_test_8r2oadqz/6_chain_merge/inputs/input_data/1/chain_merge_02_input.csv:3:4

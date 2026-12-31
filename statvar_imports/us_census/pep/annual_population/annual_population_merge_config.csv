@@ -1,0 +1,5 @@
+parameter,value
+header_rows,1
+mapped_columns,"1,2,3,5,6"
+aggregate_duplicate_svobs,last
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod,#input"
