@@ -300,6 +300,43 @@ class LintMcfSourceTest(unittest.TestCase):
                 self.assertEqual(len(violations), 1)
                 self.assertIn(substr, violations[0].message)
 
+    def test_expected_cron_schedule_parity(self):
+        self.assertEqual(
+            _lint(
+                _VALID_MCF,
+                filename='provenance.mcf',
+                expected_cron_schedules={'ExampleImport': '0 5 * * 1'},
+            ),
+            [],
+        )
+
+        mismatch = _lint(
+            _VALID_MCF,
+            filename='provenance.mcf',
+            expected_cron_schedules={'ExampleImport': '0 6 * * 2'},
+        )
+        self.assertEqual(len(mismatch), 1)
+        self.assertEqual(mismatch[0].line, 15)
+        self.assertIn('does not match manifest `cron_schedule` "0 6 * * 2"',
+                      mismatch[0].message)
+
+        missing = _lint(
+            _VALID_MCF.replace('automaticRefreshSchedule: "0 5 * * 1"\n', ''),
+            filename='provenance.mcf',
+            expected_cron_schedules={'ExampleImport': '0 5 * * 1'},
+        )
+        self.assertEqual(len(missing), 1)
+        self.assertEqual(missing[0].line, 1)
+        self.assertIn('Missing `automaticRefreshSchedule`', missing[0].message)
+
+        bad_syntax = _lint(
+            _VALID_MCF.replace('"0 5 * * 1"', '"bad cron"'),
+            filename='provenance.mcf',
+            expected_cron_schedules={'ExampleImport': '0 6 * * 2'},
+        )
+        self.assertEqual(len(bad_syntax), 1)
+        self.assertIn('quoted 5-field cron expression', bad_syntax[0].message)
+
 
 class RunIntegrationTest(unittest.TestCase):
 
@@ -550,6 +587,44 @@ class RunIntegrationTest(unittest.TestCase):
             code, out = self._run(tmp, paths=[missing])
             self.assertEqual(code, 1, out)
             self.assertIn('no such file or directory', out)
+
+    def test_manifest_cron_schedule_parity(self):
+        for label, cron_val, expected_code, expected_substr in [
+            ('matching', '0 5 * * 1', 0, None),
+            ('mismatch', '0 6 * * 2', 1, 'does not match manifest'),
+            ('non_string', 123, 1, '`cron_schedule` for `ExampleImport`'),
+            ('omitted', None, 0, None),
+        ]:
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    imp_dir = os.path.join(tmp, 'statvar_imports', 'cron')
+                    os.makedirs(imp_dir)
+                    prov_path = os.path.join(imp_dir, 'provenance.mcf')
+                    manifest_path = os.path.join(imp_dir, 'manifest.json')
+                    with open(prov_path, 'w') as f:
+                        f.write(_VALID_MCF)
+                    spec = {
+                        'import_name': 'ExampleImport',
+                        'import_inputs': [{
+                            'node_mcf': 'provenance.mcf'
+                        }],
+                    }
+                    if cron_val is not None:
+                        spec['cron_schedule'] = cron_val
+                    with open(manifest_path, 'w') as f:
+                        json.dump({'import_specifications': [spec]}, f)
+
+                    code, out = self._run(tmp)
+                    self.assertEqual(code, expected_code, out)
+                    if expected_substr:
+                        self.assertIn(expected_substr, out)
+
+                    if label == 'mismatch':
+                        for target in (manifest_path, prov_path):
+                            single_code, single_out = self._run(tmp,
+                                                                paths=[target])
+                            self.assertEqual(single_code, 1, single_out)
+                            self.assertIn(expected_substr, single_out)
 
 
 if __name__ == '__main__':

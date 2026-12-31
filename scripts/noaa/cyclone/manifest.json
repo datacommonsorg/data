@@ -13,7 +13,10 @@
             ],
             "import_inputs": [
                 {
-                    "node_mcf": "gcs_output/output/ibtracs_entity.mcf"
+                    "node_mcf": [
+                        "gcs_output/output/ibtracs_entity.mcf",
+                        "CycloneNOAA_Entities_provenance.mcf"
+                    ]
                 }
             ],
             "validation_config_file": "validation_config_entities.json",
@@ -41,7 +44,10 @@
             ],
             "import_inputs": [
                 {
-                    "node_mcf": "gcs_output/output/ibtracs_stats.mcf"
+                    "node_mcf": [
+                        "gcs_output/output/ibtracs_stats.mcf",
+                        "CycloneNOAA_Stats_provenance.mcf"
+                    ]
                 }
             ],
             "validation_config_file": "validation_config_stats.json",
@@ -69,7 +75,8 @@
             "import_inputs": [
                 {
                     "template_mcf": "cyclone_path.tmcf",
-                    "cleaned_csv": "gcs_output/output/cyclone_path.csv"
+                    "cleaned_csv": "gcs_output/output/cyclone_path.csv",
+                    "node_mcf": "CycloneNOAA_Paths_provenance.mcf"
                 }
             ],
             "validation_config_file": "validation_config_paths.json",

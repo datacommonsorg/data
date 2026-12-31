@@ -12,6 +12,6 @@ sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-20
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/pep/us_pep_sexrace"
 sourceReleaseFrequency: "P1Y"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 10 * * 1"
+automaticRefreshSchedule: "0 10 * * 6"
 url: "https://www.census.gov/programs-surveys/popest.html"
 description: "US Census Population Estimates Program (PEP)."

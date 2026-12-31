@@ -1,0 +1,15 @@
+Node: dcid:dc/base/USDOL_ETA539
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsDepartmentOfLaborDol
+isPartOf: dcid:dc/d/UsDepartmentOfLaborDol_WeeklyClaimsAndExtendedBenefitsTriggerData
+provenanceCategory: dcid:StatisticsProvenance
+url: "https://oui.doleta.gov/unemploy/"
+sourceDataUrl: "https://oui.doleta.gov/unemploy/csv/ar539.csv"
+descriptionUrl: "https://www.dol.gov/ui/data.pdf"
+description: "The Department of Labor publishes raw data collected from the Employment & Training Administration (ETA)'s 539 reports. Please see https://datacommons.org/disclaimers for disclaimers about this data."
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/usa_dol/eta539"
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 16 * * 5"
+sourceReleaseFrequency: "P1W"

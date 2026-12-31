@@ -112,7 +112,7 @@ Each automated import folder in this repository defines its dataset attribution 
 - Public `https://` URLs with no internal paths (`cachedSourceDataUrl` must use `https://console.cloud.google.com/storage/browser/datacommons_public/`, and `dataTransformationLogic` must point to a directory under `https://github.com/datacommonsorg/data/tree/master/`)
 - No automation-owned or internal-only properties (`lastDataRefreshDate` and `latestObservationDate` are forbidden on automated imports and allowed on manual imports with `dcid:NoAutomaticRefresh`; `nextDataRefreshDate`, `dataBuildGroup`, etc. are always forbidden)
 - Valid ISO-8601 `sourceReleaseFrequency`, ISO date strings, and 5-field cron expressions
-- Bidirectional `manifest.json` `node_mcf` wiring: every referenced `*provenance.mcf` exists and matches `import_name`, and every `*provenance.mcf` next to a `manifest.json` is referenced by `node_mcf` (pass the import folder or `manifest.json` so orphan detection runs)
+- Bidirectional `manifest.json` `node_mcf` wiring: every referenced `*provenance.mcf` exists and matches `import_name`, every `*provenance.mcf` next to a `manifest.json` is referenced by `node_mcf` (pass the import folder or `manifest.json` so orphan detection runs), and `automaticRefreshSchedule` matches the manifest spec's `cron_schedule` when set
 
 ### Legacy exclusion lists
 

@@ -1,0 +1,18 @@
+Node: dcid:dc/base/DynamicWorld_Floods
+typeOf: dcid:Provenance
+source: dcid:dc/s/DynamicWorldProject
+isPartOf: dcid:dc/d/DynamicWorldProject_InferredFloodsFromDynamicWorld
+url: "https://dynamicworld.app/"
+license: "https://creativecommons.org/licenses/by/4.0/"
+licenseType: dcid:CreativeCommonsAttributionLicense
+processingMethod: dcid:CustomScript
+sourceDataUrl: "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1"
+descriptionUrl: "https://www.nature.com/articles/s41597-022-01307-4"
+description: "Monthly S2 Level-13 flood event area observations derived from Google Earth Engine Dynamic World V1 near-real-time land cover water probability bands masked against permanent water."
+citation: "Brown, C.F., Brumby, S.P., Guzder-Williams, B. et al. Dynamic World, Near real-time land cover dataset. Sci Data 9, 281 (2022)."
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/floods/dynamicworld_floods"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 8 2 * *"
+sourceReleaseFrequency: "P1M"

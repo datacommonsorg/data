@@ -14,7 +14,10 @@
                 {
                     "template_mcf": "dynamic_world_flood_output.tmcf",
                     "cleaned_csv": "output/dynamic_world_flood_output.csv",
-                    "node_mcf": "output/dynamic_world_flood_s2_places.mcf"
+                    "node_mcf": [
+                        "output/dynamic_world_flood_s2_places.mcf",
+                        "provenance.mcf"
+                    ]
                 }
             ],
             "source_files": [

@@ -13,6 +13,6 @@ importedSourceReleaseDate: "2024-05-16"
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/us_census/pep/population_estimates_by_asr"
 sourceReleaseFrequency: "P1Y"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 05 * * 1"
+automaticRefreshSchedule: "0 05 * * 3"
 url: "https://www2.census.gov/programs-surveys/popest/tables"
 description: "Annual US population estimates broken down by detailed age, sex, and race categories."

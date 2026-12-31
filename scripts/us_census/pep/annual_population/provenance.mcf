@@ -11,6 +11,6 @@ cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommo
 sourceDataUrl: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/"
 sourceReleaseFrequency: "P1Y"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "0 10 * * 2"
+automaticRefreshSchedule: "0 04 * * 0"
 url: "https://www.census.gov/programs-surveys/popest.html"
 description: "Annual aggregate US population estimates produced by the Census Population Estimates Program."

@@ -302,6 +302,7 @@ def lint_mcf_source(
     expected_import_names: list[str] | None = None,
     has_sibling_manifest: bool = False,
     is_referenced_by_manifest: bool = False,
+    expected_cron_schedules: dict[str, str] | None = None,
 ) -> list[Violation]:
     """Lints the text of a single `*provenance.mcf` file."""
     if source.startswith('\ufeff'):
@@ -526,15 +527,42 @@ def lint_mcf_source(
                         f'YYYY-MM-DD, got: {raw}',
                     ))
 
-    for ln, raw in props.get('automaticRefreshSchedule', []):
+    sched_entries = props.get('automaticRefreshSchedule', [])
+    sched_syntax_valid = True
+    parsed_scheds: list[tuple[int, str, list[str]]] = []
+    for ln, raw in sched_entries:
         vals = _parse_quoted_values(raw)
         if not vals or any(len(v.split()) != 5 for v in vals):
+            sched_syntax_valid = False
             violations.append(
                 Violation(
                     ln,
                     f'`automaticRefreshSchedule` must be a quoted 5-field '
                     f'cron expression, got: {raw}',
                 ))
+        else:
+            parsed_scheds.append((ln, raw, vals))
+
+    if (expected_cron_schedules and import_id and
+            import_id in expected_cron_schedules):
+        expected_cron = expected_cron_schedules[import_id]
+        if not sched_entries:
+            violations.append(
+                Violation(
+                    1,
+                    f'Missing `automaticRefreshSchedule` matching manifest '
+                    f'`cron_schedule` "{expected_cron}" for `{import_id}`.',
+                ))
+        elif sched_syntax_valid:
+            for ln, raw, vals in parsed_scheds:
+                if vals != [expected_cron]:
+                    violations.append(
+                        Violation(
+                            ln,
+                            f'`automaticRefreshSchedule` {raw} does not match '
+                            f'manifest `cron_schedule` "{expected_cron}" for '
+                            f'`{import_id}`.',
+                        ))
 
     return violations
 
@@ -551,9 +579,10 @@ def _is_under(path: str, roots: list[str]) -> bool:
 
 
 def _iter_manifest_node_mcf_items(
-        data: object, m_rel: str) -> tuple[list[tuple[str, str]], list[str]]:
-    """Extracts `(import_name, node_mcf_item)` pairs and shape errors."""
-    items_out: list[tuple[str, str]] = []
+        data: object,
+        m_rel: str) -> tuple[list[tuple[str, str, str]], list[str]]:
+    """Extracts `(import_name, node_mcf_item, cron_schedule)` and errors."""
+    items_out: list[tuple[str, str, str]] = []
     errors: list[str] = []
     if not isinstance(data, dict):
         errors.append(f'{m_rel}: manifest root must be a JSON object.')
@@ -573,6 +602,15 @@ def _iter_manifest_node_mcf_items(
                 f'{m_rel}: `import_specifications[{idx}].import_name` must '
                 'be a string.')
             continue
+        raw_cron = spec.get('cron_schedule')
+        cron_schedule = ''
+        if raw_cron is not None:
+            if not isinstance(raw_cron, str):
+                errors.append(
+                    f'{m_rel}: `cron_schedule` for `{imp_name}` must be a '
+                    'string.')
+                continue
+            cron_schedule = raw_cron.strip()
         inputs = spec.get('import_inputs', [])
         if inputs is None:
             continue
@@ -590,7 +628,7 @@ def _iter_manifest_node_mcf_items(
             if not nm:
                 continue
             if isinstance(nm, str):
-                items_out.append((imp_name, nm))
+                items_out.append((imp_name, nm, cron_schedule))
             elif isinstance(nm, list):
                 for entry in nm:
                     if not isinstance(entry, str):
@@ -598,7 +636,7 @@ def _iter_manifest_node_mcf_items(
                             f'{m_rel}: `node_mcf` entries for `{imp_name}` '
                             'must be strings.')
                     elif entry:
-                        items_out.append((imp_name, entry))
+                        items_out.append((imp_name, entry, cron_schedule))
             else:
                 errors.append(
                     f'{m_rel}: `node_mcf` for `{imp_name}` must be a string '
@@ -654,7 +692,7 @@ def _discover_files(paths: list[str]) -> tuple[list[str], list[str]]:
         except (OSError, UnicodeDecodeError, ValueError):
             continue
         node_items, _ = _iter_manifest_node_mcf_items(data, m_path)
-        for _, item in node_items:
+        for _, item, _ in node_items:
             if glob.has_magic(item):
                 for matched in sorted(
                         glob.glob(os.path.normpath(os.path.join(m_dir, item)))):
@@ -688,6 +726,7 @@ def run(
     manifests, prov_mcfs = _discover_files(paths)
     manifest_by_dir: dict[str, str] = {}
     referenced_mcfs: dict[str, list[str]] = {}
+    referenced_crons: dict[str, dict[str, str]] = {}
     manifest_errors: list[str] = []
 
     for m_abs in manifests:
@@ -702,7 +741,7 @@ def run(
             continue
         node_items, shape_errors = _iter_manifest_node_mcf_items(data, m_rel)
         manifest_errors.extend(shape_errors)
-        for imp_name, item in node_items:
+        for imp_name, item, cron_schedule in node_items:
             if glob.has_magic(item):
                 pattern = os.path.normpath(os.path.join(m_dir, item))
                 for matched in sorted(glob.glob(pattern)):
@@ -712,6 +751,9 @@ def run(
                         refs = referenced_mcfs.setdefault(target_abs, [])
                         if imp_name not in refs:
                             refs.append(imp_name)
+                        if cron_schedule:
+                            referenced_crons.setdefault(
+                                target_abs, {})[imp_name] = cron_schedule
                 continue
             if not item.endswith('provenance.mcf'):
                 continue
@@ -720,6 +762,9 @@ def run(
             refs = referenced_mcfs.setdefault(target_abs, [])
             if imp_name not in refs:
                 refs.append(imp_name)
+            if cron_schedule:
+                referenced_crons.setdefault(target_abs,
+                                            {})[imp_name] = cron_schedule
             if not os.path.isfile(target_abs):
                 manifest_errors.append(
                     f'{m_rel}: `node_mcf` entry `{item}` does not exist '
@@ -767,6 +812,7 @@ def run(
             expected_import_names=referenced_mcfs.get(p_abs),
             has_sibling_manifest=(os.path.dirname(p_abs) in manifest_by_dir),
             is_referenced_by_manifest=(p_abs in referenced_mcfs),
+            expected_cron_schedules=referenced_crons.get(p_abs),
         )
         if any(v.category == 'structure' for v in raw_violations):
             early_failed_files.add(rel_path)
