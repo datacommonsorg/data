@@ -1,0 +1,3 @@
+#key,property-1,value-1,property-2,value-2
+DEFAULT_PV,typeOf,dcs:SchoolDistrict,,
+GEOID,dcid,geoId/sch{Data},geoId,"""{Data}"""

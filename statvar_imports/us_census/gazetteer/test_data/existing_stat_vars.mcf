@@ -1,0 +1,5 @@
+Node: dcid:SurfaceArea
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Thing
+measuredProperty: dcid:area
+statType: dcid:measuredValue

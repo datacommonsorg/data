@@ -1,0 +1,8 @@
+parameter,value
+input_delimiter,|
+header_rows,1
+mapped_rows,1
+output_precision_digits,4
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input"
+# Canonical geoId/zip Place DCIDs and explicit SurfaceArea StatVar remap; skip redundant per-place supercededBy API calls
+reconcile_nodes,0

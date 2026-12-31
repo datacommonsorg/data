@@ -1,0 +1,4 @@
+dcid,typeOf,name,geoId,usCensusGeoId,ansiCode,censusAreaDescriptionCode,censusFunctionalStatusCode,containedInPlace,overlapsWith,landArea,waterArea,latitude,longitude,location,lowestGrade,highestGrade,combinedStatisticalAreaCode,statisticalAreaType
+geoId/01001,dcs:County,\"Autauga County\",\"01001\",\"0500000US01001\",\"00161526\",,,dcid:geoId/01,,\"[SquareMeter 1539631448]\",\"[SquareMeter 25677530]\",\"32.532237\",\"-86.64644\",\"[LatLong 32.532237 -86.64644]\",,,,
+geoId/02016,dcs:County,\"Aleutians West Census Area\",\"02016\",\"0500000US02016\",\"01419965\",,,dcid:geoId/02,,\"[SquareMeter 11363037836]\",\"[SquareMeter 25198483099]\",\"51.948964\",\"+179.621188\",\"[LatLong 51.948964 +179.621188]\",,,,
+geoId/12086,dcs:County,\"Miami-Dade County\",\"12086\",\"0500000US12086\",\"00295755\",,,dcid:geoId/12,,\"[SquareMeter 4920961268]\",\"[SquareMeter 1267351713]\",\"25.61396\",\"-80.501902\",\"[LatLong 25.61396 -80.501902]\",,,,

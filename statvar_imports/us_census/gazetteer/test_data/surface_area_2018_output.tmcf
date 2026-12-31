@@ -1,0 +1,8 @@
+Node: E:surface_area_2018_output->E0
+observationAbout: C:surface_area_2018_output->observationAbout
+observationDate: C:surface_area_2018_output->observationDate
+variableMeasured: C:surface_area_2018_output->variableMeasured
+value: C:surface_area_2018_output->value
+unit: C:surface_area_2018_output->unit
+measurementMethod: C:surface_area_2018_output->measurementMethod
+typeOf: dcs:StatVarObservation

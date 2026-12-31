@@ -1,0 +1,14 @@
+Node: dcid:dc/base/USCensusGazetteer_Places
+typeOf: dcid:Provenance
+source: dcid:dc/s/UsCensusBureau
+isPartOf: dcid:dc/d/UsCensusBureau_GazetteerFiles
+url: "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"
+description: "US Census Bureau Gazetteer geographic Place entities and properties (names, codes, containment, overlaps, land/water areas, coordinates, and school district grades) across 12 national geographic levels."
+license: "https://www.census.gov/about/policies/open-gov/open-data.html"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_census/gazetteer"
+sourceDataUrl: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
+sourceReleaseFrequency: "P1Y"
+provenanceCategory: dcid:PlaceProvenance
+entityResolutionType: dcid:IdResolutionWithoutKg

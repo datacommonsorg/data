@@ -1,0 +1,5 @@
+observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input
+dcid:geoId/12,2025,dcid:SurfaceArea,65758,SquareMile,DataCommonsAggregate,test_data/2025_surface_area_input.csv:2:2
+dcid:geoId/02016,2025,dcid:SurfaceArea,14116.4821,SquareMile,DataCommonsAggregate,test_data/2025_surface_area_input.csv:3:2
+dcid:geoId/1235000,2025,dcid:SurfaceArea,874.4583,SquareMile,DataCommonsAggregate,test_data/2025_surface_area_input.csv:4:2
+dcid:geoId/sch0100001,2025,dcid:SurfaceArea,91.0187,SquareMile,DataCommonsAggregate,test_data/2025_surface_area_input.csv:5:2

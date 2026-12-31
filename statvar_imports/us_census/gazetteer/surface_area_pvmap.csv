@@ -1,0 +1,8 @@
+#key,property-1,value-1,property-2,value-2,property-3,value-3,property-4,value-4,property-5,value-5,property-6,value-6,property-7,value-7
+USPS,UspsFlag,1,,,,,,,,,,,,
+GEOID,RawGeoId,{Data},observationAbout,dcid:zip/{Data},,,,,,,,,,
+CBSA_TYPE,UspsFlag,0,#Eval,"observationAbout='dcid:geoId/C'+RawGeoId",,,,,,,,,,
+LOGRADE,UspsFlag,0,#Eval,"observationAbout='dcid:geoId/sch'+RawGeoId",,,,,,,,,,
+GEOIDFQ,UspsFlag,0,#Eval,"observationAbout=('dcid:geoId/C'+Data.split('US',1)[1]) if Data.startswith('310M') else (('dcid:zip/'+Data.split('US',1)[1]) if Data.startswith('860Z') else (('dcid:geoId/sch'+Data.split('US',1)[1]) if Data[:3] in ('950','960','970','980') else ('dcid:geoId/'+Data.split('US',1)[1])))",,,,,,,,,,
+ALAND,LandAreaM2,{Number},#Eval,"observationAbout='dcid:geoId/'+RawGeoId if UspsFlag=='1' else observationAbout",,,,,,,,,,
+AWATER,value,{Number},#Eval,"value=round((float(LandAreaM2)+float(Number))/2589988.11,4)",populationType,Thing,measuredProperty,area,statType,measuredValue,unit,SquareMile,measurementMethod,DataCommonsAggregate

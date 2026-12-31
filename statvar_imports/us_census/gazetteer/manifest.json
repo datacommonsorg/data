@@ -1,0 +1,90 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "USCensusGeos_SurfaceArea",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html",
+            "provenance_description": "US Census Bureau Gazetteer total surface area (land plus water area in square miles) across national geographic levels from 2018 onward.",
+            "scripts": [
+                "download.py",
+                "run.sh --pass_b_only --filter_undefined_places"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/USCensusGeos_SurfaceArea/output/surface_area.tmcf",
+                    "cleaned_csv": "artifacts/USCensusGeos_SurfaceArea/output/surface_area.csv",
+                    "node_mcf": [
+                        "artifacts/USCensusGeos_SurfaceArea/output/surface_area*_stat_vars*.mcf",
+                        "USCensusGeos_SurfaceArea_provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/USCensusGeos_SurfaceArea/input_files/*/*.txt",
+                "artifacts/USCensusGeos_SurfaceArea/input_files/historical/*.csv",
+                "artifacts/USCensusGeos_SurfaceArea/counters/*",
+                "golden_data/golden_summary_report.csv",
+                "filter_undefined_places.py",
+                "surface_area_statvar_processor_config.csv",
+                "surface_area_pvmap.csv",
+                "surface_area_historical_config.csv",
+                "surface_area_historical_pvmap.csv",
+                "gazetteer_statvar_remap.csv",
+                "USCensusGeos_SurfaceArea_provenance.mcf",
+                "validation_config.json"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "0 05 15 * *",
+            "config_override": {
+                "skip_prod_ingestion": true
+            }
+        },
+        {
+            "import_name": "USCensusGazetteer_Places",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html",
+            "provenance_description": "US Census Bureau Gazetteer geographic Place entities and properties across 12 national geographic levels.",
+            "scripts": [
+                "download.py --nodownload_historical --output_dir=artifacts/USCensusGazetteer_Places/input_files",
+                "run.sh --pass_a_only --base_dir=artifacts/USCensusGazetteer_Places"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "gazetteer_places.tmcf",
+                    "cleaned_csv": "artifacts/USCensusGazetteer_Places/output/gazetteer_places.csv",
+                    "node_mcf": [
+                        "USCensusGazetteer_Places_provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/USCensusGazetteer_Places/input_files/*/*.txt",
+                "artifacts/USCensusGazetteer_Places/counters/*.csv",
+                "golden_data/golden_places.csv",
+                "gazetteer_places.tmcf",
+                "merge_places_csv.py",
+                "gazetteer_places_config.csv",
+                "gazetteer_places_usps_config.csv",
+                "gazetteer_places_place_config.csv",
+                "gazetteer_places_school_config.csv",
+                "gazetteer_places_common_pvmap.csv",
+                "gazetteer_places_geoid_pvmap.csv",
+                "gazetteer_places_name_trim_pvmap.csv",
+                "us_states_fips_pvmap.csv",
+                "places_school_grades_pvmap.csv",
+                "places_*.csv",
+                "USCensusGazetteer_Places_provenance.mcf",
+                "places_validation_config.json"
+            ],
+            "validation_config_file": "places_validation_config.json",
+            "config_override": {
+                "exclude_import_workflow": true,
+                "skip_prod_ingestion": true
+            }
+        }
+    ]
+}
