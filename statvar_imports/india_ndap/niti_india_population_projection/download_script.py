@@ -27,38 +27,39 @@ from urllib.parse import urlsplit
 from urllib.parse import urlunsplit
 
 from absl import app
-from absl import flags
 from absl import logging
-from google.cloud import storage
+import google.auth
+from google.cloud import secretmanager
 import pandas as pd
 import requests
-
-_FLAGS = flags.FLAGS
-
-_DEFAULT_CONFIG_PATH = (
-    'gs://unresolved_mcf/india_ndap/niti_india_population_projection/download_config.json'
-)
-
-
-def _define_flags() -> None:
-    """Defines command-line flags for this script."""
-    flags.DEFINE_string(
-        'download_config_path',
-        _DEFAULT_CONFIG_PATH,
-        'GCS or local path to download_config.json.',
-    )
-    flags.DEFINE_string(
-        'config_file_path',
-        None,
-        'Optional alias for --download_config_path.',
-    )
-
 
 _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
 
 _STATE_POP_COLUMN = 'Projected Population (UOM:Number), Scaling Factor:1000'
 _URBAN_POP_COLUMN = (
     'Projected Urban Population (UOM:Number), Scaling Factor:1000')
+
+_NDAP_URL = 'https://loadqa.ndapapi.com/v1/openapi'
+_DATASETS = (
+    {
+        'id': '7208',
+        'name': 'state_population',
+        'query': 'ind=I7208_4&dim=Country,StateName,StateCode,Year,D7208_3',
+        'output_file': 'input_files/india_state_population_input.csv',
+        'gender_key': 'D7208_3',
+        'value_key': 'I7208_4',
+        'value_column': _STATE_POP_COLUMN,
+    },
+    {
+        'id': '7209',
+        'name': 'state_urban_population',
+        'query': 'ind=I7209_4&dim=Country,StateName,StateCode,Year,D7209_3',
+        'output_file': 'input_files/india_state_urban_population_input.csv',
+        'gender_key': 'D7209_3',
+        'value_key': 'I7209_4',
+        'value_column': _URBAN_POP_COLUMN,
+    },
+)
 
 _SENSITIVE_QUERY_KEYS = frozenset({
     'api_key',
@@ -96,7 +97,8 @@ def _add_util_to_path() -> None:
 _add_util_to_path()
 
 try:
-    import file_util
+    import log_util
+    import redaction
 except ImportError as e:
     logging.fatal('Import Error: Could not find utility scripts: %s', e)
 
@@ -138,103 +140,28 @@ def _build_paginated_url(base_url: str, page_num: int) -> str:
     ))
 
 
-def load_config(path: str) -> Dict[str, Any]:
-    """Loads configuration JSON from GCS or local disk."""
-    if not path or not path.strip():
-        raise ValueError('Configuration path must be non-empty.')
-    if path.startswith('gs://'):
-        parts = urlsplit(path)
-        bucket_name = parts.netloc.strip()
-        blob_name = parts.path.lstrip('/')
-        if not bucket_name or not blob_name or blob_name.endswith('/'):
-            raise ValueError(
-                'Invalid GCS configuration URI (expected gs://<bucket>/<object>): '
-                f'{_sanitize_url(path)}')
-        client = storage.Client()
-        blob = client.bucket(bucket_name).blob(blob_name)
-        return json.loads(blob.download_as_text())
-    return file_util.file_load_py_dict(path)
+def _get_api_key(dataset_id: str) -> str:
+    """Returns the NDAP API key for one dataset.
 
-
-def normalize_datasets_config(config: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Normalizes download_config.json into a list of dataset specifications."""
-    if not isinstance(config, dict):
-        raise ValueError('Configuration payload must be a JSON object.')
-
-    if 'datasets' in config:
-        if not isinstance(config['datasets'], list):
-            raise ValueError("'datasets' in configuration must be a list.")
-        return config['datasets']
-
-    input_files_dir = config.get('input_files', 'input_files/')
-    state_pop_url = (config.get('state_population_url') or
-                     config.get('url_7208'))
-    urban_pop_url = (config.get('state_urban_population_url') or
-                     config.get('url_7209'))
-
-    if (not state_pop_url or not urban_pop_url) and isinstance(
-            config.get('url'), list):
-        for u in config['url']:
-            if not isinstance(u, str):
-                continue
-            if not state_pop_url and '7208' in u:
-                state_pop_url = u
-            elif not urban_pop_url and '7209' in u:
-                urban_pop_url = u
-
-    state_pop_url = (state_pop_url.strip()
-                     if isinstance(state_pop_url, str) else '')
-    urban_pop_url = (urban_pop_url.strip()
-                     if isinstance(urban_pop_url, str) else '')
-
-    missing_datasets: List[str] = []
-    if not state_pop_url:
-        missing_datasets.append('state_population_url (dataset 7208)')
-    if not urban_pop_url:
-        missing_datasets.append('state_urban_population_url (dataset 7209)')
-    if missing_datasets:
-        raise ValueError(
-            'Missing required dataset URL(s) in download configuration: ' +
-            ', '.join(missing_datasets))
-
-    return [
-        {
-            'name':
-                'state_population',
-            'url':
-                state_pop_url,
-            'output_file':
-                config.get(
-                    'state_population_output_file',
-                    os.path.join(input_files_dir,
-                                 'india_state_population_input.csv'),
-                ),
-            'gender_key':
-                config.get('state_population_gender_key', 'D7208_3'),
-            'value_key':
-                config.get('state_population_value_key', 'I7208_4'),
-            'value_column':
-                _STATE_POP_COLUMN,
-        },
-        {
-            'name':
-                'state_urban_population',
-            'url':
-                urban_pop_url,
-            'output_file':
-                config.get(
-                    'state_urban_population_output_file',
-                    os.path.join(input_files_dir,
-                                 'india_state_urban_population_input.csv'),
-                ),
-            'gender_key':
-                config.get('state_urban_population_gender_key', 'D7209_3'),
-            'value_key':
-                config.get('state_urban_population_value_key', 'I7209_4'),
-            'value_column':
-                _URBAN_POP_COLUMN,
-        },
-    ]
+    NDAP issues a separate key per dataset. Jobs read it from Secret Manager in
+    their own GCP project. Local runs can set NDAP_API_KEY_<dataset_id> instead.
+    """
+    api_key = os.environ.get(f'NDAP_API_KEY_{dataset_id}', '').strip()
+    if not api_key:
+        _, project = google.auth.default()
+        if not project:
+            raise ValueError('No GCP project found. Set GOOGLE_CLOUD_PROJECT '
+                             f'or NDAP_API_KEY_{dataset_id}.')
+        name = (f'projects/{project}/secrets/ndap-api-key-{dataset_id}'
+                '/versions/latest')
+        logging.info('Reading NDAP API key from %s', name)
+        client = secretmanager.SecretManagerServiceClient()
+        response = client.access_secret_version(name=name)
+        api_key = response.payload.data.decode('utf-8').strip()
+    if not api_key:
+        raise ValueError(f'NDAP API key for dataset {dataset_id} is empty.')
+    redaction.register_secrets(api_key)
+    return api_key
 
 
 def _is_missing_dimension(val: Any) -> bool:
@@ -457,6 +384,14 @@ def download_dataset(
                     f'Unexpected JSON payload type for {dataset_name} on page '
                     f'{page_num}')
 
+            # NDAP reports errors such as an invalid key with HTTP 200, which
+            # must fail the job rather than look like the last page.
+            if response_data.get('IsError') or 'Data' not in response_data:
+                message = redaction.redact_text(
+                    str(response_data.get('Message')))
+                raise RuntimeError(f'NDAP returned an error for {dataset_name} '
+                                   f'on page {page_num}: {message}')
+
             records = response_data.get('Data')
             if not records:
                 logging.info('No more records on page %d for %s.', page_num,
@@ -574,16 +509,13 @@ def save_dataset(rows: List[Tuple[Any, ...]], dataset_cfg: Dict[str,
 
 
 def main(_) -> None:
-    config_path = _FLAGS.config_file_path or _FLAGS.download_config_path
-    config = load_config(config_path)
-    datasets = normalize_datasets_config(config)
-    if not datasets:
-        raise RuntimeError(
-            f'No datasets configured in {_sanitize_url(config_path)}')
-
+    log_util.install_redacting_filter()
     session = requests.Session()
     try:
-        for dataset_cfg in datasets:
+        for dataset in _DATASETS:
+            api_key = _get_api_key(dataset['id'])
+            url = f"{_NDAP_URL}?API_Key={api_key}&{dataset['query']}"
+            dataset_cfg = {**dataset, 'url': url}
             rows = download_dataset(dataset_cfg, session=session)
             save_dataset(rows, dataset_cfg)
     finally:
@@ -591,5 +523,4 @@ def main(_) -> None:
 
 
 if __name__ == '__main__':
-    _define_flags()
     app.run(main)
