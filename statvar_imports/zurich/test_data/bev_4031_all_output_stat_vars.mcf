@@ -1,0 +1,66 @@
+Node: dcid:Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_BirthEvent_Female_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_BirthEvent_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_BirthEvent_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_BirthEvent_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_BirthEvent_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_BirthEvent_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_BirthEvent_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:Native
+

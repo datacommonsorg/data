@@ -1,0 +1,7 @@
+Node: E:child_birth_output->E0
+observationAbout: C:child_birth_output->observationAbout
+observationDate: C:child_birth_output->observationDate
+value: C:child_birth_output->value
+variableMeasured: C:child_birth_output->variableMeasured
+observationPeriod: C:child_birth_output->observationPeriod
+typeOf: dcs:StatVarObservation

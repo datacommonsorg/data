@@ -1,0 +1,14 @@
+Node: dcid:Count_Person_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:Native
+

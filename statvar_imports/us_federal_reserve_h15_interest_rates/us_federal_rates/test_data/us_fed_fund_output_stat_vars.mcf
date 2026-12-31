@@ -1,0 +1,24 @@
+Node: dcid:InterestRate_FinancialInstrument_1Year_FederalFund
+typeOf: dcid:StatisticalVariable
+populationType: dcid:FinancialInstrument
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+instrumentTerm: [1 Year]
+instrumentType: dcid:FederalFund
+
+Node: dcid:InterestRate_FinancialInstrument_1Year_PrimaryCredit
+typeOf: dcid:StatisticalVariable
+populationType: dcid:FinancialInstrument
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+instrumentTerm: [1 Year]
+instrumentType: dcid:PrimaryCredit
+
+Node: dcid:Mean_PrimeRate_FinancialInstrument_1Year_BankLoan
+typeOf: dcid:StatisticalVariable
+populationType: dcid:FinancialInstrument
+measuredProperty: dcid:primeRate
+statType: dcid:meanValue
+instrumentTerm: [1 Year]
+instrumentType: dcid:BankLoan
+

@@ -1,0 +1,170 @@
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_AFA
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Afghani (historical) (AFA)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:AFA
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_ANG
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Netherlands Antillean Guilder (ANG)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:ANG
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_AUD
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Australian Dollar (AUD)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:AUD
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_DKK
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Danish Krone (DKK)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:DKK
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_EUR
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Euro (EUR)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:EUR
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_GBP
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Pound Sterling (GBP)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:GBP
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_INR
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Indian Rupee (INR)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:INR
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_JPY
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Yen (JPY)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:JPY
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_LSL
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Loti (LSL)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:LSL
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_MVR
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Rufiyaa (MVR)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:MVR
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_PHP
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Philippine Peso (PHP)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:PHP
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_RWF
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Rwanda Franc (RWF)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:RWF
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_SLL
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Leone (SLL)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:SLL
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_TJS
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to Somoni (TJS)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:TJS
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_USD
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to US Dollar (USD)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:USD
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_XCD
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to East Caribbean Dollar (XCD)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:XCD
+
+Node: dcid:LocalCurrency_ExchangeRate_Currency_FromCurrency_USD_ToCurrency_XOF
+typeOf: dcid:StatisticalVariable
+name: "Local currency exchange rate from US Dollar (USD) to CFA Franc BCEAO (historical) (XOF)"
+populationType: dcid:Currency
+measuredProperty: dcid:exchangeRate
+measurementQualifier: dcid:LocalCurrency
+statType: dcid:measuredValue
+fromCurrency: dcid:USD
+toCurrency: dcid:XOF
+

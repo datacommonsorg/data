@@ -1,0 +1,8 @@
+Node: E:bev_4031_all_output->E0
+observationAbout: C:bev_4031_all_output->observationAbout
+observationDate: C:bev_4031_all_output->observationDate
+variableMeasured: C:bev_4031_all_output->variableMeasured
+value: C:bev_4031_all_output->value
+measurementMethod: C:bev_4031_all_output->measurementMethod
+#Aggregate: sum
+typeOf: dcs:StatVarObservation

@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_fao_currency_statvar_fao_currency",
+    "statvar_processor_args": {
+      "input_data": "test_data/fao_currency_input.csv",
+      "pv_map": "CurrencyFAO_pv_map.csv",
+      "config_file": "CurrencyFAO_metadata.csv",
+      "places_resolved_csv": "CurrencyFAO_place_map.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/fao_currency_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "fao_currency_statvar_fao_currency_output_csv",
+        "output_file": "output/fao_currency_output.csv",
+        "expected_output_file": "test_data/fao_currency_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "fao_currency_statvar_fao_currency_output_tmcf",
+        "output_file": "output/fao_currency_output.tmcf",
+        "expected_output_file": "test_data/fao_currency_output.tmcf"
+      },
+      {
+        "output_name": "fao_currency_statvar_fao_currency_output_stat_vars",
+        "output_file": "output/fao_currency_output_stat_vars.mcf",
+        "expected_output_file": "test_data/fao_currency_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

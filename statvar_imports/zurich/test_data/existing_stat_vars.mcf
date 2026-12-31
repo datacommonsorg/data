@@ -1,0 +1,580 @@
+Node: dcid:Count_Company
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Company
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Employed
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Employed
+
+Node: dcid:Count_Person_Employed_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Employed
+gender: dcid:Female
+
+Node: dcid:Count_Person_Employed_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:Employed
+gender: dcid:Male
+
+Node: dcid:Count_Person_FullTimeEmployee
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:FullTimeEmployee
+
+Node: dcid:Count_Person_FullTimeEmployee_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:FullTimeEmployee
+gender: dcid:Female
+
+Node: dcid:Count_Person_FullTimeEmployee_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:FullTimeEmployee
+gender: dcid:Male
+
+Node: dcid:Count_Person_0To9Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+
+Node: dcid:Count_Person_100OrMoreYears
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [100 - Years]
+
+Node: dcid:Count_Person_10To19Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+
+Node: dcid:Count_Person_20To29Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+
+Node: dcid:Count_Person_60To69Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+
+Node: dcid:Count_Person_70To79Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 79 Years]
+
+Node: dcid:Count_Person_80To89Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 89 Years]
+
+Node: dcid:Count_Person_90To99Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [90 99 Years]
+
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_BirthEvent_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_BirthEvent_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:Native
+
+Node: dcid:Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+nativity: dcid:Native
+
+Node: dcid:Count_BirthEvent_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_BirthEvent_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+
+Node: dcid:Count_Person_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+
+Node: dcid:Count_Person_0To9Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_0To9Years_Female_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Female
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_0To9Years_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_0To9Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_0To9Years_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_Person_0To9Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [0 9 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_10To19Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_10To19Years_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_Person_10To19Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [10 19 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_20To29Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_20To29Years_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_20To29Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [20 29 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_30To39Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+
+Node: dcid:Count_Person_30To39Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_30To39Years_Female_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_30To39Years_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_30To39Years_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_30To39Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_30To39Years_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_30To39Years_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_Person_30To39Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [30 39 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_50To59Years
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+
+Node: dcid:Count_Person_50To59Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_50To59Years_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_50To59Years_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_50To59Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_50To59Years_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_50To59Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [50 59 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_60To69Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_60To69Years_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_60To69Years_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_60To69Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_60To69Years_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_60To69Years_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_Person_60To69Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [60 69 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_70To79Years_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 79 Years]
+gender: dcid:Female
+
+Node: dcid:Count_Person_70To79Years_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 79 Years]
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_70To79Years_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [70 79 Years]
+nativity: dcid:Native
+
+Node: dcid:Count_Person_80To89Years_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 89 Years]
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_80To89Years_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 89 Years]
+gender: dcid:Male
+
+Node: dcid:Count_Person_80To89Years_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+age: [80 89 Years]
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Female_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_Person_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_Person_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:Native
+
+Node: dcid:Count_BirthEvent_Female_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_BirthEvent_Female_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+nativity: dcid:Native
+
+Node: dcid:Count_BirthEvent_Male_ForeignBorn
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:ForeignBorn
+
+Node: dcid:Count_BirthEvent_Male_Native
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+nativity: dcid:Native

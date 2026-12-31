@@ -1,0 +1,33 @@
+[
+  {
+    "test_name": "Test_child_birth_child_birth",
+    "statvar_processor_args": {
+      "input_data": "test_data/child_birth_input.csv",
+      "pv_map": "pvmap.csv",
+      "config_file": "metadata.csv",
+      "places_resolved_csv": "places_resolved.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/child_birth_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "child_birth_child_birth_output_csv",
+        "output_file": "output/child_birth_output.csv",
+        "expected_output_file": "test_data/child_birth_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "child_birth_child_birth_output_tmcf",
+        "output_file": "output/child_birth_output.tmcf",
+        "expected_output_file": "test_data/child_birth_output.tmcf"
+      },
+      {
+        "output_name": "child_birth_child_birth_output_stat_vars",
+        "output_file": "output/child_birth_output_stat_vars.mcf",
+        "expected_output_file": "test_data/child_birth_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

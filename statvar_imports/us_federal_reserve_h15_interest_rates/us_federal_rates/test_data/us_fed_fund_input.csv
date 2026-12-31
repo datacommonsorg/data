@@ -1,0 +1,30 @@
+"Series Description","Federal funds effective rate","Average majority prime rate charged by banks   on short-term loans to business,   quoted on an investment basis","The rate charged for primary credit under   amendment to the Board's Regulation A"
+"Unit:","Percent:_Per_Year","Percent:_Per_Year","Percent:_Per_Year"
+"Multiplier:","1","1","1"
+"Currency:","NA","NA","NA"
+"Unique Identifier: ","H15/H15/RIFSPFF_N.WW","H15/H15/RIFSPBLP_N.WW","H15/H15/RIFSRP_F02_N.WW"
+"Time Period","RIFSPFF_N.WW","RIFSPBLP_N.WW","RIFSRP_F02_N.WW"
+1972-04-05,4.16,4.79,
+1974-07-10,13.34,11.96,
+1976-10-13,5.02,6.75,
+1979-01-17,10.05,11.75,
+1981-04-22,15.55,17.00,
+1983-07-27,9.46,10.50,
+1985-10-30,7.89,9.50,
+1988-02-03,6.77,8.68,
+1990-05-09,8.20,10.00,
+1992-08-12,3.24,6.00,
+1994-11-16,5.22,7.96,
+1997-02-19,5.22,8.25,
+1999-05-26,4.73,7.75,
+2001-08-29,3.52,6.50,
+2003-12-03,1.00,4.00,2.00
+2006-03-08,4.51,7.50,5.50
+2008-06-11,1.99,5.00,2.25
+2010-09-15,0.19,3.25,0.75
+2012-12-19,0.17,3.25,0.75
+2015-03-25,0.12,3.25,0.75
+2017-06-28,1.16,4.25,1.75
+2019-10-02,1.85,5.00,2.50
+2022-01-05,0.08,3.25,0.25
+2024-04-10,5.33,8.50,5.50

@@ -1,0 +1,306 @@
+[
+  {
+    "test_name": "Test_Zurich_Population_Number_Of_Company_Workplace_Employees",
+    "statvar_processor_args": {
+      "input_data": "test_data/wir_2552_wiki_input.csv",
+      "pv_map": "wir_2552_wiki/wir_2552_wiki_pvmap.csv",
+      "config_file": "wir_2552_wiki/wir_2552_wiki_metadata.csv",
+      "output_columns": "observationAbout,observationDate,value,variableMeasured",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/wir_2552_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "wir_2552_wiki_output_csv",
+        "output_file": "output/wir_2552_wiki_output.csv",
+        "expected_output_file": "test_data/wir_2552_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "wir_2552_wiki_output_tmcf",
+        "output_file": "output/wir_2552_wiki_output.tmcf",
+        "expected_output_file": "test_data/wir_2552_wiki_output.tmcf"
+      },
+      {
+        "output_name": "wir_2552_wiki_output_stat_vars",
+        "output_file": "output/wir_2552_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/wir_2552_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_By_Age",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_3903_age10_wiki_input.csv",
+      "pv_map": "bev_3903_age10_wiki/bev_3903_age10_wiki_pvmap.csv",
+      "config_file": "bev_3903_age10_wiki/bev_3903_age10_wiki_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_3903_age10_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_3903_age10_wiki_output_csv",
+        "output_file": "output/bev_3903_age10_wiki_output.csv",
+        "expected_output_file": "test_data/bev_3903_age10_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_3903_age10_wiki_output_tmcf",
+        "output_file": "output/bev_3903_age10_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_3903_age10_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_3903_age10_wiki_output_stat_vars",
+        "output_file": "output/bev_3903_age10_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_3903_age10_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_3240_wiki_input.csv",
+      "pv_map": "bev_3240_wiki/bev_3240_wiki_pvmap.csv",
+      "config_file": "bev_3240_wiki/bev_3240_wiki_metadata.csv",
+      "output_columns": "observationAbout,observationDate,value,variableMeasured",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_3240_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_3240_wiki_output_csv",
+        "output_file": "output/bev_3240_wiki_output.csv",
+        "expected_output_file": "test_data/bev_3240_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_3240_wiki_output_tmcf",
+        "output_file": "output/bev_3240_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_3240_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_3240_wiki_output_stat_vars",
+        "output_file": "output/bev_3240_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_3240_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_Number_Of_Birth_By_Origin",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_4031_hel_wiki_input.csv",
+      "pv_map": "bev_4031_hel_wiki/bev_4031_hel_wiki_pvmap.csv",
+      "config_file": "bev_4031_hel_wiki/bev_4031_hel_wiki_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_4031_hel_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_4031_hel_wiki_output_csv",
+        "output_file": "output/bev_4031_hel_wiki_output.csv",
+        "expected_output_file": "test_data/bev_4031_hel_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_4031_hel_wiki_output_tmcf",
+        "output_file": "output/bev_4031_hel_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_4031_hel_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_4031_hel_wiki_output_stat_vars",
+        "output_file": "output/bev_4031_hel_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_4031_hel_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_Number_Of_Birth",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_4031_wiki_input.csv",
+      "pv_map": "bev_4031_wiki/bev_4031_wiki_pvmap.csv",
+      "config_file": "bev_4031_wiki/bev_4031_wiki_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_4031_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_4031_wiki_output_csv",
+        "output_file": "output/bev_4031_wiki_output.csv",
+        "expected_output_file": "test_data/bev_4031_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_4031_wiki_output_tmcf",
+        "output_file": "output/bev_4031_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_4031_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_4031_wiki_output_stat_vars",
+        "output_file": "output/bev_4031_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_4031_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_By_Origin",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_3903_hel_wiki_input.csv",
+      "pv_map": "bev_3903_hel_wiki/bev_3903_hel_wiki_pvmap.csv",
+      "config_file": "bev_3903_hel_wiki/bev_3903_hel_wiki_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_3903_hel_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_3903_hel_wiki_output_csv",
+        "output_file": "output/bev_3903_hel_wiki_output.csv",
+        "expected_output_file": "test_data/bev_3903_hel_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_3903_hel_wiki_output_tmcf",
+        "output_file": "output/bev_3903_hel_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_3903_hel_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_3903_hel_wiki_output_stat_vars",
+        "output_file": "output/bev_3903_hel_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_3903_hel_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_Number_Of_Birth_By_Sex",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_4031_sex_wiki_input.csv",
+      "pv_map": "bev_4031_sex_wiki/bev_4031_sex_wiki_pvmap.csv",
+      "config_file": "bev_4031_sex_wiki/bev_4031_sex_wiki_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_4031_sex_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_4031_sex_wiki_output_csv",
+        "output_file": "output/bev_4031_sex_wiki_output.csv",
+        "expected_output_file": "test_data/bev_4031_sex_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_4031_sex_wiki_output_tmcf",
+        "output_file": "output/bev_4031_sex_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_4031_sex_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_4031_sex_wiki_output_stat_vars",
+        "output_file": "output/bev_4031_sex_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_4031_sex_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_By_Sex",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_3903_sex_wiki_input.csv",
+      "pv_map": "bev_3903_sex_wiki/bev_3903_sex_wiki_pvmap.csv",
+      "config_file": "bev_3903_sex_wiki/bev_3903_sex_wiki_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_3903_sex_wiki_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_3903_sex_wiki_output_csv",
+        "output_file": "output/bev_3903_sex_wiki_output.csv",
+        "expected_output_file": "test_data/bev_3903_sex_wiki_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_3903_sex_wiki_output_tmcf",
+        "output_file": "output/bev_3903_sex_wiki_output.tmcf",
+        "expected_output_file": "test_data/bev_3903_sex_wiki_output.tmcf"
+      },
+      {
+        "output_name": "bev_3903_sex_wiki_output_stat_vars",
+        "output_file": "output/bev_3903_sex_wiki_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_3903_sex_wiki_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_By_Age_Sex_Origin",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_3903_all_input.csv",
+      "pv_map": "bev_3903_all/bev_3903_wiki_pvmap.csv,zurich_places_pvmap.csv",
+      "config_file": "bev_3903_all/bev_3903_wiki_metadata.csv",
+      "output_columns": "observationAbout,observationDate,variableMeasured,value,measurementMethod",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_3903_all_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_3903_all_output_csv",
+        "output_file": "output/bev_3903_all_output.csv",
+        "expected_output_file": "test_data/bev_3903_all_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_3903_all_output_tmcf",
+        "output_file": "output/bev_3903_all_output.tmcf",
+        "expected_output_file": "test_data/bev_3903_all_output.tmcf"
+      },
+      {
+        "output_name": "bev_3903_all_output_stat_vars",
+        "output_file": "output/bev_3903_all_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_3903_all_output_stat_vars.mcf"
+      }
+    ]
+  },
+  {
+    "test_name": "Test_Zurich_Population_Number_Of_Birth_By_Sex_Origin",
+    "statvar_processor_args": {
+      "input_data": "test_data/bev_4031_all_input.csv",
+      "pv_map": "bev_4031_all/bev_4031_wiki_pvmap.csv,zurich_places_pvmap.csv",
+      "config_file": "bev_4031_all/bev_4031_wiki_metadata.csv",
+      "output_columns": "observationAbout,observationDate,variableMeasured,value,measurementMethod",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/bev_4031_all_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "bev_4031_all_output_csv",
+        "output_file": "output/bev_4031_all_output.csv",
+        "expected_output_file": "test_data/bev_4031_all_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "bev_4031_all_output_tmcf",
+        "output_file": "output/bev_4031_all_output.tmcf",
+        "expected_output_file": "test_data/bev_4031_all_output.tmcf"
+      },
+      {
+        "output_name": "bev_4031_all_output_stat_vars",
+        "output_file": "output/bev_4031_all_output_stat_vars.mcf",
+        "expected_output_file": "test_data/bev_4031_all_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

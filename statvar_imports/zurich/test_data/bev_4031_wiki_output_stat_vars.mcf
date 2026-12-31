@@ -1,0 +1,6 @@
+Node: dcid:Count_BirthEvent
+typeOf: dcid:StatisticalVariable
+populationType: dcid:BirthEvent
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
