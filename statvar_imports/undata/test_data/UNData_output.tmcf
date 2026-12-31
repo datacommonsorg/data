@@ -5,6 +5,6 @@ value: C:UNData_output->value
 variableMeasured: C:UNData_output->variableMeasured
 unit: C:UNData_output->unit
 scalingFactor: C:UNData_output->scalingFactor
-typeOf: dcs:StatVarObservation
-measurementMethod: UNData
 #Aggregate: max
+measurementMethod: UNData
+typeOf: dcs:StatVarObservation
