@@ -1,0 +1,127 @@
+Node: dcid:Count_Student_Female_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Black or African American female student population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_Student_Female_HispanicOrLatino
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Female
+race: dcs:HispanicOrLatino
+
+Node: dcid:Count_Student_Female_Homeless
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Female homeless student population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+housingStatus: dcid:Homeless
+
+Node: dcid:Count_Student_Female_TwoOrMoreRaces
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Female
+race: dcs:TwoOrMoreRaces
+
+Node: dcid:Count_Student_Female_White
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Female
+race: dcs:White
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Female limited English proficiency student population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+englishProficiency: dcid:LimitedEnglishProficiency
+gender: dcid:Female
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Male limited English proficiency student population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+englishProficiency: dcid:LimitedEnglishProficiency
+gender: dcid:Male
+
+Node: dcid:Count_Student_Male_Asian
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Male
+race: dcs:Asian
+
+Node: dcid:Count_Student_Male_BlackOrAfricanAmericanAlone
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Male Black or African American alone student population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:BlackOrAfricanAmericanAlone
+
+Node: dcid:Count_Student_Male_HispanicOrLatino
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Male
+race: dcs:HispanicOrLatino
+
+Node: dcid:Count_Student_Male_Homeless
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Male homeless student population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+housingStatus: dcid:Homeless
+
+Node: dcid:Count_Student_Male_TwoOrMoreRaces
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Male
+race: dcs:TwoOrMoreRaces
+
+Node: dcid:Count_Student_Male_White
+typeOf: dcs:StatisticalVariable
+populationType: dcs:Student
+statType: dcs:measuredValue
+measuredProperty: dcs:count
+gender: dcs:Male
+race: dcs:White
+
+Node: dcid:Count_Student_WithDisability_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Female student with disability population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Female
+
+Node: dcid:Count_Student_WithDisability_Male
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+name: Male student with disability population
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+gender: dcid:Male

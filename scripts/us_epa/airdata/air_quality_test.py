@@ -17,15 +17,22 @@ Unit tests for air_quality.py
 Usage: python3 -m unittest discover -v -s . -p "*_test.py"
 '''
 import csv
+from datetime import datetime
+import io
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import zipfile
+
+import requests
 
 module_dir_ = os.path.dirname(__file__)
 
 sys.path.append(module_dir_)
 
+import air_quality
 from air_quality import _sanitize_dcid_component
 from air_quality import create_csv
 from air_quality import create_sites_mcf
@@ -753,6 +760,189 @@ class TestCriteriaGasesTest(unittest.TestCase):
             # Verify production file was NOT touched or appended to
             with open(prod_sites_mcf, 'r') as f:
                 self.assertEqual(f.read(), 'EXISTING_PRODUCTION_CONTENT\n')
+
+
+class TestMainDownloadLoop(unittest.TestCase):
+
+    @staticmethod
+    def _build_zip_bytes(filename: str, pollutant_code: str,
+                         year: int) -> bytes:
+        """Builds an in-memory EPA daily CSV zip for one pollutant and year."""
+        buf = io.BytesIO()
+        header = [
+            'State Code', 'County Code', 'Site Num', 'Parameter Code', 'POC',
+            'Latitude', 'Longitude', 'Pollutant Standard', 'Date Local',
+            'Units of Measure', 'Arithmetic Mean', '1st Max Value', 'AQI',
+            'Local Site Name'
+        ]
+        row = [
+            '11', '001', '0043', pollutant_code, '1', '38.921847', '-77.013178',
+            'Test Standard', f'{year}-05-31', 'Parts per billion', '0.6', '1.0',
+            '1', 'MCMILLAN NCore-PAMS'
+        ]
+        csv_buf = io.StringIO()
+        writer = csv.writer(csv_buf, lineterminator='\n')
+        writer.writerow(header)
+        writer.writerow(row)
+        with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr(f'{filename}.csv', csv_buf.getvalue())
+        return buf.getvalue()
+
+    @staticmethod
+    def _make_response(status_code: int, content: bytes = b'') -> mock.Mock:
+        resp = mock.Mock()
+        resp.status_code = status_code
+        resp.content = content
+        if status_code >= 400:
+            err = requests.exceptions.HTTPError(f'HTTP {status_code}',
+                                                response=resp)
+            resp.raise_for_status.side_effect = err
+        else:
+            resp.raise_for_status.return_value = None
+        return resp
+
+    def test_main_defaults_end_year_to_current_year(self):
+        fake_now = mock.Mock()
+        fake_now.now.return_value = datetime(2026, 12, 26)
+        fake_flags = mock.Mock(data_start_year=2025, data_end_year=0)
+        requested_urls = []
+
+        def fake_get(url, timeout=120):
+            del timeout
+            requested_urls.append(url)
+            stem = url.rsplit('/', 1)[-1].removesuffix('.zip')
+            _, code, yr = stem.split('_')
+            return self._make_response(
+                200, self._build_zip_bytes(stem, code, int(yr)))
+
+        mock_session = mock.Mock()
+        mock_session.get.side_effect = fake_get
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(air_quality, '_SCRIPT_DIR', tmp_dir), \
+                 mock.patch.object(air_quality, '_FLAGS', fake_flags), \
+                 mock.patch.object(air_quality, 'datetime', fake_now), \
+                 mock.patch.object(air_quality.requests, 'Session',
+                                   return_value=mock_session):
+                air_quality.main(['air_quality.py'])
+
+            self.assertEqual(len(requested_urls),
+                             len(air_quality.POLLUTANTS) * 2)
+            self.assertTrue(
+                any(u.endswith('daily_42401_2026.zip') for u in requested_urls))
+            with open(os.path.join(tmp_dir, 'EPA_AirQuality.csv'), 'r') as f:
+                rows = list(csv.DictReader(f))
+            dates = {r['Date'] for r in rows}
+            self.assertEqual(dates, {'2025-05-31', '2026-05-31'})
+            mock_session.close.assert_called_once()
+
+    def test_main_respects_explicit_data_end_year(self):
+        fake_now = mock.Mock()
+        fake_now.now.return_value = datetime(2026, 12, 26)
+        fake_flags = mock.Mock(data_start_year=2025, data_end_year=2025)
+        requested_urls = []
+
+        def fake_get(url, timeout=120):
+            del timeout
+            requested_urls.append(url)
+            stem = url.rsplit('/', 1)[-1].removesuffix('.zip')
+            _, code, yr = stem.split('_')
+            return self._make_response(
+                200, self._build_zip_bytes(stem, code, int(yr)))
+
+        mock_session = mock.Mock()
+        mock_session.get.side_effect = fake_get
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(air_quality, '_SCRIPT_DIR', tmp_dir), \
+                 mock.patch.object(air_quality, '_FLAGS', fake_flags), \
+                 mock.patch.object(air_quality, 'datetime', fake_now), \
+                 mock.patch.object(air_quality.requests, 'Session',
+                                   return_value=mock_session):
+                air_quality.main(['air_quality.py'])
+
+            self.assertEqual(len(requested_urls), len(air_quality.POLLUTANTS))
+            self.assertFalse(any('_2026.zip' in u for u in requested_urls))
+
+    def test_main_skips_404_for_unreleased_current_year(self):
+        fake_now = mock.Mock()
+        fake_now.now.return_value = datetime(2027, 2, 1)
+        fake_flags = mock.Mock(data_start_year=2026, data_end_year=0)
+
+        def fake_get(url, timeout=120):
+            del timeout
+            stem = url.rsplit('/', 1)[-1].removesuffix('.zip')
+            _, code, yr = stem.split('_')
+            if yr == '2027':
+                return self._make_response(404)
+            return self._make_response(
+                200, self._build_zip_bytes(stem, code, int(yr)))
+
+        mock_session = mock.Mock()
+        mock_session.get.side_effect = fake_get
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(air_quality, '_SCRIPT_DIR', tmp_dir), \
+                 mock.patch.object(air_quality, '_FLAGS', fake_flags), \
+                 mock.patch.object(air_quality, 'datetime', fake_now), \
+                 mock.patch.object(air_quality.requests, 'Session',
+                                   return_value=mock_session):
+                air_quality.main(['air_quality.py'])
+
+            with open(os.path.join(tmp_dir, 'EPA_AirQuality.csv'), 'r') as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), len(air_quality.POLLUTANTS))
+            self.assertEqual({r['Date'] for r in rows}, {'2026-05-31'})
+            self.assertFalse(
+                os.path.exists(os.path.join(tmp_dir, 'EPA_AirQuality.csv.tmp')))
+
+    def test_main_propagates_non_404_http_error_and_cleans_tmp(self):
+        fake_now = mock.Mock()
+        fake_now.now.return_value = datetime(2026, 12, 26)
+        fake_flags = mock.Mock(data_start_year=2026, data_end_year=2026)
+
+        mock_session = mock.Mock()
+        mock_session.get.return_value = self._make_response(500)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(air_quality, '_SCRIPT_DIR', tmp_dir), \
+                 mock.patch.object(air_quality, '_FLAGS', fake_flags), \
+                 mock.patch.object(air_quality, 'datetime', fake_now), \
+                 mock.patch.object(air_quality.requests, 'Session',
+                                   return_value=mock_session):
+                with self.assertRaises(requests.exceptions.HTTPError):
+                    air_quality.main(['air_quality.py'])
+
+            self.assertFalse(
+                os.path.exists(os.path.join(tmp_dir, 'EPA_AirQuality.csv.tmp')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(tmp_dir, 'EPA_AirQuality_sites.mcf.tmp')))
+            mock_session.close.assert_called_once()
+
+    def test_main_propagates_404_for_historical_year(self):
+        fake_now = mock.Mock()
+        fake_now.now.return_value = datetime(2026, 12, 26)
+        fake_flags = mock.Mock(data_start_year=2020, data_end_year=2026)
+
+        mock_session = mock.Mock()
+        mock_session.get.return_value = self._make_response(404)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch.object(air_quality, '_SCRIPT_DIR', tmp_dir), \
+                 mock.patch.object(air_quality, '_FLAGS', fake_flags), \
+                 mock.patch.object(air_quality, 'datetime', fake_now), \
+                 mock.patch.object(air_quality.requests, 'Session',
+                                   return_value=mock_session):
+                with self.assertRaises(requests.exceptions.HTTPError):
+                    air_quality.main(['air_quality.py'])
+
+            self.assertFalse(
+                os.path.exists(os.path.join(tmp_dir, 'EPA_AirQuality.csv.tmp')))
+            self.assertFalse(
+                os.path.exists(
+                    os.path.join(tmp_dir, 'EPA_AirQuality_sites.mcf.tmp')))
+            mock_session.close.assert_called_once()
 
 
 if __name__ == '__main__':

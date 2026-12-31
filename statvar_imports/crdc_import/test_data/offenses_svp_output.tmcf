@@ -1,0 +1,6 @@
+Node: E:offenses_svp_output->E0
+observationAbout: C:offenses_svp_output->observationAbout
+observationDate: C:offenses_svp_output->observationDate
+variableMeasured: C:offenses_svp_output->variableMeasured
+value: C:offenses_svp_output->value
+typeOf: dcs:StatVarObservation
