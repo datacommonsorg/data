@@ -134,7 +134,7 @@ def has_internet_access(
     try:
         requests.head(probe_url, timeout=timeout)
         return True
-    except Exception:  # pylint: disable=broad-except
+    except (requests.exceptions.RequestException, OSError):
         return False
 
 
