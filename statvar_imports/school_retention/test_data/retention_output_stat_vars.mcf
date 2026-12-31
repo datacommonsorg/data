@@ -1,0 +1,204 @@
+Node: dcid:Count_Student_Female_AmericanIndianOrAlaskaNative_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:AmericanIndianOrAlaskaNative
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Female_Asian_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Asian
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Female_Black_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:Black
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Female_HispanicOrLatino_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Female_NativeHawaiianOrOtherPacificIslanderAlone_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Female_TwoOrMoreRaces_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Female_White_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+race: dcid:White
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Female_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+englishProficiency: dcid:LimitedEnglishProficiency
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_LimitedEnglishProficiency_Male_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+englishProficiency: dcid:LimitedEnglishProficiency
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_AmericanIndianOrAlaskaNative_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:AmericanIndianOrAlaskaNative
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_Asian_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Asian
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_Black_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:Black
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_HispanicOrLatino_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:HispanicOrLatino
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_NativeHawaiianOrOtherPacificIslanderAlone_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:NativeHawaiianOrOtherPacificIslanderAlone
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_TwoOrMoreRaces_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:TwoOrMoreRaces
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_Male_White_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Male
+race: dcid:White
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_WithDisability_IDEA_Female_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+educationProgram: dcid:IDEA
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_WithDisability_IDEA_Male_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+educationProgram: dcid:IDEA
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_WithDisability_Section504Plan_Female_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+educationProgram: dcid:Section504Plan
+gender: dcid:Female
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+
+Node: dcid:Count_Student_WithDisability_Section504Plan_Male_SchoolGrade5_StudentRetained
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+disabilityStatus: dcid:WithDisability
+educationProgram: dcid:Section504Plan
+gender: dcid:Male
+schoolGradeLevel: dcid:SchoolGrade5
+studentStatus: dcid:StudentRetained
+

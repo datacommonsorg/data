@@ -1,0 +1,35 @@
+[
+  {
+    "test_name": "Test_Indonesia_Census_Health",
+    "statvar_processor_args": {
+      "input_data": "test_data/aids_cases_by_province_input.csv,test_data/contraception_method_by_province_input.csv,test_data/disease_cases_by_province_input.csv,test_data/health_complaint_by_province_input.csv,test_data/hospitals_and_public_health_centers_by_province_input.csv,test_data/infant_mortality_rate_by_province_input.csv,test_data/life_expectancy_by_regency_city_and_gender_input.csv,test_data/malaria_incidence_per_1000_population_input.csv,test_data/obesity_prevalence_by_gender_input.csv,test_data/obesity_prevalence_by_urban_rural_input.csv,test_data/outpatient_treatment_female_by_province_input.csv,test_data/outpatient_treatment_male_by_province_input.csv,test_data/smoked_tobacco_by_province_input.csv,test_data/tuberculosis_incidence_per_100000_population_input.csv,test_data/unmet_need_of_health_services_by_province_input.csv",
+      "pv_map": "indonesia_health_pvmap.csv",
+      "config_file": "indonesia_health_metadata.csv",
+      "places_resolved_csv": "indonesia_health_places_resolved.csv",
+      "statvar_dcid_remap_csv": "statvar_remap.csv",
+      "existing_schema_mcf": "indonesia_health_schema.mcf",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/indonesia_health_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Indonesia_Census_Health_output_csv",
+        "output_file": "output/indonesia_health_output.csv",
+        "expected_output_file": "test_data/indonesia_health_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Indonesia_Census_Health_output_tmcf",
+        "output_file": "output/indonesia_health_output.tmcf",
+        "expected_output_file": "test_data/indonesia_health_output.tmcf"
+      },
+      {
+        "output_name": "Indonesia_Census_Health_output_stat_vars",
+        "output_file": "output/indonesia_health_output_stat_vars.mcf",
+        "expected_output_file": "test_data/indonesia_health_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

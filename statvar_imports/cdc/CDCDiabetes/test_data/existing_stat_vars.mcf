@@ -1,0 +1,164 @@
+Node: dcid:Percent_Person_20OrMoreYears_Obesity
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: 20 Years or More, Obesity"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+healthBehavior: dcid:Obesity
+
+Node: dcid:Percent_Person_20OrMoreYears_PhysicalInactivity
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: 20 Years or More, Physical Inactivity"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+healthBehavior: dcid:PhysicalInactivity
+
+Node: dcid:Percent_Person_20OrMoreYears_WithDiabetes
+typeOf: dcid:StatisticalVariable
+name: "Percent of Population 20 Years or Older With Diabetes"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+healthOutcome: dcid:Diabetes
+
+Node: dcid:dc/1yfe8eezs4jbc
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+healthBehavior: dcid:PhysicalInactivity
+
+Node: dcid:dc/4lvmzr1h1ylk1
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: Female, Obesity"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+gender: dcid:Female
+healthBehavior: dcid:Obesity
+
+Node: dcid:dc/73vt0flpsz26b
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+gender: dcid:Male
+healthBehavior: dcid:Obesity
+
+Node: dcid:dc/bv6fv4et0d8pd
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+gender: dcid:Male
+healthBehavior: dcid:PhysicalInactivity
+
+Node: dcid:dc/bzfel0wfs6qhf
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+healthBehavior: dcid:Obesity
+
+Node: dcid:dc/d4j16hnl53es2
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+healthOutcome: dcid:Diabetes
+
+Node: dcid:dc/h3vxgc4gwl4c7
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+gender: dcid:Female
+healthBehavior: dcid:Obesity
+
+Node: dcid:dc/nh3s4skee5483
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: Female, Diabetes"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+gender: dcid:Female
+healthOutcome: dcid:Diabetes
+
+Node: dcid:dc/ryjdx30rfbfbb
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+gender: dcid:Female
+healthOutcome: dcid:Diabetes
+
+Node: dcid:dc/t1hj2ymqdg5s6
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+gender: dcid:Female
+healthBehavior: dcid:PhysicalInactivity
+
+Node: dcid:dc/tcqb49dvg7k53
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: Female, Physical Inactivity"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+gender: dcid:Female
+healthBehavior: dcid:PhysicalInactivity
+
+Node: dcid:dc/ty7pq88d26963
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: Male, Physical Inactivity"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+gender: dcid:Male
+healthBehavior: dcid:PhysicalInactivity
+
+Node: dcid:dc/x13tvt8jsgrm4
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: Male, Obesity"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+gender: dcid:Male
+healthBehavior: dcid:Obesity
+
+Node: dcid:dc/xmpy89x1nh8cg
+typeOf: dcid:StatisticalVariable
+name: "Prevalence: Male, Diabetes"
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:measuredValue
+age: dcid:Years20Onwards
+gender: dcid:Male
+healthOutcome: dcid:Diabetes
+
+Node: dcid:dc/xwtlmj1vg7618
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Person
+measuredProperty: dcid:percent
+statType: dcid:stdError
+age: dcid:Years20Onwards
+gender: dcid:Male
+healthOutcome: dcid:Diabetes
