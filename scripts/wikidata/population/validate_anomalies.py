@@ -17,7 +17,6 @@ from collections import OrderedDict
 from collections import defaultdict
 import csv
 from datetime import datetime
-from datetime import timezone
 import gzip
 import json
 import os
@@ -471,20 +470,9 @@ def _resolve_refresh_date(
     gcs_base_path: Optional[str] = None,
     gcs_client=None,
 ) -> str:
-    if dump_metadata_json and os.path.exists(dump_metadata_json):
-        with open(dump_metadata_json, 'r', encoding='utf-8') as f:
-            meta = json.load(f)
-        dv = str(meta.get('dump_version', ''))
-        if len(dv) == 8 and dv.isdigit():
-            return f'{dv[:4]}-{dv[4:6]}-{dv[6:8]}'
-    if gcs_base_path:
-        snap = gcs_cache.find_latest_committed_snapshot(gcs_base_path,
-                                                        client=gcs_client)
-        if snap:
-            dv = str(snap.get('dump_version', ''))
-            if len(dv) == 8 and dv.isdigit():
-                return f'{dv[:4]}-{dv[4:6]}-{dv[6:8]}'
-    return datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    return gcs_cache.resolve_refresh_date(dump_metadata_json,
+                                          gcs_base_path=gcs_base_path,
+                                          gcs_client=gcs_client)
 
 
 def validate_anomalies(
@@ -601,13 +589,11 @@ def validate_anomalies(
             skipped_places_count = len(skipped_audit)
             skipped_places_csv = os.path.join(output_dir,
                                               'skipped_undefined_places.csv')
-            with open(skipped_places_csv, 'w', encoding='utf-8',
-                      newline='') as f:
-                writer = csv.writer(f)
-                writer.writerow([
-                    'dcid', 'observation_count', 'earliest_date', 'latest_date'
-                ])
-                writer.writerows(skipped_audit)
+            gcs_cache.write_csv_atomic(
+                skipped_places_csv,
+                ['dcid', 'observation_count', 'earliest_date', 'latest_date'],
+                skipped_audit,
+            )
             logging.info(
                 'skip_undefined_places: dropped %d rows across %d undefined places -> %s',
                 skipped_rows_count, skipped_places_count, skipped_places_csv)
@@ -620,12 +606,11 @@ def validate_anomalies(
     counters.set_counter('skipped_undefined_places_count', skipped_places_count)
 
     anomalies_csv = os.path.join(output_dir, 'anomalies_audit.csv')
-    with open(anomalies_csv, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f)
-        writer.writerow([
-            'dcid', 'observationDate', 'value', 'check_type', 'action', 'detail'
-        ])
-        writer.writerows(anomalies)
+    gcs_cache.write_csv_atomic(
+        anomalies_csv,
+        ['dcid', 'observationDate', 'value', 'check_type', 'action', 'detail'],
+        anomalies,
+    )
 
     counters_csv = os.path.join(output_dir, 'validation_counters.csv')
     gcs_cache.export_counters_csv(counters, counters_csv)
@@ -633,12 +618,12 @@ def validate_anomalies(
     final_csv_dir = os.path.join(output_dir, 'output')
     os.makedirs(final_csv_dir, exist_ok=True)
     final_csv = os.path.join(final_csv_dir, 'wikidata_population.csv')
-    with open(final_csv, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f)
-        writer.writerow(['observationAbout', 'observationDate', 'value'])
-        for r in kept:
-            writer.writerow(
-                [r['observationAbout'], r['observationDate'], r['value']])
+    gcs_cache.write_csv_atomic(
+        final_csv,
+        ['observationAbout', 'observationDate', 'value'],
+        ([r['observationAbout'], r['observationDate'], r['value']]
+         for r in kept),
+    )
 
     dates = [r['observationDate'] for r in kept]
     earliest_date = min(dates) if dates else ''
@@ -703,8 +688,7 @@ def _define_flags():
 
 def main(_):
     FLAGS = flags.FLAGS
-    gcs_base = (os.environ.get('WIKIDATA_GCS_BASE_PATH') or
-                FLAGS.gcs_base_path or None)
+    gcs_base = gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path)
     validate_anomalies(
         raw_population_csv=FLAGS.raw_population_csv,
         output_dir=FLAGS.output_dir,

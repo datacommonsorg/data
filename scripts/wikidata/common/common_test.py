@@ -235,6 +235,35 @@ class ConfigLoaderTest(unittest.TestCase):
             self.assertEqual(allowed, {'P31', 'P1566', 'P1082'})
             self.assertEqual(rejected, {'P2002'})
 
+    def test_resolve_gcs_base_path_and_write_csv_atomic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_env = os.environ.get('WIKIDATA_GCS_BASE_PATH')
+            try:
+                os.environ.pop('WIKIDATA_GCS_BASE_PATH', None)
+                self.assertEqual(
+                    gcs_cache.resolve_gcs_base_path(''),
+                    gcs_cache.DEFAULT_GCS_BASE_PATH,
+                )
+                self.assertEqual(
+                    gcs_cache.resolve_gcs_base_path('gs://flag-bucket/wd'),
+                    'gs://flag-bucket/wd',
+                )
+                os.environ['WIKIDATA_GCS_BASE_PATH'] = 'gs://env-bucket/wd'
+                self.assertEqual(
+                    gcs_cache.resolve_gcs_base_path('gs://flag-bucket/wd'),
+                    'gs://env-bucket/wd',
+                )
+            finally:
+                if old_env is None:
+                    os.environ.pop('WIKIDATA_GCS_BASE_PATH', None)
+                else:
+                    os.environ['WIKIDATA_GCS_BASE_PATH'] = old_env
+
+            out_csv = os.path.join(tmp, 'sub', 'atomic.csv')
+            gcs_cache.write_csv_atomic(out_csv, ['k', 'v'], [['a', '1']])
+            with open(out_csv, 'r', encoding='utf-8') as f:
+                self.assertEqual(f.read().splitlines(), ['k,v', 'a,1'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -20,33 +20,30 @@
 ARG build_type=cloud
 
 # build base image with all the dependencies installed
-FROM python:3.12.8 AS base
-RUN apt-get update && apt-get install -y jq \
-gnupg \
-apt-transport-https \
-ca-certificates \
-libglib2.0-0 \
-libnss3 \
-libgconf-2-4 \
-libatk1.0-0 \
-libgtk-3-0 \
-libx11-6 \
-libasound2 \
-fonts-liberation \
-xdg-utils \
-chromium \
-chromium-driver \
-p7zip-full \
-libeccodes-dev \
-libeccodes-tools \
-&& rm -rf /var/lib/apt/lists/*
-# Install the Google Cloud CLI
+FROM python:3.12-slim-trixie AS base
+ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
-    curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
-    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] http://packages.cloud.google.com/apt cloud-sdk main" | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list && \
+    apt-get install -y --no-install-recommends \
+      jq \
+      gnupg \
+      ca-certificates \
+      curl \
+      git \
+      fonts-liberation \
+      chromium \
+      chromium-driver \
+      7zip \
+      libeccodes-dev \
+      libeccodes-tools && \
+    curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee /etc/apt/sources.list.d/google-cloud-sdk.list && \
     apt-get update && \
-    apt-get install -y google-cloud-cli
+    apt-get install -y --no-install-recommends google-cloud-cli && \
+    rm -rf /var/lib/apt/lists/*
 
+# Cloud Batch injects CLOUDSDK_PYTHON=/usr/bin/python3 at runtime, which
+# overrides image ENV; python:3.12-slim installs Python at /usr/local/bin/python3.
+RUN ln -sfn /usr/local/bin/python3 /usr/bin/python3
 
 ENV JAVA_HOME=/usr/local/openjdk-17
 COPY --from=openjdk:17.0.1-slim $JAVA_HOME $JAVA_HOME
@@ -60,7 +57,11 @@ ENV GRPC_VERBOSITY=ERROR
 
 COPY requirements.txt .
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
-RUN uv pip install --system -r requirements.txt
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends build-essential && \
+    uv pip install --system --no-cache -r requirements.txt && \
+    apt-get purge -y --auto-remove build-essential && \
+    rm -rf /var/lib/apt/lists/*
 
 ARG CACHE_BUSTER=1
 ADD https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar

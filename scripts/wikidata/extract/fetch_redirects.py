@@ -286,7 +286,7 @@ def main(_):
         output_csv=FLAGS.output_csv,
         sleep_sec=FLAGS.sleep_sec,
         force_refresh=FLAGS.force_refresh,
-        gcs_base_path=FLAGS.gcs_base_path or None,
+        gcs_base_path=gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path),
     )
 
 

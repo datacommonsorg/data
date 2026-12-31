@@ -14,8 +14,6 @@
 """Stage 2A (Part 2): Emit WikidataGeos, WikidataI18nNames, and WikidataOtherIdGeos MCFs."""
 
 from collections import OrderedDict
-from datetime import datetime
-from datetime import timezone
 import glob
 import gzip
 import json
@@ -200,20 +198,9 @@ def _resolve_refresh_date(
     gcs_base_path: Optional[str] = None,
     gcs_client=None,
 ) -> str:
-    if dump_metadata_json and os.path.exists(dump_metadata_json):
-        with open(dump_metadata_json, 'r', encoding='utf-8') as f:
-            meta = json.load(f)
-        dv = str(meta.get('dump_version', ''))
-        if len(dv) == 8 and dv.isdigit():
-            return f'{dv[:4]}-{dv[4:6]}-{dv[6:8]}'
-    if gcs_base_path:
-        snap = gcs_cache.find_latest_committed_snapshot(gcs_base_path,
-                                                        client=gcs_client)
-        if snap:
-            dv = str(snap.get('dump_version', ''))
-            if len(dv) == 8 and dv.isdigit():
-                return f'{dv[:4]}-{dv[4:6]}-{dv[6:8]}'
-    return datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    return gcs_cache.resolve_refresh_date(dump_metadata_json,
+                                          gcs_base_path=gcs_base_path,
+                                          gcs_client=gcs_client)
 
 
 def emit_place_mcfs(
@@ -488,7 +475,7 @@ def main(_):
         extract_properties_json=FLAGS.extract_properties_json,
         output_dir=FLAGS.output_dir,
         dump_metadata_json=FLAGS.dump_metadata_json or None,
-        gcs_base_path=FLAGS.gcs_base_path or None,
+        gcs_base_path=gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path),
         records_per_shard=FLAGS.mcf_records_per_shard,
         shard_count=FLAGS.mcf_shard_count,
     )

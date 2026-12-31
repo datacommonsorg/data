@@ -1330,6 +1330,46 @@ class HardeningEdgeCaseTest(unittest.TestCase):
         self.assertEqual(mock_popen.call_args.args[0],
                          ['/usr/bin/lbzip2', '-dc'])
 
+    def test_existing_places_sql_joins_node_value_for_plain_text_name(self):
+        sql = export_dc_baseline.EXISTING_PLACES_SQL.format(
+            project='datcom-store', dataset='spanner_dc_graph_prod_DEFAULT')
+        self.assertIn('LEFT JOIN `datcom-store.spanner_dc_graph_prod_DEFAULT.Node` n', sql)
+        self.assertIn("ON e.predicate = 'name' AND e.object_id = n.subject_id", sql)
+        self.assertIn("ANY_VALUE(IF(e.predicate = 'name', n.value, NULL)) AS existing_name", sql)
+        self.assertNotIn("IF(e.predicate = 'name', e.object_id", sql)
+
+        class FakeField:
+            def __init__(self, name):
+                self.name = name
+
+        class FakeRows:
+            schema = [
+                FakeField('dcid'),
+                FakeField('qid'),
+                FakeField('existing_type_of'),
+                FakeField('existing_name'),
+                FakeField('existing_contained_in'),
+            ]
+            def __iter__(self):
+                yield {
+                    'dcid': 'country/FRA',
+                    'qid': 'Q142',
+                    'existing_type_of': 'Country',
+                    'existing_name': 'France',
+                    'existing_contained_in': 'europe',
+                }
+
+        fake_bq = mock.MagicMock()
+        fake_bq.query.return_value.result.return_value = FakeRows()
+        with tempfile.TemporaryDirectory() as tmp:
+            out_csv = os.path.join(tmp, 'existing_places.csv')
+            count = export_dc_baseline._write_query_to_csv(fake_bq, sql, out_csv)
+            self.assertEqual(count, 1)
+            with open(out_csv, 'r', encoding='utf-8') as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(rows[0]['existing_name'], 'France')
+            self.assertNotIn(':', rows[0]['existing_name'])
+
 
 if __name__ == '__main__':
     unittest.main()

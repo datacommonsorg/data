@@ -64,9 +64,11 @@ props AS (
   SELECT
     e.subject_id AS dcid,
     STRING_AGG(DISTINCT IF(e.predicate = 'typeOf', e.object_id, NULL), '|') AS existing_type_of,
-    ANY_VALUE(IF(e.predicate = 'name', e.object_id, NULL)) AS existing_name,
+    ANY_VALUE(IF(e.predicate = 'name', n.value, NULL)) AS existing_name,
     STRING_AGG(DISTINCT IF(e.predicate = 'containedInPlace', e.object_id, NULL), '|') AS existing_contained_in
   FROM `{project}.{dataset}.Edge` e
+  LEFT JOIN `{project}.{dataset}.Node` n
+    ON e.predicate = 'name' AND e.object_id = n.subject_id
   WHERE e.subject_id IN (SELECT DISTINCT dcid FROM wd_nodes)
     AND e.predicate IN ('typeOf', 'name', 'containedInPlace')
   GROUP BY e.subject_id
@@ -262,7 +264,7 @@ def main(_):
         bq_dataset=FLAGS.bq_dataset,
         existing_places_override=FLAGS.existing_places_csv or None,
         baseline_pop_override=FLAGS.baseline_pop_csv or None,
-        gcs_base_path=FLAGS.gcs_base_path or None,
+        gcs_base_path=gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path),
         min_existing_places_rows=FLAGS.min_existing_places_rows,
     )
 

@@ -450,3 +450,66 @@ def find_valid_snapshot(
             meta.get('config_hash') == config_hash):
         return meta
     return None
+
+
+DEFAULT_GCS_BASE_PATH = 'gs://datcom-prod-imports/scripts/wikidata'
+
+
+def resolve_gcs_base_path(
+    flag_value: Optional[str] = None,
+    default: Optional[str] = DEFAULT_GCS_BASE_PATH,
+) -> Optional[str]:
+    """Resolves the Wikidata GCS/local base path.
+
+    Precedence: WIKIDATA_GCS_BASE_PATH env var > CLI flag_value > default.
+    """
+    env_val = os.environ.get('WIKIDATA_GCS_BASE_PATH', '').strip()
+    if env_val:
+        return env_val
+    if flag_value and flag_value.strip():
+        return flag_value.strip()
+    return default
+
+
+def resolve_refresh_date(
+    dump_metadata_json: Optional[str],
+    gcs_base_path: Optional[str] = None,
+    gcs_client=None,
+) -> str:
+    """Resolves YYYY-MM-DD refresh date from dump metadata, GCS snapshot, or today UTC."""
+    if dump_metadata_json and os.path.exists(dump_metadata_json):
+        with open(dump_metadata_json, 'r', encoding='utf-8') as f:
+            meta = json.load(f)
+        dv = str(meta.get('dump_version', ''))
+        if len(dv) == 8 and dv.isdigit():
+            return f'{dv[:4]}-{dv[4:6]}-{dv[6:8]}'
+    if gcs_base_path:
+        snap = find_latest_committed_snapshot(gcs_base_path, client=gcs_client)
+        if snap:
+            dv = str(snap.get('dump_version', ''))
+            if len(dv) == 8 and dv.isdigit():
+                return f'{dv[:4]}-{dv[4:6]}-{dv[6:8]}'
+    return datetime.now(timezone.utc).strftime('%Y-%m-%d')
+
+
+def write_csv_atomic(path: str, header: list, rows) -> None:
+    """Writes a CSV file atomically via a temporary file and os.replace()."""
+    import csv as _csv
+
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp_path = f'{path}.tmp.{os.getpid()}'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8', newline='') as f:
+            writer = _csv.writer(f)
+            writer.writerow(header)
+            writer.writerows(rows)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise

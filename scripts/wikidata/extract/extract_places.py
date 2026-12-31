@@ -1015,7 +1015,7 @@ def main(_):
     run_extract(
         dump_path=FLAGS.dump_path,
         dump_version=FLAGS.dump_version,
-        gcs_base_path=FLAGS.gcs_base_path,
+        gcs_base_path=gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path),
         existing_places_csv=FLAGS.existing_places_csv,
         place_types_path=FLAGS.place_types_json,
         extract_properties_path=FLAGS.extract_properties_json,

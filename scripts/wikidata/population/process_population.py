@@ -365,23 +365,22 @@ def process_population(
     counters.set_counter('observations_kept', len(best_by_key))
 
     raw_pop_csv = os.path.join(output_dir, 'raw_population.csv')
-    with open(raw_pop_csv, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f)
-        writer.writerow([
+    gcs_cache.write_csv_atomic(
+        raw_pop_csv,
+        [
             'observationAbout', 'observationDate', 'value', 'qid',
             'statement_id', 'rank', 'is_census'
-        ])
-        for key in sorted(best_by_key):
-            row = best_by_key[key]
-            writer.writerow([
-                row['observationAbout'],
-                row['observationDate'],
-                row['value'],
-                row['qid'],
-                row['statement_id'],
-                row['rank'],
-                '1' if row['is_census'] else '0',
-            ])
+        ],
+        ([
+            best_by_key[key]['observationAbout'],
+            best_by_key[key]['observationDate'],
+            best_by_key[key]['value'],
+            best_by_key[key]['qid'],
+            best_by_key[key]['statement_id'],
+            best_by_key[key]['rank'],
+            '1' if best_by_key[key]['is_census'] else '0',
+        ] for key in sorted(best_by_key)),
+    )
 
     counters_csv = os.path.join(output_dir, 'counters.csv')
     gcs_cache.export_counters_csv(counters, counters_csv)
@@ -422,8 +421,7 @@ def _define_flags():
 
 def main(_):
     FLAGS = flags.FLAGS
-    gcs_base = (os.environ.get('WIKIDATA_GCS_BASE_PATH') or
-                FLAGS.gcs_base_path or None)
+    gcs_base = gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path)
     process_population(
         snapshot_dir=FLAGS.snapshot_dir,
         qid_to_dcid_csv=FLAGS.qid_to_dcid_csv,

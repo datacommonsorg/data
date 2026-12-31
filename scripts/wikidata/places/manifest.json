@@ -8,15 +8,15 @@
       "provenance_url": "https://www.wikidata.org/wiki/Wikidata:Main_Page",
       "provenance_description": "Reconciled WikidataGeos, WikidataI18nNames, and WikidataOtherIdGeos MCFs generated from Stage 1 snapshot.",
       "scripts": [
-        "reconcile_places.py --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=reconcile_out",
-        "emit_place_mcfs.py --reconciled_places_jsonl_gz=reconcile_out/reconciled_places.jsonl.gz --gcs_base_path=gs://datcom-prod-imports/scripts/wikidata --output_dir=output"
+        "reconcile_places.py --output_dir=reconcile_out",
+        "emit_place_mcfs.py --reconciled_places_jsonl_gz=reconcile_out/reconciled_places.jsonl.gz --output_dir=output"
       ],
       "import_inputs": [
         {
-          "node_mcf": "provenance_static.mcf"
-        },
-        {
-          "node_mcf": "output/provenance_dynamic.mcf"
+          "node_mcf": [
+            "provenance_static.mcf",
+            "output/provenance_dynamic.mcf"
+          ]
         },
         {
           "node_mcf": "output/WikidataGeos/wikidata_geos-*.mcf"
@@ -36,10 +36,11 @@
         "reconcile_out/collision_report.csv",
         "reconcile_out/hierarchy_audit.csv"
       ],
+      "cron_schedule": "0 12 * * 0",
       "validation_config_file": "validation_config.json",
       "resource_limits": {
         "cpu": 8,
-        "memory": 16,
+        "memory": 32,
         "disk": 30
       },
       "config_override": {

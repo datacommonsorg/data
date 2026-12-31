@@ -564,7 +564,7 @@ def reconcile_places(
     with open(hierarchy_csv, 'w', encoding='utf-8', newline='') as f:
         writer = csv.writer(f)
         writer.writerow(['dcid', 'issue_type', 'detail'])
-        writer.writerows(hierarchy_audit)
+        writer.writerows(sorted(hierarchy_audit))
 
     counters.set_counter('places_count', len(reconciled_by_dcid))
     counters.set_counter('qids_mapped', len(qid_to_dcid))
@@ -643,7 +643,7 @@ def main(_):
         place_types_json=FLAGS.place_types_json,
         output_dir=FLAGS.output_dir,
         redirects_csv=FLAGS.redirects_csv or None,
-        gcs_base_path=FLAGS.gcs_base_path or None,
+        gcs_base_path=gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path),
     )
 
 

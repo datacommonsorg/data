@@ -11,11 +11,12 @@
     },
     {
       "rule_id": "check_goldens_places",
-      "description": "Verifies canonical key places (Earth, country/USA, geoId/06, nuts/FR) remain mapped with expected wikidataId.",
+      "description": "Verifies canonical key places (country/USA, country/FRA, geoId/06, nuts/FRH) remain mapped with expected typeOf and wikidataId.",
       "validator": "GOLDENS_CHECK",
       "params": {
+        "input_files": "../../../../output/WikidataGeos/wikidata_geos-*.mcf",
         "golden_files": "../../../../golden_data/golden_places.mcf",
-        "goldens_key_property": ["Node"]
+        "goldens_key_property": ["Node", "typeOf", "wikidataId"]
       }
     }
   ]

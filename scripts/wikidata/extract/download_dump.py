@@ -61,7 +61,6 @@ _MAX_DATED_DIRS_TO_PROBE = 10
 _CHUNK_BYTES = 16 * 1024 * 1024  # 16 MiB streaming buffer
 _DEFAULT_PART_BYTES = 256 * 1024 * 1024  # 256 MiB per range part
 _MAX_RETRIES = 8
-_PREFERRED_DISK_TMP_DIR = '/usr/local/google/dc/tmp'
 
 
 class _TransientPartError(Exception):
@@ -83,9 +82,6 @@ def _resolve_default_parts_parent(gcs_base_path: str) -> str:
     if env_dir:
         os.makedirs(env_dir, exist_ok=True)
         return env_dir
-    if os.path.isdir(_PREFERRED_DISK_TMP_DIR) and os.access(
-            _PREFERRED_DISK_TMP_DIR, os.W_OK):
-        return _PREFERRED_DISK_TMP_DIR
     fallback = os.path.join(os.getcwd(), '.wd_parts_staging')
     os.makedirs(fallback, exist_ok=True)
     return fallback
@@ -844,7 +840,7 @@ def _define_flags():
 def main(_):
     FLAGS = flags.FLAGS
     run_download(
-        gcs_base_path=FLAGS.gcs_base_path,
+        gcs_base_path=gcs_cache.resolve_gcs_base_path(FLAGS.gcs_base_path),
         dump_url=FLAGS.dump_url,
         max_age_days=FLAGS.dump_max_age_days,
         force_download=FLAGS.force_download,
