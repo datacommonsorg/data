@@ -1,0 +1,36 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "OECDRegionalDemography_Deaths",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEATH_5Y&df[ag]=OECD.CFE.EDS&dq=A.......&to[TIME_PERIOD]=false&pd=%2C",
+            "provenance_description": "Regional demographic statistics of deaths by age and sex measured by OECD (Organisation for Economic Co-operation and Development).",
+            "scripts": [
+                "download_data.py --output_dir=artifacts/OECDRegionalDemography_Deaths/input_files",
+                "run_stat_var_processor.sh"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/OECDRegionalDemography_Deaths/output/OECD_deaths_cleaned.tmcf",
+                    "cleaned_csv": "artifacts/OECDRegionalDemography_Deaths/output/OECD_deaths_cleaned.csv",
+                    "node_mcf": [
+                        "artifacts/OECDRegionalDemography_Deaths/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/OECDRegionalDemography_Deaths/input_files/REGION_DEMOGR_death_5Y.csv",
+                "artifacts/OECDRegionalDemography_Deaths/counters/*.csv",
+                "oecd_deaths_pvmap.csv",
+                "../oecd_places_pvmap.csv",
+                "oecd_deaths_statvar_processor_config.csv"
+            ],
+            "validation_config_file": "validation_config.json",
+            "cron_schedule": "30 2 * * 4",
+            "_comment": "Schedule: Weekly on Thursday at 02:30 UTC"
+        }
+    ]
+}

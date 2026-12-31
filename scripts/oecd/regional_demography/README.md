@@ -15,7 +15,7 @@ Note: Downloaded data was truncated to 1M data points as the Export UI [suggests
 There are multiple datasets under the Regional Demography database.
 We have a subdirectory for each imported Regional Demography dataset:
 
-- [deaths](deaths): Deaths by 5-year age groups,small regions TL3
+- [deaths](../../../statvar_imports/oecd/regional_demography/deaths): Deaths by 5-year age groups, OECD countries (CTRY), large (TL2), and small (TL3) regions (migrated to StatVar Processor)
 - [life_expectancy_and_mortality](life_expectancy_and_mortality): Life Expectancy and Mortality, large TL2 and small TL3 regions
 - [mortality](mortality): **[Archived]** Legacy Regional Demography mortality rates by age and sex (retired endpoint; historical data through 2022 remains live)
 - [pop_density](pop_density): Population density and area, large TL2 and small TL3 regions
