@@ -1,0 +1,16 @@
+Series Description,"Market yield on U.S. Treasury securities at 1-month  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 3-month  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 6-month  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 1-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 2-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 3-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 5-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 7-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 10-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 20-year  constant maturity, quoted on investment basis","Market yield on U.S. Treasury securities at 30-year  constant maturity, quoted on investment basis"
+Unit:,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year,Percent:_Per_Year
+Multiplier:,1,1,1,1,1,1,1,1,1,1,1
+Currency:,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+Unique Identifier:,H15/H15/RIFLGFCM01_N.B,H15/H15/RIFLGFCM03_N.B,H15/H15/RIFLGFCM06_N.B,H15/H15/RIFLGFCY01_N.B,H15/H15/RIFLGFCY02_N.B,H15/H15/RIFLGFCY03_N.B,H15/H15/RIFLGFCY05_N.B,H15/H15/RIFLGFCY07_N.B,H15/H15/RIFLGFCY10_N.B,H15/H15/RIFLGFCY20_N.B,H15/H15/RIFLGFCY30_N.B
+Time Period,RIFLGFCM01_N.B,RIFLGFCM03_N.B,RIFLGFCM06_N.B,RIFLGFCY01_N.B,RIFLGFCY02_N.B,RIFLGFCY03_N.B,RIFLGFCY05_N.B,RIFLGFCY07_N.B,RIFLGFCY10_N.B,RIFLGFCY20_N.B,RIFLGFCY30_N.B
+1962-01-02,,,,3.22,,3.70,3.88,,4.06,4.07,
+1969-07-01,,,,7.67,,7.27,7.02,6.88,6.75,6.29,
+1976-06-01,,,,6.70,7.26,7.47,7.71,7.84,7.94,8.10,
+1977-02-15,,,,5.39,6.04,6.35,6.72,7.14,7.36,7.62,7.70
+1981-09-01,,17.01,17.17,17.06,16.78,16.57,16.12,15.71,15.41,15.09,14.70
+2001-07-31,3.67,3.54,3.47,3.53,3.79,4.06,4.57,4.86,5.07,5.61,5.51
+2020-03-26,0.01,0.00,0.04,0.13,0.30,0.36,0.51,0.72,0.83,1.20,1.42
+2026-11-26,ND,ND,ND,ND,ND,ND,ND,ND,ND,ND,ND
+2026-12-21,4.31,4.45,4.65,4.76,4.86,4.86,4.86,4.93,5.02,5.44,5.41
+2026-12-22,4.34,4.45,4.65,4.74,4.85,4.85,4.86,4.92,5.02,5.44,5.41

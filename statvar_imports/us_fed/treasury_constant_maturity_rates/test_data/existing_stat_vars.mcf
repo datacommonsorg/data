@@ -1,0 +1,87 @@
+Node: InterestRate_TreasuryBill_Month1
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Bill: Month 1"
+populationType: TreasuryBill
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Month1
+
+Node: InterestRate_TreasuryBill_Month3
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Bill: Month 3"
+populationType: TreasuryBill
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Month3
+
+Node: InterestRate_TreasuryBill_Month6
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Bill: Month 6"
+populationType: TreasuryBill
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Month6
+
+Node: InterestRate_TreasuryBill_Year1
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Bill: Year 1"
+populationType: TreasuryBill
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year1
+
+Node: InterestRate_TreasuryNote_Year2
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Note: Year 2"
+populationType: TreasuryNote
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year2
+
+Node: InterestRate_TreasuryNote_Year3
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Note: Year 3"
+populationType: TreasuryNote
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year3
+
+Node: InterestRate_TreasuryNote_Year5
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Note: Year 5"
+populationType: TreasuryNote
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year5
+
+Node: InterestRate_TreasuryNote_Year7
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Note: Year 7"
+populationType: TreasuryNote
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year7
+
+Node: InterestRate_TreasuryNote_Year10
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Note: Year 10"
+populationType: TreasuryNote
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year10
+
+Node: InterestRate_TreasuryBond_Year20
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Bond: Year 20"
+populationType: TreasuryBond
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year20
+
+Node: InterestRate_TreasuryBond_Year30
+typeOf: dcs:StatisticalVariable
+name: "Interest Rate of Treasury Bond: Year 30"
+populationType: TreasuryBond
+measuredProperty: interestRate
+statType: measuredValue
+maturity: Year30

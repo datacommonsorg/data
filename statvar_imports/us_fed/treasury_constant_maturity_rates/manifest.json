@@ -1,0 +1,35 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "USFed_ConstantMaturityRates",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://www.federalreserve.gov/releases/h15/",
+            "provenance_description": "U.S. Federal Reserve Treasury Nominal and Inflation-Indexed Constant Maturity Series",
+            "scripts": [
+                "download.py --output_dir=artifacts/USFed_ConstantMaturityRates/input_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USFed_ConstantMaturityRates/input_files/FRB_H15.csv --pv_map=treasury_constant_maturity_rates_pvmap.csv --config_file=treasury_constant_maturity_rates_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USFed_ConstantMaturityRates/output/treasury_constant_maturity_rates --output_counters=artifacts/USFed_ConstantMaturityRates/counters/treasury_constant_maturity_rates_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/USFed_ConstantMaturityRates/output/treasury_constant_maturity_rates.tmcf",
+                    "cleaned_csv": "artifacts/USFed_ConstantMaturityRates/output/treasury_constant_maturity_rates.csv",
+                    "node_mcf": [
+                        "artifacts/USFed_ConstantMaturityRates/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/USFed_ConstantMaturityRates/input_files/FRB_H15.csv",
+                "artifacts/USFed_ConstantMaturityRates/counters/*.csv",
+                "treasury_constant_maturity_rates_pvmap.csv",
+                "treasury_constant_maturity_rates_statvar_processor_config.csv",
+                "golden_data/*.csv"
+            ],
+            "cron_schedule": "15 3 * * *",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

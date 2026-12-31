@@ -28,31 +28,6 @@
                 "enable_skip_status": false,
                 "skip_prod_ingestion": true
             }
-        },
-        {
-            "import_name": "USFed_ConstantMaturityRates",
-            "curator_emails": [
-                "support@datacommons.org"
-            ],
-            "provenance_url": "https://www.federalreserve.gov/releases/h15/",
-            "provenance_description": "U.S. Federal Reserve Treasury Nominal and Inflation-Indexed Constant Maturity Series",
-            "scripts": [
-                "generate_csv_and_mcf.py"
-            ],
-            "import_inputs": [
-                {
-                    "template_mcf": "treasury_constant_maturity_rates.tmcf",
-                    "cleaned_csv": "treasury_constant_maturity_rates.csv",
-                    "node_mcf": [
-                        "treasury_constant_maturity_rates.mcf",
-                        "USFed_ConstantMaturityRates_provenance.mcf"
-                    ]
-                }
-            ],
-            "source_files": [
-                "treasury_constant_maturity_rates.csv"
-            ],
-            "cron_schedule": "15 3 * * *"
         }
     ]
 }

@@ -1,0 +1,8 @@
+Node: E:treasury_constant_maturity_rates_output->E0
+observationAbout: C:treasury_constant_maturity_rates_output->observationAbout
+observationDate: C:treasury_constant_maturity_rates_output->observationDate
+variableMeasured: C:treasury_constant_maturity_rates_output->variableMeasured
+value: C:treasury_constant_maturity_rates_output->value
+unit: C:treasury_constant_maturity_rates_output->unit
+measurementMethod: C:treasury_constant_maturity_rates_output->measurementMethod
+typeOf: dcs:StatVarObservation

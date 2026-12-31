@@ -1,0 +1,77 @@
+Node: dcid:InterestRate_TreasuryBill_1Month
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryBill
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [1 Month]
+
+Node: dcid:InterestRate_TreasuryBill_1Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryBill
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [1 Year]
+
+Node: dcid:InterestRate_TreasuryBill_3Month
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryBill
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [3 Month]
+
+Node: dcid:InterestRate_TreasuryBill_6Month
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryBill
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [6 Month]
+
+Node: dcid:InterestRate_TreasuryBond_20Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryBond
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [20 Year]
+
+Node: dcid:InterestRate_TreasuryBond_30Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryBond
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [30 Year]
+
+Node: dcid:InterestRate_TreasuryNote_10Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryNote
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [10 Year]
+
+Node: dcid:InterestRate_TreasuryNote_2Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryNote
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [2 Year]
+
+Node: dcid:InterestRate_TreasuryNote_3Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryNote
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [3 Year]
+
+Node: dcid:InterestRate_TreasuryNote_5Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryNote
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [5 Year]
+
+Node: dcid:InterestRate_TreasuryNote_7Year
+typeOf: dcid:StatisticalVariable
+populationType: dcid:TreasuryNote
+measuredProperty: dcid:interestRate
+statType: dcid:measuredValue
+maturity: [7 Year]
+

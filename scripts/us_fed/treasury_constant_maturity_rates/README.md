@@ -1,4 +1,6 @@
-# Importing Federal Reserve Treasury Constant Maturity Rates into Data Commons
+# Importing Federal Reserve Treasury Constant Maturity Rates (Test Import)
+
+> **Note:** The production `USFed_ConstantMaturityRates` import has been migrated to StatVar Processor at [`statvar_imports/us_fed/treasury_constant_maturity_rates/`](../../../statvar_imports/us_fed/treasury_constant_maturity_rates/). This directory retains only `USFed_ConstantMaturityRates_Test` for import-automation CI/E2E testing.
 
 ## Raw Data
 1. [FRB_H15.csv](FRB_H15.csv) contains annual interest rates for Treasury
