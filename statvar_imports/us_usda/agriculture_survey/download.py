@@ -77,30 +77,35 @@ _FLAGS = flags.FLAGS
 
 def _define_flags() -> None:
     """Defines command-line flags for this script."""
-    if 'output_dir' not in _FLAGS:
-        flags.DEFINE_string(
+    specs = (
+        (
+            flags.DEFINE_string,
             'output_dir',
             os.path.join(_SCRIPT_PATH, 'input_files'),
             'Directory for raw CSV responses (raw/<year>/).',
-        )
-    if 'start_year' not in _FLAGS:
-        flags.DEFINE_integer(
+        ),
+        (
+            flags.DEFINE_integer,
             'start_year',
             2024,
             'First survey year to download.',
-        )
-    if 'end_year' not in _FLAGS:
-        flags.DEFINE_integer(
+        ),
+        (
+            flags.DEFINE_integer,
             'end_year',
             0,
             'Optional inclusive end year (<= 0 uses current year).',
-        )
-    if 'api_key' not in _FLAGS:
-        flags.DEFINE_string(
+        ),
+        (
+            flags.DEFINE_string,
             'api_key',
             DEFAULT_API_KEY_PATH,
             'Path (local or gs://) to JSON dict containing USDA API key.',
-        )
+        ),
+    )
+    for define_fn, name, default, help_text in specs:
+        if name not in _FLAGS:
+            define_fn(name, default, help_text)
 
 
 class QueryLimitExceededError(Exception):
@@ -111,28 +116,28 @@ class QuickStatsClientError(RuntimeError):
     """Raised on non-retryable HTTP 4xx errors from the QuickStats API."""
 
 
+def _get_flag_value(name: str, default: Any) -> Any:
+    if _FLAGS.is_parsed() and name in _FLAGS:
+        return getattr(_FLAGS, name)
+    return default
+
+
 def _get_output_dir() -> str:
-    if _FLAGS.is_parsed() and 'output_dir' in _FLAGS:
-        return _FLAGS.output_dir
-    return os.path.join(_SCRIPT_PATH, 'input_files')
+    return _get_flag_value('output_dir',
+                           os.path.join(_SCRIPT_PATH, 'input_files'))
 
 
 def _get_start_year() -> int:
-    if _FLAGS.is_parsed() and 'start_year' in _FLAGS:
-        return _FLAGS.start_year
-    return 2024
+    return _get_flag_value('start_year', 2024)
 
 
 def _get_end_year() -> int:
-    if _FLAGS.is_parsed() and 'end_year' in _FLAGS and _FLAGS.end_year > 0:
-        return _FLAGS.end_year
-    return datetime.datetime.now().year
+    end_year = _get_flag_value('end_year', 0)
+    return end_year if end_year > 0 else datetime.datetime.now().year
 
 
 def _get_api_key_path() -> str:
-    if _FLAGS.is_parsed() and 'api_key' in _FLAGS:
-        return _FLAGS.api_key
-    return DEFAULT_API_KEY_PATH
+    return _get_flag_value('api_key', DEFAULT_API_KEY_PATH)
 
 
 def _sanitize_filename(name: Any) -> str:
@@ -159,6 +164,18 @@ _ROW_LIMIT_PATTERNS = (
     re.compile(r'\btoo\s+many\s+(?:rows|records)\b'),
 )
 
+_ROW_LIMIT_EXCLUDE_TOKENS = (
+    'rate limit',
+    'rate-limit',
+    'ratelimit',
+    'quota',
+    'api key',
+    'unauthorized',
+    'token',
+    'too many requests',
+    'throttl',
+)
+
 _RATE_LIMIT_TOKENS = (
     'rate limit',
     'rate-limit',
@@ -166,6 +183,34 @@ _RATE_LIMIT_TOKENS = (
     'too many requests',
     'throttl',
 )
+
+_RATE_LIMIT_EXCLUDE_TOKENS = ('quota', 'invalid', 'unauthorized')
+
+_EMPTY_QUERY_EXCLUDE_TOKENS = (
+    'key',
+    'auth',
+    'unauthorized',
+    'exceed',
+    'limit',
+    'too many',
+    'quota',
+    'rate limit',
+    'rate-limit',
+    'ratelimit',
+    'throttl',
+    'missing',
+    'token',
+)
+
+_EMPTY_QUERY_TOKENS = (
+    'no data found',
+    'invalid query',
+    'unsupported query',
+)
+
+
+def _contains_any(text: str, tokens: tuple[str, ...]) -> bool:
+    return any(tok in text for tok in tokens)
 
 
 def _extract_error_text(response: Any) -> str:
@@ -182,17 +227,7 @@ def _extract_error_text(response: Any) -> str:
 def _is_row_limit_error(err_text: str) -> bool:
     """Returns True only for QuickStats 50,000-row result limit errors."""
     lowered = str(err_text or '').lower()
-    if any(tok in lowered for tok in (
-            'rate limit',
-            'rate-limit',
-            'ratelimit',
-            'quota',
-            'api key',
-            'unauthorized',
-            'token',
-            'too many requests',
-            'throttl',
-    )):
+    if _contains_any(lowered, _ROW_LIMIT_EXCLUDE_TOKENS):
         return False
     return any(pattern.search(lowered) for pattern in _ROW_LIMIT_PATTERNS)
 
@@ -200,35 +235,15 @@ def _is_row_limit_error(err_text: str) -> bool:
 def _is_rate_limit_error(err_text: str) -> bool:
     """Returns True for transient HTTP 400 rate-limiting/throttling errors."""
     lowered = str(err_text or '').lower()
-    if any(tok in lowered for tok in ('quota', 'invalid', 'unauthorized')):
-        return False
-    return any(tok in lowered for tok in _RATE_LIMIT_TOKENS)
+    return (not _contains_any(lowered, _RATE_LIMIT_EXCLUDE_TOKENS) and
+            _contains_any(lowered, _RATE_LIMIT_TOKENS))
 
 
 def _is_empty_query_400(err_text: str) -> bool:
     """Returns True only for benign QuickStats 400 empty-result responses."""
     lowered = str(err_text or '').lower()
-    if any(tok in lowered for tok in (
-            'key',
-            'auth',
-            'unauthorized',
-            'exceed',
-            'limit',
-            'too many',
-            'quota',
-            'rate limit',
-            'rate-limit',
-            'ratelimit',
-            'throttl',
-            'missing',
-            'token',
-    )):
-        return False
-    return any(tok in lowered for tok in (
-        'no data found',
-        'invalid query',
-        'unsupported query',
-    ))
+    return (not _contains_any(lowered, _EMPTY_QUERY_EXCLUDE_TOKENS) and
+            _contains_any(lowered, _EMPTY_QUERY_TOKENS))
 
 
 REQUIRED_CSV_COLUMNS = frozenset({
@@ -239,6 +254,12 @@ REQUIRED_CSV_COLUMNS = frozenset({
     'year',
 })
 REQUIRED_VALUE_COLUMNS = frozenset({'Value', 'value'})
+
+
+def _format_payload_preview(text: str) -> str:
+    snippet = text[:CSV_ERROR_PREVIEW_CHARS].replace('\r', '\\r').replace(
+        '\n', '\\n')
+    return redaction.redact_text(snippet)
 
 
 def _validate_and_count_csv_rows(csv_text: str,
@@ -254,9 +275,7 @@ def _validate_and_count_csv_rows(csv_text: str,
     header = next(reader, None)
     if not header:
         if not allow_empty:
-            preview = redaction.redact_text(
-                csv_text[:CSV_ERROR_PREVIEW_CHARS].replace('\r', '\\r').replace(
-                    '\n', '\\n'))
+            preview = _format_payload_preview(csv_text)
             logging.error(
                 f'Missing CSV header for {context}; payload_preview={preview!r}'
             )
@@ -268,9 +287,7 @@ def _validate_and_count_csv_rows(csv_text: str,
         missing.append('Value/value')
     if missing:
         safe_header = [redaction.redact_text(str(col)) for col in header[:20]]
-        preview = redaction.redact_text(
-            csv_text[:CSV_ERROR_PREVIEW_CHARS].replace('\r', '\\r').replace(
-                '\n', '\\n'))
+        preview = _format_payload_preview(csv_text)
         logging.error(
             f'Unexpected CSV header for {context}: missing {missing}; '
             f'header={safe_header!r}; payload_preview={preview!r}')
@@ -445,6 +462,87 @@ def download_year_data(
         ) from e
 
 
+def _read_cached_row_count(file_path: str) -> int | None:
+    """Returns validated row count from a cached CSV file, or None if unavailable."""
+    if not os.path.exists(file_path):
+        return None
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            cached = f.read()
+        return _validate_and_count_csv_rows(cached, f'cached file {file_path}')
+    except Exception:
+        return None
+
+
+def _fetch_partition_csv(
+    params: dict[str, Any],
+    response_file: str,
+    context: str,
+    limit_label: str,
+    reuse_existing: bool = False,
+    log_write: bool = False,
+) -> int:
+    """Fetches, validates, limit-checks, and atomically writes a single CSV partition."""
+    if reuse_existing:
+        cached_rows = _read_cached_row_count(response_file)
+        if cached_rows is not None:
+            return cached_rows
+
+    csv_text = get_data(params)
+    if csv_text is None:
+        raise RuntimeError(f'get_data() returned None for {limit_label}')
+    row_count = _validate_and_count_csv_rows(csv_text, context)
+    if row_count >= QUICKSTATS_ROW_LIMIT:
+        raise QueryLimitExceededError(
+            f'{limit_label} returned {row_count} rows (>= {QUICKSTATS_ROW_LIMIT}).'
+        )
+    if csv_text.strip():
+        if log_write:
+            logging.info(f'Writing response to file: {response_file}')
+        _write_text_atomic(response_file, csv_text)
+    return row_count
+
+
+def _fetch_county_with_fallback(
+    year: int,
+    state_alpha: str,
+    county: str,
+    output_dir: str,
+    reuse_existing: bool = False,
+) -> int:
+    """Fetches one county partition, falling back to commodities on the 50k cap."""
+    partition_key = f'{state_alpha}_{_sanitize_filename(county)}'
+    county_file = get_response_file_path(output_dir, year, partition_key)
+    params = {
+        'key': get_usda_api_key(),
+        'source_desc': 'SURVEY',
+        'agg_level_desc': 'COUNTY',
+        'year': year,
+        'state_alpha': state_alpha,
+        'county_name': county,
+        'format': 'CSV',
+    }
+    try:
+        return _fetch_partition_csv(
+            params,
+            county_file,
+            f'county {state_alpha}/{county} (year {year})',
+            f'{state_alpha}/{county}',
+            reuse_existing=reuse_existing,
+        )
+    except QueryLimitExceededError as limit_err:
+        logging.warning(
+            f'{limit_err} Falling back to commodity-level queries for '
+            f'county {state_alpha}/{county}.')
+        return _fetch_county_by_commodities(
+            year,
+            state_alpha,
+            county,
+            output_dir,
+            reuse_existing=reuse_existing,
+        )
+
+
 def fetch_state_responses(
     state_alpha: str,
     year: int,
@@ -454,16 +552,6 @@ def fetch_state_responses(
     """Fetches county-level survey CSV responses for a state, splitting if >= 50k rows."""
     logging.info(f'Fetching data for state: {state_alpha} (year: {year})')
     response_file = get_response_file_path(output_dir, year, state_alpha)
-
-    if reuse_existing and os.path.exists(response_file):
-        try:
-            with open(response_file, 'r', encoding='utf-8') as f:
-                cached = f.read()
-            return _validate_and_count_csv_rows(cached,
-                                                f'cached file {response_file}')
-        except Exception:
-            pass
-
     params = {
         'key': get_usda_api_key(),
         'source_desc': 'SURVEY',
@@ -473,22 +561,14 @@ def fetch_state_responses(
         'format': 'CSV',
     }
     try:
-        csv_text = get_data(params)
-        if csv_text is None:
-            raise RuntimeError(
-                f'get_data() returned None for state: {state_alpha}')
-        row_count = _validate_and_count_csv_rows(
-            csv_text, f'state {state_alpha} (year {year})')
-        if row_count >= QUICKSTATS_ROW_LIMIT:
-            raise QueryLimitExceededError(
-                f'State {state_alpha} returned {row_count} rows '
-                f'(>= {QUICKSTATS_ROW_LIMIT}).')
-
-        if csv_text.strip():
-            logging.info(f'Writing response to file: {response_file}')
-            _write_text_atomic(response_file, csv_text)
-        return row_count
-
+        return _fetch_partition_csv(
+            params,
+            response_file,
+            f'state {state_alpha} (year {year})',
+            f'State {state_alpha}',
+            reuse_existing=reuse_existing,
+            log_write=True,
+        )
     except QueryLimitExceededError as limit_err:
         logging.warning(
             f'{limit_err} Falling back to county-level queries for state {state_alpha}.'
@@ -530,57 +610,15 @@ def _fetch_state_by_counties(
     total_rows = 0
     failed_counties = []
     for county in counties:
-        partition_key = f'{state_alpha}_{_sanitize_filename(county)}'
-        county_file = get_response_file_path(output_dir, year, partition_key)
-        if reuse_existing and os.path.exists(county_file):
-            try:
-                with open(county_file, 'r', encoding='utf-8') as f:
-                    cached = f.read()
-                total_rows += _validate_and_count_csv_rows(
-                    cached, f'cached file {county_file}')
-                continue
-            except Exception:
-                pass
-
-        params = {
-            'key': get_usda_api_key(),
-            'source_desc': 'SURVEY',
-            'agg_level_desc': 'COUNTY',
-            'year': year,
-            'state_alpha': state_alpha,
-            'county_name': county,
-            'format': 'CSV',
-        }
         try:
-            csv_text = get_data(params)
-            if csv_text is None:
-                raise RuntimeError(
-                    f'get_data() returned None for {state_alpha}/{county}')
-            row_count = _validate_and_count_csv_rows(
-                csv_text, f'county {state_alpha}/{county} (year {year})')
-            if row_count >= QUICKSTATS_ROW_LIMIT:
-                raise QueryLimitExceededError(
-                    f'County {state_alpha}/{county} returned '
-                    f'{row_count} rows (>= {QUICKSTATS_ROW_LIMIT}).')
-            if csv_text.strip():
-                _write_text_atomic(county_file, csv_text)
-            total_rows += row_count
-        except QueryLimitExceededError as limit_err:
-            logging.warning(
-                f'{limit_err} Falling back to commodity-level queries for '
-                f'county {state_alpha}/{county}.')
-            try:
-                total_rows += _fetch_county_by_commodities(
-                    year,
-                    state_alpha,
-                    county,
-                    output_dir,
-                    reuse_existing=reuse_existing)
-            except (QuickStatsClientError, QueryLimitExceededError):
-                raise
-            except Exception as e:
-                failed_counties.append((county, redaction.redact_text(str(e))))
-        except QuickStatsClientError:
+            total_rows += _fetch_county_with_fallback(
+                year,
+                state_alpha,
+                county,
+                output_dir,
+                reuse_existing=reuse_existing,
+            )
+        except (QuickStatsClientError, QueryLimitExceededError):
             raise
         except Exception as e:
             failed_counties.append((county, redaction.redact_text(str(e))))
@@ -621,16 +659,6 @@ def _fetch_county_by_commodities(
         partition_key = (f'{state_alpha}_{_sanitize_filename(county)}'
                          f'__commodity_{_sanitize_filename(commodity)}')
         commodity_file = get_response_file_path(output_dir, year, partition_key)
-        if reuse_existing and os.path.exists(commodity_file):
-            try:
-                with open(commodity_file, 'r', encoding='utf-8') as f:
-                    cached = f.read()
-                total_rows += _validate_and_count_csv_rows(
-                    cached, f'cached file {commodity_file}')
-                continue
-            except Exception:
-                pass
-
         params = {
             'key': get_usda_api_key(),
             'source_desc': 'SURVEY',
@@ -642,20 +670,13 @@ def _fetch_county_by_commodities(
             'format': 'CSV',
         }
         try:
-            csv_text = get_data(params)
-            if csv_text is None:
-                raise RuntimeError(f'get_data() returned None for '
-                                   f'{state_alpha}/{county}/{commodity}')
-            row_count = _validate_and_count_csv_rows(
-                csv_text,
-                f'commodity {state_alpha}/{county}/{commodity} (year {year})')
-            if row_count >= QUICKSTATS_ROW_LIMIT:
-                raise QueryLimitExceededError(
-                    f'Commodity {state_alpha}/{county}/{commodity} returned '
-                    f'{row_count} rows (>= {QUICKSTATS_ROW_LIMIT}).')
-            if csv_text.strip():
-                _write_text_atomic(commodity_file, csv_text)
-            total_rows += row_count
+            total_rows += _fetch_partition_csv(
+                params,
+                commodity_file,
+                f'commodity {state_alpha}/{county}/{commodity} (year {year})',
+                f'{state_alpha}/{county}/{commodity}',
+                reuse_existing=reuse_existing,
+            )
         except (QuickStatsClientError, QueryLimitExceededError):
             raise
         except Exception as e:
@@ -678,6 +699,77 @@ def is_rate_limited() -> bool:
     return len(request_times) >= MAX_REQUESTS_PER_WINDOW
 
 
+def _wait_for_rate_limit() -> None:
+    while is_rate_limited():
+        time_until_reset = max(
+            0.0, RATE_LIMIT_WINDOW - (time.time() - request_times[0]))
+        logging.info(f'Rate limit hit. Waiting {time_until_reset:.1f} seconds.')
+        time.sleep(time_until_reset)
+
+
+def _send_quickstats_get(
+    endpoint: str,
+    params: dict[str, Any],
+    safe_params: Any,
+    *,
+    check_row_limit: bool,
+    empty_label: str,
+) -> tuple[Any | None, str]:
+    """Performs a rate-limited QuickStats GET and handles shared HTTP status logic."""
+    _wait_for_rate_limit()
+    url = f'{API_BASE}/{endpoint}'
+    logging.info(f'Outbound request: GET {url} params={safe_params}')
+
+    response = _get_http_session().get(url,
+                                       params=params,
+                                       timeout=REQUEST_TIMEOUT)
+    if check_row_limit and response.status_code == 413:
+        raise QueryLimitExceededError(
+            f'API returned 413 Payload Too Large for query: {safe_params}')
+
+    if response.status_code == 400:
+        err_text = _extract_error_text(response)
+        redacted_body = redaction.redact_text(
+            str(getattr(response, 'text', '') or ''))
+        if check_row_limit and _is_row_limit_error(err_text):
+            raise QueryLimitExceededError(
+                f'Query exceeded QuickStats limit for {safe_params}: '
+                f'{redacted_body}')
+        if _is_rate_limit_error(err_text):
+            logging.warning(
+                f'API returned 400 rate-limit error for {safe_params}: '
+                f'{redacted_body}. Retrying...')
+            raise requests.exceptions.RequestException(
+                f'Status 400 rate limit error: {redacted_body}')
+        if _is_empty_query_400(err_text):
+            logging.info(
+                f'Response: GET {url} params={safe_params} '
+                f'status={response.status_code} {empty_label}=0 (empty query)')
+            request_times.append(time.time())
+            return None, url
+
+    if (400 <= response.status_code < 500 and
+            response.status_code not in RETRYABLE_4XX_STATUS_CODES):
+        redacted_body = redaction.redact_text(
+            str(getattr(response, 'text', '') or ''))
+        logging.error(
+            f'API returned permanent {response.status_code} error for '
+            f'{safe_params}: {redacted_body}')
+        raise QuickStatsClientError(
+            f'Status {response.status_code} error: {redacted_body}')
+
+    response.raise_for_status()
+    if response.status_code != 200:
+        logging.warning(
+            f'API returned non-200 status code: {response.status_code}. Retrying...'
+        )
+        raise requests.exceptions.RequestException(
+            f'Non-200 status code: {response.status_code}')
+
+    request_times.append(time.time())
+    return response, url
+
+
 @retry(
     tries=RETRY_TRIES,
     delay=RETRY_DELAY,
@@ -688,73 +780,22 @@ def is_rate_limited() -> bool:
 )
 def get_data(params: dict[str, Any]) -> str:
     """Downloads CSV data from QuickStats /api_GET with rate limiting and retry handling."""
-    while is_rate_limited():
-        time_until_reset = max(
-            0.0, RATE_LIMIT_WINDOW - (time.time() - request_times[0]))
-        logging.info(f'Rate limit hit. Waiting {time_until_reset:.1f} seconds.')
-        time.sleep(time_until_reset)
-
     request_params = dict(params)
     request_params.setdefault('format', 'CSV')
     if request_params.get('key'):
         redaction.register_secrets(request_params['key'])
     safe_params = redaction.redact_http_params(request_params)
-    url = f'{API_BASE}/api_GET'
-    logging.info(f'Outbound request: GET {url} params={safe_params}')
 
     try:
-        response = _get_http_session().get(url,
-                                           params=request_params,
-                                           timeout=REQUEST_TIMEOUT)
-        if response.status_code == 413:
-            raise QueryLimitExceededError(
-                f'API returned 413 Payload Too Large for query: {safe_params}')
-
-        if response.status_code == 400:
-            err_text = _extract_error_text(response)
-
-            if _is_row_limit_error(err_text):
-                raise QueryLimitExceededError(
-                    f'Query exceeded QuickStats limit for {safe_params}: '
-                    f"{redaction.redact_text(str(getattr(response, 'text', '') or ''))}"
-                )
-
-            if _is_rate_limit_error(err_text):
-                redacted_body = redaction.redact_text(
-                    str(getattr(response, 'text', '') or ''))
-                logging.warning(
-                    f'API returned 400 rate-limit error for {safe_params}: '
-                    f'{redacted_body}. Retrying...')
-                raise requests.exceptions.RequestException(
-                    f'Status 400 rate limit error: {redacted_body}')
-
-            if _is_empty_query_400(err_text):
-                logging.info(
-                    f'Response: GET {url} params={safe_params} '
-                    f'status={response.status_code} rows=0 (empty query)')
-                request_times.append(time.time())
-                return ''
-
-        if (400 <= response.status_code < 500 and
-                response.status_code not in RETRYABLE_4XX_STATUS_CODES):
-            redacted_body = redaction.redact_text(
-                str(getattr(response, 'text', '') or ''))
-            logging.error(
-                f'API returned permanent {response.status_code} error for '
-                f'{safe_params}: {redacted_body}')
-            raise QuickStatsClientError(
-                f'Status {response.status_code} error: {redacted_body}')
-
-        response.raise_for_status()
-
-        if response.status_code != 200:
-            logging.warning(
-                f'API returned non-200 status code: {response.status_code}. Retrying...'
-            )
-            raise requests.exceptions.RequestException(
-                f'Non-200 status code: {response.status_code}')
-
-        request_times.append(time.time())
+        response, url = _send_quickstats_get(
+            'api_GET',
+            request_params,
+            safe_params,
+            check_row_limit=True,
+            empty_label='rows',
+        )
+        if response is None:
+            return ''
         csv_text = getattr(response, 'text', '')
         try:
             rows = _validate_and_count_csv_rows(
@@ -767,7 +808,6 @@ def get_data(params: dict[str, Any]) -> str:
         logging.info(f'Response: GET {url} params={safe_params} '
                      f'status={response.status_code} rows={rows}')
         return csv_text
-
     except (QueryLimitExceededError, QuickStatsClientError):
         raise
     except requests.exceptions.RequestException as e:
@@ -785,61 +825,23 @@ def get_data(params: dict[str, Any]) -> str:
     exceptions=requests.exceptions.RequestException,
 )
 def _fetch_param_values_json(params: dict[str, Any]) -> dict[str, Any]:
-    while is_rate_limited():
-        time_until_reset = max(
-            0.0, RATE_LIMIT_WINDOW - (time.time() - request_times[0]))
-        logging.info(f'Rate limit hit. Waiting {time_until_reset:.1f} seconds.')
-        time.sleep(time_until_reset)
-
     if isinstance(params, dict) and params.get('key'):
         redaction.register_secrets(params['key'])
     safe_params = redaction.redact_http_params(params)
-    url = f'{API_BASE}/get_param_values'
-    logging.info(f'Outbound request: GET {url} params={safe_params}')
+
     try:
-        resp = _get_http_session().get(url,
-                                       params=params,
-                                       timeout=REQUEST_TIMEOUT)
-        if resp.status_code == 400:
-            err_text = _extract_error_text(resp)
-            if _is_rate_limit_error(err_text):
-                redacted_body = redaction.redact_text(
-                    str(getattr(resp, 'text', '') or ''))
-                logging.warning(
-                    f'API returned 400 rate-limit error fetching param values '
-                    f'for {safe_params}: {redacted_body}. Retrying...')
-                raise requests.exceptions.RequestException(
-                    f'Status 400 rate limit error: {redacted_body}')
-            if _is_empty_query_400(err_text):
-                logging.info(
-                    f'Response: GET {url} params={safe_params} '
-                    f'status={resp.status_code} values=0 (empty query)')
-                request_times.append(time.time())
-                return {}
-
-        if (400 <= resp.status_code < 500 and
-                resp.status_code not in RETRYABLE_4XX_STATUS_CODES):
-            redacted_body = redaction.redact_text(
-                str(getattr(resp, 'text', '') or ''))
-            logging.error(
-                f'API returned permanent {resp.status_code} error fetching '
-                f'param values for {safe_params}: {redacted_body}')
-            raise QuickStatsClientError(
-                f'Status {resp.status_code} error: {redacted_body}')
-
-        resp.raise_for_status()
-
-        if resp.status_code != 200:
-            logging.warning(
-                f'API returned non-200 status code for param values: '
-                f'{resp.status_code}. Retrying...')
-            raise requests.exceptions.RequestException(
-                f'Non-200 status code: {resp.status_code}')
-
-        request_times.append(time.time())
-        payload = resp.json()
+        response, url = _send_quickstats_get(
+            'get_param_values',
+            params,
+            safe_params,
+            check_row_limit=False,
+            empty_label='values',
+        )
+        if response is None:
+            return {}
+        payload = response.json()
         logging.info(f'Response: GET {url} params={safe_params} '
-                     f'status={resp.status_code}')
+                     f'status={response.status_code}')
         return payload
     except QuickStatsClientError:
         raise
@@ -858,9 +860,9 @@ def get_param_values(param: str, **extra_filters: Any) -> list[str]:
         response = _fetch_param_values_json(params)
         if not response and extra_filters:
             return []
-        if isinstance(response, dict) and param in response and response[param]:
-            return response[param]
-        if extra_filters and isinstance(response, dict) and param in response:
+        if isinstance(response,
+                      dict) and param in response and (response[param] or
+                                                       extra_filters):
             return response[param]
         raise RuntimeError(
             f"Parameter '{param}' missing or empty in API response for "
