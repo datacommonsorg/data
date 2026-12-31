@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "id": "dc.node.type",
+      "description": "Every node has a type. Only warns: an MCF block may add properties to a node that another block or file types.",
+      "severity": "WARNING",
+      "when": {},
+      "require": {"typeOf": ["present"]}
+    },
+    {
+      "id": "dc.obs.variable_measured",
+      "description": "Every observation measures one variable, given as a reference.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatVarObservation"},
+      "require": {"variableMeasured": ["present", "single_value", "reference"]}
+    },
+    {
+      "id": "dc.obs.observation_about",
+      "description": "Every observation is about one entity, given as a reference.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatVarObservation"},
+      "require": {"observationAbout": ["present", "single_value", "reference"]}
+    },
+    {
+      "id": "dc.obs.observation_date",
+      "description": "Every observation has one ISO-8601 date: YYYY, YYYY-MM or YYYY-MM-DD.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatVarObservation"},
+      "require": {"observationDate": ["present", "single_value", "iso_date"]}
+    },
+    {
+      "id": "dc.obs.value",
+      "description": "Every observation has one numeric value.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatVarObservation"},
+      "require": {"value": ["present", "single_value", "number"]}
+    },
+    {
+      "id": "dc.obs.optional_properties",
+      "description": "Optional observation properties, when given, are single and well formed.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatVarObservation"},
+      "require": {
+        "unit": ["single_value", "reference"],
+        "measurementMethod": ["single_value", "reference"],
+        "scalingFactor": ["single_value", "number"],
+        "observationPeriod": ["single_value", {"regex": "P[0-9]+[YMWD]"}]
+      }
+    },
+    {
+      "id": "dc.sv.population_type",
+      "description": "Every statistical variable has one population type.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatisticalVariable"},
+      "require": {"populationType": ["present", "single_value", "reference"]}
+    },
+    {
+      "id": "dc.sv.measured_property",
+      "description": "Every statistical variable has one measured property.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatisticalVariable"},
+      "require": {"measuredProperty": ["present", "single_value", "reference"]}
+    },
+    {
+      "id": "dc.sv.stat_type",
+      "description": "Every statistical variable has one known stat type.",
+      "severity": "ERROR",
+      "when": {"typeOf": "StatisticalVariable"},
+      "require": {
+        "statType": ["present", "single_value", {"one_of": [
+          "measuredValue", "meanValue", "medianValue", "minValue", "maxValue",
+          "sumValue", "varianceValue", "stdDeviationValue", "marginOfError",
+          "stdErr", "sampleSizeValue", "growthRate", "measurementResult",
+          "cumulativeValue", "percentileValue"
+        ]}]
+      }
+    },
+    {
+      "id": "dc.sv.constraint_properties",
+      "description": "Advisory: statistical variables list their constraintProperties. Unconstrained variables (e.g. Count_Person) have none, so this only warns.",
+      "severity": "WARNING",
+      "when": {"typeOf": "StatisticalVariable"},
+      "require": {"constraintProperties": ["present"]}
+    },
+    {
+      "id": "dc.provenance.source",
+      "description": "A provenance's source is a single reference, and its URL a single http(s) URL. (That the source is given and defined is checked with the import's metadata.)",
+      "severity": "ERROR",
+      "when": {"typeOf": "Provenance"},
+      "require": {
+        "source": ["single_value", "reference"],
+        "url": ["single_value", "url"]
+      }
+    }
+  ]
+}
