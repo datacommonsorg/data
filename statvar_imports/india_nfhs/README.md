@@ -54,7 +54,7 @@ The weekly run downloads the three tables below without any manual steps. It can
    | National Family Health Survey - 4 & 5: State | 6821 | `NFHS_state.csv` |
    | National Family Health Survey-5 : District | 6822 | `NFHS_Survey5.csv` |
 
-3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../india_ndap/ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`.
+3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../india_ndap/ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`. The import job's service account needs the Secret Accessor role on that secret.
 4. Add the table to `main` in `download.py`, create a PV map for it, and add a processing step for it to `manifest.json`.
 5. Test the import and send a pull request. After it's merged, check that the next weekly run succeeds and includes the new table.
 

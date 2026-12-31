@@ -78,7 +78,7 @@ The weekly run downloads the two tables below without any manual steps. It can't
    | Population Projections | 7208 | `india_state_population_input.csv` |
    | Population Projections Urban | 7209 | `india_state_urban_population_input.csv` |
 
-3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`.
+3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`. The import job's service account needs the Secret Accessor role on that secret.
 4. Add the table to `_DATASETS` in `download_script.py`, and update the PV map, metadata, and `manifest.json` to match. If the new projections replace the current ones, remove the old entries.
 5. Test the import and send a pull request. After it's merged, check that the next weekly run succeeds and includes the new table.
 

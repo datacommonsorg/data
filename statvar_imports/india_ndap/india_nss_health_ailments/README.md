@@ -62,7 +62,7 @@ The weekly run downloads dataset 7300 without any manual steps. It can't find ne
    | --- | --- |
    | National Sample Survey (NSS) Round 75 - Social Consumption - Health - Broad Ailment Category | 7300 |
 
-3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`.
+3. If there's a new table, log in and open it. Its dataset number is at the end of the page address. Create an API key for it by following step 1 of [Key Rotation](../ndap/README.md#key-rotation), and store the key in a new Secret Manager secret named `ndap-api-key-<dataset>`. The import job's service account needs the Secret Accessor role on that secret.
 4. Change `download_script.py` to download the new table as well as dataset 7300, and update the PV map to match.
 5. Test the import and send a pull request. After it's merged, check that the next weekly run succeeds and includes the new round.
 
