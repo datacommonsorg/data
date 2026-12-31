@@ -1,0 +1,8 @@
+parameter,value
+header_rows,1
+mapped_columns,1
+# Restrict DC API reconciliation to schema properties (avoid lookups on numeric values and geoId places).
+recon_property,"variableMeasured,measurementMethod,unit"
+# Allow CDC acronym lmp (lmpGestationalAge) and existing KG StatVar name typo vists.
+spell_allow_words,"lmp,vists"
+output_columns,"observationAbout,observationDate,variableMeasured,value,observationPeriod,unit,measurementMethod"

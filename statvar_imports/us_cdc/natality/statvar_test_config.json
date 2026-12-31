@@ -1,0 +1,37 @@
+[
+  {
+    "test_name": "Test_CDCWonderNatality",
+    "statvar_processor_args": {
+      "pv_map": "cdcwonder_natality_pvmap.csv",
+      "config_file": "cdcwonder_natality_metadata.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "input_data": "test_data/natality_input.csv",
+      "output_path": "output/natality_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "CDCWonderNatality_output_csv",
+        "output_file": "output/natality_output.csv",
+        "expected_output_file": "test_data/natality_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "CDCWonderNatality_output_tmcf",
+        "output_file": "output/natality_output.tmcf",
+        "expected_output_file": "test_data/natality_output.tmcf"
+      },
+      {
+        "output_name": "CDCWonderNatality_output_stat_vars",
+        "output_file": "output/natality_output_stat_vars.mcf",
+        "expected_output_file": "test_data/existing_stat_vars.mcf",
+        "diff_config": {
+          "ignore_property": [
+            "name"
+          ]
+        }
+      }
+    ]
+  }
+]
