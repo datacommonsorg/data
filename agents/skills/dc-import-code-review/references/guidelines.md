@@ -30,6 +30,16 @@ repository contracts and instructions take precedence.
   imports. Require a `cron_schedule` on them, leave
   `config_override.disable_import_workflow` unset, and flag it when set to
   `true`.
+- For any historic MCF files (`historic/*.mcf*`) staged for an import, verify
+  that `StatVarObservation` nodes are resolved—carrying `dcid: "dc/o/..."` or
+  `Node: dc/o/...`—rather than unresolved pre-resolution MCFs; report
+  unresolved historic observation MCFs as P0. To check multi-GiB or sharded
+  datasets without downloading full files, list all objects under `historic/`,
+  group them by distinct filename/shard prefix (for example, stripping
+  `-00000-of-NNNNN` or `_0000.mcf` so a second unresolved shard group is not
+  missed), and inspect only a small prefix of at least one shard per group
+  (e.g., `gcloud storage cat --range=0-4096 <gcs_uri>` for GCS or
+  `head -n 60 <file>` locally).
 - Keep curator contacts valid without prescribing one fixed email value.
 
 ## Documentation and organization
