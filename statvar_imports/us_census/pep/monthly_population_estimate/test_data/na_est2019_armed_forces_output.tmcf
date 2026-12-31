@@ -1,0 +1,9 @@
+Node: E:na_est2019_armed_forces_output->E0
+observationAbout: C:na_est2019_armed_forces_output->observationAbout
+observationDate: C:na_est2019_armed_forces_output->observationDate
+variableMeasured: C:na_est2019_armed_forces_output->variableMeasured
+value: C:na_est2019_armed_forces_output->value
+measurementMethod: C:na_est2019_armed_forces_output->measurementMethod
+observationPeriod: C:na_est2019_armed_forces_output->observationPeriod
+#Aggregate: sum
+typeOf: dcs:StatVarObservation

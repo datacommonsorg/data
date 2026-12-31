@@ -1,0 +1,6 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3
+Resident Population,value,{Number},residentStatus,USResident,,
+Resident Population Plus Armed Forces Overseas,value,{Number},residentStatus,USResident__InUSArmedForcesOverseas,,
+Civilian Population,value,{Number},armedForcesStatus,Civilian,,
+Civilian Noninstitutionalized Population,value,{Number},armedForcesStatus,Civilian,institutionalization,USC_NonInstitutionalized
+Household Population,value,{Number},residenceType,Household,,
