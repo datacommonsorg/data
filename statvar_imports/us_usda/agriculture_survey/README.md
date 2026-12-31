@@ -27,7 +27,7 @@
 * `usda_agriculture_survey_pvmap.csv` (`GLOBAL` namespace): Maps QuickStats CSV columns (`domaincat_desc`, `state_fips_code`, `county_code`, `year`, `Value`/`value`) into `StateFips`, `CountyCode`, `DomainKind`, `RawDomain`, `observationDate`, and `ObsVal`.
 * `usda_agriculture_survey_short_desc_pvmap.csv` (`short_desc` namespace): Maps 146 normalized USDA `short_desc` strings to Data Commons `StatisticalVariable` properties, units (`dcs:*`), `observationPeriod: P1Y`, `#Filter_Domain`, `#Filter_County`, and `#Eval` `observationAbout` synthesis (`dcid:geoId/{StateFips}{CountyCode}` or `dcid:country/USA`).
 * `usda_agriculture_survey_domaincat_pvmap.csv` (`domaincat_desc` namespace): Maps `NOT SPECIFIED` plus the 13 `AREA OPERATED` (`Acre1000Onwards`, etc.) and `FARM SALES` (`USDollarUpto1000`, `USDollar100000Onwards`, etc.) brackets (`farmSize`, `valueOfSales`, and `DomainKind`) used by `#Filter_Domain`.
-* `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_columns,"[0,0]"`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
+* `usda_agriculture_survey_metadata.csv`: `stat_var_processor.py` configuration (`header_rows,1`, `mapped_rows,1`, `word_delimiter,""`, `input_encoding,utf-8-sig`, `spell_allow_words,"greenchop,sugarbeets"`, fixed `output_columns`).
 * `manifest.json`, `validation_config.json`, & `golden_data/golden_observations.csv`: Auto-refresh schedule, execution commands, artifact retention globs, freshness/StatVar-count validation rules, and the `check_golden_places` (`GOLDENS_CHECK`) prominent county presence check.
 * `provenance.mcf`: Data Commons `Provenance` node (`dcid:dc/base/USDA_AgricultureSurvey`) ingested via `manifest.json` (`import_inputs[0].node_mcf`).
 * `download_test.py`, `statvar_test_config.json`, & `test_data/`: Unit tests for `download.py`, plus hermetic StatVar Processor regression fixtures (`test_data/usda_agriculture_survey_input.csv`, `test_data/existing_stat_vars.mcf`, and expected outputs `test_data/ag.csv` and `test_data/ag.tmcf`).
@@ -41,7 +41,7 @@
    * Automatically falls back to per-county (`_fetch_state_by_counties`) and then per-commodity (`_fetch_county_by_commodities`) queries whenever a response hits QuickStats' 50,000-row limit (`QueryLimitExceededError` or HTTP `413`).
    * Validates required QuickStats headers (exact-case `short_desc`, `domaincat_desc`, `state_fips_code`, `county_code`, `year`, and either `Value` or `value`), writes unmodified raw CSVs atomically to `input_files/raw/<year>/*.csv`, and archives them via `manifest.json` `source_files`.
 2. **StatVar Processor (`stat_var_processor.py`, no custom preprocessor script):**
-   * Consumes `input_files/raw/*/*.csv` directly using three PV-map namespaces (`GLOBAL:...`, `short_desc:...`, `domaincat_desc:...`). Setting `mapped_columns,"[0,0]"` restricts PV lookups to header row 1 and columns with dedicated namespaces (`short_desc`, `domaincat_desc`), skipping all other raw columns.
+   * Consumes `input_files/raw/*/*.csv` directly using three PV-map namespaces (`GLOBAL:...`, `short_desc:...`, `domaincat_desc:...`). Setting `mapped_rows,1` restricts `GLOBAL` PV lookups to header row 1 while still allowing lookups in columns with dedicated namespaces (`short_desc`, `domaincat_desc`), skipping all other raw columns.
    * Uses `word_delimiter,""` so unmapped QuickStats variants (e.g., `CORN, GRAIN, IRRIGATED - ACRES HARVESTED`) never falsely substring-match shorter mapped keys (`CORN, GRAIN - ACRES HARVESTED`).
    * Maps `Value`/`value` via `ObsVal` with `{Number}` (`ignore_numeric_commas=True` by default), cleanly dropping USDA confidentiality tokens (`(D)`, `(Z)`, `(NA)`, etc.) and preserving numeric `0`.
    * Applies `#Filter_County` to drop blank or `998` (`OTHER`) county codes, `#Filter_Domain` to restrict each `short_desc` to its valid domain category (`NONE`, `AREA_OPERATED`, or `FARM_SALES`), and `#Eval` to emit `dcid:geoId/{StateFips}{CountyCode}` (or `dcid:country/USA` if `StateFips` is empty).
@@ -52,7 +52,7 @@
 
 ## 4. Verification Summary Against Production Baseline
 
-Verified end-to-end against the full `2024–2026` production baseline (`2026_12_19T02_32_53_947388_08_00`):
+Verified end-to-end against the full `2024–2026` December 19, 2026 production baseline:
 
 | Metric | Production Baseline (`scripts/us_usda/quickstats`) | StatVar Processor (`statvar_imports/us_usda/agriculture_survey`) |
 | :--- | :--- | :--- |
