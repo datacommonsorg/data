@@ -6,8 +6,8 @@ provenanceCategory: dcid:StatisticsProvenance
 descriptionUrl: "https://datacatalog.worldbank.org/search/dataset/0037712"
 license: "https://datacatalog.worldbank.org/search/dataset/0037712"
 licenseType: dcid:CreativeCommonsAttributionLicense
-processingMethod: dcid:CustomScript
-dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/world_bank/wdi"
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/world_bank/wdi"
 cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/world_bank/wdi/202410/"
 sourceDataUrl: "https://api.worldbank.org/v2/en/country/AFG?downloadformat=csv"
 sourceReleaseFrequency: "P1M"
