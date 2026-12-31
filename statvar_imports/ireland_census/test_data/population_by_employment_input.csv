@@ -1,0 +1,24 @@
+STATISTIC,Statistic Label,C02704V03272,Principal Economic Status,C02199V02655,Sex,C02779V03348,Province County or City,TLIST(A1),CensusYear,UNIT,VALUE
+CNA22,Population aged 15 years and over,801,All persons aged 15 years and over,-,Both sexes,-,State,2016,2016,Number,3755313
+CNA22,Population aged 15 years and over,501,Persons at work,-,Both sexes,-,State,2016,2016,Number,2006641
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,2ae19629-1434-13a3-e055-000000000001,Cork City,2022,2022,Number,103249
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,2ae19629-14a3-13a3-e055-000000000001,Cork County,2022,2022,Number,161174
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,2ae19629-149f-13a3-e055-000000000001,Dún Laoghaire-Rathdown,2022,2022,Number,106548
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,2ae19629-148f-13a3-e055-000000000001,Limerick County,2022,2022,Number,90623
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,2ae19629-1493-13a3-e055-000000000001,Mayo,2022,2022,Number,58334
+FY047AC01,Population aged 15 years and over,801,All persons aged 15 years and over,-,Both sexes,IE0,State,2022,2022,Number,4136852
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,IE0,State,2022,2022,Number,2320297
+FY047AC01,Population aged 15 years and over,303,Retired,-,Both sexes,IE0,State,2022,2022,Number,657790
+FY047AC01,Population aged 15 years and over,202,Unemployed having lost or given up previous job,-,Both sexes,IE0,State,2022,2022,Number,176276
+FY047AC01,Population aged 15 years and over,201,Unemployed looking for first regular job,-,Both sexes,IE0,State,2022,2022,Number,34526
+FY047AC01,Population aged 15 years and over,801,All persons aged 15 years and over,2,Female,IE0,State,2022,2022,Number,2110295
+FY047AC01,Population aged 15 years and over,501,Persons at work,2,Female,IE0,State,2022,2022,Number,1078944
+FY047AC01,Population aged 15 years and over,303,Retired,2,Female,IE0,State,2022,2022,Number,342085
+FY047AC01,Population aged 15 years and over,202,Unemployed having lost or given up previous job,2,Female,IE0,State,2022,2022,Number,78827
+FY047AC01,Population aged 15 years and over,201,Unemployed looking for first regular job,2,Female,IE0,State,2022,2022,Number,15229
+FY047AC01,Population aged 15 years and over,801,All persons aged 15 years and over,1,Male,IE0,State,2022,2022,Number,2026557
+FY047AC01,Population aged 15 years and over,501,Persons at work,1,Male,IE0,State,2022,2022,Number,1241353
+FY047AC01,Population aged 15 years and over,303,Retired,1,Male,IE0,State,2022,2022,Number,315705
+FY047AC01,Population aged 15 years and over,202,Unemployed having lost or given up previous job,1,Male,IE0,State,2022,2022,Number,97449
+FY047AC01,Population aged 15 years and over,201,Unemployed looking for first regular job,1,Male,IE0,State,2022,2022,Number,19297
+FY047AC01,Population aged 15 years and over,501,Persons at work,-,Both sexes,2ae19629-149a-13a3-e055-000000000001,Waterford County,2022,2022,Number,55330

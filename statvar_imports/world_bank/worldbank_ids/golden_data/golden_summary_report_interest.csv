@@ -1,50 +1,49 @@
-MeasurementMethods,StatVar,Units,ScalingFactors,NumPlaces,observationPeriods,MinDate
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountrySRB,[USDollar],[],57,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryMUS,[USDollar],[],16,[P1Y],2000
-[],AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryMEX,[USDollar],[],22,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryQAT,[USDollar],[],19,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PrivateNonGuaranteed_WorldBankCommercialBankAndOther_LongTermExternalDebt,[USDollar],[],106,[P1Y],1970
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryBDI,[USDollar],[],7,[P1Y],2007
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryKAZ,[USDollar],[],11,[P1Y],1994
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryECU,[USDollar],[],5,[P1Y],1978
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryVEN,[USDollar],[],33,[P1Y],1975
-[],AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGIB,[USDollar],[],5,[P1Y],2004
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryGHA,[USDollar],[],11,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryHKG,[USDollar],[],30,[P1Y],1974
-[],AmountInterestRepayment_Debt_LongTermExternalDebt_LenderUNDevelopmentProgramme,[USDollar],[],14,[P1Y],1975
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryKOR,[USDollar],[],71,[P1Y],1983
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderInternationalCoffeeOrganization,[USDollar],[],7,[P1Y],2004
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderArabMonetaryFund,[USDollar],[],23,[P1Y],1979
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderMultipleLenders,[USDollar],[],110,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryIRL,[USDollar],[],26,[P1Y],1972
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryZAF,[USDollar],[],46,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountrySWE,[USDollar],[],30,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderArabAfricanInternationalBank,[USDollar],[],21,[P1Y],1975
-[WorldBankProjection],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryGNQ,[USDollar],[],7,[P1Y],2025
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_WorldBankOtherPrivate_LongTermExternalDebt_LenderCountryARE,[USDollar],[],17,[P1Y],1989
-[],AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryKGZ,[USDollar],[],7,[P1Y],2000
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_LongTermExternalDebt_LenderCountryTUR,[USDollar],[],38,[P1Y],1974
-[],AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryMAR,[USDollar],[],12,[P1Y],1994
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryVEN,[USDollar],[],15,[P1Y],1976
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryGUY,[USDollar],[],7,[P1Y],1977
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryDNK,[USDollar],[],36,[P1Y],1970
-[],AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderEuropeanEconomicCommunity,[USDollar],[],50,[P1Y],1978
-[WorldBankProjection],AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderArabBankforEconomicDevinAfrica,[USDollar],[],7,[P1Y],2025
-[WorldBankProjection],AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderArabBankforEconomicDevinAfrica,[USDollar],[],7,[P1Y],2025
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_WorldBankOtherPrivate_LongTermExternalDebt_LenderCountryKOR,[USDollar],[],37,[P1Y],1977
-[WorldBankProjection],AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGNQ,[USDollar],[],7,[P1Y],2025
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryISR,[USDollar],[],55,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderWorldBankIDA,[USDollar],[],118,[P1Y],1970
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryLBN,[USDollar],[],6,[P1Y],1970
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCaribbeanDevBank,[USDollar],[],16,[P1Y],1973
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderUNRegularProgrammeofTechnicalCoop,[USDollar],[],8,[P1Y],1981
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryMLI,[USDollar],[],7,[P1Y],2024
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_LongTermExternalDebt_LenderCentralBankofWestAfricanStates,[USDollar],[],17,[P1Y],1981
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_LongTermExternalDebt_LenderEasternSouthernAfricanTradeDevBank,[USDollar],[],18,[P1Y],1995
-[WorldBankProjection],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGNQ,[USDollar],[],7,[P1Y],2025
-[],AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryNIC,[USDollar],[],5,[P1Y],1982
-"[, WorldBankProjection]",AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryLCA,[USDollar],[],7,[P1Y],2009
-[],AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGHA,[USDollar],[],11,[P1Y],1970
-[],AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryGRD,[USDollar],[],6,[P1Y],2013
-[],AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderArabMonetaryFund,[USDollar],[],7,[P1Y],1998
-[],AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderEastAfricanCommunity,[USDollar],[],10,[P1Y],1973
+MinDate,observationPeriods,ScalingFactors,Units,NumPlaces,StatVar
+1970,[P1Y],[],[USDollar],57,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountrySRB
+2000,[P1Y],[],[USDollar],16,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryMUS
+1970,[P1Y],[],[USDollar],22,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryMEX
+1970,[P1Y],[],[USDollar],20,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryQAT
+1970,[P1Y],[],[USDollar],106,AmountInterestRepayment_Debt_PrivateCreditor_PrivateNonGuaranteed_WorldBankCommercialBankAndOther_LongTermExternalDebt
+2007,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryBDI
+1994,[P1Y],[],[USDollar],11,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryKAZ
+1978,[P1Y],[],[USDollar],5,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryECU
+1975,[P1Y],[],[USDollar],33,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryVEN
+2004,[P1Y],[],[USDollar],5,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGIB
+1970,[P1Y],[],[USDollar],11,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryGHA
+1974,[P1Y],[],[USDollar],30,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryHKG
+1975,[P1Y],[],[USDollar],14,AmountInterestRepayment_Debt_LongTermExternalDebt_LenderUNDevelopmentProgramme
+1983,[P1Y],[],[USDollar],72,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryKOR
+2004,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderInternationalCoffeeOrganization
+1979,[P1Y],[],[USDollar],23,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderArabMonetaryFund
+1970,[P1Y],[],[USDollar],111,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderMultipleLenders
+1972,[P1Y],[],[USDollar],26,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryIRL
+1970,[P1Y],[],[USDollar],46,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryZAF
+1970,[P1Y],[],[USDollar],30,AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountrySWE
+1975,[P1Y],[],[USDollar],21,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderArabAfricanInternationalBank
+2026,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryGNQ
+1989,[P1Y],[],[USDollar],17,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_WorldBankOtherPrivate_LongTermExternalDebt_LenderCountryARE
+2000,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryKGZ
+1974,[P1Y],[],[USDollar],38,AmountInterestRepayment_Debt_LongTermExternalDebt_LenderCountryTUR
+1994,[P1Y],[],[USDollar],12,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryMAR
+1976,[P1Y],[],[USDollar],15,AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryVEN
+1977,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Bilateral_LongTermExternalDebt_LenderCountryGUY
+1970,[P1Y],[],[USDollar],37,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryDNK
+1978,[P1Y],[],[USDollar],50,AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderEuropeanEconomicCommunity
+2025,[P1Y],[],[USDollar],6,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderArabBankforEconomicDevinAfrica
+2025,[P1Y],[],[USDollar],6,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderArabBankforEconomicDevinAfrica
+1977,[P1Y],[],[USDollar],37,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_WorldBankOtherPrivate_LongTermExternalDebt_LenderCountryKOR
+2026,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGNQ
+1970,[P1Y],[],[USDollar],55,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryISR
+1970,[P1Y],[],[USDollar],120,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderWorldBankIDA
+1970,[P1Y],[],[USDollar],6,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryLBN
+1973,[P1Y],[],[USDollar],16,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCaribbeanDevBank
+1981,[P1Y],[],[USDollar],8,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderUNRegularProgrammeofTechnicalCoop
+1981,[P1Y],[],[USDollar],17,AmountInterestRepayment_Debt_LongTermExternalDebt_LenderCentralBankofWestAfricanStates
+1995,[P1Y],[],[USDollar],18,AmountInterestRepayment_Debt_LongTermExternalDebt_LenderEasternSouthernAfricanTradeDevBank
+2026,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGNQ
+1982,[P1Y],[],[USDollar],5,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryNIC
+2009,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryLCA
+1970,[P1Y],[],[USDollar],11,AmountInterestRepayment_Debt_OfficialCreditor_PubliclyGuaranteed_LongTermExternalDebt_LenderCountryGHA
+2013,[P1Y],[],[USDollar],6,AmountInterestRepayment_Debt_PrivateCreditor_PubliclyGuaranteed_CommercialBank_LongTermExternalDebt_LenderCountryGRD
+1998,[P1Y],[],[USDollar],7,AmountInterestRepayment_Debt_OfficialCreditor_Concessional_PubliclyGuaranteed_Multilateral_LongTermExternalDebt_LenderArabMonetaryFund
+1973,[P1Y],[],[USDollar],10,AmountInterestRepayment_Debt_PubliclyGuaranteed_LongTermExternalDebt_LenderEastAfricanCommunity

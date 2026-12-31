@@ -1,0 +1,17 @@
+Node: dcid:dc/base/EPA_USAirPollutantEmissionTrends_County
+typeOf: dcid:Provenance
+source: dcid:dc/s/UnitedStatesEnvironmentalProtectionAgencyEpa
+isPartOf: dcid:dc/d/UnitedStatesEnvironmentalProtectionAgencyEpa_NationalEmissionsInventory
+provenanceCategory: dcid:StatisticsProvenance
+license: "https://www.epa.gov/accessibility/epa-accessibility-statement"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:StatVarProcessor
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/us_epa/epa_us_air_pollutant_emission_trends_county"
+sourceDataUrl: "https://gaftp.epa.gov/air/nei/"
+descriptionUrl: "https://www.epa.gov/air-emissions-inventories/trends-procedural-documentation"
+cachedSourceDataUrl: "https://console.cloud.google.com/storage/browser/datacommons_public/unresolved_mcf/us_epa/air_emissions_inventory_county/latest/input_files"
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 07 * * 2"
+url: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
+description: "The import has variables that are directly available from EPA source for Air Pollution Emissions."
+sourceReleaseFrequency: "P3Y"

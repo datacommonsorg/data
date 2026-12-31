@@ -3,7 +3,11 @@ set -e
 
 SCRIPT_PATH=$(realpath "$(dirname "$0")")
 
-COVID_CSV_FILES="$SCRIPT_PATH/input_files/2021_COVID_Directional_Indicators.csv,$SCRIPT_PATH/input_files/2022_COVID_Directional_Indicators.csv"
+COVID_CSV_FILES=$(find "$SCRIPT_PATH/input_files" -maxdepth 1 -type f -name '*_COVID_Directional_Indicators.csv' | sort | paste -sd,)
+if [ -z "$COVID_CSV_FILES" ]; then
+  echo "Error: No *_COVID_Directional_Indicators.csv files found in $SCRIPT_PATH/input_files"
+  exit 1
+fi
 
 # Process column SCH_DIND_INSTRUCTIONTYPE
 python3 $SCRIPT_PATH/../../../tools/statvar_importer/stat_var_processor.py \

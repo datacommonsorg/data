@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_valid_integer_dates",
+      "description": "Ensures every StatVar across all CRDC inputs has valid integer MinDate and MaxDate with MinDate <= MaxDate.",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MinDate, MaxDate FROM stats",
+        "condition": "COALESCE(TRY_CAST(MinDate AS INTEGER) IS NOT NULL AND TRY_CAST(MaxDate AS INTEGER) IS NOT NULL AND TRY_CAST(MinDate AS INTEGER) <= TRY_CAST(MaxDate AS INTEGER), FALSE)"
+      }
+    },
+    {
+      "rule_id": "check_latest_date_freshness",
+      "description": "Allows discontinued Chronic Absenteeism (input0, min_year=2014) to remain at 2021 while enforcing >=2024 and a 4-year biennial freshness window on Offenses (input1, min_year=2018) and Restraint and Seclusion (input2, min_year=2010).",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT b.statvar_count, b.min_year, b.max_year, (SELECT COUNT(*) FROM stats s WHERE TRY_CAST(s.MaxDate AS INTEGER) = b.max_year) AS latest_year_statvar_count FROM (SELECT COUNT(*) AS statvar_count, MIN(TRY_CAST(MinDate AS INTEGER)) AS min_year, MAX(TRY_CAST(MaxDate AS INTEGER)) AS max_year FROM stats) b",
+        "condition": "COALESCE(min_year IS NOT NULL AND max_year IS NOT NULL AND ((min_year = 2014 AND statvar_count >= 40 AND max_year >= 2021 AND latest_year_statvar_count >= 20) OR (min_year = 2018 AND statvar_count >= 70 AND max_year >= GREATEST(2024, YEAR(CURRENT_DATE) - 4) AND latest_year_statvar_count >= 60) OR (min_year = 2010 AND statvar_count >= 400 AND max_year >= GREATEST(2024, YEAR(CURRENT_DATE) - 4) AND latest_year_statvar_count >= 200)), FALSE)"
+      }
+    }
+  ]
+}
