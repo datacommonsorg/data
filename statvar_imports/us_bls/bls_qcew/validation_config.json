@@ -1,0 +1,58 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_min_value",
+            "description": "Verifies all QCEW establishment, employment, and wage observations are non-negative.",
+            "validator": "MIN_VALUE_CHECK",
+            "params": {
+                "minimum": 0
+            }
+        },
+        {
+            "rule_id": "check_min_date_starts_at_2026",
+            "description": "Verifies automated output starts at 2026 with no pre-2026 overlap (1990-2025 are preserved in historic/) and does not drop 2026 in later years.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT MIN(TRY_CAST(SUBSTR(CAST(MinDate AS VARCHAR), 1, 4) AS INTEGER)) AS min_year, COUNT(*) FILTER (WHERE TRY_CAST(SUBSTR(CAST(MinDate AS VARCHAR), 1, 4) AS INTEGER) IS NULL) AS invalid_min_dates FROM stats",
+                "condition": "COALESCE(min_year = 2026 AND invalid_min_dates = 0, FALSE)"
+            }
+        },
+        {
+            "rule_id": "check_core_quarterly_statvars_coverage_and_consistency",
+            "description": "Verifies all 6 core NAICSTotalAllIndustries quarterly/monthly StatVars are present, share one MaxDate, and cover at least 3200 places (US, states/territories, and counties).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS core_count, COUNT(DISTINCT MaxDate) AS distinct_max_dates, MIN(NumPlaces) AS min_places FROM stats WHERE StatVar IN ('Count_Establishment_NAICSTotalAllIndustries', 'Count_Establishment_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries', 'Count_Worker_NAICSTotalAllIndustries', 'Count_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries', 'WagesTotal_Worker_NAICSTotalAllIndustries', 'WagesWeekly_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries')",
+                "condition": "COALESCE(core_count = 6 AND distinct_max_dates = 1 AND min_places >= 3200, FALSE)"
+            }
+        },
+        {
+            "rule_id": "check_core_quarterly_max_date_freshness",
+            "description": "Verifies core quarterly/monthly QCEW StatVars have a YYYY-MM MaxDate within 9 months of the current month (BLS publishes QCEW ~5-6 months after quarter end, so lag reaches ~8 months just before the next release).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT StatVar, CAST(MaxDate AS VARCHAR) AS max_date FROM stats WHERE StatVar IN ('Count_Establishment_NAICSTotalAllIndustries', 'Count_Establishment_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries', 'Count_Worker_NAICSTotalAllIndustries', 'Count_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries', 'WagesTotal_Worker_NAICSTotalAllIndustries', 'WagesWeekly_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries')",
+                "condition": "COALESCE(TRY_STRPTIME(max_date, '%Y-%m') >= date_trunc('month', current_date) - INTERVAL 9 MONTH, FALSE)"
+            }
+        },
+        {
+            "rule_id": "check_annual_max_date_freshness",
+            "description": "Verifies annual-only QCEW data (published ~5-7 months after year end, starting with 2026 in mid-2027) is present and fresh once expected, and stays within 1-2 calendar years of current_date.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT MAX(TRY_CAST(CAST(MaxDate AS VARCHAR) AS INTEGER)) AS max_annual_year FROM stats WHERE StatVar = 'WagesAnnual_Worker_PrivatelyOwnedEstablishment_NAICSTotalAllIndustries'",
+                "condition": "COALESCE(CASE WHEN current_date < DATE '2027-08-01' THEN (max_annual_year IS NULL OR max_annual_year >= 2026) WHEN month(current_date) >= 8 THEN max_annual_year >= year(current_date) - 1 ELSE max_annual_year >= year(current_date) - 2 END, FALSE)"
+            }
+        },
+        {
+            "rule_id": "check_total_statvar_count",
+            "description": "Verifies overall StatVar breadth (2026 Q1-Q2 emits ~24.4k StatVars; full-year with annual emits ~29k).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(DISTINCT StatVar) AS num_statvars FROM stats",
+                "condition": "COALESCE(num_statvars >= 20000, FALSE)"
+            }
+        }
+    ]
+}

@@ -1,0 +1,160 @@
+Node: dcid:Count_Person_25To34Years_LowerSecondaryEducation_Female_AsAFractionOf_Count_Person_25To34Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 34 years, Women who have attained Below upper secondary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To34Years_Female
+age: [25 34 Years]
+educationalAttainment: dcid:LowerSecondaryEducation
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To34Years_LowerSecondaryEducation_Male_AsAFractionOf_Count_Person_25To34Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 34 years, Men who have attained Below upper secondary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To34Years_Male
+age: [25 34 Years]
+educationalAttainment: dcid:LowerSecondaryEducation
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To34Years_TertiaryEducation_AsAFractionOf_Count_Person_25To34Years
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 34 years, who have attained Total tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To34Years
+age: [25 34 Years]
+educationalAttainment: dcid:TertiaryEducation
+
+Node: dcid:Count_Person_25To34Years_TertiaryEducation_Female_AsAFractionOf_Count_Person_25To34Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 34 years, Women who have attained Total tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To34Years_Female
+age: [25 34 Years]
+educationalAttainment: dcid:TertiaryEducation
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To34Years_TertiaryEducation_Male_AsAFractionOf_Count_Person_25To34Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 34 years, Men who have attained Total tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To34Years_Male
+age: [25 34 Years]
+educationalAttainment: dcid:TertiaryEducation
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To34Years_UpperSecondaryEducationOrPostSecondaryNonTertiaryEducation_Male_AsAFractionOf_Count_Person_25To34Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 34 years, Men who have attained Upper secondary and post-secondary non-tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To34Years_Male
+age: [25 34 Years]
+educationalAttainment: dcid:PostSecondaryNonTertiaryEducation__UpperSecondaryEducation
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To64Years_LowerSecondaryEducation_AsAFractionOf_Count_Person_25To64Years
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, who have attained Below upper secondary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years
+age: [25 64 Years]
+educationalAttainment: dcid:LowerSecondaryEducation
+
+Node: dcid:Count_Person_25To64Years_LowerSecondaryEducation_Female_AsAFractionOf_Count_Person_25To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, Women who have attained Below upper secondary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years_Female
+age: [25 64 Years]
+educationalAttainment: dcid:LowerSecondaryEducation
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To64Years_LowerSecondaryEducation_Male_AsAFractionOf_Count_Person_25To64Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, Men who have attained Below upper secondary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years_Male
+age: [25 64 Years]
+educationalAttainment: dcid:LowerSecondaryEducation
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To64Years_TertiaryEducation_AsAFractionOfCount_Person_25To64Years
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, who have attained Total tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years
+age: [25 64 Years]
+educationalAttainment: dcid:TertiaryEducation
+
+Node: dcid:Count_Person_25To64Years_TertiaryEducation_Female_AsAFractionOfCount_Person_25To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, Women who have attained Total tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years_Female
+age: [25 64 Years]
+educationalAttainment: dcid:TertiaryEducation
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To64Years_TertiaryEducation_Male_AsAFractionOfCount_Person_25To64Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, Men who have attained Total tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years_Male
+age: [25 64 Years]
+educationalAttainment: dcid:TertiaryEducation
+gender: dcid:Male
+
+Node: dcid:Count_Person_25To64Years_UpperSecondaryEducationOrPostSecondaryNonTertiaryEducation_AsAFractionOfCount_Person_25To64Years
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, who have attained Upper secondary and post-secondary non-tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years
+age: [25 64 Years]
+educationalAttainment: dcid:PostSecondaryNonTertiaryEducation__UpperSecondaryEducation
+
+Node: dcid:Count_Person_25To64Years_UpperSecondaryEducationOrPostSecondaryNonTertiaryEducation_Female_AsAFractionOfCount_Person_25To64Years_Female
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, Women who have attained Upper secondary and post-secondary non-tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years_Female
+age: [25 64 Years]
+educationalAttainment: dcid:PostSecondaryNonTertiaryEducation__UpperSecondaryEducation
+gender: dcid:Female
+
+Node: dcid:Count_Person_25To64Years_UpperSecondaryEducationOrPostSecondaryNonTertiaryEducation_Male_AsAFractionOfCount_Person_25To64Years_Male
+typeOf: dcid:StatisticalVariable
+name: "Fraction of 25 to 64 years, Men who have attained Upper secondary and post-secondary non-tertiary education."
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+measurementDenominator: dcid:Count_Person_25To64Years_Male
+age: [25 64 Years]
+educationalAttainment: dcid:PostSecondaryNonTertiaryEducation__UpperSecondaryEducation
+gender: dcid:Male

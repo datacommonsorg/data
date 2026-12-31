@@ -1,0 +1,8 @@
+Node: E:qcew_annual_output->E0
+observationAbout: C:qcew_annual_output->observationAbout
+observationDate: C:qcew_annual_output->observationDate
+variableMeasured: C:qcew_annual_output->variableMeasured
+value: C:qcew_annual_output->value
+unit: C:qcew_annual_output->unit
+observationPeriod: C:qcew_annual_output->observationPeriod
+typeOf: dcs:StatVarObservation
