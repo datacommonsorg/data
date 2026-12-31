@@ -14,6 +14,7 @@
 """Unit tests for preprocess.py."""
 
 import csv
+import datetime
 import filecmp
 import json
 import os
@@ -1386,6 +1387,218 @@ class PreprocessTest(unittest.TestCase):
             set(preprocess.EXPECTED_MIN_DATA_ROWS_BY_TABLE),
             set(preprocess.EXPECTED_INPUT_TABLE_FILENAMES),
         )
+
+    def test_validation_config_rules_and_goldens_check(self):
+        val_cfg_path = os.path.join(_SCRIPT_DIR, 'validation_config.json')
+        golden_csv_path = os.path.join(_SCRIPT_DIR, 'golden_data',
+                                       'golden_summary_report.csv')
+        manifest_path = os.path.join(_SCRIPT_DIR, 'manifest.json')
+
+        with open(val_cfg_path, 'r', encoding='utf-8') as fp:
+            val_cfg = json.load(fp)
+        with open(manifest_path, 'r', encoding='utf-8') as fp:
+            manifest = json.load(fp)
+
+        source_files = manifest['import_specifications'][0]['source_files']
+        self.assertIn('golden_data/*.csv', source_files)
+
+        rule_ids = [r['rule_id'] for r in val_cfg['rules']]
+        self.assertEqual(
+            rule_ids,
+            [
+                'check_golden_summary_report',
+                'max_date_consistent_population_religion_series',
+                'max_date_consistent_live_births',
+                'max_date_consistent_mortality_events',
+                'max_date_consistent_cause_of_death',
+                'check_max_date_freshness',
+                'check_min_value_non_negative',
+                'check_cause_of_death_rate_max_value',
+                'check_census_2008_percentage_max_value',
+            ],
+        )
+
+        # Verify golden CSV schema and coverage of all 304 unique StatVars.
+        golden_df = pd.read_csv(golden_csv_path)
+        self.assertEqual(
+            list(golden_df.columns),
+            [
+                'StatVar',
+                'NumPlaces',
+                'MinDate',
+                'MeasurementMethods',
+                'Units',
+                'ScalingFactors',
+                'observationPeriods',
+            ],
+        )
+        self.assertEqual(len(golden_df), 304)
+        self.assertEqual(golden_df['StatVar'].nunique(), 304)
+
+        cur_year = datetime.date.today().year
+        pop_max = cur_year - 1
+        birth_max = cur_year - 2
+        cod_max = cur_year - 3
+        active_pop_svs = {
+            'Count_Person',
+            'Count_Person_Judaism',
+            'Count_Person_Arab',
+            'Count_Person_CBSIsraelNonJudaismOrNonArabChristianOrNoReligion',
+        }
+
+        baseline_rows: list[dict[str, object]] = []
+        for row in golden_df.to_dict('records'):
+            sv = str(row['StatVar'])
+            if sv.startswith(
+                    'Count_MortalityEvent_') and '_AsAFractionOf_' in sv:
+                max_date = cod_max
+                min_val, max_val = 5.0, 250.0
+            elif sv.startswith('Count_BirthEvent_'):
+                max_date = birth_max
+                min_val, max_val = 2000.0, 140000.0
+            elif sv in active_pop_svs or sv.startswith('Count_MortalityEvent_'):
+                max_date = pop_max
+                min_val, max_val = 100.0, 10065500.0
+            elif sv == 'Count_Person_NonJudaism':
+                max_date = 1993
+                min_val, max_val = 160000.0, 1000000.0
+            else:
+                max_date = 2008
+                min_val, max_val = (1.0, 95.0) if '_AsAFractionOf_' in sv else (
+                    10.0, 1000000.0)
+            baseline_rows.append({
+                'StatVar': sv,
+                'NumPlaces': int(row['NumPlaces']),
+                'NumObservations': 1,
+                'MinValue': min_val,
+                'MaxValue': max_val,
+                'NumObservationsDates': 1,
+                'MinDate': int(row['MinDate']),
+                'MaxDate': max_date,
+                'MeasurementMethods': row['MeasurementMethods'],
+                'Units': row['Units'],
+                'ScalingFactors': row['ScalingFactors'],
+                'observationPeriods': row['observationPeriods'],
+            })
+        baseline_df = pd.DataFrame(baseline_rows)
+
+        from tools.import_validation.runner import ValidationRunner  # pylint: disable=import-outside-toplevel
+
+        def _run_validation(df: pd.DataFrame) -> dict[str, object]:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                # Mirror the 4-level executor layout where merged_validation_config.json
+                # sits at <import_dir>/Israel_Census/<version>/input0/validation/.
+                staged_golden_dir = os.path.join(tmp_dir, 'golden_data')
+                os.makedirs(staged_golden_dir, exist_ok=True)
+                os.symlink(
+                    golden_csv_path,
+                    os.path.join(staged_golden_dir,
+                                 'golden_summary_report.csv'),
+                )
+                val_dir = os.path.join(tmp_dir, 'Israel_Census', 'v1', 'input0',
+                                       'validation')
+                os.makedirs(val_dir, exist_ok=True)
+                staged_cfg = os.path.join(val_dir,
+                                          'merged_validation_config.json')
+                with open(staged_cfg, 'w', encoding='utf-8') as cfg_fp:
+                    json.dump(val_cfg, cfg_fp)
+                stats_csv = os.path.join(tmp_dir, 'summary_report.csv')
+                df.to_csv(stats_csv, index=False)
+                out_csv = os.path.join(val_dir, 'validation_output.csv')
+                runner = ValidationRunner(
+                    validation_config_path=staged_cfg,
+                    differ_output='',
+                    stats_summary=stats_csv,
+                    lint_report='',
+                    validation_output=out_csv,
+                )
+                overall, results = runner.run_validations()
+                return {
+                    'overall': overall,
+                    'by_name': {
+                        r.name: r.status.name for r in results
+                    },
+                }
+
+        base_res = _run_validation(baseline_df)
+        self.assertTrue(base_res['overall'], base_res['by_name'])
+        for rid in rule_ids:
+            self.assertEqual(base_res['by_name'][rid], 'PASSED')
+
+        # Tail truncation (e.g. 2026-12-28 3701 incident), dropped StatVar, or
+        # altered metadata fails check_golden_summary_report.
+        for sv, col, bad_val in (
+            ('Count_Person', 'MinDate', 1951),
+            ('Count_Person_Judaism', 'MinDate', 1951),
+            ('Count_Person_NonJudaism', 'MinDate', 1951),
+            ('Count_Person_Arab', 'MinDate', 1996),
+            ('Count_BirthEvent_LiveBirth_Arab', 'MinDate', 1997),
+            ('Count_MortalityEvent_Arab', 'MinDate', 1997),
+            ('Count_MortalityEvent_CoronaryHeartDisease_Male_Judaism'
+             '_AsAFractionOf_Count_Person_Male_Judaism', 'MinDate', 1951),
+            ('Count_Person_Judaism', 'NumPlaces', 2),
+            ('Count_MortalityEvent_CoronaryHeartDisease_Male_Judaism'
+             '_AsAFractionOf_Count_Person_Male_Judaism', 'ScalingFactors',
+             '[]'),
+        ):
+            mutated = baseline_df.copy()
+            mutated.loc[mutated['StatVar'] == sv, col] = bad_val
+            res = _run_validation(mutated)
+            self.assertFalse(res['overall'], f'Expected fail for {sv}.{col}')
+            self.assertEqual(res['by_name']['check_golden_summary_report'],
+                             'FAILED')
+
+        dropped_df = baseline_df[baseline_df['StatVar'] !=
+                                 'Count_Person_Judaism']
+        drop_res = _run_validation(dropped_df)
+        self.assertFalse(drop_res['overall'])
+        self.assertEqual(drop_res['by_name']['check_golden_summary_report'],
+                         'FAILED')
+
+        # Stale MaxDate on active series or shifted MaxDate on static series
+        # fails check_max_date_freshness.
+        for sv, bad_max_date in (
+            ('Count_Person_Judaism', cur_year - 4),
+            ('Count_BirthEvent_LiveBirth_Arab', cur_year - 5),
+            ('Count_MortalityEvent_CoronaryHeartDisease_Male_Judaism'
+             '_AsAFractionOf_Count_Person_Male_Judaism', cur_year - 6),
+            ('Count_Person_NonJudaism', 1994),
+            ('Count_Person_55To59Years', 2009),
+        ):
+            mutated = baseline_df.copy()
+            mutated.loc[mutated['StatVar'] == sv, 'MaxDate'] = bad_max_date
+            res = _run_validation(mutated)
+            self.assertFalse(res['overall'], f'Expected stale fail for {sv}')
+            self.assertEqual(res['by_name']['check_max_date_freshness'],
+                             'FAILED')
+
+        # Built-in MIN_VALUE_CHECK and scoped MAX_VALUE_CHECK catch bad bounds.
+        neg_df = baseline_df.copy()
+        neg_df.loc[neg_df['StatVar'] == 'Count_Person', 'MinValue'] = -1.0
+        neg_res = _run_validation(neg_df)
+        self.assertEqual(neg_res['by_name']['check_min_value_non_negative'],
+                         'FAILED')
+
+        cod_hi_df = baseline_df.copy()
+        cod_hi_df.loc[cod_hi_df['StatVar'] ==
+                      'Count_MortalityEvent_CoronaryHeartDisease_Male_Judaism'
+                      '_AsAFractionOf_Count_Person_Male_Judaism',
+                      'MaxValue'] = 100001.0
+        cod_hi_res = _run_validation(cod_hi_df)
+        self.assertEqual(
+            cod_hi_res['by_name']['check_cause_of_death_rate_max_value'],
+            'FAILED')
+
+        pct_sv = baseline_df.loc[
+            baseline_df['StatVar'].str.startswith('Count_Person_') &
+            baseline_df['StatVar'].str.contains('_AsAFractionOf_'),
+            'StatVar'].iloc[0]
+        pct_hi_df = baseline_df.copy()
+        pct_hi_df.loc[pct_hi_df['StatVar'] == pct_sv, 'MaxValue'] = 100.5
+        pct_hi_res = _run_validation(pct_hi_df)
+        self.assertEqual(
+            pct_hi_res['by_name']['check_census_2008_percentage_max_value'],
+            'FAILED')
 
 
 if __name__ == '__main__':
