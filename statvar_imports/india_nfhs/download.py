@@ -13,17 +13,17 @@
 # limitations under the License.
 
 import hashlib
-import json
 import os
 import re
 import sys
-import tempfile
 from urllib.parse import parse_qs
 from urllib.parse import urlencode
 from urllib.parse import urlparse
 
 from absl import app
 from absl import logging
+import google.auth
+from google.cloud import secretmanager
 import pandas as pd
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -32,163 +32,47 @@ data_dir = os.path.dirname(os.path.dirname(script_dir))
 if data_dir not in sys.path:
     sys.path.insert(0, data_dir)
 
-try:
-    from util.download_util_script import download_file
-except ImportError:
-    logging.error(
-        "Could not import download_file. Make sure 'util/download_util_script.py' exists and is in the correct path relative to this script."
-    )
-    sys.exit(1)
+from util import download_util
+from util import log_util
+from util import redaction
 
-# --- GCS Configuration ---
-GCS_BUCKET_NAME = "unresolved_mcf"
-GCS_API_KEYS_PREFIX = "ind_nfhs/latest"
-API_KEYS_FILENAME = "api_keys.json"
 _GCS_OUTPUT_BASE_DIR = "gcs_output"
 
-# Get the directory of the current script
-_MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-# Define the local working directory for both input and output files
-LOCAL_WORKING_DIR = os.path.join(_MODULE_DIR, 'gcs_output')
 
-PROJECT_ROOT = os.path.abspath(os.path.join(_MODULE_DIR, '..', '..', '..'))
-sys.path.insert(0, PROJECT_ROOT)
+def _get_api_key(dataset_id: str) -> str:
+    """Returns the NDAP API key for one dataset.
 
-# Add the 'data/util' directory to sys.path.
-sys.path.insert(0, os.path.join(PROJECT_ROOT, 'data', 'util'))
-
-# Now, directly import file_util.
-try:
-    from data.util import file_util
-except ImportError as e:
-    logging.fatal(
-        f"Failed to import file_util: {e}. Please ensure data/util/file_util.py exists and is accessible, and that the project root and data/util are correctly set in sys.path.",
-        exc_info=True)
-    raise RuntimeError(
-        'Import job failed due to Failed to import file_util') from e
-
-
-def __load_api_keys():
+    NDAP issues a separate key per dataset. Jobs read it from Secret Manager in
+    their own GCP project. Local runs can set NDAP_API_KEY_<dataset_id> instead.
     """
-    Loads API keys from a JSON file using the provided file_util module.
-    The file is expected to be located in a GCS bucket and downloaded
-    to a temporary local directory before being read.
-    """
-    local_temp_dir = tempfile.mkdtemp()
-    local_filepath = os.path.join(local_temp_dir, API_KEYS_FILENAME)
-
-    try:
-        logging.info(
-            "--- Starting GCS File Transfers using file_util module for API keys ---"
-        )
-        gcs_source_path = f"gs://{GCS_BUCKET_NAME}/{GCS_API_KEYS_PREFIX}/{API_KEYS_FILENAME}"
-
-        # Use file_util.file_copy to download the file
-        file_util.file_copy(gcs_source_path, local_filepath)
-        logging.info(
-            f"Copied '{gcs_source_path}' to '{local_filepath}' using file_util module"
-        )
-
-        # Now, load the JSON file from the local path
-        with open(local_filepath, 'r') as f:
-            return json.load(f)
-    except FileNotFoundError as e:
-        logging.fatal(
-            f"API keys file not found: {local_filepath}. Please create this file with your keys."
-        )
-        raise RuntimeError(
-            'Import job failed due to API keys file not found') from e
-
-    except json.JSONDecodeError as json_err:
-        logging.fatal(
-            f"Error decoding JSON from {local_filepath}: {json_err}. Please check the file's format."
-        )
-        raise RuntimeError(
-            'Import job failed due to Error decoding JSON') from json_err
-
-    except Exception as e:
-        # A specific error for GCS transfer failure.
-        logging.fatal(
-            f"An unexpected error occurred while loading API keys from GCS: {e}"
-        )
-        raise RuntimeError(
-            'Import job failed due to An unexpected error occurred while loading API keys'
-        ) from e
-
-    finally:
-        # Clean up the temporary directory
-        if os.path.exists(local_temp_dir):
-            for file in os.listdir(local_temp_dir):
-                os.remove(os.path.join(local_temp_dir, file))
-            os.rmdir(local_temp_dir)
+    api_key = os.environ.get(f'NDAP_API_KEY_{dataset_id}', '').strip()
+    if not api_key:
+        _, project = google.auth.default()
+        if not project:
+            raise ValueError('No GCP project found. Set GOOGLE_CLOUD_PROJECT '
+                             f'or NDAP_API_KEY_{dataset_id}.')
+        name = (f'projects/{project}/secrets/ndap-api-key-{dataset_id}'
+                '/versions/latest')
+        logging.info('Reading NDAP API key from %s', name)
+        client = secretmanager.SecretManagerServiceClient()
+        response = client.access_secret_version(name=name)
+        api_key = response.payload.data.decode('utf-8').strip()
+    if not api_key:
+        raise ValueError(f'NDAP API key for dataset {dataset_id} is empty.')
+    redaction.register_secrets(api_key)
+    return api_key
 
 
 def __fetch_api_data(api_url):
-    """
-    Fetches JSON data from the given API URL by downloading it to a temporary
-    file, reading the file, and then cleaning up.
-    Returns the parsed JSON dictionary on success, None on any failure.
-    """
-    logging.info(f"Attempting to fetch data from: {api_url}")
-
-    temp_dir = tempfile.mkdtemp()
-
-    try:
-        download_success = download_file(url=api_url,
-                                         output_folder=temp_dir,
-                                         unzip=False,
-                                         headers=None,
-                                         tries=3,
-                                         delay=5,
-                                         backoff=2)
-
-        if not download_success:
-            logging.fatal(
-                f"Failed to retrieve data from {api_url} after retries.")
-            raise RuntimeError(
-                'Import job failed due to Failed to retrieve data')
-            return None
-
-        parsed_url = urlparse(api_url)
-        filename = os.path.basename(parsed_url.path) or 'response.json'
-        filepath = os.path.join(temp_dir, filename)
-
-        if not os.path.exists(filepath):
-            files_in_temp = os.listdir(temp_dir)
-            if files_in_temp:
-                filepath = os.path.join(temp_dir, files_in_temp[0])
-            else:
-                logging.fatal(
-                    f"Downloaded file not found in temporary directory for {api_url}."
-                )
-                raise RuntimeError(
-                    'Import job failed due to Downloaded file not found in temporary directory.'
-                )
-
-        with open(filepath, 'r') as f:
-            try:
-                data = json.load(f)
-                logging.info("Data fetched and parsed successfully.")
-                return data
-            except json.JSONDecodeError as json_err:
-                logging.fatal(
-                    f"Error decoding JSON response from downloaded file for {api_url}: {json_err}."
-                )
-                raise RuntimeError(
-                    'Import job failed due to missing user script output files.'
-                ) from json_err
-
-    except Exception as e:
-        logging.fatal(
-            f"An unexpected error occurred while processing {api_url} response: {e}"
-        )
-        raise RuntimeError(
-            'Import job failed due to missing user script output files.') from e
-    finally:
-        if os.path.exists(temp_dir):
-            for file in os.listdir(temp_dir):
-                os.remove(os.path.join(temp_dir, file))
-            os.rmdir(temp_dir)
+    """Returns the JSON for one NDAP page."""
+    data = download_util.request_url(api_url, output='json')
+    # NDAP reports errors such as an invalid key with HTTP 200, which must fail
+    # the job rather than look like the last page.
+    if not data or data.get('IsError') or 'Data' not in data:
+        message = (data or {}).get('Message') or 'request failed'
+        raise RuntimeError(f'{redaction.redact_text(str(message))} for '
+                           f'{redaction.redact_url(api_url)}')
+    return data
 
 
 def __extract_metadata_mapping(headers):
@@ -310,7 +194,8 @@ def __process_ndap_api(api_url, output_dir, output_filename=None):
     Downloads all paginated data from an NDAP API URL, processes it,
     and saves it to a CSV file.
     """
-    logging.info(f"\n Starting full data fetch for: {api_url}")
+    safe_url = redaction.redact_url(api_url)
+    logging.info(f"\n Starting full data fetch for: {safe_url}")
     all_fetched_records = []
     current_page = 1
     seen_page_hashes = set()
@@ -329,15 +214,6 @@ def __process_ndap_api(api_url, output_dir, output_filename=None):
     while True:
         paginated_url = f"{base_url_for_pagination}&pageno={current_page}"
         data = __fetch_api_data(paginated_url)
-
-        if data is None:
-            logging.fatal(
-                f" Failed to retrieve valid data for page {current_page}, stopping pagination."
-            )
-            raise RuntimeError(
-                'Import job failed due to Failed to retrieve valid data for page .'
-            )
-            break
 
         page_raw_records = data.get("Data", [])
 
@@ -368,12 +244,7 @@ def __process_ndap_api(api_url, output_dir, output_filename=None):
         current_page += 1
 
     if not all_fetched_records:
-        logging.fatal(
-            f" No data was fetched across all pages for URL: {api_url}. This API call might be problematic."
-        )
-        raise RuntimeError(
-            'Import job failed due to no data was fetched across all pages .')
-        return
+        raise RuntimeError(f'No data was fetched for {safe_url}')
 
     column_name_mapping = __extract_metadata_mapping(
         metadata_headers if metadata_headers else {})
@@ -402,10 +273,14 @@ def __process_ndap_api(api_url, output_dir, output_filename=None):
 
 
 def main(argv):
+    log_util.install_redacting_filter()
     output_directory = _GCS_OUTPUT_BASE_DIR
 
-    # Load API keys using the new function
-    api_keys = __load_api_keys()
+    api_keys = {
+        'NFHS_Survey4_API_Key': _get_api_key('7034'),
+        'NFHS_state_API_Key': _get_api_key('6821'),
+        'NFHS_Survey5_API_Key': _get_api_key('6822'),
+    }
 
     api_configs = {
         "NFHS_Survey4.csv":

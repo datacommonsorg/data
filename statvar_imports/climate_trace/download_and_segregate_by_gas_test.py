@@ -14,6 +14,7 @@
 
 import csv
 import io
+import json
 import os
 import sys
 import tempfile
@@ -67,17 +68,48 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
             "API failure")
         mock_get_retry_session.return_value = mock_session
 
-        with self.assertRaises(requests.exceptions.RequestException):
-            download_and_segregate_by_gas.download_and_segregate_by_gas()
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(
+                    download_and_segregate_by_gas, '__file__',
+                    os.path.join(tmp_dir, 'download_and_segregate_by_gas.py')):
+                with self.assertRaises(requests.exceptions.RequestException):
+                    download_and_segregate_by_gas.download_and_segregate_by_gas(
+                    )
         mock_session.__exit__.assert_called_once()
 
-    @patch('builtins.open', side_effect=FileNotFoundError())
+    @patch('download_and_segregate_by_gas.get_retry_session')
+    def test_country_list_api_http_error_saves_raw_body(self,
+                                                        mock_get_retry_session):
+        mock_session = MagicMock()
+        mock_session.__enter__.return_value = mock_session
+        mock_response = MagicMock()
+        mock_response.status_code = 500
+        mock_response.content = b'{"error": "upstream unavailable"}'
+        mock_response.text = '{"error": "upstream unavailable"}'
+        mock_response.raise_for_status.side_effect = (
+            requests.exceptions.HTTPError("500 Server Error",
+                                          response=mock_response))
+        mock_session.get.return_value = mock_response
+        mock_get_retry_session.return_value = mock_session
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(
+                    download_and_segregate_by_gas, '__file__',
+                    os.path.join(tmp_dir, 'download_and_segregate_by_gas.py')):
+                with self.assertRaises(requests.exceptions.HTTPError):
+                    download_and_segregate_by_gas.download_and_segregate_by_gas(
+                    )
+            saved_err = os.path.join(tmp_dir, 'raw_files',
+                                     'admins_level0_http_500.body')
+            self.assertTrue(os.path.exists(saved_err))
+            with open(saved_err, 'rb') as f:
+                self.assertEqual(f.read(), b'{"error": "upstream unavailable"}')
+
     @patch('download_and_segregate_by_gas.download_and_process_zip')
     @patch('download_and_segregate_by_gas.get_retry_session')
     def test_empty_gas_dataframes_raises_runtime_error(self,
                                                        mock_get_retry_session,
-                                                       mock_download_zip,
-                                                       mock_open):
+                                                       mock_download_zip):
         mock_session = MagicMock()
         mock_session.__enter__.return_value = mock_session
         mock_response = MagicMock()
@@ -142,6 +174,73 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
                 "co2",
                 session=mock_session)
 
+    def test_download_and_process_zip_no_matching_csv_raises(self):
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("other_metadata.csv", "col1,col2\n1,2\n")
+            zf.writestr("readme.txt", "no country csv here")
+
+        mock_session = MagicMock()
+        mock_response_ok = MagicMock()
+        mock_response_ok.status_code = 200
+        mock_response_ok.content = zip_buffer.getvalue()
+        mock_session.get.return_value = mock_response_ok
+
+        with self.assertRaisesRegex(ValueError,
+                                    "No matching country CSV files found"):
+            download_and_segregate_by_gas.download_and_process_zip(
+                "http://example.com/USA.zip",
+                "USA",
+                "co2",
+                session=mock_session)
+
+    def test_download_and_process_zip_empty_csv_raises(self):
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("country_agriculture_emissions.csv",
+                        "iso3_country,gas,emissions_quantity\n")
+
+        mock_session = MagicMock()
+        mock_response_ok = MagicMock()
+        mock_response_ok.status_code = 200
+        mock_response_ok.content = zip_buffer.getvalue()
+        mock_session.get.return_value = mock_response_ok
+
+        with self.assertRaisesRegex(ValueError, "contained no rows"):
+            download_and_segregate_by_gas.download_and_process_zip(
+                "http://example.com/USA.zip",
+                "USA",
+                "co2",
+                session=mock_session)
+
+    def test_download_and_process_zip_redacts_url_in_logs_and_errors(self):
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("readme.txt", "no country csv")
+
+        mock_session = MagicMock()
+        mock_response_ok = MagicMock()
+        mock_response_ok.status_code = 200
+        mock_response_ok.content = zip_buffer.getvalue()
+        mock_session.get.return_value = mock_response_ok
+
+        dummy_param_val = "example" + "_param_123456"
+        url_with_params = (
+            f"http://example.com/USA.zip?api_key={dummy_param_val}&page=1")
+
+        with patch.object(download_and_segregate_by_gas.logging,
+                          'info') as mock_info:
+            with self.assertRaises(ValueError) as ctx:
+                download_and_segregate_by_gas.download_and_process_zip(
+                    url_with_params, "USA", "co2", session=mock_session)
+
+        self.assertNotIn(dummy_param_val, str(ctx.exception))
+        self.assertIn("[REDACTED]", str(ctx.exception))
+        logged_messages = " ".join(
+            str(call.args[0]) for call in mock_info.call_args_list)
+        self.assertNotIn(dummy_param_val, logged_messages)
+        self.assertIn("[REDACTED]", logged_messages)
+
     def test_download_and_process_zip_valid_zip(self):
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -163,6 +262,108 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
         self.assertEqual(df.loc[0, 'iso3_country'], 'USA')
         self.assertAlmostEqual(df.loc[0, 'emissions_quantity'], 100.5)
 
+    def test_download_and_process_zip_saves_raw_zip(self):
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("country_agriculture_emissions.csv",
+                        "iso3_country,gas,emissions_quantity\nUSA,co2,100.5\n")
+        raw_payload = zip_buffer.getvalue()
+
+        mock_session = MagicMock()
+        mock_response_ok = MagicMock()
+        mock_response_ok.status_code = 200
+        mock_response_ok.content = raw_payload
+        mock_session.get.return_value = mock_response_ok
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_dir = os.path.join(tmp_dir, 'raw_files')
+            df = download_and_segregate_by_gas.download_and_process_zip(
+                "http://example.com/USA.zip",
+                "USA",
+                "co2",
+                session=mock_session,
+                raw_dir=raw_dir)
+            self.assertEqual(len(df), 1)
+            saved_zip = os.path.join(raw_dir, 'co2', 'USA.zip')
+            self.assertTrue(os.path.exists(saved_zip))
+            with open(saved_zip, 'rb') as f:
+                self.assertEqual(f.read(), raw_payload)
+
+    def test_download_and_process_zip_saves_raw_error_bodies(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raw_dir = os.path.join(tmp_dir, 'raw_files')
+
+            # 1. HTTP 404 body saved before returning None
+            mock_session = MagicMock()
+            resp_404 = MagicMock()
+            resp_404.status_code = 404
+            resp_404.content = b"<Error><Code>NoSuchKey</Code></Error>"
+            resp_404.raise_for_status.side_effect = (
+                requests.exceptions.HTTPError(response=resp_404))
+            mock_session.get.return_value = resp_404
+            result = download_and_segregate_by_gas.download_and_process_zip(
+                "http://example.com/XAD.zip",
+                "XAD",
+                "co2",
+                session=mock_session,
+                raw_dir=raw_dir)
+            self.assertIsNone(result)
+            with open(os.path.join(raw_dir, 'co2', 'XAD_http_404.body'),
+                      'rb') as f:
+                self.assertEqual(f.read(), resp_404.content)
+
+            # 2. HTTP 500 body saved before raising HTTPError
+            resp_500 = MagicMock()
+            resp_500.status_code = 500
+            resp_500.content = b"Internal Server Error"
+            resp_500.raise_for_status.side_effect = (
+                requests.exceptions.HTTPError("500 Server Error",
+                                              response=resp_500))
+            mock_session.get.return_value = resp_500
+            with self.assertRaises(requests.exceptions.HTTPError):
+                download_and_segregate_by_gas.download_and_process_zip(
+                    "http://example.com/USA.zip",
+                    "USA",
+                    "co2",
+                    session=mock_session,
+                    raw_dir=raw_dir)
+            with open(os.path.join(raw_dir, 'co2', 'USA_http_500.body'),
+                      'rb') as f:
+                self.assertEqual(f.read(), resp_500.content)
+
+            # 3. BadZipFile payload saved before raising BadZipFile
+            resp_bad_zip = MagicMock()
+            resp_bad_zip.status_code = 200
+            resp_bad_zip.content = b"corrupt zip bytes"
+            mock_session.get.return_value = resp_bad_zip
+            with self.assertRaises(zipfile.BadZipFile):
+                download_and_segregate_by_gas.download_and_process_zip(
+                    "http://example.com/BAD.zip",
+                    "BAD",
+                    "co2",
+                    session=mock_session,
+                    raw_dir=raw_dir)
+            with open(os.path.join(raw_dir, 'co2', 'BAD.zip'), 'rb') as f:
+                self.assertEqual(f.read(), b"corrupt zip bytes")
+
+            # 4. Empty ZIP (no matching country CSV) saved before raising ValueError
+            empty_buf = io.BytesIO()
+            with zipfile.ZipFile(empty_buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("readme.txt", "no country csv")
+            resp_empty_zip = MagicMock()
+            resp_empty_zip.status_code = 200
+            resp_empty_zip.content = empty_buf.getvalue()
+            mock_session.get.return_value = resp_empty_zip
+            with self.assertRaises(ValueError):
+                download_and_segregate_by_gas.download_and_process_zip(
+                    "http://example.com/EMPTY.zip",
+                    "EMPTY",
+                    "co2",
+                    session=mock_session,
+                    raw_dir=raw_dir)
+            with open(os.path.join(raw_dir, 'co2', 'EMPTY.zip'), 'rb') as f:
+                self.assertEqual(f.read(), empty_buf.getvalue())
+
     @patch('download_and_segregate_by_gas.download_and_process_zip')
     @patch('download_and_segregate_by_gas.get_retry_session')
     def test_download_and_segregate_by_gas_happy_path(self,
@@ -177,11 +378,12 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
             mock_session.__enter__.return_value = mock_session
             mock_response = MagicMock()
             mock_response.status_code = 200
+            mock_response.content = b'[{"id": "USA"}]'
             mock_response.json.return_value = [{'id': 'USA'}]
             mock_session.get.return_value = mock_response
             mock_get_retry_session.return_value = mock_session
 
-            def side_effect(url, iso, gas, session):
+            def side_effect(url, iso, gas, session, raw_dir=None):
                 if iso == 'USA':
                     return pd.DataFrame({
                         'iso3_country': ['USA', 'USA'],
@@ -201,7 +403,14 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
             with patch.object(
                     download_and_segregate_by_gas, '__file__',
                     os.path.join(tmp_dir, 'download_and_segregate_by_gas.py')):
-                download_and_segregate_by_gas.download_and_segregate_by_gas()
+                download_and_segregate_by_gas.download_and_segregate_by_gas(
+                    min_countries_per_gas=1, max_404_skips_per_gas=1)
+
+            raw_admins_path = os.path.join(tmp_dir, 'raw_files',
+                                           'admins_level0.json')
+            self.assertTrue(os.path.exists(raw_admins_path))
+            with open(raw_admins_path, 'rb') as f:
+                self.assertEqual(f.read(), b'[{"id": "USA"}]')
 
             output_dir = os.path.join(tmp_dir, 'input_files')
             for gas in ["co2", "ch4", "n2o", "co2e_20yr", "co2e_100yr"]:
@@ -225,6 +434,125 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
             self.assertIn("subsector_shipping", set(ghg_df["gas"]))
 
             mock_session.__exit__.assert_called_once()
+
+    @patch('download_and_segregate_by_gas.download_and_process_zip')
+    @patch('download_and_segregate_by_gas.get_retry_session')
+    def test_empty_zip_propagates_as_critical_error(self,
+                                                    mock_get_retry_session,
+                                                    mock_download_zip):
+        mock_session = MagicMock()
+        mock_session.__enter__.return_value = mock_session
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = [{'id': 'USA'}, {'id': 'IND'}]
+        mock_session.get.return_value = mock_response
+        mock_get_retry_session.return_value = mock_session
+
+        def side_effect(url, iso, gas, session, raw_dir=None):
+            if iso == 'USA':
+                return pd.DataFrame({
+                    'iso3_country': ['USA'],
+                    'sector': ['agriculture'],
+                    'subsector': ['cropland-fires'],
+                    'start_time': ['2020-01-01 00:00:00'],
+                    'gas': [gas],
+                    'emissions_quantity': [10.0],
+                })
+            raise ValueError(
+                f"No matching country CSV files found in zip for {iso} ({gas})")
+
+        mock_download_zip.side_effect = side_effect
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(
+                    download_and_segregate_by_gas, '__file__',
+                    os.path.join(tmp_dir, 'download_and_segregate_by_gas.py')):
+                with self.assertRaisesRegex(
+                        RuntimeError,
+                        r"(?s)Critical download failures for co2.*No matching country CSV",
+                ):
+                    download_and_segregate_by_gas.download_and_segregate_by_gas(
+                        min_countries_per_gas=1, max_404_skips_per_gas=5)
+
+    @patch('download_and_segregate_by_gas.download_and_process_zip')
+    @patch('download_and_segregate_by_gas.get_retry_session')
+    def test_excessive_404_skips_raises_runtime_error(self,
+                                                      mock_get_retry_session,
+                                                      mock_download_zip):
+        mock_session = MagicMock()
+        mock_session.__enter__.return_value = mock_session
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = [
+            {
+                'id': 'USA'
+            },
+            {
+                'id': 'IND'
+            },
+            {
+                'id': 'DEU'
+            },
+        ]
+        mock_session.get.return_value = mock_response
+        mock_get_retry_session.return_value = mock_session
+
+        def side_effect(url, iso, gas, session, raw_dir=None):
+            if iso == 'USA':
+                return pd.DataFrame({
+                    'iso3_country': ['USA'],
+                    'sector': ['agriculture'],
+                    'subsector': ['cropland-fires'],
+                    'start_time': ['2020-01-01 00:00:00'],
+                    'gas': [gas],
+                    'emissions_quantity': [10.0],
+                })
+            return None
+
+        mock_download_zip.side_effect = side_effect
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(
+                    download_and_segregate_by_gas, '__file__',
+                    os.path.join(tmp_dir, 'download_and_segregate_by_gas.py')):
+                with self.assertRaisesRegex(
+                        RuntimeError,
+                        r"Too many 404 skips for gas co2: 2 exceeded maximum allowed \(1\).*DEU, IND",
+                ):
+                    download_and_segregate_by_gas.download_and_segregate_by_gas(
+                        min_countries_per_gas=1, max_404_skips_per_gas=1)
+
+    @patch('download_and_segregate_by_gas.download_and_process_zip')
+    @patch('download_and_segregate_by_gas.get_retry_session')
+    def test_below_min_countries_raises_runtime_error(self,
+                                                      mock_get_retry_session,
+                                                      mock_download_zip):
+        mock_session = MagicMock()
+        mock_session.__enter__.return_value = mock_session
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = [{'id': 'USA'}]
+        mock_session.get.return_value = mock_response
+        mock_get_retry_session.return_value = mock_session
+        mock_download_zip.return_value = pd.DataFrame({
+            'iso3_country': ['USA'],
+            'sector': ['agriculture'],
+            'subsector': ['cropland-fires'],
+            'start_time': ['2020-01-01 00:00:00'],
+            'gas': ['co2'],
+            'emissions_quantity': [10.0],
+        })
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(
+                    download_and_segregate_by_gas, '__file__',
+                    os.path.join(tmp_dir, 'download_and_segregate_by_gas.py')):
+                with self.assertRaisesRegex(
+                        RuntimeError,
+                        r"Insufficient country data downloaded for gas co2: 1 countries succeeded, below minimum required \(2\)",
+                ):
+                    download_and_segregate_by_gas.download_and_segregate_by_gas(
+                        min_countries_per_gas=2, max_404_skips_per_gas=5)
 
     def test_generate_greenhousegas_input(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -312,6 +640,18 @@ class DownloadAndSegregateByGasTest(unittest.TestCase):
         self.assertEqual(sec_map['shipping'], '')
         self.assertEqual(sec_map['wastewater-treatment-and-discharge'], '')
 
+    @patch('download_and_segregate_by_gas.download_and_segregate_by_gas')
+    @patch('download_and_segregate_by_gas.log_util.install_redacting_filter')
+    @patch('download_and_segregate_by_gas.logging.set_verbosity')
+    def test_main_enables_info_logging_and_redaction(self, mock_set_verbosity,
+                                                     mock_install_filter,
+                                                     mock_download):
+        download_and_segregate_by_gas.main([])
+        mock_set_verbosity.assert_called_once_with(
+            download_and_segregate_by_gas.logging.INFO)
+        mock_install_filter.assert_called_once_with()
+        mock_download.assert_called_once_with()
+
 
 class PvMapAndFixturesTest(unittest.TestCase):
     """Static checks on PV maps and paired test_data/ fixtures."""
@@ -358,6 +698,24 @@ class PvMapAndFixturesTest(unittest.TestCase):
                              1,
                              msg=f'Inconsistent column widths in {pvmap}: '
                              f'{sorted(widths)}')
+
+    def test_validation_config_has_num_places_count_rule(self):
+        config_path = os.path.join(SCRIPT_DIR, 'validation_config.json')
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config = json.load(f)
+        rules_by_id = {r['rule_id']: r for r in config['rules']}
+        self.assertIn('check_num_places_count', rules_by_id)
+        rule = rules_by_id['check_num_places_count']
+        self.assertEqual(rule['validator'], 'NUM_PLACES_COUNT')
+        self.assertEqual(rule['params'].get('minimum'), 240)
+
+    def test_manifest_includes_raw_files_in_source_files(self):
+        manifest_path = os.path.join(SCRIPT_DIR, 'manifest.json')
+        with open(manifest_path, 'r', encoding='utf-8') as f:
+            manifest = json.load(f)
+        source_files = manifest['import_specifications'][0]['source_files']
+        self.assertIn('raw_files/*', source_files)
+        self.assertIn('raw_files/*/*', source_files)
 
 
 if __name__ == '__main__':
