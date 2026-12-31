@@ -1,0 +1,415 @@
+Node: dcid:Count_ClassRoom_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_ClassRoom_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_ClassRoom_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_School_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Female_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentKindergarten_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Kindergarten
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_Female_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Student_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Teacher_Female_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Female_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Kindergarten
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+
+Node: dcid:Count_Teacher_Kindergarten_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Kindergarten_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Kindergarten_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:Kindergarten
+typeOfSchool: dcid:PublicSchool
+

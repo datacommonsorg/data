@@ -1,0 +1,402 @@
+Node: dcid:Count_Faculty_JuniorCollege
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+
+Node: dcid:Count_Faculty_JuniorCollege_ClericalWorker
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+occupationalCategory: dcid:ClericalWorker
+
+Node: dcid:Count_Faculty_JuniorCollege_ClericalWorker_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+occupationalCategory: dcid:ClericalWorker
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_ClericalWorker_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+occupationalCategory: dcid:ClericalWorker
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_ClericalWorker_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+occupationalCategory: dcid:ClericalWorker
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_Female_ClericalWorker
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+
+Node: dcid:Count_Faculty_JuniorCollege_Female_ClericalWorker_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_Female_ClericalWorker_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_Female_ClericalWorker_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_JuniorCollege_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllFemale_JuniorCollege
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+collegeOrUniversityLevel: dcid:JuniorCollege
+
+Node: dcid:Count_School_AllFemale_JuniorCollege_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_Coeducational_JuniorCollege
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+collegeOrUniversityLevel: dcid:JuniorCollege
+
+Node: dcid:Count_School_Coeducational_JuniorCollege_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_Coeducational_JuniorCollege_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_Coeducational_JuniorCollege_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_JuniorCollege
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+
+Node: dcid:Count_School_JuniorCollege_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_JuniorCollege_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_JuniorCollege_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_JuniorCollege_EducationalAttainmentGraduate_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+educationalAttainment: dcid:Graduate
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+gender: dcid:Female
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_Female_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+gender: dcid:Female
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+gender: dcid:Female
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_JuniorCollege_Enrolled_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+enrollmentStatus: dcid:Enrolled
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_JuniorCollege
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+
+Node: dcid:Count_Teacher_JuniorCollege_Female
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+
+Node: dcid:Count_Teacher_JuniorCollege_Female_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_JuniorCollege_Female_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_JuniorCollege_Female_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+gender: dcid:Female
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_JuniorCollege_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_JuniorCollege_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_JuniorCollege_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+collegeOrUniversityLevel: dcid:JuniorCollege
+typeOfSchool: dcid:PublicSchool
+

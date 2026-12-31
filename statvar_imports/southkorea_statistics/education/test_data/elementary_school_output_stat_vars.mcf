@@ -1,0 +1,416 @@
+Node: dcid:Count_ClassRoom_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_ClassRoom_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_ClassRoom_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_School_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_Female_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Teacher_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_ElementarySchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:ElementarySchool
+typeOfSchool: dcid:PublicSchool
+

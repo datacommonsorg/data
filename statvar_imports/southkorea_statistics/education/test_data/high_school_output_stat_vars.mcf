@@ -1,0 +1,734 @@
+Node: dcid:Count_ClassRoom_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_ClassRoom_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_ClassRoom_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_ClassRoom_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:ClassRoom
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_ClericalWorker_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Faculty_Female_ClericalWorker_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Faculty
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+occupationalCategory: dcid:ClericalWorker
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllFemale_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_AllFemale_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_AllFemale_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllFemale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_AllMale_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_AllMale_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_AllMale_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_AllMale_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:AllMale
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_Coeducational_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_Coeducational_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_Coeducational_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_Coeducational_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+coeducationStatus: dcid:Coeducational
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_School_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_School_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_School_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_School_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:School
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainment10ThGrade_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:10ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainment11ThGrade_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:11ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainment12ThGrade_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:12ThGrade
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EducationalAttainmentGraduate_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+educationalAttainment: dcid:Graduate
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_EnrolledInSchool_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_EnrolledInSchool_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolEnrollment: dcid:EnrolledInSchool
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_Female_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_Female_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Student_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Student_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Student_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Student_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Student
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_Female_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Teacher_Female_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_Female_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_Female_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+gender: dcid:Female
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
+Node: dcid:Count_Teacher_HighSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+
+Node: dcid:Count_Teacher_HighSchool_NationalSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:NationalSchool
+
+Node: dcid:Count_Teacher_HighSchool_PrivateSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PrivateSchool
+
+Node: dcid:Count_Teacher_HighSchool_PublicSchool
+typeOf: dcid:StatisticalVariable
+populationType: dcid:Teacher
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+schoolGradeLevel: dcid:HighSchool
+typeOfSchool: dcid:PublicSchool
+
