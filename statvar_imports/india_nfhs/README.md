@@ -22,6 +22,18 @@
 
 
 
+#### NDAP API keys
+
+NDAP issues a separate API key for each dataset. `download.py` reads the keys from these Secret Manager secrets, in the GCP project the job runs in:
+
+- `ndap-api-key-7034` (NFHS_Survey4)
+- `ndap-api-key-6821` (NFHS_state)
+- `ndap-api-key-6822` (NFHS_Survey5)
+
+For local runs, set `GOOGLE_CLOUD_PROJECT` to a project whose secrets you can read, or set `NDAP_API_KEY_7034`, `NDAP_API_KEY_6821`, and `NDAP_API_KEY_6822` directly.
+
+Do **not** store the keys in GCS, in the repository, or in `user_script_env`. To replace a key, follow [Key Rotation](../india_ndap/ndap/README.md#key-rotation) using the dataset and secret above.
+
 #### Processing
 
 If processing from current import folder :

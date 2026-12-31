@@ -13,27 +13,22 @@
 # limitations under the License.
 """This script downloads data for India NSS Health Ailments from NSS Report No. 556."""
 
-import json
 import os
 import sys
 from typing import List, Tuple
 
 from absl import app
-from absl import flags
 from absl import logging
-from google.cloud import storage
+import google.auth
+from google.cloud import secretmanager
 import pandas as pd
 
-_FLAGS = flags.FLAGS
-
-
-def _define_flags() -> None:
-    """Defines command-line flags for this script."""
-    flags.DEFINE_string(
-        'config_file_path',
-        'gs://unresolved_mcf/india_ndap/NDAP_NSS_Health/latest/download_config.json',
-        'Input directory where config files are downloaded.')
-
+_NDAP_URL = 'https://loadqa.ndapapi.com/v1/openapi'
+_DATASET_ID = '7300'
+_QUERY_PARAMS = {
+    'ind': 'I7300_6,I7300_7,I7300_8',
+    'dim': 'Country,StateName,StateCode,Year,TRU,D7300_3,D7300_4,D7300_5',
+}
 
 # --- ROBUST PATH RESOLUTION START ---
 _SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
@@ -62,8 +57,9 @@ def _add_util_to_path():
 _add_util_to_path()
 
 try:
-    from download_util_script import _retry_method
-    import file_util
+    import download_util
+    import log_util
+    import redaction
 except ImportError as e:
     logging.fatal(f"Import Error: Could not find utility scripts. {e}")
 # --- ROBUST PATH RESOLUTION END ---
@@ -85,41 +81,52 @@ _OUTPUT_COLUMNS = [
 ]
 
 
-def load_config(path: str) -> dict:
-    """Loads configuration from GCS or local disk."""
-    if path.startswith('gs://'):
-        client = storage.Client()
-        bucket_name = path.split('/')[2]
-        blob_name = '/'.join(path.split('/')[3:])
-        blob = client.get_bucket(bucket_name).blob(blob_name)
-        return json.loads(blob.download_as_string())
-    return file_util.file_load_py_dict(path)
+def _get_api_key(dataset_id: str) -> str:
+    """Returns the NDAP API key for one dataset.
+
+    NDAP issues a separate key per dataset. Jobs read it from Secret Manager in
+    their own GCP project. Local runs can set NDAP_API_KEY_<dataset_id> instead.
+    """
+    api_key = os.environ.get(f'NDAP_API_KEY_{dataset_id}', '').strip()
+    if not api_key:
+        _, project = google.auth.default()
+        if not project:
+            raise ValueError('No GCP project found. Set GOOGLE_CLOUD_PROJECT '
+                             f'or NDAP_API_KEY_{dataset_id}.')
+        name = (f'projects/{project}/secrets/ndap-api-key-{dataset_id}'
+                '/versions/latest')
+        logging.info('Reading NDAP API key from %s', name)
+        client = secretmanager.SecretManagerServiceClient()
+        response = client.access_secret_version(name=name)
+        api_key = response.payload.data.decode('utf-8').strip()
+    if not api_key:
+        raise ValueError(f'NDAP API key for dataset {dataset_id} is empty.')
+    redaction.register_secrets(api_key)
+    return api_key
 
 
-def download_data(config_file_path: str) -> List[Tuple]:
-    """Downloads data using configuration."""
-    file_config = load_config(config_file_path)
-    url = file_config.get('url')
-
-    if not url:
-        return []
-
+def download_data(api_key: str) -> List[Tuple]:
+    """Downloads every page of the dataset."""
     all_data = []
     page_num = 1
     while True:
-        api_url = f'{url}&pageno={page_num}'
-        response = _retry_method(api_url, None, 3, 5, 2)
-        if not response:
-            logging.fatal('Failed to retrieve data from %s (page %d)', api_url,
-                          page_num)
+        response_data = download_util.request_url(
+            _NDAP_URL,
+            params={
+                'API_Key': api_key,
+                **_QUERY_PARAMS,
+                'pageno': page_num,
+            },
+            output='json')
+        # NDAP reports errors such as an invalid key with HTTP 200, which must
+        # fail the job rather than look like the last page.
+        if (not response_data or response_data.get('IsError') or
+                'Data' not in response_data):
+            message = (response_data or {}).get('Message') or 'request failed'
+            raise RuntimeError(f'NDAP dataset {_DATASET_ID} page {page_num}: '
+                               f'{redaction.redact_text(str(message))}')
 
-        try:
-            response_data = response.json()
-        except json.JSONDecodeError as e:
-            logging.fatal('Failed to parse JSON from %s (page %d): %s', api_url,
-                          page_num, e)
-
-        if response_data and 'Data' in response_data and response_data['Data']:
+        if response_data['Data']:
             for item in response_data['Data']:
                 year = item['Year'].split(',')[-1].strip()
                 row = (
@@ -159,17 +166,18 @@ def preprocess_and_save(data: List[Tuple]) -> None:
     logging.info('Data saved to %s', output_path)
 
 
-def run(config_file_path: str) -> None:
-    """Downloads the data described by config_file_path and saves it."""
-    raw_data = download_data(config_file_path)
-    if raw_data:
-        preprocess_and_save(raw_data)
+def run() -> None:
+    """Downloads the dataset and saves it."""
+    raw_data = download_data(_get_api_key(_DATASET_ID))
+    if not raw_data:
+        raise RuntimeError(f'NDAP dataset {_DATASET_ID} returned no rows.')
+    preprocess_and_save(raw_data)
 
 
 def main(_) -> None:
-    run(_FLAGS.config_file_path)
+    log_util.install_redacting_filter()
+    run()
 
 
 if __name__ == '__main__':
-    _define_flags()
     app.run(main)
