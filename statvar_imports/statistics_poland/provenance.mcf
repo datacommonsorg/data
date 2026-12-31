@@ -16,5 +16,5 @@ provenanceCategory: dcid:StatisticsProvenance
 entityResolutionType: dcid:NoEntityResolution
 earliestObservationDate: "2003"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
-automaticRefreshSchedule: "30 11 * * 3"
+automaticRefreshSchedule: "30 3 * * 0"
 sourceReleaseFrequency: "P1Y"
