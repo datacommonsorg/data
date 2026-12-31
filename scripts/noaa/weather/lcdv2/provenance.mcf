@@ -1,0 +1,21 @@
+Node: dcid:dc/base/NOAA_LCDv2_Historical_Weather
+typeOf: dcid:Provenance
+name: "NOAA LCDv2 Historical Observed Weather"
+description: "Monthly and annual subnational observed weather statistics aggregated from NOAA NCEI Local Climatological Data v2 (LCDv2) hourly and daily summary-of-day (SOD) station records within a 50 km radius of place centroids."
+citation: "NOAA National Centers for Environmental Information (NCEI), Local Climatological Data (LCD) Version 2, https://www.ncei.noaa.gov/products/land-based-station/local-climatological-data."
+source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+isPartOf: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_LocalClimatologicalDataV2
+url: "https://www.ncei.noaa.gov/products/land-based-station/local-climatological-data"
+descriptionUrl: "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/doc/lcdv2_DOCUMENTATION.pdf"
+sourceDataUrl: "https://www.ncei.noaa.gov/oa/local-climatological-data/?list-type=2&prefix=v2/archive/", "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/doc/lcdv2-station-list.txt"
+license: "https://www.noaa.gov/disclaimer"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/weather/lcdv2"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 6 * * 1"
+sourceReleaseFrequency: "P1W"
+earliestDataImportDate: "2026-12-30"
+earliestObservationDate: "1900-01"

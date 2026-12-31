@@ -1,0 +1,21 @@
+Node: dcid:dc/base/NOAA_GHCN_Historical_Weather
+typeOf: dcid:Provenance
+name: "NOAA GHCN-Daily Historical Observed Weather"
+description: "Monthly and annual subnational observed weather statistics aggregated from NOAA NCEI Global Historical Climatology Network Daily (GHCN-Daily) station records within a 50 km radius of place centroids."
+citation: "Menne, M.J., I. Durre, B. Korzeniewski, S. McNeill, K. Thomas, X. Yin, S. Anthony, R. Ray, R.S. Vose, B.E. Gleason, and T.G. Houston, 2012: Global Historical Climatology Network - Daily (GHCN-Daily), Version 3. NOAA National Climatic Data Center. https://doi.org/10.7289/V5D21VHZ."
+source: dcid:dc/s/UsNationalOceanicAndAtmosphericAdministrationNoaa
+isPartOf: dcid:dc/d/UsNationalOceanicAndAtmosphericAdministrationNoaa_GlobalHistoricalClimatologyNetworkDaily
+url: "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily"
+descriptionUrl: "https://noaa-ghcn-pds.s3.amazonaws.com/readme.txt"
+sourceDataUrl: "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt"
+license: "https://www.noaa.gov/disclaimer"
+licenseType: dcid:PublicDomain
+processingMethod: dcid:CustomScript
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/noaa/weather/historical"
+provenanceCategory: dcid:StatisticsProvenance
+entityResolutionType: dcid:NoEntityResolution
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 4 * * 1"
+sourceReleaseFrequency: "P1D"
+earliestDataImportDate: "2026-12-30"
+earliestObservationDate: "1900-01"

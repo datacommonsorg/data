@@ -1,0 +1,42 @@
+Node: dcid:Sum_Precipitation
+typeOf: dcs:StatisticalVariable
+name: "Total precipitation"
+populationType: dcs:Place
+measuredProperty: dcs:precipitation
+statType: dcs:sumValue
+description: "Total accumulated precipitation depth over the observation period."
+
+Node: dcid:Min_SnowDepth
+typeOf: dcs:StatisticalVariable
+name: "Minimum snow depth"
+populationType: dcs:Place
+measuredProperty: dcs:snowDepth
+statType: dcs:minValue
+
+Node: dcid:Max_SnowDepth
+typeOf: dcs:StatisticalVariable
+name: "Maximum snow depth"
+populationType: dcs:Place
+measuredProperty: dcs:snowDepth
+statType: dcs:maxValue
+
+Node: dcid:Mean_SnowDepth
+typeOf: dcs:StatisticalVariable
+name: "Mean snow depth"
+populationType: dcs:Place
+measuredProperty: dcs:snowDepth
+statType: dcs:meanValue
+
+Node: dcid:Min_WindSpeed
+typeOf: dcs:StatisticalVariable
+name: "Minimum wind speed"
+populationType: dcs:Place
+measuredProperty: dcs:windSpeed
+statType: dcs:minValue
+
+Node: dcid:Max_WindSpeed
+typeOf: dcs:StatisticalVariable
+name: "Maximum wind speed"
+populationType: dcs:Place
+measuredProperty: dcs:windSpeed
+statType: dcs:maxValue
