@@ -52,19 +52,19 @@ Processes unmodified `input_files/*.csv` directly into `output/mortality_underly
 
 ## Historical `1999–2020` `historic/` Setup & Differ Behavior
 
-Frozen `1999–2020` `D76` observations (national, state, county, including discontinued bridged-race cohorts) are **not** copied or merged in Python scripts. Instead, an operator stages the resolved `1999–2020` MCF shards **flat** (no subfolders, so `graph_path: "/*/genmcf/*.mcf*"` matches all 50 shards) once into the import's GCS `historic/` directory:
+Frozen `1999–2020` `D76` observations (national, state, county, including discontinued bridged-race cohorts) are **not** copied or merged in Python scripts. Instead, an operator stages the 50 **resolved** `1999–2020` MCF shards (`28` `ucd_states` shards + `22` `ucd_county` shards, containing resolved `dc/o/...` `StatVarObservation` DCIDs — **not** `unresolved_mcf`) **flat** (no subfolders, so `graph_path: "/*/genmcf/*.mcf*"` matches all 50 shards) once into the import's GCS `historic/` directory:
 ```bash
-# One-time operator setup (staging bucket or prod bucket as appropriate):
+# One-time operator setup (staging bucket or prod bucket as appropriate;
+# source must be the resolved MCF shards with dc/o/... DCIDs):
 for i in $(seq -f "%05g" 0 27); do
-  gcloud storage cp "gs://datacommons_public/unresolved_mcf/cdc/mortality/ucd_states/20230728/nodes.mcf-${i}-of-00028" \
+  gcloud storage cp "<resolved_ucd_states_dir>/nodes.mcf-${i}-of-00028" \
     "gs://<import_bucket>/statvar_imports/us_cdc/mortality_underlying_cause/CDC_Mortality_UnderlyingCause/historic/ucd_states_nodes.mcf-${i}-of-00028"
 done
 for i in $(seq -f "%05g" 0 21); do
-  gcloud storage cp "gs://datacommons_public/unresolved_mcf/cdc/mortality/ucd_county/20231005/nodes.mcf-${i}-of-00022" \
+  gcloud storage cp "<resolved_ucd_county_dir>/nodes.mcf-${i}-of-00022" \
     "gs://<import_bucket>/statvar_imports/us_cdc/mortality_underlying_cause/CDC_Mortality_UnderlyingCause/historic/ucd_county_nodes.mcf-${i}-of-00022"
 done
 ```
-*(Note: The `22` county shards in `ucd_county/20231005/` are byte-for-byte identical to the CNS `ucd_county/20261203/` folder referenced by `CDC_Mortality_UnderlyingCause.textproto`, which was re-copied as `nodes.mcf@22` to satisfy `auto2w` `mcf_url` uniformity.)*
 
 During every Cloud Run import execution, `ImportExecutor._ingest_historic_data` automatically copies `historic/*.mcf*` into `<version>/historic/genmcf/` alongside the active `2021+` output in `<version>/input0/genmcf/`. Automated differ compares `input0` (`2021+`) against the previous active `input0` (`2021+`), while full `1999–2020` vs `1999–2024+` comparison uses `tools/import_differ/import_differ.py --runner_mode=bigquery` across combined `historic/genmcf/` + `input0/genmcf/`.
 
