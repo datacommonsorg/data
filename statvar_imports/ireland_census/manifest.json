@@ -13,7 +13,8 @@
                 "run.sh"
             ],
             "source_files": [
-                "input_files/*.csv"
+                "input_files/*.csv",
+                "staged_inputs/*.csv"
             ],
             "import_inputs": [
                 {

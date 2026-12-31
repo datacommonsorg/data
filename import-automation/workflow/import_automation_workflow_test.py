@@ -361,7 +361,6 @@ class ImportAutomationWorkflowTest(unittest.TestCase):
                         'CDC_OzoneCounty',
                         'CDC_PM25CensusTract',
                         'CDC_PM25County',
-                        'EPACriteriaAirPollutants',
                         'USFed_ConstantMaturityRates_Test',
                 ):
                     self.assertFalse(

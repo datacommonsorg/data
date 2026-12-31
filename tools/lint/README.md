@@ -10,7 +10,7 @@ in the lint step of [cloudbuild.py.yaml](../../cloudbuild.py.yaml).
 |---:|---|---|---|
 | 1 | [absl flags registered on import](#1-absl-flags-registered-on-import) | [absl_flags_lint.py](absl_flags_lint.py) | Blocking |
 | 2 | [Provenance MCF validation & manifest parity](#2-provenance-mcf-validation--manifest-parity) | [provenance_mcf_lint.py](provenance_mcf_lint.py) | Blocking |
-| 3 | [Code complexity report](#3-code-complexity-report) | [complexity_lint.py](complexity_lint.py) | Informational |
+| 3 | [Code complexity](#3-code-complexity) | [complexity_lint.py](complexity_lint.py) | Blocking |
 
 ## 1. absl flags registered on import
 
@@ -128,13 +128,16 @@ python3 tools/lint/provenance_mcf_lint.py
 python3 tools/lint/provenance_mcf_lint.py statvar_imports/usa_dol/minimum_wage
 ```
 
-## 3. Code complexity report
+## 3. Code complexity
 
-Reports lexical code complexity across repository source files (`.py`, `.go`,
-`.sh`, `.R`, `.r`, `.tf`) using [`scc`](https://github.com/boyter/scc).
+[complexity_lint.py](complexity_lint.py) uses
+[`scc`](https://github.com/boyter/scc) to enforce a per-file lexical complexity
+ceiling of ≤ 150 (`MAX_COMPLEXITY`) across all scanned source files (`.py`,
+`.go`, `.sh`, `.R`, `.r`, `.tf`), including test files.
 
-This check currently runs in **informational** (non-blocking) mode and prints
-three Markdown-formatted tables:
+In addition to blocking violations, the check prints three Markdown-formatted
+summary tables (enforcement includes test files, while the Python distribution
+and Top-N tables exclude test files by default):
 
 - **Summary by language:** Per-language totals (`Files`, `Code Lines`,
   `Total Complexity`, `Cognitive`, and `Complexity / 100 Lines`), including test
@@ -147,62 +150,105 @@ three Markdown-formatted tables:
   - `151 - 200`: `High`
   - `101 - 150`: `Elevated`
   - `<= 100`: `OK`
-- **Top N most complex files:** Ranked worst offenders (default `15`, excluding
-  test files matching `*_test.py`, `test_*.py`, and `*_test.go`) with their
-  `Level`, `Complexity`, `Cognitive`, `Code Lines`, `Complexity / 100 Lines`,
-  and full untruncated `File` path.
+- **Top N most complex files:** Ranked highest-complexity files (default 15)
+  with their `Level`, `Complexity`, `Cognitive`, `Code Lines`,
+  `Complexity / 100 Lines`, and full untruncated `File` path. Excludes
+  `*_test.py`, `test_*.py`, and `*_test.go` unless you pass `--include-tests`.
 
-Generated protobuf files (`*_pb2.py`) and non-source or fixture directories
-(`.git`, `.env`, `.venv`, `venv`, `node_modules`, `__pycache__`, `.ruff_cache`,
-`scratch`, `tmp`, `lib`, `bin`, `dc_generated`, `test_data`, `testdata`) are
-excluded automatically.
+The check automatically excludes generated protobuf files (`*_pb2.py`) and
+non-source or fixture directories (`.git`, `.env`, `.venv`, `venv`,
+`node_modules`, `__pycache__`, `.ruff_cache`, `scratch`, `tmp`, `lib`, `bin`,
+`dc_generated`, `test_data`, `testdata`).
+
+### Exemptions and one-way ratchet
+
+`EXEMPTED_FILES_BY_CAP` in [complexity_lint.py](complexity_lint.py) lists the 42
+existing files over 150 when blocking enforcement began. Each exempted file sits
+in a tight 25-point ceiling bucket calculated as `ceil(complexity / 25) * 25`
+(for example, 151–175 → 175 and 176–200 → 200).
+
+`EXEMPTED_FILES_BY_CAP` works as a **one-way ratchet**: never add files to it or
+raise an existing cap.
+
+The check exits with code `1` on complexity violations or stale ratchet entries.
+Resolve each failure mode as follows:
+
+| Failure mode | Required action |
+|---|---|
+| File exceeds the default limit of 150 per file | Refactor the file to ≤ 150. Do not add it to `EXEMPTED_FILES_BY_CAP`. |
+| Exempted file exceeds its bucket cap | Reduce the file to ≤ its bucket cap. Do not raise the cap in `EXEMPTED_FILES_BY_CAP`. |
+| Exempted file improves into a lower 25-point bucket | Move the file to its lower 25-point bucket (`ceil(complexity / 25) * 25`) in `EXEMPTED_FILES_BY_CAP`. |
+| Exempted file improves to ≤ 150 | Remove the file from `EXEMPTED_FILES_BY_CAP`. |
+| Exempted file is deleted or renamed | Remove the stale entry from `EXEMPTED_FILES_BY_CAP`. |
+
+When you pass specific subdirectories or files to `complexity_lint.py`,
+missing-file checks apply only to exempted paths under those targets.
 
 ### `scc` dependency
 
-The Python wrapper ([complexity_lint.py](complexity_lint.py)) uses only the
-Python standard library, but invokes the external `scc` system CLI binary:
+[complexity_lint.py](complexity_lint.py) uses only the Python standard library
+and invokes the external `scc` CLI binary. CI and local runs handle `scc`
+differently:
 
-- **Local development:** Install `scc` as a system package (for example,
-  `brew install scc`, `go install github.com/boyter/scc/v4@latest`, or from
-  [GitHub Releases](https://github.com/boyter/scc/releases)). If `scc` is not
-  installed locally, `./run_tests.sh -l` prints install instructions
-  (`https://github.com/boyter/scc#install`) and skips the informational report
-  (`Complexity=SKIP`) without failing the lint run.
-- **CI:** [cloudbuild.py.yaml](../../cloudbuild.py.yaml) temporarily installs a
-  pinned Linux `x86_64` `scc` binary in the lint container via
-  [install_scc_ci.sh](install_scc_ci.sh), verifying its SHA-256 checksum
-  (falling back to `Complexity=SKIP` on transient download errors while failing
-  fast on checksum mismatches).
+- **CI:** [cloudbuild.py.yaml](../../cloudbuild.py.yaml) sets `REQUIRE_SCC=true`
+  and installs pinned Linux `x86_64` `scc` v4.1.0 via
+  [install_scc_ci.sh](install_scc_ci.sh). The installer verifies the SHA-256
+  checksum and fails fast on download or checksum errors. If `scc` is missing
+  under `REQUIRE_SCC=true`, `./run_tests.sh -l` fails (`Complexity=FAIL`).
+- **Local development (missing `scc`):** `./run_tests.sh -l` prints install
+  instructions (`https://github.com/boyter/scc#install`) and skips the check
+  (`Complexity=SKIP`). Install `scc` as a system package (for example,
+  `brew install scc`, `go install github.com/boyter/scc/v4@latest`, or from the
+  [`v4.1.0` release](https://github.com/boyter/scc/releases/tag/v4.1.0)).
+- **Local development (installed `scc`):** `./run_tests.sh -l` runs the check in
+  blocking mode (`Complexity=PASS` or `Complexity=FAIL`). If the local version
+  differs from CI's pinned `4.1.0` (`EXPECTED_SCC_VERSION`),
+  `complexity_lint.py` prints a non-blocking `WARNING:` to `stderr` because
+  scores may differ slightly across versions.
 
 ### Metrics and caveats
 
-- **Complexity:** A lexical, file-level count of branching and boolean control
-  tokens across the file.
-- **Cognitive:** An indentation-weighted complexity estimate that penalizes
-  deeply nested control flow more heavily than flat branching.
+The check reports two file-level lexical metrics from `scc`:
+
+- **Complexity:** Count of branching and boolean control tokens across the file.
+- **Cognitive:** Indentation-weighted estimate that penalizes deeply nested
+  control flow more heavily than flat branching.
 
 Because `scc` performs fast lexical scanning at file granularity rather than
 AST-based per-function McCabe cyclomatic analysis, large modules with many
-small functions accumulate higher file totals, and edge cases inside strings or
-comments can differ slightly from an AST parser. Use the report as a directional
-signal for identifying modules worth splitting or simplifying.
+small functions accumulate higher totals, and edge cases inside strings or
+comments can differ slightly from an AST parser.
+
+#### Known `scc` v4.1.0 raw-string quirk
+
+In `scc` v4.1.0, Python raw strings (`r'...'` or `r"..."`) containing an
+escaped quote (`\'` or `\"`) desynchronize `scc`'s Python lexer. Python keeps
+the raw string open past `\'` or `\"`, while `scc` closes the string early and
+scans subsequent code as string literals, undercounting complexity for the rest
+of the file. This bug is untracked upstream on
+[`boyter/scc`](https://github.com/boyter/scc) as of v4.1.0.
+
+Three files affected by this bug fall outside `EXEMPTED_FILES_BY_CAP`:
+
+- `statvar_imports/argentina_census/download.py` (`scc` reports 33)
+- `statvar_imports/dartmouth_atlas_medicare/download.py` (`scc` reports 0)
+- `scripts/us_usda/quickstats/process.py` (`scc` reports 34)
+
+Editing those raw strings, or upgrading `scc` once upstream fixes the lexer,
+may expose true complexity > 150 and require refactoring.
 
 ### Running only this check
 
+Run [complexity_lint.py](complexity_lint.py) directly to check the whole
+repository, target specific paths, or customize the report:
+
 ```bash
-# Report complexity for the whole repo.
+# Check complexity for the whole repo.
 python3 tools/lint/complexity_lint.py
 
 # Check specific files or folders.
 python3 tools/lint/complexity_lint.py util/ tools/lint/
 
-# Customize top-N count, include test files, or force ANSI colors.
+# Customize top-N count, include test files in Top-N, or force ANSI colors.
 python3 tools/lint/complexity_lint.py --top 25 --include-tests --color always
 ```
-
-### Future tightening
-
-Once the highest-complexity legacy modules are refactored, this check can be
-tightened with a per-file ratchet baseline (similar to `EXCLUDED_FILES` in
-[absl_flags_lint.py](absl_flags_lint.py)) so existing files can only move down
-in complexity and newly added files stay below an enforced ceiling.

@@ -1,0 +1,17 @@
+parameter,value
+multi_value_properties,"observationDate, observationAbout, observationPeriod, establishmentOwnership"
+header_rows,1
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit, observationPeriod, #input"
+word_delimiter,""
+mapped_columns,8
+# Disable per-shard Data Commons API lookups so parallel shards (up to 32 workers) do not hit HTTP 429 rate limits on autopush.api.datacommons.org.
+# generate_statvar_mcf stays True (default) so every shard still emits *_stat_vars.mcf; output_only_new_statvars=False only skips per-shard DC API filtering (run.sh merges and filters existing StatVars once offline via mcf_file_util.py + mcf_filter.py).
+reconcile_nodes,False
+recon_lookup_api,False
+output_only_new_statvars,False
+# Schema generation (schema_generator.get_schema_nodes) calls dc_api_get_node_property_values() per shard and cannot run offline; disables only *_stat_vars_schema.mcf (not *_stat_vars.mcf); genmcf + check_missing_refs_count catches any undefined references.
+generate_schema_mcf,False
+check_url,False
+# All observationAbout values are already canonical dcid: values built by the PV maps; clear inherited Batch API keys so setup_config() keeps default resolve_places=False.
+dc_api_key,""
+maps_api_key,""

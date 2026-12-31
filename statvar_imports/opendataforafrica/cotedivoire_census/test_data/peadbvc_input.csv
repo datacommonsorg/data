@@ -1,0 +1,11 @@
+INDICATOR,ID_INDICATOR,NOM_INDICATOR,REGION_INDICATOR,SDMX-CODE_INDICATOR,UNIT_INDICATOR,REGION,ID_REGION,FREQ,TIME_PERIOD,OBS_VALUE
+EDU3,EDU3,Nombre d'élève du secondaire de sexe masculin,CI,,Unit,CI,CI,A,2025,1644466
+EDU4,EDU4,Nombre d'élève du secondaire de sexe féminin,CI,,Unit,CI,CI,A,2025,1570149
+EDU7,EDU7,Nombre d'enseignants Hommes du niveau secondaire,CI,,Unit,CI,CI,A,2011,26695
+EDU7,EDU7,Nombre d'enseignants Hommes du niveau secondaire,CI,,Unit,CI,CI,A,2021,60951
+EDU7,EDU7,Nombre d'enseignants Hommes du niveau secondaire,CI,,Unit,CI,CI,A,2024,72195
+EDU7,EDU7,Nombre d'enseignants Hommes du niveau secondaire,CI,,Unit,CI,CI,A,2025,82514
+EDU8,EDU8,Nombre d'enseignants Femmes du niveau secondaire,CI,,Unit,CI,CI,A,2011,4105
+EDU8,EDU8,Nombre d'enseignants Femmes du niveau secondaire,CI,,Unit,CI,CI,A,2021,10276
+EDU8,EDU8,Nombre d'enseignants Femmes du niveau secondaire,CI,,Unit,CI,CI,A,2024,13228
+EDU8,EDU8,Nombre d'enseignants Femmes du niveau secondaire,CI,,Unit,CI,CI,A,2025,15672

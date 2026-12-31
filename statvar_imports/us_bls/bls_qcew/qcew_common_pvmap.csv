@@ -1,0 +1,14 @@
+#Key,Property1,Value1,Property2,Value2
+own_code:0,#ignore,total across all ownerships computed via aggregate,,
+own_code:9,#ignore,unknown ownership not defined in KG,,
+area_fips,#Eval,ObservationAbout='country/USA' if Data == 'US000' else 'geoId/' + (Data + '0' if Data.startswith('C') else Data.zfill(5)[:2] if Data.zfill(5).endswith('000') else Data.zfill(5)),,
+area_fips:USCMS,#ignore,US Combined Statistical Areas aggregate not defined in KG,,
+area_fips:USMSA,#ignore,US Metropolitan Statistical Areas aggregate not defined in KG,,
+area_fips:USNMS,#ignore,US Nonmetropolitan counties aggregate not defined in KG,,
+industry_code,naics,NAICS/{Data},observationAbout,{ObservationAbout}
+own_code:1,establishmentOwnership,FederalGovernmentOwned,,
+own_code:2,establishmentOwnership,StateGovernmentOwned,,
+own_code:3,establishmentOwnership,LocalGovernmentOwned,,
+own_code:4,establishmentOwnership,InternationalGovernmentOwned,,
+own_code:5,establishmentOwnership,PrivatelyOwned,,
+own_code:8,establishmentOwnership,GovernmentOwned,,
