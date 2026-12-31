@@ -1,0 +1,38 @@
+{
+  "import_specifications": [
+    {
+      "import_name": "EurostatData_Employment_Per_Sector",
+      "curator_emails": [
+        "support@datacommons.org"
+      ],
+      "provenance_url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers/?format=TSV&compressed=true",
+      "provenance_description": "Regional Statistics by NUTS Classification.",
+      "scripts": [
+        "download.py --output_dir=artifacts/EurostatData_Employment_Per_Sector/input_files",
+        "../../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/EurostatData_Employment_Per_Sector/input_files/nama_10r_3empers.tsv --pv_map=observationAbout:../../../../util/country_alpha2_pvmap.csv,observationAbout:../eurostat_nuts1_places_pvmap.csv,observationAbout:employed_per_sector_places_pvmap.csv,employed_per_sector_pvmap.csv --config_file=employed_per_sector_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/EurostatData_Employment_Per_Sector/output/Eurostats_NUTS3_Empers --output_counters=artifacts/EurostatData_Employment_Per_Sector/counters/Eurostats_NUTS3_Empers_counters.csv"
+      ],
+      "import_inputs": [
+        {
+          "template_mcf": "artifacts/EurostatData_Employment_Per_Sector/output/Eurostats_NUTS3_Empers.tmcf",
+          "cleaned_csv": "artifacts/EurostatData_Employment_Per_Sector/output/Eurostats_NUTS3_Empers.csv",
+          "node_mcf": [
+            "artifacts/EurostatData_Employment_Per_Sector/output/*.mcf",
+            "provenance.mcf"
+          ]
+        }
+      ],
+      "source_files": [
+        "artifacts/EurostatData_Employment_Per_Sector/input_files/nama_10r_3empers.tsv.gz",
+        "artifacts/EurostatData_Employment_Per_Sector/input_files/nama_10r_3empers.tsv",
+        "artifacts/EurostatData_Employment_Per_Sector/counters/Eurostats_NUTS3_Empers_counters.csv",
+        "../../../../util/country_alpha2_pvmap.csv",
+        "../eurostat_nuts1_places_pvmap.csv",
+        "employed_per_sector_places_pvmap.csv",
+        "employed_per_sector_pvmap.csv",
+        "employed_per_sector_statvar_processor_config.csv"
+      ],
+      "validation_config_file": "validation_config.json",
+      "cron_schedule": "30 03 * * 2"
+    }
+  ]
+}

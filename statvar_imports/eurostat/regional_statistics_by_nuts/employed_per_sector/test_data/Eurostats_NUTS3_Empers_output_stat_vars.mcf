@@ -1,0 +1,134 @@
+Node: dcid:Count_Person_Employed_NACE/A
+typeOf: dcid:StatisticalVariable
+name: "Population: Agriculture, Forestry And Fishing"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/A
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/B-E
+typeOf: dcid:StatisticalVariable
+name: "Population: Industry (except Construction)"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/B-E
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/C
+typeOf: dcid:StatisticalVariable
+name: "Population: Manufacturing"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/C
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/F
+typeOf: dcid:StatisticalVariable
+name: "Population: Construction"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/F
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/G-I
+typeOf: dcid:StatisticalVariable
+name: "Population: Wholesale And Retail Trade, Transport, Accommodation And Food Service"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/G-I
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/G-J
+typeOf: dcid:StatisticalVariable
+name: "Population: Wholesale And Retail Trade, Transport, Accommodation And Food Service Activities, Information And Communication"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/G-J
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/J
+typeOf: dcid:StatisticalVariable
+name: "Population: Information And Communication"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/J
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/K
+typeOf: dcid:StatisticalVariable
+name: "Population: Financial And Insurance Activities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/K
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/K-N
+typeOf: dcid:StatisticalVariable
+name: "Population: Financial, Real Estate, Professional, Scientific, Technical, Administrative, And Support Activities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/K-N
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/L
+typeOf: dcid:StatisticalVariable
+name: "Population: Real Estate Activities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/L
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/M-N
+typeOf: dcid:StatisticalVariable
+name: "Population: Professional, Scientific And Technical Activities, Administrative And Support Service Activities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/M-N
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/O-Q
+typeOf: dcid:StatisticalVariable
+name: "Population: Public Administration, Defence, Education, Human Health And Social Work Activities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/O-Q
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/O-U
+typeOf: dcid:StatisticalVariable
+name: "Population: Public Administration And Defence, Compulsory Social Security, Education, Human Health And Social Work Activities, Arts, Entertainment And Recreation"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/O-U
+employment: dcid:Employed
+
+Node: dcid:Count_Person_Employed_NACE/R-U
+typeOf: dcid:StatisticalVariable
+name: "Population: Arts, Entertainment, Recreation, Other Service, Household, And Extra-territorial Organizations And Bodies Activities"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+economicSector: dcid:NACE/R-U
+employment: dcid:Employed
+
+Node: dcid:dc/nm9hcklgg5zb3
+typeOf: dcid:StatisticalVariable
+name: "Population: Employed"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employment: dcid:Employed
+

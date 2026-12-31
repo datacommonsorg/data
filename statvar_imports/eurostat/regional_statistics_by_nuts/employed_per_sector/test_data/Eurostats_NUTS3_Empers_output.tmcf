@@ -1,0 +1,7 @@
+Node: E:Eurostats_NUTS3_Empers_output->E0
+observationAbout: C:Eurostats_NUTS3_Empers_output->observationAbout
+observationDate: C:Eurostats_NUTS3_Empers_output->observationDate
+variableMeasured: C:Eurostats_NUTS3_Empers_output->variableMeasured
+value: C:Eurostats_NUTS3_Empers_output->value
+measurementMethod: C:Eurostats_NUTS3_Empers_output->measurementMethod
+typeOf: dcs:StatVarObservation

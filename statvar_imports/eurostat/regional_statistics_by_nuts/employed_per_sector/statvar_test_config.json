@@ -1,0 +1,32 @@
+[
+  {
+    "test_name": "Test_EurostatData_Employment_Per_Sector",
+    "statvar_processor_args": {
+      "input_data": "test_data/Eurostats_NUTS3_Empers_sample_input.tsv",
+      "pv_map": "observationAbout:../../../../util/country_alpha2_pvmap.csv,observationAbout:../eurostat_nuts1_places_pvmap.csv,observationAbout:employed_per_sector_places_pvmap.csv,employed_per_sector_pvmap.csv",
+      "config_file": "employed_per_sector_statvar_processor_config.csv",
+      "existing_statvar_mcf": "test_data/existing_stat_vars.mcf",
+      "output_path": "output/Eurostats_NUTS3_Empers_output"
+    },
+    "statvar_processor_outputs": [
+      {
+        "output_name": "Eurostats_NUTS3_Empers_output_csv",
+        "output_file": "output/Eurostats_NUTS3_Empers_output.csv",
+        "expected_output_file": "test_data/Eurostats_NUTS3_Empers_output.csv",
+        "diff_config": {
+          "fingerprint_dcid": 1
+        }
+      },
+      {
+        "output_name": "Eurostats_NUTS3_Empers_output_tmcf",
+        "output_file": "output/Eurostats_NUTS3_Empers_output.tmcf",
+        "expected_output_file": "test_data/Eurostats_NUTS3_Empers_output.tmcf"
+      },
+      {
+        "output_name": "Eurostats_NUTS3_Empers_output_stat_vars",
+        "output_file": "output/Eurostats_NUTS3_Empers_output_stat_vars.mcf",
+        "expected_output_file": "test_data/Eurostats_NUTS3_Empers_output_stat_vars.mcf"
+      }
+    ]
+  }
+]

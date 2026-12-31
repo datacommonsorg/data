@@ -1,0 +1,8 @@
+parameter,value
+input_delimiter,tab
+header_rows,1
+mapped_columns,1
+word_delimiter,"[,]"
+number_separator,", bdeup:"
+output_precision_digits,15
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,#input"

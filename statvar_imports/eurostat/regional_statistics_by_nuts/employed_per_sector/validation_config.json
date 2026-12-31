@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_date_freshness",
+      "description": "Verifies all 15 StatVars are present with valid non-null MaxDate within 3 years of current year (Eurostat ~2-year regional accounts lag).",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT COUNT(DISTINCT StatVar) AS total_svs, COUNT(*) - COUNT(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER)) AS invalid_max_date_svs, MIN(TRY_CAST(SUBSTR(CAST(MaxDate AS VARCHAR), 1, 4) AS INTEGER)) AS min_max_year FROM stats",
+        "condition": "total_svs = 15 AND invalid_max_date_svs = 0 AND min_max_year IS NOT NULL AND min_max_year >= (EXTRACT(YEAR FROM CURRENT_DATE) - 3)"
+      }
+    }
+  ]
+}
