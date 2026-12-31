@@ -1,0 +1,20 @@
+Node: dcid:Count_Person_Employed_PrivatelyOwnedEstablishment_ServiceProviding
+typeOf: dcid:StatisticalVariable
+name: "All Employees, In Thousands, Private Service Providing"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+employmentStatus: dcid:BLS_Employed
+establishmentOwnership: dcid:PrivatelyOwned
+industry: dcid:NAICS/102
+
+Node: dcid:Weekly_Mean_Earnings_Person_Employed_DurableGoodsManufacturing_ProductionAndNonsupervisory
+typeOf: dcid:StatisticalVariable
+name: "Average Weekly Earnings of Production and Nonsupervisory Employees, In Dollars, Durable Goods"
+populationType: dcid:Person
+measuredProperty: dcid:earnings
+measurementQualifier: dcid:Weekly
+statType: dcid:meanValue
+employmentStatus: dcid:BLS_Employed
+industry: dcid:NAICS/JOLTS_320000
+workCategory: dcid:ProductionAndNonsupervisory

@@ -1,0 +1,38 @@
+Node: dcid:Count_Person
+typeOf: dcid:StatisticalVariable
+name: "Total population"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+
+Node: dcid:Count_Person_Arab
+typeOf: dcid:StatisticalVariable
+name: "Population: Arab"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+religion: dcid:Arab
+
+Node: dcid:Count_Person_CBSIsraelNonJudaismOrNonArabChristianOrNoReligion
+typeOf: dcid:StatisticalVariable
+name: "Population: CBS_Israel_Non Judaism or Non Arab Christian or No Religion"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+religion: dcid:CBS_Israel_NonJudaismOrNonArabChristianOrNoReligion
+
+Node: dcid:Count_Person_Judaism
+typeOf: dcid:StatisticalVariable
+name: "Population: Judaism"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+religion: dcid:Judaism
+
+Node: dcid:Count_Person_NonJudaism
+typeOf: dcid:StatisticalVariable
+name: "Population: Non Judaism"
+populationType: dcid:Person
+measuredProperty: dcid:count
+statType: dcid:measuredValue
+religion: dcid:NonJudaism
