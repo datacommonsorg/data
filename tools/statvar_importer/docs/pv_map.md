@@ -218,7 +218,7 @@ so the first header line is row 1:
 ```csv
 #key,property-1,value-1,property-2,value-2,property-3,value-3
 Cell:1:4,value,{Number},populationType,Person,gender,Female
-Column:5,#ignore,skip
+Column:5,#ignore,skip,value,0
 Row:3,#ignore,skip
 ```
 
@@ -226,7 +226,8 @@ In this example:
 
 - `Cell:1:4` maps the header cell in line 1, column 4, for example a header
   that's empty or that repeats in other columns.
-- `Column:5,#ignore` skips the cells in column 5.
+- `Column:5,#ignore` skips the cells in column 5. For `value,0`, see
+  [Drop rows and columns](#drop-rows-and-columns).
 - `Row:3,#ignore` skips the cells in line 3.
 
 WARNING: A position key replaces the column header's mapping for every cell it
@@ -295,6 +296,16 @@ other derived dates, see [Advanced processing](advanced_processing.md#dates).
   ```
 
   A column without a `value` mapping produces no observations.
+
+- **Skip a column and record the reason:** map its header to `#ignore` with
+  `value,0`:
+
+  ```csv
+  margin of error,#ignore,not imported,value,0
+  ```
+
+  The `value` keeps `#ignore` in its own column. Without it, `#ignore` applies
+  to the whole row, as any label PV does, and drops the other columns too.
 
 ## Write PV maps that survive auto-refresh
 
