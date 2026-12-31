@@ -1,0 +1,10 @@
+parameter,value
+import_name,EurostatData_GDP
+url,https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp/?format=TSV&compressed=true
+description,"Historical deleted Eurostat regional GDP records preserved in historical_deleted.csv"
+release_frequency,annual
+start_date,2002
+process,"Run stat_var_processor.py on checked-in historical_deleted.csv using the same output_columns schema"
+header_rows,1
+mapped_columns,2
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod,#input"

@@ -1,0 +1,14 @@
+parameter,value
+import_name,EurostatData_GDP
+url,https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp/?format=TSV&compressed=true
+description,"Eurostat regional Gross Domestic Product (GDP) and GDP per inhabitant by country and NUTS1/NUTS2/NUTS3 region (nama_10r_3gdp)"
+release_frequency,annual
+start_date,2000
+process,"Download nama_10r_3gdp.tsv.gz and extract nama_10r_3gdp.tsv unchanged, then run stat_var_processor.py directly on the TSV"
+input_delimiter,tab
+word_delimiter,","
+header_rows,1
+mapped_columns,1
+number_separator,", bpedusrf"
+output_precision_digits,12
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,observationPeriod,#input"
