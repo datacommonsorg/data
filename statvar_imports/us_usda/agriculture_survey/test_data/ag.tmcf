@@ -1,0 +1,8 @@
+Node: E:ag->E0
+observationAbout: C:ag->observationAbout
+observationDate: C:ag->observationDate
+variableMeasured: C:ag->variableMeasured
+value: C:ag->value
+unit: C:ag->unit
+observationPeriod: C:ag->observationPeriod
+typeOf: dcs:StatVarObservation
