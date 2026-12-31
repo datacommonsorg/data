@@ -1,0 +1,40 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "USFEMA_NationalRiskIndex",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://hazards.fema.gov/nri/data-resources",
+            "provenance_description": "USFEMA National RiskIndex",
+            "scripts": [
+                "download_data.py --output_dir=artifacts/USFEMA_NationalRiskIndex/input_files",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USFEMA_NationalRiskIndex/input_files/NRI_Table_Counties.csv --pv_map=us_fema_nri_pvmap.csv,us_fema_nri_counties_places_pvmap.csv --config_file=us_fema_nri_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USFEMA_NationalRiskIndex/output/fema_nri_counties --output_counters=artifacts/USFEMA_NationalRiskIndex/counters/fema_nri_counties_counters.csv",
+                "../../../tools/statvar_importer/stat_var_processor.py --input_data=artifacts/USFEMA_NationalRiskIndex/input_files/NRI_Table_CensusTracts.csv --pv_map=us_fema_nri_pvmap.csv,us_fema_nri_tracts_places_pvmap.csv --config_file=us_fema_nri_statvar_processor_config.csv --existing_statvar_mcf=gs://unresolved_mcf/scripts/statvar/stat_vars.mcf --output_path=artifacts/USFEMA_NationalRiskIndex/output/fema_nri_counties_tracts --output_counters=artifacts/USFEMA_NationalRiskIndex/counters/fema_nri_counties_tracts_counters.csv"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/USFEMA_NationalRiskIndex/output/fema_nri_counties.tmcf",
+                    "cleaned_csv": [
+                        "artifacts/USFEMA_NationalRiskIndex/output/fema_nri_counties.csv",
+                        "artifacts/USFEMA_NationalRiskIndex/output/fema_nri_counties_tracts.csv"
+                    ],
+                    "node_mcf": [
+                        "artifacts/USFEMA_NationalRiskIndex/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "source_files": [
+                "artifacts/USFEMA_NationalRiskIndex/input_files/*.csv",
+                "artifacts/USFEMA_NationalRiskIndex/counters/*.csv",
+                "*_pvmap.csv",
+                "*_statvar_processor_config.csv",
+                "golden_data/*.csv"
+            ],
+            "cron_schedule": "30 6 * * 4",
+            "_comment": "Schedule: Weekly on Thursday at 06:30 UTC",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

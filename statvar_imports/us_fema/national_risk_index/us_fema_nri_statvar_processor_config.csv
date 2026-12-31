@@ -1,0 +1,16 @@
+parameter,value
+import_name,USFEMA_NationalRiskIndex
+url,"https://hazards.fema.gov/nri/data-resources"
+description,"FEMA National Risk Index county and census-tract community risk, expected annual loss, social vulnerability, and community resilience scores across 18 natural hazards."
+release_frequency,irregular
+start_date,2025-12
+process,"Download FEMA NRI Counties and Census Tracts CSVs via ArcGIS FeatureServer API, map STCOFIPS or TRACTFIPS to geoId DCIDs, parse NRI_VER to YYYY-MM, and extract 79 composite and per-hazard score/loss/value columns."
+header_rows,1
+mapped_rows,1
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,#input"
+# Disable default 5-decimal rounding so IEEE 754 float64 values down to ~1e-22 match baseline observations exactly.
+output_precision_digits,None
+# Restrict schema reconciliation to DCID-valued schema properties (excluding observationAbout and numeric values).
+recon_property,"variableMeasured,unit,populationType,measuredProperty,naturalHazardType,measurementQualifier"
+# Allow the FEMA acronym used in existing Data Commons schema properties.
+spell_allow_words,fema

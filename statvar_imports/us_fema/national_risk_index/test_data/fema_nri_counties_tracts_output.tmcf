@@ -1,0 +1,7 @@
+Node: E:fema_nri_counties_tracts_output->E0
+observationAbout: C:fema_nri_counties_tracts_output->observationAbout
+observationDate: C:fema_nri_counties_tracts_output->observationDate
+variableMeasured: C:fema_nri_counties_tracts_output->variableMeasured
+value: C:fema_nri_counties_tracts_output->value
+unit: C:fema_nri_counties_tracts_output->unit
+typeOf: dcs:StatVarObservation
