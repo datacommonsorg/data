@@ -1,0 +1,40 @@
+{
+    "import_specifications": [
+        {
+            "import_name": "CDC_NORS_NonInfectious",
+            "curator_emails": [
+                "support@datacommons.org"
+            ],
+            "provenance_url": "https://wwwn.cdc.gov/norsdashboard/",
+            "provenance_description": "Reports of foodborne, waterborne disease outbreaks and disease outbreaks spread by contact with environmental sources, infected people or animals, and other means. StatVars are created for the count of disease outbreaks making aggregations by transmission modes, etiology and etiology status only. Current import has statvars with at most one etiology.",
+            "scripts": [
+                "download.py",
+                "preprocess.py",
+                "run_processor.sh"
+            ],
+            "source_files": [
+                "artifacts/CDC_NORS_NonInfectious/input_files/*",
+                "artifacts/CDC_NORS_NonInfectious/staged/*",
+                "artifacts/CDC_NORS_NonInfectious/counters/*.csv",
+                "*_pvmap.csv",
+                "*_statvar_processor_config.csv",
+                "statvar_remap.csv",
+                "manifest.json",
+                "validation_config.json"
+            ],
+            "import_inputs": [
+                {
+                    "template_mcf": "artifacts/CDC_NORS_NonInfectious/output/NORS_NonInfectious_Disease.tmcf",
+                    "cleaned_csv": "artifacts/CDC_NORS_NonInfectious/output/NORS_NonInfectious_Disease.csv",
+                    "node_mcf": [
+                        "artifacts/CDC_NORS_NonInfectious/output/*.mcf",
+                        "provenance.mcf"
+                    ]
+                }
+            ],
+            "cron_schedule": "30 1 * * 6",
+            "_comment": "Schedule: Weekly on Saturday at 01:30 UTC",
+            "validation_config_file": "validation_config.json"
+        }
+    ]
+}

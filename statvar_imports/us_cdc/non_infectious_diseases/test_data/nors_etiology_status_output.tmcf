@@ -1,0 +1,9 @@
+Node: E:nors_etiology_status_output->E0
+observationAbout: C:nors_etiology_status_output->observationAbout
+observationDate: C:nors_etiology_status_output->observationDate
+variableMeasured: C:nors_etiology_status_output->variableMeasured
+value: C:nors_etiology_status_output->value
+measurementMethod: C:nors_etiology_status_output->measurementMethod
+observationPeriod: C:nors_etiology_status_output->observationPeriod
+typeOf: dcs:StatVarObservation
+#Aggregate: sum

@@ -1,0 +1,9 @@
+Node: E:nors_transmission_mode_output->E0
+observationAbout: C:nors_transmission_mode_output->observationAbout
+observationDate: C:nors_transmission_mode_output->observationDate
+variableMeasured: C:nors_transmission_mode_output->variableMeasured
+value: C:nors_transmission_mode_output->value
+measurementMethod: C:nors_transmission_mode_output->measurementMethod
+observationPeriod: C:nors_transmission_mode_output->observationPeriod
+#Aggregate: sum
+typeOf: dcs:StatVarObservation

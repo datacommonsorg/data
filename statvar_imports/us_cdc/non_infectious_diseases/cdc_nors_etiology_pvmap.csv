@@ -1,0 +1,204 @@
+#Key,Property1,Value1
+acanthamoeba unknown,etiology,AcanthamoebaUnknown
+adenovirus,etiology,Adenovirus
+adenovirus b,etiology,AdenovirusB
+adenovirus f,etiology,AdenovirusF
+adenovirus other,etiology,AdenovirusOther
+adenovirus unknown,etiology,AdenovirusUnknown
+aeromonas hydrophilia,etiology,AeromonasHydrophiliaEtiology
+aeromonas unknown,etiology,AeromonasUnknown
+alkaline water,etiology,AlkalineWater
+amnesic shellfish poison,etiology,AmnesicShellfishPoison
+anatoxin-a,etiology,AnatoxinA
+anisakis,etiology,Anisakis
+arsenic,etiology,Arsenic
+astrovirus,etiology,Astrovirus
+avian schistosomes,etiology,AvianSchistosomes
+bacillus,etiology,BacillusEtiology
+bacillus cereus,etiology,BacillusCereusEtiology
+bacillus other,etiology,BacillusOther
+bacillus stearothermophilus,etiology,BacillusStearothermophilusEtiology
+bacillus subtilus,etiology,BacillusSubtilusEtiology
+bacillus unknown,etiology,BacillusUnknown
+blastocystis hominis,etiology,BlastocystisHominisEtiology
+blastomyces gilchristii,etiology,BlastomycesGilchristiiEtiology
+bromate,etiology,Bromate
+bromine,etiology,Bromine
+brucella,etiology,Brucella
+brucella other,etiology,BrucellaOther
+brucella unknown,etiology,BrucellaUnknown
+campylobacter,etiology,CampylobacterEtiology
+campylobacter coli,etiology,CampylobacterColiEtiology
+campylobacter fetus,etiology,CampylobacterFetusEtiology
+campylobacter jejuni,etiology,CampylobacterJejuniEtiology
+campylobacter lari,etiology,CampylobacterLariEtiology
+campylobacter other,etiology,CampylobacterOther
+campylobacter unknown,etiology,CampylobacterUnknown
+chloramines,etiology,Chloramines
+chlordane,etiology,Chlordane
+chlorine,etiology,Chlorine
+chlorine gas,etiology,ChlorineGas
+chromium,etiology,Chromium
+ciguatoxin,etiology,Ciguatoxin
+cleaning agents,etiology,CleaningAgents
+clostridium,etiology,ClostridiumEtiology
+clostridium botulinum,etiology,ClostridiumBotulinumEtiology
+clostridium difficile,etiology,ClostridiumDifficileEtiology
+clostridium other,etiology,ClostridiumOther
+clostridium perfringens,etiology,ClostridiumPerfringensEtiology
+clostridium unknown,etiology,ClostridiumUnknown
+copper,etiology,Copper
+cryptosporidium,etiology,CryptosporidiumEtiology
+cryptosporidium hominis,etiology,CryptosporidiumHominisEtiology
+cryptosporidium other,etiology,CryptosporidiumOther
+cryptosporidium parvum,etiology,CryptosporidiumParvumEtiology
+cryptosporidium unknown,etiology,CryptosporidiumUnknown
+cyanotoxin,etiology,Cyanotoxin
+cyanotoxin other,etiology,CyanotoxinOther
+cyanotoxin unknown,etiology,CyanotoxinUnknown
+cyclospora,etiology,CyclosporaEtiology
+cyclospora cayetanensis,etiology,CyclosporaCayetanensisEtiology
+disinfection byproducts,etiology,DisinfectionByproducts
+endolimax nana,etiology,EndolimaxNanaEtiology
+entamoeba coli,etiology,EntamoebaColiEtiology
+entamoeba histolytica,etiology,EntamoebaHistolyticaEtiology
+entamoeba unknown,etiology,EntamoebaUnknown
+enterobacter,etiology,EnterobacterEtiology
+enterobacter cloacae,etiology,EnterobacterCloacaeEtiology
+enterobacter other,etiology,EnterobacterOther
+enterococcus faecalis,etiology,EnterococcusFaecalisEtiology
+enterovirus coxsackievirus a,etiology,EnterovirusCoxsackievirusAEtiology
+enterovirus unknown,etiology,EnterovirusUnknownEtiology
+escherichia,etiology,EscherichiaEtiology
+escherichia coli enteroaggregative,etiology,EColiEnteroaggregativeEtiology
+escherichia coli enteroinvasive,etiology,EColiEnteroinvasiveEtiology
+escherichia coli enteropathogenic,etiology,EColiEnteropathogenicEtiology
+escherichia coli enterotoxigenic,etiology,EColiEnterotoxigenicEtiology
+escherichia coli other,etiology,EColiOther
+escherichia coli shiga toxin-producing,etiology,ShigaToxinEColi
+escherichia coli unknown,etiology,EColiUnknownEtiology
+ethyl acrylate,etiology,EthylAcrylate
+ethyl benzene,etiology,EthylBenzene
+ethylene glycol,etiology,EthyleneGlycol
+fluoride,etiology,Fluorine
+gasoline,etiology,Gasoline
+giardia,etiology,GiardiaEtiology
+giardia duodenalis,etiology,GiardiaDuodenalisEtiology
+giardia unknown,etiology,GiardiaUnknown
+heavy metals,etiology,HeavyMetal
+helicobacter canadensis,etiology,HelicobacterCanadensisEtiology
+hepatitis a,etiology,HepatitisA
+heptachlor,etiology,Heptachlor
+herbicide,etiology,Herbicide
+histamine,etiology,Histamine
+hydrochloric acid,etiology,HydrochloricAcid
+kerosene,etiology,EIAKerosene
+legionella,etiology,LegionellaEtiology
+legionella anisa,etiology,LegionellaAnisaEtiology
+legionella bozemanii,etiology,LegionellaBozemaniiEtiology
+legionella dumoffii,etiology,LegionellaDumoffiiEtiology
+legionella feeleii,etiology,LegionellaFeeleiiEtiology
+legionella longbeachae,etiology,LegionellaLongbeachaeEtiology
+legionella micdadei,etiology,LegionellaMicdadeiEtiology
+legionella other,etiology,LegionellaOther
+legionella pneumophila,etiology,LegionellaPneumophilaEtiology
+legionella unknown,etiology,LegionellaUnknown
+leptospira interrogans,etiology,LeptospiraInterrogansEtiology
+leptospira unknown,etiology,LeptospiraUnknown
+listeria monocytogenes,etiology,ListeriaMonocytogenesEtiology
+listeria unknown,etiology,ListeriaUnknown
+microcoleus lyngbyei,etiology,MicrocoleusLyngbyeiEtiology
+microcystis,etiology,Microcystis
+microcystis unknown,etiology,MicrocystisUnknown
+monosodium glutamate msg,etiology,MonosodiumGlutamate
+morpholine,etiology,Morpholine
+mycobacterium abscessus,etiology,MycobacteriumAbscessusEtiology
+mycobacterium avium,etiology,MycobacteriumAviumEtiology
+mycobacterium avium complex,etiology,MycobacteriumAviumComplexEtiology
+mycobacterium mageritense,etiology,MycobacteriumMageritenseEtiology
+mycobacterium other,etiology,MycobacteriumOther
+mycotoxins,etiology,Mycotoxins
+naegleria fowleri,etiology,NaegleriaFowleriEtiology
+neurotoxic shellfish poison,etiology,NeurotoxicShellfishPoison
+nitrate,etiology,Nitrate
+nitrite,etiology,Nitrite
+norovirus,etiology,Norovirus
+norovirus genogroup i,etiology,NorovirusGenogroupI
+norovirus genogroup ii,etiology,NorovirusGenogroupII
+norovirus genogroup iv,etiology,NorovirusGenogroupIV
+norovirus genogroup ix,etiology,NorovirusGenogroupIX
+norovirus other,etiology,NorovirusOther
+norovirus unknown,etiology,NorovirusUnknown
+oil,etiology,FuelOil
+other,etiology,NORSOthers
+other - bacterium,etiology,NORSOtherBacterium
+other - chemical toxin,etiology,NORSOtherChemicalOrToxin
+other - parasite,etiology,NORSOtherParasite
+other - virus,etiology,NORSOtherVirus
+other minerals,etiology,NORSOtherMinerals
+pantoea agglomerans,etiology,PantoeaAgglomeransEtiology
+paralytic shellfish poison,etiology,ParalyticShellfishPoison
+pesticides,etiology,Pesticides
+phenol,etiology,Phenol
+plant herbal toxins,etiology,ToxinsPlantOrHerbal
+plesiomonas shigelloides,etiology,PlesiomonasShigelloidesEtiology
+proteus mirabilis,etiology,ProteusMirabilisEtiology
+providencia unknown,etiology,ProvidenciaUnknown
+pseudomonas,etiology,PseudomonasEtiology
+pseudomonas aeruginosa,etiology,PseudomonasAeruginosaEtiology
+pseudomonas unknown,etiology,PseudomonasUnknown
+puffer fish tetrodotoxin,etiology,PufferFishTetrodotoxin
+rotavirus,etiology,Rotavirus
+salmonella,etiology,SalmonellaEtiology
+salmonella bongori,etiology,SalmonellaBongori
+salmonella enterica,etiology,SalmonellaEntericaEtiology
+salmonella other,etiology,SalmonellaOther
+salmonella unknown,etiology,SalmonellaUnknown
+sapovirus,etiology,Sapovirus
+sapovirus genogroup i,etiology,SapovirusGenogroupI
+sapovirus genogroup ii,etiology,SapovirusGenogroupII
+sapovirus genogroup iv,etiology,SapovirusGenogroupIV
+sapovirus genogroup v,etiology,SapovirusGenogroupV
+sapovirus unknown,etiology,SapovirusUnknown
+scombroid toxin,etiology,ScombroidToxin
+selenium,etiology,Selenium
+shigella,etiology,ShigellaEtiology
+shigella boydii,etiology,ShigellaBoydiiEtiology
+shigella dysenteriae,etiology,ShigellaDysenteriaeEtiology
+shigella flexneri,etiology,ShigellaFlexneriEtiology
+shigella other,etiology,ShigellaOther
+shigella sonnei,etiology,ShigellaSonneiEtiology
+shigella unknown,etiology,ShigellaUnknown
+soap detergent,etiology,SoapOrDetergent
+sodium hydroxide,etiology,SodiumHydroxide
+staphylococcus,etiology,StaphylococcusEtiology
+staphylococcus aureus,etiology,StaphylococcusAureusEtiology
+staphylococcus other,etiology,StaphylococcusOther
+staphylococcus unknown,etiology,StaphylococcusUnknown
+streptococcus group a,etiology,StreptococcusGroupA
+streptococcus group b c or g,etiology,StreptococcusGroupBOrCOrG
+streptococcus unknown,etiology,StreptococcusUnknown
+toluene,etiology,Toluene
+toxaphene,etiology,Toxaphene
+toxoplasma,etiology,ToxoplasmaEtiology
+toxoplasma gondii,etiology,ToxoplasmaGondiiEtiology
+trichinella,etiology,TrichinellaEtiology
+trichinella spiralis,etiology,TrichinellaSpiralisEtiology
+trichinella unknown,etiology,TrichinellaUnknown
+trichloroethylene,etiology,Trichloroethylene
+unknown,etiology,NORSUnknown
+unknown - bacterium,etiology,NORSUnknownBacterium
+unknown - chemical toxin,etiology,NORSUnknownChemicalOrToxin
+unknown - virus,etiology,NORSUnknownVirus
+vibrio,etiology,VibrioEtiology
+vibrio cholerae,etiology,Cholera
+vibrio other,etiology,VibrioOther
+vibrio parahaemolyticus,etiology,VibrioParahaemolyticusEtiology
+vibrio unknown,etiology,VibrioUnknown
+vibrio vulnificus,etiology,VibrioVulnificusEtiology
+xylene,etiology,Xylene
+yersinia,etiology,YersiniaEtiology
+yersinia enterocolitica,etiology,YersiniaEnterocoliticaEtiology
+yersinia other,etiology,YersiniaOther
+yersinia unknown,etiology,YersiniaUnknown
+listeria,#ignore,unmapped genus-level etiology in NORS schema

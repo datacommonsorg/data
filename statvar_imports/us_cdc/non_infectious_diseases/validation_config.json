@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_core_transmission_mode_freshness",
+            "description": "Verifies all 18 core transmission-mode StatVars are present and reach at least 2023-12 (rare historical etiology StatVars legitimately have earlier MaxDate values).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) AS core_svs, MIN(MaxDate) AS min_core_max_date FROM stats WHERE regexp_matches(StatVar, '^Count_MedicalConditionIncident_(PatientHospitalized_|PatientDeceased_)?(AnimalContactTransmission|EnvironmentalContaminationTransmissionExceptFood_Water|FoodborneTransmission|Indeterminate_Other_UnknownTramissionMode|PersonToPersonTransmission|WaterborneTransmission)$')",
+                "condition": "core_svs = 18 AND min_core_max_date >= '2023-12'"
+            }
+        },
+        {
+            "rule_id": "check_statvars_coverage_and_bounds",
+            "description": "Verifies full StatVar coverage (>= 2,600 StatVars), place/start-date coverage across all 18 core transmission-mode StatVars, and non-negative observation counts.",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) AS total_svs, SUM(CASE WHEN regexp_matches(StatVar, '^Count_MedicalConditionIncident_(PatientHospitalized_|PatientDeceased_)?(AnimalContactTransmission|EnvironmentalContaminationTransmissionExceptFood_Water|FoodborneTransmission|Indeterminate_Other_UnknownTramissionMode|PersonToPersonTransmission|WaterborneTransmission)$') AND NumPlaces >= 39 AND MinDate <= '2009-04' THEN 1 ELSE 0 END) AS core_covered, MIN(MinValue) AS min_val FROM stats",
+                "condition": "total_svs >= 2600 AND core_covered = 18 AND min_val IS NOT NULL AND min_val >= 0"
+            }
+        }
+    ]
+}

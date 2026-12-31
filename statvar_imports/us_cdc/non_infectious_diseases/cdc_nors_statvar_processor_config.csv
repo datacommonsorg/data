@@ -1,0 +1,19 @@
+parameter,value
+import_name,CDC_NORS_NonInfectious
+url,https://wwwn.cdc.gov/norsdashboard/
+description,"National Outbreak Reporting System (NORS) monthly non-infectious disease outbreak counts (illnesses, hospitalizations, and deaths) aggregated by transmission mode, single etiology, and etiology status across US states, territories, and Pacific nations"
+release_frequency,annual
+start_date,1971-02
+process,"Download raw NORS outbreak CSV from CDC SODA3 export, fill empty Hospitalizations/Deaths counts with 0 and partition rows for the three aggregation levels (Transmission Mode, Etiology, Etiology Status), then run stat_var_processor.py with multi-value US roll-up and sum aggregation"
+header_rows,1
+mapped_columns,"2,3,4,5,6"
+# Disable space-delimited n-gram partial matching so unmapped species (e.g., "Vibrio fluvialis") never silently collapse into single-word genus keys (e.g., "vibrio").
+word_delimiter,""
+# Pass 1 default; run_processor.sh and statvar_test_config.json add etiology (Pass 2) and etiology,medicalStatus (Pass 3) so unmapped values drop cleanly without cross-pass collisions.
+required_statvar_properties,"measuredProperty,populationType,transmissionMode"
+multi_value_properties,observationAbout
+# Restrict DC API reconciliation to schema properties (keep reconcile_nodes enabled; avoid API lookups on numeric values, dates, #input paths, and pre-mapped geoId/* places).
+recon_property,"variableMeasured,measurementMethod"
+# Existing CDC NORS pathogen taxonomy and schema enum names (including IndeterminateOrOtherOrUnknownTramissionMode) are fixed in Data Commons KG
+spell_check,False
+output_columns,"observationAbout,observationDate,variableMeasured,value,measurementMethod,observationPeriod"

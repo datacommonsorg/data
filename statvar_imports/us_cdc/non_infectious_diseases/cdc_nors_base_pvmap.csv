@@ -1,0 +1,34 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4,Property5,Value5
+DEFAULT_PV,observationPeriod,P1Y,measurementMethod,dcAggregate/NORSNonInfectiousDisease
+year,Year,{Number}
+Month:1,Month,01
+Month:2,Month,02
+Month:3,Month,03
+Month:4,Month,04
+Month:5,Month,05
+Month:6,Month,06
+Month:7,Month,07
+Month:8,Month,08
+Month:9,Month,09
+Month:01,Month,01
+Month:02,Month,02
+Month:03,Month,03
+Month:04,Month,04
+Month:05,Month,05
+Month:06,Month,06
+Month:07,Month,07
+Month:08,Month,08
+Month:09,Month,09
+Month:10,Month,10
+Month:11,Month,11
+Month:12,Month,12
+Primary Mode:Animal contact,transmissionMode,AnimalContactTransmission
+Primary Mode:Environmental contamination other than food water,transmissionMode,EnvironmentalContaminationTransmissionExceptFoodOrWater
+Primary Mode:Food,transmissionMode,FoodborneTransmission
+Primary Mode:Indeterminate other unknown,transmissionMode,IndeterminateOrOtherOrUnknownTramissionMode
+Primary Mode:Indeterminate unknown,transmissionMode,IndeterminateOrOtherOrUnknownTramissionMode
+Primary Mode:Person-to-person,transmissionMode,PersonToPersonTransmission
+Primary Mode:Water,transmissionMode,WaterborneTransmission
+illnesses,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,#Aggregate,sum
+hospitalizations,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,PatientHospitalized,#Aggregate,sum
+deaths,value,{Number},observationDate,{Year}-{Month},populationType,MedicalConditionIncident,medicalStatus,PatientDeceased,#Aggregate,sum
