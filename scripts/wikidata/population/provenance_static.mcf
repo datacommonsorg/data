@@ -1,0 +1,17 @@
+Node: dcid:dc/base/WikidataPopulation
+typeOf: dcid:Provenance
+name: "Wikidata Population"
+source: dcid:dc/s/WikimediaFoundation
+isPartOf: dcid:dc/d/WikimediaFoundation_Wikidata
+provenanceCategory: dcid:StatisticsProvenance
+processingMethod: dcid:CustomScript
+license: "https://creativecommons.org/publicdomain/zero/1.0/"
+licenseType: dcid:CreativeCommons0
+automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
+automaticRefreshSchedule: "0 0 * * 1"
+sourceReleaseFrequency: "P7D"
+url: "https://www.wikidata.org/wiki/Wikidata:Main_Page"
+descriptionUrl: "https://www.wikidata.org/wiki/Property:P1082"
+sourceDataUrl: "https://dumps.wikimedia.org/wikidatawiki/entities/"
+dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/scripts/wikidata/population"
+description: "Historical and current human population counts (P1082) extracted from Wikidata JSON dumps."

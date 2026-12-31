@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_no_deleted_places",
+      "description": "Verifies zero existing place entities are silently deleted from WikidataPlaces.",
+      "validator": "DELETED_ENTITY_COUNT",
+      "params": {
+        "threshold": 0
+      }
+    },
+    {
+      "rule_id": "check_goldens_places",
+      "description": "Verifies canonical key places (country/USA, country/FRA, geoId/06, nuts/FRH) remain mapped with expected typeOf and wikidataId.",
+      "validator": "GOLDENS_CHECK",
+      "params": {
+        "input_files": "../../../../output/WikidataGeos/wikidata_geos-*.mcf",
+        "golden_files": "../../../../golden_data/golden_places.mcf",
+        "goldens_key_property": ["Node", "typeOf", "wikidataId"]
+      }
+    }
+  ]
+}

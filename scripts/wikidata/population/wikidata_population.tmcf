@@ -1,0 +1,7 @@
+Node: E:WikidataPopulation->E0
+typeOf: dcs:StatVarObservation
+variableMeasured: dcs:Count_Person
+measurementMethod: dcs:WikidataPopulation
+observationAbout: C:WikidataPopulation->observationAbout
+observationDate: C:WikidataPopulation->observationDate
+value: C:WikidataPopulation->value
