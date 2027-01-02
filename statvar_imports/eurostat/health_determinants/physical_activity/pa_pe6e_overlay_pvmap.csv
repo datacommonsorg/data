@@ -1,0 +1,2 @@
+#Key,Property1,Value1,Property2,Value2,Property3,Value3,Property4,Value4
+DEFAULT_PV,healthBehavior,PhysicalActivity,activityFrequency,AtLeast30MinutesPerDay,exerciseType,Walking__Cycling,measurementDenominator,"-healthBehavior,-activityFrequency,-exerciseType"

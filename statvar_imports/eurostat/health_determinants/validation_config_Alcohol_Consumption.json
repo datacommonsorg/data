@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "check_date_freshness",
+      "description": "Asserts active Alcohol Consumption StatVars have data through at least 2019 and historical EU28/HazardousAlcoholConsumption (2014) and ISCED97/2008-only binge cohorts (2008) retain their expected latest year",
+      "validator": "SQL_VALIDATOR",
+      "params": {
+        "query": "SELECT StatVar, MaxDate FROM stats",
+        "condition": "CASE WHEN regexp_matches(StatVar, '(TertiaryEducationStageOne|^Percent_(Daily|EveryWeek|Never|NeverOrOccasional)_BingeDrinking_)') THEN MaxDate >= '2008' WHEN regexp_matches(StatVar, '(EU28|HazardousAlcoholConsumption)') THEN MaxDate >= '2014' ELSE MaxDate >= '2019' END"
+      }
+    }
+  ]
+}

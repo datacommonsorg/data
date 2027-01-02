@@ -1,0 +1,4 @@
+#Key,Property1,Value1,Property2,Value2
+DEFAULT_PV,measurementDenominator,"-socialSupportLevel,-nativity",,
+citizen:EU28_FOR,citizenship,WithinEU28AndNotACitizen,nativity,WithinEU28AndNotACitizen
+citizen:NEU28_FOR,citizenship,CitizenOutsideEU28,nativity,CitizenOutsideEU28

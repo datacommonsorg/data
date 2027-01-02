@@ -1,0 +1,16 @@
+#Key,Property1,Value1
+physact:MV_AERO,exerciseType,Aerobic
+physact:MV_MSC,exerciseType,MuscleStrengthening
+physact:MV_AERO_MSC,exerciseType,Aerobic__MuscleStrengthening
+physact:MV_WALK_GET,exerciseType,Walking
+physact:MV_CYCL_GET,exerciseType,Cycling
+physact:MV_AERO_SPRT,exerciseType,AerobicSports
+levels:HVY,physicalActivityEffortLevel,HeavyActivityLevel
+levels:MOD,physicalActivityEffortLevel,ModerateActivityLevel
+levels:MOD_HVY,physicalActivityEffortLevel,ModerateActivityLevel__HeavyActivityLevel
+levels:NONE_LGHT,physicalActivityEffortLevel,NoActivityOrLightActivityLevel
+duration:MN0,activityDuration,[0 Minute]
+duration:MN1-149,activityDuration,[1 149 Minute]
+duration:MN150-299,activityDuration,[150 299 Minute]
+duration:MN_GE150,activityDuration,[150 - Minute]
+duration:MN_GE300,activityDuration,[300 - Minute]

@@ -1,0 +1,11 @@
+#Key,Property1,Value1
+DEFAULT_PV,measurementDenominator,-healthBehavior
+bmi:BMI_LT18P5,healthBehavior,Underweight
+bmi:LT18P5,healthBehavior,Underweight
+bmi:BMI18P5-24,healthBehavior,Normalweight
+bmi:18P5-25,healthBehavior,Normalweight
+bmi:BMI_GE25,healthBehavior,Overweight
+bmi:25-30,healthBehavior,Overweight
+bmi:BMI25-29,healthBehavior,PreObese
+bmi:BMI_GE30,healthBehavior,Obesity
+bmi:GE30,healthBehavior,Obesity

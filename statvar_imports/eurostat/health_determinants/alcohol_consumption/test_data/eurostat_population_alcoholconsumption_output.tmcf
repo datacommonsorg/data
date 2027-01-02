@@ -1,0 +1,9 @@
+Node: E:eurostat_population_alcoholconsumption->E0
+observationDate: C:eurostat_population_alcoholconsumption->observationDate
+observationAbout: C:eurostat_population_alcoholconsumption->observationAbout
+variableMeasured: C:eurostat_population_alcoholconsumption->variableMeasured
+value: C:eurostat_population_alcoholconsumption->value
+measurementMethod: C:eurostat_population_alcoholconsumption->measurementMethod
+unit: C:eurostat_population_alcoholconsumption->unit
+scalingFactor: C:eurostat_population_alcoholconsumption->scalingFactor
+typeOf: dcs:StatVarObservation

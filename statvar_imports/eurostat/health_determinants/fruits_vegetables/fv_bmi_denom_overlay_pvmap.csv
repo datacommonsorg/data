@@ -1,0 +1,8 @@
+#Key,Property1,Value1
+DEFAULT_PV,#Eval,"measurementDenominator='dcs:' + SexPrefix + '_' + BmiVal"
+bmi:BMI_LT18P5,BmiVal,Underweight
+bmi:BMI18P5-24,BmiVal,Normalweight
+bmi:BMI_GE25,BmiVal,Overweight
+bmi:BMI25-29,BmiVal,PreObese
+bmi:BMI_GE30,BmiVal,Obesity
+bmi:TOTAL,#IgnoreRow,True

@@ -1,0 +1,9 @@
+Node: E:eurostat_population_tobaccoconsumption_sk4->E0
+observationDate: C:eurostat_population_tobaccoconsumption_sk4->observationDate
+observationAbout: C:eurostat_population_tobaccoconsumption_sk4->observationAbout
+variableMeasured: C:eurostat_population_tobaccoconsumption_sk4->variableMeasured
+value: C:eurostat_population_tobaccoconsumption_sk4->value
+measurementMethod: C:eurostat_population_tobaccoconsumption_sk4->measurementMethod
+unit: C:eurostat_population_tobaccoconsumption_sk4->unit
+scalingFactor: C:eurostat_population_tobaccoconsumption_sk4->scalingFactor
+typeOf: dcs:StatVarObservation

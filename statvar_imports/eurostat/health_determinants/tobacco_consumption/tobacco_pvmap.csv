@@ -1,0 +1,23 @@
+#Key,Property1,Value1,Property2,Value2
+smoking:NSM,healthBehavior,NonSmoker,,
+smoking:SM_CUR,healthBehavior,TobaccoSmoking,,
+smoking:SM_DAY,healthBehavior,TobaccoSmoking,activityFrequency,Daily
+smoking:SM_OCC,healthBehavior,TobaccoSmoking,activityFrequency,Occasional
+smoking:SM_LT20D,consumptionQuantity,[- 20 Cigarettes],,
+smoking:SM_GE20D,consumptionQuantity,[20 - Cigarettes],,
+smoking:DSM_LT20,consumptionQuantity,[- 20 Cigarettes],,
+smoking:DSM_GE20,consumptionQuantity,[20 - Cigarettes],,
+smoking:TOTAL,consumptionQuantity,"""""",,
+frequenc:DAY_GE1HD,activityFrequency,AtLeastOneHourPerDay,,
+frequenc:DAY_LT1HD,activityFrequency,LessThanOneHourPerDay,,
+frequenc:GE1W,activityFrequency,AtLeastOnceAWeek,,
+frequenc:LT1W,activityFrequency,LessThanOnceAWeek,,
+frequenc:RAR_NVR,activityFrequency,Rarely__Never,,
+frequenc:DAY,healthBehavior,TobaccoSmoking,activityFrequency,Daily
+frequenc:OCC,healthBehavior,TobaccoSmoking,activityFrequency,Occasional
+frequenc:FMR,healthBehavior,FormerSmoker,,
+frequenc:NVR,healthBehavior,TobaccoSmoking,,
+duration:Y_LT1,activityDuration,[- 1 Years],,
+duration:Y1-5,activityDuration,[1 5 Years],,
+duration:Y5-10,activityDuration,[5 10 Years],,
+duration:Y_GE10,activityDuration,[10 - Years],,
