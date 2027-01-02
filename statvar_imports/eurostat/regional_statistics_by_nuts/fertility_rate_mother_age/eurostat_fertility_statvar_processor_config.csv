@@ -1,0 +1,13 @@
+parameter,value
+import_name,EurostatData_Fertility
+url,https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_find3/?format=TSV&compressed=true
+description,"Eurostat regional fertility rate, mean age, and median age of mothers at childbirth by NUTS3 region and country (demo_r_find3)"
+release_frequency,annual
+start_date,2013
+process,"Download demo_r_find3.tsv.gz and extract demo_r_find3.tsv unchanged, then run stat_var_processor.py directly on the TSV"
+input_delimiter,tab
+word_delimiter,","
+header_rows,1
+mapped_columns,1
+number_separator,", bpedusrf"
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input"

@@ -1,0 +1,8 @@
+Node: E:Eurostats_NUTS3_FRate_Age_output->E0
+observationAbout: C:Eurostats_NUTS3_FRate_Age_output->observationAbout
+observationDate: C:Eurostats_NUTS3_FRate_Age_output->observationDate
+variableMeasured: C:Eurostats_NUTS3_FRate_Age_output->variableMeasured
+value: C:Eurostats_NUTS3_FRate_Age_output->value
+unit: C:Eurostats_NUTS3_FRate_Age_output->unit
+measurementMethod: C:Eurostats_NUTS3_FRate_Age_output->measurementMethod
+typeOf: dcs:StatVarObservation
