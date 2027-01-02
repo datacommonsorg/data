@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "rules": [
+        {
+            "rule_id": "check_max_date_2019",
+            "description": "Verify at least 750 StatVars reach 2019 (772 expected in the final 2019 WMPD edition).",
+            "validator": "SQL_VALIDATOR",
+            "params": {
+                "query": "SELECT COUNT(*) FILTER (WHERE CAST(MaxDate AS INTEGER) >= 2019) AS count_2019 FROM stats",
+                "condition": "count_2019 >= 750"
+            }
+        }
+    ]
+}

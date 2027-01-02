@@ -7,10 +7,10 @@ license: "https://www.nsf.gov/public-access"
 licenseType: dcid:PublicDomain
 processingMethod: dcid:StatVarProcessor
 dataTransformationLogic: "https://github.com/datacommonsorg/data/tree/master/statvar_imports/doctoratedegreeemployment"
-sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf19304/data"
-sourceReleaseFrequency: "P1Y"
+sourceDataUrl: "https://ncses.nsf.gov/pubs/nsf21321/data-tables"
+sourceReleaseFrequency: "P2Y"
 automaticRefreshType: dcid:GCPCloudRunAutomaticRefresh
 descriptionUrl: "https://www.nsf.gov/about"
 automaticRefreshSchedule: "30 05 * * 1"
-url: "https://ncses.nsf.gov/pubs/nsf19304/data"
+url: "https://ncses.nsf.gov/pubs/nsf21321/data-tables"
 description: "Science,engineering and health doctorate holders employed in universities and 4-year colleges by broad occupation,sex,race,ethnicity and tenure status"
