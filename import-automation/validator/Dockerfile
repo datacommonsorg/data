@@ -38,5 +38,12 @@ COPY import-automation/validator/ /app/
 
 ENV PYTHONPATH="/app:/app/util:/app/tools/import_differ:/app/tools/import_validation:/app/tools/statvar_importer"
 ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV HOME=/tmp
 
+RUN groupadd --gid 10001 appuser && \
+    useradd --uid 10001 --gid 10001 --no-log-init -M -d /tmp -s /usr/sbin/nologin appuser && \
+    find /app ! -type l \( -perm /022 -o ! -perm -444 -o \( -type d ! -perm -111 \) -o \( -perm /111 ! -perm -111 \) \) -exec chmod go-w,a+rX {} +
+
+USER 10001:10001
 ENTRYPOINT ["python", "/app/main.py"]

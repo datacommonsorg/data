@@ -68,21 +68,28 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 ARG CACHE_BUSTER=1
-ADD https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar
+ADD --chmod=644 https://storage.googleapis.com/datacommons_public/import_tools/import-tool.jar?cb=${CACHE_BUSTER} /import-tool.jar
+RUN groupadd --gid 10001 appuser && \
+    useradd --uid 10001 --gid 10001 --no-log-init -M -d /tmp -s /usr/sbin/nologin appuser
 
-# build_type: local (copy local data repo)
+# build_type: local (copy local data repo; intentionally broader chown than
+# cloud builds to avoid duplicating /data into a second layer during local dev)
 FROM base AS local
-COPY --from=data . /data
+COPY --from=data --chown=10001:10001 . /data
 
 # build_type: cloud (clone github data repo) 
 FROM base AS cloud
 ARG CACHE_BUSTER=1
 # Nothing in the image uses git history, so it is not shipped.
+# Only import directories need runtime write access; executor code stays root-owned.
 RUN echo "Cache buster: $CACHE_BUSTER" && \
     git clone --depth 1 --single-branch https://github.com/datacommonsorg/data.git /data && \
-    rm -rf /data/.git
+    rm -rf /data/.git && \
+    chown -R 10001:10001 /data/scripts /data/statvar_imports /data/simple_imports
 
 # build the final image
 FROM ${build_type} AS final
+ENV HOME=/tmp
 WORKDIR /data/import-automation/executor
+USER 10001:10001
 ENTRYPOINT ["python", "main.py"]

@@ -242,10 +242,12 @@ def execute_cloud_batch_job(project_id: str, location: str, job_name: str,
     resources.cpu_milli = 4000  # 4 CPUs
     resources.memory_mib = 32768  # 32 GB
 
-    # Mount gcs bucket as a volume.
+    # Mount gcs bucket as a volume with ownership matching the container's
+    # non-root runtime user (UID/GID 10001).
     volume = batch_v1.Volume()
     volume.gcs.remote_path = gcs_bucket
     volume.mount_path = '/tmp/gcs'
+    volume.mount_options = ['-o', 'allow_other', '--uid=10001', '--gid=10001']
 
     task = batch_v1.TaskSpec()
     task.runnables = [runnable]
