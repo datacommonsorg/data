@@ -1,0 +1,9 @@
+Node: E:Eurostats_NUTS2_Enrollment->E0
+observationAbout: C:Eurostats_NUTS2_Enrollment->observationAbout
+observationDate: C:Eurostats_NUTS2_Enrollment->observationDate
+variableMeasured: C:Eurostats_NUTS2_Enrollment->variableMeasured
+value: C:Eurostats_NUTS2_Enrollment->value
+unit: C:Eurostats_NUTS2_Enrollment->unit
+scalingFactor: C:Eurostats_NUTS2_Enrollment->scalingFactor
+measurementMethod: C:Eurostats_NUTS2_Enrollment->measurementMethod
+typeOf: dcs:StatVarObservation
