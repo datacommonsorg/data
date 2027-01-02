@@ -1,0 +1,14 @@
+parameter,value
+import_name,EurostatData_PopulationDensity
+url,https://ec.europa.eu/eurostat/databrowser/view/demo_r_d3dens/default/table?lang=en
+description,"Population density statistics measured in inhabitants per square kilometer across Europe by NUTS region."
+release_frequency,P1Y
+start_date,1990
+process,"Download Eurostat demo_r_d3dens.tsv.gz via download.py, extract TSV, and process wide annual table with StatVar Processor."
+header_rows,1
+mapped_columns,1
+input_delimiter,tab
+word_delimiter,","
+number_separator,", bep"
+place_resolver_local_only,True
+output_columns,"observationAbout,observationDate,variableMeasured,value,unit,measurementMethod,#input"

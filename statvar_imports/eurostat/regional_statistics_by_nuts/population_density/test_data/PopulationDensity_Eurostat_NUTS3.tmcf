@@ -1,0 +1,8 @@
+Node: E:PopulationDensity_Eurostat_NUTS3->E0
+observationAbout: C:PopulationDensity_Eurostat_NUTS3->observationAbout
+observationDate: C:PopulationDensity_Eurostat_NUTS3->observationDate
+variableMeasured: C:PopulationDensity_Eurostat_NUTS3->variableMeasured
+value: C:PopulationDensity_Eurostat_NUTS3->value
+unit: C:PopulationDensity_Eurostat_NUTS3->unit
+measurementMethod: C:PopulationDensity_Eurostat_NUTS3->measurementMethod
+typeOf: dcs:StatVarObservation
